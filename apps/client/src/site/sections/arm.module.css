@@ -1,0 +1,193 @@
+/*
+ * The Freeloader's arm, shaped by light alone: nothing in it is outlined.
+ * Its colours are his own (`--site-fur*`, `--site-tee*` in identity.css).
+ */
+
+.arm {
+  position: absolute;
+  top: -70px;
+  left: -60px;
+  width: 520px;
+  height: 210px;
+  overflow: visible;
+  pointer-events: none;
+
+  /* Soft shadows are drawn once, then the whole arm only ever moves. */
+  will-change: transform;
+}
+
+.front {
+  z-index: 2;
+}
+
+.behind {
+  filter: drop-shadow(-3px 15px 10px color-mix(in srgb, var(--site-ink) 42%, transparent));
+}
+
+.lit {
+  stop-color: var(--site-fur-lit);
+}
+
+.mid {
+  stop-color: var(--site-fur);
+}
+
+.low {
+  stop-color: var(--site-fur-low);
+}
+
+.teeLit {
+  stop-color: var(--site-tee-lit);
+}
+
+.tee {
+  stop-color: var(--site-tee);
+}
+
+.teeLow {
+  stop-color: var(--site-tee-low);
+}
+
+/* ---------- The hand ---------- */
+
+.hand {
+  fill: url('#arm-hand');
+}
+
+.finger {
+  fill: url('#arm-finger');
+}
+
+/* The dark a finger leaves on its neighbour. */
+.cast {
+  fill: var(--site-fur-deep);
+  filter: blur(3px);
+  opacity: 0.62;
+}
+
+/* A thin wet shine on the lit side, kept inside by its own softness. */
+.sheen {
+  fill: none;
+  stroke: color-mix(in srgb, var(--site-fur-lit) 55%, var(--site-sunrise));
+  stroke-dasharray: 26 400;
+  stroke-dashoffset: -6;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  filter: blur(2px);
+  opacity: 0.55;
+}
+
+.glow {
+  fill: color-mix(in srgb, var(--site-fur-lit) 60%, var(--site-sunrise));
+  filter: blur(4px);
+  opacity: 0.6;
+}
+
+.dark {
+  fill: var(--site-fur-deep);
+  filter: blur(6px);
+  opacity: 0.6;
+}
+
+.onPot {
+  fill: var(--site-ink-warm);
+  filter: blur(6px);
+  opacity: 0.42;
+}
+
+/* ---------- The fur ---------- */
+
+.under {
+  fill: var(--site-fur-low);
+}
+
+.tuft0 {
+  fill: var(--site-fur-lit);
+}
+
+.tuft1 {
+  fill: color-mix(in srgb, var(--site-fur-lit) 55%, var(--site-fur));
+}
+
+.tuft2 {
+  fill: var(--site-fur);
+}
+
+.tuft3 {
+  fill: color-mix(in srgb, var(--site-fur) 62%, var(--site-fur-low));
+}
+
+.tuft4 {
+  fill: color-mix(in srgb, var(--site-fur) 26%, var(--site-fur-low));
+}
+
+/* Each tuft is a little in the shade of the one over it. */
+.tuft0,
+.tuft1,
+.tuft2,
+.tuft3,
+.tuft4 {
+  filter: drop-shadow(-0.5px 1px 1.5px color-mix(in srgb, var(--site-fur-deep) 38%, transparent));
+}
+
+/* ---------- The sleeve ---------- */
+
+.hole {
+  fill: var(--site-fur-deep);
+}
+
+.sleeve {
+  fill: url('#arm-sleeve');
+}
+
+.sleeveDark {
+  fill: var(--site-tee-low);
+  filter: blur(5px);
+  opacity: 0.6;
+}
+
+.sleeveLit {
+  fill: color-mix(in srgb, var(--site-tee-lit) 60%, var(--site-pearl-light));
+  filter: blur(3px);
+  opacity: 0.7;
+}
+
+.stitch {
+  fill: none;
+  stroke: var(--site-tee-low);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+/* Open until it touches; `fridgeInside.module.css` times the reach these belong to. */
+.gripHand {
+  opacity: 0;
+  animation: closes 5200ms step-end both;
+}
+
+.openHand {
+  animation: opens 5200ms step-end both;
+}
+
+@keyframes closes {
+  from {
+    opacity: 0;
+  }
+
+  70%,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes opens {
+  from {
+    opacity: 1;
+  }
+
+  70%,
+  to {
+    opacity: 0;
+  }
+}

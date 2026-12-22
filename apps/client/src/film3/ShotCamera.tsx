@@ -71,6 +71,59 @@ function fovAt(keys: readonly CamKey[], t: number): number {
   return keys[keys.length - 1]?.fov ?? keys[0]?.fov ?? DEFAULT_FOV;
 }
 
+/** The shots with their curves made, once. */
+export function buildShots(shots: readonly Shot[]): readonly Built[] {
+  const curve = (points: readonly Vec3[]): CatmullRomCurve3 =>
+    new CatmullRomCurve3(
+      points.map((p) => new Vector3(...p)),
+      false,
+      'centripetal',
+    );
+  return shots.map((shot) =>
+    shot.keys.length > 1
+      ? {
+          shot,
+          lens: curve(shot.keys.map((k) => k.pos)),
+          aim: curve(shot.keys.map((k) => k.look)),
+        }
+      : { shot, lens: null, aim: null },
+  );
+}
+
+/**
+ * Where the lens is and what it looks at, `t` seconds in, in the shot's own
+ * frame; the shot it is, or null when there is none.
+ */
+export function lensAt(
+  built: readonly Built[],
+  t: number,
+  position: Vector3,
+  look: Vector3,
+): Shot | null {
+  const current =
+    built.find((b) => t >= b.shot.from && t < b.shot.to) ??
+    (t < (built[0]?.shot.from ?? 0) ? built[0] : built[built.length - 1]);
+  if (current === undefined) return null;
+  const { shot, lens, aim } = current;
+  if (lens === null || aim === null) {
+    const only = shot.keys[0];
+    if (only === undefined) return null;
+    position.set(...only.pos);
+    look.set(...only.look);
+  } else {
+    const u = curveAt(shot.keys, t);
+    lens.getPoint(u, position);
+    aim.getPoint(u, look);
+  }
+  const drift = shot.drift ?? 0;
+  if (drift > 0) {
+    position.x += Math.sin(t * 0.61 + 1.3) * drift + Math.sin(t * 1.37) * drift * 0.3;
+    position.y += Math.sin(t * 0.83 + 0.4) * drift * 0.6;
+    look.x += Math.sin(t * 0.47 + 2.1) * drift * 0.5;
+  }
+  return shot;
+}
+
 export function ShotCamera({
   shots,
   anchor,
@@ -82,51 +135,12 @@ export function ShotCamera({
   /** The clock the shots are timed on; film 3's own unless a film passes its own. */
   readonly seconds?: () => number;
 }): null {
-  const built = useMemo<readonly Built[]>(
-    () =>
-      shots.map((shot) =>
-        shot.keys.length > 1
-          ? {
-              shot,
-              lens: new CatmullRomCurve3(
-                shot.keys.map((k) => new Vector3(...k.pos)),
-                false,
-                'centripetal',
-              ),
-              aim: new CatmullRomCurve3(
-                shot.keys.map((k) => new Vector3(...k.look)),
-                false,
-                'centripetal',
-              ),
-            }
-          : { shot, lens: null, aim: null },
-      ),
-    [shots],
-  );
+  const built = useMemo(() => buildShots(shots), [shots]);
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera }) => {
     const t = seconds();
-    const current =
-      built.find((b) => t >= b.shot.from && t < b.shot.to) ??
-      (t < (built[0]?.shot.from ?? 0) ? built[0] : built[built.length - 1]);
-    if (current === undefined) return;
-    const { shot, lens, aim } = current;
-    const only = shot.keys[0];
-    if (lens === null || aim === null) {
-      if (only === undefined) return;
-      camera.position.set(...only.pos);
-      look.set(...only.look);
-    } else {
-      const u = curveAt(shot.keys, t);
-      lens.getPoint(u, camera.position);
-      aim.getPoint(u, look);
-    }
-    const drift = shot.drift ?? 0;
-    if (drift > 0) {
-      camera.position.x += Math.sin(t * 0.61 + 1.3) * drift + Math.sin(t * 1.37) * drift * 0.3;
-      camera.position.y += Math.sin(t * 0.83 + 0.4) * drift * 0.6;
-      look.x += Math.sin(t * 0.47 + 2.1) * drift * 0.5;
-    }
+    const shot = lensAt(built, t, camera.position, look);
+    if (shot === null) return;
     const on = shot.rel === true ? anchor?.current : null;
     if (on !== null && on !== undefined) {
       on.updateWorldMatrix(true, false);

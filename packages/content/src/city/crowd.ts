@@ -726,33 +726,24 @@ export function getWeather(id: WeatherId): WeatherDef {
   return found;
 }
 
-/** When the lamps come on and go off again, on a bright day. */
+/** When the lamps come on, a little before the sun has set, and go off again, on a bright day. */
 export const LAMPS = {
-  onHour: 18.7,
+  onHour: 18.4,
   offHour: 6.2,
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',
   pool: '#ffae44',
-  /**
-   * How wide the pool lies, and how hard.
-   *
-   * Three metres at four tenths was a smudge: reference
-   * `06-night-market-neon.png` reads because the light on the ground is the
-   * brightest thing in the lower half of the frame, not because the lamp
-   * head is visible. Measured by eye on the phone at 390x844, where the
-   * pavement is about four metres across in frame.
-   */
+  /** How wide the pool lies, metres. */
   radiusMetres: 4.6,
-  poolOpacity: 0.62,
   /**
-   * The share of that pool still painted, now that the road kit lights the
-   * carriageway and footways from every lamp (`world/DistrictView.tsx`).
-   * Painted at full strength on top of that light, the pavement went flat
-   * orange (`docs/screens/street/market-row-night-1440x900.png`); a faint
-   * wash keeps the block ground behind the footway from reading as dark.
+   * How much brighter the ground is in the middle of a pool, as a share of
+   * what it already shows. The road and footways are lit from every lamp by
+   * their own material (`world/DistrictView.tsx`); this is for the ground
+   * that is not, and it multiplies: wet asphalt stays near black, snow and
+   * pale stone come up warm. Until 22 December it was a flat orange added
+   * over everything, and the road between the lamps went brown.
    */
-  /* 0.3 until 16 December (follow-up 6: warm pools that read from the street camera). */
-  poolShareWithRealLight: 0.5,
+  poolLift: 0.8,
 } as const;
 
 /**
@@ -904,17 +895,10 @@ export const GROUND_SHADOW = {
   /** Darkest, at the middle, right under the feet. */
   opacity: 0.46,
   /**
-   * Clear of the ground, whichever ground it is.
-   *
-   * The district lays its tarmac four centimetres thick and its kerbed
-   * pavements fourteen, both measured up from zero, so a disc placed a
-   * finger's width off the origin is inside the pavement and invisible —
-   * which is exactly what the first pass of this drew, or rather did not.
-   * It sits above the taller of the two. On the road that leaves it a hand
-   * clear of the tarmac, which at the distance a street is seen from is
-   * under a pixel and costs nothing.
+   * Clear of the ground its owner stands on, wherever that is: the road, a
+   * pavement, a mall's floor. The ground's own height is the caller's.
    */
-  heightMetres: 0.155,
+  heightMetres: 0.015,
   /** Sides on the fan. Sixteen is round at the distance it is seen from. */
   sides: 16,
   /**
@@ -1421,8 +1405,10 @@ export const CITY_PASSERS = {
    */
   welcome: {
     groups: 3,
-    min: 7,
-    max: 24,
+    min: 4,
+    max: 22,
+    /** Out from the middle of the pavement, on the right of the way they walk. */
+    laneM: 0.85,
     acrossM: 3,
     /** Coming home with the shopping, or lit by a phone. */
     carry: ['shopping', 'phone', 'shopping'],
@@ -1527,6 +1513,12 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+  /**
+   * Two neighbours beside Number 14's door, each brushing his snow onto the
+   * other's step: one heap, and it never gets smaller. By the wall, so the
+   * middle of the pavement stays open. District metres.
+   */
+  feud: { x: -24.3, z: 16.95, reachM: 0.72, heapM: 0.34 },
 } as const;
 
 /**

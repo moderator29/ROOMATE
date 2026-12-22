@@ -42,7 +42,7 @@ const PILE_SQUASH = 0.42;
  * fixed ripple, so it reads as heaped snow rather than a smooth ball.
  */
 function lumpy(): SphereGeometry {
-  const geometry = new SphereGeometry(1, 36, 20);
+  const geometry = new SphereGeometry(1, 20, 12);
   const at = geometry.getAttribute('position');
   for (let i = 0; i < at.count; i += 1) {
     const x = at.getX(i);
@@ -238,13 +238,7 @@ export function StreetStory({
   const { blocking, fallAt, moments } = useMemo(() => {
     const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
     const fall = laid.directions.find((d) => d.beat === 'fall');
-    const blocked = blockScene(
-      laid.directions,
-      scene,
-      { objects: [], rooms: [] },
-      laid.endMs,
-      scene.ice.slideM,
-    );
+    const blocked = blockScene(laid.directions, scene, null, laid.endMs, scene.ice.slideM);
     return {
       blocking: blocked,
       fallAt: fall === undefined ? -1 : fall.atMs + fall.ms * 0.45,

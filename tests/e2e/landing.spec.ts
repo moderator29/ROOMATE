@@ -4,6 +4,7 @@
  * can be driven from the keyboard, and Play opens the game.
  */
 
+import sharp from 'sharp';
 import { expect, test, type Page } from '@playwright/test';
 
 /* This file sets its own sizes, so one project is enough. */
@@ -113,6 +114,168 @@ test('the gold key reads at 4.5 to 1 or better', async ({ page }) => {
   expect(ratio).toBeGreaterThan(4.5);
 });
 
+/** WCAG luminance of one sRGB pixel. */
+function light(r: number, g: number, b: number): number {
+  const linear = (value: number): number => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+for (const [width, height] of [
+  [390, 844],
+  [1180, 820],
+  [1440, 900],
+] as const) {
+  test(`the news reads at 4.5 to 1 under its own lamps at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const landings = page.locator('#s-news li:has(h3)');
+    expect(await landings.count()).toBe(4);
+    for (let floor = 0; floor < 4; floor += 1) {
+      const landing = landings.nth(floor);
+      await landing.evaluate((node) => {
+        const top = node.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top - window.innerHeight * 0.15, behavior: 'instant' });
+      });
+      /* The lamp comes on as the landing is reached. */
+      await page.waitForTimeout(1_500);
+      const words = await landing.evaluate((node) =>
+        [...node.querySelectorAll('h3, time, p')]
+          .filter((one) => one.closest('[aria-hidden]') === null)
+          .map((one) => {
+            const range = document.createRange();
+            range.selectNodeContents(one);
+            const { left, top, width, height } = range.getBoundingClientRect();
+            return {
+              said: one.textContent,
+              colour: getComputedStyle(one).color,
+              box: { left, top, width, height },
+            };
+          }),
+      );
+      expect(words.length).toBeGreaterThan(2);
+      const hide = await page.addStyleTag({
+        content:
+          '#s-news li * { color: transparent !important; transition: none !important } #s-news li p svg { visibility: hidden }',
+      });
+      await page.waitForTimeout(300);
+      const wall = sharp(await page.screenshot({ scale: 'css' }));
+      await hide.evaluate((node) => {
+        (node as HTMLElement).remove();
+      });
+      for (const { said, colour, box } of words) {
+        const { data, info } = await wall
+          .clone()
+          .extract({
+            left: Math.round(box.left),
+            top: Math.round(box.top),
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+          })
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const [r = 0, g = 0, b = 0] = (colour.match(/[\d.]+/g) ?? []).map(Number);
+        const type = light(r, g, b);
+        let worst = Infinity;
+        for (let at = 0; at < data.length; at += info.channels) {
+          const behind = light(data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0);
+          worst = Math.min(
+            worst,
+            (Math.max(type, behind) + 0.05) / (Math.min(type, behind) + 0.05),
+          );
+        }
+        expect.soft(worst, `${String(floor)}: ${said}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+}
+
+test('there is never more than one gold Play on the screen', async ({ page }) => {
+  await open(page);
+  const gold = page.locator('a[href^="/play#"]');
+  const seen = async (): Promise<number> => {
+    /* The dock's key takes one calm transition to come and go. */
+    await page.waitForTimeout(900);
+    return gold.evaluateAll(
+      (keys) =>
+        keys.filter((key) => {
+          const box = key.getBoundingClientRect();
+          const on = box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
+          /* `--site-gold`, whatever the key says on it. */
+          const slab = getComputedStyle(key).backgroundColor;
+          return (
+            on &&
+            slab === 'rgb(255, 192, 46)' &&
+            key.closest('[inert]') === null &&
+            key.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+          );
+        }).length,
+    );
+  };
+  expect(await seen()).toBe(1);
+  for (const id of ['s-day', 's-world', 's-news']) {
+    await page.locator(`#${id}`).evaluate((node) => {
+      node.scrollIntoView({ behavior: 'instant' });
+    });
+    expect(await seen(), id).toBe(1);
+  }
+  /* The last door, open: its own key is up and the dock's has gone. */
+  await page.locator('#s-final [data-scene]').evaluate((node) => {
+    const run = node.parentElement ?? node;
+    const box = run.getBoundingClientRect();
+    window.scrollTo({ top: box.bottom + window.scrollY - window.innerHeight, behavior: 'instant' });
+  });
+  expect(await seen()).toBe(1);
+});
+
+for (const [width, height] of [
+  [390, 844],
+  [844, 390],
+  [1440, 900],
+] as const) {
+  test(`the last door opens on its own line at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await page.locator('#s-final [data-scene]').evaluate((node) => {
+      const run = node.parentElement ?? node;
+      const foot = run.getBoundingClientRect().bottom + window.scrollY;
+      window.scrollTo({ top: foot - window.innerHeight, behavior: 'instant' });
+    });
+    await page.waitForTimeout(600);
+    const title = await page.locator('#final-title').boundingBox();
+    if (title === null) throw new Error('the last door has no line');
+    expect(title.x).toBeGreaterThan(0);
+    expect(title.y).toBeGreaterThan(0);
+    expect(title.x + title.width).toBeLessThan(width);
+    expect(Math.abs(title.x + title.width / 2 - width / 2)).toBeLessThan(width * 0.06);
+  });
+}
+
+test('coming back tomorrow names no coins, on any page of the calendar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const section = page.locator('#s-tomorrow');
+  const calendar = page.getByTestId('site-calendar');
+  const seen: string[] = [];
+  /* Eight pages, torn off by hand, and the ninth press hangs a new block. */
+  for (let sheet = 0; sheet < 8; sheet += 1) {
+    const top = calendar.locator('span[aria-hidden="false"]');
+    await expect(top).toBeVisible();
+    seen.push((await top.innerText()).replace(/\s+/g, ' '));
+    await calendar.click();
+  }
+  expect(new Set(seen).size).toBe(8);
+  expect(await section.innerHTML()).not.toMatch(/coin/i);
+});
+
 test('the day can be driven from the keyboard', async ({ page }) => {
   await open(page);
   const dial = page.getByTestId('site-dial');
@@ -124,6 +287,56 @@ test('the day can be driven from the keyboard', async ({ page }) => {
   await page.keyboard.press('End');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(5_000);
   await expect(dial).toHaveAttribute('aria-valuetext', /07:00, Move in/);
+});
+
+test('a touch unfolds the day on a tablet, and the next one uses it', async ({ browser }) => {
+  const tablet = await browser.newContext({
+    viewport: { width: 1180, height: 820 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await tablet.newPage();
+  await open(page);
+  const dock = page.getByTestId('site-dock');
+  const folded = (): Promise<boolean> =>
+    dock.evaluate((node) => /0px 0px 0px [1-9]/.test(getComputedStyle(node).clipPath));
+  await expect.poll(folded).toBe(true);
+  await page.getByTestId('site-dock-menu').tap();
+  await expect.poll(folded).toBe(false);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByTestId('site-dock-menu').tap();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await tablet.close();
+});
+
+test('the fridge opens, the pot goes, and the fridge shuts', async ({ page }) => {
+  const said = await open(page);
+  const key = page.getByTestId('site-fridge');
+  const inside = page.getByRole('group', { name: 'Inside the fridge' });
+  await expect(key).toHaveAccessibleName('Open the fridge');
+  await key.focus();
+  await page.keyboard.press('Enter');
+  await expect(inside.getByText('Yours')).toBeVisible();
+  /* The label is left to be read before anybody takes the pot. */
+  await expect(inside.getByText('It was like this when I got here.')).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(inside.getByText('Yours')).toHaveCount(0);
+  await expect(key).toHaveAccessibleName('Close the fridge');
+  await key.click();
+  await expect(key).toHaveAttribute('aria-expanded', 'false');
+  /* What was taken stays taken. */
+  await key.click();
+  await expect(inside.getByText('Yours')).toHaveCount(0);
+  expect(said).toEqual([]);
+});
+
+test('with less motion the whole rota is there, crossed out and noted', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const notes = page.locator('#s-day li > p:last-child');
+  await expect(notes).toHaveCount(6);
+  for (const note of await notes.all()) await expect(note).toHaveCSS('opacity', '1');
 });
 
 test('Play opens the game', async ({ page }) => {

@@ -21,6 +21,7 @@
  * that is not drawn is a refund request.
  */
 
+import { handNameOf } from './handheld/pawJoints.ts';
 import { Box3, Matrix4, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three';
 import { CHARACTER_HEIGHT_M, FAR_LEVEL } from './normaliseCharacter.ts';
 
@@ -390,7 +391,8 @@ function boneCloud(
   const counted = new Set<number>([bone]);
   for (let b = 0; b < mesh.skeleton.bones.length; b += 1) {
     const named = mesh.skeleton.bones[b]?.name ?? '';
-    if (alsoNamed.includes(named)) counted.add(b);
+    /* A paw's fingers are the paw (`handheld/pawJoints.ts`). */
+    if (alsoNamed.includes(named) || handNameOf(named) === joint.name) counted.add(b);
   }
 
   root.updateMatrixWorld(true);

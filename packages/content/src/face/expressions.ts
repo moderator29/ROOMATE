@@ -54,6 +54,8 @@ export const EXPRESSIONS = [
   'sulking',
   'deadpan',
   'starstruck',
+  /* Lips closed round a rim, cheeks drawn in a little: a bottle, a mug, a straw. */
+  'drinking',
 ] as const;
 
 export type Expression = (typeof EXPRESSIONS)[number];
@@ -99,6 +101,8 @@ export interface FaceDials {
   readonly sauce: number;
   /** Tears welling and running from the lower lids, 0 to 1: laughing till it hurts, or sulking. */
   readonly tears: number;
+  /** Cheeks drawn in and lips pushed out round something, 0 to 1. */
+  readonly cheeksIn: number;
   /** Sparkle in the eyes, 0 to 1: bigger catch-lights and a star glint (starstruck, love-struck). */
   readonly sparkle: number;
 }
@@ -124,6 +128,7 @@ export const NEUTRAL_DIALS: FaceDials = {
   sweat: 0,
   sauce: 0,
   tears: 0,
+  cheeksIn: 0,
   sparkle: 0,
 };
 
@@ -511,6 +516,20 @@ export const EXPRESSION_DIALS: Readonly<Record<Expression, Partial<FaceDials>>> 
     blush: 0.55,
     sparkle: 1,
   },
+  /* Eyes half down the bottle, brows up a touch with it, the mouth small and shut round the rim. */
+  drinking: {
+    lid: 0.62,
+    lidTilt: 0,
+    squint: 0.2,
+    browRaise: 0.35,
+    browTilt: 0.1,
+    mouthCurve: -0.05,
+    mouthOpen: 0,
+    mouthWidth: 0.5,
+    mouthSkew: 0,
+    teeth: 0,
+    cheeksIn: 1,
+  },
 };
 
 /**
@@ -541,6 +560,11 @@ export const FACE_FEEL = {
     reach: 0.55,
     seconds: 0.09,
   },
+  /**
+   * Something at his lips: the mouth rounds to the rim whatever he feels,
+   * and closes on it a little at each swallow.
+   */
+  sip: { open: 0.3, width: 0.6, gulp: 0.1 },
   /** Small living motion on the brows and mouth, as fractions of a dial. */
   micro: {
     brow: 0.06,

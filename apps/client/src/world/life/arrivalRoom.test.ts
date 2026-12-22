@@ -20,17 +20,18 @@ const seen = (
   room: ReturnType<typeof createArrivalRoom>,
   people: readonly CrowdPerson[],
   x: number,
+  dt = 0.1,
 ): readonly string[] => {
   const now = [...people];
-  room.step(now, { x, z: 0 });
+  room.step(now, { x, z: 0 }, { x: 1, z: 0 }, dt);
   return now.map((p) => p.id);
 };
 
 describe('room to arrive in', () => {
-  const crowd = [at('on the spot', 0.4), at('behind him', -4), at('along the row', 9)];
+  const crowd = [at('on the spot', 0.4), at('behind him', -4), at('a few steps on', 3)];
 
   it('keeps back whoever stood where he lands, and nobody else', () => {
-    expect(seen(createArrivalRoom(), crowd, 0)).toEqual(['along the row']);
+    expect(seen(createArrivalRoom(), crowd, 0)).toEqual(['a few steps on']);
   });
 
   it('lets them back once he is well away, not in front of him', () => {
@@ -50,6 +51,15 @@ describe('room to arrive in', () => {
   it('starts again when he is put down somewhere else', () => {
     const room = createArrivalRoom();
     seen(room, crowd, 60);
-    expect(seen(room, crowd, 0)).toEqual(['along the row']);
+    expect(seen(room, crowd, 0)).toEqual(['a few steps on']);
+  });
+
+  it('lets nobody walk up through the lens while he is first seen, and anybody later', () => {
+    const room = createArrivalRoom();
+    seen(room, [], 0);
+    const following = { ...at('from behind', -4), facing: Math.PI / 2 };
+    const leaving = { ...at('gone past him', -2), facing: -Math.PI / 2 };
+    expect(seen(room, [following, leaving], 0)).toEqual(['gone past him']);
+    expect(seen(room, [{ ...following, id: 'later' }], 0, ARRIVAL_ROOM.holdS)).toEqual(['later']);
   });
 });

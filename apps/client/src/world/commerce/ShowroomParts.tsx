@@ -124,6 +124,7 @@ export function ShowroomParts({ showroom, brand, night }: ShowroomPartsProps): R
           capacity={showroom.bays.length}
           handle={fleet}
           prepare={showroom.bays.flatMap((bay) => bay.kinds.slice(0, 1))}
+          sky={night ? 'night' : 'day'}
         />
       </group>
     </group>

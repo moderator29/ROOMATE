@@ -30,6 +30,7 @@ import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
 import { AIRPORT_BUSTLE } from './airportBustle.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 44;
 const DEPTH = 34;
@@ -801,7 +802,7 @@ export const RIVERSIDE_INTL: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: OBJECTS,
+  objects: cutToSize(OBJECTS),
   /* Just inside the doors, looking up the hall. */
   spawnPoints: [{ x: DOOR_AT, z: DEPTH - 1.6 }],
 };

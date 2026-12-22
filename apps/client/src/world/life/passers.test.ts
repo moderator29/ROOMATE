@@ -264,12 +264,12 @@ describe('the player on the pavement', () => {
         (p) =>
           p.speed > 0 &&
           Math.abs(p.z - viewer.z) < 4 &&
-          p.x < viewer.x - 5 &&
+          p.x < viewer.x - 2 &&
           p.x > viewer.x - 25 &&
           (p.carry === 'phone' || p.carry === 'shopping'),
       );
       expect(ahead.length).toBeGreaterThanOrEqual(2);
-      expect(Math.min(...ahead.map((p) => viewer.x - p.x))).toBeLessThan(18);
+      expect(Math.min(...ahead.map((p) => viewer.x - p.x))).toBeLessThan(12);
       /* They walk on: nobody is put back a second time, from metres away. */
       const before = new Map(passers.people.map((p) => [p.id, { x: p.x, z: p.z }]));
       step(true);

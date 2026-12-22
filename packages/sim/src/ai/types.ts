@@ -6,6 +6,7 @@
  * same seed replay the same day.
  */
 
+import type { GivingWay } from './passage.js';
 import type { BlockedObject } from './blocked.js';
 import type { CharacterId, GoalId, InteractionVerb } from '@roomate/content';
 import type { MoverState } from '../core/movement.js';
@@ -93,6 +94,10 @@ export interface Agent {
   readonly walkedMinutes: number;
   /** Sim minutes of that walk spent getting nowhere, for the unwedge. */
   readonly stalledMinutes: number;
+  /** Sim minutes he has been in a place too narrow for two (`passage.ts`). */
+  readonly passageMinutes: number;
+  /** Whom he has stepped out of the way of, and where; null on his own way. */
+  readonly givingWay: GivingWay | null;
   /** Where the walk last measured him, to tell progress from standing still. */
   readonly wasAt: Point | null;
   /** Absolute sim minute this agent may next re-decide. */

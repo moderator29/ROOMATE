@@ -14,6 +14,8 @@ import type { Group } from 'three';
 import { PALETTE, vehicleKind, type VehicleKindId } from '@roomate/content';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
+import { paintSkyAt } from '../vehicle/paintSky.ts';
+import { useGameStore } from '../../game/store.ts';
 
 export interface KerbCarProps {
   readonly kindId: VehicleKindId;
@@ -60,6 +62,8 @@ function Road({ travelling }: { readonly travelling: boolean }): React.JSX.Eleme
 
 function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Element {
   const fleetMeshes = useFleetHandle();
+  /* One render when the lamps come on, and not one a minute. */
+  const sky = useGameStore((s) => paintSkyAt(s.clock.minuteOfDay / 60));
   const spin = useRef(0);
   const clock = useRef(0);
 
@@ -100,7 +104,7 @@ function Arriving({ kindId, colour, progressRef }: KerbCarProps): React.JSX.Elem
     );
   });
 
-  return <VehicleFleetMesh capacity={1} handle={fleetMeshes} prepare={[kindId]} />;
+  return <VehicleFleetMesh capacity={1} handle={fleetMeshes} prepare={[kindId]} sky={sky} />;
 }
 
 export function KerbCar({

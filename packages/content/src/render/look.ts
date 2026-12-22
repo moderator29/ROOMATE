@@ -155,7 +155,8 @@ export const HOUR_LOOKS: readonly HourLook[] = [
   {
     hour: 6.5,
     band: 'golden',
-    environment: 0.12,
+    /* The sky's picture has its own sun straight up: at 0.12 it lit the ground until no low sun showed on it. */
+    environment: 0.08,
     fog: '#c9b3a6',
     fogDensity: 0.0026,
     grade: {
@@ -200,7 +201,7 @@ export const HOUR_LOOKS: readonly HourLook[] = [
   {
     hour: 18.5,
     band: 'golden',
-    environment: 0.13,
+    environment: 0.08,
     fog: '#d9a98a',
     fogDensity: 0.0022,
     grade: {
@@ -266,7 +267,7 @@ export const DISTRICT_LOOKS: Readonly<Record<LookDistrict, DistrictLook>> = {
       day: 'wide-street',
       /* CITY, 15 December: at golden hour downtown's shade is lit by a blue
          sky, so the warmth comes from the sun alone (ref 12: warm sun on
-         cool shade). The burning sky stays the backdrop (`CitySky`). */
+         cool shade). The burning sky is the painted one (`citySky.ts`). */
       golden: 'wide-street',
       dusk: 'rooftop-night',
       night: 'rooftop-night',

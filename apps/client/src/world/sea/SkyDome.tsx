@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BackSide, Color, type Mesh, ShaderMaterial } from 'three';
-import { SEA_MOON_ARC, SEA_SKY_DOME, SEA_TIERS, type DeviceTier } from '@roomate/content';
+import { SEA_SKY_DOME, SEA_TIERS, type DeviceTier } from '@roomate/content';
 import { seaSkyAt } from './seaSkyState.ts';
 import {
   NOISE_GLSL,
@@ -20,9 +20,12 @@ import {
   applySky,
   f,
   makeSkyUniforms,
+  type DomeSky,
 } from './skyGlsl.ts';
 
 const DEG = Math.PI / 180;
+
+const DRAWN_LAST = 50;
 
 const VERTEX = /* glsl */ `
   varying vec3 vDir;
@@ -111,11 +114,24 @@ export interface SkyDomeProps {
   /** The sim clock's hour, 0 to 24. */
   readonly hours: number;
   readonly tier?: DeviceTier;
-  /** Rain over the coast, 0 to 1: the cloud closes and the sky greys (`SEA_WET`). */
+  /** Rain over the coast, 0 to 1: the cloud closes and the sky greys (`CITY_SKY_VEIL`). */
   readonly wet?: number;
 }
 
+/** The coast's sky, and every place under it. */
 export function SkyDome({ hours, tier = 'mid', wet = 0 }: SkyDomeProps): React.JSX.Element {
+  const sky = useMemo(() => seaSkyAt(hours, wet), [hours, wet]);
+  return <Dome sky={sky} tier={tier} />;
+}
+
+/** The dome itself, under any sky. */
+export function Dome({
+  sky,
+  tier = 'mid',
+}: {
+  readonly sky: DomeSky;
+  readonly tier?: DeviceTier;
+}): React.JSX.Element {
   const octaves = SEA_TIERS[tier].cloudOctaves;
   const { material, uniforms } = useMemo(() => {
     const values = {
@@ -125,7 +141,7 @@ export function SkyDome({ hours, tier = 'mid', wet = 0 }: SkyDomeProps): React.J
       uCloudCover: { value: 0.4 },
       uTime: { value: 0 },
       uSunDisc: { value: Math.cos(SEA_SKY_DOME.sunDiscDegrees * DEG) },
-      uMoonDisc: { value: Math.cos(SEA_MOON_ARC.discDegrees * DEG) },
+      uMoonDisc: { value: Math.cos(SEA_SKY_DOME.moonDiscDegrees * DEG) },
       uMoonUp: { value: 0 },
     };
     return {
@@ -142,13 +158,12 @@ export function SkyDome({ hours, tier = 'mid', wet = 0 }: SkyDomeProps): React.J
   }, [octaves]);
 
   useEffect(() => {
-    const sky = seaSkyAt(hours, wet);
     applySky(uniforms, sky);
     uniforms.uCloudLit.value.copy(sky.cloudLit);
     uniforms.uCloudShade.value.copy(sky.cloudShade);
     uniforms.uCloudCover.value = sky.cloudCover;
-    uniforms.uMoonUp.value = Math.min(1, Math.max(0, sky.moonElevation / 4)) * sky.night;
-  }, [uniforms, hours, wet]);
+    uniforms.uMoonUp.value = sky.moonUp;
+  }, [uniforms, sky]);
 
   useEffect(() => () => material.dispose(), [material]);
   const dome = useRef<Mesh>(null);
@@ -160,7 +175,8 @@ export function SkyDome({ hours, tier = 'mid', wet = 0 }: SkyDomeProps): React.J
   });
 
   return (
-    <mesh ref={dome} material={material} renderOrder={-10} frustumCulled={false}>
+    /* After everything solid: only the sky that shows is worked out, clouds and all. */
+    <mesh ref={dome} material={material} renderOrder={DRAWN_LAST} frustumCulled={false}>
       <sphereGeometry args={[SEA_SKY_DOME.radius, 48, 24]} />
     </mesh>
   );

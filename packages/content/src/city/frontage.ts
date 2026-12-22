@@ -156,6 +156,11 @@ export const KERB_SNOW = {
    * pavement. Metres clear, how far off the kerb can be, how steeply the
    * snow falls to a gap, and how many of the player's own places are kept.
    */
+  /**
+   * Beside parking the plough cuts the bank back to a steep edge: a parked
+   * car stands this far off the kerb, and the snow stays between the two.
+   */
+  bay: { carOffKerbM: 0.35 },
   gap: { doorM: 1.5, doorReachM: 9, carM: 2.8, carReachM: 3, taperM: 1.2, ownCars: 3 },
   /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
   slush: {
@@ -171,9 +176,21 @@ export const KERB_SNOW = {
   /**
    * The skin up close: a fine noise bump (metres of wavelength, strength)
    * so it reads as packed crystals, not plaster, and the sparkle of the odd
-   * crystal catching the light (share of the surface, brightness).
+   * crystal catching the light: the share of crystals that do, how bright,
+   * how far apart crystals lie and how big one is, metres. A glint is a
+   * point of light, so it fades out before the lens is close enough to show
+   * it has a size (`clearM` gone, `fullM` all there).
    */
-  grain: { scale: 0.045, bump: 0.16, sparkle: 0.02, glint: 1.2 },
+  grain: {
+    scale: 0.045,
+    bump: 0.16,
+    sparkle: 0.04,
+    glint: 1.2,
+    everyM: 0.018,
+    radiusM: 0.0035,
+    clearM: 1.5,
+    fullM: 4,
+  },
   /** How high the tyre-grey foot reaches, metres. */
   dirtyToM: 0.12,
   /** A bank's light of its own, so it reads white in the shade and at dusk. */
@@ -257,7 +274,8 @@ export const DEEP_END_FRONT = {
     door: '#2a1c16',
     fanlight: '#ffbf73',
     arch: { halfWidthM: 1.5, springM: 3.0 },
-    steps: { count: 3, riseM: 0.12, treadM: 0.36 },
+    /** Each step is this much narrower than the one under it. */
+    steps: { count: 3, riseM: 0.12, treadM: 0.36, widthM: 4.4, narrowerM: 0.2 },
     windows: { offsetM: 3.1, halfWidthM: 0.6, sillM: 1.5, tallM: 2.3 },
     band: { yM: 6.15, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
     wave: { yM: 8.35, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },

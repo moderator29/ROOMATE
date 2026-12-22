@@ -33,6 +33,12 @@ export interface GaitManner {
   readonly chest: number;
   /** Degrees his weight sinks forward and comes back after each foot lands, a beat late: a belly. */
   readonly heft: number;
+  /** Degrees his arms hang out from his sides on the move: clear of a big body. */
+  readonly arms: number;
+  /** How far his body drops as each heel lands, metres: a weight put down. */
+  readonly thud: number;
+  /** How big his belly is, 0 to 1: it follows his hips a beat late (`FUR_LIFE.belly`). */
+  readonly belly: number;
   /** How heavily he starts, stops and turns: over 1 is a bigger, slower gathering and settle. */
   readonly heavy: number;
   /** How far each foot lands out to its own side, as a share of his height; under 0 is feet on a line. */
@@ -50,6 +56,9 @@ export const PLAIN_MANNER: GaitManner = {
   head: 0,
   chest: 0,
   heft: 0,
+  arms: 0,
+  thud: 0,
+  belly: 0,
   heavy: 1,
   wide: 0,
 };
@@ -57,18 +66,21 @@ export const PLAIN_MANNER: GaitManner = {
 const manner = (own: Partial<GaitManner>): GaitManner => ({ ...PLAIN_MANNER, ...own });
 
 export const GAIT_MANNER: Readonly<Record<CharacterId, GaitManner>> = {
-  /* The heavy roll: slow steps, belly first, the weight going right over each foot. */
+  /* The heavy roll: slow steps, the weight going right over each foot, and a belly that gets there after him. */
   boss: manner({
     quick: 0.84,
     bounce: 0.9,
     heft: 5,
-    armSwing: 0.8,
+    armSwing: 1.2,
     twist: 1.5,
-    lean: -3,
-    roll: 7,
-    head: -3,
+    lean: -8,
+    roll: 8,
+    arms: 22,
+    thud: 0.02,
+    belly: 1,
+    head: 2,
     heavy: 1.35,
-    wide: 0.034,
+    wide: 0.036,
   }),
   /* Tidy and a little hurried: the rent is due. */
   billpayer: manner({ quick: 1.06, armSwing: 0.9, lean: 2 }),
@@ -164,5 +176,6 @@ export function ladenManner(own: GaitManner, weight: number): GaitManner {
     armSwing: less(own.armSwing, LADEN.armSwing),
     twist: less(own.twist, LADEN.twist),
     bounce: less(own.bounce, LADEN.bounce),
+    arms: less(own.arms, 0),
   };
 }

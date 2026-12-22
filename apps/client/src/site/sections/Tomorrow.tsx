@@ -2,7 +2,7 @@
  * Nine at night: the wall calendar, and why anybody comes back.
  *
  * Scrolling tears the pages off, from the first day to the hundredth. The
- * days that pay are the game's own (`DAILY_STREAK`); `copy/story.test.ts`
+ * days are the ones the game marks (`DAILY_STREAK`); `copy/story.test.ts`
  * holds the page to them. Pressing the calendar tears one page by hand.
  */
 
@@ -85,19 +85,16 @@ export function Tomorrow(): React.JSX.Element {
         <div className={styles.words}>
           <SectionHead id="tomorrow-title" title={TOMORROW.title} className={styles.head} />
           <p className={styles.lede}>{TOMORROW.lede}</p>
-          <ul className={styles.paid} aria-label={TOMORROW.paidLabel}>
-            {TOMORROW.pages
-              .filter((one) => one.coins !== null)
-              .map((one) => (
-                <li
-                  key={one.day}
-                  className={cx(page !== undefined && page.day >= one.day && styles.had)}
-                >
-                  <b>{one.coins}</b>
-                  <span>{TOMORROW.after(one.day)}</span>
-                </li>
-              ))}
-          </ul>
+          <ol className={styles.days} aria-label={TOMORROW.daysLabel}>
+            {TOMORROW.pages.map((one) => (
+              <li
+                key={one.day}
+                className={cx(page !== undefined && page.day >= one.day && styles.had)}
+              >
+                {one.day}
+              </li>
+            ))}
+          </ol>
         </div>
 
         <button
@@ -131,11 +128,6 @@ export function Tomorrow(): React.JSX.Element {
               <span className={styles.day}>{TOMORROW.day}</span>
               <span className={styles.number}>{one.day}</span>
               <span className={styles.line}>{one.line}</span>
-              {one.coins === null ? null : (
-                <span className={styles.coins}>
-                  <b>{one.coins}</b> {TOMORROW.coins}
-                </span>
-              )}
             </span>
           ))}
         </button>

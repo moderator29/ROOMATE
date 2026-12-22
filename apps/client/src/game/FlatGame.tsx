@@ -70,6 +70,7 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import { LocalPlayer } from '../scene/LocalPlayer.tsx';
 import { driveNow, resolveDrive } from '../input/drive.ts';
 import { CharacterSunburn } from '../scene/lighting/characterEnv.ts';
+import { cancelKnock, knockSpot, knockWalk, startKnock } from './playerKnock.ts';
 import { useFootwearSwap } from './useFootwearSwap.ts';
 import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
@@ -412,11 +413,13 @@ export function FlatGame({
         const drive = resolveDrive({
           own,
           held,
-          approach: inFlat ? game.autoWalk() : null,
+          /* A knock is a walk to something he chose to use, like any other. */
+          approach: knockWalk(motion.current) ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
+        if (held || drive.dropApproach) cancelKnock();
         if (drive.dropApproach) game.cancelApproach();
         driveNow.driver = drive.driver;
         perfStats.driver = drive.driver;
@@ -672,8 +675,23 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          playSound('knock');
-          refuse(knockLine(neighbour, clock.minuteOfDay / 60));
+          const line = knockLine(neighbour, useGameStore.getState().clock.minuteOfDay / 60);
+          const door = interior.objects.find((object) => object.id === portal.objectId);
+          const spot = door === undefined ? null : knockSpot(door, characterId);
+          if (spot === null) {
+            playSound('knock');
+            refuse(line);
+            return;
+          }
+          startKnock(
+            spot,
+            () => {
+              playSound('knock');
+            },
+            () => {
+              refuse(line);
+            },
+          );
           return;
         }
         // A shut door rattles; it does not beep.
@@ -698,7 +716,7 @@ export function FlatGame({
       if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
       take(portal, performance.now(), landingFor(portal));
     },
-    [take, refuse, inMend, pushToast],
+    [take, refuse, inMend, pushToast, interior, characterId],
   );
 
   /** A refusal is read and then gone; it does not sit on screen. */

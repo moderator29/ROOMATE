@@ -11,6 +11,7 @@
 
 import type { Expression } from '../face/expressions.js';
 import type { ActingClip } from './authored.js';
+import { DOOR_KNOCK_RAPS } from './knock.js';
 import { carHipOverFloor } from '../transit/heroCar.js';
 import { ARMS_UP_V, L_HAND_ON_HIP, SEAT_HIP_M, SIT_LEGS, STAND, carLegs, hipAt, k } from './kit.js';
 import type { AuthoredClipDef, KeyPose } from './keys.js';
@@ -33,6 +34,26 @@ export const SEATED: KeyPose = {
   lFore: { dir: [0.04, -0.55, 0.83] },
   rFore: { dir: [-0.04, -0.55, 0.83] },
   lHand: { x: 30 },
+  rHand: { x: 30 },
+};
+
+/*
+ * A knock. His arms are short and his muzzle is long, so square on it was
+ * his nose that met the door: he turns the knocking shoulder to it, holds
+ * his head back, and the knuckles get there first.
+ */
+const KNOCK_BACK: KeyPose = {
+  spine: { x: -4, y: 24 },
+  head: { x: -2, y: -18 },
+  rArm: { dir: [-0.25, -0.3, 0.92] },
+  rFore: { dir: [0.05, 0.85, 0.52] },
+  rHand: { x: -10 },
+};
+const KNOCK_RAP: KeyPose = {
+  spine: { x: 0, y: 30 },
+  head: { x: -4, y: -22 },
+  rArm: { dir: [-0.12, 0.0, 0.99] },
+  rFore: { dir: [0.0, 0.12, 0.99] },
   rHand: { x: 30 },
 };
 
@@ -547,69 +568,28 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
     ],
   },
   /*
-   * A knock at a door, facing it: the fist comes up to chest height, the
-   * forearm swings in and raps three times (the elbow drives it, the body
-   * leans in a touch on each rap), then the paw drops and he waits square
-   * to the door, hands down, head up. 2.8 s, played once.
+   * A knock at a door, facing it: the shoulder turns in, the fist comes up,
+   * the forearm raps four times on the recording's own beat
+   * (`DOOR_KNOCK_RAPS`), then the paw drops and he waits square to the door,
+   * hands down, head up. Played once.
    */
   'door-knock': {
-    seconds: 2.8,
+    seconds: DOOR_KNOCK_RAPS.seconds,
     loop: false,
     keys: [
       k(0, STAND, { head: { x: 2 } }),
-      k(0.35, STAND, {
-        spine: { x: 3 },
-        head: { x: 2 },
-        rArm: { dir: [-0.2, -0.45, 0.87] },
-        rFore: { dir: [-0.12, 0.55, 0.83] },
-        rHand: { x: -10 },
-      }),
-      k(0.55, STAND, {
-        spine: { x: 7 },
-        head: { x: 3 },
-        rArm: { dir: [-0.14, -0.3, 0.94] },
-        rFore: { dir: [-0.05, 0.1, 0.99] },
-        rHand: { x: -14 },
-        at: [0, 0, 0.02],
-      }),
-      k(0.78, STAND, {
-        spine: { x: 3 },
-        head: { x: 2 },
-        rArm: { dir: [-0.2, -0.45, 0.87] },
-        rFore: { dir: [-0.12, 0.55, 0.83] },
-        rHand: { x: -10 },
-      }),
-      k(1.02, STAND, {
-        spine: { x: 7 },
-        head: { x: 3 },
-        rArm: { dir: [-0.14, -0.3, 0.94] },
-        rFore: { dir: [-0.05, 0.1, 0.99] },
-        rHand: { x: -14 },
-        at: [0, 0, 0.02],
-      }),
-      k(1.25, STAND, {
-        spine: { x: 3 },
-        head: { x: 2 },
-        rArm: { dir: [-0.2, -0.45, 0.87] },
-        rFore: { dir: [-0.12, 0.55, 0.83] },
-        rHand: { x: -10 },
-      }),
-      k(1.49, STAND, {
-        spine: { x: 7 },
-        head: { x: 3 },
-        rArm: { dir: [-0.14, -0.3, 0.94] },
-        rFore: { dir: [-0.05, 0.1, 0.99] },
-        rHand: { x: -14 },
-        at: [0, 0, 0.02],
-      }),
-      k(1.85, STAND, {
-        spine: { x: 2 },
-        head: { x: 2 },
+      ...Array.from({ length: DOOR_KNOCK_RAPS.count }, (_, i) => {
+        const at = DOOR_KNOCK_RAPS.soundAt + i * DOOR_KNOCK_RAPS.every;
+        return [k(at - DOOR_KNOCK_RAPS.every / 2, STAND, KNOCK_BACK), k(at, STAND, KNOCK_RAP)];
+      }).flat(),
+      k(1.65, STAND, {
+        spine: { x: 0, y: 8 },
+        head: { x: 0, y: -6 },
         rArm: { dir: [-0.2, -0.7, 0.68] },
         rFore: { dir: [-0.1, 0.4, 0.9] },
       }),
-      k(2.3, STAND, { head: { x: 2 } }),
-      k(2.8, STAND, { head: { x: 2 } }),
+      k(2.0, STAND, { head: { x: 2 } }),
+      k(DOOR_KNOCK_RAPS.seconds, STAND, { head: { x: 2 } }),
     ],
   },
   /* Every button on the panel, fast, the paw hopping up the column. */

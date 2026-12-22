@@ -17,6 +17,7 @@
 
 import type { Blocking, DirectedLine, PlanPoint } from '../comedy/directed.js';
 import type { ReelScript } from '../comedy/film.js';
+import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
 import type { MeetSlotTake, SlotStage } from './meetSlots.js';
 
 const NO_STAGE: SlotStage = { devices: [], sweeps: [], floor: {}, things: [] };
@@ -50,7 +51,8 @@ function said(who: DirectedLine['who'], from: number, seconds: number, text: str
 /* ------------------------------------------------------------ next door */
 
 const DOOR_3B: PlanPoint = [12.6, 1.05];
-const AT_3C: PlanPoint = [10.95, 1.45];
+/** At arm's length off 3C's leaf (its face is at 0.22), so his knuckles land on it. */
+const AT_3C: PlanPoint = [10.95, 0.22 + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M)];
 /** A step back and aside as the door opens, so the lens sees them both. */
 const ASIDE_3C: PlanPoint = [11.4, 1.55];
 const IN_3C: PlanPoint = [10.9, 0.72];
@@ -76,7 +78,7 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
         blocking: [
           { from: 0, to: 0.5, at: DOOR_3B, facing: 0 },
           { from: 0.5, to: KNOCK, path: [DOOR_3B, [12.1, 1.7], AT_3C] },
-          /* Facing 3C: three soft raps with the knuckles, then he waits square to it. */
+          /* Facing 3C: four soft raps with the knuckles, then he waits square to it. */
           {
             from: KNOCK,
             to: OPENS,
@@ -172,11 +174,8 @@ export const MEET_NEXTDOOR: MeetSlotTake = {
   sounds: [
     { at: 0, sound: 'door-open' },
     { at: 1.7, sound: 'door-close' },
-    /* Two or three knuckle taps, soft: under the music and the room. */
-    /* The three raps of `door-knock`, on its fist beats, kept soft. */
-    { at: KNOCK + 0.55, sound: 'knock', gain: 0.22 },
-    { at: KNOCK + 1.02, sound: 'knock', gain: 0.2 },
-    { at: KNOCK + 1.49, sound: 'knock', gain: 0.22 },
+    /* The recording is all four raps of `door-knock`: once, on the first, soft under the room. */
+    { at: KNOCK + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.22 },
     { at: OPENS - 0.25, sound: 'door-unlock', gain: 0.4 },
     { at: OPENS, sound: 'door-open', gain: 0.5 },
   ],

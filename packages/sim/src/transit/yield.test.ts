@@ -290,6 +290,20 @@ describe('walking into a vehicle', () => {
     expect(me.x).toBeLessThan(box.minX);
   });
 
+  it('is still solid to one it has brushed against, who can step away', () => {
+    const start = { x: box.minX - MOVEMENT.radius + 0.02, z: 0, facing: Math.PI / 2, speed: 0 };
+    const walk = (x: number): number => {
+      let me = start;
+      for (let i = 0; i < 60; i += 1) {
+        const walls = withVehicles({ boxes: [], arena }, [box], me.x, me.z, MOVEMENT.radius, 3);
+        me = stepMovement(me, { x, z: 0, run: true }, 1 / 30, walls);
+      }
+      return me.x;
+    };
+    expect(walk(1)).toBeLessThan(box.minX);
+    expect(walk(-1)).toBeLessThan(start.x - 1);
+  });
+
   it('never traps one the van came on to the road over', () => {
     const walls = withVehicles({ boxes: [], arena }, [box], 0, 0, MOVEMENT.radius, 3);
     expect(walls.boxes).toHaveLength(0);

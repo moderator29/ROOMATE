@@ -51,6 +51,16 @@ const ClipSheet = lazy(async () => {
   return { default: module.ClipSheet };
 });
 
+const SeatSheet = lazy(async () => {
+  const module = await import('./SeatSheet.tsx');
+  return { default: module.SeatSheet };
+});
+
+const DoorSheet = lazy(async () => {
+  const module = await import('./DoorSheet.tsx');
+  return { default: module.DoorSheet };
+});
+
 const Showcase = lazy(async () => {
   const module = await import('./Showcase.tsx');
   return { default: module.Showcase };
@@ -105,6 +115,22 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <Showcase query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('seats')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <SeatSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('doorwalk')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <DoorSheet query={query} />
       </Suspense>
     );
   }

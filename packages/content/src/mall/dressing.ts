@@ -38,6 +38,8 @@ export interface MallDressingPiece {
   readonly part: string;
   /** Level of detail served: 0 full, 1 half, 2 far. */
   readonly level: 0 | 1 | 2;
+  /** The level served past `fromM` metres from the camera. Left out: the one level at any distance. */
+  readonly further?: { readonly level: 1 | 2; readonly fromM: number };
   /** Whether it throws a shadow: furniture does, plants and signs do not. */
   readonly shadow: boolean;
   readonly places: readonly MallPlacement[];

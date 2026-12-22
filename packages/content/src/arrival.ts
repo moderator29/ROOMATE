@@ -7,4 +7,6 @@
  */
 export const MODEL_ARRIVAL = {
   fadeMs: 250,
+  /** The most of the fade one frame may use up: his first is a long one, and used to be all of it. */
+  fadeStepMs: 50,
 } as const;

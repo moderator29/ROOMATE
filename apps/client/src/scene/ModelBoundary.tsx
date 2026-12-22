@@ -11,8 +11,9 @@ import {
   type RefObject,
 } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { Group } from 'three';
+import type { Group, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
+import { sendSome, texturesUnder } from '../perf/sendTextures.ts';
 import { perfStats } from '../perf/stats.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
 import { drawWith, seeThrough, wear, type Swap } from './arriveSwap.ts';
@@ -135,11 +136,12 @@ function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Where a late model is: just here, having its shaders built, or fading up. */
+/** Where a late model is: just here, having its shaders built, its pictures sent, or fading up. */
 type Arrival =
   | { readonly at: 'landed' }
   | { readonly at: 'compiling' }
-  | { readonly at: 'fading'; start: number; readonly swaps: readonly Swap[] };
+  | { readonly at: 'sending'; readonly queue: Texture[]; readonly swaps: readonly Swap[] }
+  | { readonly at: 'fading'; faded: number; readonly swaps: readonly Swap[] };
 
 /**
  * True under a film: its models are there on the frame they load. A film is
@@ -155,7 +157,7 @@ export const ShownAtOnce = createContext(false);
  * clones, worn only inside the draw (`arriveSwap.ts`). A mesh whose material
  * was changed meanwhile keeps the new one.
  *
- * It stays hidden until its shaders are built. A see-through copy is a
+ * It stays hidden until its shaders are built and its textures are on the card. A see-through copy is a
  * different shader from the solid one, so an arrival used to stop two frames
  * dead: one as the fade began and one as it ended.
  */
@@ -191,7 +193,7 @@ function ArriveFade({
     };
   }, [waited, filmed, get]);
 
-  useFrame(({ gl, camera, scene, clock }) => {
+  useFrame(({ gl, camera, scene }, delta) => {
     const now = arrival.current;
     const root = group.current;
     if (now === null || root === null || now.at === 'compiling') return;
@@ -207,20 +209,27 @@ function ArriveFade({
       const clear = swaps.length === 0 ? null : build();
       takeOff();
       if (swaps.length > 0) stopFading.current = drawWith(scene, swaps);
-      const show = (): void => {
+      const send = (): void => {
         /* Gone, or landed again, while the shaders were building. */
         if (arrival.current !== compiling) return;
-        root.visible = true;
-        arrival.current = swaps.length === 0 ? null : { at: 'fading', start: -1, swaps };
+        arrival.current = { at: 'sending', queue: texturesUnder(root), swaps };
       };
       /* A build that fails is shown anyway: the draw reports it as it always has. */
-      Promise.all([solid, clear]).then(show, show);
+      Promise.all([solid, clear]).then(send, send);
       return;
     }
 
-    const time = clock.elapsedTime * 1000;
-    if (now.start < 0) now.start = time;
-    const t = Math.min(1, (time - now.start) / MODEL_ARRIVAL.fadeMs);
+    if (now.at === 'sending') {
+      if (!sendSome(gl, now.queue, performance.now())) return;
+      root.visible = true;
+      arrival.current =
+        now.swaps.length === 0 ? null : { at: 'fading', faded: 0, swaps: now.swaps };
+      return;
+    }
+
+    /* The frame that first drew him is a long one, and must not be the whole of the fade. */
+    now.faded += Math.min(delta * 1000, MODEL_ARRIVAL.fadeStepMs);
+    const t = Math.min(1, now.faded / MODEL_ARRIVAL.fadeMs);
     const eased = t * t * (3 - 2 * t);
     for (const swap of now.swaps) {
       swap.clones.forEach((clone, i) => {

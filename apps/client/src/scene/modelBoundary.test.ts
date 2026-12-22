@@ -36,7 +36,7 @@ interface Stage {
   /** The driver has built every shader asked for so far. */
   readonly built: () => Promise<void>;
   /** One frame; what the model wore while it was drawn, or null if it was not. */
-  readonly frame: () => Promise<{ readonly opacity: number } | null>;
+  readonly frame: (ms?: number) => Promise<{ readonly opacity: number } | null>;
 }
 
 async function stage(
@@ -100,10 +100,10 @@ async function stage(
         for (const done of builds.splice(0)) done();
         await Promise.resolve();
       }),
-    frame: async () => {
+    frame: async (ms = 1000 / 30) => {
       await act(async () => {
-        now += 1 / 30;
-        vi.advanceTimersByTime(1000 / 30);
+        now += ms / 1000;
+        vi.advanceTimersByTime(ms);
         getState().advance(now);
         await Promise.resolve();
       });
@@ -133,5 +133,16 @@ describe('a late model', () => {
     expect((await page.frame())?.opacity).toBe(0);
     for (let t = 0; t < MODEL_ARRIVAL.fadeMs; t += 1000 / 30) await page.frame();
     expect((await page.frame())?.opacity).toBe(1);
+  });
+
+  it('still fades when his first frame took longer than the whole fade', async () => {
+    const page = await stage('demand');
+    await page.land();
+    await page.frame();
+    await page.built();
+    await page.frame();
+    const after = (await page.frame(MODEL_ARRIVAL.fadeMs * 3))?.opacity ?? 1;
+    expect(after).toBeGreaterThan(0);
+    expect(after).toBeLessThan(0.5);
   });
 });

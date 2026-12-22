@@ -4325,3 +4325,11 @@ The independent audit found play money living in the browser (`profile.coinsMino
 - **Alone, no random scene starts until the player has walked, played 20 seconds of this visit and finished the coach's first two steps** (`COMEDY_TUNING.arrival`, `game/arrival.ts`). The director does not roll at all before then; its first look comes at least 3 sim minutes later, at a minute drawn from the flat's seed. Promised scenes keep their own hour but wait out the 20 seconds too.
 - **Why it happened every time:** a player's flat used the fixed seed `flat-3b`, so the 30% roll on the first tick gave the same scene in second 0 of every new session. A player's visit now draws its own dice; the comedy seed is kept in the flat's save. Tests and previews still name a seed.
 - **While an answer is owed the HUD dims in place**: a press on a resting key nudges the sheet, he slows to a stand, world prompts step out, pause stays live, and the sheet says how long before the game answers for the player.
+
+## 22 December 2026: the landing, round two (lane `d22-landing2`)
+
+- **Places are shown best photograph first.** Fairlight Square leads, then the glass house, the mall and the station (graded, nothing painted), then the ones waiting to be shot again, then the unphotographed. Why: the media lane's ruling, and the strip opened on a place with no picture.
+- **A place with no photograph keeps its frame and says so.** No stand-in picture and no hidden card.
+- **The landing gained a stop at 10:00, "A day, in theory".** It uses no pictures on purpose, so it cannot fall foul of the picture rule, and every figure in it is tested against the game's tables.
+- **The hero was not touched.** It is a layered composite on the record as retouched; rebuilding it round a single clean frame waits for that frame, so no second code path was written for a picture that does not exist.
+- **No quiz, trailer or new character picture this round**: new close-ups of the cast wait for the Boss's colour fix.

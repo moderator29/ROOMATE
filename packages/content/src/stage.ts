@@ -100,6 +100,71 @@ export const STAGE_SETS = {
 export type StageSet = keyof typeof STAGE_SETS;
 
 /**
+ * The moving-in set (22 December): the hall of the flat on the evening he
+ * arrives. An ink wall, a warm oak floor, the front door standing open with
+ * the light of the landing behind it, and his boxes not yet unpacked. It is
+ * a stage set, not a room of the game: nothing here is walked on.
+ *
+ * Metres, with the raccoon standing at the origin and facing the camera.
+ */
+export const STAGE_HOME = {
+  wall: {
+    z: -1.45,
+    width: 14,
+    height: 4.2,
+    colour: '#1b2a57',
+    high: '#0d1730',
+    glow: '#ffcf7a',
+    /** The dado rail's height, and the width of a panel under it. */
+    dado: 0.98,
+    panel: 0.62,
+  },
+  skirting: { height: 0.14, depth: 0.04, colour: '#d9d2c4' },
+  /** The open doorway: its middle, width and height, and the light in it. */
+  door: {
+    x: 0.92,
+    width: 0.92,
+    height: 2.06,
+    frame: 0.09,
+    frameColour: '#efe8da',
+    light: '#ffe2a3',
+    lightLow: '#ffb84d',
+    /** The landing's woodwork against its light: the rail and the boards. */
+    deep: '#7a4a1c',
+    leaf: '#22366c',
+    handle: '#ffc02e',
+  },
+  floor: {
+    size: 14,
+    plank: 0.16,
+    board: 1.35,
+    light: '#a9763f',
+    dark: '#7a4f27',
+    seam: '#3f2812',
+    /** How far the door's light reaches across the boards, and its warmth. */
+    spill: 2.6,
+    spillColour: '#ffd9a0',
+    /** The room falls away into ink beyond this many metres from him. */
+    falloff: 2.5,
+    shade: '#0d1730',
+  },
+  /** His boxes: middle on the floor, size, and a turn in radians. */
+  boxes: [
+    { at: [-0.98, -0.78], size: [0.56, 0.5, 0.5], turn: 0.22 },
+    { at: [-1.02, -0.8], size: [0.42, 0.34, 0.4], turn: -0.16, on: 0.5 },
+    { at: [-0.5, -1.1], size: [0.36, 0.3, 0.34], turn: 0.5 },
+    { at: [-2.1, -0.9], size: [0.6, 0.44, 0.5], turn: -0.3 },
+    { at: [2.3, -0.7], size: [0.5, 0.4, 0.46], turn: 0.4 },
+    { at: [2.26, -0.72], size: [0.36, 0.3, 0.34], turn: -0.2, on: 0.4 },
+  ],
+  card: '#c79a63',
+  cardShade: '#a67c4b',
+  tape: '#ead9ae',
+  /** A lamp already plugged in, out where a wide screen can see it. */
+  lamp: { x: -2.75, z: -1.05, height: 1.5, shade: '#ffd27a', pole: '#2a3a6e' },
+} as const;
+
+/**
  * The faintest sense of a place behind him on a set: the line where the wall
  * meets the floor, and a doorway of light he has just come through. Fractions
  * of the canvas height, measured from its foot. Nothing else: no furniture,
@@ -305,8 +370,12 @@ export const STAGE_SHOW = {
   sweepMinHeight: 280,
   /** The settle on entry, in milliseconds, and how far he rises into it. */
   entryMs: 620,
-  entryRise: 0.08,
-  entryScale: 0.93,
+  /**
+   * The arrival: he drops the last `drop` metres onto the stage, lands at
+   * `land` of the way through `ms`, and his weight settles (`squash` of his
+   * height, given back to his width) over the rest.
+   */
+  entry: { ms: 760, drop: 0.2, land: 0.58, squash: 0.07 },
   /** The turntable: how far it swings either side, in radians, and how slowly. */
   turntableRadians: 0.16,
   turntableSeconds: 16,

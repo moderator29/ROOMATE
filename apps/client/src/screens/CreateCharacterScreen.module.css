@@ -19,7 +19,12 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding: calc(var(--safe-top) + var(--rm-sp-2)) var(--rm-sp-2) 0;
+  /* The hall runs to the edges of the screen: he is somewhere, not in a card. */
+  padding: 0;
+}
+
+.hero {
+  border-radius: 0;
 }
 
 .plate {
@@ -30,7 +35,7 @@
 
 .top {
   position: absolute;
-  top: var(--rm-sp-3);
+  top: calc(var(--safe-top) + var(--rm-sp-3));
   right: var(--rm-sp-3);
   left: var(--rm-sp-3);
   display: flex;
@@ -55,8 +60,13 @@
   animation: named var(--rm-dur-base) var(--rm-ease-out) both;
 }
 
+.count {
+  composes: label from '../kit/type.module.css';
+  color: var(--rm-earned);
+}
+
 .who {
-  composes: title from '../kit/type.module.css';
+  composes: display from '../kit/type.module.css';
 }
 
 .tagline {

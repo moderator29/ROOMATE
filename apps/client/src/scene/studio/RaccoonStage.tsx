@@ -14,7 +14,7 @@
  * replaces rendered the model a second time into a depth target every frame.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { BufferAttribute, BufferGeometry, MathUtils, Mesh, Vector3, type Group } from 'three';
@@ -50,6 +50,7 @@ import { WornItems } from '../WornItems.tsx';
 import { useFramesUntil } from './useFramesUntil.ts';
 import { StudioGround } from './StudioGround.tsx';
 import { StudioLights } from './StudioLights.tsx';
+import { MoveInSet } from './MoveInSet.tsx';
 import { StudioSweep } from './StudioSweep.tsx';
 import { tuneCharacterMaterials } from './characterMaterial.ts';
 import { applyPose, breathAt, resolvePose, settleAt, weightShiftAt } from './idlePose.ts';
@@ -109,6 +110,10 @@ const LENS = {
     STAGE_SHOW.lens.fill /
     (2 * Math.tan(((STAGE_SHOW.lens.fov / 2) * Math.PI) / 180)),
 } as const;
+
+/** A player who has asked for less motion gets him standing, with no drop. */
+const CALM =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** How finely, and how far, the camera steps back to clear a screen's keys. */
 const HEADROOM_STEP = 1.02;
@@ -296,6 +301,8 @@ function Model({
     // The files do not honour the model contract, so the raccoon is measured
     // and seated once the mixer has posed it, exactly as the world rig does.
     if (!seated.current) {
+      // No raccoon, no shadow: the ground waits for him as well.
+      if (animated) settle.current = 0;
       // A still stage draws on demand; it keeps asking until he is seated.
       state.invalidate();
       frames.current += 1;
@@ -356,19 +363,31 @@ function Model({
     const shown = breath.current;
     if (!shown) return;
 
-    // The settle: he rises the last few centimetres into the stage rather
-    // than appearing in it.
+    // The settle: his ground and shadow come up as he lands.
     const eased = animated
       ? settleAt((state.clock.elapsedTime - landedAt.current) * 1000, STAGE_SHOW.entryMs)
       : 1;
     settle.current = eased;
-    const scale = STAGE_SHOW.entryScale + (1 - STAGE_SHOW.entryScale) * eased;
-    shown.scale.setScalar(scale);
+    // The arrival: he drops onto the stage and his weight settles.
+    const entry = STAGE_SHOW.entry;
+    const through =
+      animated && !CALM
+        ? MathUtils.clamp(((state.clock.elapsedTime - landedAt.current) * 1000) / entry.ms, 0, 1)
+        : 1;
+    const fall = Math.min(1, through / entry.land);
+    const give = Math.sin(
+      Math.PI * MathUtils.clamp((through - entry.land) / (1 - entry.land), 0, 1),
+    );
+    shown.scale.set(
+      1 + entry.squash * 0.5 * give,
+      1 - entry.squash * give,
+      1 + entry.squash * 0.5 * give,
+    );
 
     // Breathing, and the weight moving from one foot to the other.
     const clock = animated ? state.clock.elapsedTime : 0;
     const shift = weightShiftAt(clock);
-    shown.position.y = breathAt(clock) - STAGE_SHOW.entryRise * (1 - eased);
+    shown.position.y = breathAt(clock) + entry.drop * (1 - fall * fall);
     shown.position.x = shift.x;
     shown.rotation.z = shift.roll;
   });
@@ -397,18 +416,33 @@ function Model({
  * there would be a photographer's backdrop hung in the middle of the
  * screen. The ground and the lights travel with him everywhere.
  */
+/** A built set behind him, in place of the sweep of light. */
+export type StagePlace = 'home';
+
 function Studio({
   settle,
   set,
+  place,
 }: {
   readonly settle: Settle;
   readonly set: StageSet | undefined;
+  readonly place: StagePlace | undefined;
 }): React.JSX.Element {
   const size = useThree((state) => state.size);
   const route = useRouter((state) => state.route);
   const aspect = size.height > 0 ? size.width / size.height : 1;
   const sweep =
     set !== undefined || (route === 'raccoon' && size.height >= STAGE_SHOW.sweepMinHeight);
+  /* A built place stands in for the sweep; his contact shadow stays, the lit pool does not. */
+  if (place === 'home') {
+    return (
+      <>
+        <StudioLights />
+        <MoveInSet />
+        <StudioGround settle={settle} pool={false} set="ink" />
+      </>
+    );
+  }
   return (
     <>
       <StudioLights />
@@ -455,6 +489,8 @@ export interface RaccoonStageProps {
    * the screen behind is the backdrop.
    */
   readonly set?: StageSet | undefined;
+  /** Stand him in a built place: `home` is the hall of the flat as he moves in. */
+  readonly place?: StagePlace | undefined;
 }
 
 /** One raccoon on a transparent canvas, sized by its container. */
@@ -470,6 +506,7 @@ export function RaccoonStage({
   headroom,
   onFramed,
   set,
+  place,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
   // A still card has no settle to play: its ground is there from the first frame.
@@ -489,21 +526,24 @@ export function RaccoonStage({
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
       <Framing headroom={headroom} onFramed={onFramed} />
-      <Studio settle={settle} set={set} />
+      <Studio settle={settle} set={set} place={place} />
       {/* A new raccoon is a new Model, so he is measured and seated afresh. */}
-      <Model
-        key={characterId}
-        characterId={characterId}
-        url={model}
-        animated={animated}
-        clip={clip}
-        turn={turn}
-        rock={rock}
-        worn={worn}
-        settle={settle}
-        onStats={onStats}
-        onSeated={onSeated}
-      />
+      {/* His own wait: while a new raccoon's file loads, the set he walks into stays up. */}
+      <Suspense fallback={null}>
+        <Model
+          key={characterId}
+          characterId={characterId}
+          url={model}
+          animated={animated}
+          clip={clip}
+          turn={turn}
+          rock={rock}
+          worn={worn}
+          settle={settle}
+          onStats={onStats}
+          onSeated={onSeated}
+        />
+      </Suspense>
     </Canvas>
   );
 }

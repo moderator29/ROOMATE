@@ -13,7 +13,8 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { seated } from './seated.ts';
 
-const [base, outDir, sizeList = '390x844,360x740,844x390,1440x900'] = process.argv.slice(2);
+const [base, outDir, sizeList = '390x844,360x740,844x390,1440x900', arrival = ''] =
+  process.argv.slice(2);
 if (base === undefined || outDir === undefined) {
   console.error('Usage: tsx tools/design/shoot-create.ts <baseUrl> <outDir> [sizes]');
   process.exit(1);
@@ -61,6 +62,22 @@ for (const size of sizeList.split(',')) {
   await shot('who');
 
   await page.getByTestId('pedestal-freeloader').click();
+  /*
+   * The arrival, as a run of stills of the stage: taken as fast as the page
+   * gives them, each named for the milliseconds since the press.
+   */
+  if (arrival === 'arrival') {
+    const pressed = Date.now();
+    for (let frame = 0; frame < 10; frame += 1) {
+      const at = Date.now() - pressed;
+      await page.screenshot({
+        path: join(outDir, `arrival-${size}-${String(frame).padStart(2, '0')}-${String(at)}ms.jpg`),
+        type: 'jpeg',
+        quality: 80,
+        clip: { x: 0, y: 0, width, height: Math.round(height * 0.72) },
+      });
+    }
+  }
   // The stage drops its ready mark for the new raccoon on the next render.
   await page
     .waitForFunction(

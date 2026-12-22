@@ -47,6 +47,8 @@ export interface RaccoonStageProps {
    * the interface's palette. Off where the screen itself is the backdrop.
    */
   readonly plate?: boolean;
+  /** Stand him in a built place instead of on a set: `home` is the hall as he moves in. */
+  readonly place?: 'home' | undefined;
   /** Hold him on one frame: no idle, no blink. For a still picture or a measurement. */
   readonly still?: boolean;
   /** Drag, or the arrow keys, turn him round. */
@@ -84,6 +86,7 @@ export function RaccoonStage({
   worn,
   ground = 'day',
   plate = true,
+  place,
   still: held = false,
   interactive = true,
   pose = 'idle',
@@ -99,6 +102,11 @@ export function RaccoonStage({
   const startYaw = useRef(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  /*
+   * True once a raccoon has stood here. After that the stage never goes dark
+   * for a change of raccoon: the place stays up and the next one arrives in it.
+   */
+  const [arrived, setArrived] = useState(false);
   const [top, setTop] = useState<number | undefined>(undefined);
   const framed = useCallback((topPx: number) => {
     setTop(Math.round(topPx));
@@ -138,6 +146,7 @@ export function RaccoonStage({
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         setReady(true);
+        setArrived(true);
       });
     });
   }, []);
@@ -185,7 +194,7 @@ export function RaccoonStage({
           }
         : {})}
     >
-      {ready ? null : (
+      {ready || arrived ? null : (
         /* Keyed, so a change of raccoon steps in rather than popping. */
         <div className={cx(styles.layer, styles.swap)} key={characterId}>
           {portrait}
@@ -194,7 +203,7 @@ export function RaccoonStage({
       <div className={styles.layer}>
         <ErrorBoundary fallback={<Failed onFail={fail} />} resetKey={characterId}>
           <Suspense fallback={null}>
-            <div className={cx(styles.lit, ready && styles.litIn)}>
+            <div className={cx(styles.lit, (ready || arrived) && styles.litIn)}>
               <Studio
                 characterId={characterId}
                 animated={inView && !held}
@@ -206,13 +215,14 @@ export function RaccoonStage({
                 headroom={headroom}
                 onFramed={framed}
                 set={plate ? ground : undefined}
+                place={place}
                 {...(build === undefined ? {} : { build })}
               />
             </div>
           </Suspense>
         </ErrorBoundary>
       </div>
-      {ready || still ? null : (
+      {ready || arrived || still ? null : (
         <div className={styles.wait}>
           <Progress label={name} bare />
         </div>

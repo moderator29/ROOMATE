@@ -289,7 +289,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const rows: Readonly<Record<Step, React.JSX.Element>> = { who, name: naming, look, vibe };
 
   return (
-    <Surface ground="day" className={styles.screen} testId="create-screen">
+    <Surface ground="ink" className={styles.screen} testId="create-screen">
       <section className={styles.stage} aria-label={chosen.name}>
         <div className={styles.plate}>
           <RaccoonStage
@@ -298,6 +298,9 @@ export function CreateCharacterScreen(): React.JSX.Element {
             worn={worn}
             build={build}
             headroom={KEYS_CLEAR}
+            ground="ink"
+            place="home"
+            className={styles.hero}
             testId="hero-preview"
           />
           {/* The keys keep to the corners: the middle of the top is his head's. */}
@@ -341,6 +344,12 @@ export function CreateCharacterScreen(): React.JSX.Element {
         </div>
         {/* Who he is, under his feet and never over them. Keyed, so a new raccoon's name arrives. */}
         <div className={styles.caption} key={characterId} aria-live="polite">
+          <p className={styles.count}>
+            {t('create.count', {
+              at: PLAYABLE_CHARACTERS.findIndex((one) => one.id === characterId) + 1,
+              of: PLAYABLE_CHARACTERS.length,
+            })}
+          </p>
           <h1 className={styles.who}>{chosen.name}</h1>
           <p className={styles.tagline}>{chosen.tagline}</p>
         </div>

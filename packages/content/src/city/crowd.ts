@@ -480,6 +480,12 @@ export const CROWD = {
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
     settlePasses: 8,
+    /**
+     * A gap this close to whole is whole. Without it a pair pushed exactly to
+     * its gap came out a rounding error short and was pushed again, so every
+     * tick ran all the passes: 8 of 8 measured, 2 with it (22 December).
+     */
+    settledMetres: 0.002,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -503,6 +509,8 @@ export const CROWD = {
      * pass behind and around the cast and never through them.
      */
     castClearMetres: 1.1,
+    /** And to a player, who walks at them: two bodies side by side, never one inside the other. */
+    playerClearMetres: 0.75,
   },
   /**
    * Where people stand once they get somewhere, and how many of them

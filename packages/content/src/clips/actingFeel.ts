@@ -134,6 +134,8 @@ export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
   sulking: POSE(12, 10, 16, -16, 16, 18, 35, 4),
   deadpan: POSE(0, 0, 2, 0, 0, 0, 0, 0),
   starstruck: POSE(-10, -12, -12, 10, 4, 20, 95, 0, 22),
+  /* Chin up to the bottle and nothing else: the arm is the drink clip's. */
+  drinking: POSE(-2, -4, -10, 3, 0, 0, 0, 0),
 };
 
 /** Seconds for the body to settle into a new feeling. */

@@ -69,7 +69,7 @@ uniform vec4 roomateFaceC;        // brow tilt, mouth curve, mouth open, mouth w
 uniform vec4 roomateFaceD;        // mouth skew, wobble, teeth, tongue
 uniform vec4 roomateFaceE;        // blush, sweat, sauce, seconds
 uniform vec4 roomateFaceF;        // peer over the shades, brow move, brow softness, mouth widening
-uniform vec4 roomateFaceG;        // tears, sparkle, spare, spare
+uniform vec4 roomateFaceG;        // tears, sparkle, cheeks in, spare
 
 float roomateHash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -201,7 +201,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   // Inside of the open mouth: lit just inside the lower lip, deep at the back.
   // The edge is soft in proportion to the opening, so it reads as lips round a hole, not a cut-out.
   float openD = max(max(p.y - upperY, lowerY - p.y), withinOpen);
-  float inside = roomateCover(openD, px, max(0.0008, height * 0.07));
+  float inside = roomateCover(openD, px, max(0.0008, height * 0.1));
   inside *= step(0.002, open);
   float depth = clamp((p.y - lowerY) / height, 0.0, 1.0);
   float rim = 1.0 - smoothstep(0.0, 0.55, depth);
@@ -211,9 +211,9 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   cavity *= 0.55 + 0.45 * shape;
   // The tongue: the top of a soft dome low in the mouth, back in the shade.
   vec2 tq = p - vec2(0.0, lowerY - height * 0.12);
-  float tongueIn = roomateCover(roomateEllipse(tq, vec2(ow * 0.42, height * 0.3 + 0.0005)), px, height * 0.16);
-  vec3 tongueCol = ${lin(tongueColour)} * (0.42 + 0.3 * smoothstep(0.0, 0.3, depth)) * (0.6 + 0.4 * shape);
-  cavity = mix(cavity, tongueCol, tongueIn * 0.75);
+  float tongueIn = roomateCover(roomateEllipse(tq, vec2(ow * 0.52, height * 0.36 + 0.0005)), px, height * 0.16);
+  vec3 tongueCol = ${lin(tongueColour)} * (0.6 + 0.35 * smoothstep(0.0, 0.3, depth)) * (0.6 + 0.4 * shape);
+  cavity = mix(cavity, tongueCol, tongueIn * 0.85);
   // Teeth: a narrow band under the upper lip, darker towards the corners. A grimace
   // (teeth past ${n(grittedTeeth)}) on a barely open mouth fills it; a talking hint never does.
   float gritted = (1.0 - smoothstep(0.18, 0.32, open)) * step(${n(grittedTeeth)}, roomateFaceD.z);
@@ -252,6 +252,18 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   // The lower lip catches the light along its top: it is a lip, with a front to it.
   float lowerLit = roomateCover(max(abs(p.y - (lowerY - thick * 0.55)) - thick * 0.22, withinOpen + ow * 0.2), px, thick * 0.3) * step(0.08, open);
   col = mix(col, col * 1.16 + vec3(0.02, 0.0, 0.0), lowerLit * 0.5 * mask);
+  // Drinking: the lips push out into a small ring round the rim, lit on top and shaded under,
+  // and each cheek beside them falls into a soft hollow.
+  float suck = roomateFaceG.z;
+  if (suck > 0.01) {
+    vec2 pr = vec2(roomateFaceMouth.y * 0.42, roomateFaceMouth.y * 0.3);
+    vec2 pq = p - vec2(0.0, my);
+    float pout = roomateCover(roomateEllipse(pq, pr), px, pr.y * 0.35) * (1.0 - lips);
+    col = mix(col, col * (0.86 + 0.24 * smoothstep(-pr.y, pr.y, pq.y)) + vec3(0.03, 0.006, 0.006), pout * suck * mask);
+    vec2 hollow = vec2(ax - roomateFaceMouth.y * 1.25, p.y - my - roomateFaceMouth.y * 0.12);
+    float hollowIn = roomateCover(roomateEllipse(hollow, vec2(roomateFaceMouth.y * 0.3, roomateFaceMouth.y * 0.5)), px, roomateFaceMouth.y * 0.28);
+    col = mix(col, col * 0.74, hollowIn * suck * mask);
+  }
   col = mix(col, ownMouth, roomateFaceFixed.w);
   rough = mix(rough, ownRough, roomateFaceFixed.w);
   // Tongue out at one corner: licking the lips.
@@ -418,13 +430,24 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
   {
     vec2 temple = vec2(roomateFaceBrow.x + roomateFaceBrow.z * 0.55 + 0.02, roomateFaceBrow.y - 0.015);
     temple = mix(temple, vec2(roomateFaceLens.x + roomateFaceLens.z + 0.01, lensTop + 0.035), hasLens);
-    vec2 s = p - vec2(temple.x, temple.y - 0.01 * fract(t * 0.35));
-    float drop = max(length(s) - 0.016, (s.y - 0.0) * 0.7 + abs(s.x) - 0.006);
-    drop = min(drop, max(length(s) - 0.016, -s.y));
-    float sw = roomateCover(drop, px, 0.0008) * step(0.0, p.x) * roomateFaceE.y;
-    col = mix(col, vec3(0.75, 0.9, 1.0), sw * mask);
-    rough = mix(rough, 0.08, sw);
-    roomateGlint += vec3(sw * mask * roomateCover(length(s - vec2(-0.005, 0.004)) - 0.004, px, 0.0004) * 0.6);
+    // It wells up, runs slowly down the temple and is gone before it starts again.
+    float run = fract(t * 0.14);
+    float wet = smoothstep(0.0, 0.18, run) * (1.0 - smoothstep(0.8, 1.0, run));
+    vec2 s = p - vec2(temple.x, temple.y + 0.012 - 0.04 * run * run);
+    const float r = 0.011;
+    // Round below, drawn up to a point above.
+    float k = clamp(s.y / (r * 2.4), 0.0, 1.0);
+    float drop = s.y < 0.0 ? length(s) - r : abs(s.x) - r * pow(1.0 - k * k, 1.5);
+    // Too small on screen to read as water, it is left out: from afar it was a white chip.
+    float near = 1.0 - smoothstep(0.18, 0.4, px / r);
+    float sw = roomateCover(drop, px, r * 0.18) * step(0.0, p.x) * roomateFaceE.y * wet * near;
+    // Water: the fur shows through, darker under the top and lit along the bottom, where the light comes out.
+    float low = smoothstep(r * 0.9, -r, s.y);
+    float bottomRim = smoothstep(-r * 0.45, 0.0, drop) * low;
+    vec3 water = col * mix(0.72, 1.12, low) + vec3(0.03, 0.045, 0.055) * low + vec3(0.16, 0.19, 0.21) * bottomRim;
+    col = mix(col, water, sw * mask);
+    rough = mix(rough, 0.06, sw);
+    roomateGlint += vec3(sw * mask * roomateCover(length(s - vec2(-r * 0.35, r * 0.25)) - r * 0.2, px, r * 0.1) * 0.55);
   }
 
   float changed = max(erase, step(0.004, distance(col, diffuseColor.rgb)));

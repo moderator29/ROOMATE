@@ -55,9 +55,6 @@ const TO_RECUT: readonly string[] = [
   'f12/12a sofa',
   'f3/flat-3b chair',
   'f3/flat-3b sofa',
-  'f9/room-904 armchair',
-  'f9/room-904 chair',
-  'f9/room-904 ottoman',
   'fern-close/glasshouse armchair',
   'fern-close/glasshouse chair',
   'fern-close/number-9 chair',
@@ -73,13 +70,6 @@ const TO_RECUT: readonly string[] = [
   'plaza-block/forkyard chair',
   'plaza-block/glasswharf-plaza park-bench',
   'terminal-block/riverside-international gate-seats',
-  'the-overnight/f0 armchair',
-  'the-overnight/f0 chair',
-  'the-overnight/f0 ottoman',
-  'the-overnight/f0 sofa',
-  'the-overnight/roof chair',
-  'the-overnight/roof ottoman',
-  'the-overnight/roof park-bench',
   'tower-quay/keyhole-lettings chair',
 ];
 

@@ -146,7 +146,7 @@ function separate(
   moved: boolean[],
   even = false,
 ): boolean {
-  const { minGapMetres, passingGapMetres, partSkewRadians } = CROWD.spacing;
+  const { minGapMetres, passingGapMetres, partSkewRadians, settledMetres } = CROWD.spacing;
   const grid = buildGrid(bodies, minGapMetres);
   let touched = false;
   for (let i = 0; i < bodies.length; i += 1) {
@@ -161,7 +161,8 @@ function separate(
       let dz = b.z - a.z;
       const d2 = dx * dx + dz * dz;
       const gap = a.loose || b.loose ? passingGapMetres : minGapMetres;
-      if (d2 >= gap * gap) return;
+      const enough = gap - settledMetres;
+      if (d2 >= enough * enough) return;
       touched = true;
       const d = Math.sqrt(d2);
       if (d < 1e-4) {

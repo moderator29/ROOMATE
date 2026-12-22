@@ -41,7 +41,7 @@ export interface FaceSlots {
   readonly e: Vector4;
   /** Peer over the shades, 0 to 1; how much further a shaded brow moves; brow edge softness; mouth widening. */
   readonly f: Vector4;
-  /** Tears, sparkle in the eyes; the rest spare. */
+  /** Tears, sparkle in the eyes, cheeks drawn in; the last spare. */
   readonly g: Vector4;
   readonly style: Vector4;
 }

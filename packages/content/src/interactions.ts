@@ -274,6 +274,10 @@ export const REST = {
     stoolM: 0.45,
     footrestM: 0.28,
     doorHandleM: 0.62,
+    /** A bar drunk at from a `stoolM` stool. */
+    barM: 0.7,
+    coffeeTableM: 0.28,
+    sideTableM: 0.4,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,

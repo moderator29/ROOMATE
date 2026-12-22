@@ -84,10 +84,12 @@ export function clearOfVehicles(
   return { x: outX, z: outZ };
 }
 
-/** Somebody the crowd walks round: a roommate playing a scene. */
+/** Somebody the crowd walks round: a roommate playing a scene, or a player. */
 export interface CrowdCastSpot {
   readonly x: number;
   readonly z: number;
+  /** The room they are given, metres. Left out, a scene's (`castClearMetres`). */
+  readonly room?: number;
 }
 
 /**
@@ -109,13 +111,14 @@ export function clearOfCast(
       const dx = outX - spot.x;
       const dz = outZ - spot.z;
       const d = Math.hypot(dx, dz);
-      if (d >= radius) continue;
+      const room = spot.room ?? radius;
+      if (d >= room) continue;
       pushed = true;
       /* Dead centre: out to the side the scene's x runs, a choice that never flickers. */
       const ux = d > 1e-6 ? dx / d : 1;
       const uz = d > 1e-6 ? dz / d : 0;
-      outX = spot.x + ux * radius;
-      outZ = spot.z + uz * radius;
+      outX = spot.x + ux * room;
+      outZ = spot.z + uz * room;
     }
     if (!pushed) break;
   }
@@ -152,10 +155,11 @@ export function standClear(
   for (const spot of cast) {
     const dx = out.x - spot.x;
     const dz = out.z - spot.z;
-    if (Math.hypot(dx, dz) >= radius) continue;
+    const room = spot.room ?? radius;
+    if (Math.hypot(dx, dz) >= room) continue;
     const off = dx * nx + dz * nz;
     const along = dx * nz - dz * nx;
-    const need = Math.sqrt(Math.max(0, radius * radius - off * off)) * (along >= 0 ? 1 : -1);
+    const need = Math.sqrt(Math.max(0, room * room - off * off)) * (along >= 0 ? 1 : -1);
     const side = { x: spot.x + nx * off + nz * need, z: spot.z + nz * off - nx * need };
     return outOfBlocks(blocks, side.x, side.z, true);
   }

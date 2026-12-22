@@ -47,7 +47,7 @@ describe('a wait keeps turning when less motion is asked for', () => {
     expect(selectors.filter(catchesAWait)).toEqual([]);
   });
 
-  it.each(['kit/Spinner.tsx', 'kit/Progress.tsx', 'ui/Spinner.tsx', 'app/SceneLoading.tsx'])(
+  it.each(['kit/Spinner.tsx', 'kit/Progress.tsx', 'ui/Spinner.tsx', 'threshold/Threshold.tsx'])(
     '%s says it is working',
     (file) => {
       expect(read(file)).toMatch(/data-working=/);

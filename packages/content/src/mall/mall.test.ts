@@ -15,6 +15,7 @@ import {
 import { brandById } from '../brands/index.js';
 import { mallTenantById } from './tenants.js';
 import { MALL_STOREY } from './tuning.js';
+import { CONCOURSE_ARRIVAL } from './concourse.js';
 import { GALLERIA_DOOR_ID, GALLERIA_INTERIOR, GALLERIA_OFFSET, GALLERIA_PLACE } from './place.js';
 import {
   ARRIVAL_CLEAR_M,
@@ -176,15 +177,15 @@ describe('arriving on the upper floors', () => {
     expect(((arrival?.facing ?? 0) * 180) / Math.PI).toBeCloseTo(at.facing);
   });
 
-  it.each(floors)(
+  it.each([...floors, { level: 'g', plan: GALLERIA_INTERIOR } as const])(
     'leaves the lens open floor behind every arrival on $level',
     ({ level, plan }) => {
-      const at = UPPER_ARRIVALS[level];
+      const at = level === 'g' ? CONCOURSE_ARRIVAL : UPPER_ARRIVALS[level];
       const landings = [
         { x: GALLERIA_OFFSET.x + at.x, z: GALLERIA_OFFSET.z + at.z, facing: at.facing },
         ...plan.objects.flatMap((way) => (way.landAt === undefined ? [] : [way.landAt])),
       ];
-      expect(landings.length).toBeGreaterThan(2);
+      expect(landings.length).toBeGreaterThan(level === 'g' ? 0 : 2);
       const solids = plan.objects.filter((object) => object.solid === true);
       for (const landing of landings) {
         const turn = (landing.facing * Math.PI) / 180;

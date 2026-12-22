@@ -12,8 +12,12 @@
  * Everything that stands on the floor is a footprint in `mall/place.ts`.
  */
 
-/** Where a raccoon comes in: a few paces past the doors, to one side of the first planter. */
-export const CONCOURSE_ARRIVAL = { x: -29.6, z: 1.9, facing: 96 } as const;
+/**
+ * Where a raccoon comes in: a few paces past the doors, on the walk down the
+ * north side, with the Original Bin on his right, the flower stall ahead on
+ * his left and the shops all the way down.
+ */
+export const CONCOURSE_ARRIVAL = { x: -31, z: 5.9, facing: 90 } as const;
 
 /** The floor's inlay, laid flush: colours, and where the two ribbons run. */
 export const CONCOURSE_INLAY = {

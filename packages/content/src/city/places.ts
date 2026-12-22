@@ -566,7 +566,7 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     position: { x: 0, y: 0, z: 0 },
     size: { width: 70, depth: 24 },
     /* `CONCOURSE_ARRIVAL` on the plan (`mall/place.ts`); its test holds the two together. */
-    arrival: { x: 10.4, z: 13.9, facing: (96 * Math.PI) / 180 },
+    arrival: { x: 9, z: 17.9, facing: EAST },
     status: 'open',
   },
   {

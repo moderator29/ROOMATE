@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ROW_ARRIVAL, SEED_DISTRICT, TRAVEL_LANDING } from '@roomate/content';
+import { clearCameraFraction } from '@roomate/world';
 import { targetFor } from '../map/travelWorld.ts';
 import { HOME_DOORSTEP } from '../state/trip.ts';
 import { MARKET_ROW_LAYOUT, streetDoorstep } from './marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from './marketRowSolid.ts';
+import { MARKET_ROW_CAMERA_BLOCKERS } from './marketRow.ts';
+import { streetlightSpots } from './road/streetlights.ts';
 import { streetPieces } from './road/furnish.ts';
 import { districtDoors } from './road/doors.ts';
 
@@ -30,8 +33,23 @@ describe('arriving on Market Row', () => {
     );
     expect(inside).toEqual([]);
     const pieces = streetPieces(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT));
-    const nearest = Math.min(...pieces.map((p) => Math.hypot(p.at.x - x, p.at.z - z)));
-    expect(nearest).toBeGreaterThan(1);
+    const lamps = streetlightSpots(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT));
+    const standing = [...pieces.map((p) => p.at), ...lamps.map((lamp) => lamp.foot)];
+    expect(Math.min(...standing.map((p) => Math.hypot(p.x - x, p.z - z)))).toBeGreaterThan(1);
+  });
+
+  it('leaves the lens a clear way behind him, near and far, and the street open ahead', () => {
+    const look = { x: ROW_ARRIVAL.x, y: 1.1, z: ROW_ARRIVAL.z };
+    /* East of him and a little up: the street camera's arm, and twice it. */
+    for (const metres of [4.6, 9.2]) {
+      const back = { x: metres * 0.97, y: metres * 0.22, z: 0 };
+      expect(clearCameraFraction(MARKET_ROW_CAMERA_BLOCKERS, look, back)).toBe(1);
+    }
+    const lamps = streetlightSpots(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT));
+    const between = lamps.filter(
+      ({ foot }) => Math.abs(foot.z - look.z) < 0.6 && foot.x > look.x - 4 && foot.x < look.x + 6,
+    );
+    expect(between).toEqual([]);
   });
 
   it('has nothing on the pavement straight ahead for the first four metres', () => {

@@ -64,6 +64,10 @@ const smooth = (t: number): number => {
   return c * c * (3 - 2 * c);
 };
 
+/** What a bulb gives and what the window gives, as shares of red, green and blue. */
+const BULB = [1.08, 0.86, 0.58] as const;
+const WINDOW = [0.96, 0.98, 1] as const;
+
 /** Builds one room; `put` takes each finished piece, already coloured and shaded. */
 class Room {
   readonly lamps: V3[] = [];
@@ -82,6 +86,9 @@ class Room {
         room.front - (room.front - room.back) * (k % 2 === 0 ? 0.36 : 0.56),
       ]);
     }
+    /* One low over the till: whoever serves has a lit counter behind their dark head. */
+    const till = tillOf(room);
+    if (till !== null) this.lamps.push([till.x, 1.62, till.z + 0.1]);
   }
 
   roll(): number {
@@ -102,17 +109,17 @@ class Room {
       const y = at.getY(i);
       const z = at.getZ(i);
       const ny = n.getY(i);
-      let light = 0.4 + 0.12 * ny;
+      const deep = (room.front - z) / (room.front - room.back);
       /* Daylight and street light come in at the glass and fade toward the back. */
-      light +=
-        0.2 * smooth(1 - (room.front - z) / (room.front - room.back)) * (0.6 + 0.4 * n.getZ(i));
+      let day = 0.2 + 0.07 * ny + 0.3 * smooth(1 - deep) * (0.6 + 0.4 * n.getZ(i));
+      let bulb = 0.07;
       for (const lamp of this.lamps) {
         const dx = lamp[0] - x;
         const dy = lamp[1] - y;
         const dz = lamp[2] - z;
         const d = Math.max(0.12, Math.hypot(dx, dy, dz));
         const face = (dx * n.getX(i) + dy * ny + dz * n.getZ(i)) / d;
-        light += (0.95 * Math.max(0, face * 0.7 + 0.3)) / (0.55 + d * d * 0.8);
+        bulb += (1.15 * Math.max(0, face * 0.7 + 0.3)) / (0.5 + d * d * 1.15);
       }
       /* Corners hold shade: at the floor, and where the walls meet. */
       const corner = Math.min(
@@ -121,11 +128,14 @@ class Room {
         (x - room.x0) * 1.4,
         (room.x1 - x) * 1.4,
       );
-      light *= 0.72 + 0.28 * smooth(corner / 0.5);
-      light = glow > 0 ? glow : Math.min(1.3, light);
-      rgb[i * 3] = colour.r * light;
-      rgb[i * 3 + 1] = colour.g * light * (glow > 0 ? 1 : 0.95);
-      rgb[i * 3 + 2] = colour.b * light * (glow > 0 ? 1 : 0.84);
+      const shade = 0.62 + 0.38 * smooth(corner / 0.7);
+      day *= shade;
+      bulb = Math.min(1.25, bulb * shade);
+      const lit = (k: 0 | 1 | 2): number =>
+        glow > 0 ? glow : Math.min(1.35, day * WINDOW[k] + bulb * BULB[k]);
+      rgb[i * 3] = colour.r * lit(0);
+      rgb[i * 3 + 1] = colour.g * lit(1);
+      rgb[i * 3 + 2] = colour.b * lit(2);
     }
     g.setAttribute('color', new Float32BufferAttribute(rgb, 3));
     this.put(g);
@@ -164,7 +174,7 @@ class Room {
 }
 
 const FLOOR = ['#8a6a4a', '#a08a6c', '#6f5a48', '#b7a489'];
-const WALL = ['#e6d3b0', '#cfdccb', '#e3c3a4', '#c9d3dc', '#e8d9c0'];
+const WALL = ['#d9bd8e', '#a9b596', '#d6a67e', '#c98f6a', '#dcc49a'];
 const WOOD = col('#9a7048');
 const WOOD_DARK = col('#5b402c');
 const IRON = col('#2d2a28');
@@ -265,6 +275,25 @@ function shelves(
       guard += 1;
     }
   });
+}
+
+/** Where the shop's counter stands, for the ones that have one. */
+function tillOf(
+  room: ShopRoom,
+): { readonly x: number; readonly z: number; readonly width: number } | null {
+  if (room.display === DISPLAYS.grocer)
+    return {
+      x: (room.door + room.x1) / 2,
+      z: room.back + 1,
+      width: Math.min(1.9, room.x1 - room.door - 0.4),
+    };
+  if (room.display === DISPLAYS.cafe)
+    return {
+      x: (room.x0 + room.x1) / 2,
+      z: room.back + 0.95,
+      width: Math.min(3.4, (room.x1 - room.x0) * 0.62),
+    };
+  return null;
 }
 
 /** A counter with a panelled front, a top, and a till on it. */
@@ -437,9 +466,10 @@ function clothesShop(r: Room): void {
 const FRUIT = ['#d8412c', '#f09a26', '#8fbf3f', '#f2cf3e', '#7d3b6a', '#e8663a'];
 
 function grocer(r: Room): void {
-  const { x0, x1, back, front, door } = r.room;
+  const { x0, x1, front } = r.room;
   shelves(r, x0 + 0.15, x1 - 0.15, [0.95, 1.33, 1.71], (x, y, z) => jars(r, x, y, z));
-  counter(r, (door + x1) / 2, back + 1.0, Math.min(1.9, x1 - door - 0.4));
+  const till = tillOf(r.room);
+  if (till !== null) counter(r, till.x, till.z, till.width);
   for (const [a, b] of windows(r.room)) {
     const y = stage(r, a, b, 0.42);
     const across = Math.max(1, Math.round((b - a) / 0.62));
@@ -458,8 +488,10 @@ function grocer(r: Room): void {
 function cafe(r: Room): void {
   const { x0, x1, back, front, door } = r.room;
   const mid = (x0 + x1) / 2;
-  const width = Math.min(3.4, (x1 - x0) * 0.62);
-  counter(r, mid, back + 0.95, width);
+  const till = tillOf(r.room);
+  if (till === null) return;
+  const { width } = till;
+  counter(r, mid, till.z, width);
   /* The machine, cups on it, a cake under glass, and the board over it all. */
   const steel = col('#c3c7ca');
   r.box([mid - width * 0.2, 0.98, back + 0.93], [0.56, 0.36, 0.36], steel);

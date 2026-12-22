@@ -225,8 +225,8 @@ export function KitStreet({
   materials.panes.emissiveIntensity = 0.1 + lit * 1.25;
   materials.signs.emissiveIntensity = lit * 0.5;
   materials.glow.color.setScalar(0.55 + lit * 1.6);
-  /* A shop is a little dimmer than the street by day and the brightest thing on it by night. */
-  materials.room.color.setScalar(0.85 + lit * 0.35);
+  /* A shop is a little dimmer than the street by day and the brightest, warmest thing on it by night. */
+  materials.room.color.setRGB(0.95 + lit * 0.45, 0.95 + lit * 0.17, 0.95 - lit * 0.13);
   materials.glass.color.setScalar(1 - lit * 0.8);
 
   const drawn: React.JSX.Element[] = [];

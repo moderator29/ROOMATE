@@ -571,6 +571,7 @@ export function StreetScene({
         )}
         <DistrictView
           layout={MARKET_ROW_KIT_LAYOUT}
+          street={MARKET_ROW_LAYOUT}
           viewer={viewer.current}
           viewerRef={viewer}
           night={sky.night}

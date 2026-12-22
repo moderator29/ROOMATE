@@ -70,7 +70,7 @@ export const DOC_TEXT = {
   controlsTouch: 'Touch',
   controlsKeys: 'Keyboard and mouse',
   back: 'Back to the landing',
-  play: 'Play now',
+  play: 'Play ROOMATE',
   related: 'Read next',
   ask: 'Ask it something',
   askHint: 'rent, shower, friends',
@@ -89,7 +89,9 @@ const GUIDE: DocContent = {
       id: 'start',
       title: 'Getting started',
       blocks: [
-        p('Press Play. The game opens in your browser; there is nothing to download.'),
+        p(
+          'Press Play. The game opens in your browser: there is nothing to install, and it is free to play.',
+        ),
         list(
           'On a phone, hold it whichever way you like. Upright is the usual way to play; sideways shows more of the city.',
           'You can play straight away as a guest. Your flat is saved on that device only.',

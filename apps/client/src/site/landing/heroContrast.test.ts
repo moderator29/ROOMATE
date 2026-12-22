@@ -72,9 +72,9 @@ for (const hour of ['morning', 'afternoon', 'evening', 'night'] as const) {
     it.each(files(frame, shape))('can be read on %s', async (path) => {
       const picture = file(path);
       const over = type(TYPE[hour]);
-      expect(await worst(picture, CLEAR_SKY[shape], over), 'the line').toBeGreaterThanOrEqual(
-        LEAST,
-      );
+      for (const place of CLEAR_SKY[shape]) {
+        expect(await worst(picture, place, over), 'the line').toBeGreaterThanOrEqual(LEAST);
+      }
       for (const place of HEADLINE_SKY[shape]) {
         expect(await worst(picture, place, over), 'the headline').toBeGreaterThanOrEqual(
           LEAST_LARGE,

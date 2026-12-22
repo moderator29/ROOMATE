@@ -82,6 +82,11 @@
   font-size: var(--site-t-small);
 }
 
+.way {
+  display: block;
+  margin-top: 4px;
+}
+
 .top {
   composes: press from '../keys.module.css';
   min-height: 44px;

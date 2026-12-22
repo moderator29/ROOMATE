@@ -299,7 +299,7 @@ export const FINAL = {
   title: 'Your turn.',
   lede: 'They ate it again. Come and do something about it.',
   /** On the box beside it, the second morning. */
-  play: 'Play now',
+  play: 'Play ROOMATE',
   create: 'Create account',
   sceneLabel: 'The four flatmates in the snow outside, looking at you',
 } as const;

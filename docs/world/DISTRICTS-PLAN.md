@@ -164,7 +164,7 @@ A raccoon on foot is kept inside x -150 to 150, z -49.3 to 112 (`quayObstacles`)
 
 For any lane taking a district. Nothing in the builder is edited; five pieces of data and one scene make a district.
 
-1. **Who has what** (22 December). The districts lane: **Market Row, Fern Close, Tower Quay**. The places lane: **Lampside, Airport Edge**. The areas lane (`t23-areas`) starts with **the Waterfront**. Free: the Ring Road, Silk Walk, the Old Lanes, the Green, Larkhill, Hillcrest, Linden Gate.
+1. **Who has what** (22 December). The districts lane: **Market Row, Fern Close, Tower Quay, the Waterfront**, and the counts of the station quarter and the coast. The places lane: **Lampside, Airport Edge**. The areas lane (`t23-areas`): **the Green**. Free: the Ring Road, Silk Walk, the Old Lanes, Larkhill, Hillcrest, Linden Gate.
 2. **The kit.** Add one `DistrictKit` to `packages/content/src/districts/kit/kits.ts` (`types.ts` says what each field does) and its shop names to `KIT_SHOP_NAMES`. Give it walls, a window cut, a shopfront cut and a lamp colour no other district has: that is its identity from across a street.
 3. **The plan.** Roads as a `RoadNetwork` (drawn by the road kit, `KitRoads.tsx`), and plots: centre, width, depth, `out` (which way the front looks, radians about y, 0 is +z), storeys, shop or house, `doorX`. `towerQuay.ts` in content and `quayPlan.ts` in the client are the pattern.
 4. **The buildings.** `<KitStreet kit plots signs counters night viewerRef shadows />`. Pass `viewerRef` so far tiles drop to their outline. A shop's `display` is one of `DISPLAYS`; its room comes with it.

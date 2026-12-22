@@ -1,6 +1,6 @@
 # Handoff: districts lane (`d22-districts`), 22 December 2026, 10:25 UTC
 
-The lane keeps **Market Row, Fern Close and Tower Quay**. Waterfront is with t23-areas; Lampside and Airport Edge are with places. t23-map draws from this lane's data and t23-areas builds with this kit (`docs/world/DISTRICTS-PLAN.md`, section 9).
+The lane keeps **Market Row, Fern Close and Tower Quay**. The Waterfront is this lane's too, after the cost work (22 December); Lampside and Airport Edge are with places. t23-map draws from this lane's data and t23-areas builds with this kit (`docs/world/DISTRICTS-PLAN.md`, section 9).
 
 **First pair taken 22 December, 10:39 UTC: day 5, night 4.** `docs/screens/d22-districts/row-day-390x844-v1.jpg` and `row-night-390x844-v1.jpg`. Nothing rolls out before the pair is 8.
 

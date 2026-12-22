@@ -501,9 +501,7 @@ export function CameraRig({
        */
       if (lowShare > 0) {
         const share = Math.min(1, Math.max(0, easedPosition.current / ladderIndexOf('room')));
-        const wantedArm =
-          (CAMERA_INDOOR.closeArm + (CAMERA_INDOOR.roomArm - CAMERA_INDOOR.closeArm) * share) *
-          easedPush.current;
+        const wantedArm = (low.closeArm + (low.roomArm - low.closeArm) * share) * easedPush.current;
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
         const arm = indoorArm(wantedArm, INTERIOR_KIT.ceiling, pitch, low.aimHeight);
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;

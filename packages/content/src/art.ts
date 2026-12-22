@@ -6,8 +6,9 @@
  * hand beside an item:
  *
  * - **Things for the flat** have a model when the placeables registry holds
- *   one: the same object that stands in the room is what the picture is
- *   rendered from.
+ *   one that is truly that thing: the same object that stands in the room is
+ *   what the picture is rendered from. A row marked `standIn` (a bean bag
+ *   drawn as a stool) can be placed but has no picture of its own.
  * - **Things that are worn** have a model when `WORN_MODELS` holds a fitted
  *   one. It is empty on purpose (22 December): every worn thing in the game
  *   was a few boxes and spheres built in code, and none sat right on a head.
@@ -22,18 +23,8 @@
  */
 
 import { buyable } from './buyables.js';
-import { isPlaceable } from './placeables.js';
-
-/** One row of a model registry: the file the game draws the thing from. */
-export interface ModelEntry {
-  /** Path of the model under the client's public assets. */
-  readonly model: string;
-}
-
-export type ModelRegistry = Readonly<Record<string, ModelEntry>>;
-
-/** Fitted models for things that are worn, by item id. */
-export const WORN_MODELS: ModelRegistry = {};
+import { hasOwnObject } from './placeables.js';
+import { WORN_MODELS, type ModelRegistry } from './wornModels.js';
 
 /** Models for food and drink, by item id. Filled from the shared `props/food` registry. */
 export const FOOD_MODELS: ModelRegistry = {};
@@ -44,5 +35,5 @@ export function hasArt(itemId: string): boolean {
   if (item === undefined) return false;
   if (item.wearSlot !== undefined) return itemId in WORN_MODELS;
   if (item.consumable) return itemId in FOOD_MODELS;
-  return isPlaceable(itemId);
+  return hasOwnObject(itemId);
 }

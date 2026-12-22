@@ -15,7 +15,9 @@
  * folding umbrella.
  */
 
-import type { WearSlot } from './wearables.js';
+import { catalogueItem } from './catalogue/index.js';
+import { wearableFor, type WearSlot } from './wearables.js';
+import { WORN_MODELS } from './wornModels.js';
 
 export interface MissingWearable {
   readonly id: string;
@@ -107,7 +109,19 @@ export const MISSING_WEARABLES: readonly MissingWearable[] = [
 
 const MISSING = new Set(MISSING_WEARABLES.map((entry) => entry.id));
 
-/** Whether a shelf may offer this item: anything except a wearable with no model yet. */
+/** Whether this thing is worn at all, by either list that can say so. */
+function isWornThing(itemId: string): boolean {
+  return wearableFor(itemId) !== undefined || catalogueItem(itemId)?.wearSlot !== undefined;
+}
+
+/**
+ * Whether a shelf may offer this item.
+ *
+ * A worn thing needs a fitted model in `WORN_MODELS`: a mesh of boxes that
+ * shows is not enough to charge for. Everything else is on sale unless it
+ * is listed above.
+ */
 export function forSale(itemId: string): boolean {
-  return !MISSING.has(itemId);
+  if (MISSING.has(itemId)) return false;
+  return !isWornThing(itemId) || itemId in WORN_MODELS;
 }

@@ -1,6 +1,10 @@
 /**
- * Photographs the shop's till for a few wearables, with the model loaded:
+ * Photographs the shop and its till, in one browser:
  * `pnpm tsx tools/dev/commerce-till-shots.ts <baseUrl> <outDir> <sizes> <itemId> ...`
+ *
+ * For each size: the shelf, then for each item its till, and for the first
+ * item the receipt after buying it. `SHOOT_OWNED` is a comma list of item ids
+ * the player already owns and is wearing where they can be worn.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
@@ -21,7 +25,7 @@ const PROFILE = {
   characterId: process.env['SHOOT_CHARACTER'] ?? 'boss',
   personality: 'chill',
   created: true,
-  coinsMinor: 325_000,
+  coinsMinor: 125_000,
   settings: { soundVolume: 0, musicVolume: 0, muted: true, quality: 'auto', reducedMotion: true },
   build: { height: 1, girth: 1 },
   welcome: { done: [], skipped: true },
@@ -47,27 +51,44 @@ for (const size of sizeList.split(',')) {
   });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript((profile: string) => {
+    if (window.sessionStorage.getItem('seeded') !== null) return;
+    window.sessionStorage.setItem('seeded', '1');
     window.localStorage.setItem('roomate.profile.v2', profile);
   }, JSON.stringify(PROFILE));
-  let hop = 0;
-  for (const item of items) {
-    hop += 1;
-    await page.goto(`${base}/?hop=${String(hop)}#shop`);
-    const buy = page.locator(`[data-testid="shop-buy-${item}"]`);
-    await buy.scrollIntoViewIfNeeded({ timeout: 20_000 });
-    await buy.click();
-    await page
-      .locator('[data-testid="shop-try-on"][data-ready="yes"]')
-      .waitFor({ timeout: 60_000 })
-      .catch(() => {
-        console.log(`  ${item}: the model never reported ready`);
-      });
-    await page.waitForTimeout(1500);
+  const shot = async (name: string): Promise<void> => {
     await page.screenshot({
-      path: join(outDir, `till-${item}-${String(w)}x${String(h)}.jpg`),
+      path: join(outDir, `${name}-${String(w)}x${String(h)}.jpg`),
       type: 'jpeg',
       quality: 84,
     });
+  };
+
+  await page.goto(`${base}/#shop`);
+  await page.locator('[data-testid="shop-screen"] [data-art="ready"]').first().waitFor({
+    timeout: 90_000,
+  });
+  await page.waitForTimeout(6000);
+  await shot('shop');
+
+  let first = true;
+  for (const item of items) {
+    const card = page.locator(`[data-testid="shop-buy-${item}"]`);
+    await card.scrollIntoViewIfNeeded({ timeout: 20_000 });
+    await card.click();
+    await page.locator('[data-testid="shop-confirm"]').waitFor({ timeout: 20_000 });
+    await page.waitForTimeout(2500);
+    await shot(`till-${item}`);
+    if (first) {
+      first = false;
+      await page.locator('[data-testid="shop-confirm"]').click();
+      await page.locator('[data-testid="shop-receipt"]').waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(1200);
+      await shot(`receipt-${item}`);
+      await page.locator('[data-testid="shop-receipt-keep"]').click();
+    } else {
+      await page.locator('[data-testid="shop-confirm-keep"]').click();
+    }
+    await page.waitForTimeout(700);
   }
   if (errors.length > 0)
     console.log(`${size} console errors:\n  ${[...new Set(errors)].join('\n  ')}`);

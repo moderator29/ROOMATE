@@ -19,7 +19,7 @@ import { ArrowLeft, BadgeCheck } from '../ui/icons/index.ts';
 import { feedback } from '../ui/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useThings } from '../state/things.ts';
-import { tillWallet, useJarClock } from '../state/jar.ts';
+import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter } from '../state/router.ts';
 import { useEscapeBack } from '../state/useEscapeBack.ts';
 import { useToasts } from '../state/toasts.ts';
@@ -32,6 +32,7 @@ type Filter = ShelfId | 'all';
 
 export function ShopScreen(): React.JSX.Element {
   useEscapeBack();
+  useJarInStep();
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const coinsMinor = useProfile((s) => s.coinsMinor);
@@ -39,6 +40,7 @@ export function ShopScreen(): React.JSX.Element {
   const playerBuild = useProfile((s) => s.build);
   const outfit = useProfile((s) => s.outfit);
   const inventory = useThings((s) => s.inventory);
+  const wallet = useJar((s) => s.wallet);
   const putOn = useThings((s) => s.putOn);
   const at = useJarClock();
   const pushToast = useToasts((s) => s.push);
@@ -59,9 +61,13 @@ export function ShopScreen(): React.JSX.Element {
       ? shelves.flatMap((shelf) => shelf.items)
       : (shelves.find((shelf) => shelf.id === filter)?.items ?? []);
 
-  /** How many coins short the purse is for the thing on the till. */
+  /**
+   * How many coins short the purse is for the thing on the till. Asked of
+   * the same rule the purchase runs, against the wallet as it stands: reading
+   * it here must not write a catch-up line in the middle of a render.
+   */
   const shortBy = (itemId: string): number => {
-    const review = reviewPurchase({ wallet: tillWallet(at), inventory }, itemId);
+    const review = reviewPurchase({ wallet, inventory }, itemId);
     return !review.ok && review.code === 'short' ? review.shortByMinor : 0;
   };
 

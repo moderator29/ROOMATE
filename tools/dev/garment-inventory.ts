@@ -45,14 +45,17 @@ const rows = [...ids]
   .sort((a, b) => a.slot.localeCompare(b.slot) || a.id.localeCompare(b.id));
 
 const count: Record<string, number> = {};
-console.log('| Slot | Item | Id | Drawn today | On sale |');
+console.log('| Slot | Item | Id | Drawn today | Verdict |');
 console.log('|---|---|---|---|---|');
 for (const row of rows) {
   const how = drawn(row.id, row.slot);
   const sold = forSale(row.id) && buyable(row.id) !== undefined;
+  const verdict = sold
+    ? 'sellable'
+    : how.startsWith('nothing')
+      ? 'withdrawn: needs a model'
+      : 'withdrawn: fix the fit';
   count[how.split(':')[0] ?? how] = (count[how.split(':')[0] ?? how] ?? 0) + 1;
-  console.log(
-    `| ${SLOT_LABEL[row.slot]} | ${row.name} | \`${row.id}\` | ${how} | ${sold ? 'yes' : 'no'} |`,
-  );
+  console.log(`| ${SLOT_LABEL[row.slot]} | ${row.name} | \`${row.id}\` | ${how} | ${verdict} |`);
 }
 console.error(JSON.stringify({ total: rows.length, ...count }));

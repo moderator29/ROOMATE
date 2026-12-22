@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { FOOD_MODELS, WORN_MODELS, hasArt } from './art.js';
+import { FOOD_MODELS, hasArt } from './art.js';
+import { WORN_MODELS } from './wornModels.js';
 import { buyable } from './buyables.js';
 import { PLACEABLES } from './placeables.js';
+import { shopShelves } from './shelves.js';
 import { SHOP_ITEMS } from './shop.js';
 
 describe('what has art', () => {
-  it('is every thing that stands in the flat as itself', () => {
+  it('is every thing that stands in the flat as itself, and no stand-in', () => {
     for (const placeable of PLACEABLES) {
-      if (buyable(placeable.itemId) === undefined) continue;
-      if (buyable(placeable.itemId)?.wearSlot !== undefined) continue;
-      expect(hasArt(placeable.itemId), placeable.itemId).toBe(true);
+      const thing = buyable(placeable.itemId);
+      if (thing === undefined || thing.wearSlot !== undefined) continue;
+      expect(hasArt(placeable.itemId), placeable.itemId).toBe(!placeable.standIn);
     }
   });
 
@@ -28,7 +30,13 @@ describe('what has art', () => {
     expect(hasArt('a-yacht')).toBe(false);
   });
 
-  it('leaves the corner shop a shelf worth opening', () => {
-    expect(SHOP_ITEMS.filter((item) => hasArt(item.id)).length).toBeGreaterThanOrEqual(5);
+  it('leaves the shop a shelf worth opening, and no empty tab', () => {
+    const shelves = shopShelves();
+    const listed = shelves.flatMap((shelf) => shelf.items);
+    expect(listed.length).toBeGreaterThanOrEqual(20);
+    expect(listed.length).toBeLessThanOrEqual(60);
+    expect(new Set(listed.map((item) => item.id)).size).toBe(listed.length);
+    for (const shelf of shelves) expect(shelf.items.length, shelf.id).toBeGreaterThan(0);
+    for (const item of listed) expect(hasArt(item.id), item.id).toBe(true);
   });
 });

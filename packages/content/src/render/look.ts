@@ -42,6 +42,53 @@ export function hdriUrl(id: HdriId, size: HdriSize = '1k'): string {
   return `/assets/sky/hdri/${HDRIS[id].slug}_${size}.hdr`;
 }
 
+type Light = readonly [number, number, number];
+
+/**
+ * Each sky's own light in three bands, linear, averaged from its 256 file:
+ * above 40 degrees, within 20 of the horizon, and below 40 degrees down.
+ * What a scene is lit by until the file lands, so the two agree.
+ */
+export const HDRI_BANDS: Readonly<
+  Record<HdriId, { readonly top: Light; readonly horizon: Light; readonly bottom: Light }>
+> = {
+  'wide-street': {
+    top: [4.664, 4.097, 3.599],
+    horizon: [0.162, 0.179, 0.187],
+    bottom: [0.164, 0.143, 0.125],
+  },
+  'sky-on-fire': {
+    top: [0.776, 0.731, 1.134],
+    horizon: [0.884, 0.492, 0.47],
+    bottom: [0.068, 0.043, 0.043],
+  },
+  'rooftop-night': {
+    top: [0.198, 0.155, 0.301],
+    horizon: [1.712, 1.437, 1.269],
+    bottom: [0.127, 0.109, 0.071],
+  },
+  'suburban-garden': {
+    top: [2.195, 2.312, 2.572],
+    horizon: [0.075, 0.114, 0.112],
+    bottom: [0.089, 0.135, 0.036],
+  },
+  'vignaioli-night': {
+    top: [0.007, 0.006, 0.007],
+    horizon: [3.106, 2.887, 2.376],
+    bottom: [0.028, 0.022, 0.01],
+  },
+  'urban-courtyard': {
+    top: [1.478, 1.493, 1.556],
+    horizon: [0.156, 0.137, 0.108],
+    bottom: [0.127, 0.106, 0.09],
+  },
+  'preller-drive': {
+    top: [0.02, 0.022, 0.051],
+    horizon: [0.849, 0.708, 0.686],
+    bottom: [0.008, 0.007, 0.003],
+  },
+};
+
 /** The places a frame can be in, as far as the light is concerned. */
 export const LOOK_DISTRICTS = [
   'downtown',

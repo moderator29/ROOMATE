@@ -29,6 +29,7 @@ import { bagGeometry, cartGeometry } from './propGeometry.ts';
 import { mallCast, type MovingPerson } from './mallCast.ts';
 import { nearestFirst } from './nearestFirst.ts';
 import { routePose } from './route.ts';
+import { SIDESTEP, sidestep } from './sidestep.ts';
 
 type Live = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
 
@@ -63,7 +64,7 @@ export function MallPeople({
   lite,
 }: MallPeopleProps): React.JSX.Element {
   const cast = useMemo(() => mallCast(hour, ownFlows), [hour, ownFlows]);
-  const { people, roles, movers } = useMemo(() => {
+  const { people, roles, movers, standing } = useMemo(() => {
     const total = cast.still.length + cast.moving.length;
     const looks = makeCitizens('glasswharf', GROUND, total);
     const list: Live[] = [];
@@ -94,7 +95,9 @@ export function MallPeople({
       if (!('x' in who)) pairs.push([who, person]);
       roleMap.set(who.id, who.role);
     });
-    return { people: list, roles: roleMap, movers: pairs };
+    const moving = new Set(pairs.map(([, person]) => person));
+    const rest = list.filter((person) => !moving.has(person));
+    return { people: list, roles: roleMap, movers: pairs, standing: rest };
   }, [cast]);
   const peopleRef = useRef<readonly CrowdPerson[]>(people);
   peopleRef.current = people;
@@ -160,6 +163,10 @@ export function MallPeople({
       sorted.current = nearestFirst(people, viewerRef.current);
     }
     const byId = new Map<string, Live>();
+    const eye = viewerRef.current;
+    const inSight = (person: Live): boolean =>
+      Math.abs(person.x - eye.x) < SIDESTEP.seenM && Math.abs(person.z - eye.z) < SIDESTEP.seenM;
+    const walkers: Live[] = [];
     for (const [who, person] of movers) {
       routePose(who.plan, t + who.offset, s.pose);
       person.x = s.pose.x;
@@ -169,7 +176,9 @@ export function MallPeople({
       person.speed = s.pose.speed;
       person.activity = s.pose.speed > 0 ? 'walking' : 'standing';
       byId.set(who.id, person);
+      if (!s.pose.riding && inSight(person)) walkers.push(person);
     }
+    sidestep(walkers, standing.filter(inSight));
     const about = [...byId.values()];
     room.step(about, viewerRef.current);
     const gone = new Set(byId.keys());

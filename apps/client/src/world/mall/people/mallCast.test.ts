@@ -10,6 +10,7 @@ import {
   MALL_LEVELS,
   MALL_UNITS,
   MALL_VOID,
+  mallLevelY,
   mallTenantById,
   type MallLevelId,
 } from '@roomate/content';
@@ -17,6 +18,7 @@ import { floorRects } from '../plan.ts';
 import { openAt } from '../ShopFronts.tsx';
 import { mallCast } from './mallCast.ts';
 import { routePlan, routePose, type RoutePose } from './route.ts';
+import { sidestep, type Walker } from './sidestep.ts';
 
 const LEVEL_AT = new Map(MALL_LEVELS.map((level) => [level.y, level.id] as const));
 
@@ -161,5 +163,56 @@ describe('a route', () => {
     expect(pose.y).toBeGreaterThan(0);
     routePose(plan, plan.seconds + 1, pose);
     expect(pose.x).toBeCloseTo(1);
+  });
+});
+
+describe('the walkers of Level 1, with their step aside', () => {
+  const cast = mallCast(13);
+  const floorY = mallLevelY('l1');
+  const at = (t: number): { walkers: Walker[]; still: Walker[] } => {
+    const pose: RoutePose = { x: 0, y: 0, z: 0, facing: 0, speed: 0, riding: false };
+    const walkers: Walker[] = [];
+    for (const who of cast.moving) {
+      routePose(who.plan, t + who.offset, pose);
+      if (pose.riding || Math.abs(pose.y - floorY) > 0.1) continue;
+      walkers.push({
+        id: who.id,
+        x: pose.x,
+        z: pose.z,
+        floorY,
+        facing: pose.facing,
+      });
+    }
+    const still = cast.still
+      .filter((who) => Math.abs(who.y - floorY) < 0.1)
+      .map(({ id, x, z, facing }) => ({ id, x, z, facing, floorY }));
+    return { walkers, still };
+  };
+  /** Pairs with one inside the other. */
+  const overlaps = ({ walkers, still }: ReturnType<typeof at>): number => {
+    const all = [...walkers, ...still];
+    let pairs = 0;
+    walkers.forEach((a, i) =>
+      all.slice(i + 1).forEach((b) => {
+        if (Math.hypot(a.x - b.x, a.z - b.z) < 0.35) pairs += 1;
+      }),
+    );
+    return pairs;
+  };
+
+  it('puts far fewer of them inside one another, and none in a column or the void', () => {
+    let before = 0;
+    let after = 0;
+    const bad: string[] = [];
+    for (let t = 0; t < 600; t += 1.7) {
+      const now = at(t);
+      before += overlaps(now);
+      sidestep(now.walkers, now.still);
+      after += overlaps(now);
+      for (const { id, x, z } of now.walkers)
+        if (!walkable('l1', x, z)) bad.push(`${id} at ${x.toFixed(1)},${z.toFixed(1)}`);
+    }
+    expect(after).toBeLessThan(before / 4);
+    expect(bad).toEqual([]);
   });
 });

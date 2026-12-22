@@ -282,6 +282,7 @@ export function NetProvider({
             coinsMinor: player.coinsMinor,
             openTo: player.openTo,
             liveMic: player.liveMic,
+            worn: player.worn.join(' '),
           })),
         );
         if (view.code) {

@@ -32,6 +32,7 @@ import {
   FLAT_3B,
   PLACEMENT,
   SLOT_SOCKET,
+  TILL,
   WEAR_SLOTS,
   buyable,
   slotFor,
@@ -44,10 +45,11 @@ import {
   type WearSlot,
   t,
 } from '@roomate/content';
-import { buyAtVenue } from '@roomate/world';
+import { quoteAtVenue } from '@roomate/world';
 import {
   buildObstacles,
   buyItem,
+  buyOnce,
   canPlace,
   emptyInventory,
   itemsIn,
@@ -64,8 +66,12 @@ import {
   type ItemPlace,
   type OwnedItem,
   type Placement,
+  type PurchaseIntent,
+  type PurchaseReceipt,
+  type TillRefusalCode,
   type WalletClock,
 } from '@roomate/sim';
+import { newIntentId } from './intent.ts';
 import { useProfile } from './profile.ts';
 import { settleTill, tillWallet } from './jar.ts';
 import { reportSaveIssue } from './saveHealth.ts';
@@ -106,12 +112,50 @@ const placementSchema: z.ZodType<Placement> = z.object({
   rotation: z.number(),
 });
 
+const receiptSchema: z.ZodType<PurchaseReceipt> = z.object({
+  intentId: z.string().min(TILL.intentIdMin).max(TILL.intentIdMax),
+  itemId: z.string().min(1),
+  count: z.number().int().positive(),
+  paidMinor: z.number().int().nonnegative(),
+  unitPriceMinor: z.number().int().nonnegative(),
+  leftMinor: z.number().int().nonnegative(),
+  place: z.enum(PLACES),
+  lineId: z.number().int().positive(),
+  txnId: z.number().int().positive(),
+  day: z.number().int().nonnegative(),
+  minuteOfDay: z.number().int().nonnegative(),
+});
+
 const persistedSchema = z.object({
   items: z.array(lineSchema).catch([]),
   nextId: z.number().int().positive().catch(1),
   placements: z.array(placementSchema).catch([]),
 });
 export type PersistedThings = z.infer<typeof persistedSchema>;
+
+/**
+ * The receipt book, kept in the same stored value as the lines it paid for:
+ * one write holds the thing and the proof it was paid for, so a reload can
+ * never find one without the other. Read apart from the lines so one
+ * unreadable receipt costs that receipt and nothing else.
+ */
+const receiptsSchema = z.object({
+  receipts: z
+    .array(z.unknown())
+    .catch([])
+    .transform((rows) =>
+      rows.flatMap((row) => {
+        const one = receiptSchema.safeParse(row);
+        return one.success ? [one.data] : [];
+      }),
+    ),
+});
+
+/** Read the receipt book out of one stored collection. */
+export function parseReceipts(stored: unknown): readonly PurchaseReceipt[] {
+  const result = receiptsSchema.safeParse(stored);
+  return result.success ? result.data.receipts.slice(-TILL.receiptsKept) : [];
+}
 
 const DEFAULTS: PersistedThings = { items: [], nextId: 1, placements: [] };
 
@@ -164,21 +208,37 @@ interface Holdings {
   readonly inventory: Inventory;
 }
 
-function read(): PersistedThings {
+interface Stored extends PersistedThings {
+  readonly receipts: readonly PurchaseReceipt[];
+}
+
+/**
+ * Whether this device has a save at all.
+ *
+ * A browser that blocks storage outright plays the whole session in memory,
+ * and the save notice says so; refusing every purchase there would only add
+ * a shop that never opens. A device whose save was readable and then refuses
+ * one write is different: that purchase would vanish on reload, so it is
+ * refused (`buyOnce` below).
+ */
+let deviceSaves = true;
+
+function read(): Stored {
   let raw: string | null = null;
   try {
     raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
+    deviceSaves = false;
     reportSaveIssue('blocked');
-    return DEFAULTS;
+    return { ...DEFAULTS, receipts: [] };
   }
   if (raw !== null) {
     try {
       const parsed: unknown = JSON.parse(raw);
-      return parseThings(parsed);
+      return { ...parseThings(parsed), receipts: parseReceipts(parsed) };
     } catch {
       reportSaveIssue('unreadable');
-      return DEFAULTS;
+      return { ...DEFAULTS, receipts: [] };
     }
   }
   // Nothing here yet. An older save kept what was bought as a record of
@@ -188,19 +248,22 @@ function read(): PersistedThings {
     const counts = z
       .object({ owned: z.record(z.string(), z.number().int().positive()) })
       .safeParse(old);
-    if (counts.success) return linesFromCounts(counts.data.owned);
+    if (counts.success) return { ...linesFromCounts(counts.data.owned), receipts: [] };
   } catch {
     // An unreadable profile is the profile store's problem to report, and it
     // does. There is simply nothing to bring across.
   }
-  return DEFAULTS;
+  return { ...DEFAULTS, receipts: [] };
 }
 
-function write(things: PersistedThings): void {
+/** Store the collection. False when the device would not take it. */
+function write(things: PersistedThings, receipts: readonly PurchaseReceipt[]): boolean {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(things));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...things, receipts }));
+    return true;
   } catch {
     reportSaveIssue('blocked');
+    return false;
   }
 }
 
@@ -217,6 +280,21 @@ export type Bought =
       readonly place: ItemPlace;
     }
   | { readonly ok: false; readonly reason: string };
+
+/**
+ * A purchase made under an intent id: the stored receipt, or a refusal the
+ * screen can act on. `unsaved` is this device refusing the write, in which
+ * case nothing was charged and the same intent can be sent again.
+ */
+export type BoughtOnce =
+  | { readonly ok: true; readonly receipt: PurchaseReceipt; readonly replayed: boolean }
+  | {
+      readonly ok: false;
+      /** `venue` is the counter's own refusal: shut, not stocked, arms full. */
+      readonly code: TillRefusalCode | 'unsaved' | 'venue';
+      readonly reason: string;
+      readonly shortByMinor: number;
+    };
 
 /** A purchase at a counter: the till's receipt, plus what one actually cost. */
 export type BoughtAtVenue =
@@ -238,8 +316,15 @@ export type Sold =
 export interface ThingsStore extends PersistedThings {
   /** The model every rule in `packages/sim` takes. */
   readonly inventory: Inventory;
+  /** Settled purchases, oldest first: what makes a repeat tap charge nothing. */
+  readonly receipts: readonly PurchaseReceipt[];
+  /**
+   * Buy under an intent id. Sent twice, it charges once and answers with the
+   * same receipt; it is refused, with nothing charged, if the save is refused.
+   */
+  readonly buyOnce: (intent: PurchaseIntent, at: WalletClock, venueId?: string) => BoughtOnce;
   /** Buy one, or several. The coins and the line move together or not at all. */
-  readonly buy: (itemId: string, at: WalletClock, count?: number) => Bought;
+  readonly buy: (itemId: string, at: WalletClock, count?: number, intentId?: string) => Bought;
   /**
    * Buy at a named venue, at that venue's own price.
    *
@@ -253,6 +338,7 @@ export interface ThingsStore extends PersistedThings {
     itemId: string,
     at: WalletClock,
     count?: number,
+    intentId?: string,
   ) => BoughtAtVenue;
   /** Sell one back at the resale price, through the wallet. */
   readonly sell: (lineId: number, at: WalletClock, count?: number) => Sold;
@@ -297,75 +383,106 @@ export const useThings = create<ThingsStore>((set, get) => {
       placements: [...placements],
     };
     set({ ...next, inventory });
-    write(next);
+    write(next, get().receipts);
     // The profile keeps a count-per-item mirror of this, because that is the
     // shape the shop badge, the wardrobe, the Den's counters and the
     // achievements already read. It is written here and nowhere else.
     useProfile.getState().setOwned(countsOf(next));
   };
 
+  /**
+   * The one way a thing is bought on this device: one intent, settled once.
+   *
+   * Every shelf, counter and list comes through here. The thing and its
+   * receipt are written before anything on screen changes; a device that
+   * will not take the write has sold nothing, the purse is untouched and
+   * the same intent can be sent again.
+   */
+  const settle = (intent: PurchaseIntent, at: WalletClock, unitPriceMinor?: number): BoughtOnce => {
+    const { inventory, placements, receipts } = get();
+    const wallet = tillWallet(at);
+    const done = buyOnce({ holdings: { wallet, inventory }, receipts }, intent, at, unitPriceMinor);
+    if (!done.ok) return done;
+    if (done.replayed) return { ok: true, receipt: done.receipt, replayed: true };
+    const held = done.till.holdings;
+    const next: PersistedThings = {
+      items: [...held.inventory.items],
+      nextId: held.inventory.nextId,
+      placements: [...placements],
+    };
+    if (!write(next, done.till.receipts) && deviceSaves) {
+      return { ok: false, code: 'unsaved', reason: t('shop.fail.unsaved'), shortByMinor: 0 };
+    }
+    set({ ...next, inventory: held.inventory, receipts: done.till.receipts });
+    useProfile.getState().setOwned(countsOf(next));
+    settleTill(held.wallet, -done.receipt.paidMinor, t('jar.note.bought'), true);
+    return { ok: true, receipt: done.receipt, replayed: false };
+  };
+
+  /**
+   * The venue's gates and its price, before the one till. Nothing here works
+   * out a price: the multiplier is applied inside the rules and handed to
+   * `buyOnce`, which is the only thing that moves a coin.
+   */
+  const quoteHere = (
+    venueId: string,
+    itemId: string,
+    count: number,
+    at: WalletClock,
+  ):
+    | { readonly ok: true; readonly unitPriceMinor: number }
+    | { readonly ok: false; readonly reason: string } => {
+    const venue = venueById(venueId);
+    if (venue === undefined) return { ok: false, reason: VENUE_REFUSAL['not-stocked'] };
+    const quote = quoteAtVenue({
+      venue,
+      stock: venueStockLines(venue),
+      itemId,
+      count,
+      at,
+      carrying: itemsIn(get().inventory, 'carried').length,
+    });
+    if (!quote.ok) return { ok: false, reason: quote.line ?? VENUE_REFUSAL[quote.code] };
+    return quote;
+  };
+
+  /** The older receipt shape, with the line the purchase wrote. */
+  const receiptWithLine = (receipt: PurchaseReceipt): Bought => {
+    const line = get().items.find((entry) => entry.id === receipt.lineId);
+    if (line === undefined) return { ok: false, reason: NOT_HELD };
+    return {
+      ok: true,
+      line,
+      paidMinor: receipt.paidMinor,
+      leftMinor: receipt.leftMinor,
+      place: receipt.place,
+    };
+  };
+
   return {
     ...stored,
     inventory: inventoryFrom(stored),
 
-    buy: (itemId, at, count = 1) => {
-      const { inventory, placements } = get();
-      /*
-       * The wallet handed to `buyItem` is the purse the whole app reads. The
-       * debit, the affordability check and the refusal are all its — this
-       * store never subtracts a price from a balance, which is the rule the
-       * purchase path exists to keep.
-       */
-      const wallet = tillWallet(at);
-      const done = buyItem({ wallet, inventory }, itemId, at, count);
-      if (!done.ok) return { ok: false, reason: done.reason };
-      land(done.holdings.inventory, placements);
-      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.bought'), true);
-      return {
-        ok: true,
-        line: done.item,
-        paidMinor: done.paidMinor,
-        leftMinor: done.leftMinor,
-        place: done.place,
-      };
+    buyOnce: (intent, at, venueId) => {
+      if (venueId === undefined) return settle(intent, at);
+      const quote = quoteHere(venueId, intent.itemId, intent.count, at);
+      if (!quote.ok) return { ok: false, code: 'venue', reason: quote.reason, shortByMinor: 0 };
+      return settle(intent, at, quote.unitPriceMinor);
     },
 
-    buyAt: (venueId, itemId, at, count = 1) => {
-      const { inventory, placements } = get();
-      const venue = venueById(venueId);
-      if (venue === undefined) return { ok: false, reason: VENUE_REFUSAL['not-stocked'] };
+    buy: (itemId, at, count = 1, intentId = newIntentId()) => {
+      const done = settle({ id: intentId, itemId, count }, at);
+      if (!done.ok) return { ok: false, reason: done.reason };
+      return receiptWithLine(done.receipt);
+    },
 
-      /*
-       * `buyAtVenue` gates on the venue and then calls the one purchase path.
-       * Nothing here works out a price or a balance: the venue's multiplier is
-       * applied inside the rules, and what the wallet lost comes back on the
-       * receipt.
-       */
-      const wallet = tillWallet(at);
-      const done = buyAtVenue(
-        { wallet, inventory },
-        {
-          venue,
-          stock: venueStockLines(venue),
-          itemId,
-          count,
-          at,
-          carrying: itemsIn(inventory, 'carried').length,
-        },
-      );
-      if (!done.ok) {
-        return { ok: false, reason: done.line ?? VENUE_REFUSAL[done.code] };
-      }
-      land(done.holdings.inventory, placements);
-      settleTill(done.holdings.wallet, -done.paidMinor, t('jar.note.bought'), true);
-      return {
-        ok: true,
-        line: done.item,
-        paidMinor: done.paidMinor,
-        leftMinor: done.leftMinor,
-        place: done.place,
-        unitPriceMinor: done.unitPriceMinor,
-      };
+    buyAt: (venueId, itemId, at, count = 1, intentId = newIntentId()) => {
+      const quote = quoteHere(venueId, itemId, count, at);
+      if (!quote.ok) return quote;
+      const done = settle({ id: intentId, itemId, count }, at, quote.unitPriceMinor);
+      if (!done.ok) return { ok: false, reason: done.reason };
+      const bought = receiptWithLine(done.receipt);
+      return bought.ok ? { ...bought, unitPriceMinor: done.receipt.unitPriceMinor } : bought;
     },
 
     sell: (lineId, at, count = 1) => {
@@ -476,8 +593,8 @@ export const useThings = create<ThingsStore>((set, get) => {
     },
 
     reset: () => {
-      set({ ...DEFAULTS, inventory: inventoryFrom(DEFAULTS) });
-      write(DEFAULTS);
+      set({ ...DEFAULTS, inventory: inventoryFrom(DEFAULTS), receipts: [] });
+      write(DEFAULTS, []);
     },
   };
 });

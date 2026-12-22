@@ -5,7 +5,7 @@
  * movement and reconciles against what comes back.
  */
 
-import { Schema, MapSchema, type } from '@colyseus/schema';
+import { ArraySchema, Schema, MapSchema, type } from '@colyseus/schema';
 
 export class PlayerState extends Schema {
   @type('string') sessionId = '';
@@ -32,13 +32,17 @@ export class PlayerState extends Schema {
   /**
    * What this player has to give, in minor units.
    *
-   * The server's own figure, seeded from `PURSE.start` when they walk in and
-   * changed by nothing but a gift the server itself carried. It is here so
+   * The balance of the player's purse, as the purse service last wrote it. It is here so
    * every client can draw an honest "you have" beside the gift sheet without
    * any client ever being asked how much it thinks it has.
    */
   @type('number') coinsMinor = 0;
 
+  /**
+   * What this raccoon has on: item ids, at most one to a slot. Written only
+   * from the player's own purse record, so it is always something they own.
+   */
+  @type(['string']) worn = new ArraySchema<string>();
   /** Who this player will hear from: anyone, friends or nobody. */
   @type('string') openTo = 'anyone';
 
@@ -49,12 +53,18 @@ export class PlayerState extends Schema {
   @type('boolean') liveMic = false;
 
   /**
-   * True once Supabase has confirmed who this player is. Only then can Coin
-   * be sent to them: there is a wallet behind the raccoon. Set by the server
-   * from Supabase's own answer, never from anything the client claims.
+   * True once Supabase has confirmed who this player is: an account, not a
+   * guest. Set by the server from Supabase's own answer, never from
+   * anything the client claims. Whether Coin can be sent to them is
+   * `takesCoin`.
    */
   @type('boolean') signedIn = false;
 
+  /**
+   * True when this player spends a purse that lasts, an account's or a
+   * guest's, so Coin can be sent to them. False for a visit's pocket money.
+   */
+  @type('boolean') takesCoin = false;
   /** The host wears the crown in the Roommates panel: the first player in. */
   @type('boolean') isHost = false;
 
@@ -63,6 +73,22 @@ export class PlayerState extends Schema {
    * Roommates panel can dim the dot instead of removing the row.
    */
   @type('boolean') connected = true;
+}
+
+/**
+ * One shared thing in use: a seat, a bed, a cooker. Keyed in `holds` by its
+ * slot (the object id, or `sofa#1` for a seat). Written only by the room,
+ * from `holds.ts`; a client asks with `claim` and draws what is here.
+ */
+export class HoldState extends Schema {
+  @type('string') objectId = '';
+  @type('uint8') seat = 0;
+  /** The session id of whoever has it. */
+  @type('string') by = '';
+  /** What they are doing with it: `sit`, `sleep`, `cook`. */
+  @type('string') verb = '';
+  /** `approach` while they walk to it, `settled` once they are there. */
+  @type('string') phase = 'approach';
 }
 
 export class FridgeState extends Schema {
@@ -90,6 +116,8 @@ export class HouseState extends Schema {
   @type('string') area = '';
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
   @type(FridgeState) fridge = new FridgeState();
+  /** Who is using which shared thing, by slot. */
+  @type({ map: HoldState }) holds = new MapSchema<HoldState>();
   /** The one calendar this room judges dates by: tickets, ledger lines. */
   @type(CalendarState) calendar = new CalendarState();
 }

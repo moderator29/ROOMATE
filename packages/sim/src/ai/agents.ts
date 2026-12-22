@@ -33,6 +33,7 @@ import { createRng, nextInt, pickWeighted, type RngState } from '../core/rng.js'
 import type { Obstacles } from '../world/collision.js';
 import { hoursBetween, type SimClock } from '../clock/clock.js';
 import { createNeeds, applyNeedDeltas, stepNeeds } from '../needs/needs.js';
+import { bodyOfAgent, placeIsFree } from './elbowRoom.js';
 import { findInteraction } from '../interact/catalogue.js';
 import { bodyExtras } from '../interact/interact.js';
 import { freeSeat, restCapacity, restPoseFor } from '../interact/rest.js';
@@ -355,6 +356,7 @@ function walk(
   object: InteriorObjectDef,
   input: AgentsStepInput,
   minute: number,
+  others: readonly Agent[],
 ): void {
   const spot = interactSpot(object);
   let remaining = input.dtSeconds;
@@ -382,6 +384,18 @@ function walk(
       const def = verb === null ? undefined : findInteraction(object.kind, verb);
       if (!def || gateRefusal(def, work.agent.needs) !== undefined) {
         abandon(work, minute);
+        return;
+      }
+      const bodies = [
+        ...others
+          .filter((other) => other.activity !== 'walking')
+          .map((other) => bodyOfAgent(other, input.apartment)),
+        ...(input.player ? [input.player] : []),
+      ];
+      if (!placeIsFree(work.agent, object, def.anim, bodies)) {
+        const blocked = blockObject(work.agent.blocked, object.id, minute);
+        abandon(work, minute);
+        work.agent = { ...work.agent, blocked };
         return;
       }
       startUsing(work, def, minute, input.clock);
@@ -614,7 +628,8 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
         work.agent.targetObjectId === null
           ? undefined
           : objectById(input.apartment, work.agent.targetObjectId);
-      if (object) walk(work, object, input, minute);
+      const others = [...next, ...state.agents.slice(next.length + 1)];
+      if (object) walk(work, object, input, minute, others);
       else abandon(work, minute);
     }
 

@@ -14,6 +14,8 @@
  * and the engine stays country-neutral.
  */
 
+import { scaledPriceMinor } from '@roomate/sim';
+
 export type StallKind = 'produce' | 'street-food' | 'dry-goods' | 'household' | 'secondhand';
 
 export interface MarketStall {
@@ -65,8 +67,7 @@ export function stallSelling(market: MarketDef, itemId: string): MarketStall | n
  * Rounded to a whole coin so a price tag never has a fraction on it.
  */
 export function priceAt(market: MarketDef, stall: MarketStall, basePrice: number): number {
-  const scaled = basePrice * stall.priceMultiplier * market.priceIndex;
-  return Math.max(1, Math.round(scaled / 100) * 100);
+  return scaledPriceMinor(basePrice, stall.priceMultiplier * market.priceIndex);
 }
 
 export type PurchaseRefusal = 'not-stocked' | 'not-enough-coins' | 'hands-full' | 'bad-quantity';

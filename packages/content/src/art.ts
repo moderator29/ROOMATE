@@ -1,0 +1,51 @@
+/**
+ * Whether a thing has real art: a model of its own that the game draws, and
+ * so a true picture of itself. Nothing without it is put on a shelf.
+ *
+ * The answer is derived from the registries of models and never typed by
+ * hand beside an item:
+ *
+ * - **Things for the flat** have a model when the placeables registry holds
+ *   one that is truly that thing: the same object that stands in the room is
+ *   what the picture is rendered from. A row marked `standIn` (a bean bag
+ *   drawn as a stool) can be placed but has no picture of its own.
+ * - **Things that are worn** have a model when `WORN_MODELS` holds a fitted
+ *   one. It is empty on purpose (22 December): every worn thing in the game
+ *   was a few boxes and spheres built in code, and none sat right on a head.
+ *   `docs/team/garment-inventory.md` lists them and the files needed.
+ * - **Food and drink** have a model when the shared food registry
+ *   (`FOOD_PROPS` in `props/food.ts`) holds a row for them. A food without
+ *   one is still sold, as a name and a price (`foodWithoutArt.ts`).
+ * - Anything else has none.
+ *
+ * An item with no art stays in the data, owned things stay owned and worn
+ * things stay worn; it is only not offered for sale.
+ */
+
+import { brandMenuLine } from './brands/index.js';
+import { buyable } from './buyables.js';
+import { sellableWithoutArt } from './foodWithoutArt.js';
+import { hasOwnObject } from './placeables.js';
+import { FOOD_PROPS } from './props/food.js';
+import { WORN_MODELS } from './wornModels.js';
+
+/** Whether the game has a real model, and so a real picture, of this thing. */
+export function hasArt(itemId: string): boolean {
+  const item = buyable(itemId);
+  if (item === undefined) return false;
+  if (item.wearSlot !== undefined) return itemId in WORN_MODELS;
+  if (item.consumable) return itemId in FOOD_PROPS;
+  return hasOwnObject(itemId);
+}
+
+/**
+ * Whether the till will sell this thing at all.
+ *
+ * Real art, or the food exception, or a meal a brand serves over its own
+ * counter. The purchase rule (`reviewPurchase` in `packages/sim`) asks this
+ * before anything else, so a thing that is not on sale cannot be bought by
+ * naming its id, on a device or on the server.
+ */
+export function onSale(itemId: string): boolean {
+  return hasArt(itemId) || sellableWithoutArt(itemId) || brandMenuLine(itemId) !== undefined;
+}

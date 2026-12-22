@@ -56,6 +56,13 @@ export interface PlaceableDef {
   readonly height: number;
   /** Whether a raccoon is stopped by it. A rug is not. */
   readonly solid: boolean;
+  /**
+   * True when the object it is drawn as is another sort of thing: a bean bag
+   * stood in for by a stool, a cactus by the one leafy pot plant. It can be
+   * placed and it works, but its picture would not be a picture of it, so it
+   * has no art of its own (`hasArt`) until it is given a model.
+   */
+  readonly standIn: boolean;
 }
 
 /** One line, terse enough that thirty of them can be checked by eye. */
@@ -66,8 +73,9 @@ function placeable(
   depth: number,
   height: number,
   solid = true,
+  standIn = false,
 ): PlaceableDef {
-  return { itemId, kind, width, depth, height, solid };
+  return { itemId, kind, width, depth, height, solid, standIn };
 }
 
 /**
@@ -81,7 +89,7 @@ export const PLACEABLES: readonly PlaceableDef[] = [
   placeable('desk-lamp', 'lamp', 0.3, 0.3, 0.5),
   placeable('house-plant', 'plant', 0.6, 0.6, 1.2),
   placeable('hall-rug', 'rug', 1.6, 1.1, 0.01, false),
-  placeable('floor-cushion', 'stool', 0.5, 0.5, 0.2),
+  placeable('floor-cushion', 'stool', 0.5, 0.5, 0.2, true, true),
   placeable('fast-kettle', 'kettle', 0.2, 0.2, 0.26, false),
 
   // Seating.
@@ -89,11 +97,11 @@ export const PLACEABLES: readonly PlaceableDef[] = [
   placeable('three-seat-sofa', 'sofa', 2.2, 0.9, 0.8),
   placeable('corner-sofa', 'sofa', 2.6, 1.6, 0.8),
   placeable('armchair-soft', 'sofa', 0.95, 0.9, 0.85),
-  placeable('bean-bag', 'stool', 0.8, 0.8, 0.5),
-  placeable('floor-cushion-big', 'stool', 0.7, 0.7, 0.2),
+  placeable('bean-bag', 'stool', 0.8, 0.8, 0.5, true, true),
+  placeable('floor-cushion-big', 'stool', 0.7, 0.7, 0.2, true, true),
   placeable('footstool', 'stool', 0.44, 0.44, 0.4),
   placeable('dining-chair', 'chair', 0.45, 0.45, 0.9),
-  placeable('desk-chair', 'chair', 0.5, 0.5, 0.95),
+  placeable('desk-chair', 'chair', 0.5, 0.5, 0.95, true, true),
   placeable('bar-stool', 'stool', 0.4, 0.4, 0.7),
 
   // Tables and surfaces.
@@ -107,27 +115,27 @@ export const PLACEABLES: readonly PlaceableDef[] = [
   // Storage and sleeping.
   placeable('wardrobe-tall', 'wardrobe', 1, 0.6, 2),
   placeable('chest-drawers', 'sideboard', 0.9, 0.5, 0.8),
-  placeable('bookshelf-tall', 'wardrobe', 0.8, 0.35, 1.9),
-  placeable('shelf-unit', 'sideboard', 0.8, 0.35, 1.1),
-  placeable('storage-trunk', 'sideboard', 0.9, 0.45, 0.45),
+  placeable('bookshelf-tall', 'wardrobe', 0.8, 0.35, 1.9, true, true),
+  placeable('shelf-unit', 'sideboard', 0.8, 0.35, 1.1, true, true),
+  placeable('storage-trunk', 'sideboard', 0.9, 0.45, 0.45, true, true),
   placeable('single-bed', 'bed', 1.2, 2, 0.6),
   placeable('double-bed', 'bed', 1.6, 2, 0.6),
   placeable('laundry-basket', 'basket', 0.5, 0.35, 0.32),
 
   // Lamps, rugs and greenery.
   placeable('desk-lamp-warm', 'lamp', 0.24, 0.24, 0.4),
-  placeable('floor-lamp', 'lamp', 0.42, 0.42, 1.5),
+  placeable('floor-lamp', 'lamp', 0.42, 0.42, 1.5, true, true),
   placeable('bedside-lamp', 'lamp', 0.24, 0.24, 0.4),
   placeable('hall-rug-small', 'rug', 1.6, 1.1, 0.01, false),
   placeable('big-rug', 'rug', 3, 2, 0.01, false),
   placeable('door-mat', 'rug', 1, 0.7, 0.01, false),
-  placeable('small-succulent', 'plant', 0.25, 0.25, 0.35, false),
-  placeable('desk-cactus', 'plant', 0.25, 0.25, 0.35, false),
+  placeable('small-succulent', 'plant', 0.25, 0.25, 0.35, false, true),
+  placeable('desk-cactus', 'plant', 0.25, 0.25, 0.35, false, true),
   placeable('leafy-houseplant', 'plant', 0.5, 0.5, 0.95),
-  placeable('tall-palm', 'plant', 0.7, 0.7, 1.6),
-  placeable('flowering-plant', 'plant', 0.4, 0.4, 0.7, false),
-  placeable('bonsai-tree', 'plant', 0.3, 0.3, 0.45, false),
-  placeable('herb-pots', 'plant', 0.36, 0.36, 0.3, false),
+  placeable('tall-palm', 'plant', 0.7, 0.7, 1.6, true, true),
+  placeable('flowering-plant', 'plant', 0.4, 0.4, 0.7, false, true),
+  placeable('bonsai-tree', 'plant', 0.3, 0.3, 0.45, false, true),
+  placeable('herb-pots', 'plant', 0.36, 0.36, 0.3, false, true),
 ];
 
 const BY_ID = new Map(PLACEABLES.map((entry) => [entry.itemId, entry]));
@@ -135,6 +143,12 @@ const BY_ID = new Map(PLACEABLES.map((entry) => [entry.itemId, entry]));
 /** What this thing looks like standing in a room, or undefined. */
 export function placeableFor(itemId: string): PlaceableDef | undefined {
   return BY_ID.get(itemId);
+}
+
+/** Whether the object it stands as in a room is truly that thing. */
+export function hasOwnObject(itemId: string): boolean {
+  const def = BY_ID.get(itemId);
+  return def !== undefined && !def.standIn;
 }
 
 /** Whether a bought thing can be put down at all. */

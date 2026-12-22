@@ -19,6 +19,7 @@
 import { MULTIPLAYER, isPublicPlace } from '@roomate/content';
 import { areaIdSchema } from '@roomate/shared';
 import { HouseRoom } from './HouseRoom.js';
+import type { Holdable } from './holds.js';
 import type { Bounds } from './pose.js';
 
 export class PlaceRoom extends HouseRoom {
@@ -52,5 +53,24 @@ export class PlaceRoom extends HouseRoom {
   protected override poseBounds(): Bounds {
     const edge = MULTIPLAYER.placeHalfExtentMetres;
     return { minX: -edge, maxX: edge, minZ: -edge, maxZ: edge };
+  }
+
+  /** People drive here: the quickest vehicle's pace, with headroom. */
+  protected override poseMaxSpeed(): number {
+    return MULTIPLAYER.maxPoseSpeed;
+  }
+
+  /** The server does not hold a shared place's walls, so it cannot say. */
+  protected override poseBlocked(): boolean {
+    return false;
+  }
+
+  /**
+   * Nor its furniture. One holder to a seat is still kept: the asker names
+   * the seat, and where they stand on arrival is what the leash is
+   * measured from. See `holds.ts`.
+   */
+  protected override holdable(): Holdable {
+    return { kind: 'unlisted' };
   }
 }

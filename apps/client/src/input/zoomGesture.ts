@@ -67,3 +67,14 @@ export function touchSpan(touches: readonly { clientX: number; clientY: number }
   if (a === undefined || b === undefined) return 0;
   return Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
 }
+
+/**
+ * The two fingers of a pinch, or null when this is not one. `onCanvas` is
+ * the event's `targetTouches`: the fingers that landed on the canvas. A
+ * thumb on the stick or a button is on the glass but is no part of a pinch.
+ */
+export function pinchFingers<T>(onCanvas: readonly T[]): readonly [T, T] | null {
+  const [a, b] = onCanvas;
+  if (onCanvas.length !== 2 || a === undefined || b === undefined) return null;
+  return [a, b];
+}

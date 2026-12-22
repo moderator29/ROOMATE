@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { seated } from './seated.ts';
 
 const [base, outDir, sizeList = '390x844,360x740,844x390,1440x900'] = process.argv.slice(2);
 if (base === undefined || outDir === undefined) {
@@ -45,14 +46,7 @@ for (const size of sizeList.split(',')) {
     });
     console.log(`saved create-${state}-${size}.jpg`);
   };
-  const landed = (): Promise<unknown> =>
-    page.waitForFunction(
-      () =>
-        document.querySelector('[data-testid="hero-preview"]')?.getAttribute('data-ready') ===
-        'true',
-      undefined,
-      { timeout: 120_000 },
-    );
+  const landed = (): Promise<void> => seated(page, 'hero-preview', 120_000);
   const step = async (name: string): Promise<void> => {
     const tab = page.getByRole('tab', { name });
     if ((await tab.count()) > 0) await tab.click();
@@ -64,12 +58,16 @@ for (const size of sizeList.split(',')) {
   await page.waitForTimeout(600);
   await shot('first-paint');
   await landed();
-  await page.waitForTimeout(1500);
   await shot('who');
 
   await page.getByTestId('pedestal-freeloader').click();
+  // The stage drops its ready mark for the new raccoon on the next render.
+  await page
+    .waitForFunction(
+      `document.querySelector('[data-testid="hero-preview"]')?.getAttribute('data-ready') !== 'true'`,
+    )
+    .catch(() => undefined);
   await landed();
-  await page.waitForTimeout(2500);
   await shot('picked');
 
   await step('Name');

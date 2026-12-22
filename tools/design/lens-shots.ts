@@ -4,7 +4,7 @@
  * "Lenses, raccoon by raccoon").
  *
  *   flock -w 1500 /tmp/roomate-render.lock timeout 175 \
- *     pnpm tsx tools/design/lens-shots.ts http://localhost:5303 <outDir> <ids>
+ *     pnpm tsx tools/design/lens-shots.ts http://localhost:5303  <outDir> <ids> [close,far]
  *
  * Writes `<outDir>/<id>-close.png` (the creation stage, twice the pixels) and
  * `<outDir>/<id>-far.png` (a stage small enough that the head is about as
@@ -15,9 +15,9 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { pumpFrames } from './pump.ts';
+import { seated } from './seated.ts';
 
-const [base, outDir, ids] = process.argv.slice(2);
+const [base, outDir, ids, only = 'close,far'] = process.argv.slice(2);
 if (base === undefined || outDir === undefined || ids === undefined) {
   console.error('Usage: tsx tools/design/lens-shots.ts <baseUrl> <outDir> <ids>');
   process.exit(1);
@@ -25,8 +25,8 @@ if (base === undefined || outDir === undefined || ids === undefined) {
 mkdirSync(outDir, { recursive: true });
 
 const DISTANCES = [
-  { name: 'close', width: 560, height: 900, scale: 2, settle: 800 },
-  { name: 'far', width: 240, height: 760, scale: 1, settle: 2500 },
+  { name: 'close', width: 560, height: 900, scale: 2 },
+  { name: 'far', width: 240, height: 760, scale: 1 },
 ] as const;
 
 const bundled = '/opt/pw-browsers/chromium';
@@ -41,6 +41,7 @@ const browser = await chromium.launch({
 });
 for (const id of ids.split(',')) {
   for (const distance of DISTANCES) {
+    if (!only.split(',').includes(distance.name)) continue;
     const page = await browser.newPage({
       viewport: { width: distance.width, height: distance.height },
       deviceScaleFactor: distance.scale,
@@ -52,18 +53,9 @@ for (const id of ids.split(',')) {
     await page.goto(`${base}/src/kit/gallery/index.html?view=lists&stage=${id}&bare=1&ground=day`);
     const stage = page.getByTestId('kit-stage');
     await stage.waitFor();
-    const ready = await page
-      .waitForFunction(
-        () =>
-          document.querySelector('[data-testid="kit-stage"]')?.getAttribute('data-ready') ===
-          'true',
-        undefined,
-        { timeout: 40_000 },
-      )
+    const ready = await seated(page, 'kit-stage', 60_000)
       .then(() => true)
       .catch(() => false);
-    await pumpFrames(page);
-    await page.waitForTimeout(distance.settle);
     await stage.screenshot({ path: join(outDir, `${id}-${distance.name}.png`) });
     console.log(`saved ${id}-${distance.name}.png ready=${String(ready)}`);
     await page.close();

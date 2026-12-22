@@ -17,7 +17,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
-import { BufferAttribute, BufferGeometry, MathUtils, Mesh, type Group } from 'three';
+import { BufferAttribute, BufferGeometry, MathUtils, Mesh, Vector3, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
   EXPRESSIONS,
@@ -119,19 +119,44 @@ const LENS = {
  * `minAspect` the camera steps back along its own line until he fits across
  * as well as up.
  */
-function Framing(): null {
+/** How finely, and how far, the camera steps back to clear a screen's keys. */
+const HEADROOM_STEP = 1.02;
+const HEADROOM_STEPS = 40;
+
+function Framing({
+  headroom = 0,
+  onFramed,
+}: {
+  readonly headroom?: number | undefined;
+  readonly onFramed?: ((topPx: number) => void) | undefined;
+}): null {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => {
     const aspect = size.height > 0 ? size.width / size.height : 1;
-    const back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect);
     const target = CHARACTER_HEIGHT_M * STAGE_SHOW.lens.eyeLine;
-    camera.position.set(0, target + (LENS.eye - target) * back, LENS.distance * back);
-    camera.lookAt(0, target, 0);
+    const crown = new Vector3();
+    let back = Math.max(1, STAGE_SHOW.lens.minAspect / aspect);
+    let topPx = 0;
+    /*
+     * A screen may keep keys over the top of the stage. The camera steps back
+     * along its own line until the top of him sits under them (`headroom`,
+     * in CSS pixels from the canvas's top edge).
+     */
+    for (let step = 0; step < HEADROOM_STEPS; step += 1) {
+      camera.position.set(0, target + (LENS.eye - target) * back, LENS.distance * back);
+      camera.lookAt(0, target, 0);
+      camera.updateMatrixWorld();
+      crown.set(0, CHARACTER_HEIGHT_M, 0).project(camera);
+      topPx = ((1 - crown.y) / 2) * size.height;
+      if (topPx >= headroom) break;
+      back *= HEADROOM_STEP;
+    }
+    onFramed?.(topPx);
     /* A still stage drew its frame before the camera moved. */
     invalidate();
-  }, [camera, size.width, size.height, invalidate]);
+  }, [camera, size.width, size.height, invalidate, headroom, onFramed]);
   return null;
 }
 
@@ -415,6 +440,13 @@ export interface RaccoonStageProps {
    */
   readonly onSeated?: (() => void) | undefined;
   /**
+   * Keys a screen keeps over the top of the stage: the top of him stays this
+   * many CSS pixels under the canvas's top edge, at any size.
+   */
+  readonly headroom?: number | undefined;
+  /** Where the top of him was framed, in CSS pixels from the canvas's top edge. */
+  readonly onFramed?: ((topPx: number) => void) | undefined;
+  /**
    * Stand him on one of the interface's two sets (a sweep and a lit floor in
    * the design system's palette). Left out, the canvas is see-through and
    * the screen behind is the backdrop.
@@ -432,6 +464,8 @@ export function RaccoonStage({
   worn,
   onStats,
   onSeated,
+  headroom,
+  onFramed,
   set,
 }: RaccoonStageProps): React.JSX.Element | null {
   const model = getCharacter(characterId).model;
@@ -451,7 +485,7 @@ export function RaccoonStage({
       }}
     >
       <PauseWhenHidden resting={animated ? 'always' : 'demand'} />
-      <Framing />
+      <Framing headroom={headroom} onFramed={onFramed} />
       <Studio settle={settle} set={set} />
       <Model
         characterId={characterId}

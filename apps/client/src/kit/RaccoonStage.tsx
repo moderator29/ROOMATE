@@ -57,6 +57,11 @@ export interface RaccoonStageProps {
   /** Height and build, as the player set them. */
   readonly build?: CharacterBuild | undefined;
   /** Layout only: the stage fills whatever box this gives it. */
+  /**
+   * Keys the screen keeps over the top of the stage: the top of him stays
+   * this many pixels under the stage's top edge (read back as `data-top`).
+   */
+  readonly headroom?: number | undefined;
   readonly className?: string | undefined;
   readonly testId?: string | undefined;
 }
@@ -84,6 +89,7 @@ export function RaccoonStage({
   pose = 'idle',
   facing,
   build,
+  headroom,
   className,
   testId,
 }: RaccoonStageProps): React.JSX.Element {
@@ -93,6 +99,10 @@ export function RaccoonStage({
   const startYaw = useRef(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [top, setTop] = useState<number | undefined>(undefined);
+  const framed = useCallback((topPx: number) => {
+    setTop(Math.round(topPx));
+  }, []);
   const fail = useCallback(() => {
     setFailed(true);
   }, []);
@@ -144,6 +154,7 @@ export function RaccoonStage({
       className={cx(styles.stage, plate && styles.plate, interactive && styles.grab, className)}
       data-rm={ground}
       data-ready={ready}
+      data-top={top}
       role="img"
       aria-label={name}
       tabIndex={interactive ? 0 : undefined}
@@ -192,6 +203,8 @@ export function RaccoonStage({
                 rock={false}
                 worn={outfit}
                 onSeated={landed}
+                headroom={headroom}
+                onFramed={framed}
                 set={plate ? ground : undefined}
                 {...(build === undefined ? {} : { build })}
               />

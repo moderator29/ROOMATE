@@ -196,7 +196,7 @@ Value is within 0.05 of the sheet on every fur and cloth patch but the Bill-Paye
 
 So no lens on the stage is darker than its sheet. The open question is the other way round (five raccoons show more eye than their sheets: Crypto Degen, Night Owl, Gym Bro, Delivery Rider and Banker), and it belongs to the face rig's owner.
 
-**The whole cast on one sheet** (`docs/screens/t22-design/cast/all-eighteen-stage.jpg`): `tools/design/cast-light.ts` with the eighteen ids and a settle of 800 ms, then `tools/design/cast-sheet.py`; the exact commands are at the top of that file. The stage is held on one frame (`still`), so two runs give the same picture.
+**The whole cast on one sheet** (`docs/screens/t22-design/cast/all-eighteen-stage.jpg`): `tools/design/cast-light.ts` with the eighteen ids (each shot waits until he is seated, never a fixed time), then `tools/design/cast-sheet.py`; the exact commands are at the top of that file. The stage is held on one frame (`still`), so two runs give the same picture.
 
 **Method**, so anyone can repeat it: with the dev server up, `flock -w 1500 /tmp/roomate-render.lock pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir>` photographs each raccoon bare and facing front on the stage; `python3 tools/design/cast-light.py <dir>` samples named square patches (listed in that file, picked once by eye in both pictures) and prints both numbers and the difference. A change to the rig, the grade or a model is checked with it before it lands.
 

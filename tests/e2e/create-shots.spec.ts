@@ -124,6 +124,21 @@ test.describe('the creator', () => {
     expect(small, 'controls under 44px').toEqual([]);
 
     /*
+     * His ears never run up behind the keys over the stage: the stage says
+     * where the top of him is framed, and it is 12 px clear of the key row.
+     */
+    const hero = page.getByTestId('hero-preview');
+    await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+    const heroBox = await hero.boundingBox();
+    const headTop = (heroBox?.y ?? 0) + Number(await hero.getAttribute('data-top'));
+    for (const id of ['create-back', 'create-undo', 'create-randomise'] as const) {
+      const key = await page.getByTestId(id).boundingBox();
+      expect(key, `${id} has no box`).not.toBeNull();
+      if (!key) continue;
+      expect(headTop, `his head is under ${id}`).toBeGreaterThanOrEqual(key.y + key.height + 12);
+    }
+
+    /*
      * Nobody moves in nameless. From any step the gold key, pressed with no
      * name, opens Name with the field marked and stays on this screen.
      */

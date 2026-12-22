@@ -96,6 +96,12 @@ function openingDraft(profile: ReturnType<typeof useProfile.getState>): Draft {
   };
 }
 
+/**
+ * The top of the raccoon stays this far under the plate's top edge: the key
+ * row (12 px in, 44 px tall) and 12 px of clear air under it.
+ */
+const KEYS_CLEAR = 68;
+
 export function CreateCharacterScreen(): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
@@ -291,6 +297,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
             name={name.trim() === '' ? chosen.name : name}
             worn={worn}
             build={build}
+            headroom={KEYS_CLEAR}
             testId="hero-preview"
           />
           {/* The keys keep to the corners: the middle of the top is his head's. */}

@@ -482,7 +482,7 @@ export interface SignBoard {
   readonly name: string;
   readonly ground: string;
   readonly ink: string;
-  /** `fascia` is painted and bordered; `letters` are spaced capitals on a plain band. */
+  /** `fascia` is painted and bordered; `letters` are cut letters on a plain band. */
   readonly style: 'fascia' | 'letters' | 'blade';
 }
 
@@ -515,9 +515,9 @@ export function signSheet(boards: readonly SignBoard[]): Texture | null {
     g.textBaseline = 'middle';
     g.fillStyle = board.ink;
     if (board.style === 'letters') {
-      g.font = '600 34px "Baloo 2", system-ui, sans-serif';
-      const spaced = board.name.toUpperCase().split('').join('\u200a\u200a');
-      g.fillText(spaced, x + 512, y + 34, 960);
+      /* Cut letters on a plain band: the name as written, opened up a little. */
+      g.font = '600 38px "Baloo 2", system-ui, sans-serif';
+      g.fillText(board.name.split('').join('\u200a'), x + 512, y + 34, 960);
     } else {
       g.strokeStyle = board.ink;
       g.globalAlpha = 0.7;

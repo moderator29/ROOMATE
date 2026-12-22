@@ -356,7 +356,7 @@ const BUILT_DISTRICTS: readonly SeedPlace[] =
           },
           size: { width: SQUARE.maxX - SQUARE.minX, depth: SQUARE.maxZ - SQUARE.minZ },
           /* By the tables, looking at the clock. */
-          arrival: { x: 14, z: 11, facing: -Math.PI * 0.75 },
+          arrival: { x: 10, z: 14, facing: -Math.PI * 0.75 },
           status: 'open',
         },
         {

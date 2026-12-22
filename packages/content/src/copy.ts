@@ -1088,6 +1088,7 @@ export const SHELL_COPY = {
   'nav.reach.intercity': 'Train',
   'nav.reach.ferry': 'Ferry',
   'nav.near': 'Near it',
+  'nav.inside': 'What is here',
   'nav.open.area': 'Open the district',
   'nav.confirm': 'Confirm the trip',
   'nav.confirm.go': 'Confirm and go',

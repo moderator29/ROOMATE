@@ -10,21 +10,21 @@ This page says what is built today, how a big world is made on a phone, the twel
 
 Measured from the code on base `9095358c`, not estimated.
 
-| What | Number | Where it comes from |
-| --- | ---: | --- |
-| Districts laid out for Riverside | 12 | `city/riverside-layout.ts` |
-| Districts a player can walk | 2 | Market Row; Airport Edge (kerb and terminal only) |
-| Districts listed on the map and shut | 10 | status `listed` |
-| City plan | 3,600 by 2,400 m | `RIVERSIDE_BOUNDS` |
-| Walkable street, Market Row | 266 by 174 m | the generated layout's bounds |
-| Street blocks on Market Row | 12 | 9 streets, 110 lots |
-| Buildings on Market Row | 106 | 78 drawn as painted street wall, 28 as boxes |
-| Landmark buildings on Market Row | 11 | home, market hall, six shops, the Mend, the Overnight, the Deep End |
-| Places in the world graph | 82 | 65 open, 14 listed, 3 closed (`SEED_PLACES`) |
-| Interiors built | 26 | `INTERIORS` |
-| Shops that trade | 7 | `VENUES` |
-| Other walkable places | 1 | Gull Point (the coast town, reached by flight) |
-| Review-page districts not in the game | 4 | station quarter, lake resort, podium park, dusk corner |
+| What                                  |           Number | Where it comes from                                                 |
+| ------------------------------------- | ---------------: | ------------------------------------------------------------------- |
+| Districts laid out for Riverside      |               12 | `city/riverside-layout.ts`                                          |
+| Districts a player can walk           |                2 | Market Row; Airport Edge (kerb and terminal only)                   |
+| Districts listed on the map and shut  |               10 | status `listed`                                                     |
+| City plan                             | 3,600 by 2,400 m | `RIVERSIDE_BOUNDS`                                                  |
+| Walkable street, Market Row           |     266 by 174 m | the generated layout's bounds                                       |
+| Street blocks on Market Row           |               12 | 9 streets, 110 lots                                                 |
+| Buildings on Market Row               |              106 | 78 drawn as painted street wall, 28 as boxes                        |
+| Landmark buildings on Market Row      |               11 | home, market hall, six shops, the Mend, the Overnight, the Deep End |
+| Places in the world graph             |               82 | 65 open, 14 listed, 3 closed (`SEED_PLACES`)                        |
+| Interiors built                       |               26 | `INTERIORS`                                                         |
+| Shops that trade                      |                7 | `VENUES`                                                            |
+| Other walkable places                 |                1 | Gull Point (the coast town, reached by flight)                      |
+| Review-page districts not in the game |                4 | station quarter, lake resort, podium park, dusk corner              |
 
 How the street is defined and drawn:
 
@@ -113,14 +113,14 @@ Glasswharf (the plaza complex, built as interiors) stands inside Tower Quay and 
 
 What "thousands of places" means at each stage, and what each costs.
 
-| Stage | Walkable | Addresses | Enterable | What it costs |
-| --- | --- | ---: | ---: | --- |
-| 0. Today | 1 street district, 1 coast town, kerbs | 106 buildings | 26 interiors | built |
-| 1. The kit proves itself | Market Row rebuilt; Tower Quay | about 170 | 26 plus 3 spots | this lane, days |
-| 2. The ring | plus Ring Road, Silk Walk, Lampside, Old Lanes | about 600 | 40 | one kit and 3 to 5 heroes each; a week a district at this bar |
-| 3. All twelve | all of Riverside | about 1,500 buildings, 4,000 doors with flats | 70 | six more kits; homes lane supplies house interiors by type |
-| 4. Seamless | districts stream while walking and driving | the same | the same | a tile streamer across districts, shared with frame and drive |
-| 5. Cities | Saltmere and a third city | 5,000 and up | 150 | a city is 6 to 12 kits and a layout |
+| Stage                    | Walkable                                       |                                     Addresses |       Enterable | What it costs                                                 |
+| ------------------------ | ---------------------------------------------- | --------------------------------------------: | --------------: | ------------------------------------------------------------- |
+| 0. Today                 | 1 street district, 1 coast town, kerbs         |                                 106 buildings |    26 interiors | built                                                         |
+| 1. The kit proves itself | Market Row rebuilt; Tower Quay                 |                                     about 170 | 26 plus 3 spots | this lane, days                                               |
+| 2. The ring              | plus Ring Road, Silk Walk, Lampside, Old Lanes |                                     about 600 |              40 | one kit and 3 to 5 heroes each; a week a district at this bar |
+| 3. All twelve            | all of Riverside                               | about 1,500 buildings, 4,000 doors with flats |              70 | six more kits; homes lane supplies house interiors by type    |
+| 4. Seamless              | districts stream while walking and driving     |                                      the same |        the same | a tile streamer across districts, shared with frame and drive |
+| 5. Cities                | Saltmere and a third city                      |                                  5,000 and up |             150 | a city is 6 to 12 kits and a layout                           |
 
 Rules that keep the ladder honest:
 
@@ -138,4 +138,23 @@ Rules that keep the ladder honest:
 
 ## 7. For the drive lane
 
-Nothing in Market Row's road network has moved: the kit rebuilds buildings on their own footprints and the road kit is unchanged. Tower Quay's roads will be given as the same `RoadNetwork` data the road kit reads (`packages/content/src/road/types.ts`), with continuous lanes, junctions and kerbs, and this section will list them when they stand.
+Nothing in Market Row's road network has moved: the kit rebuilds buildings on their own footprints and the road kit is unchanged.
+
+Tower Quay's roads are `TOWER_QUAY_ROADS` in `packages/content/src/districts/kit/towerQuay.ts`, the same `RoadNetwork` data the road kit reads, in the district's own metres (origin at its middle, +x east, +z south):
+
+| Road           | Class                                              | From       | To         | Notes                                                                                                                                                                          |
+| -------------- | -------------------------------------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Quay Street    | `main` (cycle lane, two lanes each way, a median)  | (-210, 20) | (210, 20)  | Signals at Plumb Lane (x -40, a yellow box) and Halyard Street (x 50); a zebra 96 m along the west stretch and 40 m along the east; a signalled crossing between the junctions |
+| Plumb Lane     | `commercial` (parking, one lane each way, parking) | (-40, -30) | (-40, 150) | Ends at the quay walk; a loading bay 24 to 44 m south of Quay Street                                                                                                           |
+| Halyard Street | `commercial`                                       | (50, -30)  | (50, 150)  | Ends at the quay walk                                                                                                                                                          |
+
+A raccoon on foot is kept inside x -150 to 150, z -49.3 to 112 (`quayObstacles`). The roads run on past that to the far towers so a car is not driven off an edge, but nothing is built past the walkable bounds yet. The district is not joined to Market Row by a road you can drive: a journey from the map is the way in. Joining them is stage 2 of the scale ladder.
+
+## 8. Tower Quay as built (22 December)
+
+- **Plan:** `packages/content/src/districts/kit/towerQuay.ts`. **Client:** `apps/client/src/world/towerQuay/` (`quayPlan.ts`, `QuayGround.tsx`, `QuayScene.tsx`, `QuayPlay.tsx`, `QuayHud.tsx`). **Harness:** `/districts.html?district=quay&view=street|square|quay|above`.
+- **What stands:** 25 kit buildings in three styles (stone podium with a lobby, stone arcade, brick warehouse), six towers on podiums and fifteen on the skyline, Meridian Square in granite with a clock that keeps the game's time, Ledger Coffee with tables and stools, the quay walk with a wall, railing, lamp columns, benches, mooring posts, life rings and a viewer, the river and the far bank, avenue trees, parked cars, townsfolk on the benches, in the queue, at the rail and outside the lobbies.
+- **To use:** the clock, the coffee board, the viewer, the lettings window, the door into Tern House (a real lobby, lifts and Studio 12A), and the way back to Market Row.
+- **On the map:** the district is open, and Meridian Square and the Quay Walk are destinations a journey lands at. A district's panel now lists what is open inside it.
+- **Seats:** bench tops 0.30 m, 0.36 m deep; stools 0.30 m; table tops 0.52 m; the kiosk counter 0.80 m (`QUAY_SEAT`, tested).
+- **Not there yet:** no moving traffic or walking crowd (people stand, sit and queue), no interiors behind the shopfronts except Tern House, no bus shelter or tram stop of its own, no sound bed, no winter dressing, and Tern House's lobby has no door back out to the quay (leaving is by the map).

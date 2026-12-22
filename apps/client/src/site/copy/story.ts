@@ -168,7 +168,7 @@ export const NEWS = {
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
       body: 'The game now plays upright. Turn the phone sideways if you want more city.',
-      image: '/media/world/flat.webp',
+      image: '/media/landing/flat-wide.webp',
     },
     {
       id: 'sleet',
@@ -192,7 +192,7 @@ export const NEWS = {
       dateTime: '2026-12-15',
       title: 'The Boss Lady moves in',
       body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle. The Boss is staying too.',
-      image: '/media/clips/table.webp',
+      image: '/media/landing/news-bosslady.webp',
     },
   ] satisfies readonly NewsItem[],
 } as const;

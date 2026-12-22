@@ -196,7 +196,7 @@
   }
 
   .list {
-    min-height: clamp(520px, 41vw, 780px);
+    min-height: clamp(420px, 32vw, 620px);
   }
 
   .ask {
@@ -210,7 +210,7 @@
   /* It stands on the floor of the room, taller than the questions. */
   .fridge {
     position: absolute;
-    top: calc(-1 * clamp(80px, 9vw, 170px));
+    top: calc(-1 * clamp(200px, 19vw, 370px));
     right: clamp(90px, 7vw, 130px);
     bottom: 0;
     left: 50%;

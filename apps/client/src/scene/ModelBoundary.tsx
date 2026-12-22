@@ -14,6 +14,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import type { Group, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
 import { sendSome, texturesUnder } from '../perf/sendTextures.ts';
+import { startSome } from '../perf/startShaders.ts';
 import { perfStats } from '../perf/stats.ts';
 import { worldPending } from '../perf/worldLoad.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
@@ -251,7 +252,8 @@ function ArriveFade({
     }
 
     if (now.at === 'sending') {
-      if (!sendSome(gl, now.queue, performance.now())) return;
+      const at = performance.now();
+      if (!startSome(gl, at) || !sendSome(gl, now.queue, at)) return;
       root.visible = true;
       shown.current?.();
       arrival.current =

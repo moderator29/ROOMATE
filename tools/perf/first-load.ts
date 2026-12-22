@@ -36,6 +36,7 @@ import {
   FIRST_PLAYABLE_MARK,
   FIRST_PLAYABLE_SETTLE_MS,
 } from '../../packages/content/src/perf/budgets.ts';
+import { LATE_HOME } from '../../packages/content/src/characters.ts';
 import { DIST, writeFirstLoad } from './files.ts';
 
 interface Pending {
@@ -148,6 +149,10 @@ class Recorder {
 
 const QUIET_MS = 3_000;
 const STEP_TIMEOUT_MS = 90_000;
+/** Without a graphics chip the flat's door alone has taken 70 s. */
+const PLAYABLE_TIMEOUT_MS = 150_000;
+/** After the mark: the last of the late ones is asked for this long after the player is in, and some more. */
+const LATE_MS = LATE_HOME.afterSeconds * 1000 + 8_000;
 
 async function step(
   recorder: Recorder,
@@ -181,7 +186,7 @@ async function playableStep(
   await page.waitForFunction(
     `performance.getEntriesByName(${JSON.stringify(FIRST_PLAYABLE_MARK)}).length > 0`,
     undefined,
-    { timeout: STEP_TIMEOUT_MS, polling: 100 },
+    { timeout: PLAYABLE_TIMEOUT_MS, polling: 100 },
   );
   const markedAt = Number(
     await page.evaluate(
@@ -191,7 +196,8 @@ async function playableStep(
   /* The mark on the browser's wall clock, the clock the requests are timed on. */
   const markedAtWall = Number(await page.evaluate('performance.timeOrigin')) + markedAt;
   console.log(`First playable ${(markedAt / 1000).toFixed(1)} s after the flat's page opened.`);
-  await new Promise((done) => setTimeout(done, FIRST_PLAYABLE_SETTLE_MS));
+  /* The late ones wait their turn in silence, and silence alone read as the end of them. */
+  await new Promise((done) => setTimeout(done, Math.max(FIRST_PLAYABLE_SETTLE_MS, LATE_MS)));
   /*
    * Taken from the mark itself, not from when this process noticed it: the
    * page polls between frames, and on a loaded machine a frame can take

@@ -22,7 +22,9 @@
  * things stay worn; it is only not offered for sale.
  */
 
+import { brandMenuLine } from './brands/index.js';
 import { buyable } from './buyables.js';
+import { sellableWithoutArt } from './foodWithoutArt.js';
 import { hasOwnObject } from './placeables.js';
 import { WORN_MODELS, type ModelRegistry } from './wornModels.js';
 
@@ -36,4 +38,16 @@ export function hasArt(itemId: string): boolean {
   if (item.wearSlot !== undefined) return itemId in WORN_MODELS;
   if (item.consumable) return itemId in FOOD_MODELS;
   return hasOwnObject(itemId);
+}
+
+/**
+ * Whether the till will sell this thing at all.
+ *
+ * Real art, or the food exception, or a meal a brand serves over its own
+ * counter. The purchase rule (`reviewPurchase` in `packages/sim`) asks this
+ * before anything else, so a thing that is not on sale cannot be bought by
+ * naming its id, on a device or on the server.
+ */
+export function onSale(itemId: string): boolean {
+  return hasArt(itemId) || sellableWithoutArt(itemId) || brandMenuLine(itemId) !== undefined;
 }

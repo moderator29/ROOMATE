@@ -8,7 +8,8 @@
  * thing can be are kept in step with the outfit the scene reads.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as Content from '@roomate/content';
 import { PURSE, slotFor } from '@roomate/content';
 import { itemsIn } from '@roomate/sim';
 import { useProfile } from './profile.ts';
@@ -22,6 +23,17 @@ import {
   spotTakes,
   useThings,
 } from './things.ts';
+
+/*
+ * These tests are about owning, wearing and placing, not about what is on a shelf today, and
+ * they need things to buy that no shop sells yet (nothing worn has a fitted
+ * model). So every catalogue thing is treated as on sale here; the sale rule
+ * itself is tested in `packages/sim/src/items/tillSale.test.ts`.
+ */
+vi.mock('@roomate/content', async (importOriginal) => ({
+  ...(await importOriginal<typeof Content>()),
+  onSale: () => true,
+}));
 
 const AT = { day: 2, minuteOfDay: 600 };
 

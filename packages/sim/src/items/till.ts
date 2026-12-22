@@ -22,7 +22,7 @@
  * sim clock.
  */
 
-import { TILL, buyable, type Buyable } from '@roomate/content';
+import { TILL, buyable, onSale, type Buyable } from '@roomate/content';
 import { purseIntentIdSchema, type PurseRefusal } from '@roomate/shared';
 import { canAfford, type WalletClock } from '../economy/wallet.js';
 import { owns, type ItemPlace } from './owned.js';
@@ -126,7 +126,8 @@ export function reviewPurchase(
 ): TillRefusal | { readonly ok: true; readonly totalMinor: number } {
   if (!Number.isInteger(count) || count <= 0) return refuse('invalid');
   const item = buyable(itemId);
-  if (item === undefined) return refuse('unknown');
+  /* Not for sale is the same answer as not existing: nobody sells that. */
+  if (item === undefined || !onSale(itemId)) return refuse('unknown');
   if (ownedOnce(item) && (count > 1 || owns(holdings.inventory, itemId))) return refuse('owned');
   const unit = unitPriceMinor ?? item.priceMinor;
   if (!Number.isInteger(unit) || unit <= 0) return refuse('invalid');

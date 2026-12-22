@@ -2,7 +2,8 @@
  * One intent, one charge: the rule a double tap, a retry and a reload lean on.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type * as Content from '@roomate/content';
 import { BRANDS, MARKET_ROW_MARKET, SHOP_ITEMS, TILL, buyable } from '@roomate/content';
 import { unitLines } from '../mall/browse.js';
 import { ledgerBalances, openWallet, type WalletClock } from '../economy/wallet.js';
@@ -16,6 +17,17 @@ import {
   type PurchaseIntent,
   type Till,
 } from './till.js';
+
+/*
+ * These tests are about the till's own rules, not about what is on a shelf today, and
+ * they need things to buy that no shop sells yet (nothing worn has a fitted
+ * model). So every catalogue thing is treated as on sale here; the sale rule
+ * itself is tested in `packages/sim/src/items/tillSale.test.ts`.
+ */
+vi.mock('@roomate/content', async (importOriginal) => ({
+  ...(await importOriginal<typeof Content>()),
+  onSale: () => true,
+}));
 
 const AT: WalletClock = { day: 2, minuteOfDay: 600 };
 const FOOD = 'instant-noodles';

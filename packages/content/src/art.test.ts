@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { FOOD_MODELS, hasArt } from './art.js';
+import { FOOD_MODELS, hasArt, onSale } from './art.js';
+import { CATALOGUE } from './catalogue/index.js';
+import { sellableWithoutArt } from './foodWithoutArt.js';
+import { forSale } from './missingWearables.js';
 import { WORN_MODELS } from './wornModels.js';
 import { buyable } from './buyables.js';
 import { PLACEABLES } from './placeables.js';
@@ -24,6 +27,23 @@ describe('what has art', () => {
         expect(hasArt(item.id), item.id).toBe(item.id in FOOD_MODELS);
       }
     }
+  });
+
+  it('gives the shelf and the till one answer for everything in the catalogue', () => {
+    for (const item of [...SHOP_ITEMS, ...CATALOGUE]) {
+      expect(onSale(item.id), item.id).toBe(forSale(item.id));
+    }
+  });
+
+  it('lets food through with no picture, and nothing else', () => {
+    expect(sellableWithoutArt('instant-noodles')).toBe(true);
+    expect(onSale('instant-noodles')).toBe(true);
+    expect(hasArt('instant-noodles')).toBe(false);
+    expect(sellableWithoutArt('flat-cap')).toBe(false);
+    expect(onSale('flat-cap')).toBe(false);
+    expect(sellableWithoutArt('tool-box')).toBe(false);
+    expect(onSale('tool-box')).toBe(false);
+    expect(onSale('desk-lamp')).toBe(true);
   });
 
   it('is never something nobody sells', () => {

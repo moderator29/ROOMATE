@@ -16,6 +16,8 @@
  */
 
 import { catalogueItem } from './catalogue/index.js';
+import { sellableWithoutArt } from './foodWithoutArt.js';
+import { hasOwnObject } from './placeables.js';
 import { wearableFor, type WearSlot } from './wearables.js';
 import { WORN_MODELS } from './wornModels.js';
 
@@ -115,13 +117,19 @@ function isWornThing(itemId: string): boolean {
 }
 
 /**
- * Whether a shelf may offer this item.
+ * Whether a shelf or a counter may offer this item.
  *
- * A worn thing needs a fitted model in `WORN_MODELS`: a mesh of boxes that
- * shows is not enough to charge for. Everything else is on sale unless it
- * is listed above.
+ * - A worn thing needs a fitted model in `WORN_MODELS`: a mesh of boxes that
+ *   shows is not enough to charge for.
+ * - Food and drink are the one exception to "no art, no sale"
+ *   (`foodWithoutArt.ts`): sold as a name and a price, with no picture.
+ * - Everything else needs an object that is truly it (`hasOwnObject`).
+ *
+ * `onSale` in `art.ts` is the same answer for the till, and adds the meals a
+ * brand serves; `art.test.ts` holds the two together.
  */
 export function forSale(itemId: string): boolean {
   if (MISSING.has(itemId)) return false;
-  return !isWornThing(itemId) || itemId in WORN_MODELS;
+  if (isWornThing(itemId)) return itemId in WORN_MODELS;
+  return sellableWithoutArt(itemId) || hasOwnObject(itemId);
 }

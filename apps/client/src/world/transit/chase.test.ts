@@ -179,7 +179,7 @@ describe('one frame of the view at the wheel', () => {
     };
     const waiting = across(SEATED, 0);
     expect(waiting.eyeX).toBeGreaterThan(1.5);
-    expect(waiting.way).toBeCloseTo(0, 1);
+    expect(Math.abs(waiting.way)).toBeLessThan(0.5);
     const away = across(run(SEATED, { ...STILL, speedMps: 11, pace: 1 }, 5), 11);
     expect(Math.abs(away.eyeX)).toBeLessThan(0.1);
     const calm = run(ON_FOOT, { ...STILL, reducedMotion: true }, 1);

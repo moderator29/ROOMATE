@@ -11,6 +11,7 @@
 
 import { create } from 'zustand';
 import { returnFrom } from './returnTo.ts';
+import { openRoute } from './sendCoin.ts';
 
 export const ROUTES = [
   'boot',
@@ -59,7 +60,14 @@ export function isRoute(value: string): value is Route {
 function routeFromHash(): Route | null {
   const raw = window.location.hash.replace(/^#\/?/, '');
   if (raw === '' || raw === 'boot') return null;
-  return isRoute(raw) ? raw : null;
+  return isRoute(raw) ? openRoute(raw) : null;
+}
+
+/** A shut screen opened the one it hangs off: the address bar says that one. */
+function nameInBar(route: Route): void {
+  const hash = `#${route}`;
+  if (window.location.hash.replace(/^#\/?/, '#') === hash) return;
+  window.history.replaceState(window.history.state, '', hash);
 }
 
 /**
@@ -98,7 +106,8 @@ export const useRouter = create<RouterStore>((set, get) => ({
   route: 'boot',
   direction: 'forward',
 
-  go: (route) => {
+  go: (asked) => {
+    const route = openRoute(asked);
     if (get().route === route) return;
     set({ route, direction: 'forward' });
     const hash = route === 'boot' ? '' : `#${route}`;
@@ -135,6 +144,7 @@ export function startRouteSync(): () => void {
     if (next !== null && next !== useRouter.getState().route) {
       useRouter.setState({ route: next, direction: 'back' });
     }
+    if (next !== null) nameInBar(next);
   };
   window.addEventListener('popstate', apply);
   window.addEventListener('hashchange', apply);
@@ -146,5 +156,7 @@ export function startRouteSync(): () => void {
 
 /** The route the hash asks for at startup, if it names a real screen. */
 export function initialRouteFromHash(): Route | null {
-  return routeFromHash();
+  const route = routeFromHash();
+  if (route !== null) nameInBar(route);
+  return route;
 }

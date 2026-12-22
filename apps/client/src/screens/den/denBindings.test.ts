@@ -7,7 +7,7 @@
  * writes a value the save file refuses. All three fail here.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEN, denRows } from '@roomate/content';
 import {
   CHOICE_BINDINGS,
@@ -30,6 +30,14 @@ const ACCEPTED: Readonly<Record<string, readonly string[]>> = {
   whoCanSend: REACH_CHOICES,
   whoCanAsk: REACH_CHOICES,
 };
+
+/* The whole tree: with sending shut its two rows go (`state/sendCoin.test.ts`). */
+beforeEach(() => {
+  vi.stubEnv('VITE_SEND_COIN', '1');
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('every row of the Den', () => {
   it('is either wired to something or named as not yet built', () => {

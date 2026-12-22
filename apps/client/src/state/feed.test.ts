@@ -57,7 +57,13 @@ beforeEach(() => {
     removeEventListener: () => undefined,
   });
   vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
-  useCounterOrder.setState({ waiting: null, answer: null, receipts: [], sender: null });
+  useCounterOrder.setState({
+    waiting: null,
+    answer: null,
+    receipts: [],
+    unanswered: null,
+    sender: null,
+  });
   useNightOut.getState().reset();
   useProfile.setState({ coinsMinor: coins(5_000), name: 'Scrapper' });
   useGameStore.setState({ clock: NOON, needs: { ...createNeeds(), hunger: HUNGRY } });

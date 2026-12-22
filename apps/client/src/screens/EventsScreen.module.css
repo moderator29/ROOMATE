@@ -194,8 +194,3 @@
   font-variant-numeric: tabular-nums;
 }
 
-.coin {
-  display: inline-block;
-  vertical-align: -3px;
-  margin-right: var(--s-1);
-}

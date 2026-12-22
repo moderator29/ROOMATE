@@ -35,6 +35,7 @@ export * from './items/owned.js';
 export * from './items/purchase.js';
 export * from './items/till.js';
 export * from './items/price.js';
+export * from './items/needsNow.js';
 export * from './commerce/counterOrder.js';
 export * from './items/placement.js';
 export * from './profile/papers.js';

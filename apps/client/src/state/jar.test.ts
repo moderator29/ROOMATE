@@ -6,7 +6,7 @@
  * Everything else about money is the simulation's, and is tested there.
  */
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   askAnswers,
   credit,
@@ -360,7 +360,22 @@ describe('a keyed earning is paid once, across reloads', () => {
 describe('roommates ask for money', () => {
   const CAST = ['boss', 'billpayer', 'freeloader', 'bosslady'];
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('asks for nothing in a build where Coin cannot be sent', () => {
+    vi.stubEnv('VITE_SEND_COIN', '');
+    useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: 0 });
+    useJar.getState().reset();
+    for (let day = 1; day <= 40; day += 1) {
+      useJar.getState().hearRoommates('flat-3b', CAST, 'boss', { day, minuteOfDay: 0 });
+    }
+    expect(useJar.getState().requests).toEqual([]);
+  });
+
   it('adds at most one ask a day, the same one on a second call, and lapses old ones', () => {
+    vi.stubEnv('VITE_SEND_COIN', '1');
     useProfile.setState({ name: 'Scrapper', handle: 'scrapper', coinsMinor: 0 });
     useJar.getState().reset();
     let asked = 0;

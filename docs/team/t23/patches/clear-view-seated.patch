@@ -1,0 +1,63 @@
+diff --git a/packages/sim/src/ai/clearView.test.ts b/packages/sim/src/ai/clearView.test.ts
+index 431e99b67..130d96c2c 100644
+--- a/packages/sim/src/ai/clearView.test.ts
++++ b/packages/sim/src/ai/clearView.test.ts
+@@ -50,10 +50,13 @@ describe('the first look at a room', () => {
+     expect(cleared.reservations).toEqual({});
+   });
+ 
+-  it('leaves alone whoever is not in the way, and whoever is busy with something', () => {
++  it('gets up whoever sits there, and leaves alone whoever is not in the way', () => {
+     const calm = household(() => ({}));
+     expect(clearTheView(calm, PLAYER, SPOTS)).toBe(calm);
+     const seated = household((agent, i) => (i === 0 ? { ...at(agent, 1), activity: 'using' } : {}));
+-    expect(clearTheView(seated, PLAYER, SPOTS)).toBe(seated);
++    const [up] = clearTheView(seated, PLAYER, SPOTS).agents;
++    if (up === undefined) throw new Error('nobody');
++    expect(inTheWayOfTheLens(PLAYER, up.mover)).toBe(false);
++    expect(up).toMatchObject({ activity: 'idle', remainingMinutes: 0 });
+   });
+ });
+diff --git a/packages/sim/src/ai/clearView.ts b/packages/sim/src/ai/clearView.ts
+index 40fa0abb6..0d1dc944f 100644
+--- a/packages/sim/src/ai/clearView.ts
++++ b/packages/sim/src/ai/clearView.ts
+@@ -7,8 +7,8 @@
+  * it (22 December). Asked once, while the room cannot be seen yet: when its
+  * door is about to open, and when a staged scene hands the room back.
+  *
+- * Whoever sits, sleeps or has his paws on something stays: he is not in the
+- * way for long, and a raccoon does not leave a sofa between two frames.
++ * It holds for whoever sits or has his paws on something as well: nobody can
++ * see him leave it, and he had not finished, so nothing came of it.
+  */
+ 
+ import { CAMERA, FIRST_LOOK } from '@roomate/content';
+@@ -45,6 +45,7 @@ function standing(agent: Agent, at: Spot): Agent {
+     seat: 0,
+     activity: 'idle',
+     path: [],
++    remainingMinutes: 0,
+     walkedMinutes: 0,
+     stalledMinutes: 0,
+     passageMinutes: 0,
+@@ -54,7 +55,7 @@ function standing(agent: Agent, at: Spot): Agent {
+ }
+ 
+ /**
+- * The household with nobody on his feet in front of the lens. Each who was
++ * The household with nobody in front of the lens. Each who was
+  * goes to the nearest of `spots` that is out of its way and that nobody has.
+  */
+ export function clearTheView(
+@@ -63,8 +64,8 @@ export function clearTheView(
+   spots: readonly Spot[],
+ ): AgentsState {
+   let { agents, reservations } = state;
+-  for (const { id, activity, mover } of state.agents) {
+-    if (activity === 'using' || !inTheWayOfTheLens(player, mover)) continue;
++  for (const { id, mover } of state.agents) {
++    if (!inTheWayOfTheLens(player, mover)) continue;
+     const others = [player, ...agents.flatMap((one) => (one.id === id ? [] : [one.mover]))];
+     const [to] = spots
+       .filter((spot) => !inTheWayOfTheLens(player, spot))

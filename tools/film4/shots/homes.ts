@@ -1,14 +1,34 @@
-/** Fern Close from the air: trees, drives, and one red dot going up a path. */
+/**
+ * Fern Close in the evening: from the air, one red dot going up a path; then
+ * two friends' homes, at each of which he is made very welcome, and stays.
+ */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { glide, onHead, walk, type ActedShot } from '../shot.ts';
+import { glide, onHead, sitting, walk, type ActedShot } from '../shot.ts';
+import { bowlAt, foodAt, mugAt } from '../table.ts';
+
+/** Supper at Number 4, laid down the middle, with a bowl at every place. */
+const SUPPER = [
+  bowlAt(4.15, 6.52, 'bowl-1'),
+  bowlAt(4.85, 6.52, 'bowl-2'),
+  bowlAt(5.55, 6.52, 'bowl-3'),
+  bowlAt(4.15, 7.1, 'bowl-4'),
+  bowlAt(4.85, 7.1, 'bowl-5'),
+  bowlAt(5.55, 7.1, 'bowl-6'),
+  foodAt('bread-loaf', 4.5, 6.8, 20),
+  foodAt('noodle-bowl', 5.2, 6.8),
+  foodAt('block-cheese', 4.05, 6.8, 70),
+  mugAt(4.45, 6.55, 'mug-1'),
+  mugAt(5.2, 7.12, 'mug-2'),
+  mugAt(5.85, 6.7, 'mug-3'),
+] as const;
 
 export const HOMES: readonly ActedShot[] = [
   {
     id: 'lane',
     stage: 'acted',
     page: 'homes.html',
-    query: 'lane=fern-close&view=drone&hour=15&tier=high',
+    query: 'lane=fern-close&view=drone&hour=18.6&tier=high',
     seconds: 3,
     at: (t) => {
       const s = walk(
@@ -39,6 +59,91 @@ export const HOMES: readonly ActedShot[] = [
         ),
         chair: onHead(him),
         cast: [him],
+      };
+    },
+  },
+  {
+    /* The Tech Bro's fire: the best seat in the house is the one he came with. */
+    id: 'glasshouse',
+    stage: 'acted',
+    page: 'stills.html',
+    query: 'set=flat&home=glasshouse&hour=19.8&outside=winter',
+    seconds: 2.5,
+    at: (t) => {
+      const { actor, chair } = sitting(
+        { x: 2.05, y: 0, z: 3.3, turn: 62 },
+        { id: 'freeloader', clip: 'sip-mug', face: 'happy', look: [4.25, 0.7, 4.65] },
+      );
+      return {
+        cam: glide(
+          { pos: [5.3, 1.25, 1.35], look: [2.3, 0.62, 3.75], fov: 46 },
+          { pos: [4.9, 1.15, 1.6], look: [2.3, 0.6, 3.75], fov: 43 },
+          t,
+          0,
+          2.5,
+        ),
+        chair,
+        cast: [
+          actor,
+          {
+            id: 'techbro',
+            x: 4.25,
+            z: 4.65,
+            facing: 180,
+            on: { home: 'glasshouse', thing: 'sofa-long', seat: 1 },
+            clip: 'seated-talk',
+            face: 'cheeky',
+            look: [2.05, 0.8, 3.3],
+          },
+          {
+            id: 'gymbro',
+            x: 1.45,
+            z: 4.55,
+            facing: 105,
+            clip: 'pose-flex',
+            face: 'proud',
+          },
+        ],
+      };
+    },
+  },
+  {
+    /* Supper at the Shopkeeper's: six chairs, and one of them is red. */
+    id: 'supper',
+    stage: 'acted',
+    page: 'stills.html',
+    query: 'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s3',
+    seconds: 3,
+    at: (t) => {
+      const { actor, chair } = sitting(
+        { x: 5.55, y: 0, z: 7.5, turn: 180 },
+        { id: 'freeloader', clip: 'eat-sandwich', face: 'love-struck' },
+      );
+      const him = [5.55, 0.8, 7.5] as const;
+      const guest = (
+        id: 'shopkeeper' | 'banker' | 'caretaker' | 'student' | 'cook',
+        x: number,
+        z: number,
+        rest: Partial<StillActor>,
+      ): StillActor => ({ id, x, z, facing: z < 7 ? 0 : 180, seat: 0.49, ...rest });
+      return {
+        cam: glide(
+          { pos: [6.75, 1.4, 5.25], look: [5, 0.68, 7.1], fov: 54 },
+          { pos: [6.6, 1.3, 5.5], look: [5.15, 0.7, 7.2], fov: 48 },
+          t,
+          0,
+          3,
+        ),
+        chair,
+        food: SUPPER,
+        cast: [
+          actor,
+          guest('banker', 4.15, 6.05, { clip: 'seated-talk', face: 'happy' }),
+          guest('shopkeeper', 4.85, 6.05, { clip: 'seated-listen', face: 'giggle', look: him }),
+          guest('caretaker', 5.55, 6.05, { clip: 'seated-argue', face: 'suspicious', look: him }),
+          guest('student', 4.15, 7.55, { clip: 'seated-doze', face: 'asleep' }),
+          guest('cook', 4.85, 7.55, { clip: 'seated-argue', face: 'proud', look: him }),
+        ],
       };
     },
   },

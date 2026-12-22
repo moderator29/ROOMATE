@@ -21,6 +21,7 @@ import {
 } from '@roomate/content';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useStillShadows } from '../../render/useStillShadows.ts';
+import { setWallLight } from '../lighting/placeLight.ts';
 import { setPoolsPainted } from '../props/materials.ts';
 
 /** Metres the key's shadow is drawn either side of the room's middle. */
@@ -53,7 +54,11 @@ export function HomeLamps({
     };
   }, [scene]);
   const { homeShadowMapSize } = useGraphicsTier().settings;
-  const { key, reflection } = homeLightAt(shell, hour);
+  const { key, reflection, onBodies } = homeLightAt(shell, hour);
+  useEffect(() => {
+    setWallLight(scene, onBodies ?? null);
+    return () => setWallLight(scene, null);
+  }, [scene, onBodies]);
   const [x, z] = shell.light.covers?.[room.id]?.at ?? [
     (room.x[0] + room.x[1]) / 2,
     (room.z[0] + room.z[1]) / 2,

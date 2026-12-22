@@ -76,11 +76,13 @@ export const FLAT_LIGHT: HomeLight = {
   day: {
     fill: 0.8,
     reflection: 0.6,
+    onBodies: 0.24,
     key: { colour: '#ffe6bd', intensity: 4.8, from: [-4.5, 6, -7] },
   },
   evening: {
     fill: 0.06,
     reflection: 0.05,
+    onBodies: 0.28,
     key: { colour: '#7f9be0', intensity: 0.14, from: [-4.5, 6.5, -7] },
   },
   lamps: LAMPS,

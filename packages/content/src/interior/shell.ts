@@ -12,6 +12,12 @@ export interface LightLevels {
   readonly fill: number;
   /** How strongly the sky's own picture lights things (`scene.environmentIntensity`). */
   readonly reflection: number;
+  /**
+   * What the room's own walls throw back on whoever stands in it. Lamps are
+   * over and behind him, so without it his face is a hole by evening. Left
+   * out, he wears the sky's picture at `reflection`, as the furniture does.
+   */
+  readonly onBodies?: number;
   readonly key: {
     readonly colour: string;
     readonly intensity: number;
@@ -125,6 +131,9 @@ export function homeLightAt(home: { readonly light: HomeLight }, hour: number): 
   return {
     fill: between(day.fill, evening.fill, t),
     reflection: between(day.reflection, evening.reflection, t),
+    ...(day.onBodies === undefined || evening.onBodies === undefined
+      ? {}
+      : { onBodies: between(day.onBodies, evening.onBodies, t) }),
     key: {
       colour: mixHex(day.key.colour, evening.key.colour, t),
       intensity: between(day.key.intensity, evening.key.intensity, t),

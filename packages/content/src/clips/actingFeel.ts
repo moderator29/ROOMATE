@@ -15,6 +15,8 @@ export const LOOK_AT = {
   maxYaw: 1.1,
   /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
   sippingShare: 0.1,
+  /** The same for the feeling's own lean of his back. */
+  sippingBack: 0.25,
   maxPitch: 0.45,
   /** The eye turn, radians, that puts the iris at the edge of its travel. */
   eyeReach: 0.4,

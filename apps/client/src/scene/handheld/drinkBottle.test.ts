@@ -7,7 +7,7 @@
  * comes to his mouth, tipped as a bottle is drunk from; it is not inside
  * him; and it is emptier after.
  *
- * Five builds, the short-armed Boss first: he is the hardest (his arm is
+ * Six builds, the short-armed Boss first: he is the hardest (his arm is
  * at full stretch with the rim at his lips).
  */
 
@@ -16,7 +16,7 @@ import type { Vector3 } from 'three';
 import { CHARACTERS, HANDHELD_CUES, HANDHELD_PROPS } from '@roomate/content';
 import { aroundThing, loadPerformer, type Moment, type Performer } from './handheld.testkit.ts';
 
-const BUILDS = ['boss', 'billpayer', 'landlord', 'bosslady', 'cook'] as const;
+const BUILDS = ['boss', 'billpayer', 'landlord', 'bosslady', 'cook', 'freeloader'] as const;
 const CAST = CHARACTERS.filter(
   (c): c is typeof c & { model: string } =>
     c.model !== null && (BUILDS as readonly string[]).includes(c.id),
@@ -50,18 +50,22 @@ function pawToAxis(moment: Moment): number {
   );
 }
 
-/** How much of him that is not a paw is deep inside the bottle's barrel. */
+/** A cuff bunched at a bent wrist lies on what the paw holds: this far round the joint is not his body, metres. */
+const CUFF_M = 0.12;
+
+/** How much of him that is not a paw or its cuff is deep inside the bottle's barrel. */
 function insideBarrel(moment: Moment): number {
   const bottle = moment.thing('water-bottle');
   const paws = new Set([...moment.paw('Right'), ...moment.paw('Left')]);
+  const wrist = moment.joint('mixamorigRightHand');
   return moment.points.filter((point) => {
-    if (paws.has(point)) return false;
+    if (paws.has(point) || point.distanceTo(wrist) < CUFF_M) return false;
     const { up, out } = aroundThing(bottle, point);
     return up > 0 && up < TALL * 0.68 && out < RADIUS * 0.7;
   }).length;
 }
 
-describe.each(CAST)('$id drinks a bottle of water', ({ model }) => {
+describe.each(CAST)('$id drinks a bottle of water', ({ id, model }) => {
   let he: Performer;
   beforeAll(async () => {
     he = await loadPerformer(model);
@@ -151,5 +155,21 @@ describe.each(CAST)('$id drinks a bottle of water', ({ model }) => {
     expect(bottle.state?.splash ?? 9).toBeLessThan(0.3);
     expect(bottle.point(RIM).distanceTo(cough.mouth)).toBeGreaterThan(0.12);
     expect(insideBarrel(cough)).toBeLessThanOrEqual(4);
+  });
+
+  it('is tipped base over mouth for as long as he drinks, further the less there is', () => {
+    const rise = (at: number): number => {
+      const bottle = he.at('drink-bottle-greedy', at).thing('water-bottle');
+      const up = bottle.point([0, 0, 0]).y - bottle.point([0, 0.236, 0]).y;
+      return (
+        (Math.asin(up / bottle.point([0, 0, 0]).distanceTo(bottle.point([0, 0.236, 0]))) * 180) /
+        Math.PI
+      );
+    };
+    /* How far is his arm's to say; the Freeloader, whose drink this is, has the arm for it. */
+    expect(rise(3.8)).toBeGreaterThan(8);
+    const more = id === 'freeloader' ? 8 : -0.1;
+    expect(rise(4.9) - rise(3.8)).toBeGreaterThan(more);
+    expect(rise(6.1) - rise(4.9)).toBeGreaterThan(more);
   });
 });

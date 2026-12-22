@@ -38,3 +38,13 @@ export const BOTTLE_INSIDE = [
   [0.204, 0.0135],
   [0.216, 0.012],
 ] as const satisfies readonly (readonly [number, number])[];
+
+/**
+ * How far a bottle at his lips is tipped, base over mouth, degrees: a little
+ * when it is full, up and up as it empties, so there is always water at the
+ * end he drinks from. `curve` puts most of it in the last third; `stretch` is
+ * how straight his arm may go to get it there, as a share of its length. He
+ * tips it up once it is at his lips and levels it there before it comes down,
+ * `seconds` each way.
+ */
+export const POUR = { full: 12, empty: 58, curve: 1.5, stretch: 0.97, seconds: 0.4 } as const;

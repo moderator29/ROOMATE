@@ -118,7 +118,7 @@ const BOTTLE_UP: AuthoredClipDef['keys'] = [
   k(4.2, STAND, R_MOUTH, L_ASIDE, tipped(13)),
 ];
 
-const BOTTLE_TILT: PawVec = [0.38, -0.3, -0.87];
+const BOTTLE_TILT: PawVec = [0.5, -0.3, -0.87];
 
 /** Doubled over a cough: `deep` is degrees. */
 function coughing(deep: number): KeyPose {
@@ -318,11 +318,11 @@ export const EVERYDAY_CLIP_DEFS: Readonly<Record<EverydayClip, AuthoredClipDef>>
       k(3.2, STAND, R_CHEST, L_ON_BELLY, APPRAISE),
       k(3.65, STAND, R_CHEST, L_ON_BELLY, APPRAISE, { head: { x: 7, y: -4, z: -5 } }),
       k(4.05, STAND, R_CHEST, L_ON_BELLY, APPRAISE, { head: { x: 12, y: -6 } }),
-      k(4.6, STAND, R_MOUTH, L_ON_BELLY, tipped(8)),
-      k(5.1, STAND, R_MOUTH, L_ON_BELLY, tipped(14)),
-      k(5.7, STAND, R_MOUTH, L_ON_BELLY, tipped(17)),
-      k(6.3, STAND, R_MOUTH, L_ON_BELLY, tipped(19)),
-      k(6.75, STAND, R_MOUTH, L_ON_BELLY, tipped(13)),
+      k(4.6, STAND, R_MOUTH, L_ON_BELLY, tipped(-4)),
+      k(5.1, STAND, R_MOUTH, L_ON_BELLY, tipped(-4)),
+      k(5.7, STAND, R_MOUTH, L_ON_BELLY, tipped(-4)),
+      k(6.3, STAND, R_MOUTH, L_ON_BELLY, tipped(-4)),
+      k(6.75, STAND, R_MOUTH, L_ON_BELLY, tipped(-4)),
       k(7.3, STAND, R_CHEST, L_ON_BELLY, {
         spine: { x: -7 },
         chest: { x: -8 },

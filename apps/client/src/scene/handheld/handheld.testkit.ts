@@ -18,10 +18,11 @@ import {
   Vector3,
   type AnimationClip,
 } from 'three';
-import { HANDHELD_PROPS, MOUTH_UNDER_NOSE_M, type HandheldPropId } from '@roomate/content';
+import { HANDHELD_PROPS, LIPS_AHEAD_M, type HandheldPropId } from '@roomate/content';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
 import { authoredClips } from '../clips/authorClips.ts';
-import { loadFile } from '../clips/posedBody.testkit.ts';
+import { faceOf, loadFile } from '../clips/posedBody.testkit.ts';
+import { mouthVertex } from '../face/mouthSpot.ts';
 import { findArms } from '../pawGrip.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { jointPaws } from './pawJoints.ts';
@@ -44,7 +45,7 @@ export interface Moment {
   paw(side: 'Right' | 'Left'): readonly Vector3[];
   joint(name: string): Vector3;
   jointTurn(name: string): Quaternion;
-  /** The front of his mouth: under the tip of his nose. */
+  /** The front of his mouth, where it is drawn. */
   readonly mouth: Vector3;
   /** The driver's reach spots. */
   readonly spots: { readonly right: Vector3; readonly left: Vector3 };
@@ -76,7 +77,7 @@ export async function loadPerformer(
   mendWeights(gltf.scene);
   const clips: readonly AnimationClip[] = [
     ...gltf.animations,
-    ...authoredClips(gltf.scene, gltf.animations),
+    ...authoredClips(gltf.scene, gltf.animations, faceOf(url)),
   ];
   const scene = cloneSkeleton(gltf.scene);
   if (fingers !== false) jointPaws(scene);
@@ -169,13 +170,24 @@ export async function loadPerformer(
         points.push(v.clone().applyMatrix4(mesh.matrixWorld));
       }
     }
-    lips.copy(
-      mouthInHead(
-        points,
-        head.getWorldPosition(new Vector3()),
-        head.getWorldQuaternion(new Quaternion()),
-      ),
-    );
+    /* The skin his mouth is drawn on, a lip's thickness out. */
+    const face = faceOf(url);
+    if (face === null) throw new Error(`${url} has no face`);
+    let before = 0;
+    let drawn: Vector3 | null = null;
+    for (const mesh of meshes) {
+      const position = mesh.geometry.getAttribute('position');
+      const at = mouthVertex(position, face);
+      const point = at < 0 ? undefined : points[before + at];
+      if (point !== undefined && (drawn === null || point.z > drawn.z)) drawn = point;
+      before += position.count;
+    }
+    if (drawn === null) throw new Error(`${url} has no mouth`);
+    lips
+      .copy(drawn)
+      .add(new Vector3(0, 0, LIPS_AHEAD_M))
+      .sub(head.getWorldPosition(new Vector3()))
+      .applyQuaternion(head.getWorldQuaternion(new Quaternion()).invert());
     stop();
   }
 
@@ -274,26 +286,6 @@ export async function loadPerformer(
       return moment;
     },
   };
-}
-
-/**
- * His mouth in his head joint's own frame, found as the clip builder finds
- * it (`measureMouth`): standing upright, the furthest-forward fur level
- * with his skull joint down his middle is his nose, and his mouth is under
- * it by `MOUTH_UNDER_NOSE_M`.
- */
-function mouthInHead(points: readonly Vector3[], skull: Vector3, headTurn: Quaternion): Vector3 {
-  let nose: Vector3 | null = null;
-  for (const point of points) {
-    if (Math.abs(point.x - skull.x) > 0.03) continue;
-    if (point.y < skull.y - 0.04 || point.y > skull.y + 0.06) continue;
-    if (nose === null || point.z > nose.z) nose = point;
-  }
-  if (nose === null) return new Vector3();
-  const [down, behind] = MOUTH_UNDER_NOSE_M;
-  return new Vector3(nose.x, nose.y - down, nose.z - behind)
-    .sub(skull)
-    .applyQuaternion(headTurn.clone().invert());
 }
 
 /** How far a point is from a thing's upright (its own y), and how far up it. */

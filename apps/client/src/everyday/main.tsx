@@ -33,6 +33,8 @@ declare global {
     roomateEveryday?: {
       /** Starts a clip from its first frame. */
       play: (clip: string | null) => void;
+      /** Puts somebody else on the bench, without loading the page again. */
+      cast: (who: string) => void;
       /** Whether he is drawn: a skinned mesh in the scene, opaque. */
       ready: () => boolean;
       /** Where his head, his right paw and the worktop are, metres. */
@@ -44,7 +46,7 @@ declare global {
 }
 
 const query = new URLSearchParams(window.location.search);
-const who: CharacterId = CHARACTERS.find((c) => c.id === query.get('who'))?.id ?? 'boss';
+const known = (id: string | null): CharacterId => CHARACTERS.find((c) => c.id === id)?.id ?? 'boss';
 const first = query.get('clip');
 
 function Bench(): React.JSX.Element {
@@ -57,6 +59,7 @@ function Bench(): React.JSX.Element {
     [],
   );
   const [, redraw] = useState(0);
+  const [who, setWho] = useState(() => known(query.get('who')));
   const aim = useRef({ from: [1.15, 1.0, 1.7], at: [0, 0.72, 0.1], fov: 24 });
 
   useEffect(() => {
@@ -78,6 +81,15 @@ function Bench(): React.JSX.Element {
         requestAnimationFrame(() => {
           motion.current.clip = clip !== null && isAuthoredClip(clip) ? clip : null;
         });
+      },
+      cast: (id) => {
+        motion.current.clip = null;
+        /* The worktop is set again to the new one's own reach. */
+        if (top.current) {
+          top.current.userData['set'] = false;
+          top.current.visible = false;
+        }
+        setWho(known(id));
       },
       ready: () => {
         let drawn = false;
@@ -155,7 +167,7 @@ function Bench(): React.JSX.Element {
       <Kitchen top={top} />
       <group ref={actor}>
         <Suspense fallback={null}>
-          <CharacterRig characterId={who} motion={motion} framed />
+          <CharacterRig key={who} characterId={who} motion={motion} framed />
         </Suspense>
       </group>
     </>

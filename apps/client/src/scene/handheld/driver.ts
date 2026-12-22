@@ -30,6 +30,7 @@ import {
   HANDHELD_PROPS,
   PAW,
   PAW_JOINTS,
+  POUR,
   REACH,
   bitesBy,
   eased,
@@ -94,6 +95,9 @@ const UP = new Vector3(0, 1, 0);
 const shoulder = new Vector3();
 const elbow = new Vector3();
 const wrist = new Vector3();
+const shoulderAt = new Vector3();
+const elbowAt = new Vector3();
+const tipped = new Vector3();
 const reachDir = new Vector3();
 const fore = new Vector3();
 const fingers = new Vector3();
@@ -156,10 +160,25 @@ function within(
 
 /** How much a thing is at his lips, 0 to 1, eased in and out. */
 function lipsNow(cues: ClipCues, cue: HandheldCue, seconds: number): number {
+  return within(atLips(cues, cue), seconds, REACH.toLipsSeconds);
+}
+
+/** The spells a thing is at his lips, first second and last. */
+function atLips(cues: ClipCues, cue: HandheldCue): (readonly [number, number])[] {
   const lips = [...(cues.lips ?? []), ...(cues.bites ?? [])].map(
     (at) => [at - REACH.lipsSeconds, at + REACH.lipsSeconds] as const,
   );
-  return within([...lips, ...(cue.tipped ?? [])], seconds, REACH.toLipsSeconds);
+  return [...lips, ...(cue.tipped ?? [])];
+}
+
+/** How far into tipping it up he is, 0 to 1: all of it inside the spell it is at his lips. */
+function pouringNow(cues: ClipCues, cue: HandheldCue, seconds: number): number {
+  return Math.max(
+    0,
+    ...atLips(cues, cue).map(([from, to]) =>
+      MathUtils.smoothstep(Math.min(seconds - from, to - seconds), 0, POUR.seconds),
+    ),
+  );
 }
 
 /** The same for whatever a clip has him eat or drink: 0 for a clip with nothing in it. */
@@ -172,6 +191,11 @@ export function sippingNow(clip: string, seconds: number): number {
       .filter((cue) => HANDHELD_PROPS[cue.prop].mouth !== undefined)
       .map((cue) => lipsNow(cues, cue, seconds)),
   );
+}
+
+/** Whether a clip has something in his paws: it says where he looks, second by second. */
+export function hasHandheld(clip: string): boolean {
+  return HANDHELD_CUES[clip as EverydayClip] !== undefined;
 }
 
 /** Sets a bone's turn in the world. */
@@ -428,6 +452,12 @@ export class HandheldDriver {
     side: Side,
     hold: Hold,
     upright: number,
+    pour: {
+      readonly end: Vector3;
+      readonly tip: number;
+      readonly share: number;
+      readonly size: number;
+    } | null,
     weight: number,
   ): void {
     if (weight <= 0.001 || !this.posed.known || this.head === undefined || this.head === null)
@@ -440,6 +470,45 @@ export class HandheldDriver {
     headMove.multiplyMatrices(this.head.matrixWorld, headWas.invert());
     want.applyMatrix4(headMove);
     lipsTurn.premultiply(yaw.setFromRotationMatrix(headMove));
+    if (pour !== null) {
+      /* Tipped about the end at his lips until what is left in it is at that end. */
+      const reach = offset
+        .copy(pour.end)
+        .applyQuaternion(hold.turn)
+        .add(hold.at)
+        .multiplyScalar(pour.size);
+      pointAt.copy(reach).applyQuaternion(lipsTurn).add(want);
+      axisNow.copy(UP).applyQuaternion(hold.turn).applyQuaternion(lipsTurn);
+      const tip = Math.asin(MathUtils.clamp(-axisNow.y, -1, 1));
+      fore.set(-axisNow.z, 0, axisNow.x);
+      if (tip < pour.tip && fore.lengthSq() > 1e-6) {
+        fore.normalize();
+        /* As far as it needs, or as far as his arm goes: halved until the paw can get there. */
+        const { upper, fore: elbow, hand } = side.arm;
+        upper.getWorldPosition(shoulderAt);
+        elbow.getWorldPosition(elbowAt);
+        hand.getWorldPosition(wrist);
+        const arm = shoulderAt.distanceTo(elbowAt) + elbowAt.distanceTo(wrist);
+        const wristFor = (more: number): Vector3 =>
+          tipped
+            .copy(reach)
+            .applyQuaternion(lipsTurn)
+            .applyAxisAngle(fore, -more)
+            .negate()
+            .add(pointAt);
+        let can = 0;
+        let cannot = (pour.tip - tip) * pour.share;
+        if (wristFor(cannot).distanceTo(shoulderAt) <= arm * POUR.stretch) can = cannot;
+        else
+          for (let step = 0; step < 7; step += 1) {
+            const half = (can + cannot) / 2;
+            if (wristFor(half).distanceTo(shoulderAt) <= arm * POUR.stretch) can = half;
+            else cannot = half;
+          }
+        want.copy(wristFor(can));
+        lipsTurn.premultiply(yaw.setFromAxisAngle(fore, -can));
+      }
+    }
     this.put(side, want.clone(), lipsTurn, weight);
   }
 
@@ -590,7 +659,17 @@ export class HandheldDriver {
     }
     if (held && !gone && def.mouth !== undefined) {
       const there = lipsNow(cues, cue, seconds);
-      this.withHead(base, cue.paw, side, hold, upright, there * free);
+      const tip = POUR.full + (POUR.empty - POUR.full) * (1 - state.level) ** POUR.curve;
+      const pour =
+        def.pours === true
+          ? {
+              end: new Vector3(...def.mouth.point),
+              tip: MathUtils.degToRad(tip),
+              share: pouringNow(cues, cue, seconds),
+              size,
+            }
+          : null;
+      this.withHead(base, cue.paw, side, hold, upright, pour, there * free);
     }
     if (held) {
       side.arm.hand.getWorldPosition(wrist);

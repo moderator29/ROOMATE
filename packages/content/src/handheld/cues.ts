@@ -117,7 +117,7 @@ export interface ClipCues {
  * be if worktops were built for raccoons.
  */
 export const REACH = {
-  direction: [0.16, -0.5, 0.85] as PawVec,
+  direction: [0.3, -0.5, 0.82] as PawVec,
   share: 0.93,
   /**
    * Where his two paws meet, from the middle of his shoulders, in arm

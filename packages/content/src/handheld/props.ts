@@ -26,6 +26,8 @@ export interface HandheldProp {
   readonly mouth?: { readonly point: PawVec; readonly axis: PawVec };
   /** Holds a drink: the level falls as he drinks. */
   readonly liquid?: true;
+  /** Closed all round but its neck: it is tipped as far as what is left in it needs (`POUR`). */
+  readonly pours?: true;
   /** Eaten in bites: how many it takes to finish it. */
   readonly bites?: number;
   /** Kept level in the paw, whatever the wrist does: a mug, a full pan. */
@@ -86,6 +88,7 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
     },
     mouth: { point: [0, 0.236, 0], axis: UP },
     liquid: true,
+    pours: true,
     level: true,
   },
   /*
@@ -121,7 +124,7 @@ export const HANDHELD_PROPS: Readonly<Record<HandheldPropId, HandheldProp>> = {
     size: [SANDWICH.wideM, SANDWICH.thickM, SANDWICH.longM],
     grip: onPalm(0.02),
     solid: { kind: 'block', size: [SANDWICH.wideM, SANDWICH.thickM, SANDWICH.longM] },
-    mouth: { point: [0, SANDWICH.thickM / 2, SANDWICH.longM / 2 - 0.02], axis: [0, 0, 1] },
+    mouth: { point: [0, SANDWICH.thickM / 2, SANDWICH.longM / 2 - 0.008], axis: [0, 0, 1] },
     bites: 3,
     level: true,
   },

@@ -40,16 +40,19 @@ import {
   CAN_AT_LIPS_TILT,
   CLIP_FOLLOW,
   HIP_AHEAD_OF_MIDDLE_M,
+  LIPS_AHEAD_M,
   MOUTH_UNDER_NOSE_M,
   STAND_HIP_M,
   type AuthoredClipDef,
   type BodyPart,
+  type FaceRig,
   type KeyPose,
   PAW,
 } from '@roomate/content';
 import { palmOf } from '../handheld/palm.ts';
 import { heldPlacement } from '../things/pawGrip.ts';
 import { socketDef } from '../wearSockets.ts';
+import { mouthVertex } from '../face/mouthSpot.ts';
 import { posedBox, posedPoints } from '../posedPoints.ts';
 
 const FPS = 30;
@@ -181,7 +184,11 @@ function strip(name: string): string {
 }
 
 /** Reads the rest pose off a model that no mixer has touched. */
-export function readRest(root: Object3D, idle: AnimationClip | null = null): RigRest | null {
+export function readRest(
+  root: Object3D,
+  idle: AnimationClip | null = null,
+  face: FaceRig | null = null,
+): RigRest | null {
   let mesh: SkinnedMesh | null = null;
   root.traverse((child) => {
     if (mesh === null && child instanceof SkinnedMesh) mesh = child;
@@ -252,7 +259,7 @@ export function readRest(root: Object3D, idle: AnimationClip | null = null): Rig
     root,
     contacts,
     get seat() {
-      seat ??= { rig: readSeatRig(root, parts, contacts, idle) };
+      seat ??= { rig: readSeatRig(root, parts, contacts, idle, face) };
       return seat.rig;
     },
   };
@@ -596,6 +603,7 @@ function readSeatRig(
   parts: Partial<Record<BodyPart, RestPart>>,
   contacts: readonly Object3D[],
   idle: AnimationClip | null,
+  face: FaceRig | null,
 ): SeatRig | null {
   const hips = parts.hips?.bone;
   if (hips === undefined || contacts.length === 0) return null;
@@ -608,7 +616,7 @@ function readSeatRig(
     mixer.clipAction(idle).play();
     mixer.setTime(0);
   }
-  const measured = measureSeatRig(root, hips, parts, contacts);
+  const measured = measureSeatRig(root, hips, parts, contacts, face);
   mixer?.stopAllAction();
   mixer?.uncacheRoot(root);
   root.updateMatrixWorld(true);
@@ -620,6 +628,7 @@ function measureSeatRig(
   hips: Object3D,
   parts: Partial<Record<BodyPart, RestPart>>,
   contacts: readonly Object3D[],
+  face: FaceRig | null,
 ): SeatRig | null {
   root.updateMatrixWorld(true);
   const box = new Box3();
@@ -666,7 +675,7 @@ function measureSeatRig(
     forward: new Vector3(0, 0, 1),
     contactFloor,
     legs,
-    mouth: measureMouth(root, parts.head?.bone, metres),
+    mouth: measureMouth(root, parts.head?.bone, metres, face),
   };
 }
 
@@ -676,7 +685,8 @@ const MOUTH_BELOW_SKULL_M = 0.04;
 const MOUTH_ABOVE_SKULL_M = 0.06;
 
 /**
- * His mouth: under the tip of his nose (`MOUTH_UNDER_NOSE_M`), the nose
+ * His mouth: the skin it is drawn on (`mouthVertex`), a lip's thickness out.
+ * For a body with no drawn face, under the tip of his nose (`MOUTH_UNDER_NOSE_M`), the nose
  * being the furthest-forward fur level with his skull joint, down his
  * middle. Higher up a cap's peak or a pair of shades can stick out
  * further, so the band is kept to the snout.
@@ -685,18 +695,27 @@ function measureMouth(
   root: Object3D,
   head: Object3D | undefined,
   metres: number,
+  face: FaceRig | null,
 ): SeatRig['mouth'] {
   if (head === undefined) return null;
   const skull = intoRoot(root, head.getWorldPosition(new Vector3())).clone();
   const v = new Vector3();
   const toRoot = new Matrix4().copy(root.matrixWorld).invert();
   let best = null as Vector3 | null;
+  let drawn = null as Vector3 | null;
   root.traverse((child) => {
     if (!(child instanceof SkinnedMesh)) return;
     const mesh = child as SkinnedMesh;
     const position = mesh.geometry.getAttribute('position');
     if (position === undefined) return;
     const points = posedPoints(mesh);
+    const at = face === null ? -1 : mouthVertex(position, face);
+    if (at >= 0) {
+      v.fromArray(points, at * 3)
+        .applyMatrix4(mesh.matrixWorld)
+        .applyMatrix4(toRoot);
+      if (drawn === null || v.z > drawn.z) drawn = v.clone();
+    }
     for (let i = 0; i < position.count; i += 1) {
       v.fromArray(points, i * 3)
         .applyMatrix4(mesh.matrixWorld)
@@ -707,6 +726,10 @@ function measureMouth(
       if (best === null || v.z > best.z) best = v.clone();
     }
   });
+  if (drawn !== null) {
+    drawn.z += LIPS_AHEAD_M / metres;
+    return { head, at: head.worldToLocal(drawn.applyMatrix4(root.matrixWorld)) };
+  }
   if (best === null) return null;
   const [down, back] = MOUTH_UNDER_NOSE_M;
   best.y -= down / metres;
@@ -1051,10 +1074,12 @@ const built = new WeakMap<Object3D, readonly AnimationClip[]>();
 export function authoredClips(
   source: Object3D,
   fileClips: readonly AnimationClip[] = [],
+  /** Where his mouth is drawn, for whatever he drinks from (`FACE_RIGS`). */
+  face: FaceRig | null = null,
 ): readonly AnimationClip[] {
   const known = built.get(source);
   if (known !== undefined) return known;
-  const rig = readRest(source, fileClips.find((clip) => clip.name === 'idle') ?? null);
+  const rig = readRest(source, fileClips.find((clip) => clip.name === 'idle') ?? null, face);
   const clips =
     rig === null
       ? []

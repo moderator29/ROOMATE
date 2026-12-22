@@ -83,7 +83,7 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
-import { HandheldDriver, sippingNow } from './handheld/driver.ts';
+import { HandheldDriver, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
 import { mendWeights } from './tailWeights.ts';
@@ -189,8 +189,11 @@ function GlbRig({
   }, [player]);
   /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
   const clips = useMemo(
-    () => [...gltf.animations, ...authoredClips(gltf.scene, gltf.animations)],
-    [gltf.animations, gltf.scene],
+    () => [
+      ...gltf.animations,
+      ...authoredClips(gltf.scene, gltf.animations, FACE_RIGS[characterId] ?? null),
+    ],
+    [characterId, gltf.animations, gltf.scene],
   );
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
@@ -473,6 +476,7 @@ function GlbRig({
         {
           talk: motion.current.talk ?? 0,
           burst: motion.current.burst ?? 0,
+          sip: sippingNow(current.current, actions[current.current]?.time ?? 0),
           far: farRead(renderer, camera, group),
         },
       );
@@ -525,7 +529,11 @@ function GlbRig({
         talking:
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
         lookAt: lookFor(motion.current),
-        sipping: sippingNow(current.current, actions[current.current]?.time ?? 0),
+        /* Drinking, or in a clip that says where he looks with nobody speaking to him: his head is the clip's. */
+        sipping:
+          hasHandheld(current.current) && (motion.current.lookAt ?? null) === null
+            ? 1
+            : sippingNow(current.current, actions[current.current]?.time ?? 0),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,

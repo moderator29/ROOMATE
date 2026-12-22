@@ -336,15 +336,17 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const posture = input.posture ?? null;
   if (posture !== null) {
     const rad = Math.PI / 180;
-    turnInWorld(rig.spine, side, posture.spine * rad);
-    turnInWorld(rig.chest, side, posture.chest * rad);
+    /* A clip with something in his paws acts the feeling itself: his back adds only a little of it. */
+    const back = 1 - (input.sipping ?? 0) * (1 - LOOK_AT.sippingBack);
+    turnInWorld(rig.spine, side, posture.spine * back * rad);
+    turnInWorld(rig.chest, side, posture.chest * back * rad);
     /*
      * A body with a short or no neck (`lookScale` under 1, the Boss) takes
      * only its share of the head's drop; the rest goes into the chest, so a
      * slump bends the back instead of burying the head in the chest.
      */
     turnInWorld(rig.head, side, posture.head * rig.lookScale * free * rad);
-    turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * rad);
+    turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * back * rad);
     turnInWorld(rig.head, forward, posture.tilt * free * rad);
     for (const [index, out] of [
       [0, 1],

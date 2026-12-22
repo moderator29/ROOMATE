@@ -29,7 +29,14 @@ import {
   type AnimationClip,
 } from 'three';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
-import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CHARACTERS,
+  FACE_RIGS,
+  REST,
+  isAuthoredClip,
+  type FaceRig,
+} from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
 import type { RestFrame } from '@roomate/sim';
 import { seatOrigin } from '../restFit.ts';
@@ -81,6 +88,12 @@ export async function loadFile(url: string): Promise<GLTF> {
   });
 }
 
+/** The face drawn on the body in this file, as `CharacterRig` hands it to the clips. */
+export function faceOf(url: string): FaceRig | null {
+  const who = CHARACTERS.find((c) => c.model === url);
+  return who === undefined ? null : (FACE_RIGS[who.id] ?? null);
+}
+
 /** Reads one shipped model with its skin, ready to pose. */
 export async function loadBody(url: string): Promise<LoadedBody> {
   const gltf = await loadFile(url);
@@ -89,7 +102,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   /* Built from the source body and played on a clone of it, as in the game. */
   const clips: readonly AnimationClip[] = [
     ...gltf.animations,
-    ...authoredClips(gltf.scene, gltf.animations),
+    ...authoredClips(gltf.scene, gltf.animations, faceOf(url)),
   ];
   const scene = cloneSkeleton(gltf.scene);
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */

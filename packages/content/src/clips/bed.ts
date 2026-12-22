@@ -209,6 +209,21 @@ const BED_IN: AuthoredClipDef = {
       rArm: { dir: [-0.5, -0.7, 0.5] },
       rFore: { dir: [-0.1, -0.5, 0.86] },
     }),
+    /* His feet come up off the floor and in under him before he turns: heels to his seat, knees high. */
+    k(at(0.538), ON_EDGE, {
+      spine: { x: 8, z: -2 },
+      head: { x: 4, y: 22, z: 2 },
+      lArm: { dir: [0.92, -0.38, 0.12] },
+      lFore: { dir: [0.52, -0.72, 0.46] },
+      rArm: { dir: [-0.42, -0.66, 0.62] },
+      rFore: { dir: [0.05, -0.4, 0.92] },
+      lThigh: { x: -100, z: 4 },
+      rThigh: { x: -96, z: 0 },
+      lShin: { x: 104 },
+      rShin: { x: 100 },
+      lFoot: { x: 20 },
+      rFoot: { x: 22 },
+    }),
     /* The legs come up first, his body still nearly upright over them. */
     k(at(0.575), ON_EDGE, {
       spine: { x: 8, z: 6 },
@@ -220,10 +235,10 @@ const BED_IN: AuthoredClipDef = {
       rArm: { dir: [-0.3, -0.6, 0.74] },
       rFore: { dir: [0.2, -0.3, 0.93] },
       /* Knees high and shins out: his feet go over the edge of the mattress, never through it. */
-      lThigh: { x: -92, z: 4 },
-      rThigh: { x: -84, z: 0 },
-      lShin: { x: 44 },
-      rShin: { x: 36 },
+      lThigh: { x: -96, z: 4 },
+      rThigh: { x: -88, z: 0 },
+      lShin: { x: 92 },
+      rShin: { x: 84 },
       lFoot: { x: 20 },
       rFoot: { x: 24 },
     }),

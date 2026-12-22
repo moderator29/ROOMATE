@@ -43,6 +43,7 @@ import {
   MODEL_ARRIVAL,
   BED_BEATS,
   BED_NODES,
+  meshPart,
   BED_IN_SECONDS,
   BED_STEPS,
   isStandClip,
@@ -118,6 +119,7 @@ import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { bedIdOf, leaveCover, takeCover } from './sleptIn.ts';
+import { withoutParts } from './meshSkip.ts';
 import {
   clipUnder,
   createBedClip,
@@ -1088,6 +1090,33 @@ const bedTurn = new Quaternion();
 const shift = new Vector3();
 
 /** The bones a bed is solved from (`bedStage.ts`). */
+/** A body's geometry without his glasses, made once for each body however many raccoons wear it. */
+const bareFaced = new WeakMap<BufferGeometry, BufferGeometry | null>();
+
+/**
+ * The mesh his glasses are part of, and the same body without them, or null
+ * where he wears none in his mesh or his model is not there yet.
+ */
+function glassesOf(
+  body: Object3D,
+  characterId: string | undefined,
+): { readonly mesh: Mesh; readonly whole: BufferGeometry; readonly bare: BufferGeometry } | null {
+  if (characterId === undefined || !REST.bed.eyesUnderGlasses.includes(characterId)) return null;
+  const eyewear = meshPart(characterId, 'eyewear');
+  if (eyewear === undefined) return null;
+  let found: { mesh: Mesh; whole: BufferGeometry; bare: BufferGeometry } | null = null;
+  body.traverse((child) => {
+    if (found !== null || !(child instanceof Mesh)) return;
+    const mesh = child as Mesh;
+    const whole = mesh.geometry;
+    if ((whole.getIndex()?.count ?? 0) !== eyewear.length * 3) return;
+    if (!bareFaced.has(whole)) bareFaced.set(whole, withoutParts(whole, [eyewear]));
+    const bare = bareFaced.get(whole) ?? null;
+    if (bare !== null) found = { mesh, whole, bare };
+  });
+  return found;
+}
+
 const pillowBox = new Box3();
 const pillowMiddle = new Vector3();
 
@@ -1370,6 +1399,15 @@ export function CharacterRig({
     pillowFrame.current = { from: frame, to };
     return to;
   };
+  /** His glasses, off in bed: the mesh they are part of, wearing the body without them. */
+  const glasses = useRef<{ mesh: Mesh; whole: BufferGeometry } | null>(null);
+  const glassesOn = (): void => {
+    const off = glasses.current;
+    if (off === null) return;
+    off.mesh.geometry = off.whole;
+    glasses.current = null;
+  };
+  useEffect(() => glassesOn, []);
   /** Where behind his back starts, this frame. */
   const behind = useMemo<BehindHim>(() => ({ x: 0, z: 0, headX: 0, headZ: -1, side: 1 }), []);
   const scene = useThree((state) => state.scene);
@@ -1547,6 +1585,7 @@ export function CharacterRig({
       }
       if (cover.current) cover.current.visible = false;
       if (fold.current) fold.current.visible = false;
+      glassesOn();
       slept.current = null;
       coverWas.current = 1;
       strip.current = null;
@@ -1709,6 +1748,21 @@ export function CharacterRig({
         const arrived = bodyFor.current > BODY_ARRIVED_S;
         /* Getting up, it is not put away: it lies where he left it until he is gone. */
         const leaving = target === 0;
+        /*
+         * Nobody sleeps in his glasses: they come off as he leans down from
+         * the edge of the bed and go back on when he sits up there again.
+         */
+        if (seat.covered === true && k > BED_BEATS.sat) {
+          if (glasses.current === null) {
+            const his = glassesOf(tipper, characterId);
+            if (his !== null) {
+              his.mesh.geometry = his.bare;
+              glasses.current = { mesh: his.mesh, whole: his.whole };
+            }
+          }
+        } else {
+          glassesOn();
+        }
         /* Only where there is bedding: on a sofa he lies on top of it, all of him drawn. */
         const { on: coverOn, under: down } = coverNow(
           seat.covered === true,

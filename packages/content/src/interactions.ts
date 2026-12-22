@@ -162,7 +162,7 @@ export const REST = {
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
     /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
-    fold: { depth: 0.08, roll: 0.018, slope: 0.75 },
+    fold: { depth: 0.08, roll: 0.018, slope: 0.45 },
     /**
      * Its own shading, so white cloth on a white sheet still has a form: how
      * much darker a steep side is, how much darker per metre down in a
@@ -228,6 +228,13 @@ export const REST = {
     tailCutM: 0.11,
     /** Behind his head the cut stands this far off instead, so nothing of his head is ever lost to it. */
     tailCutAtHeadM: 0.24,
+    /**
+     * Whose glasses come off in bed. A list of his glasses' triangles
+     * (`meshParts.ts`) is not enough: under some there is a whole face with
+     * eyes, and under others (the Boss, the Gym Bro) blank dark sockets.
+     * Only these have eyes underneath.
+     */
+    eyesUnderGlasses: ['student', 'bosslady', 'billpayer', 'freeloader', 'landlord'] as readonly string[],
     /**
      * His head goes to the pillow as it is drawn, not to where the footprint
      * says a pillow would be: the middle of his head this far down the bed

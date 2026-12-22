@@ -1,5 +1,7 @@
 # Recommendations: the index
 
+**Newest, 22 December:** [`UPGRADES-22DEC.md`](UPGRADES-22DEC.md) holds 208 upgrades made from the newest pictures and the code, with ids `U-001` to `U-208`, a top 30 and twenty small things. They are not counted in the totals below.
+
 Agent F (recommendations lane). This folder replaces three overlapping lists: `docs/RECOMMENDATIONS.md` (260 items), `docs/RECOMMENDATIONS-WAVE4.md` (316) and `docs/SMALL-DETAILS.md` (557 details and 50 interface flows). Those files are now short pointers here, and their full text stays in git history (57e6d454, 47e70e9c, 1d45539f).
 
 **2664 items in all.** The clean-up merged 101 duplicates (1,183 became 1,082), and the waves since add the rest. 1961 film, 703 later. Done 244, in progress 95, assigned 362, open 1957, parked 6.

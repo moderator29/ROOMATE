@@ -67,3 +67,14 @@ The rule for pull: only things that are true. No invented numbers, no countdown 
 | 57  | **The community's door.** One more door at the end, to wherever players talk.                                                                                                          | Share: somewhere to be between days.                     | small  | Founder: an account he owns                    |
 | 58  | **The page in your language.** Jokes rewritten, not translated.                                                                                                                        | Vibe: funny everywhere.                                  | large  | Founder: paid native writers                   |
 | 59  | **Gift a room.** Send a friend a starter outfit, wrapped badly.                                                                                                                        | Share: a present is the strongest invitation.            | large  | Founder: payments and a price                  |
+
+## Round two, 22 December 2026 (lane `d22-landing2`)
+
+Checked against the running page, section by section. The honest critique is in `landing-critique-22dec.md`.
+
+- **Seen in this round's screenshots:** 1 to 7, 9 to 12, 15, 41 to 43 and 45. The other rows marked Now were not re-checked one by one this round (the ones that need a mouse, a tap, sound or a saved flat: 8, 13, 14, 16, 17, 19, 23, 24, 31, 33, 37, 39, 40, 44, 46, 47, 51, 53, 54).
+- **Not built, and why:** 18, 20, 21, 22, 25 to 30, 32, 34 to 36, 38, 48, 50, 52 are still Next; 55 to 59 wait for the founder. Anything that needs a new picture of a raccoon waits for the clean shots.
+- **Added this round, beyond the list:**
+  - **A day, in theory.** A stop at 10:00: six hours down a line of daylight, the plan for each, one real figure of the game's and what happens instead. No pictures.
+  - **Best photograph first.** The places open on Fairlight Square; a place nobody has photographed keeps its frame and says so.
+  - **A finish test for every page**: width, 14 px text, 44 px keys, a visible keyboard ring, no request to turn the phone.

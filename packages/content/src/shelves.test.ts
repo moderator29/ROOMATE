@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasArt, onSale } from './art.js';
 import { CATALOGUE } from './catalogue/index.js';
+import { soldAsGood } from './shopGoods.js';
 import { SHOP_ITEMS } from './shop.js';
 import { SHELF_FOLDS_UNDER, foldThin, shopShelves, type ShelfId } from './shelves.js';
 
@@ -60,7 +61,8 @@ describe('the shop as it opens today', () => {
   it('loses nothing to the folding and shows nothing twice', () => {
     const listed = shopShelves().flatMap((shelf) => shelf.items.map((item) => item.id));
     const fit = [...new Set([...SHOP_ITEMS, ...CATALOGUE].map((item) => item.id))].filter(
-      (id) => hasArt(id) && onSale(id),
+      /* The shops' small goods are bought over a counter (`shopGoods.ts`). */
+      (id) => hasArt(id) && onSale(id) && !soldAsGood(id),
     );
     expect([...listed].sort()).toEqual([...fit].sort());
   });

@@ -24,6 +24,8 @@ import {
   formatCoinsFull,
   shutLine,
   venueStock,
+  bareLine,
+  stockedShelves,
   venueStockLines,
   type CatalogueCategory,
   type CatalogueItem,
@@ -55,11 +57,6 @@ export interface CounterPanelProps {
     | { readonly ok: false; readonly reason: string };
 }
 
-/** The shelves this venue carries, in the order it declares them. */
-function shelvesOf(venue: VenueDef): readonly CatalogueCategory[] {
-  return [...new Set(venue.shelves.map((shelf) => shelf.category))];
-}
-
 /** A category id as a word a player reads. Capitalised, never a code. */
 function shelfLabel(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
@@ -79,7 +76,7 @@ export function CounterPanel({
 
   const open = venue !== null && isOpenAt(venue, clock.minuteOfDay);
   const stock = useMemo(() => (venue === null ? [] : venueStock(venue)), [venue]);
-  const shelves = useMemo(() => (venue === null ? [] : shelvesOf(venue)), [venue]);
+  const shelves = useMemo(() => (venue === null ? [] : stockedShelves(venue)), [venue]);
   const shownShelf =
     shelf !== null && shelves.includes(shelf as CatalogueCategory) ? shelf : (shelves[0] ?? null);
 
@@ -87,6 +84,9 @@ export function CounterPanel({
     () => stock.filter((item) => item.category === shownShelf),
     [stock, shownShelf],
   );
+
+  /* A shelf with nothing on it is no tab; the keeper owns up to it instead. */
+  const empty = venue === null ? null : bareLine(venue);
 
   const quotes = useMemo(() => {
     if (chosen === null) return [];
@@ -297,6 +297,11 @@ export function CounterPanel({
                 );
               })}
             </ul>
+            {empty === null ? null : (
+              <p className={styles.closedBody} data-testid="counter-bare">
+                {empty}
+              </p>
+            )}
           </>
         ) : (
           <p className={styles.closedBody}>

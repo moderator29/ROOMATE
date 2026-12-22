@@ -73,6 +73,8 @@ export interface VenueDef {
   readonly shelves: readonly ShelfRule[];
   /** Lines the venue always carries, whatever the shelf rules pick. */
   readonly staples?: readonly string[];
+  /** What the keeper says of the shelves that are empty: one line, twelve words or fewer. */
+  readonly bare?: string;
   readonly priceMultiplier: number;
   readonly hours: OpeningHours;
   readonly carryLimit: number;
@@ -193,7 +195,22 @@ export const VENUES: readonly VenueDef[] = [
      * catalogue, modelled, wearable, and sold by nobody. A raccoon could own
      * one only by being given it. Tam keeps them on the front of the stall.
      */
-    staples: ['backpack-day', 'shoulder-bag', 'round-glasses', 'dark-sunglasses'],
+    staples: [
+      'backpack-day',
+      'shoulder-bag',
+      'round-glasses',
+      'dark-sunglasses',
+      /* What cloth is to be had while no garment is passed for sale, and the machine that made it. */
+      'throw-blanket',
+      'wool-blanket',
+      'cushion-pair',
+      'curtains-pair',
+      'pillow-cases',
+      'tea-towels',
+      'clothes-pegs',
+      'sewing-machine',
+    ],
+    bare: 'Every coat is at the mender. So is the mender.',
     priceMultiplier: 0.86,
     /*
      * A half day (Second Thread's hours in the bible), and it is the lesson
@@ -325,6 +342,20 @@ export function venueStock(venue: VenueDef): readonly CatalogueItem[] {
   const shelved = venue.shelves.flatMap((shelf) => shelfStock(shelf));
   const seen = new Set(staples.map((item) => item.id));
   return [...staples, ...shelved.filter((item) => !seen.has(item.id))];
+}
+
+/** The shelves with something on them, in the order the venue declares them: a tab each, never an empty one. */
+export function stockedShelves(venue: VenueDef): readonly CatalogueCategory[] {
+  const stocked = new Set(venueStock(venue).map((item) => item.category));
+  const declared = venue.shelves.map((shelf) => shelf.category);
+  return [...new Set([...declared, ...stocked])].filter((category) => stocked.has(category));
+}
+
+/** The keeper's word on the shelves that stand empty, or null when none does. */
+export function bareLine(venue: VenueDef): string | null {
+  const stocked = new Set<string>(stockedShelves(venue));
+  if (venue.shelves.every(({ category }) => stocked.has(category))) return null;
+  return venue.bare ?? 'Some of it sold. Some of it walked.';
 }
 
 /** The same, reduced to what the pricing rules need: an id and a base price. */

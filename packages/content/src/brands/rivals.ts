@@ -17,6 +17,7 @@
 
 import { at, dish, service } from './build.js';
 import type { Brand } from './types.js';
+import { BAG_STAPLES } from './untilClothes.js';
 
 const SLOWPOUR = 'slow-pour';
 const HOTPLATE = 'hotplate';
@@ -324,6 +325,7 @@ export const RIVAL_BRANDS: readonly Brand[] = [
         { category: 'accessory', depth: 8, end: 'cheap' },
         { category: 'footwear', depth: 4, end: 'cheap' },
       ],
+      staples: BAG_STAPLES,
       priceMultiplier: 0.85,
     },
   },
@@ -334,6 +336,7 @@ export const RIVAL_BRANDS: readonly Brand[] = [
     sector: 'shop',
     category: 'shoes',
     tagline: 'Room for every toe. Even yours.',
+    shut: 'Gone to find the other shoe.',
     packaging: 'Blue shoeboxes, orange tissue, the mark on every lid.',
     interior: 'A wall of shoes, low benches, a foot gauge, angled mirrors.',
     mark: {

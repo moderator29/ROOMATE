@@ -309,26 +309,29 @@ export function leafSprayTexture(): Texture {
  * and a mark of three glass panes on warm charcoal, edged in brass. No
  * words beyond the name, so it reads the same in every language.
  */
-export function hoardingTexture(): Texture {
+export function hoardingTexture(shutWords: readonly string[] = []): Texture {
   const width = 1024;
   const height = 512;
   const element = document.createElement('canvas');
   /* Drawn at half size: a hoarding is read from the gallery, never up close. */
   element.width = width / 2;
-  element.height = height / 2;
+  element.height = (height / 2) * (1 + shutWords.length);
   const context = element.getContext('2d');
   const texture = new CanvasTexture(element);
   texture.colorSpace = SRGBColorSpace;
   if (context === null) return texture;
   context.scale(0.5, 0.5);
-  const ground = context.createLinearGradient(0, 0, 0, height);
-  ground.addColorStop(0, '#2e2a26');
-  ground.addColorStop(1, '#221f1c');
-  context.fillStyle = ground;
-  context.fillRect(0, 0, width, height);
-  context.strokeStyle = '#b8925a';
-  context.lineWidth = 6;
-  context.strokeRect(24, 24, width - 48, height - 48);
+  const board = (top: number): void => {
+    const ground = context.createLinearGradient(0, top, 0, top + height);
+    ground.addColorStop(0, '#2e2a26');
+    ground.addColorStop(1, '#221f1c');
+    context.fillStyle = ground;
+    context.fillRect(0, top, width, height);
+    context.strokeStyle = '#b8925a';
+    context.lineWidth = 6;
+    context.strokeRect(24, top + 24, width - 48, height - 48);
+  };
+  board(0);
   const paneW = 34;
   for (let i = 0; i < 3; i += 1) {
     const x = width / 2 - paneW * 1.9 + i * paneW * 1.3;
@@ -344,6 +347,21 @@ export function hoardingTexture(): Texture {
   context.textBaseline = 'middle';
   context.letterSpacing = '18px';
   context.fillText('GLASSWHARF', width / 2, 360);
+  context.letterSpacing = '0px';
+  shutWords.forEach((words, i) => {
+    const top = height * (i + 1);
+    board(top);
+    context.fillStyle = '#efe6d6';
+    /* Two lines, broken at the space nearest the middle: read across the gallery. */
+    const spaces = [...words.matchAll(/ /g)].map((space) => space.index);
+    const middle = words.length / 2;
+    const cut = spaces.reduce(
+      (best, at) => (Math.abs(at - middle) < Math.abs(best - middle) ? at : best),
+      0,
+    );
+    context.fillText(words.slice(0, cut), width / 2, top + 206, width - 120);
+    context.fillText(words.slice(cut + 1), width / 2, top + 306, width - 120);
+  });
   return texture;
 }
 

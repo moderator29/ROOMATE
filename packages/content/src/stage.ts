@@ -193,8 +193,8 @@ export const STAGE_HOME = {
     from: [0.05, -2.14] as const,
     /** Along the landing, square through the doorway so his tail clears it, then to his mark. */
     inBy: [
-      [0.8, -2.08],
-      [0.82, -1.2],
+      [0.84, -2.08],
+      [0.85, -1.2],
       [0, 0],
     ] as const,
     outBy: [

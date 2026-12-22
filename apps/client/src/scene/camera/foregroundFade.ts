@@ -8,7 +8,7 @@
  * fade uses, so a wall and the picture on it leave together.
  */
 
-import { CAMERA_FOREGROUND, CAMERA_INDOOR } from '@roomate/content';
+import { CAMERA_FOREGROUND, CAMERA_INDOOR, CAMERA_SUBJECT } from '@roomate/content';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -62,7 +62,7 @@ export function coveredShare(
   /* How far from him, toward the lens, its nearest edge is, as a share of the way. */
   const near = Math.min(0.98, Math.max(0, (span - along - thing.reach) / span));
   const hidesTo = (thing.top - eye[1] * near) / (1 - near);
-  const tall = Math.min(1, Math.max(0, hidesTo / CAMERA_INDOOR.subjectHeight));
+  const tall = Math.min(1, Math.max(0, hidesTo / CAMERA_SUBJECT.height));
   const beside = 1 - smooth((aside - thing.reach * 0.8) / tuning.bodyHalfWidth);
   return tall * beside;
 }

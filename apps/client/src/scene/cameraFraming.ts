@@ -15,6 +15,7 @@ import {
   CAMERA_LADDER,
   CAMERA_READABILITY,
   CAMERA_STREET,
+  CAMERA_SUBJECT,
   CAMERA_ZOOM,
   type ZoomTuning,
 } from '@roomate/content';
@@ -58,28 +59,49 @@ function shaped(upright: number, sideways: number, aspect: number): number {
   return upright + (sideways - upright) * aspectBlend(aspect);
 }
 
-/** The low indoor camera's lens on this window: `CAMERA_INDOOR`, upright to sideways. */
-export function indoorLens(aspect: number): {
+/** How far back a lens stands for him to take a share of the screen's height, in metres. */
+export function armForShare(share: number, pitchDegrees: number, fovDegrees: number): number {
+  const tall = CAMERA_SUBJECT.height * Math.cos(pitchDegrees * DEG);
+  return tall / (2 * Math.tan((fovDegrees / 2) * DEG) * Math.max(share, 1e-3));
+}
+
+/** The share of the screen he takes at rest: the chosen preset. */
+export function restShare(): number {
+  const presets: Readonly<Record<string, number>> = CAMERA_SUBJECT.presets;
+  return presets[CAMERA_SUBJECT.rest] ?? CAMERA_SUBJECT.presets.roomInView;
+}
+
+/**
+ * The low indoor camera on this window: `CAMERA_INDOOR`'s lens, upright to
+ * sideways, and the three arms that give him `CAMERA_SUBJECT`'s shares of
+ * the screen through that lens. `rest` overrides the share at rest, for
+ * measuring one preset against another.
+ */
+export function indoorLens(
+  aspect: number,
+  rest: number = restShare(),
+): {
   readonly pitch: number;
   readonly fov: number;
   readonly aimHeight: number;
   /** Metres the aim stands to the side of him, toward the action keys. */
   readonly sideShift: number;
-  /** The arm at the room stop and at the close stop, in metres. */
+  /** The arm at the room stop (rest), at the close stop, and zoomed out as far as the low camera goes, in metres. */
   readonly roomArm: number;
   readonly closeArm: number;
-  /** The arm zoomed out as far as the low camera goes, in metres. */
   readonly farArm: number;
 } {
-  const { upright, pitch, fov, aimHeight, sideShift, roomArm, closeArm, farArm } = CAMERA_INDOOR;
+  const { upright, pitch, fov, aimHeight, sideShift } = CAMERA_INDOOR;
+  const lensPitch = shaped(upright.pitch, pitch, aspect);
+  const lensFov = shaped(upright.fov, fov, aspect);
   return {
-    roomArm: shaped(upright.roomArm, roomArm, aspect),
-    closeArm: shaped(upright.closeArm, closeArm, aspect),
-    farArm: shaped(upright.farArm, farArm, aspect),
-    pitch: shaped(upright.pitch, pitch, aspect),
-    fov: shaped(upright.fov, fov, aspect),
+    pitch: lensPitch,
+    fov: lensFov,
     aimHeight: shaped(upright.aimHeight, aimHeight, aspect),
     sideShift: shaped(upright.sideShift, sideShift, aspect),
+    roomArm: armForShare(rest, lensPitch, lensFov),
+    closeArm: armForShare(Math.max(CAMERA_SUBJECT.nearest, rest), lensPitch, lensFov),
+    farArm: armForShare(Math.min(CAMERA_SUBJECT.farthest, rest), lensPitch, lensFov),
   };
 }
 

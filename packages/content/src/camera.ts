@@ -632,42 +632,60 @@ export const CAMERA_STREET = {
  * The walls nearest it fade to a dither (`scene/camera/wallFade.ts`); none
  * is cut to a stub. The high view stays for the map stops (building and up).
  */
+/**
+ * How much of the screen's height the raccoon takes indoors, as shares of
+ * it. This is the one place his size on the glass is chosen: the rig turns
+ * a share into a distance for the lens each hold has
+ * (`indoorLens` in `scene/cameraFraming.ts`), so nothing here is in metres
+ * and nothing in the rig knows a room.
+ *
+ * The ruling of 22 December: at rest he is a fifth of the screen, so the
+ * whole room is in view; a pinch, the wheel or the keys take him in to
+ * three tenths and out to about a sixth, and the zoom he chooses is kept.
+ * `closer` is the quarter-of-the-screen framing kept beside it, so choosing
+ * between the two is changing `rest`.
+ */
+export const CAMERA_SUBJECT = {
+  presets: { roomInView: 0.2, closer: 0.25 },
+  rest: 'roomInView',
+  /** Zoomed right in, and right out. */
+  nearest: 0.3,
+  farthest: 0.16,
+  /**
+   * How tall he stands as drawn, ears included, in metres: measured off the
+   * posed body on 22 December (1.34 to 1.35). The first tuning used the
+   * height a person is meant to be and he came out a fifth smaller on the
+   * glass than the numbers said.
+   */
+  height: 1.35,
+} as const satisfies {
+  presets: Record<string, number>;
+  rest: string;
+  nearest: number;
+  farthest: number;
+  height: number;
+};
+
 export const CAMERA_INDOOR = {
   /*
-   * The framing, per hold, as data. The numbers at this level are a wide
+   * The lens, per hold, as data. The numbers at this level are a wide
    * screen's: a phone held sideways, a tablet on its side, a desktop.
    * `upright` is a phone held upright. Between the two shapes the rig
-   * blends (`indoorLens` in `scene/cameraFraming.ts`), so a tablet held
-   * upright is mostly the upright camera.
+   * blends, so a tablet held upright is mostly the upright camera.
    *
-   * The target (the founder and the coordinator, 22 December): at rest the
-   * raccoon stands whole in frame at about a quarter of the screen's height,
-   * 23 to 27 percent measured, with the room and the floor he can walk to
-   * ahead of him. A pinch, the wheel or the keys take him from about a
-   * third of the screen (`closeArm`) out to about a fifth (`farArm`), and
-   * the zoom he chooses is kept (`scene/camera/zoomMemory.ts`).
-   *
-   * The three arms are metres from the point on him the lens aims at. The
-   * ceiling holds the longest: the lens stays under it, so `farArm` is as
-   * far as the look-down angle allows and no further.
+   * The look-down is shallow on purpose. The lens stays under the ceiling,
+   * so how far back it can stand is the headroom over the point it aims at
+   * divided by the sine of the look-down: at 2.8 m of ceiling, a sixth of
+   * the screen needs nearly 6 m of arm upright, and only a look-down under
+   * 19 degrees lets the arm run that far. A room with a higher ceiling says
+   * so (`RoomSpan.ceiling`) and could be looked into more steeply.
    */
   /** Degrees below the horizon. */
-  pitch: 16,
+  pitch: 14,
   /** Vertical field of view, in degrees. */
   fov: 58,
   /** The point on him the camera aims at, above the floor, in metres. */
-  aimHeight: 0.9,
-  /** The arm at rest (the room stop), zoomed right in (the close stop), and zoomed out as far as the low camera goes. */
-  roomArm: 4.68,
-  closeArm: 3.44,
-  farArm: 5.6,
-  /**
-   * How tall he stands as drawn, ears included, in metres: measured off the
-   * posed body on 22 December (1.34 to 1.35). The framing is tuned to this,
-   * not to the height a person is meant to be: the first tuning used that
-   * and he came out a fifth smaller on the glass than the numbers said.
-   */
-  subjectHeight: 1.35,
+  aimHeight: 0.7,
   /**
    * How far the aim stands to the side of him, in metres, toward the action
    * keys, so he stands a little toward the stick's side and the gold key's
@@ -675,20 +693,11 @@ export const CAMERA_INDOOR = {
    */
   sideShift: 0,
   /**
-   * A phone held upright: a wider lens, aimed at his chest and looking down
-   * 23 degrees, so the floor he can walk to is in the picture rather than
-   * the wall and ceiling over him, and his feet stand well above the
-   * controls.
+   * A phone held upright: a wider lens, aimed just under his chest, so the
+   * floor he can walk to is in the picture and his feet stand well above
+   * the controls.
    */
-  upright: {
-    pitch: 23,
-    fov: 70,
-    aimHeight: 0.75,
-    roomArm: 3.55,
-    closeArm: 2.61,
-    farArm: 4.3,
-    sideShift: 0.3,
-  },
+  upright: { pitch: 18, fov: 70, aimHeight: 0.7, sideShift: 0.3 },
   /**
    * Where on the zoom ladder the low camera is at its widest. The room stop
    * is 1 and the building stop, a different camera with the roof off, is 2:

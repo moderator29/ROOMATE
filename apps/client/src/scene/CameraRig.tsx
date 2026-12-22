@@ -135,12 +135,12 @@ const FADE_OFF =
   typeof window !== 'undefined' &&
   debugEnabled() &&
   new URLSearchParams(window.location.search).get('camfade') === '0';
-/** Behind `?debug=1` only: `arm=3.95` holds the indoor arm at a length, for a before and after of a retune. */
-const ARM_AS =
+/** Behind `?debug=1` only: `rest=0.25` frames him at that share of the screen at rest, to measure one preset against another. */
+const REST_AS =
   typeof window !== 'undefined' && debugEnabled()
     ? ((): number | null => {
-        const asked = Number(new URLSearchParams(window.location.search).get('arm') ?? 'NaN');
-        return Number.isFinite(asked) && asked > 0 ? asked : null;
+        const asked = Number(new URLSearchParams(window.location.search).get('rest') ?? 'NaN');
+        return Number.isFinite(asked) && asked > 0.05 && asked < 0.9 ? asked : null;
       })()
     : null;
 const corner = new Vector3();
@@ -653,7 +653,7 @@ export function CameraRig({
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
-      const low = indoorLens(aspect);
+      const low = indoorLens(aspect, REST_AS ?? undefined);
       sideShift = low.sideShift;
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect)
@@ -716,7 +716,7 @@ export function CameraRig({
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
         /* Under this room's own ceiling: a taller room lets the arm run, a lower one holds it. */
         const arm = indoorArm(
-          ARM_AS ?? wantedArm,
+          wantedArm,
           ceilingAt(rooms, t[0], t[2], INTERIOR_KIT.ceiling),
           pitch,
           low.aimHeight,

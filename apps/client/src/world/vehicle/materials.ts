@@ -25,6 +25,7 @@ import {
   type Texture,
 } from 'three';
 import { VEHICLE_LOOK } from '@roomate/content';
+import { joinFamily } from '../../render/foundation/shaderFamily.ts';
 
 /** Vertex colour times the batch colour, by how much paint the vertex takes. */
 const PAINTED_COLOUR = /* glsl */ `
@@ -58,7 +59,7 @@ export function paintMaterial(spec: FinishSpec): MeshPhysicalMaterial {
     clearcoat: spec.clearcoat,
     clearcoatRoughness: VEHICLE_LOOK.paint.clearcoatRoughness,
   });
-  material.onBeforeCompile = (shader): void => {
+  joinFamily(material, 'fleet-paint', (shader) => {
     shader.uniforms['trimRoughness'] = { value: spec.trimRoughness };
     shader.uniforms['trimMetalness'] = { value: spec.trimMetalness };
     shader.vertexShader = shader.vertexShader
@@ -84,9 +85,7 @@ export function paintMaterial(spec: FinishSpec): MeshPhysicalMaterial {
         '#include <lights_physical_fragment>',
         '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= vPaint;\n#endif',
       );
-  };
-  material.customProgramCacheKey = (): string =>
-    `fleet-paint-${spec.trimRoughness}-${spec.trimMetalness}`;
+  });
   return material;
 }
 

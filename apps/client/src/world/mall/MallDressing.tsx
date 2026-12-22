@@ -41,7 +41,7 @@ import { stillCaster } from '../../render/stillCasters.ts';
 
 interface Part {
   readonly geometry: BufferGeometry;
-  readonly material: Material | Material[];
+  readonly material: Material;
 }
 
 /** A soft round shade, dark in the middle and clear at the rim, drawn once. */
@@ -95,10 +95,12 @@ function liftPart(scene: Object3D, name: string): Lifted {
   const parts: Part[] = [];
   source.traverse((child) => {
     if (!(child instanceof Mesh)) return;
+    /* A glTF primitive is one mesh with one material. */
+    const material = child.material as Material;
     const geometry = (child.geometry as BufferGeometry).clone();
     geometry.applyMatrix4(child.matrixWorld);
     geometry.applyMatrix4(pivot);
-    parts.push({ geometry, material: child.material as Material | Material[] });
+    parts.push({ geometry, material });
   });
   return { parts, width: box.max.x - box.min.x, depth: box.max.z - box.min.z };
 }

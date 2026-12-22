@@ -4,7 +4,9 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { Float32BufferAttribute, PlaneGeometry } from 'three';
+import { KERB_SNOW } from '@roomate/content';
+import { Color, Float32BufferAttribute, MeshStandardMaterial, PlaneGeometry } from 'three';
+import { addSnowGrain } from '../world/winter/snowGrain.ts';
 import type { StillBank } from './stillStage.ts';
 
 function lattice(x: number, z: number, seed: number): number {
@@ -22,33 +24,76 @@ function noise(x: number, z: number, seed: number): number {
   return near * (1 - v) + far * v;
 }
 
+/** The kerb banks' own snow (`KerbSnow`), without the dirt the traffic throws at them. */
+function cleanSnow(): MeshStandardMaterial {
+  const snow = new MeshStandardMaterial({
+    color: '#f3f7fd',
+    roughness: 0.9,
+    emissive: new Color(KERB_SNOW.glow),
+  });
+  snow.userData.roomateSnow = true;
+  snow.onBeforeCompile = addSnowGrain;
+  snow.customProgramCacheKey = () => 'roomate-still-snow';
+  return snow;
+}
+
+const NONE: readonly (readonly [number, number])[] = [];
+
+/** How far feet pressed the snow down here: a paw's length deep, with a rim pushed up round it. */
+function pressed(x: number, z: number, prints: readonly (readonly [number, number])[]): number {
+  let down = 0;
+  for (const [px, pz] of prints) {
+    const far = Math.hypot((x - px) / 0.1, (z - pz) / 0.07);
+    if (far < 2)
+      down += 0.045 * Math.exp(-(far ** 4)) - 0.012 * Math.exp(-(((far - 1.25) / 0.25) ** 2));
+  }
+  return down;
+}
+
 export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Element {
-  const { width, depth, height, seed = 1 } = bank;
+  const { width, depth, height, seed = 1, grain: points = 45, prints = NONE, slope = 0.6 } = bank;
   const geometry = useMemo(() => {
-    const plane = new PlaneGeometry(width, depth, Math.round(width * 45), Math.round(depth * 45));
+    const plane = new PlaneGeometry(
+      width,
+      depth,
+      Math.round(width * points),
+      Math.round(depth * points),
+    );
     plane.rotateX(-Math.PI / 2);
     const spots = plane.getAttribute('position');
     const heights: number[] = [];
     for (let i = 0; i < spots.count; i += 1) {
       const [x, z] = [spots.getX(i), spots.getZ(i)];
       const across = Math.max(0, 1 - (z / (depth / 2)) ** 2);
-      const ends = Math.min(1, (width / 2 - Math.abs(x)) / 0.6);
+      const ends = Math.min(1, (width / 2 - Math.abs(x)) / slope);
       const swell = 0.62 + 0.38 * noise(x * 0.7, z * 0.7, seed);
-      const lumps = 0.16 * noise(x * 3.1, z * 3.1, seed + 1) + 0.05 * noise(x * 9, z * 9, seed + 2);
+      const lumps =
+        0.16 * noise(x * 3.1, z * 3.1, seed + 1) +
+        0.07 * noise(x * 9, z * 9, seed + 2) +
+        0.03 * noise(x * 21, z * 21, seed + 4);
       const grain = 0.004 * noise(x * 60, z * 60, seed + 3);
       heights.push(spots.getX(i));
-      heights.push(across ** 0.8 * ends * height * (swell + lumps) + grain - 0.01);
+      heights.push(
+        across ** 0.8 * ends * height * (swell + lumps) + grain - 0.01 - pressed(x, z, prints),
+      );
       heights.push(spots.getZ(i));
     }
     plane.setAttribute('position', new Float32BufferAttribute(heights, 3));
     plane.computeVertexNormals();
     return plane;
-  }, [width, depth, height, seed]);
+  }, [width, depth, height, seed, points, prints, slope]);
+  const snow = useMemo(cleanSnow, []);
   useEffect(
     () => () => {
       geometry.dispose();
     },
     [geometry],
+  );
+  useEffect(
+    () => () => {
+      snow.dispose();
+    },
+    [snow],
   );
   return (
     <mesh
@@ -56,16 +101,9 @@ export function SnowBank({ bank }: { readonly bank: StillBank }): React.JSX.Elem
       geometry={geometry}
       position={[bank.x, bank.y ?? 0, bank.z]}
       rotation-y={((bank.turn ?? 0) * Math.PI) / 180}
+      material={snow}
       castShadow
       receiveShadow
-    >
-      <meshPhysicalMaterial
-        color="#f6faff"
-        roughness={0.82}
-        sheen={0.6}
-        sheenRoughness={0.6}
-        sheenColor="#dfeaff"
-      />
-    </mesh>
+    />
   );
 }

@@ -217,16 +217,16 @@ export const GAMEPLAY = {
   play: 'Play the clips',
   clips: [
     {
-      id: 'door',
-      title: 'Outside number 14',
-      line: 'Four flatmates. One key. Guess who has it.',
-      at: '50%',
+      id: 'kiosk',
+      title: 'The Salty Gull',
+      line: 'Three stools, one ice cream, no change.',
+      at: '52%',
     },
     {
       id: 'flat',
       title: 'House meeting',
       line: 'Nobody called it. Everybody came.',
-      at: '40%',
+      at: '72%',
     },
     {
       id: 'check-in',
@@ -245,12 +245,6 @@ export const GAMEPLAY = {
       title: 'Take-off',
       line: 'Seat belts on. Shoes were never on.',
       at: '46%',
-    },
-    {
-      id: 'kiosk',
-      title: 'The Salty Gull',
-      line: 'Three stools, one ice cream, no change.',
-      at: '52%',
     },
     {
       id: 'club',

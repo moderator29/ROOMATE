@@ -5,7 +5,7 @@
  * nothing plays until the key is pressed.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { ChevronLeft, ChevronRight, Pause, Play } from '../../ui/icons/site.ts';
 import { vars } from '../../ui/style.ts';
@@ -16,13 +16,22 @@ import shared from './sections.module.css';
 import styles from './gameplay.module.css';
 
 const REEL = '/media/reel';
+/** The frame in the middle to begin with, so the strip runs off both sides. */
+const START = 1;
 
 export function Gameplay(): React.JSX.Element {
   const strip = useRef<HTMLOListElement>(null);
-  const [middle, setMiddle] = useState(0);
+  const [middle, setMiddle] = useState(START);
   const [onScreen, setOnScreen] = useState(false);
   const [wanted, setWanted] = useState(() => !lessMotion());
   const running = wanted && onScreen;
+
+  useLayoutEffect(() => {
+    const node = strip.current;
+    const one = node?.children[START];
+    if (node !== null && one instanceof HTMLElement)
+      node.scrollLeft = one.offsetLeft - (node.clientWidth - one.offsetWidth) / 2;
+  }, []);
 
   useEffect(() => {
     const node = strip.current;
@@ -83,7 +92,7 @@ export function Gameplay(): React.JSX.Element {
           <li key={clip.id} className={cx(styles.frame, index === middle && styles.middle)}>
             <video
               src={onScreen && index === middle ? `${REEL}/${clip.id}.mp4` : undefined}
-              poster={onScreen || index === 0 ? `${REEL}/${clip.id}.webp` : undefined}
+              poster={onScreen || index === START ? `${REEL}/${clip.id}.webp` : undefined}
               style={vars({ '--at': clip.at })}
               muted
               loop
@@ -101,6 +110,7 @@ export function Gameplay(): React.JSX.Element {
       <div className={styles.keys}>
         <button
           type="button"
+          className={styles.step}
           aria-label={GAMEPLAY.previous}
           disabled={middle === 0}
           onClick={() => {
@@ -111,6 +121,7 @@ export function Gameplay(): React.JSX.Element {
         </button>
         <button
           type="button"
+          className={styles.step}
           aria-label={wanted ? GAMEPLAY.pause : GAMEPLAY.play}
           data-testid="site-clip-toggle"
           onClick={() => {
@@ -121,6 +132,7 @@ export function Gameplay(): React.JSX.Element {
         </button>
         <button
           type="button"
+          className={styles.step}
           aria-label={GAMEPLAY.next}
           disabled={middle === GAMEPLAY.clips.length - 1}
           onClick={() => {

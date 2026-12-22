@@ -11,7 +11,7 @@
  * (`auth/pendingRaccoon.ts`).
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../ui/cx.ts';
 import { Check, ChevronLeft, ChevronRight } from '../../ui/icons/site.ts';
 import { vars } from '../../ui/style.ts';
@@ -27,11 +27,13 @@ import { SectionHead } from './SectionHead.tsx';
 import shared from './sections.module.css';
 import styles from './characters.module.css';
 
+/** Who is at the front to begin with: one with company on both sides. */
+const START = 2;
 const SIZES = '(max-width: 700px) 70vw, 420px';
 
 export function Characters(): React.JSX.Element {
   const cast = useMemo(() => profiles(), []);
-  const [front, setFront] = useState(0);
+  const [front, setFront] = useState(START);
   const [poked, setPoked] = useState<string | null>(null);
   const queue = useRef<HTMLOListElement>(null);
   const [stage, seen] = useInView<HTMLDivElement>();
@@ -41,12 +43,32 @@ export function Characters(): React.JSX.Element {
   const recallPick = useSiteAccount((s) => s.recallPick);
   const chosen = cast[front] ?? cast[0];
 
+  /* Turning the phone changes how wide a place in the queue is: whoever was at
+     the front stays there. */
+  const kept = useRef(START);
+  useLayoutEffect(() => {
+    kept.current = front;
+  }, [front]);
+  useLayoutEffect(() => {
+    const line = queue.current;
+    if (line === null) return;
+    const watch = new ResizeObserver(() => {
+      const one = line.children[0];
+      if (one instanceof HTMLElement) line.scrollLeft = kept.current * one.offsetWidth;
+    });
+    watch.observe(line);
+    return () => {
+      watch.disconnect();
+    };
+  }, []);
+
   useEffect(() => {
     if (seen) recallPick();
   }, [seen, recallPick]);
 
   if (chosen === undefined) return <></>;
   const picked = pick === chosen.id;
+  const bare = chosen.name.replace(/^The /, '');
 
   /** Whoever stands nearest the middle is at the front. */
   const read = (): void => {
@@ -78,8 +100,13 @@ export function Characters(): React.JSX.Element {
       </div>
 
       <div ref={stage} className={cx(styles.stage, seen && styles.stageOn)}>
-        <p key={chosen.id} className={styles.name} aria-hidden="true">
-          {chosen.name.replace(/^The /, '')}
+        <p
+          key={chosen.id}
+          className={styles.name}
+          style={vars({ '--letters': String(bare.length) })}
+          aria-hidden="true"
+        >
+          {bare}
         </p>
         <ol
           ref={queue}
@@ -88,9 +115,10 @@ export function Characters(): React.JSX.Element {
           aria-label={CHARACTERS.queue}
           tabIndex={0}
           onKeyDown={(event) => {
-            if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+            const way = event.key.endsWith('Right') ? 1 : event.key.endsWith('Left') ? -1 : 0;
+            if (way === 0) return;
             event.preventDefault();
-            call(front + (event.key === 'ArrowRight' ? 1 : -1));
+            call(front + way);
           }}
         >
           {cast.map((one, index) => {
@@ -129,6 +157,7 @@ export function Characters(): React.JSX.Element {
         <div className={styles.steps}>
           <button
             type="button"
+            className={styles.step}
             aria-label={CHARACTERS.previous}
             disabled={front === 0}
             onClick={() => {
@@ -139,6 +168,7 @@ export function Characters(): React.JSX.Element {
           </button>
           <button
             type="button"
+            className={styles.step}
             aria-label={CHARACTERS.next}
             disabled={front === cast.length - 1}
             onClick={() => {

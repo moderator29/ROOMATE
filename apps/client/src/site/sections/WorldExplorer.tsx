@@ -179,7 +179,11 @@ export function WorldExplorer(): React.JSX.Element {
           onPointerCancel={up}
         >
           <div ref={sheet} className={styles.sheet}>
-            <canvas ref={canvas} className={cx(styles.city, seen && styles.cityOn)} aria-hidden="true" />
+            <canvas
+              ref={canvas}
+              className={cx(styles.city, seen && styles.cityOn)}
+              aria-hidden="true"
+            />
             <ul className={styles.pins}>
               {WORLD.places.map((spot, index) => {
                 const pin = pinAt(spot.plot);
@@ -194,6 +198,7 @@ export function WorldExplorer(): React.JSX.Element {
                   >
                     <button
                       type="button"
+                      className={styles.name}
                       aria-pressed={index === chosen}
                       onClick={() => {
                         show(index);
@@ -239,6 +244,7 @@ export function WorldExplorer(): React.JSX.Element {
         <div className={styles.steps}>
           <button
             type="button"
+            className={styles.step}
             aria-label={WORLD.previous}
             disabled={chosen === 0}
             onClick={() => {
@@ -249,6 +255,7 @@ export function WorldExplorer(): React.JSX.Element {
           </button>
           <button
             type="button"
+            className={styles.step}
             aria-label={WORLD.next}
             disabled={chosen === WORLD.places.length - 1}
             onClick={() => {

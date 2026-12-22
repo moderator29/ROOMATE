@@ -39,7 +39,7 @@
   width: 100%;
   height: auto;
   margin-bottom: 8px;
-  transition: transform var(--motion-smooth) var(--ease-chaos);
+  transition: transform var(--motion-smooth) var(--ease-enter);
   transform-origin: 50% 94%;
 }
 
@@ -211,6 +211,7 @@
 }
 
 .mediaPlay {
+  composes: press from '../keys.module.css';
   position: relative;
   display: block;
   width: 100%;
@@ -239,7 +240,7 @@
   height: 56px;
   border-radius: 50%;
   background: var(--site-ink);
-  color: #fff;
+  color: var(--site-text);
 }
 
 .media figcaption {

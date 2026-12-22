@@ -33,7 +33,8 @@ function set(id: StillId, type: 'avif' | 'webp'): string {
 /** One file of a picture, for a poster or a plain address. */
 export function stillUrl(id: StillId, about = 1600, type: 'avif' | 'webp' = 'webp'): string {
   const { widths } = ALBUM[id];
-  const width = widths.find((w) => w >= about) ?? widths[widths.length - 1] ?? about;
+  const width = widths.find((w) => w >= about) ?? widths[widths.length - 1] ?? 0;
+  if (width === 0) return '';
   return `/media/stills/${id}-${String(width)}.${type}`;
 }
 
@@ -59,7 +60,9 @@ export function Still({
   first = false,
   style,
 }: StillProps): React.JSX.Element {
-  const { width, height, blur } = ALBUM[id];
+  const { width, height, widths, blur } = ALBUM[id];
+  /* Named but not taken yet: the frame stays, plain. */
+  if (widths.length === 0) return <span className={styles.frame} />;
   return (
     <picture className={styles.frame}>
       {tall === undefined ? null : (

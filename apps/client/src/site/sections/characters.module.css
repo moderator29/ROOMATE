@@ -5,7 +5,7 @@
 
 .cast {
   --spot: min(62vw, 380px);
-  --stand: clamp(360px, 74vh, 680px);
+  --stand: clamp(340px, min(74vh, 118vw), 680px);
 
   overflow: clip;
   padding-right: 0;
@@ -37,7 +37,7 @@
   margin: 0;
   color: var(--site-snow-shade);
   font-family: var(--site-font-display);
-  font-size: clamp(5rem, 21vw, 24rem);
+  font-size: min(24rem, 21vw, calc(122vw / var(--letters)));
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: -0.05em;
@@ -83,6 +83,7 @@
 }
 
 .body {
+  composes: press from '../keys.module.css';
   position: relative;
   height: 100%;
   padding: 0;
@@ -139,19 +140,19 @@
 
 /* How each one waits. Only the one at the front fidgets. */
 .front .body[data-move='sway'] .pose:first-child {
-  animation: sway 4.6s ease-in-out infinite;
+  animation: sway 4.6s var(--ease-smooth) infinite;
 }
 
 .front .body[data-move='bob'] .pose:first-child {
-  animation: bob 1.1s ease-in-out infinite;
+  animation: bob 1.1s var(--ease-smooth) infinite;
 }
 
 .front .body[data-move='tap'] .pose:first-child {
-  animation: tap 2.8s ease-in-out infinite;
+  animation: tap 2.8s var(--ease-smooth) infinite;
 }
 
 .front .body[data-move='sag'] .pose:first-child {
-  animation: sag 5.4s ease-in-out infinite;
+  animation: sag 5.4s var(--ease-smooth) infinite;
 }
 
 .front .body[data-move='shiver'] .pose:first-child {
@@ -223,7 +224,7 @@
   padding: 12px 18px;
   border-radius: var(--site-r);
   background: var(--site-ink);
-  color: #fff;
+  color: var(--site-text);
   font-size: var(--site-t-lede);
   font-weight: 700;
   line-height: 1.3;
@@ -254,7 +255,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--site-ink);
-  color: #fff;
+  color: var(--site-text);
   cursor: pointer;
   transition: opacity var(--motion-state) var(--ease-smooth);
 }
@@ -372,4 +373,8 @@
   .habits dd::before {
     transition: none;
   }
+}
+
+.step {
+  composes: press from '../keys.module.css';
 }

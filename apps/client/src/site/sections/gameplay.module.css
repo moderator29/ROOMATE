@@ -92,7 +92,7 @@
   border: 0;
   border-radius: 50%;
   background: var(--site-ink);
-  color: #fff;
+  color: var(--site-text);
   cursor: pointer;
   transition: opacity var(--motion-state) var(--ease-smooth);
 }
@@ -120,4 +120,8 @@
   .reel {
     --frame: min(84vw, calc(72vh * 16 / 9));
   }
+}
+
+.step {
+  composes: press from '../keys.module.css';
 }

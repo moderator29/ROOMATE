@@ -17,7 +17,7 @@ import {
   wearables,
   type PlaceCard,
 } from '../collections/collect.ts';
-import { COLLECTION_IDS, COLLECTIONS_TEXT as T } from '../copy/collections.ts';
+import { type COLLECTION_IDS, COLLECTIONS_TEXT as T } from '../copy/collections.ts';
 import { GAMEPLAY, WORLD } from '../copy/sections.ts';
 import { StatusBadge } from '../sections/StatusBadge.tsx';
 import styles from './collections.module.css';

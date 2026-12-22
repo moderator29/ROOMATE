@@ -50,7 +50,7 @@ export const DOC_TEXT = {
   play: 'Play now',
   related: 'Read next',
   ask: 'Ask it something',
-  askHint: 'rent, shower, passport',
+  askHint: 'rent, shower, friends',
   askNothing: 'Nothing on that. Try one word.',
 } as const;
 
@@ -143,7 +143,7 @@ const GUIDE: DocContent = {
           'Travel: walk, drive, take the train, or check in at the airport and fly.',
           'Weather: it snows in winter, and sometimes sleets. Dress for it.',
         ),
-        p('Places still being built are marked In the works on the landing page.'),
+        p('Places still being built are marked “In the works” on the landing page.'),
       ],
     },
     {

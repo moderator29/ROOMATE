@@ -147,6 +147,7 @@
 }
 
 .tocKey {
+  composes: press from '../keys.module.css';
   display: flex;
   align-items: center;
   justify-content: space-between;

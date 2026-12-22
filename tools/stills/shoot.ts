@@ -3,7 +3,7 @@
  * camera and its raccoons where a plan asks, and writes PNGs.
  *
  *   flock -w 1500 /tmp/roomate-render.lock npx tsx tools/stills/shoot.ts <plan.json> \
- *     [--only a,b] [--size 960x540] [--out <dir>] [--url http://127.0.0.1:5207]
+ *     [--only a,b] [--size 960x540] [--live 400] [--out <dir>] [--url http://127.0.0.1:5207]
  *
  * A plan is one page and many frames of it, so a place loads once. The
  * page's clock is taken over (`tools/film4/pageClock.ts`), so a plan gives
@@ -26,6 +26,8 @@ interface PlanShot {
   readonly aspect?: readonly [number, number];
   /** Steps of 60 ms before the shutter, for a clip to reach its pose; 20 when absent. */
   readonly steps?: number;
+  /** The PNG's exact size, over `--size` and `aspect`. */
+  readonly size?: readonly [number, number];
   /** Also write `<name>-matte.png`, and print where each raccoon stands. */
   readonly matte?: boolean;
 }
@@ -45,6 +47,7 @@ type Stage = typeof globalThis & {
     find: () => unknown;
     matte: () => string;
     boxes: () => unknown;
+    parts: () => string[];
     floor: (x: number, y: number, z: number) => number | null;
   };
 };
@@ -63,7 +66,8 @@ async function step(page: Page, count: number, frame = FRAME_MS): Promise<void> 
 async function main(): Promise<void> {
   const planPath = process.argv[2];
   if (planPath === undefined) throw new Error('shoot.ts <plan.json>');
-  const plan = JSON.parse(readFileSync(planPath, 'utf8')) as Plan;
+  const planText = readFileSync(planPath, 'utf8');
+  const plan = JSON.parse(planText) as Plan;
   const only = flag('only')?.split(',');
   const out = resolve(flag('out') ?? 'docs/screens/d21-media/raw');
   const url = flag('url') ?? 'http://127.0.0.1:5207';
@@ -113,12 +117,16 @@ async function main(): Promise<void> {
     const shots = plan.shots.filter((s) => only === undefined || only.includes(s.name));
     const first = shots[0];
     let quiet = 0;
+    let waiting = -1;
+    let same = 0;
     let frames = 0;
     let staged = false;
     while (frames < 24 || quiet < 8) {
-      if ((Date.now() - began) / 1000 > 140) {
+      if ((Date.now() - began) / 1000 > (flag('live') === undefined ? 150 : 270)) {
         for (const p of [...problems].slice(0, 6)) console.log('page:', p);
-        throw new Error(`Never finished loading: ${String(inFlight)} in flight, staged ${String(staged)}.`);
+        throw new Error(
+          `Never finished loading: ${String(inFlight)} in flight, staged ${String(staged)}.`,
+        );
       }
       try {
         await step(page, 1);
@@ -139,13 +147,28 @@ async function main(): Promise<void> {
       }
       frames += 1;
       await page.waitForTimeout(50);
-      quiet = inFlight > 0 || (!staged && plan.own !== true) ? 0 : quiet + 1;
+      if (inFlight !== waiting) {
+        waiting = inFlight;
+        same = 0;
+      } else same += 1;
+      if (frames % 20 === 0)
+        console.log(`frame ${String(frames)} ${since()}, ${String(inFlight)} in flight`);
+      /* A few requests never end (a game server that is not there): a count that
+         has stood still this long is as loaded as it will be. */
+      const loadingStill = inFlight > 0 && same < 30;
+      quiet = loadingStill || (!staged && plan.own !== true) ? 0 : quiet + 1;
     }
     loading = false;
     console.log(`loaded ${since()}, ${String(frames)} frames`);
     if (plan.find === true)
-      console.log(JSON.stringify(await page.evaluate(() => (globalThis as Stage).roomateStill?.find())));
-    for (const shot of shots) {
+      console.log(
+        JSON.stringify(await page.evaluate(() => (globalThis as Stage).roomateStill?.parts())),
+      );
+    if (plan.find === true)
+      console.log(
+        JSON.stringify(await page.evaluate(() => (globalThis as Stage).roomateStill?.find())),
+      );
+    const take = async (shot: PlanShot): Promise<void> => {
       await page.setViewportSize(SMALL);
       await page.evaluate((spec) => (globalThis as Stage).roomateStill?.set(spec), shot.spec);
       await step(page, shot.steps ?? 20, SETTLE_MS);
@@ -154,9 +177,11 @@ async function main(): Promise<void> {
         await step(page, 1);
       }
       const size =
-        shot.aspect === undefined
-          ? { width: w, height: h }
-          : { width: Math.round((h * shot.aspect[0]) / shot.aspect[1]), height: h };
+        shot.size !== undefined
+          ? { width: shot.size[0], height: shot.size[1] }
+          : shot.aspect === undefined
+            ? { width: w, height: h }
+            : { width: Math.round((h * shot.aspect[0]) / shot.aspect[1]), height: h };
       await page.setViewportSize(size);
       await page.waitForTimeout(400);
       await step(page, 3);
@@ -175,6 +200,21 @@ async function main(): Promise<void> {
         );
       }
       console.log(`${shot.name} ${since()}`);
+    };
+    for (const shot of shots) await take(shot);
+    /* Held open, the plan is read again each time it is saved: framing by eye,
+       on a page that has already loaded, until the time is up or `stop` is set. */
+    const until = began + Number(flag('live') ?? '0') * 1000;
+    let last = planText;
+    while (Date.now() < until) {
+      await page.waitForTimeout(500);
+      const next = readFileSync(planPath, 'utf8');
+      if (next === last) continue;
+      last = next;
+      const again = JSON.parse(next) as Plan & { readonly stop?: boolean };
+      if (again.stop === true) break;
+      for (const shot of again.shots) await take(shot);
+      console.log(`round done ${since()}`);
     }
     for (const p of [...problems].slice(0, 6)) console.log('page:', p);
   } finally {

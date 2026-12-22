@@ -6,24 +6,24 @@ import styles from './docPage.module.css';
 
 function Controls(): React.JSX.Element {
   return (
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">{DOC_TEXT.controlsAction}</th>
-            <th scope="col">{DOC_TEXT.controlsTouch}</th>
-            <th scope="col">{DOC_TEXT.controlsKeys}</th>
+    <table className={styles.table}>
+      <thead>
+        <tr>
+          <th scope="col">{DOC_TEXT.controlsAction}</th>
+          <th scope="col">{DOC_TEXT.controlsTouch}</th>
+          <th scope="col">{DOC_TEXT.controlsKeys}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {CONTROL_BINDINGS.map((control) => (
+          <tr key={control.id}>
+            <th scope="row">{control.name}</th>
+            <td data-label={DOC_TEXT.controlsTouch}>{control.touch}</td>
+            <td data-label={DOC_TEXT.controlsKeys}>{control.keysWords}</td>
           </tr>
-        </thead>
-        <tbody>
-          {CONTROL_BINDINGS.map((control) => (
-            <tr key={control.id}>
-              <th scope="row">{control.name}</th>
-              <td data-label={DOC_TEXT.controlsTouch}>{control.touch}</td>
-              <td data-label={DOC_TEXT.controlsKeys}>{control.keysWords}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

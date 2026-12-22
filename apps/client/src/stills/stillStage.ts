@@ -33,6 +33,8 @@ export interface StillActor {
   readonly seat?: number;
   /** What his paw is closed on. */
   readonly held?: HandTool;
+  /** The size of the shadow under the feet outdoors, against the player's own. */
+  readonly shadow?: number;
 }
 
 /** A ploughed ridge of snow, for the foreground of a winter street. */
@@ -46,12 +48,24 @@ export interface StillBank {
   readonly depth: number;
   readonly height: number;
   readonly seed?: number;
+  /** Points of the mesh to a metre: fewer for a whole road under snow. */
+  readonly grain?: number;
+  /** How far in from each end it takes to reach its full height, metres. */
+  readonly slope?: number;
+  /** Where somebody walked, in the bank's own metres: along it, across it. */
+  readonly prints?: readonly (readonly [number, number])[];
 }
 
 export interface StillSpec {
   readonly cam?: StillLens;
   readonly cast?: readonly StillActor[];
   readonly banks?: readonly StillBank[];
+  /** Names of parts of the page's scene to leave out: the traffic, the skyline. */
+  readonly without?: readonly string[];
+  /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
+  readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
+  /** Trimmings the cast leaves off for this picture. */
+  readonly unworn?: readonly string[];
   /** Under a sky rather than a room's lamps: softer reflections on the fur. */
   readonly outdoor?: boolean;
 }
@@ -72,6 +86,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** The page's own top-level parts, by name, with how much each draws. */
+      parts: () => string[];
       /** What a ray straight down from a point lands on: the floor's height. */
       floor: (x: number, y: number, z: number) => number | null;
     };

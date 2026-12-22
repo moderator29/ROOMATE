@@ -19,7 +19,10 @@ const REACH = 2.6;
 const RAD = Math.PI / 180;
 
 function numbers(raw: string | null): readonly number[] {
-  return (raw ?? '').split(',').filter((s) => s !== '').map(Number);
+  return (raw ?? '')
+    .split(',')
+    .filter((s) => s !== '')
+    .map(Number);
 }
 
 export function StudioSet({ query }: { readonly query: URLSearchParams }): React.JSX.Element {

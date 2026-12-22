@@ -9,7 +9,6 @@ export const FAQ_PAGE = {
   updatedIso: '2026-12-21',
 } as const;
 
-
 export const PAGE_NAMES: Readonly<Record<SitePage, string>> = {
   guide: 'How to play',
   faq: 'Questions and answers',
@@ -31,6 +30,5 @@ export const PAGE_HOUR: Readonly<
   terms: 'snow',
 };
 
-export const RELATED: readonly { readonly page: SitePage; readonly label: string }[] = SITE_PAGES.map(
-  (page) => ({ page, label: PAGE_NAMES[page] }),
-);
+export const RELATED: readonly { readonly page: SitePage; readonly label: string }[] =
+  SITE_PAGES.map((page) => ({ page, label: PAGE_NAMES[page] }));

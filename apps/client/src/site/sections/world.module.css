@@ -4,6 +4,9 @@
  */
 
 .world {
+  /* The model's width: all of it on a desk, a stretch of it to push about on a phone. */
+  --sheet: max(104vw, 900px);
+
   overflow: clip;
   padding-right: 0;
   padding-left: 0;
@@ -18,9 +21,22 @@
   position: relative;
 }
 
+/* Room for it to stand beside the title rather than under it. */
+@media (min-width: 1000px) {
+  .stage {
+    margin-top: -15vw;
+  }
+
+  .world > :first-child {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
+
 .view {
   position: relative;
-  height: clamp(340px, 82vh, 860px);
+  height: calc(var(--sheet) * 0.635);
   overflow: hidden;
   cursor: grab;
   touch-action: pan-y;
@@ -36,7 +52,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: max(118vw, 1100px);
+  width: var(--sheet);
   aspect-ratio: 1200 / 762;
   transition: transform var(--motion-film) var(--ease-enter);
   will-change: transform;
@@ -79,7 +95,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
-  background: #fff;
+  background: var(--site-text);
   box-shadow: 0 1px 0 var(--site-snow-shade);
   color: var(--site-ink);
   cursor: pointer;
@@ -113,7 +129,7 @@
 .pinOn button,
 .pinOn button:hover {
   background: var(--site-ink);
-  color: #fff;
+  color: var(--site-text);
 }
 
 .key {
@@ -246,7 +262,7 @@
     border: 0;
     border-radius: 50%;
     background: var(--site-ink);
-    color: #fff;
+    color: var(--site-text);
     cursor: pointer;
     transition: opacity var(--motion-state) var(--ease-smooth);
   }
@@ -257,14 +273,24 @@
   }
 }
 
+/* On a phone the names would stand on each other: only the chosen one shows its own. */
+@media (max-width: 999px) {
+  .pin:not(.pinOn) button {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .pin:not(.pinOn) button > span {
+    gap: 0;
+    font-size: 0;
+  }
+}
+
 /* Upright: a taller picture, composed for it. */
 @media (max-aspect-ratio: 1/1) {
   .photo {
     aspect-ratio: 4 / 5;
-  }
-
-  .view {
-    height: 58vh;
   }
 }
 
@@ -277,4 +303,12 @@
     transform: none;
     transition: none;
   }
+}
+
+.step {
+  composes: press from '../keys.module.css';
+}
+
+.name {
+  composes: press from '../keys.module.css';
 }

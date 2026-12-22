@@ -1,1 +1,374 @@
-{}
+{
+  "cast-boss": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-boss-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-bosslady": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-bosslady-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-billpayer": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-billpayer-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-freeloader": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-freeloader-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-cryptodegen": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-cryptodegen-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-nightowl": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-nightowl-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-gymbro": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-gymbro-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-landlord": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-landlord-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-rider": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-rider-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-shopkeeper": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-shopkeeper-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-cook": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-cook-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-server": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-server-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-caretaker": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-caretaker-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-meterreader": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-meterreader-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-nurse": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-nurse-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-student": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-student-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-influencer": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-influencer-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-musician": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-musician-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-techbro": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-techbro-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-banker": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "cast-banker-poked": {
+    "width": 825,
+    "height": 1100,
+    "widths": [],
+    "blur": ""
+  },
+  "market-row": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "market-row-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "flat": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "flat-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "club": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "club-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "glasswharf": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "glasswharf-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "airport": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "airport-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "coast": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "coast-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "home": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "home-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "station": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "station-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "mall": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "mall-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "lampside": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "lampside-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  },
+  "park": {
+    "width": 1600,
+    "height": 900,
+    "widths": [],
+    "blur": ""
+  },
+  "park-tall": {
+    "width": 960,
+    "height": 1200,
+    "widths": [],
+    "blur": ""
+  }
+}

@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "types": ["node"],
     "noEmit": true,
+    "experimentalDecorators": true,
     "allowImportingTsExtensions": true,
     "composite": false,
     "declaration": false,

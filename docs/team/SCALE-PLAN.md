@@ -69,14 +69,20 @@ What this moved from unknown to measured:
 - **The cost of sharing.** The two processes together used 0.59 of a core for what one did in 0.51: about a sixth more. With two 12-second runs on a shared machine that difference is within what the machine's other work could cause; it is a first reading, not a figure.
 - **A purse store safe for two writers.** The file store takes a lock file around its check and its write. Thirty presses raced across two store objects over one directory never overdrew and lost no write (`purseRoutes.test.ts`). Postgres was already proved for two writers in CI.
 
-Built with the switch and **not yet tested across two real processes:** a purse written on one process being redrawn in a room on the other, by announcing the player's id on the shared presence.
+**Tested across two real processes** (`apps/server/src/twoProcesses.test.ts`, which starts two server processes and a throwaway Redis, and is skipped where `redis-server` is not installed, so it does not run in CI):
+
+- A purse written through one process is redrawn in a room on the other, by announcing the player's id on the shared presence.
+- Each process counts its own rooms and players (`here` in `/health`, now counted from the rooms themselves, not the framework's lagging figure).
+- **Drain before shutdown.** On a stop signal a process refuses new rooms, tells every client `closing` with the seconds left (`DRAIN_SECONDS`, default 15), waits, then exits. Rooms are not handed to the other process: players rejoin by code and the purse is already safe.
+- **A dead process.** The surviving process checks its peers (`DEAD_PROCESS_CHECK_MS`, default 15 seconds) and removes a dead one's rooms from the shared list, so a code that pointed at it answers 404 instead of sending a client to an address nobody listens on.
+
+One finding from writing that test: flats opened within a few hundred milliseconds of each other all land on one process, because the matchmaker picks by a room count that is updated late. A burst of new flats is therefore not spread evenly.
 
 What it did not measure, and is still unknown:
 
 - Anything across two machines: a real network between the processes and Redis, a load balancer or proxy in front, websockets routed by a host's proxy rather than by a public address per process.
-- What happens when a process dies with rooms on it, or is drained for a deploy. Not built.
+- A room surviving its process: a drained or dead process ends its rooms. Moving a live room to another process is not built.
 - Redis under load, or Redis going away. Not tested.
-- The per-process counts (`here` in `/health`) read 0 players on one process in one reading while its 480 bots were connected: the framework's local count lags. Do not scale on it without checking.
 - More than two processes, and the ceiling of either.
 
 ## 4. ESTIMATED from the above

@@ -58,10 +58,30 @@ The server also lets go when the holder leaves the room, when they walk more tha
 - A refused claim must not start the action. `taken` carries `by` so the prompt can say who.
 - A hold does not cost the purse and does not prove the action happened. It only says who has the thing.
 
+### The client adapter (built): `apps/client/src/net/holds.ts`
+
+The one place in the client that speaks this contract. `HouseConnection` binds it to the room on join and unbinds it on leave; nobody else needs the room. In five lines:
+
+```ts
+import { holds } from '../net/holds.ts';
+const answer = await holds.claim('sofa', 'sit'); // null in solo play: carry on as today
+if (answer && !answer.ok) return refuse(answer.code, answer.by); // do not start the action
+const stop = holds.onHoldEnded(({ objectId, why }) => standUp(objectId, why)); // the server let go
+// ...the action plays; the adapter re-claims by itself...  then: holds.release('sofa'); stop();
+```
+
+- `claim(objectId, verb, seat?)` resolves with the server's `claimResult`, or `null` when there is no room or no answer within five seconds. A press that lands inside the server's 250 ms cooldown is asked again inside the adapter, so `too-soon` is only ever seen after three tries.
+- After a yes the adapter keeps the hold alive alone: it asks again once a second while the phase is `approach`, which is how the server sees the arrival, and every `HOLDS.renewSeconds` (15) once `settled`. It stops on `release`, on a refusal, on `holdEnded` and when the room goes away. Nothing else has to be called on arrival.
+- `release(objectId?)`: one thing, or with no name everything this player holds.
+- `onHoldEnded(listener)` and `onChoreDone(listener)` return a function that stops listening.
+- `holds.holds` is `state.holds` as a plain frozen record by slot, the same value until something changes; `holds.subscribe(listener)` fits `useSyncExternalStore(holds.subscribe, () => holds.holds)`. `holdersOf(objectId)` lists who is on a thing seat by seat and `myHold(objectId)` is this player's own, with its `phase`: seat the raccoon when it reads `settled`.
+- Tested against a fake room (`holds.test.ts`, 22 cases) and with two adapters on two SDK clients in one real flat (`tools/net/holdsClient.test.ts`).
+
 ### Not yet
 
-- The client side: nothing in `apps/client` sends `claim` yet. `motion` owns that call; say if the shape is wrong for the action system before building on it.
-- Shared places check one holder per named seat but cannot check distance or seat count, because the server does not hold a place's furniture. Needs a per-place object list from `world`.
+- The action system does not call the adapter yet (below). `motion` owns that call.
+- A shared place on the enforced list (section 4) checks distance and seat count like a flat. Every other shared place checks one holder per named seat only, because the server does not hold a street's furniture.
+- Elbow room (`hasElbowRoom`, `placeIsFree` from `bodies`) is not in the hold rule: `origin/d21-bodies` does not merge cleanly into this branch yet (`apps/client/src/game/FlatGame.tsx`).
 - Doors are not held. `bodies` ties a leaf to where bodies are, and positions are already shared, so two clients agree without a message.
 
 ---
@@ -90,9 +110,9 @@ The table is read from content, not typed into the server: an interaction marked
 **What comes back,** to the holder alone, the moment the duration is reached, without releasing: `choreDone { objectId, choreId, paid, amountMinor }`.
 
 - `paid: true`: the server put the chore wage (`PURSE.choreWage`) in the purse. The `purse` message follows with the new balance and a ledger line of type `chore` whose label names the chore and the thing it was done at.
-- `paid: false`: watched, not paid. Either this server leaves chore pay to the device (below), or that chore was already paid in this flat this sim day.
+- `paid: false`: watched, not paid. Either this server leaves chore pay to the device (below), or the player was already paid for that chore today.
 
-**Once per chore per sim day,** per flat, per player. Doing the dishes twice in a day is watched twice and paid once.
+**Once per chore per day of the player's own purse.** The day is counted on the purse's calendar (`purseClock`), not on the room's clock, so the same chore done in a second flat, or in a flat whose day has rolled over, the same purse day is watched and not paid again. Doing the dishes twice in a day is watched twice and paid once.
 
 **Who pays: one switch, never both.** `PURSE_SERVER_CHORES` on the server.
 
@@ -103,9 +123,21 @@ The table is read from content, not typed into the server: an interaction marked
 
 There is no setting in which both pay; `choreRoom.test.ts` holds that. The switch goes on when the action system sends holds for chores, and the client then stops sending the earn intent for chores and shows the wage from `choreDone`.
 
+**The stated target.** The server pays for the hold today. When `motion`'s action system reports the action itself, payment requires the action, not just the hold: the hold stays the proof of who has the thing, and the action report becomes the proof that the chore was done.
+
 **Not covered, and said plainly:** the household jar's reward (`CHORES[].reward`), cleanliness and needs are still worked out on the device. A player who holds the sink for 20 sim minutes without drawing the animation is paid: the server watches the hold, not the washing. Chores outside the rota (`sweep-floor`, `fridge-purge`) are watched by nobody.
 
-## 4. Proposal: walls and furniture in shared places (not built; needs session A's yes)
+## 4. Walls and furniture in shared places (interiors built per place; streets wait)
+
+**Built, 22 December.** Session A answered and the lead ruled: interiors may be enforced now, per place, behind a checked list. `apps/server/src/rooms/enforcedInteriors.ts` is that list. A place on it gets the flat's wall check and the flat's hold rule from `interiorAt(place)` and `buildObstacles`, the same data the client draws. On it today: the grocer and the social venue, each checked by a test that floods its floor through the doorways to every spot a body stands to use a thing (`enforcedInteriors.test.ts`).
+
+- A body that is held (a settled hold) or riding is never wall-tested.
+- An open doorway leaf is never solid.
+- An unknown place id is refused by the server (`isPublicPlace`, the rule the client picks a room by; `placeRoom.test.ts`); the client's fallback to the flat is the client's alone.
+- The airport is not on the list: its security line is a solid the scene adds and `packages` does not have. Asked through the lead for it to move into `packages`.
+- Streets wait for `obstaclesAt(placeId)` in `packages/world`. Nobody has started it; outdoors stays speed and outer bounds only.
+
+The proposal as it was sent, kept for the reasoning:
 
 **The gap.** In a flat the server holds the flat's walls and furniture, so a pose cannot pass through a wall and a claim is checked for distance and seat count. In a shared place it holds neither: a rewritten client can walk through buildings, and a hold is one holder to a named seat with no check that the seat exists or that the player is near it.
 

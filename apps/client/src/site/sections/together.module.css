@@ -303,3 +303,11 @@
     animation: none;
   }
 }
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .scene {
+    height: 86svh;
+    min-height: 600px;
+    padding: 44px 0 20px;
+  }
+}

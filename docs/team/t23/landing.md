@@ -25,6 +25,14 @@ The page's other money, each traced to the code that pays it on the player's dev
 
 A story that is not true that day comes off the page (`copy/story.ts`), or waits. The dates are the days the work was done; if it reaches players later, the date must change to that day. "This week" drops off by itself after seven days.
 
+**The guide's lines about coins** (`copy/docs.ts`, `copy/help.ts`: chores, the jar, goals, gifts) are to be traced to the code that pays them before main, as the landing's were.
+
+## Length (22 December, 390x844)
+
+24,444 px became 14,417: 29 screens to 17. The calendar tears itself in one screen instead of being scrolled through; the clips are off the page (a53532b88, which can be undone alone); the rota keeps four hours; a phone's stairwell stops at three floors, and a desk's still has four; the box under the hero is a desk's only.
+
+On a phone held upright a section no longer leaves a clock bar's height of blank floor at its foot. `landing.spec.ts` holds instead that whatever a section opens on is clear of the bar, and so is the foot of the page.
+
 ## The page, scored on the brief's eight lines (22 December, 390x844 and 1440x900)
 
 Lines: 1 first glance, 2 density, 3 materials, 4 alive, 5 motion, 6 interface, 7 only ROOMATE, 8 beside our best.

@@ -75,8 +75,18 @@ for (const [width, height] of SIZES) {
         all.map((one) => ({ id: one.id, scene: one.querySelector('[data-scene]') !== null })),
       );
     expect(ids.length).toBeGreaterThanOrEqual(11);
+    /* The dock slides in from under the screen, once. */
+    await page.waitForTimeout(1_600);
+    /*
+     * On a phone held upright a section ends where its words do, and the next
+     * one comes up under them: room for the dock at every foot was a tenth of
+     * the page with nothing on it. What is arrived at is clear of the dock,
+     * and so is the foot of the page, which cannot be scrolled any further.
+     */
+    const phone = width < 700 && height > width;
     for (const { id, scene } of ids) {
-      for (const at of scene ? ['start', 'end'] : ['end']) {
+      const places = [...(scene ? ['start'] : []), ...(phone ? [] : ['end'])];
+      for (const at of places) {
         await page.evaluate(
           ([id, at]) => {
             const section = document.getElementById(id ?? '');
@@ -90,9 +100,16 @@ for (const [width, height] of SIZES) {
         );
         /* The dock takes one calm transition to grow or shrink. */
         await page.waitForTimeout(700);
-        expect.soft(await underDock(page, id), `${id} ${at}`).toEqual([]);
+        /* On a phone what is under the scene is still to come, not hidden. */
+        const what = phone ? `${id} [data-scene]` : id;
+        expect.soft(await underDock(page, what), `${id} ${at}`).toEqual([]);
       }
     }
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
+    await page.waitForTimeout(700);
+    expect.soft(await underDock(page, 'root footer'), 'the foot of the page').toEqual([]);
     expect(said).toEqual([]);
   });
 }
@@ -134,9 +151,11 @@ for (const [width, height] of [
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height });
     await open(page);
-    const landings = page.locator('#s-news li:has(h3)');
-    expect(await landings.count()).toBe(4);
-    for (let floor = 0; floor < 4; floor += 1) {
+    /* A phone stops at three floors. */
+    const landings = page.locator('#s-news li:has(h3):visible');
+    const floors = width < 700 ? 3 : 4;
+    expect(await landings.count()).toBe(floors);
+    for (let floor = 0; floor < floors; floor += 1) {
       const landing = landings.nth(floor);
       await landing.evaluate((node) => {
         const top = node.getBoundingClientRect().top + window.scrollY;
@@ -259,6 +278,29 @@ for (const [width, height] of [
   });
 }
 
+test('the calendar tears itself, and stops when it is touched', async ({ page }) => {
+  await open(page);
+  const calendar = page.getByTestId('site-calendar');
+  const day = (): Promise<string> =>
+    calendar.locator('span[aria-hidden="false"] > span').nth(1).innerText();
+  await calendar.scrollIntoViewIfNeeded();
+  await expect.poll(day, { timeout: 15_000 }).toBe('3');
+  await calendar.click();
+  await page.waitForTimeout(1_200);
+  const held = await day();
+  await page.waitForTimeout(6_000);
+  expect(await day()).toBe(held);
+});
+
+test('with less motion the calendar waits to be asked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const calendar = page.getByTestId('site-calendar');
+  await calendar.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(6_000);
+  await expect(calendar.locator('span[aria-hidden="false"] > span').nth(1)).toHaveText('1');
+});
+
 test('coming back tomorrow names no coins, on any page of the calendar', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
@@ -335,7 +377,7 @@ test('with less motion the whole rota is there, crossed out and noted', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
   const notes = page.locator('#s-day li > p:last-child');
-  await expect(notes).toHaveCount(6);
+  await expect(notes).toHaveCount(4);
   for (const note of await notes.all()) await expect(note).toHaveCSS('opacity', '1');
 });
 

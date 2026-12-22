@@ -455,3 +455,33 @@
     margin-top: 2px;
   }
 }
+
+@media (max-width: 700px) and (min-height: 781px) and (max-aspect-ratio: 1/1) {
+  .coming {
+    padding-top: 56px;
+  }
+
+  .house {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 10px;
+    padding-bottom: 40px;
+  }
+
+  /* Ten in threes: the last one has the middle to itself. */
+  .house > li:last-child {
+    grid-column: 2;
+  }
+
+  .frame {
+    width: min(100%, 12.5svh);
+  }
+
+  .name {
+    margin-top: 5px;
+    font-size: 0.9375rem;
+  }
+
+  .status {
+    margin-top: 1px;
+  }
+}

@@ -287,10 +287,8 @@ export const FAQ_BLOCK = {
 
 export const FINAL = {
   title: 'Your turn.',
-  turn: 'New day. Same street.',
   lede: 'They ate it again. Come and do something about it.',
   /** On the box beside it, the second morning. */
-  box: 'This too',
   play: 'Play now',
   create: 'Create account',
   sceneLabel: 'The four flatmates in the snow outside, looking at you',

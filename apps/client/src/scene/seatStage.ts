@@ -32,12 +32,23 @@ export interface SeatPlan {
   readonly backAt: Point | null;
 }
 
-/** `forward`: how far ahead of the seat's anchor his own hips go (`seatForward`). */
-export function seatPlan(frame: RestFrame, forward: number): SeatPlan {
+/**
+ * `forward`: how far ahead of the seat's anchor his own hips go
+ * (`seatForward`). `from`: where he comes from. At a table there is no floor
+ * in front of the seat, so he stands beside it, on the side he came by, and
+ * goes in sideways.
+ */
+export function seatPlan(frame: RestFrame, forward: number, from?: Spot): SeatPlan {
   const ahead = { x: Math.sin(frame.facing), z: Math.cos(frame.facing) };
   const lip = typeof frame.front === 'number' ? frame.front : REST.seat.frontM;
   const out = Math.max(forward, lip + REST.seat.sitDown.standOffM);
   const { sitDown } = REST.seat;
+  const aside = { x: ahead.z, z: -ahead.x };
+  const by =
+    from === undefined
+      ? 1
+      : Math.sign((from.x - frame.head.x) * aside.x + (from.z - frame.head.z) * aside.z) || 1;
+  const beside = by * REST.seat.table.besideM;
   const top = frame.origin.y + REST.sitSink;
   const { dent } = REST.seat;
   const behind =
@@ -46,7 +57,10 @@ export function seatPlan(frame: RestFrame, forward: number): SeatPlan {
       : frame.back + (dent.backUpM - REST.seat.backReadAtM) * (frame.backSlope ?? 0);
   return {
     facing: frame.facing,
-    stand: { x: frame.head.x + ahead.x * out, z: frame.head.z + ahead.z * out },
+    stand:
+      frame.table === undefined
+        ? { x: frame.head.x + ahead.x * out, z: frame.head.z + ahead.z * out }
+        : { x: frame.head.x + aside.x * beside, z: frame.head.z + aside.z * beside },
     sit: { x: frame.head.x + ahead.x * forward, z: frame.head.z + ahead.z * forward },
     hipY: frame.origin.y + REST.sitSink + (frame.hipOver ?? REST.sitHipOverSeatM),
     giveM: frame.hipOver === undefined ? sitDown.giveHardM : sitDown.giveSoftM,

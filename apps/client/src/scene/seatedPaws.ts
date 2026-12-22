@@ -18,11 +18,15 @@ export const PAW_ON_SEAT = 1;
 export interface PawsRest {
   /** The seat's top in the world, or null where he has no room or no reach beside him. */
   readonly seatY: number | null;
+  /** The table he is sat up to: its top, and a point on its near edge in front of him; in the world. */
+  readonly table: { readonly topY: number; readonly edge: Vector3 } | null;
   /** From his hip bone out to where a paw comes down, metres. */
   readonly outM: number;
   /** How far a resting wrist rides over what it is on, metres: a thigh, and a seat. */
   readonly overThighM: number;
   readonly overSeatM: number;
+  /** How big he is drawn. */
+  readonly size: number;
 }
 
 /** How one raccoon's paws rest on one seat, whose top is at `topY` in the world. */
@@ -31,13 +35,16 @@ export function pawsRest(
   seat: Pick<RestFrame, 'hipOver'>,
   topY: number,
   scale: number,
+  table: PawsRest['table'] = null,
 ): PawsRest {
   const short: readonly CharacterId[] = REST.seat.paws.shortArms;
   return {
+    table,
     seatY: seat.hipOver === undefined || short.includes(who) ? null : topY,
     outM: (seatSide(who) + REST.seat.paws.clearM) * scale,
     overThighM: REST.sitPawOverThighM * scale,
     overSeatM: REST.seat.paws.overSeatM * scale,
+    size: scale,
   };
 }
 
@@ -71,6 +78,35 @@ function layHand(fore: Object3D, hand: Object3D, along: Vector3, weight: number)
   hand.updateMatrixWorld(true);
 }
 
+/** Both forearms on the table's edge, one paw further in than the other, palms down. */
+function layOnTable(
+  arms: readonly Arm[],
+  hips: Object3D,
+  ahead: Vector3,
+  table: NonNullable<PawsRest['table']>,
+  size: number,
+  weight: number,
+): void {
+  const { wrists, overM } = REST.seat.table;
+  side.set(ahead.z, 0, -ahead.x);
+  hips.getWorldPosition(from);
+  /* His own middle, brought forward to the edge. */
+  from.addScaledVector(ahead, to.subVectors(table.edge, from).dot(ahead));
+  targets.forEach((at, i) => {
+    const wristAt = wrists[i];
+    if (wristAt === undefined) return;
+    at.copy(from)
+      .addScaledVector(ahead, wristAt.inM * size)
+      .addScaledVector(side, (i === 0 ? 1 : -1) * wristAt.outM * size)
+      .setY(table.topY + overM * size);
+  });
+  gripPaws(arms, targets, weight);
+  arms.forEach((arm, i) => {
+    lies.copy(ahead).addScaledVector(side, i === 0 ? -1.4 : 1);
+    layHand(arm.fore, arm.hand, lies.setY(-0.08).normalize(), weight);
+  });
+}
+
 /**
  * Lays both paws. `ahead` is the way he faces, level. Returns where the paw
  * on the seat came down, in the world, or null when neither did.
@@ -84,6 +120,10 @@ export function layPaws(
   weight: number,
 ): Vector3 | null {
   const { paws } = REST.seat;
+  if (rest.table !== null) {
+    layOnTable(arms, hips, ahead, rest.table, rest.size, weight);
+    return null;
+  }
   legs.forEach((leg, i) => {
     const at = targets[i === 0 ? 0 : 1];
     leg.thigh.getWorldPosition(at);

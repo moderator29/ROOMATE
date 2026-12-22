@@ -9,7 +9,7 @@ import {
   SIT_STEPS,
   seatSpine,
 } from '@roomate/content';
-import { restFrameFor, type RestFrame } from '@roomate/sim';
+import { atTable, restFrameFor, type RestFrame } from '@roomate/sim';
 import { reclineFor, seatForward } from './restFit.ts';
 import { createSeatMoment, seatMoment, seatPlan } from './seatStage.ts';
 
@@ -87,5 +87,43 @@ describe('leaning back', () => {
 
   it('does not lean on what is not there', () => {
     expect(reclineFor({ ...sofa(), back: undefined }, 0, seatSpine('boss'), 1)).toBe(0);
+  });
+});
+
+describe('a chair at a table', () => {
+  const chair = {
+    ...{ kind: 'chair', x: 2, z: 1, width: 0.46, depth: 0.42, height: 0.72, rotation: 90 },
+    restAt: [{ x: 2, z: 1, surfaceY: 0.3, facing: 90, pose: 'sit' as const }],
+  };
+  const table = {
+    kind: 'table',
+    x: 2.75,
+    z: 1,
+    width: 1.4,
+    depth: 0.9,
+    height: 0.56,
+    rotation: 90,
+  };
+  const alone = restFrameFor(chair, 'sit', 0);
+  if (alone === undefined) throw new Error('no chair');
+  const frame = atTable(alone, [table]);
+
+  it('knows the table in front of it, and only that', () => {
+    expect(frame.table?.topY).toBe(0.56);
+    expect(frame.table?.nearM).toBeCloseTo(0.3, 6);
+    expect(atTable(alone, [{ ...table, x: 1.2 }]).table, 'behind him').toBeUndefined();
+    expect(atTable(alone, [{ ...table, height: 0.95 }]).table, 'over his head').toBeUndefined();
+    expect(atTable(alone, [{ ...table, z: 3 }]).table, 'further along').toBeUndefined();
+  });
+
+  it('is got into from the side he came by, never through the table', () => {
+    for (const z of [0, 2]) {
+      const beside = seatPlan(frame, 0.02, { x: 1.4, z });
+      expect(Math.sign(beside.stand.z - 1)).toBe(Math.sign(z - 1));
+      for (let k = 0; k <= 1; k += 0.05) {
+        const at = seatMoment(beside, { x: 1.4, z, facing: 0 }, k, createSeatMoment());
+        expect(at.x, `${k.toFixed(2)} from ${String(z)}`).toBeLessThan(2.1);
+      }
+    }
   });
 });

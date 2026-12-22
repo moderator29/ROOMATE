@@ -62,7 +62,8 @@ const HERE = `(() => {
     : typeof window.motionRead === 'function' ? window.motionRead().meshes : null;
   if (skins === null) return 'none';
   return Array.isArray(skins) && skins.length > 0 &&
-    skins.every((line) => /opacity 1(\\.0+)?( |$)/.test(String(line))) ? 'here' : 'waiting';
+    skins.filter((line) => !String(line).startsWith('feet-shadow'))
+      .every((line) => /opacity 1(\\.0+)?( |$)/.test(String(line))) ? 'here' : 'waiting';
 })()`;
 async function untilHeIsHere(step: boolean): Promise<void> {
   const deadline = Date.now() + 150_000;

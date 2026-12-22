@@ -163,6 +163,7 @@ import {
   reclineFor,
   seatForward,
   seatLip,
+  tableEdge,
   seatOrigin,
   type SeatedAt,
   type SitDrawing,
@@ -657,10 +658,11 @@ function GlbRig({
         const bent = current.current === 'sleep-sofa' ? 0 : sit.current.weight;
         const staging = current.current === 'seat-in';
         seatedBend.current = staging ? bent : MathUtils.damp(seatedBend.current, bent, 12, delta);
+        const idleLean = (sit.current.paws?.table ?? null) === null ? 1 : REST.seat.table.upright;
         /* With something to do he sits up to it; with nothing to do he is right back on it. */
         const back =
           sit.current.recline *
-          (staging || current.current === 'seated' ? 1 : REST.seat.recline.busyShare) *
+          (current.current === 'seated' || staging ? idleLean : REST.seat.recline.busyShare) *
           (current.current === 'sleep-sofa' ? 0 : 1);
         recline.current = staging
           ? back
@@ -1585,6 +1587,7 @@ export function CharacterRig({
   const hung = useRef<Mesh>(null);
   const hungMap = useMemo(softDisc, []);
   const lipAt = useMemo(() => new Vector3(), []);
+  const tableAt = useMemo(() => new Vector3(), []);
   const shadeFeet = (bones: BedBoneSet, body: Object3D): void => {
     const shadow = hung.current;
     const [left, right] = bones.ankles;
@@ -2186,7 +2189,7 @@ export function CharacterRig({
           back: seatOfBack(characterId) * scale[1],
           thigh: thigh && shin ? boneLength(thigh, shin) : 0.2,
         });
-        const plan = seatPlan(asIs, forward);
+        const plan = seatPlan(asIs, forward, stood);
         seatMoment(plan, { x: stood.x, z: stood.z, facing: here.facing }, k, sitting);
         const there = k >= 1 && target === 1;
         lie.current.pose = there ? null : 'seat-in';
@@ -2199,7 +2202,15 @@ export function CharacterRig({
         g.rotation.y = sitting.facing;
         ontoY.current = plan.hipY;
         farIn.current = k;
-        sit.current.paws = pawsRest(characterId, asIs, (plan.softY ?? 0) + worldFloor(g), scale[1]);
+        const table = tableEdge(asIs, tableAt);
+        if (table !== null) room.localToWorld(table.edge);
+        sit.current.paws = pawsRest(
+          characterId,
+          asIs,
+          (plan.softY ?? 0) + worldFloor(g),
+          scale[1],
+          table === null ? null : { topY: table.edge.y, edge: table.edge },
+        );
         /* The seat first, over the shoulder it is coming round to; then up, and ahead of him. */
         const round = Math.sign(shortestTurn(here.facing, plan.facing)) || 1;
         sit.current.look =
@@ -2246,6 +2257,7 @@ export function CharacterRig({
       </mesh>
       <mesh
         ref={hung}
+        name="feet-shadow"
         visible={false}
         rotation-x={-Math.PI / 2}
         scale={[REST.seat.feet.shadow.acrossM, REST.seat.feet.shadow.longM, 1]}

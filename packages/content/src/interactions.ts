@@ -405,6 +405,27 @@ export const REST = {
       bend: 0.75,
     },
     /**
+     * A table he is sat up to (`atTable` in the sim), metres: what counts as
+     * one, how far ahead of the seat it may begin, and how far over the seat
+     * its top may be. Then where a wrist lies on it: past the edge and out
+     * from his middle, left then right, and over the top. He sits up to it by
+     * `upright` of his lean back.
+     */
+    table: {
+      kinds: ['table', 'counter', 'desk'] as readonly string[],
+      nearMostM: 0.7,
+      overLeastM: 0.1,
+      overMostM: 0.42,
+      wrists: [
+        { inM: 0.11, outM: 0.06 },
+        { inM: 0.045, outM: 0.075 },
+      ],
+      overM: 0.035,
+      upright: 0.35,
+      /** Where he stands to get in: this far to the side of the seat. */
+      besideM: 0.4,
+    },
+    /**
      * What gives under him (`scene/seatDent.ts`), metres: how deep his hips,
      * a thigh, his back and a paw go in, how wide each is felt, and how much
      * light each takes. `puff` is how much of the depth stands up round it.

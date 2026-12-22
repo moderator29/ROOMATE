@@ -15,6 +15,7 @@
  * `&otherside` starts him on the far side of the thing, `&face` keeps the
  * camera on his head (with `&far=0.3` a close frame of his face), and
  * `&room` draws the whole room round him instead of the one object.
+ * `place=dinner&on=chair` is a chair at a table, both cut for a raccoon.
  */
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
@@ -25,12 +26,13 @@ import {
   AUTHORED_CLIPS,
   FACE_RIGS,
   INTERIORS,
+  REST,
   type AnimHint,
   type CharacterClip,
   type CharacterId,
   type InteriorObjectDef,
 } from '@roomate/content';
-import { interactSpot, restFrameFor, type RestFrame } from '@roomate/sim';
+import { atTable, interactSpot, restFrameFor, type RestFrame } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { readBody } from '../scene/duvet.ts';
 import { Scenery } from '../scene/props/Prop.tsx';
@@ -90,13 +92,41 @@ const VIEWS: Readonly<Record<string, readonly [turn: number, lift: number, far: 
   play: [25, 1.05, 1.5],
 };
 
+const dinnerPiece = (
+  id: string,
+  kind: InteriorObjectDef['kind'],
+  z: number,
+  [width, depth, height]: readonly [number, number, number],
+): InteriorObjectDef => ({
+  id,
+  kind,
+  room: 'kitchen',
+  x: 0,
+  z,
+  width,
+  depth,
+  height,
+  rotation: 0,
+  solid: true,
+});
+
+/** The dining cut (`REST.seat.cut`, `REST.cutFor`), until a home has one. */
+const DINNER: readonly InteriorObjectDef[] = [
+  {
+    ...dinnerPiece('chair', 'chair', 0, [0.46, 0.42, 0.72]),
+    interactAt: { x: 0.95, z: -0.35, facing: 200 },
+    restAt: [{ x: 0, z: 0, surfaceY: REST.seat.cut.cushionM, facing: 0, pose: 'sit' }],
+  },
+  dinnerPiece('table', 'table', 0.75, [1.4, 0.9, REST.cutFor.tableM]),
+  { ...dinnerPiece('bowl', 'bowl', 0.62, [0.26, 0.26, 0.12]), elevation: REST.cutFor.tableM },
+];
+
 function findObject(place: string, id: string): InteriorObjectDef | undefined {
-  return Object.entries(INTERIORS)
-    .find(([key]) => key.endsWith(place))?.[1]
-    .objects.find((object) => object.id === id);
+  return roomOf(place).find((object) => object.id === id);
 }
 
 function roomOf(place: string): readonly InteriorObjectDef[] {
+  if (place === 'dinner') return DINNER;
   return Object.entries(INTERIORS).find(([key]) => key.endsWith(place))?.[1].objects ?? [];
 }
 
@@ -131,6 +161,7 @@ function StripedFloor(): React.JSX.Element {
 function Actor({
   characterId,
   object,
+  room,
   anim,
   clip,
   walk,
@@ -141,6 +172,7 @@ function Actor({
 }: {
   readonly characterId: CharacterId;
   readonly object: InteriorObjectDef | undefined;
+  readonly room: readonly InteriorObjectDef[];
   readonly anim: AnimHint | null;
   readonly clip: CharacterClip | null;
   readonly walk: number;
@@ -149,10 +181,10 @@ function Actor({
   readonly onHead: boolean;
   readonly focus: { readonly current: Vector3 };
 }): React.JSX.Element {
-  const frame: RestFrame | null = useMemo(
-    () => (object === undefined || anim === null ? null : (restFrameFor(object, anim, 0) ?? null)),
-    [object, anim],
-  );
+  const frame: RestFrame | null = useMemo(() => {
+    const found = object === undefined || anim === null ? undefined : restFrameFor(object, anim, 0);
+    return found === undefined ? null : atTable(found, room);
+  }, [object, anim, room]);
   const start = useMemo(() => {
     if (object === undefined) return { x: 0, z: 0, facing: 0 };
     const spot = interactSpot(object);
@@ -315,6 +347,7 @@ export function MotionStage({ query }: { readonly query: URLSearchParams }): Rea
           <Actor
             characterId={characterId}
             object={object}
+            room={roomOf(place)}
             anim={anim}
             clip={clip}
             walk={walk}

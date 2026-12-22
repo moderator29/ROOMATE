@@ -78,6 +78,18 @@ export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thig
   return Math.max(0, leaning, front + past - hip.thigh);
 }
 
+/** The table he is sat up to, in the room: its top, and a point on its near edge. */
+export function tableEdge(frame: RestFrame, into = new Vector3()): PawsRest['table'] {
+  if (frame.table === undefined) return null;
+  const { topY, nearM } = frame.table;
+  into.set(
+    frame.head.x + Math.sin(frame.facing) * nearM,
+    topY,
+    frame.head.z + Math.cos(frame.facing) * nearM,
+  );
+  return { topY, edge: into };
+}
+
 /** A point on the line his knees stay in front of, by the seat's front edge; null where his legs lie along it. */
 export function seatLip(frame: RestFrame, into = new Vector3()): Vector3 | null {
   const front = frame.front ?? REST.seat.frontM;

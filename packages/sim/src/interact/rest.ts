@@ -160,6 +160,8 @@ export interface RestFrame {
   readonly backTop?: number | undefined;
   /** Sitting, how high his hip bone rides over the cushion, where it is not `REST.sitHipOverSeatM`. */
   readonly hipOver?: number | undefined;
+  /** Sitting, the table he is sat up to: its top over the floor, and how far ahead of the anchor it begins. */
+  readonly table?: { readonly topY: number; readonly nearM: number } | undefined;
 }
 
 /**
@@ -223,6 +225,60 @@ export function restFrameFor(
     pillowM: anchor.pillowM ?? 0,
     covered: REST.bed.coveredKinds.includes(object.kind),
   };
+}
+
+/** What a table needs to say to be sat at. */
+type TableObject = Pick<
+  RestObject,
+  'kind' | 'x' | 'z' | 'width' | 'depth' | 'height' | 'rotation'
+> & { readonly elevation?: number | undefined };
+
+/**
+ * The same seat, knowing the table it is drawn up to, if there is one among
+ * `objects`: something with a top he can lay his arms on, close in front.
+ */
+export function atTable(frame: RestFrame, objects: readonly TableObject[]): RestFrame {
+  const { kinds, nearMostM, overLeastM, overMostM } = REST.seat.table;
+  if (frame.pose !== 'sit') return frame;
+  const seatY = frame.origin.y + REST.sitSink;
+  let nearest = nearMostM;
+  let best: NonNullable<RestFrame['table']> | null = null;
+  for (const object of objects) {
+    const topY = (object.elevation ?? 0) + object.height;
+    if (!kinds.includes(object.kind) || topY - seatY < overLeastM || topY - seatY > overMostM)
+      continue;
+    const nearM = reachOf(frame, object);
+    if (nearM === null || nearM > nearest) continue;
+    nearest = nearM;
+    best = { topY, nearM };
+  }
+  return best === null ? frame : { ...frame, table: best };
+}
+
+/** How far ahead of the anchor a thing's box begins, or null where he does not face it. */
+function reachOf(frame: RestFrame, object: TableObject): number | null {
+  const turn = object.rotation * DEG;
+  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  const local = (x: number, z: number): readonly [number, number] => [
+    x * cos - z * sin,
+    x * sin + z * cos,
+  ];
+  const from = local(frame.head.x - object.x, frame.head.z - object.z);
+  const along = local(Math.sin(frame.facing), Math.cos(frame.facing));
+  let near = 0;
+  let far = Infinity;
+  for (const axis of [0, 1] as const) {
+    const half = (axis === 0 ? object.width : object.depth) / 2;
+    if (Math.abs(along[axis]) < 1e-6) {
+      if (Math.abs(from[axis]) > half) return null;
+      continue;
+    }
+    const a = (-half - from[axis]) / along[axis];
+    const b = (half - from[axis]) / along[axis];
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  }
+  return near > 0 && near < far ? near : null;
 }
 
 /**

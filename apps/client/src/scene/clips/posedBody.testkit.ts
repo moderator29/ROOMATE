@@ -44,7 +44,7 @@ import { tuckedPositions } from '../furLife.ts';
 const FUR_ATTRIBUTE = 'roomateFur';
 
 import type { RestFrame } from '@roomate/sim';
-import { reclineFor, seatForward, seatLip, seatOrigin } from '../restFit.ts';
+import { reclineFor, seatForward, seatLip, seatOrigin, tableEdge } from '../restFit.ts';
 import { findArms } from '../pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from '../seatedPaws.ts';
 import { findFeet, settleFeet, shinsFollow } from '../seatedFeet.ts';
@@ -234,13 +234,18 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         root.updateMatrixWorld(true);
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
-        const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1);
+        const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1, tableEdge(frame));
         const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);
         if (trunk !== null) {
           leanBack(
             trunk,
             facing,
-            name === 'seated' ? recline : recline * REST.seat.recline.busyShare,
+            recline *
+              (name !== 'seated'
+                ? REST.seat.recline.busyShare
+                : paws.table === null
+                  ? 1
+                  : REST.seat.table.upright),
             name === 'seated' ? sitsOver(paws.seatY !== null) : 0,
           );
         }

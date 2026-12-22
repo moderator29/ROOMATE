@@ -48,42 +48,34 @@
   height: fit-content;
   max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-2));
   margin-block: auto;
-  padding: var(--s-2) var(--s-3) var(--s-2) calc(var(--s-3) + 2px);
+  padding: var(--s-3);
   overflow: hidden auto;
+  /* Solid: words over a room are read, not looked through. */
+  background: var(--c-night);
   animation: sheetIn var(--motion-enter) var(--ease-out) both;
 }
 
-/* The one thin gold line: this is the moment the scene is waiting on. */
-.sheet::before {
-  content: '';
-  position: absolute;
-  top: var(--s-3);
-  bottom: var(--s-3);
-  left: 0;
-  width: 2px;
-  border-radius: 0 2px 2px 0;
-  background: var(--v2-accent);
-}
-
 .sheetHead {
-  display: grid;
-  gap: 2px;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: 0 var(--s-1);
 }
 
 .kicker {
   font-family: var(--v2-font-body);
   font-size: var(--t-small);
-  font-weight: var(--v2-weight-strong);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--v2-weight-body);
+  white-space: nowrap;
   color: var(--v2-text-soft);
 }
 
-/* The bit's title: the one place the brand face is used. */
 .ask {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--t-body);
+  font-size: var(--t-heading);
   font-weight: 700;
   line-height: 1.15;
   color: var(--v2-text);
@@ -113,8 +105,8 @@
   min-height: var(--touch-min);
   padding: 3px var(--s-2);
   border: 1px solid transparent;
-  border-radius: var(--v2-radius-row);
-  background: var(--v2-ink-row);
+  border-radius: var(--hud-radius);
+  background: var(--c-night-lift);
   color: var(--v2-text);
   text-align: start;
 }
@@ -122,12 +114,12 @@
 @media (hover: hover) {
   .answer:hover:not(:disabled) {
     border-color: var(--v2-line-strong);
-    background: var(--v2-ink-row-hover);
+    background: var(--c-night-rise);
   }
 }
 
 .answer:active:not(:disabled) {
-  background: var(--v2-ink-row-hover);
+  background: var(--c-night-rise);
 }
 
 .answerIcon {
@@ -135,8 +127,6 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  border: 1px solid var(--v2-line);
-  border-radius: 8px;
   color: var(--v2-text);
 }
 
@@ -475,20 +465,21 @@
 @media (orientation: portrait) {
   .sheet {
     top: auto;
-    right: var(--s-3);
-    bottom: calc(var(--safe-bottom) + var(--s-3));
-    left: var(--s-3);
+    right: 0;
+    bottom: 0;
+    left: 0;
     width: auto;
-    max-width: 520px;
+    max-width: 560px;
     max-height: 60dvh;
     margin: 0 auto;
-    overflow-y: auto;
-    border-radius: 20px;
+    padding: var(--s-3) var(--s-3) calc(var(--safe-bottom) + var(--s-3));
+    border: 0;
+    border-radius: 20px 20px 0 0;
     animation-name: sheetUp;
   }
 
   .answer {
-    min-height: 52px;
+    min-height: 48px;
     padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
   }
 

@@ -352,9 +352,7 @@ export function WayOut({
                   travel(town);
                 }}
               >
-                <span className={cx(styles.tile, town.kind === 'home' ? styles.lead : undefined)}>
-                  {PLACE_ICON[town.kind]}
-                </span>
+                <span className={styles.tile}>{PLACE_ICON[town.kind]}</span>
                 <span className={styles.text}>
                   <span className={styles.label}>{town.name}</span>
                   <span className={styles.under}>{wayLine(town)}</span>

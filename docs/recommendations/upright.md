@@ -17,3 +17,14 @@ What, why, size (S under a day, M one to three days, L more), and where it stand
 | 11 | Notices, rent and invites share one queue under the objective, one at a time | Two cards can still arrive in the same second | M | Next |
 | 12 | A one-hand layout for large phones, with every key inside one thumb's arc | Many people play standing up | M | Next |
 | 13 | A first try on a real iPhone and a mid-range Android | Nothing here has been held in a hand; only a device can settle reach and heat | S | Needs the founder |
+
+## The kit, for a thumb on a phone (for the design lane)
+
+| # | What | Why | Size |
+|---|---|---|---|
+| 14 | `kit/Sheet` should read `--keyboard` | A field in it is covered by the phone's keyboard | S |
+| 15 | `kit/Sheet` should close on a flick, not only a 96 px drag | A short, quick pull is how phone sheets close | S |
+| 16 | `kit/Sheet` should stay on the bottom edge on an upright tablet | At 820 px wide it becomes a side sheet and hides the scene | S |
+| 17 | `IconButton` needs an ink plate for use over the world | Its quiet tint has no ground to tint there; `hud.module.css` sets it by role today | S |
+| 18 | `Toast` needs a one-line size, one at a time | At 56 px it stands over the status bar | S |
+| 19 | Take the main key, the joystick, the objective chip and the edge tab from `hud/` | They are built on the kit's tokens and belong in the kit | M |

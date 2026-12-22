@@ -38,8 +38,6 @@
   --v2-ink: color-mix(in srgb, #0e0b16 70%, transparent);
   --v2-letterbox: #07060b;
   --v2-ink-strong: color-mix(in srgb, #0e0b16 84%, transparent);
-  --v2-ink-row: color-mix(in srgb, #f6efe2 6%, transparent);
-  --v2-ink-row-hover: color-mix(in srgb, #f6efe2 11%, transparent);
   --v2-blur: blur(22px) saturate(1.35);
   --v2-line: color-mix(in srgb, var(--c-cream) 12%, transparent);
   --v2-line-strong: color-mix(in srgb, var(--c-cream) 24%, transparent);
@@ -190,6 +188,7 @@ html[data-hour] {
   --v2-ink: var(--hud-glass);
   --v2-line: transparent;
   --v2-blur: none;
+  --v2-font-body: var(--rm-font);
   --font-display: var(--rm-font);
   --font-text: var(--rm-font);
 }

@@ -1,13 +1,11 @@
 /**
- * A milepost of days played, the one time the count is gold (IDENTITY.md §7).
- *
- * Coins are named only when the account server answered with a ledger id: the
- * reward is already in the wallet when this says so, never before. Until
- * mileposts pay, the card is about the days and says nothing of money.
+ * A milepost of days played, the one time the count is gold (IDENTITY.md §7):
+ * the day, and a line about it. It never says coins came or are coming. The
+ * game server pays the prizes, and nothing here knows whether it has.
  */
 
 import { Flame } from '../../ui/icons/index.ts';
-import { formatCoins, t } from '@roomate/content';
+import { MILEPOST_LINES, t } from '@roomate/content';
 import { Button, Sheet } from '../../ui/index.ts';
 import { useDailyStreak } from '../../state/dailyStreak.ts';
 import styles from './streak.module.css';
@@ -24,7 +22,7 @@ export function StreakMilestone(): React.JSX.Element {
       testId="streak-milestone"
     >
       {milestone === undefined ? null : (
-        <div className={styles.milestone} data-ledger={milestone.paid?.ledgerId}>
+        <div className={styles.milestone}>
           <span className={styles.medal} aria-hidden="true">
             <svg className={styles.sweep} viewBox="0 0 96 96">
               <circle cx="48" cy="48" r="44" />
@@ -35,11 +33,7 @@ export function StreakMilestone(): React.JSX.Element {
           <p className={styles.milestoneLine}>
             {t('streak.milestone.days', { count: milestone.days })}
           </p>
-          {milestone.paid === null ? null : (
-            <p className={styles.reward}>
-              {t('streak.milestone.reward', { amount: formatCoins(milestone.paid.rewardMinor) })}
-            </p>
-          )}
+          <p className={styles.line}>{MILEPOST_LINES[milestone.days]}</p>
           <Button onClick={dismiss} testId="streak-milestone-done">
             {t('streak.milestone.done')}
           </Button>

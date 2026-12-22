@@ -1,9 +1,7 @@
 /**
- * The days played on the status edge (IDENTITY.md §7), from the last answer
- * the account server sent (stored as `roomate.streak.v1`). Without an
- * account server in this build the chip says it is not synced, and nothing
- * is paid: the milepost card names coins only for an answer with a ledger id,
- * which `state/dailyStreak.test.ts` and `tools/db/streaks.test.sql` prove.
+ * The days played on the status edge (IDENTITY.md §7), from the count the
+ * device keeps (`roomate.streak.v1`). There is no account server in this
+ * build, so the chip says it is not synced, and nothing is asked of one.
  */
 
 import { test, expect, type Page } from '@playwright/test';

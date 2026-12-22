@@ -1,10 +1,8 @@
 /**
  * Real days played, pure: a count that only ever goes up.
  *
- * A "day" is an integer the server hands in: its own UTC date shifted by the
- * player's saved time zone, counted in whole days. Nothing here reads a
- * clock, so the client cannot make a day by changing its own. The database
- * keeps the count itself (`keep_streak_day()`); this is the same rule.
+ * A "day" is an integer handed in: a date in the player's own time zone,
+ * counted in whole days. Nothing here reads a clock.
  *
  * - A day played adds one. The same day twice counts once.
  * - Days away do nothing at all: there is no run to break.

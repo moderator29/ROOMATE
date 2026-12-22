@@ -10,7 +10,7 @@ The audit, the money ruling's first use and the shared kit are the first games l
 - [ ] c. Cooking: the everyday lane's grips, its own sounds, the cold plate
 - [ ] d. Chores from the wheel: ten seconds of doing, a small gesture each
 - [ ] e. A night out: the queue, the door and the bar, in the game
-- [x] g-first. Days played: count, words, tests, and a migration waiting for backend's review
+- [x] g-first. Days played: count, words, tests, counted on the device until the game server does
 - [ ] g. Events, mileposts and collections you can see in the flat
 
 ## 1. The scene that cuts in
@@ -83,25 +83,15 @@ Sixty pots of plenty each, by scripted hands, not people:
 
 ## 4. Days played
 
-**`streak_settings.pays` must not be switched on: it pays the old wallet.** The lead is agreeing the right purse with the backend.
+The founder's rule: days are counted and never fall. Settled 22 December with the backend: the game server will count them, for guests too, and that number is the only one a player sees. It will also pay the prizes. We built no route and no database function: the one we wrote was taken out again (`7cbf8d3c5` has it).
 
-The founder's rule: days are counted and never fall. The lead's ruling, 22 December: the same six amounts, once each, by days in all, paid by the server and only while its switch is on.
-
-- **The count** goes up by one on each real day the player finishes a day in the flat, and nothing takes it down (`packages/sim/src/streak/daily.ts`).
+- **The count** goes up by one on each real day a day is finished in the flat, signed in or not, and nothing takes it down (`packages/sim/src/streak/daily.ts`). Until the server counts, the device does.
+- **One place reads a server's count:** `readDaysPlayed()` in `apps/client/src/lib/streak.ts`. Today it reads the old streak row and the player keeps whichever is larger. When the backend sends its field names, only that function changes.
+- **The game no longer calls `keep_streak_day`.** It counted days in a row and paid the old wallet, which play cannot spend.
 - **An old save** starts from the larger of the two numbers it held, the run or the best. "Nights in" does the same, and also looks at the days it recorded surviving.
-- **Mileposts** at 3, 7, 14, 30, 60 and 100 days. When one is reached the card says "A milepost" and "7 days played", and nothing about coins. "40 Coins in your wallet" is added only when the server's answer carries the ledger id of that payment. No line promises coins to come.
-- **Loss wording is gone** from the count, notices, settings, the den, lights out and the front screen: no reminder, no "at risk", "ended", "rested". A test reads the words for it.
-
-**BACKEND MUST REVIEW THIS BEFORE IT IS APPLIED: `supabase/migrations/20261222160000_roomate_days_played.sql`.** We have run it only on a throwaway Postgres on this machine (`tools/db/test.sh`), never on the hosted project. What it does:
-
-- Adds `streaks.days_played`, filled for old rows with the larger of `best` and `current`.
-- Replaces `keep_streak_day`. It pays every milepost passed and not yet paid, so days reached while the switch is off are paid on the next day kept after it goes on. Check that this back pay is wanted.
-- Adds `streak_settings.pays`, false to begin with. No player can read or write it.
-- Never pays one twice: the once-key is the old one, `streak_milestones (profile_id, milestone)`. `tools/db/streaks.test.sql` gives a player the row the old rule wrote and shows nothing more is paid, and that the key itself refuses a second row.
-- **It pays the wrong purse.** The six rewards go to `public.wallets`, the old account wallet, which play cannot spend. The switch must stay off until the lead and the backend have agreed who pays the purse in play. Whoever has a `streak_milestones` row must be left out of that milepost there too.
-- Where the old function is in place it has no switch, and pays that same old wallet by days in a row. The client cannot read its answer, so the game says nothing of it.
-- The browser cannot tell whether the rewards are live: players cannot read the switch and the answer does not carry it. Nothing may show the amounts until something says so.
-- **Order:** the new client selects `days_played`. Until the migration is applied that read fails and the chip says "Not synced yet"; the old function's answer has no `daysPlayed` either. Client and migration go live together, migration first.
+- **Mileposts** at 3, 7, 14, 30, 60 and 100 days: the card says the day and one line, and never speaks of coins.
+- **Loss wording is gone** from the count, notices, settings, the den, lights out and the front screen. A test reads the words for it.
+- **Known gap:** the device keeps one count, not one for each account. Two people signing in on one phone would both see the larger.
 
 **For the HUD lane** (`hud/streak`; only the card's coins line was touched here, to keep the types true):
 

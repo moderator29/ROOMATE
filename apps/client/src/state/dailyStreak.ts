@@ -1,19 +1,17 @@
 /**
- * Real days played, as the game last heard them from the account server.
+ * Real days played: a count that only goes up.
  *
- * The count and every reward come from `lib/streak.ts`, which only ever
- * reports what `keep_streak_day()` answered. The device's clock is used for
- * one thing: whether today is already counted, for the chip. It never
- * counts a day and never pays anything.
- *
- * The last answer is kept in localStorage, so a player who is offline or
- * signed out still sees their count, marked as not synced.
+ * The device counts a day when one is finished in the flat, for guests and
+ * players alike, and keeps the count in localStorage. What a server holds is
+ * read in one place (`lib/streak.ts`) and taken when it is more, so nobody
+ * sees less than they had. Nothing here pays, and nothing here speaks of
+ * coins.
  */
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { type DailyStreak, daysFromRuns, daysReached, newDailyStreak } from '@roomate/sim';
-import { keepStreakDay, readStreak, zoneMinutes, type KeptDay } from '../lib/streak.ts';
+import { type DailyStreak, daysFromRuns, daysReached, keepDay, newDailyStreak } from '@roomate/sim';
+import { readDaysPlayed, zoneMinutes } from '../lib/streak.ts';
 
 const STORAGE_KEY = 'roomate.streak.v1';
 
@@ -29,36 +27,24 @@ const runSchema = z
 
 const storedSchema = z.object({ days: count, lastDay: z.number().int() }).or(runSchema);
 
-/** A milepost just reached, waiting for its card. */
+/** A milepost just reached, waiting for its card. It carries no coins: this count pays none. */
 export interface ReachedMilepost {
   readonly days: number;
-  /** What the wallet confirmed for it. Null while mileposts pay nothing: then coins are not mentioned. */
-  readonly paid: { readonly rewardMinor: number; readonly ledgerId: number } | null;
 }
 
-/** The mileposts one answer brings: every one it paid, and today's own if it was not. */
-function reachedBy(answer: KeptDay): readonly ReachedMilepost[] {
-  const paid = answer.paid.map(({ days, rewardMinor, ledgerId }): ReachedMilepost => ({
-    days,
-    paid: { rewardMinor, ledgerId },
-  }));
-  const today = answer.kept && daysReached(answer.daysPlayed).at(-1)?.days === answer.daysPlayed;
-  if (!today || paid.some((one) => one.days === answer.daysPlayed)) return paid;
-  return [...paid, { days: answer.daysPlayed, paid: null }];
-}
-
-export type StreakSync = 'unsynced' | 'keeping' | 'synced';
+export type StreakSync = 'unsynced' | 'synced';
 
 export interface DailyStreakStore {
   readonly streak: DailyStreak;
+  /** Whether a server has seen this very count. */
   readonly sync: StreakSync;
   /** Bumped when today is kept, so the chip can play its one pop. */
   readonly keptSeq: number;
   readonly milestones: readonly ReachedMilepost[];
-  /** Read the stored row (no day is kept). */
+  /** Take in what the server holds, if it holds more. No day is kept. */
   readonly refresh: () => Promise<void>;
-  /** Keep today: the day recap in the flat while signed in. */
-  readonly keep: () => Promise<KeptDay | null>;
+  /** Count today, once: the day recap in the flat. True if it was not counted before. */
+  readonly keep: () => boolean;
   readonly dismissMilestone: () => void;
   readonly reset: () => void;
 }
@@ -70,7 +56,7 @@ function read(): DailyStreak {
     const parsed = storedSchema.safeParse(JSON.parse(raw) as unknown);
     return parsed.success ? parsed.data : newDailyStreak();
   } catch {
-    /* Storage refused or a half-written key: no streak shown, never a crash. */
+    /* Storage refused or a half-written key: a fresh count, never a crash. */
     return newDailyStreak();
   }
 }
@@ -79,11 +65,11 @@ function write(streak: DailyStreak): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(streak));
   } catch {
-    /* The server holds the real one; nothing worth telling the player. */
+    /* Storage refused: the count lasts as long as the page. */
   }
 }
 
-/** The device's idea of today, in the database's day numbers: for drawing only. */
+/** The device's idea of today, in the database's day numbers. */
 export function deviceDay(nowMs: number, offsetMinutes: number): number {
   return Math.floor((nowMs / 60_000 + zoneMinutes(offsetMinutes)) / 1440);
 }
@@ -101,29 +87,31 @@ export const useDailyStreak = create<DailyStreakStore>((set, get) => ({
   milestones: [],
 
   refresh: async () => {
-    const stored = await readStreak();
-    if (stored === null) return;
-    write(stored);
-    set({ streak: stored, sync: 'synced' });
+    const held = await readDaysPlayed();
+    if (held === null) return;
+    const own = get().streak;
+    const streak: DailyStreak = {
+      days: Math.max(own.days, held.days),
+      lastDay: Math.max(own.lastDay, held.lastDay),
+    };
+    write(streak);
+    set({ streak, sync: held.days >= own.days ? 'synced' : 'unsynced' });
   },
 
-  keep: async () => {
-    if (get().sync === 'keeping') return null;
-    set({ sync: 'keeping' });
-    const answer = await keepStreakDay();
-    if (answer === null) {
-      set({ sync: 'unsynced' });
-      return null;
-    }
-    const streak: DailyStreak = { days: answer.daysPlayed, lastDay: answer.lastDay };
+  keep: () => {
+    const now = Date.now();
+    const today = deviceDay(now, new Date(now).getTimezoneOffset());
+    const { streak, kept } = keepDay(get().streak, today);
+    if (!kept) return false;
     write(streak);
+    const milepost = daysReached(streak.days).at(-1)?.days === streak.days;
     set({
       streak,
-      sync: 'synced',
-      keptSeq: answer.kept ? get().keptSeq + 1 : get().keptSeq,
-      milestones: [...get().milestones, ...reachedBy(answer)],
+      sync: 'unsynced',
+      keptSeq: get().keptSeq + 1,
+      milestones: milepost ? [...get().milestones, { days: streak.days }] : get().milestones,
     });
-    return answer;
+    return true;
   },
 
   dismissMilestone: () => {

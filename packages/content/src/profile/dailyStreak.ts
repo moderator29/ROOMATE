@@ -1,13 +1,11 @@
 /**
  * Real days played: one for each real day the player finishes a game day in
- * the flat while signed in. The count only goes up
- * (`packages/sim/src/streak/daily.ts`); the database keeps it.
+ * the flat. The count only goes up
+ * (`packages/sim/src/streak/daily.ts`).
  *
- * Six mileposts stand along it. Each has a reward, once, which only the
- * server may pay and only while its switch is on; the amounts are checked
- * against the migration that pays them by
- * `packages/sim/src/streak/daily.test.ts`. The game says a milepost is
- * reached, and says nothing of coins until they are in the wallet.
+ * Six mileposts stand along it. The amounts are what the game server is to
+ * pay into the purse, once each, when its switch is on; nothing in the
+ * browser or in this count pays them, and the card names no coins.
  */
 
 export interface StreakMilestone {
@@ -32,3 +30,13 @@ export const DAILY_STREAK = {
   /** Read by the chip's evening ring, which nothing lights any more; it goes with the ring. */
   atRiskFromMinute: 18 * 60,
 } as const;
+
+/** What the card says of each, by days played. Never of coins. */
+export const MILEPOST_LINES: Readonly<Record<number, string>> = {
+  3: 'They have stopped asking who you are.',
+  7: 'A week. The sofa knows your shape.',
+  14: 'Two weeks. You get blamed by name now.',
+  30: 'A month. Somebody labelled your mug. Wrongly.',
+  60: 'Two months. Even the pigeon nods at you.',
+  100: 'A hundred days. You are basically a wall.',
+};

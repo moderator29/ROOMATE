@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DAILY_STREAK, SHELL_COPY } from '@roomate/content';
+import { DAILY_STREAK, MILEPOST_LINES, SHELL_COPY } from '@roomate/content';
 import {
   daysFromRuns,
   daysReached,
@@ -10,9 +10,6 @@ import {
   streakAtRisk,
   type DailyStreak,
 } from './daily.js';
-
-const migration = (name: string): string =>
-  readFileSync(new URL(`../../../../supabase/migrations/${name}`, import.meta.url), 'utf8');
 
 describe('days played', () => {
   it('starts at one, and the same day twice counts once', () => {
@@ -54,28 +51,33 @@ describe('days played', () => {
     }
   });
 
-  it('has the six amounts it always had, and the database pays the same', () => {
-    expect(DAILY_STREAK.milestones).toEqual([
-      { days: 3, rewardMinor: 1_500 },
-      { days: 7, rewardMinor: 4_000 },
-      { days: 14, rewardMinor: 9_000 },
-      { days: 30, rewardMinor: 20_000 },
-      { days: 60, rewardMinor: 45_000 },
-      { days: 100, rewardMinor: 80_000 },
+  it('has a line for each, and the six amounts there always were', () => {
+    expect(DAILY_STREAK.milestones.map((one) => [one.days, one.rewardMinor])).toEqual([
+      [3, 1_500],
+      [7, 4_000],
+      [14, 9_000],
+      [30, 20_000],
+      [60, 45_000],
+      [100, 80_000],
     ]);
-    const before = migration('20261214230000_roomate_daily_streaks.sql');
-    const now = migration('20261222160000_roomate_days_played.sql');
-    const table = DAILY_STREAK.milestones
-      .map(({ days, rewardMinor }) => `(${String(days)}, ${String(rewardMinor)}::bigint)`)
-      .join(', ');
-    expect(now).toContain(`(values ${table})`);
-    for (const { days, rewardMinor } of DAILY_STREAK.milestones) {
-      expect(before).toContain(`when ${String(days)} then ${String(rewardMinor)}`);
+    for (const { days } of DAILY_STREAK.milestones) {
+      expect(MILEPOST_LINES[days], String(days)).toBeDefined();
+      expect(MILEPOST_LINES[days]).not.toMatch(/coin|reward|prize|paid|bank|wallet/i);
     }
-    expect(now).toContain(`>= ${String(DAILY_STREAK.zoneChangeDays)})`);
-    /* Off until somebody with the right to turns it on. */
-    expect(now).toContain('pays boolean not null default false');
-    expect(now).not.toMatch(/set pays = true/i);
+  });
+
+  it('has the amounts the old streak had', () => {
+    const sql = readFileSync(
+      new URL(
+        '../../../../supabase/migrations/20261214230000_roomate_daily_streaks.sql',
+        import.meta.url,
+      ),
+      'utf8',
+    );
+    for (const { days, rewardMinor } of DAILY_STREAK.milestones) {
+      expect(sql).toContain(`when ${String(days)} then ${String(rewardMinor)}`);
+    }
+    expect(sql).toContain(`>= ${String(DAILY_STREAK.zoneChangeDays)})`);
   });
 });
 

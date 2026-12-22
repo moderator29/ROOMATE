@@ -7,9 +7,10 @@
  * warm patch that lands on the pavement under each one. One draw call for
  * the district, and none at all during the day.
  *
- * No light is added to the scene. Seventy-odd point lights would cost more
- * than the entire street does; a warm unlit disc reads the same from the
- * game's camera and costs one draw call.
+ * No light is added to the scene: seventy-odd point lights would cost more
+ * than the entire street does. A pool brightens the ground it lies on in
+ * proportion to what the ground already shows, which is what light does:
+ * dark asphalt stays dark and snow comes up warm. One draw call.
  *
  * What the art is matching: reference `06-night-market-neon.png`, where the
  * street is dark and what you read it by is pools — under a lantern, out of
@@ -18,14 +19,17 @@
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
-  AdditiveBlending,
   BufferAttribute,
   CircleGeometry,
+  CustomBlending,
+  DstColorFactor,
   type InstancedMesh,
   Matrix4,
   MeshBasicMaterial,
+  OneFactor,
   Quaternion,
   Vector3,
+  ZeroFactor,
 } from 'three';
 import { LAMPS } from '@roomate/content';
 import { lightPools, type DistrictLayout } from '@roomate/world';
@@ -55,6 +59,33 @@ function poolGeometry(radius: number, segments: number): CircleGeometry {
    geometry and therefore one draw call. */
 const POOL = poolGeometry(1, 24);
 
+function poolMaterial(): MeshBasicMaterial {
+  const material = new MeshBasicMaterial({
+    color: LAMPS.pool,
+    transparent: true,
+    /* The ground, plus the ground times the pool. */
+    blending: CustomBlending,
+    blendSrc: DstColorFactor,
+    blendDst: OneFactor,
+    blendSrcAlpha: ZeroFactor,
+    blendDstAlpha: OneFactor,
+    depthWrite: false,
+    toneMapped: false,
+    fog: false,
+    vertexColors: true,
+  });
+  /* The fade runs straight from the middle to the rim; eased, it has no edge at either end. */
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `#include <opaque_fragment>
+float poolFade = vColor.a * vColor.a * (3.0 - 2.0 * vColor.a);
+gl_FragColor.rgb *= opacity * poolFade;`,
+    );
+  };
+  return material;
+}
+
 interface LampsProps {
   readonly layout: DistrictLayout;
   /** 0 off, 1 full. The hour fades them up rather than switching them. */
@@ -66,19 +97,8 @@ export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | nul
   const pools = useRef<InstancedMesh>(null);
 
   /* Dusk is a fade, not a switch, so the material carries the strength. */
-  const spill = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: LAMPS.pool,
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-        vertexColors: true,
-      }),
-    [],
-  );
-  spill.opacity = LAMPS.poolOpacity * LAMPS.poolShareWithRealLight * Math.min(1, strength);
+  const spill = useMemo(poolMaterial, []);
+  spill.opacity = LAMPS.poolLift * Math.min(1, strength);
 
   const lit = strength > 0.01;
 

@@ -13,6 +13,10 @@ export const LOOK_AT = {
   eyes: 0.2,
   /** The most the neck and head turn, radians either way: past it the body should turn. */
   maxYaw: 1.1,
+  /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
+  sippingShare: 0.1,
+  /** The same for the feeling's own lean of his back. */
+  sippingBack: 0.25,
   maxPitch: 0.45,
   /** The eye turn, radians, that puts the iris at the edge of its travel. */
   eyeReach: 0.4,
@@ -42,6 +46,27 @@ export const RIPPLE = {
   bodyAfterSeconds: 0.35,
   /** A bystander nearer than this, metres, turns the whole body; further, only the head. */
   bodyWithinMetres: 6,
+} as const;
+
+/**
+ * What a raccoon notices with nobody talking: somebody coming close, and
+ * somebody near him starting something. His ears prick, his eyes go, his
+ * head follows, and then he leaves it be.
+ */
+export const NOTICE = {
+  /** Metres: this near he is noticed coming, and past this he has gone again. */
+  comesWithinMetres: 2.2,
+  goesBeyondMetres: 3,
+  /** Metres: this near, something started is noticed. */
+  startsWithinMetres: 4,
+  /** Seconds before the head goes, and how long it stays on a passer-by and on something started. */
+  afterSeconds: 0.18,
+  passerSeconds: 1.2,
+  startSeconds: 1.7,
+  /** Seconds before the same body is worth another look. */
+  againSeconds: 14,
+  /** Radians off straight ahead: further round than this he hears it and does not turn. */
+  behind: 2.1,
 } as const;
 
 /** How a feeling sits in the body, degrees laid over whatever he is doing. */
@@ -134,6 +159,8 @@ export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
   sulking: POSE(12, 10, 16, -16, 16, 18, 35, 4),
   deadpan: POSE(0, 0, 2, 0, 0, 0, 0, 0),
   starstruck: POSE(-10, -12, -12, 10, 4, 20, 95, 0, 22),
+  /* Chin up to the bottle and nothing else: the arm is the drink clip's. */
+  drinking: POSE(-2, -4, -10, 3, 0, 0, 0, 0),
 };
 
 /** Seconds for the body to settle into a new feeling. */

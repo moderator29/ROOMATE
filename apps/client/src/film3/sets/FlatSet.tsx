@@ -91,13 +91,18 @@ const SHOTS: readonly Shot[] = [
       { t: 21.8, pos: [5.45, 0.78, 4.05], look: [5.35, 0.8, 2.95], fov: 32 },
     ],
   },
+  /*
+   * The Night Owl's question and the Freeloader's answer: from between the
+   * case and the table at the two of them. From behind them the lens stood
+   * where the Freeloader does, and the shot was the inside of his fur.
+   */
   {
     from: 21.8,
     to: 26,
     drift: 0.02,
     keys: [
-      { t: 21.8, pos: [7.4, 1.3, 4.9], look: [5.8, 0.75, 3.0], fov: 38 },
-      { t: 26, pos: [7.0, 1.2, 4.6], look: [5.7, 0.75, 3.0], fov: 36 },
+      { t: 21.8, pos: [6.0, 1.25, 2.75], look: [6.36, 0.92, 4.5], fov: 44 },
+      { t: 26, pos: [6.04, 1.22, 2.92], look: [6.44, 0.94, 4.5], fov: 42 },
     ],
   },
 ];

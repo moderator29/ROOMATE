@@ -26,6 +26,7 @@ import type { PlaceCrowdDef, StanderDef, VisitorDef } from '../city/people.js';
 import type { RoundsDef } from '../city/hospital.js';
 import type { VehicleKindId } from '../transit/vehicles.js';
 import type { FrontFacing } from './slots.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 26;
 const DEPTH = 16;
@@ -249,7 +250,7 @@ function showroom(
     cellSize: 0.25,
     rooms: [{ id: room, name, x: [0, WIDTH], z: [0, DEPTH], floor: 'tile' }],
     walls: walls(prefix),
-    objects: [...fittings(prefix, room), ...bayObjects(room, bays)],
+    objects: cutToSize([...fittings(prefix, room), ...bayObjects(room, bays)]),
     spawnPoints: [{ x: DOOR_AT, z: DEPTH - 1.2 }],
   };
   const crowd = people(prefix, bays);

@@ -30,6 +30,7 @@ import type {
   RestAnchor,
   WallDef,
 } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 import { OVERNIGHT_ROOF_FINISH, OVERNIGHT_WALL_FINISH } from './colours.js';
 
 /** One object, with the fields every entry repeats filled in. */
@@ -611,7 +612,7 @@ export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
   cellSize: 0.25,
   rooms: LOBBY_ROOMS,
   walls: LOBBY_WALLS,
-  objects: LOBBY_PIECES.map(piece),
+  objects: cutToSize(LOBBY_PIECES.map(piece)),
   spawnPoints: [{ x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.6 }],
 };
 
@@ -792,7 +793,7 @@ export const OVERNIGHT_FLOOR_9_INTERIOR: InteriorDef = {
   cellSize: 0.25,
   rooms: FLOOR_ROOMS,
   walls: FLOOR_WALLS,
-  objects: FLOOR_PIECES.map(piece),
+  objects: cutToSize(FLOOR_PIECES.map(piece)),
   spawnPoints: [{ x: 8, z: 2.6 }],
 };
 
@@ -1132,7 +1133,7 @@ export const OVERNIGHT_ROOM_904_INTERIOR: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOM_ROOMS,
   walls: ROOM_WALLS,
-  objects: ROOM_PIECES.map(piece),
+  objects: cutToSize(ROOM_PIECES.map(piece)),
   spawnPoints: [{ x: ROOM_DOOR_AT, z: ROOM_D - 1.2 }],
 };
 
@@ -1720,7 +1721,7 @@ export const OVERNIGHT_ROOF_INTERIOR: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOF_ROOMS,
   walls: ROOF_WALLS,
-  objects: ROOF_PIECES.map(piece),
+  objects: cutToSize(ROOF_PIECES.map(piece)),
   spawnPoints: [{ x: 2.2, z: 5.8 }],
 };
 

@@ -46,7 +46,12 @@ const HSV = /* glsl */ `
  * chunks declare the factor the lighting model then reads, so this declares
  * them itself and the originals are dropped.
  */
-const sort = (wearsGold: boolean, wearsShades: boolean, exposure: number): string => /* glsl */ `
+const sort = (
+  wearsGold: boolean,
+  wearsShades: boolean,
+  exposure: number,
+  saturationGain: number,
+): string => /* glsl */ `
   vec3 roomateHsvHere = roomateHsv(diffuseColor.rgb);
   float roomateSoft = ${n(STAGE_MATERIAL.softness)};
 
@@ -81,7 +86,7 @@ const sort = (wearsGold: boolean, wearsShades: boolean, exposure: number): strin
     smoothstep(0.0, ${n(CHARACTER_LIGHT.grade.greyBelow)}, roomateHsvHere.y);
   diffuseColor.rgb = max(
     vec3(0.0),
-    mix(vec3(roomateLuma), diffuseColor.rgb, 1.0 + ${n(CHARACTER_LIGHT.grade.saturationGain)} * roomateRoom)
+    mix(vec3(roomateLuma), diffuseColor.rgb, 1.0 + ${n(saturationGain)} * roomateRoom)
   ) * ${n(exposure)};
 `;
 
@@ -161,6 +166,7 @@ export function tuneCharacterMaterials(
       STAGE_MATERIAL.wearsGold[characterId] === true,
       STAGE_MATERIAL.wearsShades[characterId] === true,
       CHARACTER_LIGHT.grade.exposure[characterId] ?? 1,
+      CHARACTER_LIGHT.grade.saturationGainOf[characterId] ?? CHARACTER_LIGHT.grade.saturationGain,
     );
     // Three keys its program cache on the text of `onBeforeCompile`, which
     // is the same function for every raccoon: without a key of our own, the

@@ -10,6 +10,7 @@
 
 import type * as React from 'react';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
+import { Line3, Vector3 } from 'three';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   CHARACTERS,
@@ -38,6 +39,7 @@ import {
 import { layBeats, restFrameFor, scriptScene, stageFloor } from '@roomate/sim';
 import { BodyRooms, overlap, type Placed, type Room } from '../../scene/clips/bodyRoom.testkit.ts';
 import { castPlacer, type Blocked } from '../../film3/cast.tsx';
+import { buildShots, lensAt, type Shot } from '../../film3/ShotCamera.tsx';
 import { setFilmFrame } from '../../film3/clock.ts';
 import { blockScene, poseAt } from '../gate/blocking.ts';
 import { stageCast } from './stager.ts';
@@ -256,20 +258,69 @@ interface CastProps extends Blocked<string> {
 const isElement = (node: ReactNode): node is ReactElement<Record<string, unknown>> =>
   isValidElement(node);
 
-/** The `<Actors>` of a set, found in what the set would draw. */
-function actorsIn(node: ReactNode): CastProps | null {
+/** The first thing a set would draw that `is` one, looked for from the outside in. */
+function findIn(
+  node: ReactNode,
+  is: (one: ReactElement<Record<string, unknown>>) => boolean,
+): Record<string, unknown> | null {
   if (Array.isArray(node)) {
     for (const one of node as ReactNode[]) {
-      const found = actorsIn(one);
+      const found = findIn(one, is);
       if (found !== null) return found;
     }
     return null;
   }
   if (!isElement(node)) return null;
-  if (typeof node.type === 'function' && node.type.name === 'Actors') {
-    return node.props as unknown as CastProps;
+  return is(node) ? node.props : findIn(node.props['children'] as ReactNode, is);
+}
+
+/** The `<Actors>` of a set. */
+const actorsIn = (node: ReactNode): CastProps | null =>
+  findIn(
+    node,
+    ({ type }) => typeof type === 'function' && type.name === 'Actors',
+  ) as CastProps | null;
+
+interface Lens {
+  readonly shots: readonly Shot[];
+  /** The car a `rel` shot rides in, which is also what the cast sits in. */
+  readonly anchor?: unknown;
+}
+
+const lensIn = (node: ReactNode): Lens | null =>
+  findIn(node, ({ props }) => Array.isArray(props['shots'])) as Lens | null;
+
+/** The lens is at least this far off anybody's skin, metres: nearer, the shot is his fur. */
+const LENS_CLEAR_M = 0.1;
+
+/** Everybody a set's camera is on top of, each told once, at the nearest. */
+function lensInBodies(
+  { shots, anchor }: Lens,
+  from: number,
+  to: number,
+  at: (t: number) => readonly Placed[],
+): string[] {
+  const built = buildShots(shots);
+  const [lens, look, near] = [new Vector3(), new Vector3(), new Vector3()];
+  const worst = new Map<string, { gap: number; said: string }>();
+  for (let t = from; t < to; t += EVERY) {
+    const shot = lensAt(built, t, lens, look);
+    /* A cast in a car is placed in the car: only a lens that rides with them can be measured. */
+    if (shot === null || (anchor !== undefined && shot.rel !== true)) continue;
+    for (const who of at(t)) {
+      const room = rooms.at(who, t);
+      if (room === null) continue;
+      new Line3(room.from, room.to).closestPointToPoint(lens, true, near);
+      const gap = Math.min(
+        lens.distanceTo(room.head.at) - room.head.r,
+        lens.distanceTo(near) - room.trunkR,
+      );
+      if (gap >= LENS_CLEAR_M || gap >= (worst.get(who.id)?.gap ?? Infinity)) continue;
+      const cm = String(Math.round(gap * 100));
+      worst.set(who.id, { gap, said: `the lens is ${cm} cm off ${who.id} at ${t.toFixed(1)} s` });
+    }
   }
-  return actorsIn(node.props['children'] as ReactNode);
+  return [...worst.values()].map((w) => w.said);
 }
 
 const SETS: Readonly<Record<string, () => Promise<() => ReactNode>>> = {
@@ -301,35 +352,24 @@ describe('film 3, set by set', () => {
       if (props === null) throw new Error(`no actors in ${id}`);
       const { cast, who, present, lift } = props;
       const place = castPlacer(props, span.from, span.to);
-      expect(
-        clashes(
-          span.to - 0.05,
-          span.from,
-          (t) => {
-            setFilmFrame(Math.round(t * TAKE_OFF_FPS));
-            place(t);
-            return Object.entries(cast).flatMap(([k, m]): Placed[] => {
-              const as = who[k];
-              if (as === undefined || present?.(k, t) === false) return [];
-              const { x, z, facing, speed } = m;
-              const clip = m.clip ?? (m.rest === null ? m.action : null) ?? null;
-              return [
-                {
-                  id: as,
-                  x,
-                  z,
-                  facing,
-                  speed,
-                  clip,
-                  rest: m.rest ?? null,
-                  lift: lift?.(k, t) ?? 0,
-                },
-              ];
-            });
-          },
-          id === 'motto' || id === 'flat' ? FLAT_3B : null,
-        ),
-      ).toEqual([]);
+      const at = (t: number): Placed[] => {
+        setFilmFrame(Math.round(t * TAKE_OFF_FPS));
+        place(t);
+        return Object.entries(cast).flatMap(([k, m]): Placed[] => {
+          const as = who[k];
+          if (as === undefined || present?.(k, t) === false) return [];
+          const { x, z, facing, speed } = m;
+          const clip = m.clip ?? (m.rest === null ? m.action : null) ?? null;
+          return [
+            { id: as, x, z, facing, speed, clip, rest: m.rest ?? null, lift: lift?.(k, t) ?? 0 },
+          ];
+        });
+      };
+      const room = id === 'motto' || id === 'flat' ? FLAT_3B : null;
+      expect(clashes(span.to - 0.05, span.from, at, room)).toEqual([]);
+      const lens = lensIn(drawn);
+      if (lens === null) throw new Error(`no camera on ${id}`);
+      expect(lensInBodies(lens, span.from, span.to, at)).toEqual([]);
     },
     60_000,
   );

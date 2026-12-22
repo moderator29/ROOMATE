@@ -1,8 +1,8 @@
 /**
  * The map as a navigation product (Lane 15, `docs/design/MAP.md`).
  *
- * Driven the way a player uses it, at the four playing sizes, phone
- * landscape first: the levels from city to street, filters, search, nearby
+ * Driven the way a player uses it, phone upright first and then the other
+ * playing sizes: the city, a district and a street, filters, search, nearby
  * first, the place panel with real distance and time, saving a place, "Go
  * here", the confirmation, the journey and the arrival. Money is read from
  * the browser's own storage, never off the screen: what was announced is
@@ -20,7 +20,7 @@ const DISTRICT = 'mainland/riverside/market-row';
 const MARKET_HALL = `${DISTRICT}/block-b/market-hall`;
 const GROCER = `${DISTRICT}/block-d/green-crate`;
 const SHOWROOM = `${DISTRICT}/block-g/long-room`;
-const LAMPSIDE = 'mainland/riverside/lampside';
+const HILLCREST = 'mainland/riverside/hillcrest';
 
 const PROFILE = {
   name: 'Scrapper',
@@ -74,8 +74,18 @@ async function shoot(page: Page, name: string): Promise<void> {
   await sharp(shot).resize({ width: SHOT_MAX_WIDTH }).jpeg({ quality: 80 }).toFile(path);
 }
 
-/** Let a camera flight or a sheet's slide finish before a photograph. */
-const settle = (page: Page): Promise<void> => page.waitForTimeout(600);
+/** Let a camera flight and a sheet's slide finish before a photograph. */
+const settle = (page: Page): Promise<void> => page.waitForTimeout(1100);
+
+/** Held upright the list waits under the peek; the handle's own key pulls it up. */
+async function openList(page: Page): Promise<void> {
+  const handle = page.getByTestId('map-sheet-handle');
+  if ((await handle.count()) > 0) {
+    await handle.press('ArrowUp');
+    await handle.press('ArrowUp');
+  }
+  await settle(page);
+}
 
 test.describe.configure({ timeout: 150_000 });
 
@@ -89,50 +99,37 @@ test('the map reads the city, the district and the street, and finds places', as
   await page.goto('/#map');
   const map = page.getByTestId('map-screen');
   await expect(map).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId('map-list')).toBeVisible();
   await expect(page.getByTestId('map-player')).toBeAttached();
   await settle(page);
-  await shoot(page, `district-nearby-${size}`);
 
-  /* Nearby first: the list is in walking order from where the player stands. */
-  const rows = page.getByTestId('map-list').locator('[data-testid^="row-"]');
-  expect(await rows.count()).toBeGreaterThan(5);
-
-  /* The city: districts by name, the one being built said honestly. */
-  await page.getByTestId('map-level-city').click();
+  /* It opens on the whole city: open districts by name, the others said honestly. */
   await expect(map).toHaveAttribute('data-level', 'city');
-  await expect(page.getByTestId(`mark-${LAMPSIDE}`)).toContainText('Not open yet');
-  await settle(page);
+  await expect(page.getByTestId(`mark-${DISTRICT}`)).toBeVisible();
+  await expect(page.getByTestId(`mark-${HILLCREST}`)).toContainText('Not built yet');
   await shoot(page, `city-${size}`);
 
-  /* The street: every shop on it, stops included. */
-  await page.getByTestId('map-level-local').click();
-  await expect(map).toHaveAttribute('data-level', 'local');
+  /* A district pressed on the map is flown to, and lists what is open in it. */
+  await page.getByTestId(`mark-${DISTRICT}`).click();
+  await expect(page.getByTestId('panel-name')).toHaveText('Market Row');
+  await expect(page.getByTestId('panel-inside')).toBeAttached();
   await settle(page);
-  await shoot(page, `street-${size}`);
+  await expect(map).not.toHaveAttribute('data-level', 'city');
+  await shoot(page, `district-${size}`);
+  await page.getByTestId('panel-back').click();
 
-  /* The map's keys are paper: an unchosen level is ink, not a ghost, and a
-     pressed key sinks. Dark text reads under 0.45 lightness. */
-  const lightness = (rgb: string): number => {
-    const [r = 0, g = 0, b = 0] = (rgb.match(/\d+/g) ?? []).map(Number);
-    return (r + g + b) / (3 * 255);
-  };
-  const quiet = page.getByTestId('map-level-city');
-  expect(lightness(await quiet.evaluate((el) => getComputedStyle(el).color))).toBeLessThan(0.45);
-  const zoom = page.getByTestId('map-zoom-in');
-  const resting = await zoom.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(lightness(resting)).toBeGreaterThan(0.8);
-  const box = await zoom.boundingBox();
-  if (box === null) throw new Error('The zoom key has no box.');
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(300);
-  const pressed = await zoom.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(pressed).not.toBe(resting);
-  await shoot(page, `keys-pressed-${size}`);
-  await page.mouse.up();
-  await page.getByTestId('map-level-local').click();
+  /* The keyboard moves the map: closer, along, and back out to all of it. */
+  const stage = map.getByRole('application');
+  await stage.press('+');
+  await stage.press('ArrowRight');
+  await page.getByTestId('map-whole').click();
   await settle(page);
+  await expect(map).toHaveAttribute('data-level', 'city');
+
+  /* Nearby first: the list is in walking order from where the player stands. */
+  await openList(page);
+  const rows = page.getByTestId('map-list').locator('[data-testid^="row-"]');
+  expect(await rows.count()).toBeGreaterThan(5);
+  await shoot(page, `list-${size}`);
 
   /* A filter keeps only what it names. */
   await page.getByTestId('map-filter-food').click();
@@ -161,14 +158,15 @@ test('the map reads the city, the district and the street, and finds places', as
   await expect(page.getByTestId('panel-walk')).toContainText('min');
   await expect(page.getByTestId('panel-open')).toContainText(/Open until|Shut, opens/);
   await expect(page.getByTestId('panel-go')).toBeEnabled();
-  await expect(map).toHaveAttribute('data-level', 'destination');
   await settle(page);
+  await expect(map).toHaveAttribute('data-level', 'destination');
   await shoot(page, `place-panel-${size}`);
 
   /* Saved, and found again under Saved. */
   await page.getByTestId('panel-save').click();
   await expect(page.getByTestId('panel-save')).toHaveAttribute('aria-label', 'Remove from saved');
   await page.getByTestId('panel-back').click();
+  await openList(page);
   await page.getByTestId('map-tab-saved').click();
   await expect(page.getByTestId(`row-${GROCER}`)).toBeVisible();
   await expect(page.getByTestId('map-list').locator('[data-testid^="row-"]')).toHaveCount(1);
@@ -183,7 +181,7 @@ test('the map reads the city, the district and the street, and finds places', as
   expect(errors).toEqual([]);
 });
 
-test('go here: confirm, pay only on setting off, travel, arrive at the door', async ({ page }) => {
+test('go here: confirm, pay only on setting off, travel, arrive inside', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
   const size = `${viewport.width}x${viewport.height}`;
@@ -192,6 +190,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
 
   await page.goto('/#map');
   await expect(page.getByTestId('map-screen')).toBeVisible({ timeout: 30_000 });
+  await openList(page);
   await page.getByTestId(`row-${MARKET_HALL}`).click();
   await expect(page.getByTestId(`new-${MARKET_HALL}`)).toContainText('First visit pays');
   const panelWalk = await page.getByTestId('panel-walk').innerText();
@@ -205,8 +204,10 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   await expect(go).toContainText('Nothing is charged until you set off.');
   await settle(page);
   await shoot(page, `go-confirm-${size}`);
-  /* "Confirm and go" spends: it is the screen's one gold key (wave 90). */
-  await expect(page.getByTestId('go-confirm')).toHaveCSS('background-color', 'rgb(232, 181, 74)');
+  /* "Confirm and go" spends: it is the screen's one gold key. */
+  /* On a side sheet it lands under the pointer that pressed Go: read it at rest, not hovered. */
+  await page.mouse.move(viewport.width / 2, viewport.height / 2);
+  await expect(page.getByTestId('go-confirm')).toHaveCSS('background-color', 'rgb(255, 192, 46)');
   expect(await purseOf(page)).toBe(54_000);
 
   /* The confirm step and the panel agree: one walk, measured once. */
@@ -217,7 +218,7 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   const fare = Number(await page.getByTestId('fare-taxi').getAttribute('data-fare-minor'));
   expect(fare).toBeGreaterThan(0);
   await taxi.click();
-  await expect(taxi).toHaveAttribute('aria-pressed', 'true');
+  await expect(taxi).toHaveAttribute('aria-current', 'true');
   await page.getByTestId('go-confirm').click();
   const card = page.getByTestId('journey-card');
   await expect(card).toBeVisible();
@@ -242,13 +243,13 @@ test('go here: confirm, pay only on setting off, travel, arrive at the door', as
   expect(reward).toBeGreaterThan(0);
   expect(await purseOf(page)).toBe(54_000 - fare + reward);
 
-  /* Landed on the street, at the hall's door. */
+  /* The hall has an inside now, so the journey ends in it. */
   await expect(page.locator('[data-arrival-place]')).toHaveAttribute(
     'data-arrival-place',
-    DISTRICT,
+    MARKET_HALL,
   );
   await page.getByTestId('arrival-walkin').click();
-  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', DISTRICT, {
+  await expect(page.getByTestId('play-screen')).toHaveAttribute('data-place', MARKET_HALL, {
     timeout: 60_000,
   });
 
@@ -260,11 +261,12 @@ test('a fare the purse cannot take is refused, walking stays free', async ({ pag
   await seed(page, 500);
   await page.goto('/#map');
   await expect(page.getByTestId('map-screen')).toBeVisible({ timeout: 30_000 });
+  await openList(page);
   await page.getByTestId(`row-${MARKET_HALL}`).click();
   await page.getByTestId('panel-go').click();
   await expect(page.getByTestId('travel-taxi')).toBeDisabled();
   await expect(page.getByTestId('travel-walk')).toBeEnabled();
-  await expect(page.getByTestId('travel-walk')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('travel-walk')).toHaveAttribute('aria-current', 'true');
   await page.getByTestId('go-back').click();
   await expect(page.getByTestId('place-panel')).toBeVisible();
   expect(await purseOf(page)).toBe(500);

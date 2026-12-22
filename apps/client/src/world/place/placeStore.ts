@@ -17,7 +17,9 @@ import { create } from 'zustand';
 import { FLAT_START, HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { beginWorld } from '../../perf/worldLoad.ts';
-import { landingFor } from './arrive.ts';
+import { placeId } from '@roomate/world';
+import { sentBackTo } from '../../platform/comeBack.ts';
+import { WORLD, landingFor } from './arrive.ts';
 import { standingAt } from '../venue/stands.ts';
 
 export interface Crossing {
@@ -92,7 +94,14 @@ function asked(): { readonly place: string; readonly landing: Landing } | null {
   return standingAt(generateDistrict(MARKET_ROW), venue);
 }
 
-const OPENED = asked();
+/* A place this build does not have is no place to stand: he starts at home. */
+function kept(): { readonly place: string; readonly landing: Landing } | null {
+  const spot = sentBackTo();
+  if (spot === null) return null;
+  return WORLD.nodes.has(placeId(...spot.place.split('/'))) ? spot : null;
+}
+
+const OPENED = asked() ?? kept();
 
 export const usePlace = create<PlaceState>((set, get) => ({
   place: OPENED?.place ?? HOME_UNIT,

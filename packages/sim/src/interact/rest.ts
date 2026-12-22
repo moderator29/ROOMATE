@@ -14,6 +14,7 @@
  */
 
 import { REST, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
+import { seatAt, toEdge, type SeatMeasure } from './seatMeasure.js';
 
 /**
  * What the rest system needs from a piece of furniture. Flat 3B's objects,
@@ -30,6 +31,10 @@ export interface RestObject {
   /** Across the thing: for a bed, how wide the duvet may be. */
   readonly width?: number | undefined;
   readonly depth?: number | undefined;
+  /** Which piece of the prop kit draws it, when its kind's own model does not. */
+  readonly kit?: string | undefined;
+  /** Which of its kind's builds draws it. */
+  readonly look?: string | undefined;
   readonly restAt?: readonly RestAnchor[] | undefined;
 }
 
@@ -106,6 +111,12 @@ export function restAnchorAt(
   return anchors[index];
 }
 
+/** The size of seat number `seat` on a thing, or undefined if nobody sits on it. */
+export function seatMeasure(object: RestObject, seat = 0): SeatMeasure | undefined {
+  const anchor = restAnchorAt(object, 'sit', seat);
+  return anchor === undefined ? undefined : seatAt(object, anchor);
+}
+
 /** Where the body lies: its head, and the point its own origin goes. */
 export interface RestFrame {
   /** The raccoon's own origin: its feet, or where they would be. */
@@ -137,6 +148,10 @@ export interface RestFrame {
    * lie out on. Lying, it is from the pillow to the foot of the mattress.
    */
   readonly front?: number | 'along' | undefined;
+  /** Sitting, metres from the anchor back to what his back rests on; absent with nothing there. */
+  readonly back?: number | undefined;
+  /** Sitting, how high his hip bone rides over the cushion, where it is not `REST.sitHipOverSeatM`. */
+  readonly hipOver?: number | undefined;
 }
 
 /**
@@ -172,23 +187,6 @@ export function restFrame(anchor: RestAnchor): RestFrame {
   };
 }
 
-/** How far it is from an anchor to the edge of its object, `aside` degrees round from the way it faces. */
-function toEdge(object: RestObject, anchor: RestAnchor, aside = 0): number | undefined {
-  if (object.width === undefined || object.depth === undefined) return undefined;
-  const turn = object.rotation * DEG;
-  const dx = anchor.x - object.x;
-  const dz = anchor.z - object.z;
-  /* The anchor and the way it faces, in the object's own axes. */
-  const u = dx * Math.cos(turn) - dz * Math.sin(turn);
-  const v = dx * Math.sin(turn) + dz * Math.cos(turn);
-  const local = (anchor.facing + aside) * DEG - turn;
-  const au = Math.sin(local);
-  const av = Math.cos(local);
-  const alongU = Math.abs(au) < 1e-3 ? Infinity : (Math.sign(au) * object.width * 0.5 - u) / au;
-  const alongV = Math.abs(av) < 1e-3 ? Infinity : (Math.sign(av) * object.depth * 0.5 - v) / av;
-  return Math.max(0, Math.min(alongU, alongV));
-}
-
 /** The frame for one raccoon's seat on one object, if it has one at all. */
 export function restFrameFor(
   object: RestObject,
@@ -199,7 +197,12 @@ export function restFrameFor(
   if (anchor === undefined) return undefined;
   const frame = restFrame(anchor);
   if (frame.pose === 'sit') {
-    return { ...frame, front: REST.seat.frontOf[object.kind] ?? toEdge(object, anchor) };
+    return {
+      ...frame,
+      front: REST.seat.frontOf[object.kind] ?? toEdge(object, anchor),
+      back: seatAt(object, anchor).backM ?? undefined,
+      hipOver: REST.seat.soft.includes(object.kind) ? REST.seat.hipOverSoftM : undefined,
+    };
   }
   const [left, right] = [toEdge(object, anchor, 90), toEdge(object, anchor, -90)];
   return {

@@ -42,6 +42,11 @@ import {
   NEAR_FADE,
   REST,
   LOOK_SCALE,
+  STRIDES,
+  GAIT_FEEL,
+  CARRY_WEIGHT,
+  GAIT_MANNER,
+  ladenManner,
   STAGE_FACING,
   SUNBURN_TINT,
   CHARACTER_SIZE,
@@ -51,6 +56,7 @@ import {
   type CharacterBuild,
   STAGE_ROOM,
   type CharacterId,
+  seatBody,
 } from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
@@ -85,6 +91,13 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
+import { LedPaws } from './handheld/ledPaws.ts';
+import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
+import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
+import { jointPaws } from './handheld/pawJoints.ts';
+import { mendWeights } from './tailWeights.ts';
+import { buildProp } from './handheld/shapes.ts';
+import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import {
   applyFade,
@@ -96,14 +109,19 @@ import {
 } from './nearFade.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
+import { WalkRig, carriageFor, feetAreHis } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
+import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
-import { bendLegs, findLegs } from './seatedLegs.ts';
-import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
+import { bendLegs, findLegs, readSoles, type Sole } from './seatedLegs.ts';
+import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
+import { createStand, stepStand, useGround } from './walk/ground.ts';
+import { slipPast } from './walk/slipPast.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
+import { pressSeat } from './props/seatPress.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
 import {
@@ -188,8 +206,11 @@ function GlbRig({
   }, [player]);
   /* The file's own clips, and the authored ones built on its skeleton (`clips/authorClips.ts`). */
   const clips = useMemo(
-    () => [...onTheMark(gltf.animations), ...authoredClips(gltf.scene, gltf.animations)],
-    [gltf.animations, gltf.scene],
+    () => [
+      ...onTheMark(gltf.animations),
+      ...authoredClips(gltf.scene, gltf.animations, FACE_RIGS[characterId] ?? null),
+    ],
+    [characterId, gltf.animations, gltf.scene],
   );
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
@@ -230,7 +251,13 @@ function GlbRig({
   // Object3D.clone does not rebind a skeleton to the cloned bones, which
   // leaves the mesh skinned to the original and standing in the wrong place;
   // SkeletonUtils.clone is the one that rebinds.
-  const scene = useMemo(() => cloneSkeleton(gltf.scene), [gltf.scene]);
+  const scene = useMemo(() => {
+    const own = cloneSkeleton(gltf.scene);
+    /* The skin on the right joints first, then the paws' own (`handheld/pawJoints.ts`). */
+    mendWeights(own);
+    jointPaws(own);
+    return own;
+  }, [gltf.scene]);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
   /*
@@ -243,6 +270,21 @@ function GlbRig({
     [scene, characterId],
   );
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
+  /* His legs, tied to the floor he covers (`walk/walkRig.ts`): made once his group is in the scene. */
+  const walkRig = useRef<WalkRig | null>(null);
+  const headLead = useRef(0);
+  /** Radians a second he is turning, to his left. */
+  const turning = useRef(0);
+  const ground = useGround();
+  /** What he carries, 0 to 1, and his shoulders turned past somebody, radians: both eased. */
+  const carriedWeight = useRef(0);
+  const slip = useRef(0);
+  /** The lean his pace carries, radians, and how far a push has sat him down, metres. */
+  const carried = useRef(0);
+  const sunk = useRef(0);
+  useEffect(() => {
+    walkRig.current = null;
+  }, [scene, characterId]);
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const life = useRef(createLifeState(characterId.length * 7919));
   /* His tail and ears (`furLife.ts`): installed with his own materials, timed per raccoon. */
@@ -259,11 +301,31 @@ function GlbRig({
   /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
   const seatedBend = useRef(0);
+  useEffect(
+    () => () => {
+      pressSeat(legs, 0, 0, 0, 0);
+    },
+    [legs],
+  );
   /** His ankle over his sole, before the build scales him: read standing. */
   const ankleOver = useRef(0.1);
+  /** And how each foot lies on the floor, read then too. */
+  const soles = useRef<readonly Sole[] | undefined>(undefined);
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
+  const handheld = useMemo(
+    () => (arms.length === 2 ? new HandheldDriver(arms, buildProp, FACE_RIGS[characterId]) : null),
+    [arms, characterId],
+  );
+  /** His paws while a player leads them (`handheld/ledPaws.ts`). */
+  const ledPaws = useMemo(() => {
+    if (handheld === null) return null;
+    const made = new LedPaws(arms, findBone(scene, 'mixamorig:Spine') ?? null);
+    handheld.holder.add(made.holder);
+    return made;
+  }, [arms, handheld, scene]);
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
   const spine = useMemo(() => {
@@ -435,6 +497,7 @@ function GlbRig({
           if (feet && lean.current) {
             lean.current.updateWorldMatrix(true, true);
             ankleOver.current = lean.current.worldToLocal(feet.getWorldPosition(atRoot)).y;
+            soles.current = readSoles(legs, lean.current.parent ?? lean.current);
           }
         }
       }
@@ -445,7 +508,9 @@ function GlbRig({
 
     /* A step aside is walked, not slid; a hair's breadth is not a step. */
     const stepping = aside !== undefined && aside.speed > STEP_ASIDE_SPEED ? aside.speed : 0;
-    const speed = Math.max(motion.current.speed, stepping);
+    /* Pushing at a wall covers no floor: he stands there, he does not tread air. */
+    const own = walkRig.current?.stalled === true ? 0 : motion.current.speed;
+    const speed = Math.max(own, stepping);
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
@@ -463,6 +528,8 @@ function GlbRig({
         {
           talk: motion.current.talk ?? 0,
           burst: motion.current.burst ?? 0,
+          sip: sippingNow(current.current, actions[current.current]?.time ?? 0),
+          gulp: gulpNow(current.current, actions[current.current]?.time ?? 0),
           far: farRead(renderer, camera, group),
         },
       );
@@ -505,15 +572,92 @@ function GlbRig({
       spineHold.current +=
         (spineWanted - spineHold.current) * (1 - Math.exp(-BODY_FEEL.stanceFade * delta));
       clipPose.take();
+      if (lean.current) handheld?.remember(current.current, lean.current);
       applyPose(pose, stance.current, spineHold.current);
       drawGesture(delta);
+      if (lean.current) {
+        walkRig.current ??= new WalkRig(
+          lean.current,
+          (name) => findBone(scene, name),
+          STRIDES[characterId],
+          GAIT_MANNER[characterId],
+        );
+      }
+      const body = lean.current;
+      if (body) {
+        // Give back the turn the stance costs, in step with it: the stabiliser
+        // parks the body on the rest pose, which this rig authored facing away
+        // from the camera, so the correction fades in exactly as the stance does.
+        body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
+        const turn =
+          delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
+        lastFacing.current = motion.current.facing;
+        turning.current = turn;
+        carriedWeight.current = MathUtils.damp(
+          carriedWeight.current,
+          CARRY_WEIGHT[motion.current.inHand ?? motion.current.held ?? 'mug'] ?? 0,
+          GAIT_FEEL.pass.rate,
+          delta,
+        );
+        slip.current = MathUtils.damp(
+          slip.current,
+          /* From where he is drawn, so that he never slips past himself. */
+          slipPast(
+            {
+              x: motion.current.x + (aside?.x ?? 0),
+              z: motion.current.z + (aside?.z ?? 0),
+              facing: motion.current.facing,
+            },
+            bodiesHere(),
+          ),
+          GAIT_FEEL.pass.rate,
+          delta,
+        );
+        /* The head goes first into a turn: it looks where he will be facing a moment on. */
+        headLead.current = MathUtils.damp(
+          headLead.current,
+          MathUtils.clamp(
+            turn * GAIT_FEEL.headLead,
+            -GAIT_FEEL.headLeadMost,
+            GAIT_FEEL.headLeadMost,
+          ),
+          GAIT_FEEL.headLeadRate,
+          delta,
+        );
+        /*
+         * Weight, before the feet are held so they stay down through it: he
+         * carries himself forward at a run, and every start, stop and turn is
+         * a push his body leans into and settles from.
+         */
+        const weight = walkRig.current?.weigh(delta, speed, motion.current.facing);
+        carried.current = MathUtils.damp(
+          carried.current,
+          MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1) * BODY_FEEL.leanPitchAtRun,
+          BODY_FEEL.leanDamping,
+          delta,
+        );
+        body.rotation.x = carried.current + (weight?.pitch ?? 0);
+        body.rotation.z = -(weight?.roll ?? 0);
+        sunk.current = weight?.crouch ?? 0;
+      }
       const lift = applyLife(lifeRig, life.current, {
         delta,
         speed,
         moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
         talking:
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
-        lookAt: lookFor(motion.current),
+        lookAt: lookFor(motion.current) ?? leadLook(headLead.current, speed),
+        manner: carriageFor(
+          ladenManner(GAIT_MANNER[characterId], carriedWeight.current),
+          walkRig.current,
+          handsFree(motion.current) ? 1 : 0,
+          slip.current,
+        ),
+        /* Drinking, or in a clip that says where he looks with nobody speaking to him: his head is the clip's. */
+        sipping:
+          hasHandheld(current.current) && (motion.current.lookAt ?? null) === null
+            ? 1
+            : sippingNow(current.current, actions[current.current]?.time ?? 0),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
@@ -532,6 +676,13 @@ function GlbRig({
           delta,
           MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
           (motion.current.talk ?? 0) > 0.05,
+          {
+            turn: turning.current,
+            speed,
+            phase: walkRig.current?.gait.phase ?? 0,
+            pricks: motion.current.prick ?? 0,
+            belly: GAIT_MANNER[characterId].belly,
+          },
         );
         fur.current.roomateFurTuck.value = Math.max(
           sit?.current.weight ?? 0,
@@ -539,7 +690,7 @@ function GlbRig({
           clipSits(current.current) ? 1 : 0,
         );
       }
-      if (lean.current) lean.current.position.y = lift;
+      if (lean.current) lean.current.position.y = lift - sunk.current;
       /*
        * On a seat his legs are a sitter's whatever clip has the rest of him:
        * a phone call, a wag of the finger and a flex are all authored on
@@ -558,12 +709,28 @@ function GlbRig({
             facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
             seatedBend.current,
             sit.current.floorY + ankleOver.current * rigScale.y,
+            soles.current,
           );
         }
       }
+      /* The cushion gives under him; a hard seat takes no notice. */
+      const [left, right] = legs;
+      if (left !== undefined && right !== undefined) {
+        left.thigh.getWorldPosition(hipHere);
+        hipHere.add(right.thigh.getWorldPosition(hipOther)).multiplyScalar(0.5);
+        pressSeat(
+          legs,
+          hipHere.x,
+          hipHere.y - REST.seat.hipOverSoftM,
+          hipHere.z,
+          REST.seat.dent.depthM * seatedBend.current,
+        );
+      }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
       const idleLap =
-        sit !== null && (motion.current.grip ?? null) === null && current.current === 'seated';
+        sit !== null &&
+        (motion.current.grip ?? motion.current.led ?? null) === null &&
+        current.current === 'seated';
       lapWeight.current = MathUtils.damp(
         lapWeight.current,
         idleLap ? sit.current.weight : 0,
@@ -578,6 +745,24 @@ function GlbRig({
       if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
         lean.current?.updateMatrixWorld(true);
         gripPaws(arms, grip, gripWeight.current);
+      }
+      if (handheld !== null && lean.current && handheldReady()) {
+        handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);
+        if (player) for (const sound of handheld.due) playSound(sound);
+      }
+      if (lean.current) ledPaws?.update(motion.current.led ?? null, delta, lean.current);
+      /* Last, over everything: each foot held where it was put down. */
+      if (walkRig.current) {
+        walkRig.current.plant(
+          delta,
+          motion.current.facing,
+          feetAreHis(current.current) &&
+            motion.current.action === null &&
+            (sit?.current.weight ?? 0) < 0.001 &&
+            (lie?.current.tip ?? 0) < 0.001,
+          ground,
+          motion.current.stand ?? 0,
+        );
       }
       clipPose.keep();
     }
@@ -614,10 +799,12 @@ function GlbRig({
       asked !== null &&
       (actions[asked] ?? null) !== null &&
       (gait === 'idle' || clipDef?.moving === true);
+    /* On the move there is one clip to ask for: the walk rig blends the run into it by speed. */
+    const stride = gait === 'idle' ? 'idle' : 'walk';
     const want: Pose | CharacterClip = poseBeforeMeasured(
       seated.current,
-      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : gait,
-      gait,
+      clipPlays && asked !== null ? asked : gait === 'idle' && acting !== null ? acting : stride,
+      stride,
     );
     clipSeconds.current += delta;
     if (want !== current.current) {
@@ -647,7 +834,20 @@ function GlbRig({
       clipSeconds.current = 0;
     }
 
-    // Match the clip's pace to the real speed so the feet do not skate.
+    /*
+     * The walk and the run are put where the floor he has covered says they
+     * are, never left to the clock (`walk/walkRig.ts`). Every frame, moving
+     * or not: it is how the rig knows he has stopped, or been cut elsewhere.
+     */
+    walkRig.current?.drive(
+      delta,
+      motion.current.facing,
+      current.current === 'walk',
+      { walk: actions['walk'] ?? null, run: actions['run'] ?? null },
+      MOVEMENT.blendMs / 1000,
+      motion.current.speed > GAIT_FEEL.moveBelow,
+      motion.current.onTheSpot === true ? motion.current.speed : 0,
+    );
     // Action clips are not locomotion and keep their authored pace.
     const playing = actions[current.current];
     nowPlaying.current.name = current.current;
@@ -658,18 +858,17 @@ function GlbRig({
       const pacedClip = pacedDef?.moving === true;
       const authored = pacedClip
         ? MOVEMENT.walkSpeed * (pacedDef?.paceShareOfWalk ?? CLIP_PACE.sneakShareOfWalk)
-        : current.current === 'run'
-          ? MOVEMENT.runClipSpeed
-          : current.current === 'walk'
-            ? MOVEMENT.walkClipSpeed
-            : 0;
+        : 0;
       const [min, max] = MOVEMENT.clipRateRange;
-      playing.timeScale =
-        authored > 0
-          ? pacedClip && speed < BODY_FEEL.gaitStart
-            ? CLIP_PACE.sneakStandingRate
-            : MathUtils.clamp(speed / authored, min, max)
-          : 1;
+      /* The walk's own clock is stopped: the walk rig has just put it where it belongs. */
+      if (current.current !== 'walk') {
+        playing.timeScale =
+          authored > 0
+            ? pacedClip && speed < BODY_FEEL.gaitStart
+              ? CLIP_PACE.sneakStandingRate
+              : MathUtils.clamp(speed / authored, min, max)
+            : 1;
+      }
 
       /*
        * A pose you hold is not a clip you play. The generated `sit` is the
@@ -690,32 +889,6 @@ function GlbRig({
       }
     }
 
-    // Weight. He leans into the run and banks into a turn, and both settle
-    // back as he stops: the clips alone read as a model being slid about.
-    const body = lean.current;
-    if (body) {
-      // Give back the turn the stance costs, in step with it: the stabiliser
-      // parks the body on the rest pose, which this rig authored facing away
-      // from the camera, so the correction fades in exactly as the stance does.
-      body.rotation.y = (STAGE_FACING[characterId] ?? 0) * spineHold.current;
-      const turn = delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
-      lastFacing.current = motion.current.facing;
-      const drive = MathUtils.clamp(speed / MOVEMENT.runSpeed, 0, 1);
-      const bank = MathUtils.clamp(turn / BODY_FEEL.turnForFullRoll, -1, 1) * drive;
-      body.rotation.x = MathUtils.damp(
-        body.rotation.x,
-        drive * BODY_FEEL.leanPitchAtRun,
-        BODY_FEEL.leanDamping,
-        delta,
-      );
-      body.rotation.z = MathUtils.damp(
-        body.rotation.z,
-        bank * BODY_FEEL.leanRollAtTurn,
-        BODY_FEEL.leanDamping,
-        delta,
-      );
-    }
-
     const root = lean.current?.parent ?? null;
     if (sit !== null && hipBone && root) {
       if (sit.current.weight > 0) {
@@ -728,6 +901,7 @@ function GlbRig({
           ahead: atBone.dot(facingAhead),
           aside: atBone.x * facingAhead.z - atBone.z * facingAhead.x,
           thigh: legs[0] === undefined ? 0.2 : boneLength(legs[0].thigh, legs[0].shin),
+          back: seatBody(characterId).back * root.getWorldScale(rigScale).y,
         };
         const was = sit.current.hip ?? drawn;
         sit.current.hip = {
@@ -735,6 +909,7 @@ function GlbRig({
           ahead: MathUtils.damp(was.ahead, drawn.ahead, 20, delta),
           aside: MathUtils.damp(was.aside, drawn.aside, 20, delta),
           thigh: drawn.thigh,
+          back: drawn.back,
         };
       } else {
         sit.current.hip = null;
@@ -758,6 +933,7 @@ function GlbRig({
     <group ref={lean}>
       <primitive ref={wrapper} object={scene} />
       <HeldTools rig={scene} feet={lean} motion={motion} playing={nowPlaying} />
+      <HandheldProps driver={handheld} />
     </group>
   );
 }
@@ -772,6 +948,8 @@ function boneLength(from: Object3D, to: Object3D): number {
 }
 
 const rigScale = new Vector3();
+const hipHere = new Vector3();
+const hipOther = new Vector3();
 const fromBone = new Vector3();
 const toBone = new Vector3();
 const atBone = new Vector3();
@@ -798,6 +976,19 @@ function farRead(renderer: WebGLRenderer, camera: Camera, body: Object3D): numbe
   const tall = viewport.w / renderer.getPixelRatio();
   const px = (headMetres * tall) / (2 * Math.tan((camera.fov * Math.PI) / 360) * distance);
   return 1 - MathUtils.smoothstep(px, fullBelowPx, noneAbovePx);
+}
+
+/** Nothing in his paws and nothing they are closed on. */
+function handsFree(motion: Motion): boolean {
+  return (motion.held ?? motion.inHand ?? motion.grip ?? motion.led ?? null) === null;
+}
+
+/** On the move and turning, he looks into the turn; otherwise wherever he pleases. */
+function leadLook(
+  lead: number,
+  speed: number,
+): { readonly yaw: number; readonly pitch: number } | null {
+  return speed > BODY_FEEL.gaitStart && Math.abs(lead) > 0.02 ? { yaw: lead, pitch: 0 } : null;
 }
 
 /** Where he is looking, as a turn from where he faces, or null for nowhere in particular. */
@@ -975,6 +1166,7 @@ export function CharacterRig({
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
+  const playerShown = usePlayerShown(player);
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
@@ -1036,12 +1228,17 @@ export function CharacterRig({
   useEffect(() => bodyHere(spot), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
+  /** Up on the pavement or down on the road (`walk/ground.ts`). */
+  const ground = useGround();
+  const stand = useRef(createStand());
 
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
     const here = motion.current;
     const wanted = here.rest ?? null;
+    const standY = stepStand(stand.current, here, ground, delta);
+    here.stand = standY;
     handsBusy.current = here.action !== null || (here.clip ?? null) !== null || wanted !== null;
     const on = wanted === null ? here : { ...wanted.origin, facing: wanted.facing };
     spot.told.x = on.x;
@@ -1102,7 +1299,7 @@ export function CharacterRig({
         clipping.current = false;
       }
       asleepFor.current = 0;
-      g.position.set(stood.x, 0, stood.z);
+      g.position.set(stood.x, standY, stood.z);
       g.rotation.y = here.facing;
     } else if (lying) {
       const stage = lieStage(seat, { ...here, ...stood }, k, heightM);
@@ -1208,7 +1405,7 @@ export function CharacterRig({
       const at = seatedAt.current ?? seat.origin;
       g.position.set(
         MathUtils.lerp(stood.x, at.x, k),
-        MathUtils.lerp(0, at.y, k),
+        MathUtils.lerp(standY, at.y, k),
         MathUtils.lerp(stood.z, at.z, k),
       );
       g.rotation.y = here.facing + shortestTurn(here.facing, seat.facing) * k;
@@ -1230,7 +1427,12 @@ export function CharacterRig({
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>
-        <ModelBoundary name={model} fallback={<ArrivingShadow />} broken={<ArrivingShadow />}>
+        <ModelBoundary
+          name={model}
+          fallback={<ArrivingShadow />}
+          broken={<ArrivingShadow />}
+          onShown={playerShown}
+        >
           <GlbRig
             url={model}
             motion={motion}

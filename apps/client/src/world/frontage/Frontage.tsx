@@ -2,7 +2,7 @@
  * The film streets' frontage, drawn (`plan.ts` places it): the gallery's
  * café tables, chairs and chalkboards as instanced models, and the pieces
  * built in code (parasols, heaters, crates, planters, lockers, bikes) as one
- * merged mesh with a second for what glows. A dozen draw calls for the lot.
+ * batch with a second mesh for what glows. A dozen draw calls for the lot.
  */
 
 import { Suspense, useEffect, useMemo } from 'react';
@@ -11,7 +11,7 @@ import { FRONTAGE, type MallDressingPiece } from '@roomate/content';
 import { PieceInstances } from '../mall/MallDressing.tsx';
 import { frontageGeometry } from './frontageParts.ts';
 import type { FrontagePlan } from './plan.ts';
-import { stillCaster } from '../../render/stillCasters.ts';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 
 const TERRACE = 'ph-outdoor-table-chair-set-01';
 const BOARD = 'ph-standing-chalkboard-01';
@@ -54,7 +54,10 @@ export function Frontage({
   const glow = useMemo(() => new MeshBasicMaterial({ vertexColors: true, toneMapped: false }), []);
   useEffect(
     () => () => {
-      built.solid?.dispose();
+      for (const { near, far } of built.solid) {
+        near.dispose();
+        far.dispose();
+      }
       built.glow?.dispose();
     },
     [built],
@@ -73,9 +76,7 @@ export function Frontage({
           <PieceInstances piece={piece} />
         </Suspense>
       ))}
-      {built.solid === null ? null : (
-        <mesh ref={stillCaster} geometry={built.solid} material={solid} castShadow receiveShadow />
-      )}
+      <LevelTileBatch tiles={built.solid} material={solid} castShadow receiveShadow />
       {built.glow === null ? null : <mesh geometry={built.glow} material={glow} />}
     </group>
   );

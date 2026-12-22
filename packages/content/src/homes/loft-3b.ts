@@ -274,7 +274,7 @@ const CLUB = { x: 6.78, z: 7.2 } as const;
 /** The low table beside it, with last night's supper still out. */
 const SUPPER = { x: 8.2, z: 6.22 } as const;
 /** The long table under the right-hand windows, a puzzle on it since the weekend. */
-const TABLE = { x: 8.25, z: 1.72, width: 2.3, depth: 0.82, height: 0.56 } as const;
+const TABLE = { x: 8.25, z: 1.72, width: 2.3, depth: 0.82, height: LOFT_CUT.table } as const;
 /** The games corner: everything on the west wall under the clock shares this middle. */
 const GAMES = { z: 7.5, cabinet: 0.62 } as const;
 /** How high the tall windows run: nearly to the beams. */

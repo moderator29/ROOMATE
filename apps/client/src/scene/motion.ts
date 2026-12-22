@@ -13,6 +13,7 @@ import {
 } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
 import type { Vector3 } from 'three';
+import type { Led } from './handheld/ledPaws.ts';
 
 /** What the rig reads each frame. Driven players update this without rendering. */
 export interface Motion {
@@ -23,6 +24,12 @@ export interface Motion {
   facing: number;
   /** Metres a second. */
   speed: number;
+  /**
+   * Shown walking without going anywhere (a stage, a clip sheet): the floor
+   * passes under him at `speed` like a belt. Unset everywhere he really moves,
+   * where his legs follow the ground he covers and stop when a wall stops him.
+   */
+  onTheSpot?: boolean;
   /**
    * The action this character is in the middle of, or null when they are
    * only standing or moving. Standing still with an action plays that clip
@@ -67,6 +74,8 @@ export interface Motion {
    * The tools a chore clip holds are the clip's own (`CLIP_TOOLS`).
    */
   held?: HandTool | null;
+  /** What stayed in his paw when the pick-up was over (`TAKEN_ALONG`): he walks about with it. */
+  inHand?: HandTool | null;
   /** Sauce round the mouth, 0 to 1: evidence the face cannot hide. */
   sauce?: number;
   /**
@@ -84,6 +93,13 @@ export interface Motion {
   lookAt?: { readonly x: number; readonly y: number; readonly z: number } | null;
   /** Counts punchlines: each rise bursts the face (`FACE_FEEL.burst`). */
   burst?: number;
+  /**
+   * How high he is drawn standing, metres: the ground under him, eased over
+   * kerbs. The rig writes it; the camera, a name tag and a shadow read it.
+   */
+  stand?: number;
+  /** Counts things noticed: each rise pricks his ears (`acting/notices.ts`). */
+  prick?: number;
   /** Counts nods: each rise nods the head once (`NOD`). */
   nod?: number;
   /**
@@ -92,6 +108,12 @@ export interface Motion {
    * to the clip.
    */
   grip?: readonly [Vector3, Vector3] | null;
+  /**
+   * What each paw is doing for a player leading it live: a knife's edge
+   * brought down here, a spoon taken round there, a paw keeping a carrot
+   * still (`handheld/ledPaws.ts`). Null or unset leaves the paws alone.
+   */
+  led?: Led | null;
 }
 
 /** Where a raccoon's eyes are above his feet, metres: aim `lookAt` here to meet them. */

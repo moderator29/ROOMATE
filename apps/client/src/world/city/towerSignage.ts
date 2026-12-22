@@ -268,7 +268,7 @@ export function planTowerSignage(towers: readonly CityTower[], bounds: Bounds): 
     }
     if (tower.id === LANDMARK_TOWER.towerId) keyholeLights(tower, pieces);
   }
-  return { faces, pieces, wires: [] };
+  return { faces, pieces };
 }
 
 function distanceOut(tier: TowerTier, bounds: Bounds): number {

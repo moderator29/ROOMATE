@@ -29,6 +29,8 @@ export interface RaccoonMark {
 
 export interface DistrictSceneProps {
   readonly minuteOfDay: number;
+  /** The light's hour where a film sets it; otherwise the season's own (`lightHour`). */
+  readonly lightAt?: number;
   readonly frozen: boolean;
   /** Where the viewer stands: the crowd's near tier is measured from here. */
   readonly viewer: { readonly x: number; readonly z: number };

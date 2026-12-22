@@ -556,7 +556,7 @@ export type ObjectKind =
   | 'towel-rail';
 
 /** The interior kit's builds of an existing kind (`ObjectDef.look`). */
-export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'loft';
+export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'open' | 'loft';
 
 export interface ObjectDef {
   readonly id: string;
@@ -596,8 +596,9 @@ export interface ObjectDef {
    * Which of a kind's builds to draw: the house build when absent, or the
    * interior kit's modern one (`interior/kit.ts`). The look changes the art
    * only; the kind, its verbs and its anchors stay the same. `corner` is an
-   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower;
-   * `loft` is the rebuilt home's own piece, cut to a raccoon's sizes.
+   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower, `open` a
+   * sofa with nothing loose on it, so a raccoon can sit right back; `loft` is the
+   * rebuilt home's own piece, cut to a raccoon's sizes.
    */
   readonly look?: ObjectLook;
   /**

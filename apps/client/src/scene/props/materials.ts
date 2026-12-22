@@ -30,6 +30,7 @@ import { CUTAWAY, IDLE, LIGHT_POOL, PROP_SURFACES } from '@roomate/content';
 import type { Surface } from './shapes.tsx';
 import { labelSheet } from './food/labels.ts';
 import { fadeNearCamera } from '../camera/wallFade.ts';
+import { takePresses } from './seatPress.ts';
 
 /** Shared clock for every shader that moves. `SceneLife` advances it. */
 export const swayTime = { value: 0 };
@@ -408,8 +409,10 @@ export function paintedMaterialFor(surface: Surface, opacity: number, wall = fal
     material = textured(surface);
   } else if (surface === 'cloth') {
     material = textured('velvet');
+    takePresses(material);
   } else if (surface === 'leather') {
     material = textured('leather');
+    takePresses(material);
   } else if (surface === 'soft' || surface === 'pool') {
     const flat = new MeshBasicMaterial({
       vertexColors: true,

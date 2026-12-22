@@ -1,6 +1,5 @@
 /**
- * The downtown sky panoramas, loaded once a tab and shared: `CitySky` hangs
- * one behind the street, `CityTowers` mirrors the same one in its glass.
+ * The downtown sky panoramas `CityTowers` mirrors in its glass, loaded once a tab.
  */
 
 import { useEffect, useState } from 'react';

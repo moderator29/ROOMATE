@@ -55,6 +55,7 @@ import type { CharacterId } from '../characters.js';
 import type { Outfit } from '../wearables.js';
 import { LIFE } from '../life/tuning.js';
 import { INTERIOR_KIT } from '../interior/kit.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 /* ------------------------------------------------------------------ colour */
 
@@ -1878,7 +1879,7 @@ export const THE_MEND: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: OBJECTS,
+  objects: cutToSize(OBJECTS),
   /* Just inside the door, looking into the room. */
   spawnPoints: [{ x: DOOR_AT, z: DEPTH - 1.6 }],
 };

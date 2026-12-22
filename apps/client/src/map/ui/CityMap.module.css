@@ -1,456 +1,543 @@
 /*
- * The map, on design system v2's rules (BUILD-FLOW ruling 4, 14 December):
- * a neutral near-black and charcoal base, white and grey text, few borders,
- * strong type; controls 36 to 40 px to the eye inside 44 px touch areas;
- * icons 18 px; chips 28 px; text never under 14 px. Place colour is the
- * accent layer only: a mark's disc, a filter's dot, the selected outline.
- *
- * Lane 5's v2 component set is not on any branch yet, so the v2 values are
- * declared once as `--m-*` tokens in `styles/tokens.css` and nowhere else.
- * When Lane 5's tokens land, these map onto them one for one.
+ * The map. The city is paint; everything here is what stands on it, on the
+ * daylight ground and the `--rm-*` tokens (`docs/design/SYSTEM.md`).
  */
 
 .root {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--m-ground);
-  color: var(--m-text);
-  font-family: var(--font-text);
-  font-size: var(--m-text-m);
-  touch-action: none;
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-body);
   user-select: none;
 }
 
-/* ---------- The drawing ---------- */
-
-.drawing {
+.stage {
   position: absolute;
   inset: 0;
-  display: block;
+  overflow: hidden;
+  outline: 0;
+  cursor: grab;
+  touch-action: none;
 }
 
-.ground {
-  fill: var(--m-ground);
+.stage:active {
+  cursor: grabbing;
 }
 
-.land {
-  fill: var(--m-land);
-}
-
-.district {
-  fill: var(--m-district);
-  stroke: var(--m-line);
-  stroke-width: 1;
-}
-
-.districtListed {
-  stroke: var(--m-listed-edge);
-  stroke-width: 1.25;
-  stroke-dasharray: 5 4;
-}
-
-.listedFill {
-  fill: var(--m-listed-fill);
-}
-
-.listedHatch {
-  stroke: var(--m-listed-hatch);
-  stroke-width: 3;
-}
-
-.block {
-  fill: var(--m-block);
-}
-
-.park {
-  fill: var(--m-park);
-}
-
-.road {
-  stroke: var(--m-road);
-  stroke-linecap: square;
-}
-
-.laneLine {
-  stroke: var(--m-lane);
-  stroke-width: 1;
-  stroke-dasharray: 6 7;
-}
-
-.building {
-  fill: var(--m-building);
-  stroke: var(--m-building-edge);
-  stroke-width: 0.75;
-}
-
-.buildingPlace {
-  fill: var(--m-building-place);
-  stroke: var(--m-building-place-edge);
-  stroke-width: 0.75;
-}
-
-.buildingSelected {
-  fill: color-mix(in srgb, var(--accent, var(--m-text)) 34%, var(--m-building-place));
-  stroke: var(--accent, var(--m-text));
-  stroke-width: 2;
-}
-
-.rail {
-  fill: none;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  opacity: 0.6;
-}
-
-.railFaint {
-  fill: none;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  opacity: 0.16;
-}
-
-.station {
-  fill: var(--m-ground);
-  stroke: var(--m-station);
-  stroke-width: 1.5;
-}
-
-.stationListed {
-  fill: var(--m-ground);
-  stroke: var(--m-station-listed);
-  stroke-width: 1.25;
-}
-
-.routeCasing {
-  fill: none;
-  stroke: var(--m-route-casing);
-  stroke-width: 7;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  opacity: 0.7;
-}
-
-.route {
-  fill: none;
-  stroke: var(--m-route);
-  stroke-width: 4;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-/* ---------- Markers ---------- */
-
-.markers {
+.stage:focus-visible::after {
+  content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
+  box-shadow: inset 0 0 0 3px var(--rm-focus);
   pointer-events: none;
 }
 
-.marker {
+.still {
   position: absolute;
-  left: 0;
   top: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: var(--m-touch);
-  min-height: var(--m-touch);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--m-text);
-  font: inherit;
-  pointer-events: none;
-  transform: translate(calc(var(--mx) - 22px), calc(var(--mz) - 22px));
-  -webkit-tap-highlight-color: transparent;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
-.markerDisc {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--m-chip);
-  height: var(--m-chip);
-  margin-left: 8px;
+.live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- What the engine carries ---------- */
+
+.pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.carried {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.onTop {
+  z-index: 2;
+}
+
+.area,
+.pin,
+.you,
+.car {
+  position: absolute;
+  animation: arrive var(--rm-dur-enter) var(--rm-ease-out) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+
+/* A district's name is lettered on the map: no box, a pale edge so it reads on anything. */
+.area {
+  transform: translate(-50%, -50%);
+}
+
+.areaKey > button {
+  --halo: var(--rm-day-0);
+
+  min-height: 0;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--rm-ink-900);
+  font-size: 0.9375rem;
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  text-shadow:
+    0 0 2px var(--rm-day-0),
+    0 0 2px var(--rm-day-0),
+    0 0 4px var(--rm-day-0),
+    0 0 6px var(--rm-day-0),
+    0 0 10px var(--rm-day-0);
+  pointer-events: auto;
+}
+
+.areaKey > button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.areaPlanned .areaKey > button {
+  font-size: var(--rm-fs-small);
+  font-stretch: 104%;
+  font-weight: 650;
+}
+
+.areaLock {
+  display: inline-flex;
+  scale: 0.84;
+  filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 1.5px var(--halo));
+}
+
+.root[data-night='yes'] .areaKey > button {
+  --halo: var(--rm-ink-950);
+
+  color: var(--rm-day-0);
+  text-shadow:
+    0 0 2px var(--rm-ink-950),
+    0 0 3px var(--rm-ink-950),
+    0 0 6px var(--rm-ink-950),
+    0 0 10px var(--rm-ink-950);
+}
+
+.pin {
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  padding-bottom: 7px;
+}
+
+.pinKey {
+  position: relative;
+  display: block;
+  transition: scale var(--rm-dur-base) var(--rm-ease-out);
+  transform-origin: 50% 118%;
+}
+
+.pinKey > button {
+  border: 2.5px solid var(--rm-day-0);
   border-radius: 50%;
   background: var(--accent);
-  color: var(--m-on-accent);
-  box-shadow:
-    0 0 0 2px var(--m-ground),
-    0 4px 10px var(--m-shadow);
-  transition: transform var(--m-fast) var(--m-ease);
+  color: var(--rm-day-0);
+  box-shadow: var(--rm-e-1);
+  pointer-events: auto;
 }
 
-.markerDisc svg {
-  width: 16px;
-  height: 16px;
+.pinKey::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-radius: 0 0 3px;
+  background: var(--rm-day-0);
+  z-index: -1;
 }
 
-.marker:hover .markerDisc {
-  transform: scale(1.08);
+.pinChosen {
+  scale: 1.32;
 }
 
-.marker:active .markerDisc {
-  transform: scale(0.94);
+.pinDim > button {
+  background: var(--rm-ink-400);
 }
 
-.marker:focus-visible {
-  outline: none;
-}
-
-.marker:focus-visible .markerDisc {
-  box-shadow:
-    0 0 0 2px var(--m-ground),
-    0 0 0 4px var(--m-text);
-}
-
-.markerSelected .markerDisc {
-  width: 34px;
-  height: 34px;
-  margin-left: 5px;
-  box-shadow:
-    0 0 0 3px var(--m-ground),
-    0 0 0 5px var(--accent),
-    0 6px 14px var(--m-shadow);
-}
-
-.markerLabel {
-  display: flex;
-  flex-direction: column;
-  max-width: 160px;
-  font-size: var(--m-text-s);
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-  text-shadow:
-    0 1px 2px var(--m-ground),
-    0 0 6px var(--m-ground),
-    0 0 2px var(--m-ground);
-}
-
-.markerNote {
-  color: var(--m-text-faint);
-  font-weight: 600;
-}
-
-.markerArea {
-  align-items: flex-start;
-  justify-content: center;
-  transform: translate(calc(var(--mx) - 80px), calc(var(--mz) + 2px));
-  width: 160px;
-}
-
-.markerArea .markerLabel {
-  align-items: center;
-  max-width: 160px;
-  font-family: var(--font-display);
-  font-size: var(--m-text-l);
-  letter-spacing: 0.01em;
+.pinMore {
+  position: absolute;
+  top: -5px;
+  right: -9px;
+  min-width: 20px;
+  padding: 1px 4px;
+  border-radius: 10px;
+  background: var(--rm-ink-900);
+  color: var(--rm-day-0);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1.2;
   text-align: center;
 }
 
-.markerDim .markerDisc {
-  filter: saturate(0.3) brightness(0.7);
-}
-
-.markerDim .markerLabel {
-  color: var(--m-text-soft);
-}
-
-.player {
+.pinName {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  transform: translate(var(--mx), var(--mz));
-  pointer-events: none;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--rm-ink-900);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px var(--rm-day-0),
+    0 0 3px var(--rm-day-0),
+    0 0 5px var(--rm-day-0),
+    0 0 8px var(--rm-day-0);
 }
 
-.playerDot {
-  position: absolute;
-  left: -8px;
-  top: -8px;
-  width: 16px;
-  height: 16px;
+.root[data-night='yes'] .pinName {
+  color: var(--rm-day-0);
+  text-shadow:
+    0 0 2px var(--rm-ink-950),
+    0 0 4px var(--rm-ink-950),
+    0 0 8px var(--rm-ink-950);
+}
+
+.car {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--rm-day-0);
+  border-radius: var(--rm-r-s);
+  background: var(--rm-ink-900);
+  color: var(--rm-day-0);
+  box-shadow: var(--rm-e-1);
+}
+
+.you {
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  padding-bottom: 8px;
+}
+
+.youFace {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border: 3px solid var(--rm-day-0);
   border-radius: 50%;
-  background: var(--m-you);
+  background: var(--map-you);
   box-shadow:
-    0 0 0 3px rgb(255 255 255 / 100%),
-    0 3px 8px var(--m-shadow);
+    0 0 0 2.5px var(--rm-sky-600),
+    var(--rm-e-1);
 }
 
-.playerPulse {
+.you::after {
+  content: '';
   position: absolute;
-  left: -22px;
-  top: -22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--m-you) 28%, transparent);
-  animation: pulse 2.4s var(--m-ease) infinite;
+  bottom: 0;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-radius: 0 0 3px;
+  background: var(--rm-sky-600);
+  z-index: -1;
 }
 
-@keyframes pulse {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.9;
+.youRing {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 40px;
+  height: 22px;
+  margin-left: -20px;
+  border-radius: 50%;
+  background: var(--rm-sky-600);
+  opacity: 0.3;
+  animation: breathe 2.4s var(--rm-ease-out) infinite;
+  z-index: -2;
+}
+
+@keyframes breathe {
+  from {
+    scale: 0.4;
+    opacity: 0.5;
   }
 
-  100% {
-    transform: scale(1.4);
+  to {
+    scale: 1.5;
     opacity: 0;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .playerPulse {
-    animation: none;
-  }
+.youRiding {
+  position: absolute;
+  right: -9px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--rm-ink-900);
+  color: var(--rm-day-0);
 }
 
-/* ---------- Edge controls ---------- */
+/* ---------- Keys over the drawing ---------- */
 
-/*
- * The map's own keys wear the light finish: the kit draws them in night
- * glass, which on the paper map left the unchosen levels near-invisible
- * and the squares as dark tiles (coordinator, 16 December).
- */
-.topRight {
-  composes: light from '../../ui/finish.module.css';
+.top {
   position: absolute;
-  top: calc(8px + var(--safe-top));
-  right: calc(8px + var(--safe-right));
+  top: calc(var(--safe-top) + 10px);
+  left: calc(var(--safe-left) + 12px);
   display: flex;
-  gap: var(--m-gap);
   align-items: center;
+  gap: var(--rm-sp-2);
 }
 
-.levels {
-  display: flex;
-  padding: 3px;
-  border-radius: var(--m-radius);
-  background: var(--m-surface);
-  box-shadow: 0 6px 18px var(--m-shadow);
-  backdrop-filter: blur(10px);
+.rootSide .top {
+  left: calc(var(--safe-left) + 388px);
 }
 
-.levelButton {
-  position: relative;
-  min-width: 64px;
-  height: 34px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 9px;
+.floatKey {
+  display: block;
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface-raised);
+  box-shadow: var(--rm-e-1);
+}
+
+.floatKey > button {
   background: transparent;
-  color: var(--m-text-soft);
-  font: inherit;
-  font-size: var(--m-text-s);
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background var(--m-fast) var(--m-ease),
-    color var(--m-fast) var(--m-ease);
 }
 
-/* The visible pill is 34 px; the touch area reaches 44 px above and below. */
-.levelButton::after {
-  content: '';
+/* The corner nothing else uses: this way to somewhere open that is off the screen. */
+.posts {
   position: absolute;
-  inset: -5px 0;
+  top: calc(var(--safe-top) + 10px);
+  right: calc(var(--safe-right) + 12px);
+  display: grid;
+  justify-items: end;
+  gap: var(--rm-sp-2);
 }
 
-.levelButton:hover {
-  color: var(--m-text);
+.signpost {
+  animation: arrive var(--rm-dur-enter) var(--rm-ease-out) backwards;
 }
 
-.levelOn {
-  background: var(--m-surface-hover);
-  color: var(--m-text);
+.signpost > button {
+  padding: 0 var(--rm-sp-3);
 }
 
-.zoomStack {
-  composes: light from '../../ui/finish.module.css';
-  position: absolute;
-  right: calc(8px + var(--safe-right));
-  bottom: calc(8px + var(--safe-bottom));
-  display: flex;
-  flex-direction: column;
+.signpostIn {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
 }
 
-/* Pressed reads as pressed: the key sinks into the paper. */
-.topRight button:active:not(:disabled),
-.zoomStack button:active:not(:disabled) {
-  background: var(--c-device-line);
-  border-color: var(--c-device-line-strong);
+.signpostArrow {
+  display: inline-flex;
+  rotate: var(--turn);
 }
 
-.levelButton:focus-visible,
-.row:focus-visible,
-.option:focus-visible,
-.nearRow:focus-visible {
-  outline: 2px solid var(--m-text);
-  outline-offset: 2px;
+.sky {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--rm-ctl-m);
+  padding: 0 var(--rm-sp-3);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface-raised);
+  color: var(--rm-text);
+  font-weight: var(--rm-fw-strong);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--rm-e-1);
 }
 
-/* ---------- The side sheet ---------- */
-
-/* Paper, like the map under it: the kit's keys inside read as ink on light. */
-.sheet {
-  composes: light from '../../ui/finish.module.css';
+.keys {
   position: absolute;
-  top: calc(8px + var(--safe-top));
-  bottom: calc(8px + var(--safe-bottom));
-  left: calc(8px + var(--safe-left));
+  right: calc(var(--safe-right) + 12px);
+  bottom: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--rm-sp-2);
+  transition: bottom var(--rm-dur-enter) var(--rm-ease-out);
+}
+
+/* Fingers pinch and double tap; the two keys are for a mouse, or a large screen. */
+.zoomKeys {
+  display: none;
+  gap: var(--rm-sp-2);
+}
+
+@media (hover: hover) and (min-width: 600px), (min-width: 768px) and (min-height: 600px) {
+  .zoomKeys {
+    display: grid;
+  }
+}
+
+.tail {
+  width: 26px;
+  height: 26px;
+  rotate: var(--north);
+}
+
+.tailFur {
+  fill: var(--map-tail);
+}
+
+.tailRing {
+  fill: var(--rm-text);
+}
+
+/* ---------- The sheet ---------- */
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: var(--keyboard, 0px);
+  left: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  width: clamp(272px, 36vw, 360px);
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--m-surface);
-  box-shadow: 0 14px 40px var(--m-shadow);
-  backdrop-filter: blur(14px);
-  touch-action: pan-y;
-  user-select: text;
-  transition:
-    transform var(--m-base) var(--m-ease),
-    opacity var(--m-base) var(--m-ease);
+  max-width: 720px;
+  margin: 0 auto;
+  border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-2);
+  transition: transform var(--rm-dur-enter) var(--rm-ease-out);
+  will-change: transform;
 }
 
-.sheetHidden {
-  transform: translateX(calc(-100% - 16px));
-  opacity: 0;
-  pointer-events: none;
+.sheetHeld {
+  transition: none;
+}
+
+.sheetSide {
+  top: calc(var(--safe-top) + 12px);
+  right: auto;
+  bottom: calc(var(--safe-bottom) + 12px);
+  left: calc(var(--safe-left) + 12px);
+  width: 364px;
+  margin: 0;
+  border-radius: var(--rm-r-l);
+  box-shadow: var(--rm-e-3);
 }
 
 .sheetHead {
-  display: flex;
-  gap: var(--m-gap);
-  align-items: center;
-  padding: 8px 8px 4px;
+  flex: none;
+  padding: 0 var(--rm-sp-4) calc(var(--rm-sp-3) + var(--safe-bottom));
+  touch-action: none;
+}
+
+.sheetSide .sheetHead {
+  padding-block: var(--rm-sp-4) var(--rm-sp-3);
+}
+
+.sheet[data-rest='half'] .sheetHead,
+.sheet[data-rest='full'] .sheetHead {
+  padding-bottom: var(--rm-sp-3);
+}
+
+.grab {
+  position: relative;
+  display: block;
+  height: 22px;
+  outline: 0;
+  cursor: grab;
+}
+
+.grab::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 3px;
+  background: var(--rm-day-300);
+}
+
+.grab:focus-visible::before {
+  outline: 3px solid var(--rm-focus);
+  outline-offset: 3px;
+}
+
+.sheetBody {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--rm-sp-4);
+  -webkit-overflow-scrolling: touch;
+}
+
+.sheetBody > :last-child {
+  margin-bottom: calc(96px + var(--safe-bottom));
+}
+
+.sheetFoot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--rm-sp-3) var(--rm-sp-4) calc(var(--rm-sp-3) + var(--safe-bottom));
+  border-radius: 0 0 var(--rm-r-l) var(--rm-r-l);
+  background: var(--rm-surface);
+  box-shadow: 0 -1px 0 var(--rm-line);
 }
 
 .search {
   display: flex;
-  flex: 1;
-  gap: 8px;
   align-items: center;
-  min-width: 0;
-  height: var(--m-control);
-  padding: 0 4px 0 12px;
-  border-radius: var(--m-radius);
-  background: var(--m-surface-raise);
-  color: var(--m-text-soft);
+  gap: var(--rm-sp-2);
+  height: 48px;
+  padding: 0 var(--rm-sp-3);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface-raised);
+  box-shadow: inset 0 0 0 1.5px var(--rm-line);
+  color: var(--rm-text-faint);
 }
 
 .search:focus-within {
-  box-shadow: inset 0 0 0 1.5px var(--m-text-soft);
+  box-shadow: inset 0 0 0 2px var(--rm-focus);
 }
 
 .search input {
@@ -459,940 +546,371 @@
   height: 100%;
   border: 0;
   background: transparent;
-  color: var(--m-text);
+  color: var(--rm-text);
   font: inherit;
-  font-size: max(16px, var(--m-text-m));
-  outline: none;
-}
-
-.search input:focus,
-.search input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-.search input::placeholder {
-  color: var(--m-text-faint);
+  font-size: 1rem;
+  outline: 0;
+  user-select: text;
+  appearance: none;
 }
 
 .search input::-webkit-search-cancel-button {
   display: none;
 }
 
-.searchClear {
+.search input::placeholder {
+  color: var(--rm-text-faint);
+}
+
+.openCount {
+  color: var(--rm-ok);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+  white-space: nowrap;
+}
+
+.quick {
   display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--m-text-soft);
-  cursor: pointer;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--rm-sp-2);
+  margin-top: var(--rm-sp-3);
 }
 
-.listView {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
+.quick > button {
+  min-width: 0;
+  height: 56px;
+  padding: 0 var(--rm-sp-2);
+  background: var(--rm-surface-raised);
+  box-shadow: var(--rm-e-1);
 }
 
-.chipRow {
-  display: flex;
-  flex: none;
-  gap: 6px;
-  align-items: center;
-  padding: 6px 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.chipRow {
-  mask-image: linear-gradient(90deg, rgb(0 0 0 / 100%) calc(100% - 28px), transparent);
-}
-
-.chipRow::-webkit-scrollbar {
-  display: none;
-}
-
-.chipRule {
-  flex: none;
-  width: 1px;
-  height: 18px;
-  background: var(--m-line);
-}
-
-.sectionLabel {
-  margin: 6px 14px 4px;
-  color: var(--m-text-faint);
-  font-size: var(--m-text-s);
-  font-weight: 700;
-}
-
-.rows {
-  flex: 1;
-  margin: 0;
-  padding: 0 6px 8px;
-  overflow-y: auto;
-  list-style: none;
-  overscroll-behavior: contain;
-}
-
-.row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
+.quick > button > span {
   width: 100%;
-  min-height: 52px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--m-radius);
-  background: transparent;
-  color: var(--m-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--m-fast) var(--m-ease);
 }
 
-.row:hover {
-  background: var(--m-surface-hover);
-}
-
-.row:active {
-  background: var(--m-surface-raise);
-}
-
-.rowDim .rowName {
-  color: var(--m-text-soft);
-}
-
-.rowMark,
-.nearMark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent);
-}
-
-.rowText {
+.quickIn {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 7px;
   min-width: 0;
 }
 
-.rowName {
-  overflow: hidden;
-  font-weight: 800;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.rowFacts {
-  overflow: hidden;
-  color: var(--m-text-soft);
-  font-size: var(--m-text-s);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.rowOpen::before {
-  content: ' · ';
-  color: var(--m-text-soft);
-}
-
-.tone-open {
-  color: var(--m-open);
-}
-
-.tone-shut {
-  color: var(--m-shut);
-}
-
-.tone-listed {
-  color: var(--m-text-faint);
-}
-
-.empty {
-  margin: 8px 14px;
-  color: var(--m-text-soft);
-  font-size: var(--m-text-s);
-}
-
-/* ---------- The place panel ---------- */
-
-.panel {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  animation: panelIn var(--m-base) var(--m-ease);
-}
-
-@keyframes panelIn {
-  from {
-    transform: translateX(-12px);
-    opacity: 0;
-  }
-
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.panelBar {
-  display: flex;
-  flex: none;
-  gap: var(--m-gap);
-  align-items: center;
-  padding: 8px;
-}
-
-.panelBarTitle {
-  flex: 1;
-  color: var(--m-text-soft);
-  font-size: var(--m-text-s);
-  font-weight: 700;
-}
-
-.panelScroll {
-  flex: 1;
-  min-height: 0;
-  padding: 0 14px 8px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.preview {
-  position: relative;
-  height: 104px;
-  overflow: hidden;
-  border-radius: var(--m-radius);
-  background: var(--m-ground);
-}
-
-.preview .drawing {
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.previewMark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
+.quickText {
   display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--m-on-accent);
-  box-shadow:
-    0 0 0 3px var(--m-ground),
-    0 6px 14px var(--m-shadow);
-  transform: translate(-50%, -50%);
-}
-
-.panelName {
-  margin: 10px 0 0;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  gap: 1px;
+  min-width: 0;
+  text-align: left;
   line-height: 1.15;
 }
 
-.panelWhere {
-  margin: 2px 0 0;
-  color: var(--accent);
-  font-size: var(--m-text-s);
-  font-weight: 700;
-}
-
-.panelLine {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 6px 0 0;
-  color: var(--m-text-soft);
-  font-size: var(--m-text-s);
-  line-height: 1.4;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin: 10px 0 0;
+.quickName {
   overflow: hidden;
-  border-radius: var(--m-radius-s);
-  background: var(--m-line);
-}
-
-.stat {
-  padding: 6px 8px;
-  background: var(--m-surface-raise);
-}
-
-.stat dt {
-  color: var(--m-text-faint);
-  font-size: var(--m-text-s);
-}
-
-.stat dd {
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--m-text-s);
-  font-weight: 800;
-  white-space: nowrap;
+  font-size: var(--rm-fs-body);
   text-overflow: ellipsis;
-}
-
-.panelSection {
-  margin-top: 6px;
-}
-
-.panelSection .sectionLabel {
-  margin: 8px 0 4px;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tag {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  height: var(--m-chip);
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--m-surface-raise);
-  color: var(--m-text);
-  font-size: var(--m-text-s);
-  font-weight: 600;
-}
-
-.nearList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nearRow {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-  min-height: var(--m-touch);
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  color: var(--m-text);
-  font: inherit;
-  font-size: var(--m-text-s);
-  text-align: left;
-  cursor: pointer;
-}
-
-.nearRow:hover .nearName {
-  text-decoration: underline;
-}
-
-.nearMark {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-}
-
-.nearMark svg {
-  width: 16px;
-  height: 16px;
-}
-
-.nearName {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 700;
   white-space: nowrap;
+}
+
+.quickTime {
+  overflow: hidden;
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-text);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.nearGap {
-  color: var(--m-text-soft);
+.quick .disc {
+  width: 34px;
+  height: 34px;
 }
 
-.panelActions,
-.goActions {
+.filters {
   display: flex;
+  gap: var(--rm-sp-2);
+  margin: 0 calc(var(--rm-sp-4) * -1);
+  padding: 4px var(--rm-sp-4) var(--rm-sp-4);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.filters > button {
   flex: none;
-  gap: var(--m-gap);
-  padding: 8px;
-  border-top: 1px solid var(--m-line);
 }
 
-/* ---------- Go here ---------- */
-
-.legs {
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  column-gap: 10px;
-  align-items: center;
-  margin: 2px 0 10px;
-  padding: 10px 12px;
-  border-radius: var(--m-radius);
-  background: var(--m-surface-raise);
-}
-
-.legDot {
-  justify-self: center;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--m-you);
-  box-shadow: 0 0 0 2px rgb(255 255 255 / 100%);
-}
-
-.legLine {
-  grid-column: 1 / -1;
-  justify-self: start;
-  margin-left: 8px;
-  width: 2px;
-  height: 14px;
-  margin: 3px 0;
-  background: var(--m-lane);
-}
-
-.legPin {
-  grid-column: 1;
-  justify-self: center;
-  color: var(--accent);
-}
-
-.legText {
-  overflow: hidden;
-  font-weight: 700;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.option {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: var(--m-radius);
-  background: var(--m-surface-raise);
-  color: var(--m-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: inset 0 0 0 1.5px transparent;
-  transition:
-    background var(--m-fast) var(--m-ease),
-    box-shadow var(--m-fast) var(--m-ease);
-}
-
-.option:hover {
-  background: var(--m-surface-hover);
-}
-
-.option:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.optionOn {
-  box-shadow: inset 0 0 0 2px var(--m-text);
-}
-
-.optionIcon {
+.disc {
+  flex: none;
   display: grid;
   place-items: center;
-  color: var(--m-text-soft);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--rm-day-0);
 }
 
-.optionText {
+.discDim {
+  background: var(--rm-ink-400);
+}
+
+.word {
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+  color: var(--rm-text-faint);
+}
+
+.open {
+  color: var(--rm-ok);
+}
+
+.shut {
+  color: var(--rm-bad);
+}
+
+.listed {
+  color: var(--rm-text-faint);
+}
+
+.quiet {
+  margin: var(--rm-sp-3) 0;
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+}
+
+/* ---------- A place ---------- */
+
+.placeHead {
   display: flex;
+  align-items: center;
+  gap: var(--rm-sp-3);
+}
+
+.placeTitle {
   flex: 1;
-  flex-direction: column;
   min-width: 0;
 }
 
-.optionName {
-  font-weight: 800;
+.title {
+  composes: heading from '../../kit/type.module.css';
+  margin: 0;
 }
 
-.optionFacts {
-  color: var(--m-text-soft);
-  font-size: var(--m-text-s);
+.sub {
+  margin: 2px 0 0;
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
 }
 
-.optionFare {
-  font-weight: 800;
+.card {
+  display: grid;
+  gap: var(--rm-sp-4);
 }
 
-.optionShort {
-  color: var(--m-shut);
+.card p,
+.trip p {
+  margin: 0;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 180px;
+  border-radius: var(--rm-r-l);
+  object-fit: cover;
+}
+
+.lead {
+  composes: lead from '../../kit/type.module.css';
+}
+
+.facts {
+  display: flex;
+  gap: var(--rm-sp-5);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--rm-text-faint);
+  font-size: var(--rm-fs-small);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: var(--rm-fw-strong);
+}
+
+.section {
+  margin: 0 0 var(--rm-sp-2);
+  font-size: var(--rm-fs-body);
+  font-weight: var(--rm-fw-strong);
+}
+
+.dos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--rm-text-soft);
+}
+
+.faces {
+  display: flex;
+  gap: var(--rm-sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--rm-fs-small);
+}
+
+.faces li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.pays {
+  --rm-coin: 20px;
+
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-2);
+  color: var(--rm-earned);
+  font-weight: var(--rm-fw-strong);
 }
 
 .refusal {
-  margin: 8px 0 0;
-  color: var(--m-shut);
-  font-size: var(--m-text-s);
+  color: var(--rm-bad);
+  font-weight: var(--rm-fw-strong);
 }
 
-.note {
-  margin: 8px 0 0;
-  color: var(--m-text-faint);
-  font-size: var(--m-text-s);
+.trip {
+  display: grid;
+  gap: var(--rm-sp-3);
 }
 
-.goBody {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-  padding: 12px 14px;
-  overflow-y: auto;
+.tripKeys {
+  display: grid;
+  gap: var(--rm-sp-2);
 }
 
-.goBody .goActions {
-  margin: auto -14px -12px;
+@media (prefers-reduced-motion: reduce) {
+  .youRing {
+    animation: none;
+  }
 }
 
-.goKicker {
-  display: flex;
-  gap: 6px;
-  align-items: center;
+:global(html[data-motion='reduced']) .youRing {
+  animation: none;
+}
+
+.areaChosen .areaKey > button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* His fur is the darkest in the house: closer in, and lit, so he has a face at this size. */
+.youFace > span {
+  scale: 1.42;
+  translate: 0 5%;
+  filter: brightness(1.75) contrast(0.94);
+}
+
+@media (max-width: 374px) {
+  .quick > button {
+    padding: 0 6px;
+  }
+
+  .quickName {
+    font-size: var(--rm-fs-small);
+    letter-spacing: -0.02em;
+  }
+
+  .quickIn {
+    gap: 5px;
+  }
+
+  .quick .disc {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* A district that opened since the last look: said once as its mist parts, then gone. */
+.news {
+  position: absolute;
+  top: calc(var(--safe-top) + 72px);
+  left: 50%;
+  z-index: 3;
   margin: 0;
-  color: var(--accent);
-  font-size: var(--m-text-s);
-  font-weight: 800;
-}
-
-.progress {
-  height: 6px;
-  margin: 12px 0 4px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--m-surface-raise);
-}
-
-.progressFill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--m-route);
-  transform: scaleX(var(--p));
-  transform-origin: left;
-}
-
-.receipt {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.receipt li {
-  display: flex;
-  justify-content: space-between;
-  min-height: 32px;
-  align-items: center;
-  border-bottom: 1px solid var(--m-line);
-  font-size: var(--m-text-s);
-}
-
-.receipt li span:first-child {
-  color: var(--m-text-soft);
-}
-
-.receipt li span:last-child {
-  font-weight: 800;
-}
-
-.earned {
-  margin: 10px 0 0;
-  color: var(--m-earned);
-  font-size: var(--m-text-s);
-  font-weight: 800;
-}
-
-/* ---------- Short and wide screens ---------- */
-
-@media (max-height: 420px) and (orientation: landscape) {
-  .preview {
-    height: 84px;
-  }
-
-  .panelName {
-    font-size: var(--m-text-l);
-  }
-}
-
-@media (min-width: 1100px) and (min-height: 700px) {
-  .sheet {
-    width: 380px;
-  }
-
-  .preview {
-    height: 140px;
-  }
-
-  .row {
-    min-height: 58px;
-  }
-}
-.chipWrap {
-  display: contents;
-}
-
-.firstVisit {
-  margin: 6px 0 0;
-  color: var(--m-earned);
-  font-size: var(--m-text-s);
-  font-weight: 700;
-}
-
-.panelBeen {
-  margin: 6px 0 0;
-  color: var(--m-text-faint);
-  font-size: var(--m-text-s);
-  font-weight: 700;
-}
-
-.panelOpen {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 4px 0 0;
-  font-size: var(--m-text-s);
-  font-weight: 800;
-}
-
-.openDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentcolor;
-}
-
-.chipDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-/* The kit's chips keep their own width; the row scrolls instead. */
-.chipRow button {
-  flex: none;
-}
-
-.markerArea.markerAbove {
-  align-items: flex-end;
-  transform: translate(calc(var(--mx) - 80px), calc(var(--mz) - 46px));
-}
-
-/* A mark carrying others that sit on the same spot, until a closer zoom. */
-.markerDisc {
-  position: relative;
-}
-
-.markerMore {
-  position: absolute;
-  left: 28px;
-  top: 2px;
-  min-width: 20px;
-  padding: 0 4px;
+  padding: var(--rm-sp-3) var(--rm-sp-4);
   border-radius: 999px;
-  background: var(--m-text);
-  color: var(--m-primary-ink);
-  font-size: var(--m-text-s);
-  font-weight: 800;
-  line-height: 18px;
-  text-align: center;
+  background: var(--rm-surface);
+  color: var(--rm-text);
+  font-weight: var(--rm-fw-strong);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: news 6s var(--rm-ease-out) 1.4s both;
+  pointer-events: none;
 }
 
-.optionBest {
-  margin-left: 8px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--m-route) 22%, transparent);
-  color: var(--m-route);
-  font-size: var(--m-text-s);
-  font-weight: 800;
-}
-
-/* A place's name sits on a soft backing, so it reads over a route line or a road. */
-.marker:not(.markerArea) .markerLabel {
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--m-ground) 72%, transparent);
-}
-
-/* The mode of a journey under way, riding on the player's dot. */
-.playerMode {
-  position: absolute;
-  left: 8px;
-  top: -34px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--m-route);
-  color: var(--m-on-accent);
-  box-shadow:
-    0 0 0 2px var(--m-ground),
-    0 4px 10px var(--m-shadow);
-}
-
-.playerMode svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* ---------- Kit members in map shapes (see controls.tsx) ---------- */
-
-/* A pin: the icon key drawn as a 28 px disc in the place's accent. */
-.pinKey,
-.labelKey {
-  pointer-events: auto;
-}
-
-.pinKey {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--m-touch);
-  height: var(--m-touch);
-}
-
-.pinKey > button {
-  width: var(--m-chip);
-  height: var(--m-chip);
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--m-on-accent);
-  box-shadow:
-    0 0 0 2px var(--m-ground),
-    0 4px 10px var(--m-shadow);
-}
-
-.pinKey > button::before {
-  display: none;
-}
-
-.pinKey > button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.pinKeyOn > button {
-  width: 34px;
-  height: 34px;
-  box-shadow:
-    0 0 0 3px var(--m-ground),
-    0 0 0 5px var(--accent),
-    0 6px 14px var(--m-shadow);
-}
-
-/* A row: the quiet worded control, laid out left to right. */
-.rowKey {
-  display: block;
-}
-
-.rowKey > button {
-  width: 100%;
-  height: auto;
-  min-height: 52px;
-  padding: 6px 8px;
-  border-color: transparent;
-  border-radius: var(--m-radius);
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  justify-content: flex-start;
-  color: var(--m-text);
-  font-family: var(--font-text);
-  font-weight: 400;
-  text-align: left;
-}
-
-@media (hover: hover) {
-  .rowKey > button:hover:not(:disabled) {
-    background: var(--m-surface-hover);
-  }
-}
-
-.rowKey > button:active:not(:disabled) {
-  background: var(--c-device-line);
-}
-
-.rowKey > button > span {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  min-width: 0;
-}
-
-.rowKeyDim .rowName {
-  color: var(--m-text-soft);
-}
-
-/* A district's name: the quiet worded control, as text on the map. */
-.labelKey > button {
-  height: auto;
-  min-height: var(--m-touch);
-  padding: 0 4px;
-  background: transparent;
-  color: var(--m-text);
-}
-
-.labelKey > button::before {
-  display: none;
-}
-
-/* A way to choose: the chip, as a full-width row with a clear chosen state. */
-.choiceKey {
-  display: block;
-}
-
-.choiceKey > button {
-  display: flex;
-  gap: 10px;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: var(--m-radius);
-  background: var(--m-surface-raise);
-  color: var(--m-text);
-  font-family: var(--font-text);
-  font-weight: 400;
-  text-align: left;
-}
-
-.choiceKey > button[aria-pressed='true'] {
-  background: var(--m-surface-raise);
-  color: var(--m-text);
-  transform: none;
-  box-shadow: inset 0 0 0 2px var(--m-text);
-}
-
-/* The level switch: chips, the chosen one quiet rather than gold. */
-.levels button[aria-pressed='true'] {
-  background: var(--m-surface-hover);
-  color: var(--m-text);
-  border-color: transparent;
-  transform: none;
-  box-shadow: none;
-}
-
-.levels button {
-  border-color: transparent;
-  background: transparent;
-}
-
-/* The search field's clear key, flat inside the field. */
-.searchClear > button {
-  width: 32px;
-  height: 32px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.searchClear > button::before {
-  display: none;
-}
-
-/*
- * Held upright: the map over the top half and the list on a sheet along the
- * bottom, the shape every map on a phone has. Pulled down, the sheet keeps
- * its handle, the way back and the search in sight; pulled up, or searched,
- * it opens again. The levels stand over the map, the zoom keys on its corner.
- */
-@media (orientation: portrait) {
-  .sheet {
-    --sheet-h: 54%;
-
-    top: auto;
-    right: 0;
-    bottom: var(--keyboard, 0px);
-    left: 0;
-    width: 100%;
-    max-width: 760px;
-    height: var(--sheet-h);
-    margin: 0 auto;
-    padding-bottom: var(--safe-bottom);
-    border-radius: 20px 20px 0 0;
+@keyframes news {
+  0%,
+  100% {
+    opacity: 0;
   }
 
-  .sheetHidden {
-    transform: translateY(calc(100% - 80px));
+  6%,
+  88% {
     opacity: 1;
-    pointer-events: auto;
   }
+}
 
-  .topRight {
-    right: 0;
-    left: 0;
-    justify-content: center;
-  }
+/* The cloud the map opens through (`CloudCover.tsx`): whole until the city is painted. */
+.cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 
-  .search {
-    height: 46px;
-  }
+.coverBank {
+  position: absolute;
+  top: -8%;
+  width: 100%;
+  height: 116%;
+  transition:
+    transform var(--rm-dur-reveal) var(--rm-ease-move),
+    opacity var(--rm-dur-reveal) var(--rm-ease-in),
+    visibility 0s var(--rm-dur-reveal);
+  will-change: transform;
+}
 
-  /* The handle does this job here. */
-  .topRight > [data-testid='map-sheet-toggle'] {
-    display: none;
-  }
+.coverLeft {
+  left: -14%;
+}
 
-  .levelButton {
-    min-width: 84px;
-    height: 44px;
-  }
+.coverRight {
+  right: -14%;
+  scale: -1 1;
+}
 
-  .levelButton::after {
-    content: none;
-  }
+.still[data-painted='yes'] ~ .cover > .coverBank {
+  visibility: hidden;
+  opacity: 0;
+}
 
-  .zoomStack {
-    bottom: calc(54% + 12px);
-    transition: bottom var(--m-base) var(--m-ease);
-  }
+.still[data-painted='yes'] ~ .cover > .coverLeft {
+  transform: translateX(-78%);
+}
 
-  .sheet[data-rest='peek'] ~ .zoomStack {
-    bottom: 92px;
+.still[data-painted='yes'] ~ .cover > .coverRight {
+  /* Mirrored, so its own left is the screen's right. */
+  transform: translateX(-78%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coverBank {
+    transition: none;
   }
 }

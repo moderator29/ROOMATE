@@ -14,9 +14,9 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, Color, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
-import { TOWER_SHADOW } from '@roomate/content';
+import { CITY_SKY_VEIL, TOWER_SHADOW } from '@roomate/content';
 import { towerShadows, type TowerBox } from '@roomate/world';
-import { skyAt } from '../../scene/lighting/timeOfDay.ts';
+import { outdoorSun } from '../../scene/lighting/outdoorSun.ts';
 
 /** The sun is re-aimed every five minutes of game time, not every frame. */
 const HOUR_STEP = 1 / 12;
@@ -26,6 +26,8 @@ type Vec3 = readonly [number, number, number];
 interface TowerShadowsProps {
   readonly boxes: readonly TowerBox[];
   readonly hour: number;
+  /** How much cloud is over the sun, 0 to 1. */
+  readonly cloud?: number;
   readonly focusRef: { readonly current: Vec3 };
 }
 
@@ -34,9 +36,14 @@ function smoothstep(from: number, to: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export function TowerShadows({ boxes, hour, focusRef }: TowerShadowsProps): React.JSX.Element {
+export function TowerShadows({
+  boxes,
+  hour,
+  cloud = 0,
+  focusRef,
+}: TowerShadowsProps): React.JSX.Element {
   const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
-  const toSun = useMemo(() => skyAt(step, [0, 0]).sunPosition, [step]);
+  const toSun = useMemo(() => outdoorSun(step).toLight, [step]);
 
   const canvas = useMemo(() => {
     const made = document.createElement('canvas');
@@ -109,7 +116,9 @@ export function TowerShadows({ boxes, hour, focusRef }: TowerShadowsProps): Reac
 
   const height = toSun[1] / Math.hypot(toSun[0], toSun[1], toSun[2]);
   const opacity =
-    TOWER_SHADOW.strength * smoothstep(TOWER_SHADOW.lowSun, TOWER_SHADOW.fullSun, height);
+    TOWER_SHADOW.strength *
+    (1 - cloud * (1 - CITY_SKY_VEIL.sunlight)) *
+    smoothstep(TOWER_SHADOW.lowSun, TOWER_SHADOW.fullSun, height);
   useEffect(() => {
     material.opacity = opacity;
   }, [material, opacity]);

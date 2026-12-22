@@ -12,6 +12,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { VEHICLE_KINDS, type VehicleKindId } from '@roomate/content';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 import { VehicleFleet } from './fleet.ts';
 
 /** A street's sky for the paint to reflect: sky over a band of buildings over road. */
@@ -30,7 +31,7 @@ const STREET_SKY = {
  * shop fronts along the horizon and the glow of the streetlamps above, so a
  * parked car's clearcoat carries a line of light instead of reading as clay.
  */
-const NIGHT_STREET_SKY = {
+export const NIGHT_STREET_SKY = {
   key: 'fleet-street-night',
   width: 64,
   height: 32,
@@ -56,15 +57,19 @@ export interface VehicleFleetProps {
   readonly handle: FleetHandle;
   /** Kinds to build before the first frame: a showroom, never a street. */
   readonly prepare?: readonly VehicleKindId[];
-  /** Which street the paint reflects when the scene has no environment of its own. */
-  readonly sky?: 'day' | 'night';
+  /**
+   * Which street the paint reflects when the scene has no environment of its
+   * own: `paintSkyAt` of the hour. Always said: left out, it was a noon sky,
+   * and every car on the road was white at night.
+   */
+  readonly sky: 'day' | 'night';
 }
 
 export function VehicleFleetMesh({
   capacity,
   handle,
   prepare,
-  sky = 'day',
+  sky,
 }: VehicleFleetProps): React.JSX.Element {
   const fleet = useMemo(() => new VehicleFleet(capacity), [capacity]);
   const { vehicleDetail } = useGraphicsTier().settings;
@@ -78,9 +83,12 @@ export function VehicleFleetMesh({
     handle.current = fleet;
     return (): void => {
       handle.current = null;
-      fleet.dispose();
     };
   }, [fleet, handle]);
+  /* Only when it is really gone: a disposed fleet handed over again threw on every frame. */
+  useReleased(fleet, (gone) => {
+    gone.dispose();
+  });
 
   /* By value, so a caller passing a fresh array each render builds nothing twice. */
   const wanted = prepare?.join(',') ?? '';

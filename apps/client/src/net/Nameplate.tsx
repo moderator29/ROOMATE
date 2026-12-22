@@ -63,7 +63,11 @@ export function Nameplate({
   useFrame(() => {
     const group = anchor.current;
     if (!group) return;
-    group.position.set(motion.current.x, PLATE_HEIGHT, motion.current.z);
+    group.position.set(
+      motion.current.x,
+      PLATE_HEIGHT + (motion.current.stand ?? 0),
+      motion.current.z,
+    );
   });
 
   if (!attached) return <group ref={anchor} />;

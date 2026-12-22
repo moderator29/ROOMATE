@@ -21,6 +21,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Browser, Page, Request } from '@playwright/test';
 import { TIER_QUALITY, type DeviceTier } from '../../packages/content/src/perf/budgets.ts';
+import { mustBeFresh } from './servedFresh.ts';
 import { flag, has, launch, seedScript } from '../perf/browser.ts';
 
 const FRAMES = 'window.__roomatePerf?.frames ?? 0';
@@ -203,6 +204,8 @@ async function view(page: Page, at: string, shot: Shot, errors: string[]): Promi
       `never arrived in ${String(PATIENCE_MS / 1000)} s (${waitingFor}): ${JSON.stringify({ ...(await counted(page)), ...(seen as object) })}`,
     );
   }
+  /* Of the code on the disk, or no picture at all. */
+  await mustBeFresh(page);
   if (!has('wide-only')) {
     await page.screenshot({ path: join(shot.out, `${stem}.png`), timeout: 60_000 });
     console.log(`${stem}: ${JSON.stringify(await counted(page))}`);

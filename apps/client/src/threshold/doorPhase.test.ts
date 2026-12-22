@@ -1,18 +1,24 @@
 import { expect, it } from 'vitest';
 import { THRESHOLD_WAIT } from '@roomate/content';
-import { doorPhase } from './doorPhase.ts';
+import { doorPhase, stillAllowed } from './doorPhase.ts';
 
 it('never opens onto a place that is not drawn, however long the wait', () => {
-  for (const ms of [0, 14_999, 25_000, 45_000, 140_000, 3_600_000])
-    expect(doorPhase(false, ms)).not.toBe('open');
+  for (const late of [false, true])
+    for (const still of [false, true]) expect(doorPhase(false, late, still)).not.toBe('open');
 });
 
-it('says it is slow, then offers a way out', () => {
-  expect(doorPhase(false, 0)).toBe('waiting');
-  expect(doorPhase(false, THRESHOLD_WAIT.slowMs)).toBe('slow');
-  expect(doorPhase(false, THRESHOLD_WAIT.stuckMs)).toBe('stuck');
+it('is only slow, never stuck, while the place is still arriving', () => {
+  expect(doorPhase(false, false, false)).toBe('waiting');
+  expect(doorPhase(false, true, false)).toBe('slow');
+});
+
+it('offers a way out once nothing has arrived for too long, sooner if a file failed', () => {
+  expect(doorPhase(false, true, true)).toBe('stuck');
+  expect(stillAllowed(false)).toBe(90_000);
+  expect(stillAllowed(true)).toBe(THRESHOLD_WAIT.failedMs);
+  expect(stillAllowed(true)).toBeLessThan(stillAllowed(false));
 });
 
 it('opens by itself if the place turns up after all', () => {
-  expect(doorPhase(true, 140_000)).toBe('open');
+  expect(doorPhase(true, true, true)).toBe('open');
 });

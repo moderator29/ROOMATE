@@ -50,9 +50,9 @@ export const FLAT_SPOTS: Readonly<
     { readonly wide: readonly [number, number]; readonly tall: readonly [number, number] }
   >
 > = {
-  fridge: { wide: [54.5, 33], tall: [36, 30] },
-  cooker: { wide: [66.5, 36], tall: [74, 38] },
-  sofa: { wide: [44, 70], tall: [30, 73] },
+  fridge: { wide: [57, 29], tall: [36, 30] },
+  cooker: { wide: [68.5, 31], tall: [74, 38] },
+  sofa: { wide: [45, 83], tall: [30, 73] },
 };
 
 /** The fifth of the rent: an outline of a raccoon, until somebody moves in. */

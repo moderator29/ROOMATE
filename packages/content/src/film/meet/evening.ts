@@ -139,8 +139,19 @@ export const QUICK_HUG = shot(
         party('bosslady', [5.25, 1.55], 'freeloader', 'pose-arms-folded', 'happy'),
       ],
       camera: [
-        { t: 0, target: [4.35, 0.85, 2.1], azimuth: 14, pitch: 12, distance: 2.7, fov: 38 },
-        { t: L + 5.2, target: [4.3, 0.9, 2.15], azimuth: 4, pitch: 11, distance: 2.0, fov: 38 },
+        { t: 0, target: [4.35, 0.85, 2.1], azimuth: 14, pitch: 12, distance: 2.6, fov: 38 },
+        { t: IN - 0.05, target: [4.35, 0.86, 2.1], azimuth: 10, pitch: 12, distance: 2.4, fov: 38 },
+        /* Over the Bill-Payer's shoulder, at the face on it. */
+        {
+          t: IN,
+          target: [4.4, 0.9, 2.2],
+          azimuth: -52,
+          pitch: 12,
+          distance: 1.95,
+          fov: 38,
+          cut: true,
+        },
+        { t: L + 5.2, target: [4.4, 0.92, 2.2], azimuth: -58, pitch: 11, distance: 1.6, fov: 38 },
       ],
     },
   },

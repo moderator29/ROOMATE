@@ -5,7 +5,9 @@
  */
 
 import type { InteriorObjectDef } from '../../apartment/types.js';
-import type { PlanPoint, SceneProp } from '../../comedy/directed.js';
+import type { CharacterId } from '../../characters.js';
+import type { DirectedScene, PlanPoint, SceneProp } from '../../comedy/directed.js';
+import type { Expression } from '../../face/expressions.js';
 import { LEAD_S, shot } from './shot.js';
 
 const L = LEAD_S;
@@ -245,6 +247,22 @@ const THEIR_BOWLS: readonly SceneProp[] = [
   { id: 'bowl-4', kind: 'empty-bowl', at: [TABLE.x + 0.54, TABLE.top, TABLE.z + 0.04], turn: 300 },
 ];
 
+/** When the four of them stop laughing and look at it. */
+const THEY_LOOK = L + 3.6;
+const sits = (
+  id: CharacterId,
+  rest: string,
+  where: PlanPoint,
+  laughsWith: CharacterId,
+  expression: Expression,
+): DirectedScene['cast'][number] => ({
+  id,
+  blocking: [
+    { from: 0, to: THEY_LOOK, at: where, rest, look: laughsWith, expression },
+    { from: THEY_LOOK, to: 20, at: where, rest, look: at(0, 0.98), expression: 'happy' },
+  ],
+});
+
 /** 17. Four of the five chairs are taken. The lens comes down behind the fifth. */
 export const FIVE_CHAIRS = shot('chairs', {
   light: 'evening',
@@ -261,39 +279,34 @@ export const FIVE_CHAIRS = shot('chairs', {
     ],
     props: [NEW_BOX, FIFTH_BOWL, ...THEIR_BOWLS],
     cast: [
-      {
-        id: 'billpayer',
-        blocking: [{ from: 0, to: 20, at: at(-0.42, -0.72), rest: 'seat-1', expression: 'happy' }],
-      },
-      {
-        id: 'bosslady',
-        blocking: [{ from: 0, to: 20, at: at(0.42, -0.72), rest: 'seat-2', expression: 'giggle' }],
-      },
-      {
-        id: 'boss',
-        blocking: [{ from: 0, to: 20, at: at(-1.02, 0), rest: 'seat-3', expression: 'laughing' }],
-      },
-      {
-        id: 'freeloader',
-        blocking: [{ from: 0, to: 20, at: at(1.02, 0), rest: 'seat-4', expression: 'happy' }],
-      },
+      sits('billpayer', 'seat-1', at(-0.42, -0.72), 'boss', 'happy'),
+      sits('bosslady', 'seat-2', at(0.42, -0.72), 'freeloader', 'giggle'),
+      sits('boss', 'seat-3', at(-1.02, 0), 'bosslady', 'laughing'),
+      sits('freeloader', 'seat-4', at(1.02, 0), 'billpayer', 'happy'),
     ],
     camera: [
-      { t: 0, target: [TABLE.x, 0.75, TABLE.z], azimuth: 24, pitch: 24, distance: 3.4, fov: 40 },
+      {
+        t: 0,
+        target: [TABLE.x, 0.62, TABLE.z + 0.2],
+        azimuth: 26,
+        pitch: 24,
+        distance: 3.6,
+        fov: 40,
+      },
       {
         t: L + 1,
-        target: [TABLE.x, 0.75, TABLE.z],
-        azimuth: 22,
-        pitch: 23,
-        distance: 3.3,
+        target: [TABLE.x, 0.62, TABLE.z + 0.2],
+        azimuth: 25,
+        pitch: 24,
+        distance: 3.55,
         fov: 40,
       },
       {
         t: L + 6.5,
-        target: [TABLE.x, 0.7, TABLE.z + 0.35],
-        azimuth: 5,
-        pitch: 19,
-        distance: 2.35,
+        target: [TABLE.x, 0.55, TABLE.z + 0.45],
+        azimuth: 6,
+        pitch: 20,
+        distance: 2.75,
         fov: 40,
       },
     ],

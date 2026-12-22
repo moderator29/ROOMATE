@@ -4,11 +4,70 @@
  * one page, so a list of stills costs one load; the run-up is the tool's.
  */
 
-import { MEET_SHOTS } from '../../packages/content/src/index.ts';
+import { DOOR_KNOCK_RAPS, MEET_SHOTS } from '../../packages/content/src/index.ts';
 import type { FilmShot, SoundCue } from '../film/shot.ts';
 
 const VOICES = 'assets/library/voiceover';
 const FPS = 24;
+
+const voice = (file: string): string => `${VOICES}/${file}.mp3`;
+/** The room under a shot. */
+const room = (file: string, gain = -16): SoundCue => ({ t: 0, file, gain, bed: true });
+/** Feet on boards, one after the other. */
+const steps = (from: number, count: number, every: number, gain = -12): SoundCue[] =>
+  Array.from({ length: count }, (_, i) => ({
+    t: from + i * every,
+    file: `step-bare-${String((i % 3) + 1)}`,
+    gain,
+  }));
+/** Several people finding something funny, none of them in time with another. */
+const laughter = (from: number, gain = -8): SoundCue[] => [
+  { t: from, file: voice('boss-laugh'), gain },
+  { t: from + 0.35, file: 'neighbour-laugh', gain: gain - 2 },
+  { t: from + 1.6, file: 'neighbour-laugh', gain: gain - 5 },
+];
+
+/** What is heard in each shot besides the voices, seconds into the shot. */
+const SOUNDS: Readonly<Record<string, readonly SoundCue[]>> = {
+  morning: [room('tone-kitchen'), { t: 0.05, file: voice('freeloader-munch'), gain: -2 }],
+  box: [room('tone-kitchen')],
+  boss: [room('tone-kitchen'), ...steps(0.1, 4, 0.36)],
+  /* His sigh is a voice of the shot already. */
+  billpayer: [room('tone-kitchen'), { t: 0.05, file: 'scrub', gain: -18 }],
+  /* Nothing under her: the music has stopped too. */
+  bosslady: [{ t: 0.05, file: 'latch', gain: -6 }, ...steps(0.2, 4, 0.32, -6)],
+  row: [
+    { t: 0.5, file: 'clock-tick', gain: -8 },
+    { t: 1.5, file: 'clock-tick', gain: -8 },
+  ],
+  freeloader: [room('tone-room')],
+  knock: [
+    room('tone-next-door', -20),
+    { t: 0.05 + DOOR_KNOCK_RAPS.soundAt, file: 'knock', gain: -3 },
+  ],
+  nightowl: [room('tone-room')],
+  fridge: [
+    room('tone-room'),
+    { t: 0.45, file: 'fridge-open', gain: -8 },
+    { t: 1.6, file: voice('freeloader-munch'), gain: -10 },
+  ],
+  fire: [room('tone-larkhill-day', -18)],
+  protein: [room('tone-larkhill-day', -18)],
+  six: [
+    room('walla-in-sparse', -20),
+    ...laughter(0),
+    { t: 2.4, file: voice('freeloader-munch'), gain: -6 },
+  ],
+  laughing: [
+    room('walla-in-sparse', -18),
+    { t: 0, file: 'door-open', gain: -8 },
+    ...laughter(0.1, -6),
+    ...laughter(2.6, -9),
+  ],
+  hug: [room('tone-room'), { t: 2.2, file: 'cloth', gain: -8 }],
+  chairs: [room('tone-room'), ...laughter(0.4, -12)],
+  untouched: [room('fridge-hum', -14), { t: 0.6, file: 'creak', gain: -8 }],
+};
 
 let at = 0;
 const STAGED: readonly FilmShot[] = MEET_SHOTS.map((shot) => {
@@ -27,7 +86,7 @@ const STAGED: readonly FilmShot[] = MEET_SHOTS.map((shot) => {
     from,
     seconds: shot.scene.seconds - shot.lead,
     lead: shot.lead,
-    sounds: voices,
+    sounds: [...voices, ...(SOUNDS[shot.id] ?? [])],
     captions: shot.scene.lines.map(({ who, from: start, to, text }) => ({
       t: start - shot.lead,
       until: to - shot.lead,

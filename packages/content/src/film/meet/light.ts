@@ -35,6 +35,7 @@ export const SUPPER_LIGHT: HomeLightLook = {
   lamps: [
     /* Flat 3B. */
     lit('table', 2.2, 7, 5, true),
+    lit('mirror-dining', 2.3, 4, 3.5),
     lit('sofa', 2.3, 4.2, 5),
     lit('lamp-floor', 1.5, 3, 4.5),
     lit('lamp', 1.2, 2.2, 4),

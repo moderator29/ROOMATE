@@ -185,7 +185,7 @@ export const GLASSHOUSE_FIRE = shot(
             },
           ],
         },
-        stays('techbro', [4.1, 0.95], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
+        stays('techbro', [3.75, 0.85], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
         stays('boss', [1.4, 4.15], {
           rest: 'chair-woven-2',
           look: 'gymbro',
@@ -194,12 +194,12 @@ export const GLASSHOUSE_FIRE = shot(
         stays('billpayer', [1.4, 2.35], {
           rest: 'chair-woven-1',
           look: 'gymbro',
-          expression: 'deadpan',
+          expression: 'yawn',
         }),
       ],
       camera: [
-        { t: 0, target: [2.8, 0.75, 2.4], azimuth: 82, pitch: 15, distance: 3.9, fov: 46 },
-        { t: L + 3.2, target: [2.7, 0.78, 2.2], azimuth: 80, pitch: 13, distance: 3.4, fov: 46 },
+        { t: 0, target: [2.3, 0.72, 2.3], azimuth: 80, pitch: 13, distance: 3.3, fov: 44 },
+        { t: L + 3.2, target: [2.3, 0.78, 2.1], azimuth: 77, pitch: 11, distance: 2.7, fov: 44 },
       ],
     },
   },

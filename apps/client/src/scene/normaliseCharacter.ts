@@ -68,7 +68,11 @@ export function measureNormalisation(
     if (child instanceof SkinnedMesh) {
       // Skinning-aware: reflects the pose the bones are actually in.
       toObject.multiplyMatrices(inverseObject, child.matrixWorld);
-      box.union(posedBox(child as SkinnedMesh).clone().applyMatrix4(toObject));
+      box.union(
+        posedBox(child as SkinnedMesh)
+          .clone()
+          .applyMatrix4(toObject),
+      );
       posed = true;
     }
   });

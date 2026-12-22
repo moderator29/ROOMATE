@@ -14,7 +14,7 @@ describe('the snow crew on Market Row', () => {
 
   it('has somebody clearing a step near Number 14, in hi-vis, with a brush', () => {
     expect(near.length).toBeGreaterThan(0);
-    for (const p of near) {
+    for (const p of near.filter(({ id }) => id.startsWith('snow-crew:'))) {
       expect(p.workwear).toBe(SNOW_CREW.workwear);
       expect(p.carry).toBe('sweeping');
     }
@@ -25,6 +25,22 @@ describe('the snow crew on Market Row', () => {
     createSnowCrew(MARKET_ROW.seed, ground).near({ x: -18, z: 18 }, again);
     expect(again.map((p) => p.id)).toEqual(near.map((p) => p.id));
     expect(crew.capacity).toBeLessThan(ground.stations.length);
+  });
+
+  it('has two neighbours brushing the same heap at each other, out of the middle of the pavement', () => {
+    const [a, b] = near.filter(({ id }) => id.startsWith('snow-feud:'));
+    if (a === undefined || b === undefined) throw new Error('nobody is at it');
+    for (const [me, other] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const dx = other.x - me.x;
+      const dz = other.z - me.z;
+      const ahead = (Math.sin(me.facing) * dx + Math.cos(me.facing) * dz) / Math.hypot(dx, dz);
+      expect(ahead).toBeGreaterThan(0.99);
+      /* The kerb is at 19.4: room for two to pass behind them. */
+      expect(19.4 - me.z).toBeGreaterThan(2);
+    }
   });
 
   it('never stands anybody in a stall or a parked car', () => {

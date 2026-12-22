@@ -42,7 +42,10 @@ export interface RaccoonStageProps {
   readonly worn?: readonly string[] | undefined;
   /** The ground the stage stands on. Daylight unless told otherwise. */
   readonly ground?: Ground;
-  /** Draw the stage's own plate. Off where the screen is the backdrop. */
+  /**
+   * Stand him on the ground's own set: a sweep of light and a lit floor in
+   * the interface's palette. Off where the screen itself is the backdrop.
+   */
   readonly plate?: boolean;
   /** Drag, or the arrow keys, turn him round. */
   readonly interactive?: boolean;
@@ -193,6 +196,7 @@ export function RaccoonStage({
                 rock={false}
                 worn={outfit}
                 onStats={landed}
+                set={plate ? ground : undefined}
                 {...(build === undefined ? {} : { build })}
               />
             </div>

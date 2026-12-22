@@ -127,9 +127,33 @@ describe('sat on a sofa', () => {
         const matrix = body.joint(`mixamorig${bone}`);
         if (matrix === undefined) continue;
         const past = lip - new Vector3().setFromMatrixPosition(matrix).z;
-        if (past < 0.018) wrong.push(`${id} ${bone}: ${past.toFixed(3)} past the edge`);
+        /* Knees parted round a belly are at the edge, on upholstery that gives; his shins are over it. */
+        if (past < (bone.endsWith('Leg') ? -0.01 : 0.012)) wrong.push(`${id} ${bone}: ${past.toFixed(3)} past the edge`);
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  it('stands on the floor or hangs over it, and never through it or toes up', () => {
+    const wrong: string[] = [];
+    const hanging: string[] = [];
+    for (const [id, loaded] of cast) {
+      const body = loaded.sit(frame);
+      const at = (bone: string): Vector3 =>
+        new Vector3().setFromMatrixPosition(body.joint(`mixamorig${bone}`) ?? new Matrix4());
+      const low = Math.min(...body.points.map(({ y }) => y));
+      if (low < -0.015) wrong.push(`${id}: ${low.toFixed(3)} under the floor`);
+      if (low > 0.04) hanging.push(id);
+      for (const side of ['Left', 'Right']) {
+        const drop = at(`${side}Foot`).y - at(`${side}ToeBase`).y;
+        if (drop < 0) wrong.push(`${id}: ${side} toes ${(-drop).toFixed(3)} up`);
+      }
+      if (low > 0.04) {
+        const knees = Math.abs(at('LeftLeg').x - at('RightLeg').x);
+        if (knees < 0.24) wrong.push(`${id}: knees ${knees.toFixed(2)} apart, behind his belly`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(hanging.sort()).toEqual(['boss', 'caretaker', 'cook', 'server', 'shopkeeper']);
   });
 });

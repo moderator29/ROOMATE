@@ -22,6 +22,7 @@ import {
   MathUtils,
   DoubleSide,
   Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
   Quaternion,
   Vector3,
@@ -129,7 +130,9 @@ import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { keepForegroundAt } from './camera/foregroundFade.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
+import { findFeet, settleFeet, shinsFollow } from './seatedFeet.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
+import { softDisc } from './softDisc.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
@@ -159,6 +162,7 @@ import {
   fitRestFrame,
   reclineFor,
   seatForward,
+  seatLip,
   seatOrigin,
   type SeatedAt,
   type SitDrawing,
@@ -329,6 +333,9 @@ function GlbRig({
   const hipBone = useMemo(() => findBone(scene, 'mixamorig:Hips') ?? null, [scene]);
   /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
+  /** His feet as he was built, set down flat or left to hang (`seatedFeet.ts`), and how long he has sat. */
+  const feetBuilt = useMemo(() => findFeet(scene, legs), [scene, legs]);
+  const seatedFor = useRef(0);
   const seatedBend = useRef(0);
   /** His hips, spine and neck, leant back on a backrest (`seatedSpine.ts`), and how far just now. */
   const trunk = useMemo(() => findTrunk((name) => findBone(scene, name)), [scene]);
@@ -657,7 +664,10 @@ function GlbRig({
         recline.current = staging
           ? back
           : MathUtils.damp(recline.current, back, REST.seat.recline.rate, delta);
-        if (seatedBend.current > 0.001) {
+        if (seatedBend.current <= 0.001) {
+          seatedFor.current = 0;
+          sit.current.hang = 0;
+        } else {
           facingRoot.updateWorldMatrix(true, true);
           facingRoot.getWorldQuaternion(facingTurn);
           facingRoot.getWorldScale(rigScale);
@@ -675,6 +685,16 @@ function GlbRig({
             seatedBend.current,
             sit.current.floorY + ankleOver.current * rigScale.y,
           );
+          seatedFor.current += delta;
+          sit.current.hang = settleFeet(legs, feetBuilt, facingAhead, seatedBend.current, {
+            ankleY: sit.current.floorY + ankleOver.current * rigScale.y,
+            lip: sit.current.lip,
+            soft: sit.current.lipSoft,
+            follows: shinsFollow(characterId),
+            size: rigScale.y,
+            seconds: seatedFor.current,
+            share: ownShare(characterId),
+          });
         }
       }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
@@ -1558,6 +1578,26 @@ export function CharacterRig({
     else for (const foot of feet) foot.down = false;
     lastIn.current = k;
     pressOn(bones, room);
+    shadeFeet(bones, g);
+  };
+  /** The soft shadow on the floor under feet that do not reach it. */
+  const hung = useRef<Mesh>(null);
+  const hungMap = useMemo(softDisc, []);
+  const lipAt = useMemo(() => new Vector3(), []);
+  const shadeFeet = (bones: BedBoneSet, body: Object3D): void => {
+    const shadow = hung.current;
+    const [left, right] = bones.ankles;
+    if (shadow === null || !left || !right) return;
+    const { shadow: how } = REST.seat.feet;
+    shadow.visible = sit.current.hang > 0.01;
+    if (!shadow.visible) return;
+    body.updateMatrixWorld(true);
+    left.getWorldPosition(spotAt).lerp(right.getWorldPosition(spotTo), 0.5);
+    spotAt.y = sit.current.floorY + how.overM;
+    body.worldToLocal(spotAt);
+    shadow.position.set(spotAt.x, spotAt.y, spotAt.z + how.aheadM);
+    if (shadow.material instanceof MeshBasicMaterial)
+      shadow.material.opacity = how.opacity * sit.current.hang;
   };
   /** The seat he is on, for what of it gives; and where on it he presses. */
   const pressed = useRef<SeatPlan | null>(null);
@@ -1605,6 +1645,8 @@ export function CharacterRig({
     sit.current.land = null;
     sit.current.look = null;
     sit.current.paws = null;
+    sit.current.lip = null;
+    if (hung.current) hung.current.visible = false;
     if (pressed.current === null) return;
     pressed.current = null;
     leaveSeat(spots);
@@ -1684,6 +1726,9 @@ export function CharacterRig({
     look: null,
     paws: null,
     paw: null,
+    lip: null,
+    lipSoft: false,
+    hang: 0,
     land: null,
   });
   /** The origin that put him on this seat, kept while he gets up. */
@@ -2163,6 +2208,9 @@ export function CharacterRig({
               ? { yaw: -round * SIT_LOOK.yaw, pitch: SIT_LOOK.pitch }
               : LOOK_AHEAD;
         pressed.current = plan;
+        const lip = seatLip(asIs, lipAt);
+        sit.current.lipSoft = plan.softY !== null;
+        sit.current.lip = lip === null ? null : room.localToWorld(lip);
         sit.current.land = landHim;
       } else {
         offSeat();
@@ -2194,6 +2242,16 @@ export function CharacterRig({
         <mesh ref={fold} visible={false} castShadow receiveShadow>
           <meshStandardMaterial roughness={0.95} side={DoubleSide} />
         </mesh>
+      </mesh>
+      <mesh
+        ref={hung}
+        visible={false}
+        rotation-x={-Math.PI / 2}
+        scale={[REST.seat.feet.shadow.acrossM, REST.seat.feet.shadow.longM, 1]}
+        renderOrder={2}
+      >
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={hungMap} transparent opacity={0} depthWrite={false} />
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>

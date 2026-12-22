@@ -44,9 +44,10 @@ import { tuckedPositions } from '../furLife.ts';
 const FUR_ATTRIBUTE = 'roomateFur';
 
 import type { RestFrame } from '@roomate/sim';
-import { reclineFor, seatForward, seatOrigin } from '../restFit.ts';
+import { reclineFor, seatForward, seatLip, seatOrigin } from '../restFit.ts';
 import { findArms } from '../pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from '../seatedPaws.ts';
+import { findFeet, settleFeet, shinsFollow } from '../seatedFeet.ts';
 import { bendLegs, findLegs } from '../seatedLegs.ts';
 import { findTrunk, leanBack } from '../seatedSpine.ts';
 import { mendWeights } from '../tailWeights.ts';
@@ -147,6 +148,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const feet = findFeet(scene, legs);
   const trunk = findTrunk((name) => scene.getObjectByName(name.replace(':', '')));
   /* A body with no model in the cast (a test's own file) sits like the stand-in. */
   const who: CharacterId = CHARACTERS.find(({ model }) => model === url)?.id ?? 'boss';
@@ -243,6 +245,15 @@ export async function loadBody(url: string): Promise<LoadedBody> {
           );
         }
         bendLegs(legs, facing, 1, floor + ankleOver);
+        settleFeet(legs, feet, facing, 1, {
+          ankleY: floor + ankleOver,
+          lip: seatLip(frame),
+          soft: frame.hipOver !== undefined,
+          follows: shinsFollow(who),
+          size: 1,
+          seconds: REST.seat.feet.swing.forSeconds,
+          share: 0,
+        });
         if (name === 'seated') {
           layPaws(arms, legs, hipBone, facing, paws, 1);
         }

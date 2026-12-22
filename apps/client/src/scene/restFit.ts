@@ -12,7 +12,7 @@
  * Lying down is solved from the drawn bones instead: see `bedStage.ts`.
  */
 
-import type { Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { REST, SPINE_HEIGHTS_M } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
 import type { PawsRest } from './seatedPaws.ts';
@@ -50,6 +50,12 @@ export interface SitDrawing {
   paws: PawsRest | null;
   /** Where that paw came down, in the world, or null. */
   paw: Vector3 | null;
+  /** The middle of the seat's front edge, in the world, for a heel to rest on; null with none. */
+  lip: Vector3 | null;
+  /** That edge is upholstery down to the floor. */
+  lipSoft: boolean;
+  /** How far his feet hang off the floor, 0 with them on it to 1 (`seatedFeet.ts`). */
+  hang: number;
   /** Puts him on the seat, called when his clip is on his bones; null where nothing stages him. */
   land: (() => void) | null;
 }
@@ -70,6 +76,19 @@ export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thig
     frame.back === undefined ? 0 : hip.back - frame.back - over * (frame.backSlope ?? 0);
   const past = frame.hipOver === undefined ? REST.seat.kneeClearM : REST.seat.kneeClearSoftM;
   return Math.max(0, leaning, front + past - hip.thigh);
+}
+
+/** A point on the line his knees stay in front of, by the seat's front edge; null where his legs lie along it. */
+export function seatLip(frame: RestFrame, into = new Vector3()): Vector3 | null {
+  const front = frame.front ?? REST.seat.frontM;
+  if (front === 'along') return null;
+  const { kneePastM } = REST.seat.feet.hang;
+  const past = front + (frame.hipOver === undefined ? kneePastM.firm : kneePastM.soft);
+  return into.set(
+    frame.head.x + Math.sin(frame.facing) * past,
+    frame.origin.y,
+    frame.head.z + Math.cos(frame.facing) * past,
+  );
 }
 
 const DEG = Math.PI / 180;

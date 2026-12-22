@@ -420,6 +420,42 @@ export const REST = {
     },
     /** How much of its sway his tail keeps while it is folded up beside him. */
     tailStirs: 0.08,
+    /**
+     * His feet (`scene/seatedFeet.ts`). Toes point this share of the way out
+     * they were built, and no further than `toesOutMost` degrees. Short legs
+     * hang: not under `fromM` of air, all the way at `fullM`, and toes that
+     * can touch the floor (`toeM` ahead of the ankle) only touch it. Short legs
+     * have a round belly over them, so the knees part (`apart`) to either side
+     * of it and the thighs are seen. Left then right, in degrees: how much higher that knee is, how far out its shin, its toes down, its sole
+     * rolled in; and whether that heel goes back to the front of the seat.
+     */
+    feet: {
+      toesOutShare: 0.55,
+      toesOutMost: 14,
+      hang: {
+        fromM: 0.03,
+        fullM: 0.07,
+        toeM: 0.13,
+        legs: [
+          { knee: 8, apart: 26, shin: 9, toes: 34, roll: 7, heel: true },
+          { knee: 14, apart: 22, shin: 22, toes: 26, roll: 4, heel: false },
+        ],
+        /** Of the way a knee is turned out, how much the shin and foot under it are. */
+        shinFollows: 0.6,
+        /** Modelled with their heels joined: their ankles stay together under open knees. */
+        heelsJoined: ['boss'] as readonly string[],
+        joinedFollows: -0.55,
+        /** From the ankle to the back of the heel, fur and all. */
+        heelM: 0.05,
+        /** Knees part only as far as they stay this much past the front edge: a firm one, and upholstery that gives. */
+        kneePastM: { firm: 0.075, soft: 0 },
+        swings: 1,
+        trail: 0.6,
+      },
+      /** The soft shadow on the floor under feet that hang, metres. */
+      shadow: { acrossM: 0.52, longM: 0.4, aheadM: 0.05, overM: 0.028, opacity: 0.6 },
+      swing: { everySeconds: 11, forSeconds: 3.6, beats: 2, degrees: 11 },
+    },
     /** In upholstery his calf dents the front edge: how far past it his knee joint stops. */
     kneeClearSoftM: 0.008,
     /** Upholstery he sinks into: his hip bone over the cushion, denting it. */

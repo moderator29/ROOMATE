@@ -28,13 +28,13 @@ Still wrong: listed in the report of the day; the short version is the bed prop'
 
 ## The rest, as found (not yet fixed)
 
-| Action | What is wrong | Picture |
-|---|---|---|
-| Sit, every seat | A doll on the front edge: legs straight out, back off the backrest, no settle, the same on a sofa, a chair, a stool and a bench | `docs/screens/d21-bodies/sit-boss-before-after.jpg` on `origin/d21-bodies` |
-| Stand up | The settle run backwards: he floats off the seat to his feet | same |
-| Walk, run | Three clips and a 150 ms crossfade; one playback rate for every speed, so feet slide at any speed but the clip's own; acceleration reaches walking pace in about a tenth of a second | sheets owed |
-| Start, stop, turn | No start or stop step, no turn in place: he swivels at 720 degrees a second on the spot | sheets owed |
-| Personality | One gait and one idle for all nineteen | sheets owed |
-| Cook, wash up, clean, eat, work, phone, TV, carry, greet | Authored clips exist for most; each is started by its own caller with its own placing, and none shares approach, align, enter, act, exit or cancel | sheets owed |
+| Action                                                   | What is wrong                                                                                                                                                                        | Picture                                                                    |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Sit, every seat                                          | A doll on the front edge: legs straight out, back off the backrest, no settle, the same on a sofa, a chair, a stool and a bench                                                      | `docs/screens/d21-bodies/sit-boss-before-after.jpg` on `origin/d21-bodies` |
+| Stand up                                                 | The settle run backwards: he floats off the seat to his feet                                                                                                                         | same                                                                       |
+| Walk, run                                                | Three clips and a 150 ms crossfade; one playback rate for every speed, so feet slide at any speed but the clip's own; acceleration reaches walking pace in about a tenth of a second | sheets owed                                                                |
+| Start, stop, turn                                        | No start or stop step, no turn in place: he swivels at 720 degrees a second on the spot                                                                                              | sheets owed                                                                |
+| Personality                                              | One gait and one idle for all nineteen                                                                                                                                               | sheets owed                                                                |
+| Cook, wash up, clean, eat, work, phone, TV, carry, greet | Authored clips exist for most; each is started by its own caller with its own placing, and none shares approach, align, enter, act, exit or cancel                                   | sheets owed                                                                |
 
 The sheets marked owed were held back on the lead's word until sleep is accepted.

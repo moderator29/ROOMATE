@@ -107,7 +107,17 @@ export interface BedMoment {
 }
 
 export function createBedMoment(): BedMoment {
-  return { turn: new Quaternion(), pin: 0, x: 0, z: 0, lift: 0, hop: 0, lying: 0, legsUp: 0, cover: 0 };
+  return {
+    turn: new Quaternion(),
+    pin: 0,
+    x: 0,
+    z: 0,
+    lift: 0,
+    hop: 0,
+    lying: 0,
+    legsUp: 0,
+    cover: 0,
+  };
 }
 
 const smooth = (from: number, to: number, value: number): number => {

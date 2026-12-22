@@ -576,7 +576,8 @@ function GlbRig({
         }
       }
       /* Nothing to do with his paws: they lie on his lap, wherever his build puts it. */
-      const idleLap = sit !== null && motion.current.grip == null && current.current === 'seated';
+      const idleLap =
+        sit !== null && (motion.current.grip ?? null) === null && current.current === 'seated';
       lapWeight.current = MathUtils.damp(
         lapWeight.current,
         idleLap ? sit.current.weight : 0,
@@ -1249,7 +1250,11 @@ export function CharacterRig({
         if (bones === null || room === null) {
           /* No body yet: his shadow waits where the held point will be. */
           tipper.position
-            .set(moment.x - plan.anchor.x, -plan.anchor.y * (1 - moment.lift), moment.z - plan.anchor.z)
+            .set(
+              moment.x - plan.anchor.x,
+              -plan.anchor.y * (1 - moment.lift),
+              moment.z - plan.anchor.z,
+            )
             .applyAxisAngle(UPWARD, -plan.facing);
         }
       }

@@ -192,7 +192,9 @@ function Actor({
     window.motionRead = (): MotionReading => {
       const bones: Record<string, readonly [number, number, number]> = {};
       holder.current?.traverse((child: Object3D) => {
-        const name = READ_BONES.find((bone) => child.name.replace(/[:_]/g, '') === `mixamorig${bone.replace(/_/g, '')}`);
+        const name = READ_BONES.find(
+          (bone) => child.name.replace(/[:_]/g, '') === `mixamorig${bone.replace(/_/g, '')}`,
+        );
         if (name === undefined || bones[name] !== undefined) return;
         child.getWorldPosition(at);
         bones[name] = [at.x, at.y, at.z];

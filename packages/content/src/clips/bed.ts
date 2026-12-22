@@ -263,7 +263,10 @@ export const BED_CLIP_FACES: Readonly<
 };
 
 /** The clip that gets him into bed onto this side, and the one he sleeps in. */
-export function bedClips(leftSideDown: boolean): { readonly into: BedClip; readonly asleep: BedClip } {
+export function bedClips(leftSideDown: boolean): {
+  readonly into: BedClip;
+  readonly asleep: BedClip;
+} {
   return leftSideDown
     ? { into: 'bed-in', asleep: 'bed-sleep' }
     : { into: 'bed-in-right', asleep: 'bed-sleep-right' };

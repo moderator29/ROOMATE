@@ -21,6 +21,9 @@ const SNOW = { side: 0.16, line: 0.9 } as const;
 /** The edge that lifts it off the roofs behind: dark and soft by day, a glow by night. */
 const EDGE = { day: 'rgba(28, 40, 74, 0.34)', night: 'rgba(255, 214, 150, 0.34)', px: 2 } as const;
 
+/** The far side of a snowy hill. */
+const HILL_SHADE = '#7f97c6';
+
 /** How a face takes the light: a wall as the houses' walls do, a top as their roofs do. */
 function shadeOf(p: Projector, [nx, ny, nz]: V3): number {
   const flat = Math.hypot(nx, nz);
@@ -152,7 +155,12 @@ export function paintModel(
     }
     const shade = shadeOf(p, normal);
     if (palette.snowy && skin === 'slope' && normal[1] > 0.3) {
-      fill(points, mix(tokens.snowShade, tokens.snow, clamp((shade - 0.62) * 2.2, 0, 1)));
+      /* White where the sun reaches it, and blue round the far side: a hill, not a plate. */
+      const sunny = clamp((shade - 0.66) * 2.6, 0, 1);
+      fill(
+        points,
+        mix(mix(tokens.snowShade, HILL_SHADE, 0.55 + light.night * 0.1), tokens.snow, sunny),
+      );
       return;
     }
     /* Its lamps keep some of its own colour in it after dark. */

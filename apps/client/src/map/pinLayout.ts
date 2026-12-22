@@ -60,7 +60,7 @@ const covered = (a: Box, b: Box): number =>
     Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0))) /
   ((a.x1 - a.x0) * (a.y1 - a.y0));
 /** A name may brush a landmark's edge, and no more. */
-const MOST_COVERED = 0.3;
+const MOST_COVERED = 0.12;
 
 const overlaps = (a: Box, b: Box): boolean =>
   a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;

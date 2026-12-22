@@ -55,6 +55,31 @@ export function hillcrest(): Model {
     );
   const rock = (x: number, y: number, z: number, size: number, turn: number): Part =>
     box({ at: [x, y, z], size: [size, size * 0.7, size * 0.8], wall: '#7f8a99', turn, taper: 0.6 });
+  /* The wood keeps to the side the sun leaves first, back to front. */
+  const WOOD: readonly (readonly [x: number, y: number, z: number, tall: number])[] = [
+    [31, 6, -6, 15],
+    [26, 14, 1, 14],
+    [33, 3, 5, 16],
+    [22, 16, 9, 13],
+    [28, 8, 12, 16],
+    [17, 15, 17, 13],
+    [23, 7, 20, 15],
+    [29, 2, 21, 14],
+    [15, 7, 26, 14],
+    [21, 1, 30, 15],
+  ];
+  const fir = (x: number, y: number, z: number, tall: number): Part =>
+    turned(
+      [x, y - 1, z],
+      UP,
+      [
+        [0, 4.4, '#2f5f58'],
+        [tall * 0.42, 2.6, '#2f5f58'],
+        [tall * 0.44, 3.4, '#3f7468'],
+        [tall, 0.2, '#3f7468'],
+      ],
+      { sides: 7, skin: 'round' },
+    );
   const main = { at: [0, TOP, -6] as V3, size: [31, 14, 17] as V3 };
   const wing = (x: number) => ({ at: [x, TOP, -4] as V3, size: [13, 10, 18] as V3 });
   return {
@@ -77,12 +102,10 @@ export function hillcrest(): Model {
         { sides: 20, skin: 'slope', cap: 'slope' },
       ),
       rock(-22, 12, 18, 8, 0.4),
-      rock(24, 9, 21, 7, -0.5),
       rock(-31, 3, 14, 6, 0.9),
       ...bare(-18, 27, 6, 14),
-      ...bare(27, 10, 10, 15),
-      ...bare(17, 33, 3, 12),
       ...bare(-32, -2, 5, 13),
+      ...WOOD.map(([x, y, z, tall]) => fir(x, y, z, tall)),
       box({ ...main, wall: '#f3e6cd' }),
       panes(main, [4, 2], 2, PANE),
       pitched([0, TOP + 14, -6], [34, 10, 20], '#a8483a', '#f3e6cd', 'east'),

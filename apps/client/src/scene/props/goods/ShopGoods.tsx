@@ -5,7 +5,10 @@
 
 import { useEffect, useMemo } from 'react';
 import {
+  type GoodsBayKind,
+  goodsBayNameOf,
   type GoodsObjectKind,
+  isGoodsBay,
   type InteriorObjectDef,
   type MaterialSwap,
   swapColour,
@@ -16,12 +19,16 @@ import type { PropBuilder } from '../registry.ts';
 import { composeMatrix, paintParts, placeParts } from '../shapes.tsx';
 import { FULL_BAYS, GOODS_BAY_BUILDERS, LIGHT_BAY_BUILDERS } from './bays.ts';
 import { GOODS_BUILDERS } from './index.ts';
+import { ShelfLife } from './ShelfLife.tsx';
 
 type Builders = Record<GoodsObjectKind, PropBuilder>;
 const FULL: Builders = { ...GOODS_BUILDERS, ...GOODS_BAY_BUILDERS };
 const LIGHT: Builders = { ...GOODS_BUILDERS, ...LIGHT_BAY_BUILDERS };
 
-const isBay = ({ kind }: GoodsObject): boolean => kind in GOODS_BAY_BUILDERS;
+interface GoodsBay extends GoodsObject {
+  readonly kind: GoodsBayKind;
+}
+const isBay = (object: GoodsObject): object is GoodsBay => isGoodsBay(object.kind);
 
 export interface GoodsObject extends InteriorObjectDef {
   readonly kind: GoodsObjectKind;
@@ -70,6 +77,14 @@ export function ShopGoods({ objects, swap, still }: ShopGoodsProps): React.JSX.E
           customDepthMaterial={cutDepthMaterial(false)}
           receiveShadow={surface !== 'glass'}
           renderOrder={surface === 'glass' ? 1 : 0}
+        />
+      ))}
+      {objects.filter(isBay).map(({ id, kind, x, z, elevation = 0, rotation }) => (
+        <ShelfLife
+          key={id}
+          name={goodsBayNameOf(kind)}
+          at={[x, elevation, z]}
+          turn={(rotation * Math.PI) / 180}
         />
       ))}
     </group>

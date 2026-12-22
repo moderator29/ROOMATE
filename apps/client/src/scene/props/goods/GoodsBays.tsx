@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { paintedMaterialFor } from '../materials.ts';
+import { ShelfLife } from './ShelfLife.tsx';
 import { joinedBays, type PlacedBay } from './shelf.ts';
 
 interface GoodsBaysProps {
@@ -34,6 +35,10 @@ export function GoodsBays({ bays, near }: GoodsBaysProps): React.JSX.Element {
           receiveShadow
         />
       ))}
+      {near &&
+        bays.map(({ name, at, turn }) => (
+          <ShelfLife key={`${name} ${at.join(' ')}`} name={name} at={at} turn={turn} />
+        ))}
     </>
   );
 }

@@ -6,6 +6,7 @@
 
 import { GOODS_IDS, GOODS_PROPS, type GoodsId } from '../../packages/content/src/props/goods.ts';
 import { GOODS_BAY_NAMES } from '../../packages/content/src/props/goodsBays.ts';
+import { GOODS_WINDOW_NAMES } from '../../packages/content/src/props/goodsWindows.ts';
 
 /** The main playing size, two pixels to one. */
 const SIZE = '390x844x2';
@@ -34,7 +35,7 @@ const goods = (name: string, extra: string): string[] => {
   ];
 };
 
-/** What `@near`, `@far` and `@bays` on the command line stand for. */
+/** What `@near`, `@far`, `@bays` and `@windows` on the command line stand for. */
 export const SHEETS: Readonly<Record<string, () => string[]>> = {
   near: () => goods('near', ''),
   far: () => goods('far', 'far=1+'),
@@ -44,4 +45,9 @@ export const SHEETS: Readonly<Record<string, () => string[]>> = {
         (cam) => `bay-${bay}-${cam}=view=bay+bay=${bay}+cam=${cam}@${SIZE}`,
       ),
     ),
+  windows: () =>
+    GOODS_WINDOW_NAMES.flatMap((name) => [
+      `window-${name}=view=window+name=${name}@${SIZE}`,
+      `window-${name}-near=view=window+name=${name}+cam=near@${SIZE}`,
+    ]),
 };

@@ -1,21 +1,18 @@
-/** The stocked bays a shop room can place, one object kind for each stock list. */
+/** What stands on the bays a shop room can place, one object kind for each stock list. The room draws the shelving. */
 
 import { GOODS_BAY_NAMES, GOODS_BAYS, type GoodsBayKind } from '@roomate/content';
 import type { Part } from '../shapes.tsx';
-import { bayParts, stockParts } from './shelf.ts';
+import { stockParts } from './shelf.ts';
 
 export const GOODS_BAY_BUILDERS = Object.fromEntries(
-  GOODS_BAY_NAMES.map((name) => [
-    `goods-bay-${name}`,
-    (): Part[] => [...bayParts(), ...stockParts(GOODS_BAYS[name])],
-  ]),
+  GOODS_BAY_NAMES.map((name) => [`goods-bay-${name}`, (): Part[] => stockParts(GOODS_BAYS[name])]),
 ) as Record<GoodsBayKind, () => Part[]>;
 
 /** The same bays in their light models: a quarter of the weight, and alike from the play camera. */
 export const LIGHT_BAY_BUILDERS = Object.fromEntries(
   GOODS_BAY_NAMES.map((name) => [
     `goods-bay-${name}`,
-    (): Part[] => [...bayParts(false), ...stockParts(GOODS_BAYS[name], 'none')],
+    (): Part[] => stockParts(GOODS_BAYS[name], 'none'),
   ]),
 ) as Record<GoodsBayKind, () => Part[]>;
 

@@ -18,9 +18,13 @@ export interface GoodsStocked {
   readonly id: GoodsId;
   /** Radians it is turned on the shelf: a watering can shown end on. */
   readonly turn?: number;
+  /** Somebody has put the last one back the wrong way round. */
+  readonly putBack?: true;
 }
 
-const shelf = (...ids: readonly GoodsId[]): readonly GoodsStocked[] => ids.map((id) => ({ id }));
+const shelf = (...ones: readonly (GoodsId | GoodsStocked)[]): readonly GoodsStocked[] =>
+  ones.map((one) => (typeof one === 'string' ? { id: one } : one));
+const putBack = (id: GoodsId): GoodsStocked => ({ id, putBack: true });
 
 export const GOODS_BAYS = {
   /** A little of everything: the corner shop's one bay. */
@@ -70,7 +74,7 @@ export const GOODS_BAYS = {
     shelf(
       'shampoo-bottle',
       'conditioner-bottle',
-      'shower-gel',
+      putBack('shower-gel'),
       'body-lotion',
       'sun-cream',
       'hair-oil',
@@ -215,7 +219,7 @@ export const GOODS_BAYS = {
   /** The florist's shelf. */
   plants: [
     shelf('potting-soil', 'plant-pot-set', 'watering-can', 'plant-pot-clay'),
-    shelf('herb-pots', 'plant-food', 'flowering-plant', 'fake-plant', 'bonsai-tree'),
+    shelf('herb-pots', putBack('plant-food'), 'flowering-plant', 'fake-plant', 'bonsai-tree'),
     shelf(
       'desk-cactus',
       'small-succulent',
@@ -251,6 +255,20 @@ export const GOODS_BAYS = {
 } as const satisfies Record<string, readonly (readonly GoodsStocked[])[]>;
 
 export type GoodsBayName = keyof typeof GOODS_BAYS;
+
+/**
+ * The one thing alive on a bay, on a few of them: a price card hung from the
+ * header that swings when somebody passes, or a fly that likes the fruit. The
+ * others are still (two have a thing somebody put back the wrong way round).
+ */
+export const GOODS_BAY_LIFE: Readonly<
+  Partial<Record<GoodsBayName, { readonly kind: 'card' | 'fly'; readonly id: GoodsId }>>
+> = {
+  general: { kind: 'card', id: 'kettle-fast' },
+  tools: { kind: 'card', id: 'power-drill' },
+  travel: { kind: 'card', id: 'travel-pillow' },
+  home: { kind: 'fly', id: 'fruit-bowl' },
+};
 /** The object kind a room places to get that bay, stocked. */
 export type GoodsBayKind = `goods-bay-${GoodsBayName}`;
 
@@ -264,3 +282,11 @@ export type BuiltKind = Exclude<ObjectKind, GoodsObjectKind>;
 
 /** Whether an object is drawn from the shop's goods, which are fetched with the shop. */
 export const isGoodsKind = (kind: string): kind is GoodsObjectKind => kind.startsWith('goods-');
+
+/** Whether it is a bay, whose shelves stand there with or without the goods. */
+export const isGoodsBay = (kind: GoodsObjectKind): kind is GoodsBayKind =>
+  kind.startsWith('goods-bay-');
+
+/** Which stock list a bay holds. */
+export const goodsBayNameOf = (kind: GoodsBayKind): GoodsBayName =>
+  kind.slice('goods-bay-'.length) as GoodsBayName;

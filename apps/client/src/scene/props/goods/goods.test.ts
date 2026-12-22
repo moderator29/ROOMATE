@@ -31,10 +31,11 @@ import { heldGoods, nearestPiece, PAW_REACH, PINCH_REACH } from './held.ts';
 import { GOODS_BUILDERS, GOODS_MAKERS, goodsPieces } from './index.ts';
 import { ART, TICKET_ROWS, type LabelId } from './labelArt.ts';
 import { SHEET_SIDE } from '../goodsPaper.ts';
+import { shelvingParts } from '../goodsShelving.ts';
 import { SHEET_UNIT } from './labelPen.ts';
 import { TICKETS } from './labels.ts';
 import { measureGoods } from './measure.ts';
-import { bayParts, joinedBays, stockParts } from './shelf.ts';
+import { joinedBays, stockParts } from './shelf.ts';
 import { corners, strewn } from './sound.ts';
 
 const WRITE = process.env['GOODS_WRITE'] === '1';
@@ -257,7 +258,7 @@ describe('a stocked bay', () => {
   ];
 
   it('is one draw call for each surface, however much is on it', () => {
-    const meshes = drawn([...bayParts(), ...stockParts(stock)]);
+    const meshes = drawn([...shelvingParts(), ...stockParts(stock)]);
     const surfaces = meshes.map((mesh) => mesh.surface);
     expect(new Set(surfaces).size).toBe(surfaces.length);
     expect(surfaces.length).toBeLessThanOrEqual(5);

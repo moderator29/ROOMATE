@@ -183,6 +183,7 @@ export * from './city/towerTenants.js';
 export * from './props/food.js';
 export * from './props/goods.js';
 export * from './props/goodsBays.js';
+export * from './props/goodsWindows.js';
 export * from './props/goodsHold.js';
 export * from './props/goodsSale.js';
 export * from './props/goodsTones.js';

@@ -11,6 +11,8 @@
  * - `?view=sheet&ids=a,b,c` stands those goods in a row for a contact sheet
  *   (all of them when `ids` is left out); `&way=1` picks a colourway and
  *   `&far=1` the light models; `&cols=6` sets the grid.
+ * - `?view=window&name=fullbar` is a shop's window from the pavement, and with
+ *   `&cam=near` at the glass in full models (aimed with `&x=`).
  * - `?view=atlas` is the goods' label sheet, every label inked.
  *
  *
@@ -46,6 +48,7 @@ import {
   GOODS_BAYS,
   GOODS_IDS,
   GOODS_PROPS,
+  GOODS_WINDOW_NAMES,
   LIGHTING,
   PALETTE,
   type GoodsId,
@@ -57,7 +60,9 @@ import { goodsParts } from '../../scene/props/goods/index.ts';
 import { ART, type LabelId } from '../../scene/props/goods/labelArt.ts';
 import { labelled } from '../../scene/props/goods/labels.ts';
 import { goodsPaper } from '../../scene/props/goodsPaper.ts';
-import { bayParts, stockParts } from '../../scene/props/goods/shelf.ts';
+import { stockParts } from '../../scene/props/goods/shelf.ts';
+import { placedWindow } from '../../scene/props/goods/window.ts';
+import { shelvingParts } from '../../scene/props/goodsShelving.ts';
 import { paintedMaterialFor, setPropEnvironment } from '../../scene/props/materials.ts';
 import { BUILDERS } from '../../scene/props/registry.ts';
 import { composeMatrix, paintParts, placeParts, type Part } from '../../scene/props/shapes.tsx';
@@ -155,6 +160,24 @@ function aim(from: Vector3, at: Vector3, fov: number): void {
   camera.updateProjectionMatrix();
 }
 
+/** Shop windows (`GOODS_WINDOWS`), as he sees them from the pavement or, `&cam=near`, at the glass. */
+function windowView(): void {
+  ground(12, 9, -0.6);
+  const near = query.get('cam') === 'near';
+  const asked = query.get('name');
+  const name = GOODS_WINDOW_NAMES.find((one) => one === asked) ?? 'fullbar';
+  const meshes = paintParts(placedWindow({ name, at: [0, 0, 0], turn: 0, aside: 1.05 }, near));
+  for (const { geometry, surface, opacity } of meshes) {
+    const drawn = new Mesh(geometry, paintedMaterialFor(surface, opacity));
+    drawn.receiveShadow = true;
+    shapes.push(geometry);
+    set.add(drawn);
+  }
+  const x = Number(query.get('x') ?? 0);
+  if (near) aim(new Vector3(x + 0.3, 1.35, 3), new Vector3(x, 0.72, 0), 42);
+  else aim(new Vector3(0.8, 1.9, 7.4), new Vector3(0, 0.8, 0), 42);
+}
+
 function bayView(): void {
   const { width, depth } = GOODS_BAY;
   ground(9, 7, -depth / 2 - 0.01);
@@ -178,7 +201,7 @@ function bayView(): void {
     stand(BUILDERS['shop-shelf'](old), [0, 0, -depth / 2 + 0.3]);
   } else {
     const rows = cam === 'near' ? 'all' : cam === 'far' ? 'none' : 'front';
-    stand([...bayParts(), ...stockParts(GOODS_BAYS[bayName], rows)], [0, 0, 0]);
+    stand([...shelvingParts(), ...stockParts(GOODS_BAYS[bayName], rows)], [0, 0, 0]);
   }
   if (cam === 'near') {
     const x = Number(query.get('x') ?? 0.1);
@@ -254,6 +277,7 @@ function show(asked: string): void {
   const view = query.get('view') ?? 'bay';
   if (view === 'sheet') sheetView();
   else if (view === 'atlas') atlasView();
+  else if (view === 'window') windowView();
   else bayView();
   renderer.render(scene, camera);
 }

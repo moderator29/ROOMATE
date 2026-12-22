@@ -20,6 +20,7 @@ import {
   DEVICE_OF_KIND,
   arrivesLate,
   furnitureModelFor,
+  isGoodsBay,
   isGoodsKind,
   LATE_DRESSING,
   PALETTE,
@@ -42,6 +43,7 @@ import {
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
 import { PlaceComing } from '../../perf/PlaceComing.tsx';
+import { shelvingParts } from './goodsShelving.ts';
 import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { FurnitureModelView } from './FurnitureModel.tsx';
@@ -195,8 +197,15 @@ export function Scenery({
       const world = objectMatrix(object);
       const shadow = contactShadow(object);
       if (isGoodsKind(object.kind)) {
-        /* The shop's goods come with the shop (`LateGoods`); the shade under a bay is here already. */
-        if (shadow !== null) placed.push(...placeParts([swapped(shadow, swap)], world));
+        /* The shop's goods come after (`LateGoods`): their shelves and the shade under them are here. */
+        const bare = isGoodsBay(object.kind) ? shelvingParts() : [];
+        const parts = shadow === null ? bare : [...bare, shadow];
+        placed.push(
+          ...placeParts(
+            parts.map((part) => swapped(part, swap)),
+            world,
+          ),
+        );
         continue;
       }
       const build = BUILDERS[object.kind];

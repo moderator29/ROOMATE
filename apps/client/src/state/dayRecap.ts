@@ -30,7 +30,7 @@ import {
   t,
 } from '@roomate/content';
 import { useGameStore, type GameState } from '../game/store.ts';
-import { roomHousehold } from '../net/household.ts';
+import { roomHousehold, type ServerPay } from '../net/household.ts';
 import { useProfile } from './profile.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 
@@ -380,12 +380,29 @@ export interface SummariseInput {
   readonly mates: readonly { readonly id: string; readonly name: string; readonly doing: string }[];
   /** The jar's movements, in the order they were seen. */
   readonly ledger: readonly LedgerLine[];
-  /**
-   * What the server has already paid for the day, when the server is the one
-   * that pays. Left out, this device pays its own bonus for a clean day.
-   */
-  readonly serverBonusMinor?: number;
+  /** The server's part in the day's pay. Left out, it has none. */
+  readonly server?: ServerPay;
 }
+
+/**
+ * Who pays what for a day. One side pays the bonus, and one side pays each
+ * chore: where a room pays, or has already paid, this device does not.
+ */
+function dayPay(
+  chores: number,
+  clean: boolean,
+  server?: ServerPay,
+): { readonly deviceMinor: number; readonly serverMinor: number } {
+  const ownChores =
+    server?.paysChores === true ? 0 : Math.max(0, chores - (server?.choresSettled ?? 0));
+  const serverPaysDay = server !== undefined && (server.paysDay || server.bonusMinor > 0);
+  return {
+    deviceMinor: ownChores * PURSE.choreWage + (clean && !serverPaysDay ? PURSE.dayBonus : 0),
+    serverMinor: (server?.wagesMinor ?? 0) + (server?.bonusMinor ?? 0),
+  };
+}
+
+const isClean = (cleanliness: number): boolean => cleanliness >= ECONOMY.grimyBelow;
 
 /**
  * Turn two readings into a recap. Pure, so the whole shape of a day's report
@@ -402,8 +419,7 @@ export function summariseDay(input: SummariseInput): DaySummary {
     rentMinor: input.rentMinor ?? ECONOMY.rentAmount,
   });
   const { grade, line } = gradeFor(score, input.began.day);
-  const ownBonus = input.cleanliness >= ECONOMY.grimyBelow ? PURSE.dayBonus : 0;
-  const bonus = input.serverBonusMinor ?? ownBonus;
+  const pay = dayPay(chores, isClean(input.cleanliness), input.server);
 
   return {
     day: input.began.day,
@@ -414,7 +430,7 @@ export function summariseDay(input: SummariseInput): DaySummary {
     cleanliness: Math.round(input.cleanliness),
     balanceStart: input.began.balance,
     balanceEnd: input.now.balance,
-    purseEarned: chores * PURSE.choreWage + bonus,
+    purseEarned: pay.deviceMinor + pay.serverMinor,
     rentPaid: input.now.rentPaidThroughDay > input.began.rentPaidThroughDay,
     daysUntilRent: input.daysUntilRent,
     rentMinor: input.rentMinor ?? ECONOMY.rentAmount,
@@ -493,9 +509,8 @@ const LEDGER_LABEL = {
  * on. It is an observation, which is exactly what the player's own evening
  * would be.
  *
- * One side pays the day's bonus. In a flat whose room pays it, or on a day a
- * room has already paid for, the coins are in the player's purse on the
- * server and this device only reports them. Everywhere else it pays them.
+ * One side pays, by `dayPay`: what a room pays for is in the player's purse
+ * on the server, and this device only reports it.
  */
 export function watchDays(): () => void {
   let start: Reading = reading(useGameStore.getState());
@@ -550,8 +565,7 @@ export function watchDays(): () => void {
       return;
     }
 
-    const serverBonusMinor = roomHousehold.takeBonusPaidMinor();
-    const serverPays = roomHousehold.live || serverBonusMinor > 0;
+    const server = roomHousehold.takeDay();
     const summary = summariseDay({
       began,
       now,
@@ -561,12 +575,17 @@ export function watchDays(): () => void {
       rentMinor: state.household.rentMinor,
       mates: mostSeen(tally, state.roommates),
       ledger,
-      ...(serverPays ? { serverBonusMinor } : {}),
+      server,
     });
 
     useDayRecap.getState().record(summary);
-    const ownPay = summary.purseEarned - (serverPays ? serverBonusMinor : 0);
-    if (ownPay > 0) useProfile.getState().addCoins(ownPay, t('jar.note.cut'));
+    // The server's part is in the player's purse there already.
+    const { deviceMinor } = dayPay(
+      summary.choresDone,
+      isClean(state.household.cleanliness),
+      server,
+    );
+    if (deviceMinor > 0) useProfile.getState().addCoins(deviceMinor, t('jar.note.cut'));
     useProfile.getState().addStats({
       daysSurvived: 1,
       choresDone: summary.choresDone,

@@ -155,6 +155,8 @@ Decided by the server, for accounts and guests alike (built: `apps/server/src/pu
 
 A gift is one write to the giver's purse: the coins leave and are recorded as owed to the taker in the same record. The server then writes them into the taker's purse, marked with the transfer's id so that a repeat does nothing, and clears the debt. A process that dies in between leaves the debt in the record; it is paid the next time that purse is read. There is no refund path, except that coins owed to a visit that has ended come back. The taker's line is `transfer-in`, the giver's `transfer-out`.
 
+Both ways of moving Coin, `coinSend` and `gift`, are refused with `unavailable` unless the server has `PURSE_SEND_COIN=1`. Both carry a `requestId` made once per press (optional on `gift`, for older clients; without it a retry is a second gift). The same id again, in this room or a later one, is answered as it was the first time, to the presser alone, and moves nothing; for a different amount or gift it is `failed`. What must hold before the switch goes on is `apps/server/src/rooms/twoGuests.test.ts`.
+
 ## 11. Deleted with this, and still to delete
 
 Deleted in `t22-backend`: the room-memory purse (`#wallets`, `#garages`, `#tickets`, `#receipts`, `#admissions`, `#stays`, `#barServed` in `HouseRoom`) and the starter `item` rule.

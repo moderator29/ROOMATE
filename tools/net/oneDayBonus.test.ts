@@ -70,7 +70,7 @@ beforeEach(() => {
 afterEach(() => {
   stopWatching();
   roomHousehold.bind(null);
-  roomHousehold.takeBonusPaidMinor();
+  roomHousehold.takeDay();
 });
 
 /** The device's own clock runs over midnight, with the flat clean. */

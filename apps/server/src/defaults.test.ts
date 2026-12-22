@@ -160,10 +160,13 @@ describe('a server started with nothing set', () => {
     // ROOM_SERVER_FLATMATES off: the room runs no flatmates; each device runs its own.
     const state = room.state as {
       flatmatesLive?: boolean;
+      choresLive?: boolean;
       flatmates?: { size: number };
       devicesLive?: boolean;
       devices?: { size: number };
     };
+    // PURSE_SERVER_CHORES off: the room says the device pays.
+    expect(state.choresLive).toBe(false);
     // ROOM_SERVER_DEVICES off: the room keeps no device's setting.
     expect(state.devicesLive).toBe(false);
     expect(state.devices?.size).toBe(0);

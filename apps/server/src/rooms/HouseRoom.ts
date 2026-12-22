@@ -611,6 +611,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     this.state.code = code;
     this.#code = code;
     if (this.isFlat) {
+      this.state.choresLive = this.#purse.paysSeenChores;
       // Seeded by this room as well as its code, so two sessions of one code are not one show.
       this.#comedy = openComedyDesk(comedySeedFor(code, this.roomId));
       const opened = this.#today();

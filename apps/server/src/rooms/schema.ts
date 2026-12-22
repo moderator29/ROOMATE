@@ -190,6 +190,11 @@ export class HouseState extends Schema {
   @type({ map: HoldState }) holds = new MapSchema<HoldState>();
   /** The one calendar this room judges dates by: tickets, ledger lines. */
   @type(CalendarState) calendar = new CalendarState();
+  /**
+   * True when the server pays the wage of a chore this room watches, so a
+   * device must not. False: each device pays its own, and the room only looks.
+   */
+  @type('boolean') choresLive = false;
   /** True when this room keeps the flat's devices. False: each device keeps its own. */
   @type('boolean') devicesLive = false;
   /** What each device is set to, by object id. Empty when the room keeps none. */

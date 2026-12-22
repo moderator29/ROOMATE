@@ -10,6 +10,17 @@ describe('the driver at the wheel', () => {
     expect(driverPose(AT_EASE, -1, -1, 1).lean).toBeLessThan(0);
   });
 
+  it('hangs out of his window to his own side, and further out in a corner that way', () => {
+    const straight = driverPose(AT_EASE, 0, 0, 1, 1).lean;
+    expect(straight).toBeCloseTo(DRIVER_LIFE.outRad);
+    expect(driverPose(AT_EASE, 1, 1, 1, 1).lean).toBeGreaterThan(straight);
+    expect(driverPose(AT_EASE, -1, -1, 1, 1).lean).toBeGreaterThan(0);
+    /* Standing, he watches the street; moving, the road. */
+    expect(driverPose(AT_EASE, 0, 0, 0, 1).look.yaw).toBeCloseTo(DRIVER_LIFE.outYaw);
+    expect(driverPose(AT_EASE, 0, 0, 1, 1).look.yaw).toBe(0);
+    expect(driverPose(AT_EASE, 0, 0, 1, 0).shift).toBe(0);
+  });
+
   it('looks in the mirror once when he pulls up, and not every time he creeps', () => {
     let life = AT_EASE;
     for (const speed of [0, 1, 2, 1, 0]) life = stepDriverLife(life, speed, 0.1);

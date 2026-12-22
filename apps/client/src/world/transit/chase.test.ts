@@ -171,6 +171,21 @@ describe('one frame of the view at the wheel', () => {
     expect(last?.fov).toBeCloseTo(DRIVE_VIEW.chase.wide.fov, 0);
   });
 
+  it('stands on his side of the car while he waits, square behind once he is away, and never turns the stick', () => {
+    const across = (state: ChaseState, speedMps: number): { eyeX: number; way: number } => {
+      const frame = stepChase(state, { ...STILL, speedMps }, 1 / 30);
+      if (frame.shot === null) throw new Error('no view');
+      return { eyeX: frame.shot.eye.x, way: frame.way };
+    };
+    const waiting = across(SEATED, 0);
+    expect(waiting.eyeX).toBeGreaterThan(1.5);
+    expect(waiting.way).toBeCloseTo(0, 1);
+    const away = across(run(SEATED, { ...STILL, speedMps: 11, pace: 1 }, 5), 11);
+    expect(Math.abs(away.eyeX)).toBeLessThan(0.1);
+    const calm = run(ON_FOOT, { ...STILL, reducedMotion: true }, 1);
+    expect(calm.side).toBe(0);
+  });
+
   it('keeps the car in the middle of the picture all through a full-lock turn at speed', () => {
     let state = SEATED;
     let facing = 0;

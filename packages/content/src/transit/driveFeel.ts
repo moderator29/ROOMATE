@@ -104,6 +104,9 @@ export const DRIVE_FEEL = {
       heightM: 0.24,
       driftMps: 1.1,
       riseMps: 0.32,
+      /** By this speed the wind has torn all but the rest of it away: left whole, it was a row of balls behind him. */
+      thinned: 0.8,
+      thinnedMps: 7,
     },
     spray: {
       /** Only on a road this wet, 0 to 1, and faster than this. */
@@ -146,6 +149,14 @@ export const DRIVER_LIFE = {
   lookYaw: 0.8,
   /** How far he leans with it, flat out. */
   leanRad: 0.11,
+  /**
+   * With his window down he hangs out of it: shifted this far along the seat
+   * to the door, metres, and over by this much, so an ear and a cheek are past
+   * the pillar. Standing still he watches the street go by, this far round.
+   */
+  outM: 0.24,
+  outRad: 0.28,
+  outYaw: 0.7,
   /** Pulling up from more than this he looks in the mirror, up and to his right. */
   mirrorAfterMps: 3,
   stoppedMps: 0.3,
@@ -153,14 +164,13 @@ export const DRIVER_LIFE = {
   mirrorYaw: 0.6,
   mirrorPitch: 0.18,
   /**
-   * His arm along the open window: on straights slower than this, metres a
-   * second, with the wheel near straight. Where the paw lies, in the car's
-   * own metres, and how long it takes to get there and back.
+   * His arm over the sill of the open window, whenever the wheel is near
+   * enough straight to be left to the other paw. Where the paw lies, in the
+   * car's own metres, and how long it takes to get there and back.
    */
-  armOutBelowMps: 9,
-  armOutSteer: 0.12,
+  armOutSteer: 0.35,
   armOutMs: 420,
-  sill: [0.9, 1.2, 0.2] as const,
+  sill: [1.22, 1.02, 0.05] as const,
   /** The window goes down this long after the key. */
   windowMs: 900,
   /** Still held up this long after his horn, he sounds it again. */

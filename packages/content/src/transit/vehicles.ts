@@ -608,12 +608,21 @@ export const DRIVE_VIEW = {
     /** A phone held upright, and a wide screen; between them it is blended. */
     upright: { backM: 8.2, upM: 1.9, pitchDeg: 10.3, fov: 70 },
     wide: { backM: 6.4, upM: 1.8, pitchDeg: 8, fov: 55 },
+    /**
+     * Standing or crawling the lens comes round to his side of the car, where
+     * he can be seen in his window; by `sideGoneMps` it is square behind
+     * again. The stick is read as if it had never moved.
+     */
+    sideDeg: 16,
+    sideFullMps: 1,
+    sideGoneMps: 5,
+    sideMs: 900,
     /** Flat out it sits this much further back, and opens this many degrees. */
     paceArm: 0.14,
     paceFovDeg: 6,
     paceEaseMs: 650,
-    /** Coming round behind the car in a corner, and coming in as he gets in. */
-    turnMs: 420,
+    /** Coming round behind the car in a corner, late enough to see him from the side of it, and coming in as he gets in. */
+    turnMs: 620,
     easeMs: 700,
     /** Backing faster than this for this long, it looks out of the back; going forward again, it comes round. */
     backMps: 0.6,

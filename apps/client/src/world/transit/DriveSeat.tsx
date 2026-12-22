@@ -146,6 +146,16 @@ function lifted(rest: RestFrame, up: number): RestFrame {
   return { ...rest, origin: { ...rest.origin, y: rest.origin.y + up } };
 }
 
+/** The seat, `by` metres nearer his own door. */
+function shifted(rest: RestFrame, by: number, facing: number): RestFrame {
+  const move = <P extends { readonly x: number; readonly z: number }>(at: P): P => ({
+    ...at,
+    x: at.x + Math.cos(facing) * by,
+    z: at.z - Math.sin(facing) * by,
+  });
+  return { ...rest, origin: move(rest.origin), head: move(rest.head) };
+}
+
 export function DriveSeat({
   vehicle,
   input,
@@ -192,6 +202,7 @@ export function DriveSeat({
   const life = useRef(AT_EASE);
   const windowDown = useRef(0);
   const armOut = useRef(0);
+  const hanging = useRef(0);
   /* The one small thing that happens on getting in, and whether it has. */
   const gag = useRef<GetInGag | null>(null);
   const wait = useRef<YieldWait>(NOT_WAITING);
@@ -367,18 +378,18 @@ export function DriveSeat({
     const bounce = body.current.heave + roadShiver(next.coveredM, share);
     driveView.pace = share;
 
-    /* The window goes down once the engine runs, and his arm along it on a slow straight. */
+    /* The window goes down once the engine runs, and he hangs out of it with an arm over the sill. */
     const down = beats !== null && beats.ready && !out ? 1 : 0;
     windowDown.current = Math.min(
       1,
       Math.max(0, windowDown.current + ((down * 2 - 1) * seconds * 1000) / DRIVER_LIFE.windowMs),
     );
-    const lounging =
-      windowDown.current === 1 &&
-      Math.abs(next.speedMps) < DRIVER_LIFE.armOutBelowMps &&
-      Math.abs(asked.steer) < DRIVER_LIFE.armOutSteer;
+    const lounging = windowDown.current === 1 && Math.abs(asked.steer) < DRIVER_LIFE.armOutSteer;
     armOut.current +=
       ((lounging ? 1 : 0) - armOut.current) *
+      (1 - Math.exp((-seconds * 1000) / DRIVER_LIFE.armOutMs));
+    hanging.current +=
+      (Math.floor(windowDown.current) - hanging.current) *
       (1 - Math.exp((-seconds * 1000) / DRIVER_LIFE.armOutMs));
 
     /* The car, in the fleet's spare slot. */
@@ -448,10 +459,15 @@ export function DriveSeat({
             },
             rider,
           );
+    const pose = driverPose(life.current, asked.steer, next.steer, share, hanging.current);
     const rest: RestFrame =
       saddle ??
       (hero
-        ? lifted(heroSeatFrame(next), bounce + HERO_CAR.street.seatLiftM)
+        ? shifted(
+            lifted(heroSeatFrame(next), bounce + HERO_CAR.street.seatLiftM),
+            pose.shift,
+            next.facing,
+          )
         : model === undefined
           ? {
               origin: { x: seat.x, y: seatHeight(kind) - DRIVE_VIEW.seatDropM, z: seat.z },
@@ -490,7 +506,6 @@ export function DriveSeat({
       foot === null ? { ...HERO_DOOR, y: 0 } : { x: foot.x, y: 0, z: foot.z },
       next,
     );
-    const pose = driverPose(life.current, asked.steer, next.steer, share);
     rideRef.current =
       beats === null
         ? {

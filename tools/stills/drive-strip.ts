@@ -34,6 +34,8 @@ const STEP_MS = Number(flag('step') ?? '100');
 const LIMIT_MS = Number(flag('limit') ?? '170') * 1000;
 /** `--lens x,y,z:x,y,z`: a still lens, from and to, to look at one thing. */
 const LENS = flag('lens')?.split(':');
+/** `--tune '[{"chase.sideDeg":0},{}]'`: numbers to try, a picture of each, for `--part look`. */
+const TUNE = JSON.parse(flag('tune') ?? '[{}]') as readonly Record<string, unknown>[];
 
 interface Place {
   readonly x: number;
@@ -67,10 +69,11 @@ const PROFILE = JSON.stringify({
 
 /** What `world/transit/driveBench.ts` hangs on the window, as this reads it. */
 type Bench = typeof globalThis & {
-  __still?: { step: number; unseen: boolean };
+  __still?: { step: number; unseen: boolean; run: number };
   __drive?: {
     readonly now: () => { readonly speedMps: number; readonly x: number; readonly z: number };
     readonly load: { getState: () => { readonly stage: string } };
+    readonly tune: Record<string, unknown>;
     readonly driving: {
       getState: () => {
         readonly stage: string;
@@ -130,10 +133,19 @@ const CLOCK = `(() => {
   const raf = window.requestAnimationFrame.bind(window);
   let at = null;
   performance.now = () => at ?? real();
-  window.requestAnimationFrame = (run) => raf((t) => run(at ?? t));
+  /* A frame is let through only while there are steps left to run: between them the game waits for us. */
+  let open = true;
+  window.requestAnimationFrame = (run) => {
+    const go = (t) => (open ? run(at ?? t) : raf(go));
+    return raf(go);
+  };
   const tick = () => {
     const still = window.__still;
-    if (still) at = (at ?? real()) + still.step;
+    open = !still || still.run > 0;
+    if (still && open) {
+      at = (at ?? real()) + still.step;
+      still.run -= 1;
+    }
     raf(tick);
   };
   raf(tick);
@@ -191,40 +203,44 @@ async function main(): Promise<void> {
     );
     say('ready');
 
+    /** Lets the game run free, this much of its own time a frame. */
     const pace = async (step: number): Promise<void> => {
       await page.evaluate((ms) => {
-        (globalThis as Bench).__still = { step: ms, unseen: ms > 0 };
+        (globalThis as Bench).__still = { step: ms, unseen: true, run: Number.MAX_SAFE_INTEGER };
       }, step);
     };
-    /** Runs until `when` says so, reading once a frame at most. */
+    /** Exactly this many frames, and then it waits. */
+    const run = async (frames: number, step = STEP_MS, unseen = true): Promise<void> => {
+      await page.evaluate(
+        (still) => {
+          (globalThis as Bench).__still = still;
+        },
+        { step, unseen, run: frames },
+      );
+      await page.waitForFunction(() => (globalThis as Bench).__still?.run === 0, undefined, {
+        polling: 10,
+      });
+    };
+    /** Runs a frame at a time until `when` says so. */
     const until = async (when: (r: Reading) => boolean, spare = 20_000): Promise<Reading> => {
       let last = await read(page);
       while (!when(last) && left() > spare) {
-        await page.waitForFunction(
-          (n) =>
-            ((window as unknown as { __roomatePerf?: { frames: number } }).__roomatePerf?.frames ??
-              0) > n,
-          last.frames,
-          { polling: 16 },
-        );
+        await run(1);
         last = await read(page);
       }
       return last;
     };
     const shot = async (name: string): Promise<void> => {
-      await pace(0);
-      /* Let what was already under way be drawn, then stand still for it. */
-      const { frames } = await read(page);
-      await until((r) => r.frames > frames + 2, 5_000);
+      /* Drawn, and standing still for it: the second frame has the first one's shadows and post. */
+      await run(3, 0, false);
       const file = `${OUT}/${TAG}${KIND === 'hatchback' ? '' : `${KIND}-`}${name}-${String(W)}x${String(H)}.jpg`;
       await page.screenshot({ path: file, type: 'jpeg', quality: 86, timeout: 60_000 });
       const r = await read(page);
       say(
         `${name}: car ${String(r.carKph)} km/h, driveNow ${String(r.mapKph)}, panel ${r.panel}; ${r.held === '' ? '' : `held: ${r.held}; `}` +
           `beat ${String(r.beat)} ${r.clip}; at ${r.x.toFixed(1)}, ${r.z.toFixed(1)}; ` +
-          `${String(r.calls)} calls, ${String(r.triangles)} triangles`,
+          `${String(r.calls)} calls, ${String(r.triangles)} triangles; ${String(STEP_MS)} ms a step`,
       );
-      await pace(STEP_MS);
     };
     const getIn = async (at: Place): Promise<void> => {
       await page.evaluate(
@@ -243,12 +259,16 @@ async function main(): Promise<void> {
     const stage = (): Promise<string | undefined> =>
       page.evaluate(() => (globalThis as Bench).__drive?.driving.getState().stage);
 
-    await pace(STEP_MS);
+    await run(1);
     const cdp: CDPSession = await context.newCDPSession(page);
+    let thumbDown = false;
     const touch = async (
       type: 'touchStart' | 'touchMove' | 'touchEnd',
       at: { x: number; y: number } | null,
     ): Promise<void> => {
+      /* A thumb that is not down cannot come up. */
+      if (type === 'touchEnd' && !thumbDown) return;
+      thumbDown = type !== 'touchEnd';
       await cdp.send('Input.dispatchTouchEvent', {
         type,
         touchPoints: at === null ? [] : [{ id: 1, x: at.x, y: at.y }],
@@ -276,13 +296,13 @@ async function main(): Promise<void> {
       /* The climb has its own part: here it is run through, a contact to a frame. */
       await pace(1500);
       while ((await stage()) !== 'ready' && left() > 20_000) await page.waitForTimeout(50);
-      await pace(STEP_MS);
+      await run(1);
       say(`at the wheel at ${at.x.toFixed(1)}, ${at.z.toFixed(1)}`);
     };
     const leave = async (): Promise<void> => {
       await touch('touchEnd', null);
       await page.evaluate(() => (globalThis as Bench).__drive?.driving.getState().stepOut());
-      await page.waitForTimeout(400);
+      await run(2);
     };
 
     const play = async (part: string): Promise<void> => {
@@ -307,7 +327,7 @@ async function main(): Promise<void> {
         await page.evaluate(() => {
           (globalThis as Bench).__drive?.driving.getState().getOut(true);
         });
-        await pace(STEP_MS);
+        await run(1);
         await until((r) => r.beat < 1);
         for (const [name, beat] of [
           ['out-1-unbelt', 0.5],
@@ -335,7 +355,7 @@ async function main(): Promise<void> {
           let next = wanted[0];
           while (next !== undefined && left() > 25_000) {
             const [name, kph] = next;
-            const r = await until((now) => now.frames > start.frames && now.carKph >= 0, 20_000);
+            const r = await read(page);
             await push(r, Math.sin(at.facing), Math.cos(at.facing));
             console.log(
               `  ${String(r.carKph)} km/h at ${r.x.toFixed(1)}, ${r.z.toFixed(1)} ${r.held}`,
@@ -344,8 +364,10 @@ async function main(): Promise<void> {
               await shot(name);
               wanted.shift();
               next = wanted[0];
-            } else if (r.bumps > start.bumps || Math.abs(r.x - at.x) > 48) break;
-            else await until((now) => now.frames > r.frames);
+            } else if (r.held !== '' || r.bumps > start.bumps || Math.abs(r.x - at.x) > 48) {
+              /* Held up in a queue at the lights: another street is quicker than waiting. */
+              break;
+            } else await run(1);
           }
           if (wanted.length === 0) {
             await page.evaluate(() => {
@@ -362,7 +384,7 @@ async function main(): Promise<void> {
 
       if (part === 'turn') {
         /* Full lock at the crossing by the corner shop, at road speed: the car must stay in the picture. */
-        const at: Place = { x: 24, z: 23.2, facing: -Math.PI / 2 };
+        const at: Place = { x: 20, z: 23.2, facing: -Math.PI / 2 };
         await drivable(at);
         await touch('touchStart', centre);
         const begun = await read(page);
@@ -381,9 +403,71 @@ async function main(): Promise<void> {
             await shot(names.shift() ?? 'turn');
           }
           if (r.bumps > begun.bumps) break;
-          await until((now) => now.frames > r.frames);
+          await run(1);
         }
         if (names.length > 0) say(`never turned: ${names.join(', ')}`);
+        return;
+      }
+
+      if (part === 'held') {
+        /* Over the mid-block zebra outside home again and again: who holds him, how long, does he get his turn. */
+        for (let pass = 1; left() > 25_000; pass += 1) {
+          await drivable({ x: -24, z: 23.2, facing: -Math.PI / 2 });
+          await touch('touchStart', centre);
+          const from = await read(page);
+          let r = from;
+          let since: { readonly who: string; readonly beat: number } | null = null;
+          while (left() > 20_000 && r.x > -44) {
+            await push(r, -1, 0);
+            await run(1);
+            r = await read(page);
+            if (since !== null && r.held !== since.who) {
+              say(`  held ${(r.beat - since.beat).toFixed(1)} s by: ${since.who}`);
+              since = null;
+            }
+            if (since === null && r.held !== '') since = { who: r.held, beat: r.beat };
+          }
+          const how = r.x > -44 ? `NOT over, at ${r.x.toFixed(1)}` : 'over';
+          say(`pass ${String(pass)}: ${how} after ${(r.beat - from.beat).toFixed(1)} s`);
+          await leave();
+        }
+        return;
+      }
+
+      if (part === 'look') {
+        /* The same place standing, then the same road flat out, once for each set of numbers. */
+        const tune = async (set: Record<string, unknown>): Promise<void> => {
+          await page.evaluate((entries) => {
+            for (const [path, value] of entries) {
+              const keys = path.split('.');
+              const last = keys.pop() ?? '';
+              let at = (globalThis as Bench).__drive?.tune as Record<string, unknown>;
+              for (const key of keys) at = at[key] as Record<string, unknown>;
+              at[last] = value;
+            }
+          }, Object.entries(set));
+        };
+        await drivable(HOME);
+        for (const [i, set] of TUNE.entries()) {
+          await tune(set);
+          await run(i === 0 ? 25 : 16);
+          await shot(`look-${String(i)}-standing`);
+        }
+        await leave();
+        await drivable({ x: 72, z: 23.2, facing: -Math.PI / 2 });
+        await tune(TUNE[0] ?? {});
+        await touch('touchStart', centre);
+        let last = await read(page);
+        while (last.carKph < 43 && left() > 30_000) {
+          await push(last, -1, 0);
+          await run(1);
+          last = await read(page);
+        }
+        for (const [i, set] of TUNE.entries()) {
+          await tune(set);
+          await run(i === 0 ? 1 : 8);
+          await shot(`look-${String(i)}-at-44`);
+        }
         return;
       }
 
@@ -413,7 +497,7 @@ async function main(): Promise<void> {
             await shot('pulling-away');
           }
           if (r.bumps > begun.bumps || went(r) > 20) break;
-          await until((now) => now.frames > r.frames);
+          await run(1);
         }
         await shot('street');
         /* Off the stick and on the brake: how far it takes to stand still. */
@@ -438,13 +522,28 @@ async function main(): Promise<void> {
 
       /* `view`: at the kerb and standing, for the framing alone. */
       await drivable(HOME);
-      const settled = await read(page);
-      await until((r) => r.frames > settled.frames + 25);
+      await run(25);
       await shot('view');
+    };
+    const profile = async (part: string): Promise<void> => {
+      if (!process.argv.includes('--profile')) return play(part);
+      await cdp.send('Profiler.enable');
+      await cdp.send('Profiler.start');
+      await play(part);
+      const { profile: taken } = await cdp.send('Profiler.stop');
+      const own = new Map<string, number>();
+      const at = new Map(taken.nodes.map((node) => [node.id, node.callFrame] as const));
+      (taken.samples ?? []).forEach((id, i) => {
+        const frame = at.get(id);
+        const name = `${frame?.functionName ?? '?'} ${frame?.url.split('/').pop() ?? ''}:${String(frame?.lineNumber)}`;
+        own.set(name, (own.get(name) ?? 0) + (taken.timeDeltas?.[i] ?? 0) / 1000);
+      });
+      for (const [name, ms] of [...own].sort((a, b) => b[1] - a[1]).slice(0, 25))
+        console.log(`  ${ms.toFixed(0)} ms ${name}`);
     };
     for (const part of PARTS) {
       say(`part ${part}`);
-      await play(part);
+      await profile(part);
       await leave();
     }
   } finally {

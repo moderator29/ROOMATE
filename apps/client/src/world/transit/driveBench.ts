@@ -7,6 +7,7 @@
  * window under `?debug=1` on the dev server and nowhere else.
  */
 
+import { DRIVE_VIEW, DRIVER_LIFE } from '@roomate/content';
 import { useDriving } from '../../state/driving.ts';
 import { driveNow } from './driveNav.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
@@ -19,6 +20,8 @@ export interface DriveBench {
   readonly driving: typeof useDriving;
   /** What the map is told, to hold against the panel. */
   readonly now: typeof driveNow;
+  /** The numbers of the view and of the driver, to try others in one page load. */
+  readonly tune: { readonly chase: object; readonly life: object };
   /** Whether the world is drawn yet: `stage` is `ready` when it is. */
   readonly load: typeof useWorldLoad;
 }
@@ -29,7 +32,13 @@ declare global {
   }
 }
 
-const bench: DriveBench = { pace: 1, driving: useDriving, now: driveNow, load: useWorldLoad };
+const bench: DriveBench = {
+  pace: 1,
+  driving: useDriving,
+  now: driveNow,
+  load: useWorldLoad,
+  tune: { chase: DRIVE_VIEW.chase, life: DRIVER_LIFE },
+};
 
 if (import.meta.env.DEV && typeof window !== 'undefined' && debugEnabled()) {
   window.__drive = bench;

@@ -203,6 +203,8 @@ export const HERO_CAR = {
    * driver's door stands open as he gets in or out, seconds.
    */
   street: {
+    /** The street car's glass throws back this much of the sky: a full one put a white glint over his head. */
+    glassShine: 0.3,
     kind: 'hatchback',
     doorSeconds: 1.7,
     /** In the game the belt goes on as the door swings shut behind him. */

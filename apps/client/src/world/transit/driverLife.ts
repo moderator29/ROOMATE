@@ -32,21 +32,25 @@ export interface DriverPose {
   readonly look: { readonly yaw: number; readonly pitch: number };
   /** How far over he leans, radians to the left. */
   readonly lean: number;
+  /** How far along the seat to his door he has shifted, metres. */
+  readonly shift: number;
 }
 
 /**
  * `asked` is the wheel the thumb wants and `share` how near flat out he is.
  * The look follows the thumb and the lean follows the car, so the head leads.
+ * `out` is how far he has hung himself out of his window, 0 to 1.
  */
 export function driverPose(
   life: DriverLife,
   asked: number,
   steer: number,
   share: number,
+  out = 0,
 ): DriverPose {
   const look =
     life.mirror > 0
       ? { yaw: -L.mirrorYaw, pitch: L.mirrorPitch }
-      : { yaw: asked * L.lookYaw, pitch: 0 };
-  return { look, lean: steer * share * L.leanRad };
+      : { yaw: asked * L.lookYaw + out * (1 - share) * (1 - Math.abs(asked)) * L.outYaw, pitch: 0 };
+  return { look, lean: steer * share * L.leanRad + out * L.outRad, shift: out * L.outM };
 }

@@ -442,6 +442,7 @@ export function buildHeroCar(
     opacity: HERO_CAR.glass.opacity,
     roughness: HERO_CAR.glass.roughness,
     metalness: 0,
+    specularIntensity: paintColour === undefined ? 1 : HERO_CAR.street.glassShine,
     side: DoubleSide,
     depthWrite: false,
   });

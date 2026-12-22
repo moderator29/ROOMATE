@@ -129,6 +129,8 @@ export interface ChaseState {
   /** The way it looks, degrees, before the player's own drag. */
   readonly way: number;
   readonly pace: number;
+  /** How far it has come round to his side of the car, 0 to 1. */
+  readonly side: number;
   /** The window's shape as the lens has it: a turned phone is eased, not cut. */
   readonly aspect: number;
   /** How much of the arm is clear of walls. */
@@ -142,6 +144,7 @@ export const ON_FOOT: ChaseState = {
   share: 0,
   way: 0,
   pace: 0,
+  side: 0,
   aspect: 0,
   clear: 1,
   back: LOOK_AHEAD,
@@ -205,7 +208,10 @@ export function stepChase(last: ChaseState, input: ChaseInput, seconds: number):
   const pace = last.pace + ((calm ? 0 : input.pace) - last.pace) * by(C.paceEaseMs);
   const aspect = fresh ? input.aspect : last.aspect + (input.aspect - last.aspect) * by(C.aspectMs);
   const lens = chaseLens(aspect, pace, input.car.length);
-  const bearing = (way + round.yaw) * DEG;
+  const slow =
+    1 - smooth((Math.abs(input.speedMps) - C.sideFullMps) / (C.sideGoneMps - C.sideFullMps));
+  const side = last.side + ((calm || back.back ? 0 : slow) - last.side) * by(C.sideMs);
+  const bearing = (way + round.yaw - side * C.sideDeg) * DEG;
   const open = input.openArm(bearing, lens.backM, lens.upM);
   const clear = last.clear + (open - last.clear) * by(open < last.clear ? C.wallInMs : C.wallOutMs);
   const shot = chaseShot(
@@ -215,7 +221,7 @@ export function stepChase(last: ChaseState, input: ChaseInput, seconds: number):
     Math.min(clear, open),
   );
   return {
-    state: { share, way, pace, aspect, clear, back, round },
+    state: { share, way, pace, side, aspect, clear, back, round },
     shot,
     weight: smooth(share),
     way: way + round.yaw,

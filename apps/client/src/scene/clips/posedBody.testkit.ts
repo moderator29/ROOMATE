@@ -39,6 +39,10 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
+
+/** `furLife.ts` writes its marks under this name. */
+const FUR_ATTRIBUTE = 'roomateFur';
+
 import type { RestFrame } from '@roomate/sim';
 import { reclineFor, seatForward, seatOrigin } from '../restFit.ts';
 import { findArms } from '../pawGrip.ts';
@@ -63,6 +67,10 @@ export interface PosedBody {
 }
 
 export interface LoadedBody {
+  /** How much each of `points` is tail, 0 to 1. */
+  readonly tail: readonly number[];
+  /** His skin's triangles, three indices into `points` each. */
+  readonly triangles: readonly number[];
   /** Every clip he can play, the authored ones too. */
   readonly has: ReadonlySet<string>;
   /** The clips in the model's own file. */
@@ -181,7 +189,27 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     };
   };
 
+  /* Marked when the tail is folded (`tuckedPositions`); a body with no tail has none of it. */
+  const tail = meshes.flatMap((mesh) => {
+    const marks = mesh.geometry.getAttribute(FUR_ATTRIBUTE);
+    const { count } = mesh.geometry.getAttribute('position');
+    return Array.from(
+      { length: count },
+      (_, i) => (marks as typeof marks | undefined)?.getX(i) ?? 0,
+    );
+  });
+
+  let first = 0;
+  const triangles = meshes.flatMap((mesh) => {
+    const from = first;
+    const { index } = mesh.geometry;
+    first += mesh.geometry.getAttribute('position').count;
+    return index === null ? [] : Array.from(index.array, (i) => i + from);
+  });
+
   return {
+    tail,
+    triangles,
     has: new Set(clips.map((clip) => clip.name)),
     own: gltf.animations.map(({ name, duration }) => ({ name, seconds: duration })),
     pose: (name, seconds = 0) =>

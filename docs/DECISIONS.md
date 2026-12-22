@@ -4400,9 +4400,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 ## 22 December 2026: how a raccoon sits (lane `motion`)
 
-- **He slouches, because a straight back cannot reach.** With his knees past the front edge of a seat 0.30 high and 0.35 deep his hips stop short of the backrest. His pelvis rolls back until his own back meets the drawn slope (7 to 34 degrees in upholstery, up to 14 on anything firm), his chest gives back half of it and his head levels off.
+- **He slouches, because a straight back cannot reach.** With his knees past the front edge of a seat 0.30 high and 0.35 deep his hips stop short of the backrest. His pelvis rolls back until his own back meets the drawn slope (20 to 50 degrees in upholstery, up to 14 on anything firm), his spine gives back three quarters of it joint by joint so the small of his back fills the gap, and his head comes level.
 - **The lean is worked out per body from a measured table** (`SEAT_SPINE`), never one angle for everybody, and no body is rescaled.
 - **Sitting down takes 2.1 seconds and getting up 1.5**, 0.7 when he has already been sent somewhere. It was 0.6 and 0.45, which was a slide.
+- **How long an action takes is one table**, `ACTION_SECONDS` in content (`enter`, `leave`, `leaveHurried`), for the body and the server alike. Sleep is in it too.
+- **The cushion gives.** Upholstery's own material is pushed in and darkened where he presses (hips, thighs, back, a resting paw): one shader variant compiled with the furniture, no mesh, no texture, no draw call, and nothing run while nobody sits (`scene/seatDent.ts`).
+- **A folded tail is a short curl on the seat beside his left hip**, not up his back: the grey patch at the shoulder in the founder's picture was the tail through the shirt. One set of numbers (`FUR_LIFE.tuck*`) suits all twenty on a sofa, a chair, a bench, a stool and between a plane seat's armrests.
 - **What places a staged body runs after his clip**, called by the body itself. The rig joined the frame loop before the model did, so a clip could overwrite planted feet.
 - **Taken from `d21-bodies`, not merged:** the open sofa's model and data, `REST.seat` and `REST.cutFor`, `seatMeasure.ts` and its test, the seat part of `rest.ts` and `restFit.ts`, and the sofa points in `kindPoints.ts`. The glass house's two sofas now have their stand point on the floor in front of them.
 

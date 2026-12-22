@@ -112,7 +112,9 @@ if (uSeatCount > 0) {
   float open = 1.0;
   for (int i = 0; i < uSeatCount; i++) {
     float q = distance(vSeatAt, uSeatAt[i].xyz) / uSeatAt[i].w;
-    open *= 1.0 - uSeatHow[i].y * exp(-q * q * 1.3);
+    /* All of it under him, and gone a hand's width past his edge. */
+    float past = max(0.0, q - 0.75);
+    open *= 1.0 - uSeatHow[i].y * exp(-past * past * 6.0);
   }
   diffuseColor.rgb *= max(open, ${(1 - REST.seat.dent.shadeMost).toFixed(3)});
 }

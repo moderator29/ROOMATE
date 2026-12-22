@@ -38,3 +38,30 @@ Still wrong: listed in the report of the day.
 | Cook, wash up, clean, eat, work, phone, TV, carry, greet | Authored clips exist for most; each is started by its own caller with its own placing, and none shares approach, align, enter, act, exit or cancel                                   | sheets owed                                                                |
 
 The sheets marked owed were held back on the lead's word until sleep is accepted.
+
+## Sitting on a sofa: the gap behind him, before and after (22 December)
+
+Centimetres of air between his back and the drawn sofa of the glass house (cushion 0.30 m), sliced through the triangles of the shipped models at three heights over the cushion: 10 cm (hips), 16 cm (waist), 22 cm (the top of the backrest). Below nought he presses in, where the cushion gives. "Before" is `f30dac904`; "hole" is a height where the slice met no fur. Held by `apps/client/src/scene/clips/sofaSit.test.ts`.
+
+| Who         | Hips before | Waist before | Top before | Hips | Waist | Top  |
+| ----------- | ----------- | ------------ | ---------- | ---- | ----- | ---- |
+| boss        | 4.7         | 6.8          | 7.9        | -3.4 | -3.7  | 1.0  |
+| billpayer   | 8.9         | 4.4          | 3.7        | -1.6 | -3.4  | -1.5 |
+| freeloader  | 9.3         | 3.2          | 4.0        | -0.3 | -4.4  | -1.5 |
+| bosslady    | 10.5        | 6.7          | 5.5        | -1.9 | -4.5  | -1.5 |
+| landlord    | 9.7         | hole         | 7.8        | -1.1 | -2.8  | 0.3  |
+| cryptodegen | 5.3         | 5.7          | 7.3        | -2.4 | -3.7  | -5.7 |
+| nightowl    | 9.1         | 10.5         | 13.7       | -3.4 | -3.9  | -0.4 |
+| gymbro      | 14.9        | 14.5         | 13.4       | 3.3  | -3.1  | -0.9 |
+| rider       | 8.0         | 3.1          | 3.6        | -2.1 | -4.5  | -2.2 |
+| shopkeeper  | 8.7         | 1.2          | 3.0        | -3.3 | -4.7  | -2.0 |
+| cook        | 9.7         | 3.5          | 5.8        | -2.4 | -3.1  | 0.2  |
+| server      | 10.7        | 1.0          | 4.2        | -1.6 | -4.2  | -0.2 |
+| caretaker   | 9.3         | 2.3          | 5.9        | -2.4 | -3.0  | 0.8  |
+| meterreader | 7.8         | 3.4          | 3.0        | -2.5 | -5.3  | -2.5 |
+| nurse       | 7.6         | 5.8          | 5.5        | -1.3 | -3.6  | -1.3 |
+| student     | 10.5        | 6.6          | 5.5        | -2.0 | -4.6  | -1.6 |
+| influencer  | 8.5         | 12.7         | 15.8       | 1.5  | -0.8  | -0.2 |
+| musician    | 10.0        | hole         | 4.5        | -0.6 | -3.6  | 0.0  |
+| techbro     | 10.5        | 5.4          | 3.5        | -0.9 | -4.6  | -2.0 |
+| banker      | 7.1         | 5.1          | 3.6        | 0.0  | -4.3  | -2.9 |

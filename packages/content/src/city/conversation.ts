@@ -128,16 +128,18 @@ export const FUR_LIFE = {
   lift: 0.06,
   walkLift: 0.1,
   /**
-   * Sat down it stands up beside his hip like a cat's, off his back so the
-   * backrest is his: how much of its length, width and thickness shows, and
-   * where it stands to his left, up and forward of its root, shares of his height.
+   * Sat down it is folded in a short thick curl on the seat beside his left
+   * hip: below his waist, out of his back and his shirt, and narrow enough to
+   * fit between a plane seat's armrests (`tailClear.test.ts`). How much of its
+   * length, width and thickness shows, and where the curl is, to his left, up
+   * and ahead of its root, in shares of his height.
    */
-  tuckUp: 0.75,
-  tuckIn: 0.6,
-  tuckFlat: 0.45,
+  tuckUp: 0.35,
+  tuckIn: 0.35,
+  tuckFlat: 0.2,
   /** How sharply it folds at the root, so no fur is left half way, hanging through the seat. */
   tuckRoot: 1.6,
-  tuckTo: [0.11, -0.06, 0.07] as const,
+  tuckTo: [0.16, -0.04, -0.02] as const,
   /** An ear's twitch: how far, how quick, and how often each ear goes. */
   twitch: 0.45,
   twitchSeconds: 0.22,

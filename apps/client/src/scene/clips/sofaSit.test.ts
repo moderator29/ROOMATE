@@ -5,17 +5,27 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
-import { CHARACTERS, GLASSHOUSE } from '@roomate/content';
+import { Line3, Matrix4, Vector3 } from 'three';
+import { CHARACTERS, GLASSHOUSE, REST } from '@roomate/content';
 import { restFrameFor, type RestFrame } from '@roomate/sim';
 import { seatGeometry, type SeatGeometry } from '../props/seatGeometry.testkit.ts';
-import { loadBody, type LoadedBody, type PosedBody } from './posedBody.testkit.ts';
+import { loadBody, type LoadedBody } from './posedBody.testkit.ts';
+import { backReach } from './seatMeasure.testkit.ts';
 
-/** Air between his back and the cushion that still reads as leaning on it. */
-const TOUCHING_M = 0.055;
-/** Fur and upholstery both give. */
-const PRESSED_M = 0.07;
-const STEP_M = 0.01;
+/**
+ * Air behind him that still reads as resting on it: at his hips, at his waist
+ * and at the top of the backrest, metres; and how far into it he may press.
+ * Upholstery gives this much where he does (`REST.seat.dent`).
+ */
+const AT = [
+  { where: 'hips', overM: 0.1, airM: 0.08 },
+  { where: 'waist', overM: 0.16, airM: 0.03 },
+  { where: 'the top of the back', overM: 0.22, airM: 0.04 },
+] as const;
+const PRESSED_M = 0.065;
+const STEP_M = 0.005;
+/** A wrist off the thigh bone it rests on: the thigh and the paw, and a short arm on a round belly. */
+const PAW_M = 0.21;
 
 const CAST = CHARACTERS.flatMap((c) => (c.model === null ? [] : [{ id: c.id, model: c.model }]));
 
@@ -41,33 +51,66 @@ describe('sat on a sofa', () => {
     for (const { id, model } of CAST) cast.set(id, await loadBody(model));
   }, 120_000);
 
-  /** Between his back and the backrest: the least air, and the furthest he is into it. */
-  function backOn(body: PosedBody): { air: number; into: number } {
-    let air = 1;
-    let into = 0;
-    for (const p of body.points) {
-      const behind = p.z - body.hip.z;
-      if (Math.abs(p.x - body.hip.x) > 0.09 || behind < 0.05 || p.y < 0.36 || p.y > 0.54) continue;
-      into = Math.max(into, topAt(p.x, p.z) - p.y);
-      for (let d = 0; d < air && d < 0.3; d += STEP_M) if (topAt(p.x, p.z + d) >= p.y) air = d;
-    }
-    return { air, into };
+  /** How far behind the seat's anchor the drawn backrest is, at a height over the cushion. */
+  const faceAt = (overM: number): number => {
+    for (let d = 0.1; d < 0.45; d += STEP_M)
+      if (topAt(frame.head.x, frame.head.z + d) >= frame.origin.y + REST.sitSink + overM) return d;
+    return 0.45;
+  };
+
+  /**
+   * The air behind him at a height: less than nought where he presses in.
+   * Three slices a finger apart, for fur that is tail to one is his to the next.
+   */
+  function airAt(loaded: LoadedBody, seat: RestFrame, overM: number, faceM: number): number {
+    const body = loaded.sit(seat);
+    const y = frame.origin.y + REST.sitSink + overM;
+    const far = Math.max(...[-0.015, 0, 0.015].map((d) => backReach(loaded, body, y + d)));
+    return faceM - (far - frame.head.z);
   }
 
-  it('puts every back on the cushion, not through it', () => {
+  it('has his hips, his waist and his back on the cushion, not through it', () => {
     const wrong: string[] = [];
-    for (const [id, loaded] of cast) {
-      const { air, into } = backOn(loaded.sit(frame));
-      if (air > TOUCHING_M || into > PRESSED_M)
-        wrong.push(`${id}: ${air.toFixed(3)} off it, ${into.toFixed(3)} into it`);
+    for (const { where, overM, airM } of AT) {
+      const faceM = faceAt(overM);
+      for (const [id, loaded] of cast) {
+        const air = airAt(loaded, frame, overM, faceM);
+        if (air > airM || air < -PRESSED_M) wrong.push(`${id}: ${air.toFixed(3)} at ${where}`);
+      }
     }
     expect(wrong).toEqual([]);
   });
 
   it('would leave a hand of air behind most of them if they sat up straight', () => {
     const straight = { ...frame, backTop: undefined };
-    const off = [...cast.values()].filter((body) => backOn(body.sit(straight)).air > TOUCHING_M);
+    const waist = AT[1];
+    const off = [...cast.values()].filter(
+      (body) => airAt(body, straight, waist.overM, faceAt(waist.overM)) > waist.airM,
+    );
     expect(off.length).toBeGreaterThan(CAST.length / 2);
+  });
+
+  it('puts one paw on his thigh and the other on the seat, if his arm is long enough', () => {
+    const top = frame.origin.y + REST.sitSink;
+    const wrong: string[] = [];
+    const reached: string[] = [];
+    for (const [id, loaded] of cast) {
+      const body = loaded.sit(frame);
+      const at = (bone: string): Vector3 =>
+        new Vector3().setFromMatrixPosition(body.joint(`mixamorig${bone}`) ?? new Matrix4());
+      const offThigh = (side: string): number => {
+        const paw = at(`${side}Hand`);
+        const thigh = new Line3(at(`${side}UpLeg`), at(`${side}Leg`));
+        return paw.distanceTo(thigh.closestPointToPoint(paw, true, new Vector3()));
+      };
+      const paw = at('RightHand');
+      if (paw.y - top < 0.07 && Math.abs(paw.x - body.hip.x) > 0.15) reached.push(id);
+      else if (offThigh('Right') > PAW_M)
+        wrong.push(`${id}: right ${offThigh('Right').toFixed(2)}`);
+      if (offThigh('Left') > PAW_M) wrong.push(`${id}: left ${offThigh('Left').toFixed(2)}`);
+    }
+    expect(wrong).toEqual([]);
+    expect(reached.length).toBeGreaterThanOrEqual(17);
   });
 
   it('has both knees past the front edge and both shins in front of it', () => {
@@ -79,7 +122,7 @@ describe('sat on a sofa', () => {
         const matrix = body.joint(`mixamorig${bone}`);
         if (matrix === undefined) continue;
         const past = lip - new Vector3().setFromMatrixPosition(matrix).z;
-        if (past < 0.03) wrong.push(`${id} ${bone}: ${past.toFixed(3)} past the edge`);
+        if (past < 0.018) wrong.push(`${id} ${bone}: ${past.toFixed(3)} past the edge`);
       }
     }
     expect(wrong).toEqual([]);

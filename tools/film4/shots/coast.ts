@@ -25,7 +25,17 @@ export const COAST: readonly ActedShot[] = [
       });
       return {
         outdoor: true,
+        alone: true,
         light: { fill: 1.4 },
+        /* The sun they are looking at, on the edges of them both. */
+        sun: {
+          from: [172, 14],
+          at: [SPOT.x + 1, SPOT.y + 0.5, SPOT.z],
+          power: 3,
+          color: '#ffb48a',
+          reach: 8,
+          shadow: false,
+        },
         cam: glide(
           {
             pos: [SPOT.x + 3.2, SPOT.y + 1.1, SPOT.z + 5.4],
@@ -46,10 +56,10 @@ export const COAST: readonly ActedShot[] = [
           actor,
           {
             id: 'student',
-            x: SPOT.x - 2.6,
-            y: SPOT.y + 0.08,
-            z: SPOT.z + 1.9,
-            facing: 125,
+            x: SPOT.x + 2.2,
+            y: SPOT.y,
+            z: SPOT.z - 0.2,
+            facing: -70,
             clip: 'hands-hips',
             face: 'surprised',
             look: [SPOT.x, SPOT.y + 0.6, SPOT.z],

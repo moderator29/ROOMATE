@@ -13,14 +13,13 @@ const SUPPER = [
   bowlAt(4.85, 6.52, 'bowl-2'),
   bowlAt(5.55, 6.52, 'bowl-3'),
   bowlAt(4.15, 7.1, 'bowl-4'),
-  bowlAt(4.85, 7.1, 'bowl-5'),
-  bowlAt(5.55, 7.1, 'bowl-6'),
+  bowlAt(5.72, 6.95, 'bowl-5'),
   foodAt('bread-loaf', 4.5, 6.8, 20),
   foodAt('noodle-bowl', 5.2, 6.8),
   foodAt('block-cheese', 4.05, 6.8, 70),
   mugAt(4.45, 6.55, 'mug-1'),
-  mugAt(5.2, 7.12, 'mug-2'),
-  mugAt(5.85, 6.7, 'mug-3'),
+  mugAt(5.3, 7.1, 'mug-2'),
+  mugAt(5.8, 7.15, 'mug-3'),
 ] as const;
 
 export const HOMES: readonly ActedShot[] = [
@@ -109,27 +108,29 @@ export const HOMES: readonly ActedShot[] = [
   },
   {
     /* Supper at the Shopkeeper's: six chairs, and one of them is red. */
+    /* From the empty side of the table: every face of theirs, and all of the red chair. */
     id: 'supper',
     stage: 'acted',
     page: 'stills.html',
-    query: 'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s3',
+    query:
+      'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s2,chair-s3,fruit-table,vase-table,plant-dining',
     seconds: 3,
     at: (t) => {
       const { actor, chair } = sitting(
-        { x: 5.55, y: 0, z: 7.5, turn: 180 },
+        { x: 6.22, y: 0, z: 6.8, turn: -90 },
         { id: 'freeloader', clip: 'eat-sandwich', face: 'love-struck' },
       );
-      const him = [5.55, 0.8, 7.5] as const;
+      const him = [6.22, 0.8, 6.8] as const;
       const guest = (
-        id: 'shopkeeper' | 'banker' | 'caretaker' | 'student' | 'cook',
+        id: 'shopkeeper' | 'banker' | 'caretaker' | 'student',
         x: number,
         z: number,
         rest: Partial<StillActor>,
       ): StillActor => ({ id, x, z, facing: z < 7 ? 0 : 180, seat: 0.49, ...rest });
       return {
         cam: glide(
-          { pos: [6.75, 1.4, 5.25], look: [5, 0.68, 7.1], fov: 54 },
-          { pos: [6.6, 1.3, 5.5], look: [5.15, 0.7, 7.2], fov: 48 },
+          { pos: [5.25, 1.45, 8.8], look: [5.2, 0.72, 6.5], fov: 50 },
+          { pos: [5.45, 1.3, 8.55], look: [5.45, 0.74, 6.5], fov: 46 },
           t,
           0,
           3,
@@ -142,7 +143,6 @@ export const HOMES: readonly ActedShot[] = [
           guest('shopkeeper', 4.85, 6.05, { clip: 'seated-listen', face: 'giggle', look: him }),
           guest('caretaker', 5.55, 6.05, { clip: 'seated-argue', face: 'suspicious', look: him }),
           guest('student', 4.15, 7.55, { clip: 'seated-doze', face: 'asleep' }),
-          guest('cook', 4.85, 7.55, { clip: 'seated-argue', face: 'proud', look: him }),
         ],
       };
     },

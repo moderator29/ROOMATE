@@ -7,7 +7,7 @@ import { bowlAt, foodAt, mugAt } from '../table.ts';
 /** One of the table's four chairs is away: the flat is one short, as they told him. */
 const PAGE = {
   page: 'stills.html',
-  query: 'set=flat&hour=0.2&outside=winter&clear=chair-4,laptop-table',
+  query: 'set=flat&hour=0.2&outside=winter&clear=chair-4,laptop-table,fan-standing',
 } as const;
 
 /** The gap: the red chair in it faces the table. */
@@ -56,6 +56,9 @@ const LEFT_OVER = [
 ] as const;
 
 const LIGHT: StillSpec['light'] = { fill: 1 };
+
+/** Somebody left the lamp on over the one empty place. */
+const LEFT_ON = { power: 14, color: '#ffd9a0', height: 2.3 } as const;
 
 export const FLAT: readonly ActedShot[] = [
   {
@@ -123,7 +126,7 @@ export const FLAT: readonly ActedShot[] = [
           1.5,
           2.4,
         ),
-        chair: { at: [GAP.x, up, GAP.z], turn: GAP.turn, tilt: 4 * (1 - ease(t, 1.5, 1.75)) },
+        chair: { at: [GAP.x, up, GAP.z], turn: GAP.turn, tilt: 4 * (1 - ease(t, 1.5, 1.75)), lit: LEFT_ON },
         cast: [him, ...ASLEEP],
       };
     },
@@ -150,7 +153,7 @@ export const FLAT: readonly ActedShot[] = [
           0,
           3.6,
         ),
-        chair,
+        chair: { ...chair, lit: LEFT_ON },
         cast: [actor, ...ASLEEP],
       };
     },

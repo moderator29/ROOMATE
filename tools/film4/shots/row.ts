@@ -56,7 +56,7 @@ export const ROW: readonly ActedShot[] = [
         },
         /* Over the snow and down on its other side: first only the chair, then all of him. */
         cam: crane(
-          { pos: [s.x + 3.6, 1.45, 26.4], look: [s.x, 1.95, 18.4], fov: 20 },
+          { pos: [s.x + 3.6, 1.02, 26.4], look: [s.x, 1.85, 18.4], fov: 20 },
           [s.x + 3.8, 3.4, 23],
           { pos: [s.x + 3.3, 1.5, 20.9], look: [s.x + 0.15, 1.02, 18.3], fov: 42 },
           t,

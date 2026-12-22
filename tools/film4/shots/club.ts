@@ -1,16 +1,16 @@
 /** The Deep End: a full floor, one red chair in the light, and him asleep on it. */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { glide, sitting, type ActedShot } from '../shot.ts';
+import { crane, sitting, type ActedShot } from '../shot.ts';
 
-const SPOT = { x: 2, y: -1.15, z: -0.3, turn: -88 } as const;
+/** The widest gap between the club's own dancers: a metre and a half clear all round. */
+const SPOT = { x: -1.5, y: -1.15, z: -0.4, turn: -82 } as const;
 
 /** The ones who have noticed: a ring round the chair, turned in to it. */
 const ROUND_HIM = [
-  { id: 'cook', x: 2.95, z: -1.15, clip: 'laugh', face: 'crying-laughing' },
-  { id: 'gymbro', x: 3.05, z: 1.05, clip: 'dance-party', face: 'proud' },
-  { id: 'nightowl', x: 0.75, z: -1.95, clip: 'dance-groove', face: 'happy' },
-  { id: 'rider', x: 1.75, z: 1.35, clip: 'wave', face: 'giggle' },
+  { id: 'cook', x: -0.32, z: -0.35, clip: 'laugh', face: 'crying-laughing' },
+  { id: 'rider', x: -0.4, z: -1.5, clip: 'wave', face: 'giggle' },
+  { id: 'nightowl', x: -1.4, z: 0.9, clip: 'dance-groove', face: 'happy' },
 ] as const satisfies readonly Pick<StillActor, 'id' | 'x' | 'z' | 'clip' | 'face'>[];
 
 export const CLUB: readonly ActedShot[] = [
@@ -28,9 +28,11 @@ export const CLUB: readonly ActedShot[] = [
       });
       return {
         light: { fill: 2 },
-        cam: glide(
-          { pos: [-8.4, 2.2, 1.6], look: [3, -0.4, -0.2], fov: 44 },
-          { pos: [0.55, -0.25, 1.7], look: [2.05, -0.62, -0.3], fov: 42 },
+        /* Over their heads the whole way, and down in the gap in front of him. */
+        cam: crane(
+          { pos: [-8.6, 2.2, 1.6], look: [2, -0.4, -0.2], fov: 44 },
+          [-5.2, 2.1, -1.9],
+          { pos: [-2.75, -0.15, -1.9], look: [-1.42, -0.6, -0.4], fov: 42 },
           t,
           0.2,
           4.6,

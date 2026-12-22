@@ -345,7 +345,7 @@ export function HouseScene({
             cityWindows={homeLight?.cityWindows ?? 1}
           />
         ) : (
-          <Surround interior={interior} hour={hour} override={outsideSetting} />
+          <Surround interior={interior} hour={lightHour(hour)} override={outsideSetting} />
         )}
         {outside === 'own' ? null : (
           <Apartment

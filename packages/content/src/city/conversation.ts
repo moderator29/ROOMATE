@@ -155,6 +155,8 @@ export const FUR_LIFE = {
     tipReach: 1.5,
     tipRate: 9,
     tipDamping: 0.3,
+    /** Metres a second from which each step swings it in full. */
+    fullFrom: 0.5,
     /** Seconds: a frame longer than this moves the tail no further than this one would. */
     longestFrame: 0.1,
   },

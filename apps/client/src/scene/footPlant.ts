@@ -11,7 +11,7 @@
  * can do the same.
  */
 
-import { Quaternion, Vector3, type Object3D } from 'three';
+import { Matrix4, Quaternion, Vector3, type Object3D } from 'three';
 
 export interface FootState {
   /** Where it is planted, or where its step has got to. */
@@ -105,17 +105,22 @@ const bent = new Vector3();
 const before = new Vector3();
 const after = new Vector3();
 const turn = new Quaternion();
-const world = new Quaternion();
-const parent = new Quaternion();
+const intoParent = new Matrix4();
 
-/** Turns `bone` in the world so that `before` (a direction out of it) becomes `after`. */
+/**
+ * Turns `bone` so that `before` (a direction out of it, in the world) becomes
+ * `after`. Worked out in its parent's own space: under a build scaled
+ * unevenly the world is sheared there, and a turn read off the world matrix
+ * points the bone somewhere else.
+ */
 function swing(bone: Object3D): void {
   if (before.lengthSq() < 1e-10 || after.lengthSq() < 1e-10) return;
-  turn.setFromUnitVectors(before.normalize(), after.normalize());
-  bone.getWorldQuaternion(world);
-  world.premultiply(turn);
-  if (bone.parent === null) bone.quaternion.copy(world);
-  else bone.quaternion.copy(bone.parent.getWorldQuaternion(parent).invert().multiply(world));
+  if (bone.parent !== null) {
+    intoParent.copy(bone.parent.matrixWorld).invert();
+    before.transformDirection(intoParent);
+    after.transformDirection(intoParent);
+  }
+  bone.quaternion.premultiply(turn.setFromUnitVectors(before.normalize(), after.normalize()));
   bone.updateWorldMatrix(false, true);
 }
 

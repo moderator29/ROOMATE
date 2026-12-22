@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../characters.js';
-import { GAIT_MANNER, PLAIN_MANNER } from './manner.js';
+import { CARRY_WEIGHT, GAIT_MANNER, PLAIN_MANNER, ladenManner } from './manner.js';
 
 describe('each raccoon walks his own way', () => {
   it('has a manner for every member of the cast, inside what the shared clips can carry', () => {
@@ -13,6 +13,7 @@ describe('each raccoon walks his own way', () => {
       expect(own.long, character.id).toBeLessThanOrEqual(1.1);
       expect(Math.abs(own.lean), character.id).toBeLessThanOrEqual(8);
       expect(Math.abs(own.roll), character.id).toBeLessThanOrEqual(8);
+      expect(own.heft, character.id).toBeLessThanOrEqual(6);
       expect(Math.abs(own.head), character.id).toBeLessThanOrEqual(8);
       expect(Math.abs(own.wide), character.id).toBeLessThanOrEqual(0.04);
     }
@@ -28,6 +29,7 @@ describe('each raccoon walks his own way', () => {
     const { boss, rider, gymbro, nightowl } = GAIT_MANNER;
     /* Boss: a heavy roll. The most roll of anybody, slow, little bounce. */
     for (const character of CHARACTERS) {
+      expect(boss.heft).toBeGreaterThanOrEqual(GAIT_MANNER[character.id].heft);
       expect(boss.roll).toBeGreaterThanOrEqual(GAIT_MANNER[character.id].roll);
       /* Rider: a quick step. The quickest of anybody. */
       expect(rider.quick).toBeGreaterThanOrEqual(GAIT_MANNER[character.id].quick);
@@ -40,5 +42,21 @@ describe('each raccoon walks his own way', () => {
     }
     expect(boss.quick).toBeLessThan(1);
     expect(boss.bounce).toBeLessThan(1);
+  });
+});
+
+describe('with something heavy in his arms', () => {
+  it('leans back against it and stops swinging, and keeps his own steps', () => {
+    for (const own of Object.values(GAIT_MANNER)) {
+      const laden = ladenManner(own, CARRY_WEIGHT['bin-bag'] ?? 0);
+      expect(laden.lean).toBeLessThan(own.lean - 4);
+      expect(laden.armSwing).toBeLessThan(own.armSwing / 2);
+      expect(laden.roll).toBeGreaterThan(own.roll);
+      expect([laden.quick, laden.long, laden.wide]).toEqual([own.quick, own.long, own.wide]);
+    }
+  });
+
+  it('is nothing for a mug', () => {
+    expect(ladenManner(GAIT_MANNER.boss, CARRY_WEIGHT.mug ?? 0)).toBe(GAIT_MANNER.boss);
   });
 });

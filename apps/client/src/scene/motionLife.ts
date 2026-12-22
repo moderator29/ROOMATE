@@ -155,6 +155,8 @@ export interface LifeInput {
 
 /** A raccoon's manner on the move, worked out for one frame: shares of the plain walk, and radians. */
 export interface WalkCarriage {
+  /** How far he is into his stride, 0 to 1: full at a stroll. */
+  readonly on: number;
   readonly bounce: number;
   readonly armSwing: number;
   readonly twist: number;
@@ -170,6 +172,8 @@ export interface WalkCarriage {
   readonly chest: number;
   /** The head's own dip this moment, a beat behind the hips. */
   readonly bob: number;
+  /** The shoulders turned to slip past somebody, radians to his left. */
+  readonly slip: number;
   /** How loose the wrists are, 0 to 1: 0 with something in the paws. */
   readonly loose: number;
 }
@@ -297,7 +301,7 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   if (moving > 0.01) {
     const s = strideOf(rig, state, input.delta);
     const own = input.manner ?? null;
-    const twist = -s * life.shoulderTwist * (own?.twist ?? 1) * moving;
+    const twist = (-s * life.shoulderTwist * (own?.twist ?? 1) + (own?.slip ?? 0)) * moving;
     turnInWorld(rig.chest, UP, twist);
     turnInWorld(rig.head, UP, -twist * life.headAhead);
     for (const [index, sign] of [
@@ -311,14 +315,18 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     lift = life.bounce * (own?.bounce ?? 1) * moving * (1 - Math.abs(s) - 0.5);
     if (own !== null) {
       /* How he carries himself: the chest, the roll over each foot, the chin. */
-      turnInWorld(rig.spine, side, own.lean * moving);
-      turnInWorld(rig.spine, forward, -own.roll * moving);
-      turnInWorld(rig.chest, side, -own.chest * moving);
+      turnInWorld(rig.spine, side, own.lean * own.on);
+      turnInWorld(rig.spine, forward, -own.roll * own.on);
+      turnInWorld(rig.head, forward, own.roll * life.headSteady * own.on);
+      turnInWorld(rig.chest, side, -own.chest * own.on);
       for (const fore of rig.fore) turnInWorld(fore, side, -own.elbow * moving);
       const flop = (s - state.late) * life.wristLag;
       state.late = MathUtils.damp(state.late, s, life.wristRate, input.delta);
-      turnInWorld(rig.hand[0], side, (life.wristHang + flop) * own.loose * moving);
-      turnInWorld(rig.hand[1], side, (life.wristHang - flop) * own.loose * moving);
+      /* The arm swung ahead lets its wrist drop: the left one is ahead with the right foot. */
+      const front = life.wristFront * s;
+      const [leftHang, rightHang] = [Math.max(0, -front), Math.max(0, front)];
+      turnInWorld(rig.hand[0], side, (life.wristHang + leftHang + flop) * own.loose * own.on);
+      turnInWorld(rig.hand[1], side, (life.wristHang + rightHang - flop) * own.loose * own.on);
     }
   }
 
@@ -332,10 +340,10 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     headUp.set(0, 1, 0).applyQuaternion(headTurn);
     /* Only a nod's worth: a head read upside down must never be turned round. */
     const tip = MathUtils.clamp(Math.atan2(headUp.dot(forward), headUp.dot(UP)), -0.35, 0.35);
-    turnInWorld(rig.head, side, -tip * life.headLevel * moving);
+    turnInWorld(rig.head, side, -tip * life.headLevel * (input.manner?.on ?? moving));
     /* His own carriage of it goes on after, or the levelling takes it away. */
     const own = input.manner ?? null;
-    if (own !== null) turnInWorld(rig.head, side, (own.head + own.bob) * moving);
+    if (own !== null) turnInWorld(rig.head, side, own.head * own.on + own.bob * moving);
   }
 
   /* A look round, now and then, mostly while standing. */

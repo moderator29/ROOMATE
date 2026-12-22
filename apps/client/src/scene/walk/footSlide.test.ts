@@ -109,6 +109,32 @@ describe('planted feet stay planted', () => {
     }
   }, 180_000);
 
+  it('holds them through a hard turn at a run, wide builds and all', () => {
+    for (const character of CHARACTERS) {
+      const gltf = files.get(character.id);
+      if (gltf === undefined) throw new Error(`no ${character.id}`);
+      const he = createWalker(gltf, character);
+      he.walk(() => heldAt(MOVEMENT.runSpeed), 2);
+      const frames = he.walk(() => ({ x: 1, z: 0, run: true }), 1.2);
+      let travelled = 0;
+      for (let i = 1; i < frames.length; i += 1) {
+        for (const side of [0, 1] as const) {
+          const now = frames[i];
+          const last = frames[i - 1];
+          if (!now?.planted[side] || !last?.planted[side]) continue;
+          /* Rolling up onto the toe is not sliding: only what is flat on the floor. */
+          if (Math.min(now.balls[side].y, last.balls[side].y) > he.floorY + 0.01) continue;
+          travelled += Math.hypot(
+            now.balls[side].x - last.balls[side].x,
+            now.balls[side].z - last.balls[side].z,
+          );
+        }
+      }
+      /* Both feet, every step of it together: it was 15 cm for the Gym Bro. */
+      expect(travelled, character.id).toBeLessThan(0.06);
+    }
+  }, 60_000);
+
   it('is a line the old way of playing the clips does not pass', async () => {
     for (const id of ['boss', 'server', 'gymbro'] as const) {
       const character = CHARACTERS.find((c) => c.id === id);

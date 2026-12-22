@@ -1672,7 +1672,7 @@ export const MOTION_LIFE = {
   bounce: 0.035,
   /** How far the shoulders counter-turn against the hips while walking. */
   shoulderTwist: 0.2,
-  /** The head stays level while the body leans: share of the lean taken back. */
+  /** The head stays level while the body rolls from foot to foot: the share of the roll taken back. */
   headSteady: 0.6,
   /**
    * On the move, how much of the head's forward tip is taken back so the
@@ -1685,6 +1685,8 @@ export const MOTION_LIFE = {
   /** The wrist hangs this far, radians, and lags the swing by up to this much. */
   wristHang: 0.25,
   wristLag: 0.55,
+  /** And drops this much more at the front of the swing, so a hand is never held out flat. */
+  wristFront: 0.6,
   wristRate: 9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,

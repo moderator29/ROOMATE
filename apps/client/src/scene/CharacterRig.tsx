@@ -45,7 +45,9 @@ import {
   LOOK_SCALE,
   STRIDES,
   GAIT_FEEL,
+  CARRY_WEIGHT,
   GAIT_MANNER,
+  ladenManner,
   STAGE_FACING,
   SUNBURN_TINT,
   clampBuild,
@@ -104,7 +106,8 @@ import { ArrivingShadow } from './ArrivingShadow.tsx';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
 import { bendLegs, findLegs } from './seatedLegs.ts';
-import { bodyHere } from './bodiesHere.ts';
+import { bodiesHere, bodyHere } from './bodiesHere.ts';
+import { slipPast } from './walk/slipPast.ts';
 import { findArms, gripPaws, restPaws } from './pawGrip.ts';
 import { applyYoung, resolveYoungRig } from './youngBody.ts';
 import { clipUnder, createBedClip, placeBedClip, releaseBedClip } from './bedClip.ts';
@@ -247,6 +250,9 @@ function GlbRig({
   const headLead = useRef(0);
   /** Radians a second he is turning, to his left. */
   const turning = useRef(0);
+  /** What he carries, 0 to 1, and his shoulders turned past somebody, radians: both eased. */
+  const carriedWeight = useRef(0);
+  const slip = useRef(0);
   /** The lean his pace carries, radians, and how far a push has sat him down, metres. */
   const carried = useRef(0);
   const sunk = useRef(0);
@@ -534,6 +540,18 @@ function GlbRig({
           delta > 0 ? shortestTurn(lastFacing.current, motion.current.facing) / delta : 0;
         lastFacing.current = motion.current.facing;
         turning.current = turn;
+        carriedWeight.current = MathUtils.damp(
+          carriedWeight.current,
+          CARRY_WEIGHT[motion.current.held ?? 'mug'] ?? 0,
+          GAIT_FEEL.pass.rate,
+          delta,
+        );
+        slip.current = MathUtils.damp(
+          slip.current,
+          slipPast(motion.current, bodiesHere()),
+          GAIT_FEEL.pass.rate,
+          delta,
+        );
         /* The head goes first into a turn: it looks where he will be facing a moment on. */
         headLead.current = MathUtils.damp(
           headLead.current,
@@ -569,9 +587,10 @@ function GlbRig({
           (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
         lookAt: lookFor(motion.current) ?? leadLook(headLead.current, speed),
         manner: carriageFor(
-          GAIT_MANNER[characterId],
+          ladenManner(GAIT_MANNER[characterId], carriedWeight.current),
           walkRig.current,
           handsFree(motion.current) ? 1 : 0,
+          slip.current,
         ),
         nod: nodNow(nod.current, motion.current.nod ?? 0, delta),
         idle: stance.current,

@@ -114,15 +114,19 @@ export function carriageFor(
   manner: GaitManner,
   rig: WalkRig | null,
   loose: number,
+  slip: number,
 ): WalkCarriage | null {
   if (rig === null) return null;
   /* The left foot lands at the top of the cycle: the weight is over it a quarter on. */
   const over = Math.sin(rig.gait.phase * Math.PI * 2);
   return {
+    on: Math.min(1, rig.gait.speed / GAIT_FEEL.mannerFrom),
     bounce: manner.bounce,
     armSwing: manner.armSwing,
     twist: manner.twist,
-    lean: manner.lean * RAD,
+    lean:
+      (manner.lean + manner.heft * Math.sin((rig.gait.phase - GAIT_FEEL.heftLate) * Math.PI * 4)) *
+      RAD,
     roll: manner.roll * over * RAD,
     head: manner.head * RAD,
     /* Most half way between the walk and the run, where the blend is a trot. */
@@ -134,6 +138,7 @@ export function carriageFor(
       GAIT_FEEL.headBob *
       manner.bounce,
     loose,
+    slip,
   };
 }
 
@@ -589,8 +594,12 @@ export class WalkRig {
 
     for (let i = 0; i < 2; i += 1) {
       const leg = this.legs[i] as WalkLeg;
-      reachFoot(leg.thigh, leg.shin, leg.foot, target[i] as Vector3, ahead);
-      reachFoot(leg.thigh, leg.shin, leg.foot, target[i] as Vector3, ahead);
+      const aim = target[i] as Vector3;
+      /* A build scaled unevenly changes a bone's length as it turns, so one pass can land wide. */
+      for (let pass = 0; pass < feel.passes; pass += 1) {
+        reachFoot(leg.thigh, leg.shin, leg.foot, aim, ahead);
+        if (leg.foot.getWorldPosition(ankle).distanceTo(aim) < feel.lands * tall) break;
+      }
       const wanted = footTurn[i] as Quaternion;
       const parent = leg.foot.parent;
       if (parent !== null) wanted.premultiply(parent.getWorldQuaternion(parentTurn).invert());

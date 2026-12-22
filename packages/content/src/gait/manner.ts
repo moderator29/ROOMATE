@@ -10,6 +10,7 @@
  */
 
 import type { CharacterId } from '../characters.js';
+import type { HandTool } from '../clips/handTools.js';
 
 export interface GaitManner {
   /** Steps a second against the plain walk: over 1 is more, shorter steps. */
@@ -30,6 +31,8 @@ export interface GaitManner {
   readonly head: number;
   /** Degrees the chest is carried out ahead of him, chin and hips staying put. */
   readonly chest: number;
+  /** Degrees his weight sinks forward and comes back after each foot lands, a beat late: a belly. */
+  readonly heft: number;
   /** How heavily he starts, stops and turns: over 1 is a bigger, slower gathering and settle. */
   readonly heavy: number;
   /** How far each foot lands out to its own side, as a share of his height; under 0 is feet on a line. */
@@ -46,6 +49,7 @@ export const PLAIN_MANNER: GaitManner = {
   roll: 1.2,
   head: 0,
   chest: 0,
+  heft: 0,
   heavy: 1,
   wide: 0,
 };
@@ -56,7 +60,8 @@ export const GAIT_MANNER: Readonly<Record<CharacterId, GaitManner>> = {
   /* The heavy roll: slow steps, belly first, the weight going right over each foot. */
   boss: manner({
     quick: 0.84,
-    bounce: 0.6,
+    bounce: 0.9,
+    heft: 5,
     armSwing: 0.8,
     twist: 1.5,
     lean: -3,
@@ -132,3 +137,32 @@ export const GAIT_MANNER: Readonly<Record<CharacterId, GaitManner>> = {
   /* Measured and stiff. */
   banker: manner({ quick: 0.96, bounce: 0.6, armSwing: 0.7, twist: 0.8, head: -2 }),
 };
+
+/** How heavy what he is carrying is, 0 to 1; anything not here weighs nothing worth showing. */
+export const CARRY_WEIGHT: Partial<Record<HandTool, number>> = {
+  'bin-bag': 1,
+  basket: 0.8,
+  pot: 0.7,
+  'watering-can': 0.6,
+  rug: 0.6,
+};
+
+/**
+ * His manner with a weight in his arms, all of it at 1: he leans back
+ * against it, rolls over each foot, and nothing else of him swings.
+ */
+const LADEN = { lean: -7, roll: 1.6, head: 3, armSwing: 0.15, twist: 0.3, bounce: 0.5 } as const;
+
+export function ladenManner(own: GaitManner, weight: number): GaitManner {
+  if (weight <= 0) return own;
+  const less = (value: number, share: number): number => value * (1 + (share - 1) * weight);
+  return {
+    ...own,
+    lean: own.lean + LADEN.lean * weight,
+    head: own.head + LADEN.head * weight,
+    roll: less(own.roll, LADEN.roll),
+    armSwing: less(own.armSwing, LADEN.armSwing),
+    twist: less(own.twist, LADEN.twist),
+    bounce: less(own.bounce, LADEN.bounce),
+  };
+}

@@ -1,22 +1,23 @@
 /**
  * Photographs a raccoon walking, frame by frame, for a stepped strip:
- * `pnpm tsx tools/dev/shoot-walk.ts <baseUrl> <outDir> <character,...> <speed,...> [view] [size]`
+ * `pnpm tsx tools/dev/shoot-walk.ts <baseUrl> <outDir> <character,...> <speed,...> [view] [size] [more]`
  *
  * Ten frames across about two strides at each speed, from the dev page
  * `?walkstrip` (`apps/client/src/dev/WalkStrip.tsx`), whose clock is stepped
  * by hand so the frames are the same every run. Saved as
- * `<outDir>/<character>-<speed>-<view>-<nn>.png`. The dev server must be up.
+ * `<outDir>/<character>-<speed>-<view>-<nn>.png`. `more` is added to the page's
+ * query as it is, for `held=bin-bag` or `meet=server`. The dev server must be up.
  */
 
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const [base, outDir, characters, speeds = '2.2', view = 'side', size = '360x420'] =
+const [base, outDir, characters, speeds = '2.2', view = 'side', size = '360x420', more = ''] =
   process.argv.slice(2);
 if (base === undefined || outDir === undefined || characters === undefined) {
   console.error(
-    'Usage: tsx tools/dev/shoot-walk.ts <baseUrl> <outDir> <characters> <speeds> [view] [size]',
+    'Usage: tsx tools/dev/shoot-walk.ts <baseUrl> <outDir> <characters> <speeds> [view] [size] [more]',
   );
   process.exit(1);
 }
@@ -56,7 +57,7 @@ for (const { character, speed } of walks) {
     if (m.type() === 'error' || m.type() === 'warning') errors.push(`${m.type()}: ${m.text()}`);
   });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${base}/?walkstrip=${character}&speed=${speed}&view=${view}&step`);
+  await page.goto(`${base}/?walkstrip=${character}&speed=${speed}&view=${view}&${more}&step`);
   await page.waitForFunction(
     () => {
       window.roomateStep?.(1 / 30);

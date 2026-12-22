@@ -78,6 +78,19 @@ export const GAIT_FEEL = {
   headBob: 0.055,
   headLate: 0.09,
   /**
+   * His manner is his from this speed up, metres a second: a stroll is where
+   * a swagger is seen, so it does not wait for the trot.
+   */
+  mannerFrom: 0.5,
+  /** How far behind each landing his weight sinks, share of a stride. */
+  heftLate: 0.06,
+  /**
+   * Passing somebody close: with a body inside `reachMetres`, to one side of
+   * the way he is going, he turns the near shoulder back by up to `most`
+   * radians to slip by, eyes still ahead.
+   */
+  pass: { reachMetres: 1, most: 0.6, rate: 9 },
+  /**
    * The head leads a turn: it looks where he will be facing this many
    * seconds on, by at most `headLeadMost` radians, following at `headLeadRate`.
    */
@@ -127,6 +140,9 @@ export const GAIT_FEEL = {
     skimM: 0.03,
     /** How far past straight a planted foot may pull the leg, as a share of its length. */
     reach: 0.985,
+    /** Tries at bending a leg to its foot's place, and how near is there: metres per metre of height scale. */
+    passes: 6,
+    lands: 0.0003,
     /**
      * The most the hips come down to let a planted foot stay put, as a share of
      * the leg. Small: at 0.3 the feet held and he ran in a deep squat.

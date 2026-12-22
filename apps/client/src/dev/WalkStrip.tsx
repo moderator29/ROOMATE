@@ -2,12 +2,15 @@
  * Dev only: one raccoon really walking across a tiled floor, seen side on,
  * with a mark left wherever a foot is on the ground.
  *
- * `?walkstrip=<character>&speed=<m/s>[&start=<s>][&view=side|behind]&step`.
+ * `?walkstrip=<character>&speed=<m/s>[&start=<s>][&view=side|behind]
+ * [&held=<HandTool>][&meet=<character>]&step`.
  * He is moved by the sim's own mover, as the player is. A planted foot that
  * stays put leaves one dot; a foot that slides leaves a smear, so the picture
  * cannot flatter the walk. With `&step` the clock is the page's
  * (`window.roomateStep`), so frame n is the same frame every time; the body
  * carries `data-walk-ready` once he is loaded and the clock has started.
+ * `held` puts something in his arms; `meet` sends somebody past him the other
+ * way, close enough to brush shoulders.
  */
 
 import { Suspense, useMemo, useRef } from 'react';
@@ -18,9 +21,10 @@ import {
   Object3D,
   RepeatWrapping,
   Vector3,
+  type DirectionalLight,
   type InstancedMesh,
 } from 'three';
-import { FACE_RIGS, MOVEMENT, type CharacterId } from '@roomate/content';
+import { FACE_RIGS, HAND_TOOLS, MOVEMENT, type CharacterId, type HandTool } from '@roomate/content';
 import { stepMovement, type MoverState } from '@roomate/sim';
 import { Stepper } from './Stepper.tsx';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
@@ -30,8 +34,12 @@ import { StudioLights } from '../scene/studio/StudioLights.tsx';
 const OPEN = { boxes: [], arena: { minX: -500, maxX: 500, minZ: -500, maxZ: 500 } };
 const TILE_M = 0.25;
 const MARKS = 900;
+/** Who comes the other way: how far off to his side, and how far down the floor he starts. */
+const MEET = { asideM: 0.55, fromM: 8.5 };
 /** A ball of a foot this close to where it rests when he stands is on the ground, metres. */
 const CONTACT_M = 0.012;
+/** A lamp overhead, a little behind the camera's side, so his shadow says whether he is on the floor. */
+const LAMP = { x: -0.8, y: 5, z: -0.4, reachM: 1.6 };
 const FEET = ['mixamorigLeftToeBase', 'mixamorigRightToeBase'] as const;
 const MARK_COLOURS = ['#c2410c', '#1d4ed8'] as const;
 
@@ -58,16 +66,28 @@ function Walk({
   speed,
   start,
   view,
+  held,
+  meet,
 }: {
   readonly characterId: CharacterId;
   readonly speed: number;
   readonly start: number;
   readonly view: string;
+  readonly held: HandTool | null;
+  readonly meet: CharacterId | null;
 }): React.JSX.Element {
-  const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null });
+  const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: null, held });
+  const other = useRef<Motion>({
+    x: MEET.asideM,
+    z: MEET.fromM,
+    facing: Math.PI,
+    speed: 0,
+    action: null,
+  });
   const mover = useRef<MoverState>({ x: 0, z: 0, facing: 0, speed: 0 });
   const clock = useRef(0);
   const rest = useRef(FEET.map(() => Number.POSITIVE_INFINITY));
+  const lamp = useRef<DirectionalLight>(null);
   const marks = useRef<(InstancedMesh | null)[]>([null, null]);
   const count = useRef(FEET.map(() => 0));
   const scene = useThree((state) => state.scene);
@@ -93,6 +113,8 @@ function Walk({
     motion.current.z = mover.current.z;
     motion.current.facing = mover.current.facing;
     motion.current.speed = mover.current.speed;
+    other.current.z = MEET.fromM - mover.current.z;
+    other.current.speed = mover.current.speed;
 
     FEET.forEach((name, foot) => {
       const ball = scene.getObjectByName(name);
@@ -116,6 +138,11 @@ function Walk({
       count.current[foot] = made + 1;
     });
 
+    if (lamp.current !== null) {
+      lamp.current.position.set(LAMP.x, LAMP.y, mover.current.z + LAMP.z);
+      lamp.current.target.position.set(0, 0, mover.current.z);
+      lamp.current.target.updateMatrixWorld();
+    }
     const mid = CHARACTER_HEIGHT_M * 0.5;
     if (view === 'behind') {
       camera.position.set(mover.current.x + 1.6, 2.6, mover.current.z - 3.4);
@@ -127,6 +154,17 @@ function Walk({
 
   return (
     <>
+      <directionalLight
+        ref={lamp}
+        castShadow
+        intensity={1.4}
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-left={-LAMP.reachM}
+        shadow-camera-right={LAMP.reachM}
+        shadow-camera-top={LAMP.reachM}
+        shadow-camera-bottom={-LAMP.reachM}
+        shadow-bias={-0.0005}
+      />
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[200, 200]} />
         <meshStandardMaterial map={floor} roughness={0.9} />
@@ -146,6 +184,7 @@ function Walk({
         </instancedMesh>
       ))}
       <CharacterRig characterId={characterId} motion={motion} />
+      {meet === null ? null : <CharacterRig characterId={meet} motion={other} />}
     </>
   );
 }
@@ -173,6 +212,8 @@ export function WalkStrip({ query }: { readonly query: URLSearchParams }): React
             speed={speed}
             start={start}
             view={query.get('view') ?? 'side'}
+            held={HAND_TOOLS.find((tool) => tool === query.get('held')) ?? null}
+            meet={ids.find((id) => id === query.get('meet')) ?? null}
           />
         </Suspense>
       </Canvas>

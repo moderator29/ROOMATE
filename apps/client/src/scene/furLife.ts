@@ -377,7 +377,7 @@ export class FurDriver {
     const sway =
       Math.sin((t / f.swaySeconds) * Math.PI * 2) * f.sway * (0.35 + 0.65 * still) +
       flickShape * f.flick * this.flickSign;
-    this.follow(delta, 1 - still, body);
+    this.follow(delta, body);
     uniforms.roomateFurTail.value = sway + this.root.at;
     uniforms.roomateFurTip.value = this.tip.at - this.root.at;
     uniforms.roomateFurLift.value =
@@ -402,13 +402,14 @@ export class FurDriver {
    * swings with each step, drops back when he sets off and comes up when he
    * stops, and the tip does all of it a beat after the root and further.
    */
-  private follow(frame: number, moving: number, body: FurBody | null): void {
+  private follow(frame: number, body: FurBody | null): void {
     const f = FUR_LIFE.trail;
     /* A tab come back to is one very long frame: it is not a push, and not a thousand steps. */
     const delta = Math.min(frame, f.longestFrame);
     const speed = body?.speed ?? this.lastSpeed;
     const push = delta > 0 ? (speed - this.lastSpeed) / delta : 0;
     this.lastSpeed = speed;
+    const moving = Math.min(1, speed / f.fullFrom);
     const step = (body?.phase ?? 0) * Math.PI * 2;
     const swing = body === null ? 0 : Math.sin(step) * f.stepSway * moving;
     const turn = Math.min(f.most, Math.max(-f.most, -(body?.turn ?? 0) * f.perTurn));

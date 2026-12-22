@@ -22,6 +22,8 @@ import { stepMovement, type MoveInput, type MoverState, type Obstacles } from '@
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
 import { ClipPose } from '../clipPose.ts';
 import { gaitForSpeed, type Gait } from '../gait.ts';
+import type { GroundHeight } from '@roomate/world';
+import { FLAT, createStand, stepStand } from './ground.ts';
 import { WalkRig, type WalkManner } from './walkRig.ts';
 
 export const SKATE_HEIGHT_M = 0.025;
@@ -36,6 +38,8 @@ export interface WalkFrame {
   readonly z: number;
   readonly facing: number;
   readonly speed: number;
+  /** How high his body was stood. */
+  readonly stand: number;
   /** The clip the rig has chosen. */
   readonly clip: Gait;
   /** The balls of his feet, left then right, the world's metres. */
@@ -61,6 +65,8 @@ export interface WalkerOptions {
   readonly manner?: WalkManner;
   /** Walls to walk into; open floor without. */
   readonly obstacles?: Obstacles;
+  /** How high the floor is at a point; flat without. */
+  readonly ground?: GroundHeight;
   /** Metres a second the floor under him is moving along X, carrying him. */
   readonly floorSpeed?: number;
 }
@@ -120,13 +126,16 @@ export function createWalker(
   let current: Gait = 'idle';
   let time = 0;
   let carried = 0;
+  const stand = createStand();
   const blend = MOVEMENT.blendMs / 1000;
 
   const frame = (input: MoveInput, dt: number): WalkFrame => {
     state = stepMovement(state, input, dt, options.obstacles ?? OPEN);
     /* A floor that carries him (a lift, a train) moves the group and not the mover. */
     carried += (options.floorSpeed ?? 0) * dt;
-    outer.position.set(state.x + carried, 0, state.z);
+    const ground = options.ground ?? FLAT;
+    const stood = stepStand(stand, state, ground, dt);
+    outer.position.set(state.x + carried, stood, state.z);
     outer.rotation.y = state.facing;
     /* The same order as `CharacterRig`: the clips, the feet over them, then next frame's clip times. */
     mixer.update(dt);
@@ -135,7 +144,7 @@ export function createWalker(
       const weight = rig.weigh(dt, rig.stalled ? 0 : state.speed, state.facing);
       lean.rotation.set(weight.pitch, 0, -weight.roll);
       lean.position.y = -weight.crouch;
-      rig.plant(dt, state.facing, true);
+      rig.plant(dt, state.facing, true, ground, stood);
     }
     outer.updateMatrixWorld(true);
     clipPose.keep();
@@ -173,6 +182,7 @@ export function createWalker(
       time,
       x: state.x + carried,
       z: state.z,
+      stand: stood,
       clip: current,
       facing: state.facing,
       speed: state.speed,

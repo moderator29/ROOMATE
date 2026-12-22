@@ -41,7 +41,7 @@ export const WORLD = {
   mapLabel: 'Map of the city. Drag to look around, or press a place.',
   key: 'Not to scale. Neither is the rent.',
   pick: 'Places in the city',
-  explore: 'Go there',
+  explore: 'Find it in the game',
   previous: 'Previous place',
   next: 'Next place',
   building: 'Still being built. You can look, not touch.',

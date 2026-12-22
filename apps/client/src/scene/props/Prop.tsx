@@ -42,8 +42,8 @@ import {
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { BUILDERS } from './registry.ts';
-import { PlaceComing } from '../../perf/PlaceComing.tsx';
 import { shelvingParts } from './goodsShelving.ts';
+import { GoodsComing } from './GoodsComing.tsx';
 import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { FurnitureModelView } from './FurnitureModel.tsx';
@@ -160,6 +160,11 @@ export interface SceneryProps {
    * changes and is kept between frames (`render/stillCasters.ts`).
    */
   readonly still?: boolean;
+  /**
+   * Set for props seen from far off: each is drawn from its built parts,
+   * merged with the rest, instead of from its own model.
+   */
+  readonly plain?: boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -178,6 +183,7 @@ export function Scenery({
   walls = NO_WALLS,
   swap = NO_SWAP,
   still = false,
+  plain = false,
 }: SceneryProps): React.JSX.Element {
   const wallMeshes = useMemo(
     () => paintParts(walls.map((p) => ({ ...p, part: swapped(p.part, swap) }))),
@@ -222,7 +228,7 @@ export function Scenery({
        * part of it (a fan's blades, a lamp's light): those stay built until
        * the model carries the same names.
        */
-      const model = furnitureModelFor(object);
+      const model = plain ? undefined : furnitureModelFor(object);
       if (model !== undefined && !(animatable && built.some((part) => part.node))) {
         real.push({ object, model });
         /* The model is the fitting; the warm pool it throws on the floor stays built. */
@@ -264,7 +270,7 @@ export function Scenery({
     }
 
     return { merged: paintParts(placed), moving: [...byObject.values()], modelled: real };
-  }, [objects, structure, swap]);
+  }, [objects, plain, structure, swap]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
 
@@ -298,7 +304,7 @@ export function Scenery({
           </ModelBoundary>
         ))}
       {goods.length > 0 && (
-        <ModelBoundary name="the shop goods" fallback={<PlaceComing />} fade="once open">
+        <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
           <LateGoods objects={goods} swap={swap} still={still} />
         </ModelBoundary>
       )}

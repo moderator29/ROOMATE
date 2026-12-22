@@ -1,12 +1,9 @@
 /**
- * A district's sun, sky fill and air, from the coastal sky's state for the
- * hour (`../sea/seaSkyState.ts`), tuned for contrast: the founder's frames
- * have a hard low sun with long shadows and shade that stays cool, where an
- * even fill makes a place read as a lit box (`docs/design/VISUAL-REBOOT.md`
- * §1, cause 4). So the sun is stronger than Lane 38's coastal light, the
- * hemisphere fill and the sky's reflections weaker, and the fog starts far
- * out so the near world keeps its colour while islands and hills fade into
- * the horizon.
+ * A district's sun, sky fill and air: the city's own sun and sky for the
+ * hour (`OUTDOOR_SUN`, through `../sea/seaSkyState.ts`), the same strength
+ * and colour as on Market Row, so walking from one place to the next never
+ * changes the light. The fog starts far out so the near world keeps its
+ * colour while islands and hills fade into the horizon.
  *
  * The shadow camera follows the view, snapped to its own texels so edges
  * never crawl as the camera moves.
@@ -15,7 +12,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type DirectionalLight, Object3D, Vector3 } from 'three';
-import { DISTRICT_LIGHT } from '@roomate/content';
+import { DISTRICT_LIGHT, SKY_FILL } from '@roomate/content';
 import { seaSkyAt } from '../sea/seaSkyState.ts';
 
 export interface DistrictLightProps {
@@ -26,7 +23,7 @@ export interface DistrictLightProps {
   /** Where the fog starts and closes, metres: the district's own air. */
   readonly fogNear?: number;
   readonly fogFar?: number;
-  /** Rain over the coast, 0 to 1: the sun dims behind cloud (`SEA_WET`). */
+  /** Rain over the coast, 0 to 1: the sun dims behind cloud (`CITY_SKY_VEIL`). */
   readonly wet?: number;
 }
 
@@ -96,11 +93,11 @@ export function DistrictLight({
   return (
     <>
       <fog attach="fog" args={[sky.horizon.getHex(), fogNear, fogFar]} />
-      <hemisphereLight args={[sky.fillSky, sky.fillGround, sky.fill * L.fill]} />
+      <hemisphereLight args={[SKY_FILL.sky, SKY_FILL.ground, sky.fill]} />
       <directionalLight
         ref={light}
         color={sky.keyColour}
-        intensity={sky.keyIntensity * L.sun}
+        intensity={sky.keyIntensity}
         castShadow
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-camera-left={-reach}

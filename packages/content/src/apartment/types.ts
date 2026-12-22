@@ -142,6 +142,8 @@ export interface RestAnchor {
    */
   readonly facing: number;
   readonly pose: RestPose;
+  /** Lying, how high the drawn pillow or cushion stands over `surfaceY`, metres. */
+  readonly pillowM?: number;
 }
 
 /** Where a floating action tag or speech bubble hangs, in world metres. */
@@ -537,7 +539,7 @@ export type ObjectKind =
   | 'towel-rail';
 
 /** The interior kit's builds of an existing kind (`ObjectDef.look`). */
-export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath';
+export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'open';
 
 export interface ObjectDef {
   readonly id: string;
@@ -577,7 +579,8 @@ export interface ObjectDef {
    * Which of a kind's builds to draw: the house build when absent, or the
    * interior kit's modern one (`interior/kit.ts`). The look changes the art
    * only; the kind, its verbs and its anchors stay the same. `corner` is an
-   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower.
+   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower, `open` a
+   * sofa with nothing loose on it, so a raccoon can sit right back.
    */
   readonly look?: ObjectLook;
   /**

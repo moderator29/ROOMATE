@@ -29,6 +29,7 @@ import type { CharacterId } from '../characters.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
 import type { RoundsDef } from '../city/hospital.js';
 import { frontPoint, type UnitSlot } from './slots.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 40;
 const DEPTH = 28;
@@ -323,7 +324,7 @@ export const FORKYARD: InteriorDef = {
   cellSize: 0.25,
   rooms: [{ id: ROOM, name: 'Forkyard', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
   walls: WALLS,
-  objects: [...FITTINGS, ...TABLES],
+  objects: cutToSize([...FITTINGS, ...TABLES]),
   /* Off the escalator, looking up the aisle at the counters. */
   spawnPoints: [{ x: ESCALATOR_AT, z: DEPTH - 2.2 }],
 };

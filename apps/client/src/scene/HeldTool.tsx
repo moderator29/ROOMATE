@@ -26,6 +26,7 @@ import {
   CylinderGeometry,
   type Group,
   type Material,
+  MathUtils,
   MeshStandardMaterial,
   type Object3D,
   Quaternion,
@@ -305,13 +306,22 @@ function findBones(root: Object3D): Bones {
   };
 }
 
+/** Seconds a thing takes to be there in his paw, or gone from it. */
+const COMES_SECONDS = 0.15;
+/** The clips he stands and gets about on. */
+const OWN_FEET: ReadonlySet<string> = new Set(['idle', 'walk', 'run']);
+
 /** Which tools to draw now, from the clip playing and what he picked up. */
 export function toolsNow(
   clip: string,
   share: number,
   pickedUp: HandTool | null,
+  inHand: HandTool | null = null,
 ): readonly HeldToolDef[] {
-  if (!isAuthoredClip(clip)) return [];
+  if (!isAuthoredClip(clip)) {
+    /* Standing or walking, with what he took along still in his paw. */
+    return inHand !== null && OWN_FEET.has(clip) ? [{ tool: inHand, grip: { kind: 'right' } }] : [];
+  }
   const listed = toolsAt(clip, share);
   if (clip === 'pick-up' && pickedUp !== null && share >= PICK_UP_FROM) {
     return [...listed, { tool: pickedUp, grip: { kind: 'right' } }];
@@ -350,30 +360,49 @@ export function HeldTools({
   const scene = useThree((s) => s.scene);
   const bones = useMemo(() => (rig === null ? null : findBones(rig)), [rig]);
   const groups = useRef(new Map<HandTool, Group>());
+  /** Every tool out just now, how it is held, and how much of it is there: it comes and goes, never pops. */
+  const out = useRef(new Map<HandTool, { def: HeldToolDef; there: number }>());
   /* Only the tools in use are mounted: one re-render as a chore starts or ends. */
   const [mounted, setMounted] = useState<readonly HandTool[]>([]);
   const right = useRef(new Vector3());
   const left = useRef(new Vector3());
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const shown = new Set<HandTool>();
     const base = feet.current;
     if (bones !== null && base !== null) {
       const now = playing.current;
       const share = now.duration > 0 ? (now.time % now.duration) / now.duration : 0;
-      const defs = toolsNow(now.name, share, motion.current.held ?? null);
+      const held = toolsNow(
+        now.name,
+        share,
+        motion.current.held ?? null,
+        motion.current.inHand ?? null,
+      );
       const hasR = palm(bones.rHand, bones.rKnuckle, right.current);
       const hasL = palm(bones.lHand, bones.lKnuckle, left.current);
       const floorY = base.getWorldPosition(floorAt).y;
       const size = base.getWorldScale(axis).y;
       const facing = motion.current.facing;
       yaw.setFromAxisAngle(UP, facing);
-      for (const def of defs) {
+      for (const def of held) {
+        const one = out.current.get(def.tool);
+        out.current.set(def.tool, {
+          def,
+          there: Math.min(1, (one?.there ?? 0) + delta / COMES_SECONDS),
+        });
+      }
+      for (const [tool, one] of out.current) {
+        if (held.some((def) => def.tool === tool)) continue;
+        one.there -= delta / COMES_SECONDS;
+        if (one.there <= 0) out.current.delete(tool);
+      }
+      for (const { def, there } of out.current.values()) {
         /* Counted before it exists, so a tool not yet mounted gets mounted. */
         shown.add(def.tool);
         const group = groups.current.get(def.tool);
         if (group === undefined) continue;
-        group.scale.setScalar(size);
+        group.scale.setScalar(size * Math.max(0.01, MathUtils.smoothstep(there, 0, 1)));
         const grip = def.grip;
         if (grip.kind === 'line' && hasR && hasL) {
           upper.copy(grip.upper === 'left' ? left.current : right.current);

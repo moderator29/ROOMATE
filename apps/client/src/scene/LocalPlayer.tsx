@@ -24,7 +24,6 @@ import type { Gesture, RestFrame } from '@roomate/sim';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useProfile } from '../state/profile.ts';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -72,9 +71,10 @@ export interface LocalPlayerProps {
   /**
    * Called every frame with the predicted state, for the camera and the
    * network, and the seconds the mover was stepped by to reach it: less than
-   * the frame took, on a slow machine.
+   * the frame took, on a slow machine. `stand` is how high he is drawn
+   * standing, eased over kerbs: for the camera, never for the rules.
    */
-  readonly onMove?: (state: MoverState, steppedSeconds: number) => void;
+  readonly onMove?: (state: MoverState, steppedSeconds: number, stand: number) => void;
   /**
    * The clip to hold while the player is part way through an interaction.
    * Null when they are free; movement overrides it either way.
@@ -113,6 +113,8 @@ export interface LocalPlayerProps {
   readonly clip?: CharacterClip | null;
   /** What a pick-up has put in his paw (`PICKED_UP`). */
   readonly held?: HandTool | null;
+  /** What he has kept in it and is walking about with (`TAKEN_ALONG`). */
+  readonly inHand?: HandTool | null;
 }
 
 /** Vehicles further than this, metres, cannot be walked into this frame. */
@@ -137,9 +139,8 @@ export function LocalPlayer({
   rideRef,
   clip = null,
   held = null,
+  inHand = null,
 }: LocalPlayerProps): React.JSX.Element {
-  /* The height and build picked in the creator: his rig, not the cast member's. */
-  const build = useProfile((profile) => profile.build);
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
     x: start.x,
@@ -184,7 +185,7 @@ export function LocalPlayer({
     motion.current.speed = 0;
     motion.current.action = null;
     motion.current.rest = null;
-    onMove?.(state.current, 0);
+    onMove?.(state.current, 0, motion.current.stand ?? 0);
   }, [arrivals, onMove]);
 
   useFrame((_, delta) => {
@@ -251,24 +252,25 @@ export function LocalPlayer({
       shownFace.current = expression;
     }
     motion.current.held = held;
+    motion.current.inHand = ride ? null : inHand;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
     reportCharacters(presence, ride ? NOBODY : standing);
-    onMove?.(next, dt);
+    onMove?.(next, dt, motion.current.stand ?? 0);
   });
 
   return (
     <CharacterRig
       characterId={characterId}
       motion={motion}
-      build={build}
       worn={worn}
       carrying={carrying}
       body={body}
       player
+      makesWay
     />
   );
 }

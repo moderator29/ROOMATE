@@ -10,8 +10,9 @@ import { act, createRoot, extend, type RootStore, useThree } from '@react-three/
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, MeshStandardMaterial, type Scene, type WebGLRenderer } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
-import { beginWorld, worldReady } from '../perf/worldLoad.ts';
+import { beginWorld, placeOnItsWay, worldReady } from '../perf/worldLoad.ts';
 import { ModelBoundary, type ModelBoundaryProps, ShownAtOnce } from './ModelBoundary.tsx';
+import { usePlayerShown } from './usePlayerShown.ts';
 
 /* Before anything is imported: without a window the renderer's hooks join in later than in a browser. */
 vi.hoisted(() => {
@@ -41,6 +42,8 @@ interface Stage {
   readonly land: () => Promise<void>;
   /** The driver has built every shader asked for so far. */
   readonly built: () => Promise<void>;
+  /** The place is left. */
+  readonly leave: () => Promise<void>;
   /** One frame; what the model wore while it was drawn, or null if it was not. */
   readonly frame: (ms?: number) => Promise<{ readonly opacity: number } | null>;
 }
@@ -49,6 +52,7 @@ async function stage(
   frameloop: 'never' | 'demand',
   around: (model: ReactNode) => ReactNode = (model) => model,
   fade: ModelBoundaryProps['fade'] = true,
+  player = false,
 ): Promise<Stage> {
   const builds: (() => void)[] = [];
   let seen: { opacity: number } | null = null;
@@ -98,8 +102,15 @@ async function stage(
     size: { width: 100, height: 100, top: 0, left: 0 },
   });
   let store: RootStore | undefined;
+  const Rig = (): ReactNode =>
+    h(ModelBoundary, {
+      name: 'a raccoon',
+      fade,
+      children: h(Model),
+      onShown: usePlayerShown(player),
+    });
   await act(async () => {
-    store = root.render(around(h(ModelBoundary, { name: 'a raccoon', fade, children: h(Model) })));
+    store = root.render(around(h(Rig)));
     await Promise.resolve();
   });
   if (store === undefined) throw new Error('No scene.');
@@ -114,6 +125,11 @@ async function stage(
     built: () =>
       act(async () => {
         for (const done of builds.splice(0)) done();
+        await Promise.resolve();
+      }),
+    leave: () =>
+      act(async () => {
+        root.unmount();
         await Promise.resolve();
       }),
     frame: async (ms = 1000 / 30) => {
@@ -160,6 +176,27 @@ describe('a late model', () => {
     const after = (await page.frame(MODEL_ARRIVAL.fadeMs * 3))?.opacity ?? 1;
     expect(after).toBeGreaterThan(0);
     expect(after).toBeLessThan(0.5);
+  });
+
+  it('keeps the door shut until the player can be seen, not only until he has loaded', async () => {
+    const page = await stage('demand', undefined, true, true);
+    expect(placeOnItsWay()).toBe(true);
+    await page.land();
+    expect(await page.frame()).toBeNull();
+    expect(placeOnItsWay()).toBe(true);
+    await page.built();
+    expect(await page.frame()).not.toBeNull();
+    expect(placeOnItsWay()).toBe(false);
+  });
+
+  it('keeps no door shut for anybody else, nor for a player who has gone', async () => {
+    const other = await stage('demand');
+    expect(placeOnItsWay()).toBe(false);
+    await other.leave();
+    const player = await stage('demand', undefined, true, true);
+    expect(placeOnItsWay()).toBe(true);
+    await player.leave();
+    expect(placeOnItsWay()).toBe(false);
   });
 });
 

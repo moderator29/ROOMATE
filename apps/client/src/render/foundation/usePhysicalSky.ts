@@ -10,7 +10,7 @@ import type { Effect } from 'postprocessing';
 import { PHYSICAL_SKY, type SkyBand } from '@roomate/content';
 import { onPhone, useGraphicsTier } from '../graphicsTier.ts';
 import { loadChunk } from '../../platform/loadChunk.ts';
-import { skyAt } from '../../scene/lighting/timeOfDay.ts';
+import { outdoorSun } from '../../scene/lighting/outdoorSun.ts';
 import { HOUR_STEP } from './hooks.ts';
 import type { PhysicalSky } from './physicalSky.ts';
 
@@ -57,8 +57,8 @@ export function usePhysicalSky(
   const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
   useEffect(() => {
     if (sky === null) return;
-    const toSun = skyAt(step, [0, 0]).sunPosition;
-    sky.aim([toSun[0], toSun[1], toSun[2]]);
+    const { sun } = outdoorSun(step);
+    sky.aim([sun.x, sun.y, sun.z]);
     sky.cover(PHYSICAL_SKY.cloudCoverage[band]);
   }, [sky, step, band]);
   return sky === null ? undefined : sky.effects;

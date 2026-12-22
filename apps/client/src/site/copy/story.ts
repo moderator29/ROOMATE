@@ -7,6 +7,7 @@
  * a date it was not given.
  */
 
+import type { Writer } from './day.ts';
 import type { Status } from './sections.ts';
 
 export const FLAT = {
@@ -152,89 +153,100 @@ export const COMING = {
 } as const;
 
 /**
- * Coming back. The game counts real days: one is kept when a signed-in
- * player finishes a day in the flat. The days that pay, and how much, are
- * `DAILY_STREAK`; `story.test.ts` holds these to it.
+ * Coming back. After the first two, the days are the ones `DAILY_STREAK`
+ * marks (`story.test.ts` holds them to it), and each page is a joke, not a
+ * promise. The database function that counts real days and pays for them is
+ * not live, and it pays a wallet play does not spend, so the page says
+ * neither that a day is counted nor that one is paid.
  */
 export const TOMORROW = {
   title: 'Come back tomorrow.',
-  lede: 'Sign in, finish one day in the flat, and a page comes off. Real days. You may miss one a week.',
-  paidLabel: 'Days in a row that pay, once each',
-  after: (days: number): string => `coins, day ${String(days)}`,
+  lede: 'The flat keeps your place. Nobody keeps your milk.',
+  daysLabel: 'The days on the calendar',
   day: 'Day',
-  coins: 'coins',
   tear: 'Tear off a page of the calendar',
   pages: [
-    { day: 1, who: 'boss', coins: null, line: 'You moved in. Nobody helped with the boxes.' },
-    { day: 2, who: 'freeloader', coins: null, line: 'You came back. They acted surprised.' },
-    { day: 3, who: 'nightowl', coins: 15, line: 'Somebody made you tea. It was your tea.' },
-    { day: 7, who: 'freeloader', coins: 40, line: 'A whole week. You have a side of the sofa.' },
-    { day: 14, who: 'bosslady', coins: 90, line: 'They have started blaming you by name.' },
+    { day: 1, who: 'boss', line: 'You moved in. Nobody helped with the boxes.' },
+    { day: 2, who: 'freeloader', line: 'You came back. They acted surprised.' },
+    { day: 3, who: 'nightowl', line: 'Somebody made you tea. It was your tea.' },
+    { day: 7, who: 'freeloader', line: 'A whole week. You have a side of the sofa.' },
+    { day: 14, who: 'bosslady', line: 'They have started blaming you by name.' },
     {
       day: 30,
       who: 'boss',
-      coins: 200,
       line: 'A month. The rota has your name on it. Only yours.',
     },
-    { day: 60, who: 'nightowl', coins: 450, line: 'You know which stair creaks, and why.' },
+    { day: 60, who: 'nightowl', line: 'You know which stair creaks, and why.' },
     {
       day: 100,
       who: 'freeloader',
-      coins: 800,
       line: 'A hundred days. It was your breakfast all along.',
     },
   ],
 } as const;
 
 export interface NewsItem {
-  readonly id: string;
+  readonly id: 'upright' | 'sleet' | 'travel' | 'bosslady';
+  /** Which floor of No. 14 it was said on; the newest is at the top. */
+  readonly floor: string;
   readonly date: string;
   readonly dateTime: string;
   readonly title: string;
   readonly body: string;
-  readonly image: string;
-  /** The same picture cut upright, for the side of a desk. */
-  readonly tall?: string;
+  /** What was said about it, and which of the four in 3B said it. */
+  readonly said: string;
+  readonly by: Writer;
 }
 
 /** Real updates from the studio's own log (docs/DECISIONS.md), newest first. */
 export const NEWS = {
   title: 'Said on the stairs',
+  lede: 'Real news, one floor at a time. The lift is thinking about it.',
   /** Shown only on a story less than seven days old on the reader's own clock. */
   fresh: 'This week',
+  post: 'Not for you',
+  /** On the lift's own display. */
+  lift: 'Thinking',
   items: [
     {
       id: 'upright',
+      floor: '3',
       date: '21 December 2026',
       dateTime: '2026-12-21',
       title: 'Hold your phone however you like',
       body: 'The game now plays upright, the way a phone is held. Sideways still works.',
-      image: '/media/landing/news-upright.webp',
-      tall: '/media/landing/news-upright-tall.webp',
+      said: 'I was holding it upside down.',
+      by: 'freeloader',
     },
     {
       id: 'sleet',
+      floor: '2',
       date: '16 December 2026',
       dateTime: '2026-12-16',
       title: 'Sleet comes to the city',
-      body: 'Rain and snow now fall together, the streets go wet and grey, and nobody owns the right coat.',
-      image: '/media/landing/hero-wide.webp',
+      body: 'Rain and snow now fall together, and the streets go wet and grey.',
+      said: 'It is not rain. It is not snow. It is rude.',
+      by: 'billpayer',
     },
     {
       id: 'travel',
+      floor: '1',
       date: '16 December 2026',
       dateTime: '2026-12-16',
       title: 'Seats at raccoon knee height',
-      body: 'Trains and planes now seat every raccoon at its own size, from the check-in desk to the window seat.',
-      image: '/media/reel/check-in.webp',
+      body: 'Seats on trains and planes are now raccoon high. Both feet on the floor.',
+      said: 'My feet touch the floor. Tell nobody I cried.',
+      by: 'boss',
     },
     {
       id: 'bosslady',
+      floor: 'G',
       date: '15 December 2026',
       dateTime: '2026-12-15',
       title: 'The Boss Lady moves in',
-      body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle. The Boss is staying too.',
-      image: '/media/landing/news-bosslady.webp',
+      body: 'Flat 3B gets a fourth flatmate, a clipboard and a whistle.',
+      said: 'I have a whistle. You will hear about it.',
+      by: 'bosslady',
     },
   ] satisfies readonly NewsItem[],
 } as const;
@@ -277,6 +289,8 @@ export const FINAL = {
   title: 'Your turn.',
   turn: 'New day. Same street.',
   lede: 'They ate it again. Come and do something about it.',
+  /** On the box beside it, the second morning. */
+  box: 'This too',
   play: 'Play now',
   create: 'Create account',
   sceneLabel: 'The four flatmates in the snow outside, looking at you',

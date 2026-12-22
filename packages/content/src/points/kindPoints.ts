@@ -120,6 +120,9 @@ const standAt = (use: PointUse, clip: ClipSlot, u = 0): KindPointDef => ({
   clip,
 });
 
+/** How far up the sofa's own height the top of its cushion is drawn. */
+const SOFA_CUSHION_SHARE = 0.545;
+
 export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPointDef[]>>> = {
   /* Seats. Heights are the surfaces the props draw, measured, not guessed. */
   chair: [seat(SEAT_Y)],
@@ -135,10 +138,22 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   pouf: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   toilet: [seat(0.3, { dv: 0.05 })],
   sofa: [
-    /* Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. */
-    seat(0.43, { dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
+    /*
+     * Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. The
+     * model is fitted to the piece's height, so its cushion is a share of it.
+     */
+    seat(0, { surfaceOfHeight: SOFA_CUSHION_SHARE, dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
     /* A nap runs along it, head on one arm. */
-    { use: 'lie', u: 1, du: -0.25, v: 0, dv: 0.06, surfaceY: 0.43, facing: 270, clip: 'lie' },
+    {
+      use: 'lie',
+      u: 1,
+      du: -0.25,
+      v: 0,
+      dv: 0.06,
+      surfaceOfHeight: SOFA_CUSHION_SHARE,
+      facing: 270,
+      clip: 'lie',
+    },
   ],
   banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
   'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],

@@ -50,7 +50,7 @@ export interface SeaEnvironmentProps {
   readonly hours: number;
   /** How strongly the map lights standard materials. */
   readonly intensity?: number;
-  /** Rain over the coast, 0 to 1 (`SEA_WET`). */
+  /** Rain over the coast, 0 to 1 (`CITY_SKY_VEIL`). */
   readonly wet?: number;
 }
 

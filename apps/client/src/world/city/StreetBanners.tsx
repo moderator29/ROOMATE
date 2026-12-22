@@ -2,8 +2,8 @@
  * The city's banners and advertising (`bannerPlan.ts`, `STREET_BANNERS`),
  * drawn in a handful of calls whatever their number: the cloth banners in
  * one mesh that sways in the plants' own wind, the lit panels in another,
- * the brackets and frames in one batch of tiles, the lit edge strips in
- * another and the wires as lines. All faces share one painted atlas.
+ * the brackets and frames in one batch of tiles and the lit edge strips in
+ * another. All faces share one painted atlas.
  *
  * Light: cloth is lit by the scene and picks up a little light of its own
  * after dark (the lamps it hangs under); lit panels burn softly by day and
@@ -15,9 +15,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  Float32BufferAttribute,
-  LineBasicMaterial,
-  LineSegments,
   MeshBasicMaterial,
   MeshLambertMaterial,
   type WebGLProgramParametersWithUniforms,
@@ -29,9 +26,6 @@ import { paintBanners } from './bannerTextures.ts';
 import { TileBatch } from '../../render/TileBatch.tsx';
 import { boxTiles } from './boxTiles.ts';
 import { PLANT_WIND } from '../landscape/windMaterial.ts';
-
-/** How many straight pieces draw one sagging wire. */
-const WIRE_PIECES = 12;
 
 /**
  * Faces as one geometry. `aSway`: the face's normal in the ground plane and
@@ -149,24 +143,7 @@ export function StreetBanners({
       material: new MeshBasicMaterial({ vertexColors: true }),
     };
     edges.material.userData.roomateSnow = true;
-    const points: number[] = [];
-    for (const wire of plan.wires) {
-      const at = (t: number): readonly [number, number, number] => [
-        wire.from[0] + (wire.to[0] - wire.from[0]) * t,
-        wire.from[1] + (wire.to[1] - wire.from[1]) * t - wire.sag * 4 * t * (1 - t),
-        wire.from[2] + (wire.to[2] - wire.from[2]) * t,
-      ];
-      for (let i = 0; i < WIRE_PIECES; i += 1) {
-        points.push(...at(i / WIRE_PIECES), ...at((i + 1) / WIRE_PIECES));
-      }
-    }
-    const wireGeometry = new BufferGeometry();
-    wireGeometry.setAttribute('position', new Float32BufferAttribute(points, 3));
-    const wires = new LineSegments(
-      wireGeometry,
-      new LineBasicMaterial({ color: new Color(STREET_BANNERS.metal) }),
-    );
-    return { atlas, cloth, panel, clothShape, panelShape, metal, edges, wires };
+    return { atlas, cloth, panel, clothShape, panelShape, metal, edges };
   }, [plan]);
 
   const lit = Math.min(1, Math.max(0, night));
@@ -186,8 +163,6 @@ export function StreetBanners({
         for (const tile of tiles) tile.dispose();
         material.dispose();
       }
-      made.wires.geometry.dispose();
-      made.wires.material.dispose();
     },
     [made],
   );
@@ -197,7 +172,6 @@ export function StreetBanners({
       <mesh geometry={made.panelShape} material={made.panel} />
       <TileBatch {...made.metal} castShadow receiveShadow={false} />
       <TileBatch {...made.edges} castShadow={false} receiveShadow={false} />
-      <primitive object={made.wires} />
     </>
   );
 }

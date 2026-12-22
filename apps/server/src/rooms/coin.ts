@@ -1,30 +1,22 @@
 /**
- * Sending real Coin to the raccoon in front of you.
+ * Sending Coin to the raccoon in front of you, and asking who a player is.
  *
- * The money itself only ever moves inside Supabase's `send_coin`, the one
- * audited function that locks both wallets, checks the balance and writes
- * both ledger lines in one transaction. This server does not hold a balance,
- * does not compute one, and has no key that could move money on its own: it
- * calls `send_coin` *as the sender*, with the sender's own access token, so
- * Supabase decides who is paying exactly as it would for a call from the
- * sender's browser.
+ * The coins move through the purse (`Purse.give`), as one write, the way a
+ * gift does. This file is the part only a room can know: that the two of
+ * them are in the same place, standing close, and that the receiver is
+ * taking Coin at all. It decides whether a send may be attempted; it never
+ * moves anything.
  *
- * What the server adds is the part only it can know: that the two of them
- * are in the same place, standing close, that the receiver is taking Coin
- * at all, and which Supabase profile the raccoon in front of you really
- * belongs to. That last one is why a joining player's token is checked with
- * Supabase when they walk in — a profile id a client merely claimed would
- * let anybody steer somebody else's money to a stranger.
- *
- * Needs `SUPABASE_URL` and `SUPABASE_ANON_KEY` on the server: the project's
- * address and its public key, the same pair the client already ships. No
- * service key. Without them, sending Coin between players is refused as
- * `unavailable` and everything else works.
+ * It also asks Supabase who a signed-in player is, with the player's own
+ * access token, so a room knows which purse is theirs. That needs
+ * `SUPABASE_URL` and `SUPABASE_ANON_KEY` on the server: the project's
+ * address and its public key, the same pair the client ships. No service
+ * key. Without them nobody is signed in here, and guests play as before.
  */
 
 import { z } from 'zod';
 import { COIN_SEND } from '@roomate/content';
-import { characterIdSchema, type CharacterId, type CoinRefusal, type Reach } from '@roomate/shared';
+import type { CoinRefusal, Reach } from '@roomate/shared';
 
 export interface SupabaseLink {
   readonly url: string;
@@ -45,19 +37,16 @@ export function supabaseLinkFrom(
 }
 
 const userSchema = z.object({ id: z.uuid() });
-const balanceSchema = z.number().int().nonnegative();
-const dealtSchema = z.object({ characterId: characterIdSchema.nullable() }).loose();
-const errorSchema = z.object({ message: z.string().optional() }).loose();
 
 /** Everything the rules need to decide, and nothing that could move money. */
 export interface SendReview {
-  readonly available: boolean;
   readonly fromId: string;
   readonly toId: string;
   /** False once the receiver has left the room. */
   readonly toPresent: boolean;
-  readonly fromProfile: string | null;
-  readonly toProfile: string | null;
+  /** The purse each of them spends, or null for one that does not last. */
+  readonly fromPurse: string | null;
+  readonly toPurse: string | null;
   readonly toOpenTo: Reach;
   /** True when either of them has muted the other. */
   readonly mutedEitherWay: boolean;
@@ -74,11 +63,11 @@ export interface SendReview {
  * can fix by walking or waiting come before the things they cannot.
  */
 export function reviewCoinSend(review: SendReview): CoinRefusal | null {
-  if (!review.available) return 'unavailable';
   if (review.fromId === review.toId) return 'self';
   if (!review.toPresent) return 'gone';
-  if (review.fromProfile === null || review.toProfile === null) return 'sign-in';
-  if (review.fromProfile === review.toProfile) return 'self';
+  // Coin goes between purses that last: an account's or a guest's.
+  if (review.fromPurse === null || review.toPurse === null) return 'sign-in';
+  if (review.fromPurse === review.toPurse) return 'self';
   /*
    * The receiver's own reach, read the way the chat reads it: only `anyone`
    * is open. `friends` is closed here because this server has no friend
@@ -101,19 +90,7 @@ export function reviewCoinSend(review: SendReview): CoinRefusal | null {
   return null;
 }
 
-/** Turn what `send_coin` raised into a refusal a player can read. */
-export function refusalFromSupabase(status: number, message: string): CoinRefusal {
-  if (status === 401 || /not signed in/i.test(message)) return 'sign-in';
-  if (/not enough coin/i.test(message)) return 'short';
-  if (/yourself/i.test(message)) return 'self';
-  return 'failed';
-}
-
-export type SendOutcome =
-  | { readonly ok: true; readonly balanceMinor: number }
-  | { readonly ok: false; readonly code: CoinRefusal };
-
-/** The server's two calls to Supabase, and nothing else. */
+/** Asking Supabase who a token belongs to, and nothing else. */
 export class CoinDesk {
   readonly #link: SupabaseLink | null;
   readonly #fetch: Fetcher;
@@ -156,63 +133,6 @@ export class CoinDesk {
       return parsed.success ? parsed.data.id : null;
     } catch {
       return null;
-    }
-  }
-
-  /**
-   * The raccoon this account was dealt by the spin, or null.
-   *
-   * Asked of Supabase's `spin_state` as the player, with their own token.
-   * A signed-in player is drawn as the character the server dealt them,
-   * whatever their client claimed on joining: the spin is decided on the
-   * server so it cannot be rigged, and a room that believed the claim would
-   * undo that (`docs/design/SPIN.md` §3). Null for a guest, a player who has
-   * not spun yet, or any failure, and the claim then stands.
-   */
-  async dealtCharacter(token: string | undefined): Promise<CharacterId | null> {
-    if (this.#link === null || token === undefined) return null;
-    try {
-      const response = await this.#fetch(`${this.#link.url}/rest/v1/rpc/spin_state`, {
-        method: 'POST',
-        headers: this.#headers(token),
-        body: '{}',
-        signal: AbortSignal.timeout(COIN_SEND.timeoutMs),
-      });
-      if (!response.ok) return null;
-      const parsed = dealtSchema.safeParse(await response.json());
-      return parsed.success ? parsed.data.characterId : null;
-    } catch {
-      return null;
-    }
-  }
-
-  /** Call `send_coin` as the sender. The balance that comes back is Supabase's. */
-  async send(token: string, toProfile: string, amountMinor: number): Promise<SendOutcome> {
-    if (this.#link === null) return { ok: false, code: 'unavailable' };
-    try {
-      const response = await this.#fetch(`${this.#link.url}/rest/v1/rpc/send_coin`, {
-        method: 'POST',
-        headers: this.#headers(token),
-        body: JSON.stringify({ to_profile: toProfile, amount_minor: amountMinor }),
-        signal: AbortSignal.timeout(COIN_SEND.timeoutMs),
-      });
-      const body: unknown = await response.json().catch(() => null);
-      if (!response.ok) {
-        const error = errorSchema.safeParse(body);
-        return {
-          ok: false,
-          code: refusalFromSupabase(
-            response.status,
-            error.success ? (error.data.message ?? '') : '',
-          ),
-        };
-      }
-      const balance = balanceSchema.safeParse(body);
-      return balance.success
-        ? { ok: true, balanceMinor: balance.data }
-        : { ok: false, code: 'failed' };
-    } catch {
-      return { ok: false, code: 'failed' };
     }
   }
 }

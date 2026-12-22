@@ -26,6 +26,7 @@ import { CoinDesk, supabaseLinkFrom } from './rooms/coin.js';
 import { purseRoutes } from './purse/routes.js';
 import { Purse, setSharedPurse } from './purse/service.js';
 import { FilePurseStore, MemoryPurseStore, type PurseStore } from './purse/store.js';
+import { PostgresPurseStore, purseDatabase } from './purse/postgresStore.js';
 
 const PORT = Number(process.env['PORT'] ?? 2567);
 const ROOM_NAME = HOUSE_ROOM;
@@ -319,17 +320,24 @@ app.get('/rooms/:code', (req, res) => {
 /**
  * The purse: one balance per player, kept here and nowhere else.
  *
+ * `PURSE_DATABASE_URL` is a Postgres connection string for the purse's own
+ * role, and is what more than one server process must use. Failing that,
  * `PURSE_DIR` names a directory on a disk that outlives the process (a
- * Railway volume), and purses are files in it. Without it they are held in
+ * Railway volume), and purses are files in it: one process only. Without it they are held in
  * memory and lost on a restart, which is right for a laptop and wrong for
  * anything players use, so production says so loudly rather than quietly
  * forgetting what people earned.
  */
 function purseStore(): PurseStore {
+  // A connection string for the purse's own least-privilege role. Never the service-role key.
+  const database = process.env['PURSE_DATABASE_URL'] ?? '';
+  if (database !== '') return new PostgresPurseStore(purseDatabase(database));
   const dir = process.env['PURSE_DIR'] ?? '';
   if (dir !== '') return new FilePurseStore(dir);
   if (ORIGINS.production) {
-    console.error('PURSE_DIR is not set: purses are in memory and will not survive a restart.');
+    console.error(
+      'Neither PURSE_DATABASE_URL nor PURSE_DIR is set: purses are in memory and will not survive a restart.',
+    );
   }
   return new MemoryPurseStore();
 }

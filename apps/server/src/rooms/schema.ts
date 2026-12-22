@@ -53,12 +53,18 @@ export class PlayerState extends Schema {
   @type('boolean') liveMic = false;
 
   /**
-   * True once Supabase has confirmed who this player is. Only then can Coin
-   * be sent to them: there is a wallet behind the raccoon. Set by the server
-   * from Supabase's own answer, never from anything the client claims.
+   * True once Supabase has confirmed who this player is: an account, not a
+   * guest. Set by the server from Supabase's own answer, never from
+   * anything the client claims. Whether Coin can be sent to them is
+   * `takesCoin`.
    */
   @type('boolean') signedIn = false;
 
+  /**
+   * True when this player spends a purse that lasts, an account's or a
+   * guest's, so Coin can be sent to them. False for a visit's pocket money.
+   */
+  @type('boolean') takesCoin = false;
   /** The host wears the crown in the Roommates panel: the first player in. */
   @type('boolean') isHost = false;
 

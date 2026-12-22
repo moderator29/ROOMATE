@@ -145,7 +145,7 @@ export const PURSE_SERVER = {
    * balance is believed for, on top of the starting purse. The cap itself is
    * worked out from the wages: `honestClaimCapMinor` in `packages/sim`.
    */
-  claimDays: 7,
+  claimDays: 3,
   /** The most owned lines a claim may carry, and the most of one thing. */
   claimLines: 300,
   claimCountPerLine: 99,

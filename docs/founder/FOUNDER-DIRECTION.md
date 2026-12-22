@@ -6,7 +6,6 @@
 
 The page below is from 15 December and still holds where it does not disagree.
 
-
 This is the one page that sums up what the founder wants **now**. His own
 words are in `docs/refs/chat-prompts/` and win over this summary. When he
 says something new in the main chat, update this page the same day.

@@ -563,3 +563,19 @@ test('the shop run lets a scroll through, starting on its key', async ({ page })
   await key.waitFor({ state: 'attached' });
   expect(await key.evaluate((node) => getComputedStyle(node).touchAction)).toBe('pan-y');
 });
+
+test('nothing of the shop run is fetched until it is near', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/media/landing/race/')) asked.push(request.url());
+  });
+  await page.goto('/');
+  await page.locator('#s-final').waitFor({ state: 'attached' });
+  await page.waitForTimeout(1_500);
+  expect(asked).toEqual([]);
+  await page.locator('#s-race').evaluate((node) => {
+    node.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
+  await expect.poll(() => asked.length).toBeGreaterThan(5);
+});

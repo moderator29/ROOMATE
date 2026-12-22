@@ -307,7 +307,7 @@ function faceForward(rig: LifeRig, share: number): void {
 }
 
 /** Nobody looks past his own shoulder blade: gives back whatever is over `LOOK_AT.mostYaw`. */
-function holdNeck(rig: LifeRig, drinking: number): void {
+function holdNeck(rig: LifeRig, free: number): void {
   const { chest, head, chestAhead, faceAhead } = rig;
   if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
     return;
@@ -316,11 +316,11 @@ function holdNeck(rig: LifeRig, drinking: number): void {
   const fix = MathUtils.clamp(yaw, -LOOK_AT.mostYaw, LOOK_AT.mostYaw) - yaw;
   turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
   turnInWorld(head, UP, fix * (1 - IDLE_HEAD.neck));
-  /* Nor so far up that we look at the underside of his chin. */
+  /* Nor so far up that we look at the underside of his chin, nor down till he has no face. */
   faceNow.copy(faceAhead).applyQuaternion(head.getWorldQuaternion(headTurn));
   const up = Math.asin(MathUtils.clamp(faceNow.y, -1, 1));
-  const over = Math.max(0, up - LOOK_AT.mostUp) * (1 - drinking);
-  if (over < 1e-4) return;
+  const over = (up - MathUtils.clamp(up, -LOOK_AT.mostDown, LOOK_AT.mostUp)) * (1 - free);
+  if (Math.abs(over) < 1e-4) return;
   axisUp.crossVectors(UP, faceNow).normalize();
   turnInWorld(head, axisUp, over);
 }
@@ -592,7 +592,7 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
       -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)),
     );
   }
-  holdNeck(rig, input.sipping ?? 0);
+  holdNeck(rig, input.headActs === true ? 1 : (input.sipping ?? 0));
   return lift;
 }
 

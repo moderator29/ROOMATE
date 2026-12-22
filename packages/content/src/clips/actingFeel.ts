@@ -26,6 +26,8 @@ export const LOOK_AT = {
    * his own height sees the underside of his jaw. A drink may tip it further.
    */
   mostUp: 0.35,
+  /** And the furthest it is down: past it he is the top of a head with no face (the Bill-Payer reading, 22 December). */
+  mostDown: 0.6,
   /**
    * What is further round than the head goes, his shoulders turn towards: this
    * share of the rest, no more than `most` radians, and after the head has

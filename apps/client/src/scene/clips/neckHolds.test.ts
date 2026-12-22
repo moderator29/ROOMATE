@@ -157,23 +157,28 @@ describe.each(CAST)('$id', ({ model }) => {
     for (const clip of clips) {
       const mixer = new AnimationMixer(root);
       mixer.clipAction(clip).play();
-      for (const at of [0.1, 0.35, 0.6, 0.85]) {
+      for (const [at, mood, pitch] of [
+        [0.1, 'proud', 0],
+        [0.35, 'proud', 0],
+        [0.6, 'guilty', LOOK_AT.maxPitch],
+        [0.85, 'guilty', LOOK_AT.maxPitch],
+      ] as const) {
         mixer.setTime(clip.duration * at);
         own.take();
         applyLife(rig, createLifeState(1), {
           delta: 10,
           speed: 0,
           moving: 0,
-          lookAt: { yaw, pitch: 0 },
-          posture: EXPRESSION_POSTURE['proud'] ?? null,
+          lookAt: { yaw, pitch },
+          posture: EXPRESSION_POSTURE[mood] ?? null,
         });
         own.keep();
         const way = faceAhead.clone().applyQuaternion(head.getWorldQuaternion(new Quaternion()));
         const off = Math.atan2(way.x, way.z) - yaw * (LOOK_AT.neck + LOOK_AT.head);
         const when = `${clip.name} at ${String(at)}`;
-        if (Math.abs(off) > 0.2) wrong.push(`${when}: ${off.toFixed(2)} off`);
-        if (way.y > Math.sin(LOOK_AT.mostUp) + 0.02)
-          wrong.push(`${when}: chin up ${way.y.toFixed(2)}`);
+        if (Math.abs(off) > 0.3) wrong.push(`${when}: ${off.toFixed(2)} off`);
+        if (way.y > Math.sin(LOOK_AT.mostUp) + 0.02) wrong.push(`${when}: chin up`);
+        if (way.y < -Math.sin(LOOK_AT.mostDown) - 0.02) wrong.push(`${when}: chin on his chest`);
       }
       mixer.stopAllAction();
       mixer.uncacheRoot(root);

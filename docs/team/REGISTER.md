@@ -29,3 +29,13 @@ The founder asked for more hands on 22 December; the count moves as lanes finish
 | B       | garments      | `t22-garments`  | running: fit, stage sheets                                     |
 
 Session A is coordinated from the main session; session B by its lead (`session_01M1K9utdNpUoM9hPhTN3Pq5`).
+
+## Who is running, 22 December 10:20 UTC (this replaces the lists below where they differ)
+
+All on one model family, three sessions, 27 agents with the leads.
+
+- **Coordinator session:** frame, HUD (`d21-upright`), bodies, media, load; places, goods, walk, everyday, drive, districts (`d22-*`).
+- **Session C** (replaces session B, stopped by a usage limit): motion, world, design, commerce, controls, backend, garments (`t22-*`), lead `t22-lead`.
+- **Session D:** map, nav, life, games, areas, landing (`t23-*`), lead `t23-lead`.
+- `apps/client/src/map` belongs to `t23-map`; `apps/client/src/site` to `t23-landing`; pictures and clips to `d21-media`.
+- Merge order still to come: controls, HUD and bodies as one tree; then design, motion, world, garments; backend last.

@@ -8,9 +8,12 @@ import {
   WEARABLES,
   WEAR_SLOTS,
   equip,
+  equipIn,
   isWearable,
   isWearing,
   slotSummary,
+  slotsOf,
+  takenOffBy,
   unequip,
   wearableFor,
   wearablesForSlot,
@@ -154,5 +157,58 @@ describe('what a screen prints', () => {
   it('knows what an item is', () => {
     expect(wearableFor('dark-shades')?.slot).toBe('face');
     expect(wearableFor('instant-noodles')).toBeUndefined();
+  });
+});
+
+describe('garments, and a suit that is a top and trousers at once', () => {
+  /** A registry as it will read the day these are fitted. */
+  const FITTED = {
+    'full-suit': {
+      model: '/assets/garments/full-suit.glb',
+      slots: ['body', 'legs'],
+      released: true,
+    },
+    'hooded-top': { model: '/assets/garments/hooded-top.glb', released: true },
+    'jeans-blue': { model: '/assets/garments/jeans-blue.glb', released: true },
+  } as const;
+
+  it('puts on a catalogue garment the corner shop never listed', () => {
+    expect(equip(BARE, 'hooded-top')).toEqual({ body: 'hooded-top' });
+    expect(equip(BARE, 'jeans-blue')).toEqual({ legs: 'jeans-blue' });
+    expect(isWearing(equip(BARE, 'full-suit'), 'full-suit')).toBe(true);
+  });
+
+  it('builds an outfit from a list of ids the way the stage does', () => {
+    expect(['flat-cap', 'hooded-top', 'jeans-blue'].reduce(equip, BARE)).toEqual({
+      head: 'flat-cap',
+      body: 'hooded-top',
+      legs: 'jeans-blue',
+    });
+  });
+
+  it('a suit takes the top and the trousers off, and leaves the hat', () => {
+    const dressed = ['flat-cap', 'hooded-top', 'jeans-blue'].reduce(equip, BARE);
+    expect(takenOffBy(dressed, 'full-suit', FITTED)).toEqual(['hooded-top', 'jeans-blue']);
+    expect(equipIn(FITTED, dressed, 'full-suit')).toEqual({ head: 'flat-cap', body: 'full-suit' });
+  });
+
+  it('trousers take the whole suit off: half a suit is not worn', () => {
+    const suited = equipIn(FITTED, BARE, 'full-suit');
+    expect(takenOffBy(suited, 'jeans-blue', FITTED)).toEqual(['full-suit']);
+    expect(equipIn(FITTED, suited, 'jeans-blue')).toEqual({ legs: 'jeans-blue' });
+  });
+
+  it('a new top takes the suit off too, and the same suit again changes nothing', () => {
+    const suited = equipIn(FITTED, BARE, 'full-suit');
+    expect(equipIn(FITTED, suited, 'hooded-top')).toEqual({ body: 'hooded-top' });
+    expect(equipIn(FITTED, suited, 'full-suit')).toBe(suited);
+    expect(takenOffBy(suited, 'full-suit', FITTED)).toEqual([]);
+  });
+
+  it('knows every slot a thing fills, and none for a thing that is not worn', () => {
+    expect(slotsOf('full-suit', FITTED)).toEqual(['body', 'legs']);
+    expect(slotsOf('flat-cap', FITTED)).toEqual(['head']);
+    expect(slotsOf('instant-noodles', FITTED)).toEqual([]);
+    expect(equip(BARE, 'instant-noodles')).toBe(BARE);
   });
 });

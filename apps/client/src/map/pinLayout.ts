@@ -49,6 +49,8 @@ const EDGE = 26;
 const SEARCH = { x: 18, y: 14, reach: 108, wideReach: 216 } as const;
 /** A name keeps this far off the side of the screen, in pixels. */
 const MARGIN = 4;
+/** Under its landmark a name may slide aside or drop a line, to leave the next one's face clear. */
+const UNDER = { aside: [0, -10, 10, -20, 20, -30, 30, -40, 40], drop: [0, 14] } as const;
 /** The corner the round keys stand in, in pixels: nothing is written under them. */
 const KEYS = { width: 116, height: 66 } as const;
 /** From this width the zoom keys stand among them, one above the other. */
@@ -199,7 +201,16 @@ export function areaNames(
         const mark = toScreen(p, landmarkAt(district));
         const below = { x: mark.x, y: mark.y + 15 };
         /* Everywhere over and round it; what each spot costs decides. */
-        const spots: ScreenPoint[] = [below];
+        /* And where something stands in the way there, right over it. */
+        const ownStand = landmarkBox(mark, view.scale, district.id);
+        const over = { x: mark.x, y: ownStand.y0 - 14 };
+        const byIt: readonly ScreenPoint[] = [
+          ...UNDER.drop.flatMap((drop) =>
+            UNDER.aside.map((aside) => ({ x: below.x + aside, y: below.y + drop })),
+          ),
+          over,
+        ];
+        const spots: ScreenPoint[] = [...byIt];
         for (let y = Math.min(head.y, centre.y) - 24; y <= foot.y + 24; y += SEARCH.y)
           for (let aside = -reach; aside <= reach; aside += SEARCH.x)
             spots.push({ x: centre.x + aside, y });
@@ -214,7 +225,7 @@ export function areaNames(
           if (taken.some((other) => overlaps(other, box))) return [];
           /* Never on a neighbour: a name belongs to the district it is nearest. */
           const at = toGround(p, on);
-          const own = spot === below;
+          const own = byIt.includes(spot);
           if (!own && districts.some((other) => other !== district && closer(other, district, at)))
             return [];
           return [
@@ -226,6 +237,8 @@ export function areaNames(
                 (own ? 0 : gapTo(district, at) / 7) +
                 (!own && astray(district.id, at) ? 9 : 0) +
                 (stands.some((other) => overlaps(other, box)) ? 26 : 0) +
+                covered(box, ownStand) * 40 +
+                (spot === over ? 28 : 0) +
                 Math.hypot(on.x - below.x, on.y - below.y) / 7,
             },
           ];

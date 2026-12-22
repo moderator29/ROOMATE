@@ -54,4 +54,37 @@ describe('the ploughed snow along the kerbs', () => {
   it('noise is the same every call', () => {
     expect(snowNoise(1.3, 2.7, 0.4, 5)).toBe(snowNoise(1.3, 2.7, 0.4, 5));
   });
+
+  it('faces the sky on both sides of every street, with no sliver of it standing up', () => {
+    for (const geometry of [bank, slush]) {
+      const normals = geometry.getAttribute('normal');
+      let down = 0;
+      for (let i = 0; i < normals.count; i += 1) if (normals.getY(i) < -0.05) down += 1;
+      expect(down).toBe(0);
+    }
+  });
+
+  it('lies down at its ends: no slab of it stands up steeper than snow does', () => {
+    const position = bank.getAttribute('position');
+    const index = bank.getIndex();
+    let steepest = 0;
+    for (let i = 0; i < (index?.count ?? 0); i += 3) {
+      const at = [0, 1, 2].map((k) => index?.getX(i + k) ?? 0);
+      const [a = 0, b = 0, c = 0] = at;
+      /* Along the kerb: the drop between two samples of the same ring. */
+      for (const [p, q] of [
+        [a, b],
+        [b, c],
+        [c, a],
+      ] as const) {
+        if (Math.abs(p - q) !== KERB_SNOW.bank.rings + 4) continue;
+        const run = Math.hypot(
+          position.getX(p) - position.getX(q),
+          position.getZ(p) - position.getZ(q),
+        );
+        steepest = Math.max(steepest, Math.abs(position.getY(p) - position.getY(q)) / run);
+      }
+    }
+    expect(steepest).toBeLessThan(KERB_SNOW.bank.steepest);
+  });
 });

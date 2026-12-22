@@ -215,6 +215,17 @@ function streetStand(
   };
 }
 
+/** `spot:<x>:<z>:<degrees>`: anywhere on the Row's ground, for a repeatable still of one view. */
+function spotStand(
+  layout: DistrictLayout,
+  id: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const [x, z, degrees] = id.split(':').slice(1).map(Number);
+  if (x === undefined || z === undefined || degrees === undefined) return null;
+  if (![x, z, degrees].every(Number.isFinite)) return null;
+  return { place: layout.def.id, landing: { x, z, facing: radiansFromDegrees(degrees) } };
+}
+
 function openPlace(
   layout: DistrictLayout,
   id: string,
@@ -276,6 +287,7 @@ function openPlace(
     };
   }
   if (id.startsWith('street:')) return streetStand(layout, id);
+  if (id.startsWith('spot:')) return spotStand(layout, id);
   if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);

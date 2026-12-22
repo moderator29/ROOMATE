@@ -1,0 +1,26 @@
+/**
+ * The everyday clips, by name: the small actions of a day done with a
+ * thing in the paw (the founder, 22 December: "bottle water ... that
+ * character would pick in his hand like how human pick water and put it
+ * [to] their mouth while holding it and drinking").
+ *
+ * Names only, with nothing imported, so `clips/authored.ts` can list them
+ * beside the other families. The keys are in `handheld/clips.ts`, what is
+ * in the paw and when in `handheld/cues.ts`.
+ */
+export const EVERYDAY_CLIP_NAMES = [
+  /* A bottle of water: reach, unscrew, two drinks, cap on, put back. */
+  'drink-bottle',
+  /* The same, down the wrong pipe: coughed back, a long look at the bottle. */
+  'drink-bottle-splutter',
+] as const;
+
+export type EverydayClip = (typeof EVERYDAY_CLIP_NAMES)[number];
+
+/** What a model with no skeleton to build these on plays instead, nearest first (`CLIP_FALLBACK`). */
+export const EVERYDAY_CLIP_FALLBACK: Readonly<
+  Record<EverydayClip, readonly ('eat' | 'reach' | 'scrub' | 'stand-use')[]>
+> = {
+  'drink-bottle': ['eat', 'reach'],
+  'drink-bottle-splutter': ['eat', 'reach'],
+};

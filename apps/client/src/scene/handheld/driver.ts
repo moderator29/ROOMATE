@@ -1,0 +1,473 @@
+/**
+ * Puts the everyday things in a raccoon's paws, and his paws on the things.
+ *
+ * Run by the rig each frame after the clip has posed him
+ * (`CharacterRig.tsx`). From the clip's cues (`HANDHELD_CUES`) it works out,
+ * for each thing: where it stands when no paw has it (a spot his own arm
+ * reaches, measured off his shoulder), and where it is in the paw when one
+ * does (`HANDHELD_PROPS[...].grip`, the paw's own frame). Then, so nothing
+ * jumps:
+ *
+ * - before a paw takes a thing and as it puts one down, the arm is solved
+ *   onto it (two bones, `gripPaws`) and the paw turned to the grip, eased in
+ *   over `REACH.settleSeconds`: at the frame the thing changes owner, paw
+ *   and thing are in the same place at the same turn;
+ * - a thing kept level (a full bottle, a mug) has the paw turned so it
+ *   stands upright in the world whatever the wrist was keyed to, eased off
+ *   while it is tipped to his mouth (the tip itself is the clip's, fitted
+ *   to his own mouth as the clip is built).
+ *
+ * Everything is worked in the world, bone to bone, so it does not care how
+ * a rig's joints are oriented, and a thing is sized by the body's own
+ * scale. It draws nothing itself: each thing is a `PropView` somebody else
+ * built (`shapes.ts`, or an empty group in a test).
+ */
+
+import { Group, MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from 'three';
+import {
+  HANDHELD_CUES,
+  HANDHELD_PROPS,
+  PAW,
+  REACH,
+  bitesBy,
+  eased,
+  mirrored,
+  type ClipCues,
+  type EverydayClip,
+  type HandheldCue,
+  type HandheldPropId,
+  type HandheldSound,
+  type InPaw,
+  type Paw,
+} from '@roomate/content';
+import { gripPaws, type Arm } from '../pawGrip.ts';
+
+/** What a thing looks like right now, beyond where it is. */
+export interface PropState {
+  /** A drink's level, 0 to 1. */
+  readonly level: number;
+  /** Bites gone. */
+  readonly bites: number;
+  /** A cap off, a tube squeezed. */
+  readonly open: boolean;
+  /** 0 raw, 1 cooked, 2 burnt. */
+  readonly cooked: number;
+  readonly smoke: number;
+  readonly foam: number;
+  /** Seconds since the last splash began; infinite before the first. */
+  readonly splash: number;
+  /** Seconds into the clip. */
+  readonly seconds: number;
+}
+
+/** One thing as something drawn: a root to place, and a way to tell it its state. */
+export interface PropView {
+  readonly root: Object3D;
+  set(state: PropState): void;
+}
+
+export type PropBuilder = (prop: HandheldPropId) => PropView;
+
+interface Side {
+  readonly arm: Arm;
+  /** +1 for the right paw's own frame, -1 for the mirror. */
+  readonly sign: 1 | -1;
+}
+
+const UP = new Vector3(0, 1, 0);
+const shoulder = new Vector3();
+const elbow = new Vector3();
+const wrist = new Vector3();
+const reachDir = new Vector3();
+const fore = new Vector3();
+const fingers = new Vector3();
+const want = new Vector3();
+const offset = new Vector3();
+const yaw = new Quaternion();
+const handWorld = new Quaternion();
+const handWant = new Quaternion();
+const parentWorld = new Quaternion();
+const turn = new Quaternion();
+const axisNow = new Vector3();
+const restAt = new Vector3();
+const restTurn = new Quaternion();
+const bodyTurn = new Quaternion();
+const scaleRead = new Vector3();
+const pointAt = new Vector3();
+/** The middle of the right palm, from the wrist (`PAW`). */
+const PALM = new Vector3(-PAW.palmM, PAW.alongM, PAW.acrossM);
+const baseAt = new Vector3();
+const bodyBack = new Quaternion();
+
+/** A grip as a place and a turn three can use. */
+interface Hold {
+  readonly at: Vector3;
+  readonly turn: Quaternion;
+  readonly turnInverse: Quaternion;
+}
+
+function holdOf(grip: InPaw): Hold {
+  const up = new Vector3(...grip.up);
+  const front = new Vector3(...grip.front);
+  const q = new Quaternion().setFromRotationMatrix(
+    new Matrix4().makeBasis(new Vector3().crossVectors(up, front), up, front),
+  );
+  return { at: new Vector3(...grip.at), turn: q, turnInverse: q.clone().invert() };
+}
+
+const holds = new Map<string, Hold>();
+function holdFor(prop: HandheldPropId, paw: Paw): Hold {
+  const key = `${prop}|${paw}`;
+  const known = holds.get(key);
+  if (known !== undefined) return known;
+  const grip = HANDHELD_PROPS[prop].grip;
+  const made = holdOf(paw === 'right' ? grip : mirrored(grip));
+  holds.set(key, made);
+  return made;
+}
+
+/** 0 to 1 and back: up over `rise` before `at`, down over `fall` after it. */
+function peak(seconds: number, at: number, rise: number, fall: number): number {
+  if (seconds <= at) return MathUtils.smoothstep(seconds, at - rise, at);
+  return 1 - MathUtils.smoothstep(seconds, at, at + fall);
+}
+
+/** 1 inside any of the spans, eased over `edge` at each end, else 0. */
+function within(
+  spans: readonly (readonly [number, number])[] | undefined,
+  seconds: number,
+  edge: number,
+): number {
+  let most = 0;
+  for (const [from, to] of spans ?? []) {
+    const rise = MathUtils.smoothstep(seconds, from - edge, from);
+    const fall = 1 - MathUtils.smoothstep(seconds, to, to + edge);
+    most = Math.max(most, Math.min(rise, fall));
+  }
+  return most;
+}
+
+/** Sets a bone's turn in the world. */
+function setWorldTurn(bone: Object3D, world: Quaternion): void {
+  if (bone.parent) {
+    bone.parent.getWorldQuaternion(parentWorld);
+    bone.quaternion.copy(parentWorld.invert().multiply(world));
+  } else bone.quaternion.copy(world);
+  bone.updateMatrixWorld(true);
+}
+
+interface Placed {
+  readonly view: PropView;
+  seen: boolean;
+}
+
+export class HandheldDriver {
+  /** Everything it draws hangs here, in the world: add it to the scene. */
+  readonly holder = new Group();
+  private readonly sides: Readonly<Record<Paw, Side>> | null;
+  private readonly views = new Map<HandheldPropId, Placed>();
+  /** The reach spots, by paw, in the world: for anybody who wants to stand something under them. */
+  readonly spots: Readonly<Record<Paw, Vector3>> = { right: new Vector3(), left: new Vector3() };
+  /**
+   * The same in his own frame, read once as a clip begins: a bottle on the
+   * worktop does not slide about as he leans over it.
+   */
+  private readonly latched: Readonly<Record<Paw, Vector3>> = {
+    right: new Vector3(),
+    left: new Vector3(),
+  };
+  /** Where his paws meet in front of his middle, in the world, and in his own frame. */
+  readonly centre = new Vector3();
+  private readonly latchedCentre = new Vector3();
+  /**
+   * Whether there is a surface in front of him for things to stand on. With
+   * none (the flat's worktops are built for taller people than raccoons,
+   * and his paw does not reach them), a thing no paw has is not drawn: it
+   * comes out of the fridge in his paw at the end of the reach, and goes
+   * back the same way. Whoever builds a surface at his own height says so
+   * on the holder (`userData.surface`), as the everyday bench does.
+   */
+  private get surface(): boolean {
+    return this.holder.userData['surface'] === true;
+  }
+  /** Sounds due since the last frame. */
+  readonly due: HandheldSound[] = [];
+  private last: { clip: string; seconds: number } = { clip: '', seconds: 0 };
+
+  constructor(
+    arms: readonly Arm[],
+    private readonly build: PropBuilder,
+  ) {
+    this.holder.name = 'handheld';
+    const [left, right] = arms;
+    this.sides =
+      left === undefined || right === undefined
+        ? null
+        : { right: { arm: right, sign: 1 }, left: { arm: left, sign: -1 } };
+  }
+
+  private view(prop: HandheldPropId): Placed {
+    const known = this.views.get(prop);
+    if (known !== undefined) return known;
+    const made = { view: this.build(prop), seen: false };
+    made.view.root.name = prop;
+    made.view.root.visible = false;
+    this.holder.add(made.view.root);
+    this.views.set(prop, made);
+    return made;
+  }
+
+  /** Where this paw reaches to: the wrist's place, from its own shoulder and arm. */
+  private reach(side: Side, body: Quaternion, out: Vector3): Vector3 {
+    side.arm.upper.getWorldPosition(shoulder);
+    side.arm.fore.getWorldPosition(elbow);
+    side.arm.hand.getWorldPosition(wrist);
+    const length = shoulder.distanceTo(elbow) + elbow.distanceTo(wrist);
+    const [x, y, z] = REACH.direction;
+    reachDir
+      .set(x * side.sign, y, z)
+      .normalize()
+      .applyQuaternion(body);
+    return out.copy(shoulder).addScaledVector(reachDir, length * REACH.share);
+  }
+
+  /**
+   * A thing's place standing at a paw's spot, upright, turned about its own
+   * upright so the paw that holds it lies along the forearm reaching for it.
+   */
+  private restAtSpot(
+    side: Side,
+    hold: Hold,
+    spot: Vector3,
+    size: number,
+    at: Vector3,
+    quaternion: Quaternion,
+    palmThere = false,
+  ): void {
+    /* The forearm at full reach lies along the reach itself: the same every frame. */
+    const [rx, ry, rz] = REACH.direction;
+    fore.set(rx * side.sign, ry, rz);
+    /* The fingers' line in the thing's own frame: the paw's y, carried back through the grip. */
+    fingers.set(0, 1, 0).applyQuaternion(hold.turnInverse);
+    const facing = Math.atan2(fore.x, fore.z) - Math.atan2(fingers.x, fingers.z);
+    quaternion.setFromAxisAngle(UP, facing).premultiply(bodyTurn);
+    /* The paw's turn that holds it so, and from the wrist out to the thing's own origin. */
+    handWant.copy(quaternion).multiply(hold.turnInverse);
+    at.copy(spot).add(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handWant));
+    /* Between his paws it is the thing that goes to the spot, not the wrist: the part of it the palm is on. */
+    if (palmThere) {
+      at.sub(
+        offset
+          .set(PALM.x * side.sign, PALM.y, PALM.z)
+          .multiplyScalar(size)
+          .applyQuaternion(handWant),
+      );
+    }
+  }
+
+  /** Solves a paw onto a place and a turn, `weight` of the way. */
+  private put(side: Side, place: Vector3, turnWorld: Quaternion, weight: number): void {
+    if (weight <= 0.001) return;
+    gripPaws([side.arm], [place], weight);
+    side.arm.hand.getWorldQuaternion(handWorld);
+    handWorld.slerp(turnWorld, weight);
+    setWorldTurn(side.arm.hand, handWorld);
+  }
+
+  /** Turns the paw so the thing it holds stands upright, `weight` of the way. */
+  private level(side: Side, hold: Hold, weight: number): void {
+    if (weight <= 0.001) return;
+    side.arm.hand.getWorldQuaternion(handWorld);
+    axisNow.copy(UP).applyQuaternion(hold.turn).applyQuaternion(handWorld);
+    turn.setFromUnitVectors(axisNow, UP);
+    handWant.copy(turn).multiply(handWorld);
+    handWorld.slerp(handWant, weight);
+    setWorldTurn(side.arm.hand, handWorld);
+  }
+
+  /**
+   * One frame. `base` is the group whose origin is the floor under him; the
+   * group it hangs in is turned the way he faces, as every authored clip is
+   * keyed to face its +z.
+   */
+  update(clip: string, seconds: number, base: Object3D): void {
+    this.due.length = 0;
+    for (const placed of this.views.values()) placed.seen = false;
+    const cues: ClipCues | undefined = HANDHELD_CUES[clip as EverydayClip];
+    if (cues !== undefined && this.sides !== null) {
+      base.updateWorldMatrix(true, true);
+      const size = base.getWorldScale(scaleRead).y;
+      (base.parent ?? base).getWorldQuaternion(bodyTurn);
+      this.sounds(cues, clip, seconds);
+      const state: PropState = {
+        level: eased(cues.level, seconds, 1),
+        bites: bitesBy(cues, seconds),
+        open: cues.open !== undefined && seconds >= cues.open[0] && seconds < cues.open[1],
+        cooked: eased(cues.cooked, seconds, 0),
+        smoke: eased(cues.smoke, seconds, 0),
+        foam: eased(cues.foam, seconds, 0),
+        splash: Math.min(
+          ...(cues.splash ?? []).filter((at) => seconds >= at).map((at) => seconds - at),
+          Number.POSITIVE_INFINITY,
+        ),
+        seconds,
+      };
+      base.getWorldPosition(baseAt);
+      const began = this.last.clip !== clip || seconds < this.last.seconds;
+      for (const paw of ['right', 'left'] as const) {
+        if (began) {
+          this.reach(this.sides[paw], bodyTurn, want);
+          this.latched[paw]
+            .copy(want)
+            .sub(baseAt)
+            .applyQuaternion(bodyBack.copy(bodyTurn).invert());
+        }
+        this.spots[paw].copy(this.latched[paw]).applyQuaternion(bodyTurn).add(baseAt);
+      }
+      if (began) {
+        const { upper, fore: lower, hand } = this.sides.right.arm;
+        upper.getWorldPosition(shoulder);
+        lower.getWorldPosition(elbow);
+        hand.getWorldPosition(wrist);
+        const arm = shoulder.distanceTo(elbow) + elbow.distanceTo(wrist);
+        this.sides.left.arm.upper.getWorldPosition(want);
+        const [cx, cy, cz] = REACH.centre;
+        this.latchedCentre
+          .copy(shoulder)
+          .add(want)
+          .multiplyScalar(0.5)
+          .sub(baseAt)
+          .applyQuaternion(bodyBack.copy(bodyTurn).invert())
+          .add(offset.set(cx, cy, cz).multiplyScalar(arm));
+      }
+      this.centre.copy(this.latchedCentre).applyQuaternion(bodyTurn).add(baseAt);
+      for (const cue of cues.props) this.place(cue, cues, seconds, size, state);
+    }
+    this.last = { clip, seconds };
+    for (const placed of this.views.values()) placed.view.root.visible = placed.seen;
+  }
+
+  private sounds(cues: ClipCues, clip: string, seconds: number): void {
+    const from = this.last.clip === clip && this.last.seconds <= seconds ? this.last.seconds : -1;
+    for (const cue of cues.sounds ?? []) {
+      if (cue.at > from && cue.at <= seconds) this.due.push(cue.sound);
+    }
+  }
+
+  private spotFor(cue: HandheldCue, where: 'right' | 'left' | 'centre', out: Vector3): Vector3 {
+    if (where === 'centre') out.copy(this.centre);
+    else out.copy(this.spots[where]);
+    const shift = cue.spotShift;
+    if (shift !== undefined) out.add(offset.set(...shift).applyQuaternion(bodyTurn));
+    return out;
+  }
+
+  private place(
+    cue: HandheldCue,
+    cues: ClipCues,
+    seconds: number,
+    size: number,
+    state: PropState,
+  ): void {
+    const sides = this.sides;
+    if (sides === null) return;
+    const side = sides[cue.paw];
+    const hold = holdFor(cue.prop, cue.paw);
+    const def = HANDHELD_PROPS[cue.prop];
+    const placed = this.view(cue.prop);
+    const root = placed.view.root;
+    const take = cue.take ?? Number.NEGATIVE_INFINITY;
+    const release = cue.release ?? Number.POSITIVE_INFINITY;
+    const from = cue.from ?? 'right';
+    const to = cue.to ?? from;
+    const held = seconds >= take && seconds < release;
+    /* Where it is when no paw has it, at this end of the clip. */
+    const where = seconds < release ? from : to;
+    const nearTake = Number.isFinite(take)
+      ? peak(seconds, take, REACH.settleSeconds, REACH.leaveSeconds)
+      : 0;
+    const nearRelease = Number.isFinite(release)
+      ? peak(seconds, release, REACH.settleSeconds, REACH.leaveSeconds)
+      : 0;
+    const steady = within(cue.steadied, seconds, REACH.settleSeconds);
+    const onIt = Math.max(
+      seconds < (take + release) / 2 ? nearTake : nearRelease,
+      held ? 0 : steady,
+    );
+    const restKnown = where !== 'away' && this.rest(cue, where, cues, side, hold, size);
+    if (restKnown && onIt > 0) {
+      /* The paw that holds it there: its turn, and its wrist. */
+      handWant.copy(restTurn).multiply(hold.turnInverse);
+      want.copy(restAt).sub(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handWant));
+      this.put(side, want, handWant.clone(), onIt);
+    }
+    const present = held ? within(cue.presented, seconds, REACH.settleSeconds) * (1 - onIt) : 0;
+    if (present > 0) {
+      this.restAtSpot(side, hold, this.centre, size, restAt, restTurn, true);
+      handWant.copy(restTurn).multiply(hold.turnInverse);
+      want.copy(restAt).sub(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handWant));
+      this.put(side, want, handWant.clone(), present);
+    }
+    if (held && def.level === true) {
+      this.level(
+        side,
+        hold,
+        (1 - within(cue.tipped, seconds, REACH.tipSeconds)) * (1 - onIt) * (1 - present),
+      );
+    }
+    if (held) {
+      side.arm.hand.getWorldPosition(wrist);
+      side.arm.hand.getWorldQuaternion(handWorld);
+      root.position
+        .copy(wrist)
+        .add(offset.copy(hold.at).multiplyScalar(size).applyQuaternion(handWorld));
+      root.quaternion.copy(handWorld).multiply(hold.turn);
+    } else if (restKnown && where !== 'on' && this.surface) {
+      root.position.copy(restAt);
+      root.quaternion.copy(restTurn);
+    } else return;
+    /* For whoever builds the surface under it (the bench's worktop). */
+    root.userData['standing'] = !held;
+    root.scale.setScalar(size);
+    root.updateMatrixWorld(true);
+    placed.view.set(state);
+    placed.seen = true;
+  }
+
+  /** Works out a thing's rest place into `restAt` and `restTurn`. False if it has none to be seen at. */
+  private rest(
+    cue: HandheldCue,
+    where: 'right' | 'left' | 'centre' | 'on',
+    cues: ClipCues,
+    side: Side,
+    hold: Hold,
+    size: number,
+  ): boolean {
+    if (where === 'on') {
+      /* On the thing listed first, at the end of it that opens: a cap on its bottle. */
+      const parent = cues.props[0];
+      const view = parent === undefined ? undefined : this.views.get(parent.prop);
+      const mouth = parent === undefined ? undefined : HANDHELD_PROPS[parent.prop].mouth;
+      if (parent === undefined || view === undefined || mouth === undefined || !view.seen)
+        return false;
+      const tall = HANDHELD_PROPS[cue.prop].size[1];
+      pointAt.set(mouth.point[0], mouth.point[1] - tall, mouth.point[2]).multiplyScalar(size);
+      restAt.copy(pointAt).applyQuaternion(view.view.root.quaternion).add(view.view.root.position);
+      /*
+       * Stood on its parent's own upright, but turned about it to suit the
+       * paw that comes for it: a cap is round, and a paw made to take it
+       * from the bottle's far side cannot get there.
+       */
+      this.restAtSpot(side, hold, restAt, size, pointAt, restTurn);
+      fore.set(0, 1, 0).applyQuaternion(view.view.root.quaternion);
+      restTurn.premultiply(yaw.setFromUnitVectors(UP, fore));
+      return true;
+    }
+    this.spotFor(cue, where, pointAt);
+    this.restAtSpot(side, hold, pointAt, size, restAt, restTurn, where === 'centre');
+    if (cue.spotTurn !== undefined) {
+      restTurn.multiply(yaw.setFromAxisAngle(UP, MathUtils.degToRad(cue.spotTurn)));
+    }
+    return true;
+  }
+}

@@ -48,6 +48,7 @@ import {
 import { ACTING_CLIP_DEFS, ACTING_CLIP_FACES } from './acting.js';
 import { CHORE_CLIP_DEFS, CHORE_CLIP_FACES } from './chores.js';
 import { TRAVEL_CLIP_DEFS, TRAVEL_CLIP_FACES } from './travel.js';
+import { EVERYDAY_CLIP_DEFS, EVERYDAY_CLIP_FACES } from '../handheld/clips.js';
 
 export {
   AT_UNIT_M,
@@ -139,6 +140,18 @@ export interface AuthoredClipDef {
    * and sat a hand's width over the cushion (found on the plane, 16 December).
    */
   readonly seat?: boolean;
+  /**
+   * What `rPawToMouth` carries to his lips, for a thing that is not a can
+   * (`handheld/`): the point of it that meets them and the way it runs
+   * from the paw to that point, both in the right paw's own frame in
+   * metres (the left is the mirror), and how that line lies at his lips,
+   * in his frame. Left out, it is a can's rim (`CAN_AT_LIPS_TILT`).
+   */
+  readonly toMouth?: {
+    readonly point: readonly [number, number, number];
+    readonly axis: readonly [number, number, number];
+    readonly tilt: readonly [number, number, number];
+  };
 }
 
 /** Seconds each part trails the hips by: the overlap that gives a pose weight. */
@@ -1321,6 +1334,7 @@ export const AUTHORED_CLIP_DEFS: Readonly<Record<AuthoredClip, AuthoredClipDef>>
   ...ACTING_CLIP_DEFS,
   ...CHORE_CLIP_DEFS,
   ...TRAVEL_CLIP_DEFS,
+  ...EVERYDAY_CLIP_DEFS,
 };
 
 /**
@@ -1374,6 +1388,7 @@ export const CLIP_FACES: Partial<
   ...ACTING_CLIP_FACES,
   ...CHORE_CLIP_FACES,
   ...TRAVEL_CLIP_FACES,
+  ...EVERYDAY_CLIP_FACES,
 };
 
 /** The face a clip wears `seconds` into it, or null for none. */

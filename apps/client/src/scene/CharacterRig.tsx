@@ -83,6 +83,10 @@ import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
 import { CarriedThing } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
+import { HandheldDriver } from './handheld/driver.ts';
+import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
+import { buildProp } from './handheld/shapes.ts';
+import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import {
   applyFade,
@@ -259,6 +263,11 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
+  const handheld = useMemo(
+    () => (arms.length === 2 ? new HandheldDriver(arms, buildProp) : null),
+    [arms],
+  );
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
   const spine = useMemo(() => {
@@ -572,6 +581,10 @@ function GlbRig({
         lean.current?.updateMatrixWorld(true);
         gripPaws(arms, grip, gripWeight.current);
       }
+      if (handheld !== null && lean.current && handheldReady()) {
+        handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);
+        if (player) for (const sound of handheld.due) playSound(sound);
+      }
       clipPose.keep();
     }
 
@@ -751,6 +764,7 @@ function GlbRig({
     <group ref={lean}>
       <primitive ref={wrapper} object={scene} />
       <HeldTools rig={scene} feet={lean} motion={motion} playing={nowPlaying} />
+      <HandheldProps driver={handheld} />
     </group>
   );
 }

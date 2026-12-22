@@ -1,0 +1,116 @@
+/**
+ * What can happen when a raccoon uses an everyday thing: the flat's
+ * interaction it belongs to, and the ways it can go. Mostly it goes well.
+ * Now and then it goes wrong in a small, funny, harmless way
+ * (`docs/founder/COMEDY-LIBRARY.md`): the water goes down the wrong pipe.
+ *
+ * The sim rolls one outcome when the action starts (`interact/handheld.ts`,
+ * seeded); the body plays that outcome's clip, the needs take its deltas
+ * on top of the interaction's own, and he says its line as he finishes.
+ * Weights are shares of the whole, tuned so a mishap is a surprise: about
+ * one drink in seven.
+ */
+
+import { CLOCK } from '../clock.js';
+import type { NeedKey } from '../needs.js';
+import { EVERYDAY_CLIP_DEFS } from './clips.js';
+import type { EverydayClip } from './names.js';
+import type { HandheldPropId } from './props.js';
+
+export interface HandheldOutcome {
+  readonly id: string;
+  /** Its share of the rolls, against the others in the flow. */
+  readonly weight: number;
+  readonly clip: EverydayClip;
+  /** Added to the interaction's own need changes. */
+  readonly needDeltas?: Partial<Record<NeedKey, number>>;
+  /** Added to the interaction's own mess: a spill is the flat's problem too. */
+  readonly cleanlinessDelta?: number;
+  /** What he says as he finishes. Twelve words or fewer. */
+  readonly line?: string;
+}
+
+/**
+ * One everyday action as the action contract asks every thing to say it
+ * (`docs/team/action-contract.md`, body side): where he stands, what his
+ * body ends up against, the way in, the action, the way out, when a cancel
+ * may still reverse, the thing in his paw, and what it leaves changed.
+ *
+ * It needs no phases and no messages of its own: approach and align are
+ * the flat's (the stand point is the thing's own, `standAt: 'object'`),
+ * and enter, hold and leave are the three parts of its clip
+ * (`EVERYDAY_PHASES`), which is authored as one take so the paw never
+ * lets go between them.
+ */
+export interface HandheldFlow {
+  /** He stands where the thing it is done at says (`planApproach`), facing it. */
+  readonly standAt: 'object';
+  /**
+   * What his body is against: a surface at his own height, metres over
+   * the floor, and how far in from its edge the thing stands. The
+   * raccoon-cut worktop is 0.60 and a paw comes down within 0.15 of its
+   * edge (`REST.cutFor`, bodies' measures).
+   */
+  readonly anchor: { readonly surfaceM: number; readonly reachM: number };
+  /** The share of the way in after which a cancel finishes it first. */
+  readonly cancelFrom: number;
+  /** The thing in his paw: it appears in enter and is gone by the end of leave. */
+  readonly prop: HandheldPropId;
+  /** What is different after, and whether it stays when he has gone. */
+  readonly changes: readonly { readonly what: string; readonly stays: boolean }[];
+  readonly outcomes: readonly HandheldOutcome[];
+}
+
+/**
+ * Where each clip's way in ends and its way out begins, seconds: enter is
+ * 0 to `holdFrom` (the thing picked up and made ready), hold is the action
+ * itself, leave is `leaveFrom` to the end (made safe and put back).
+ */
+export const EVERYDAY_PHASES: Readonly<
+  Record<EverydayClip, { readonly holdFrom: number; readonly leaveFrom: number }>
+> = {
+  'drink-bottle': { holdFrom: 2.8, leaveFrom: 7.25 },
+  'drink-bottle-splutter': { holdFrom: 2.8, leaveFrom: 6.5 },
+};
+
+/** How long each phase of a clip runs, seconds: what the server times a hold by. */
+export function phaseSeconds(clip: EverydayClip): {
+  readonly enter: number;
+  readonly hold: number;
+  readonly leave: number;
+} {
+  const { holdFrom, leaveFrom } = EVERYDAY_PHASES[clip];
+  return {
+    enter: holdFrom,
+    hold: leaveFrom - holdFrom,
+    leave: EVERYDAY_CLIP_DEFS[clip].seconds - leaveFrom,
+  };
+}
+
+/** By interaction id (`interactions.ts`). */
+export const HANDHELD_FLOWS: Readonly<Record<string, HandheldFlow>> = {
+  'fridge-water': {
+    standAt: 'object',
+    anchor: { surfaceM: 0.6, reachM: 0.15 },
+    /* Until the cap is off (2.3 of 2.8 s) the bottle just goes back. */
+    cancelFrom: 0.8,
+    prop: 'water-bottle',
+    changes: [{ what: 'water-bottle-level', stays: true }],
+    outcomes: [
+      { id: 'fine', weight: 6, clip: 'drink-bottle' },
+      {
+        id: 'splutter',
+        weight: 1,
+        clip: 'drink-bottle-splutter',
+        needDeltas: { sanity: -3, hygiene: -2 },
+        cleanlinessDelta: -1,
+        line: 'Wrong pipe. Nobody saw that.',
+      },
+    ],
+  },
+};
+
+/** Sim minutes a clip takes to play once: what its interaction should last. */
+export function clipMinutes(clip: EverydayClip): number {
+  return (EVERYDAY_CLIP_DEFS[clip].seconds * 60) / CLOCK.secondsPerSimHour;
+}

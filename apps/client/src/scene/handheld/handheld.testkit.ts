@@ -1,0 +1,256 @@
+/**
+ * A raccoon doing an everyday thing, read without a renderer: the shipped
+ * model posed in a clip as the game poses it, the driver run over it as the
+ * rig runs it, and every thing it places handed back with his fur, in
+ * metres in his own frame (y up from his soles, +z the way he faces).
+ */
+
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {
+  AnimationMixer,
+  Group,
+  Matrix4,
+  type Object3D,
+  Quaternion,
+  SkinnedMesh,
+  Vector3,
+  type AnimationClip,
+} from 'three';
+import { HANDHELD_PROPS, MOUTH_UNDER_NOSE_M, type HandheldPropId } from '@roomate/content';
+import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
+import { authoredClips } from '../clips/authorClips.ts';
+import { loadFile } from '../clips/posedBody.testkit.ts';
+import { findArms } from '../pawGrip.ts';
+import { mendWeights } from '../tailWeights.ts';
+import { HandheldDriver, type PropState } from './driver.ts';
+
+export interface PlacedThing {
+  readonly seen: boolean;
+  /** Its own frame in his: origin on its base, y up its length. */
+  readonly matrix: Matrix4;
+  readonly state: PropState | null;
+  /** A point on the thing, in his frame. */
+  point(local: readonly [number, number, number]): Vector3;
+}
+
+export interface Moment {
+  thing(prop: HandheldPropId): PlacedThing;
+  /** Every skinned vertex. */
+  readonly points: readonly Vector3[];
+  /** The vertices that follow a paw more than anything else: the mitten. */
+  paw(side: 'Right' | 'Left'): readonly Vector3[];
+  joint(name: string): Vector3;
+  jointTurn(name: string): Quaternion;
+  /** The front of his mouth: under the tip of his nose. */
+  readonly mouth: Vector3;
+  /** The driver's reach spots. */
+  readonly spots: { readonly right: Vector3; readonly left: Vector3 };
+}
+
+export interface Performer {
+  /** The body `seconds` into a clip, the driver run from the clip's start to there. */
+  at(clip: string, seconds: number): Moment;
+}
+
+export async function loadPerformer(url: string): Promise<Performer> {
+  const gltf = await loadFile(url);
+  mendWeights(gltf.scene);
+  const clips: readonly AnimationClip[] = [
+    ...gltf.animations,
+    ...authoredClips(gltf.scene, gltf.animations),
+  ];
+  const scene = cloneSkeleton(gltf.scene);
+  const wrapper = new Group();
+  wrapper.add(scene);
+  const lean = new Group();
+  lean.add(wrapper);
+  const root = new Group();
+  root.add(lean);
+  const meshes: SkinnedMesh[] = [];
+  scene.traverse((child) => {
+    if (child instanceof SkinnedMesh) meshes.push(child as SkinnedMesh);
+  });
+  const find = (name: string): Object3D | undefined => scene.getObjectByName(name.replace(':', ''));
+  /* Which vertices are a paw's: their strongest weight is on the hand joint or one below it. */
+  const pawOf = (side: 'Right' | 'Left'): readonly number[] => {
+    const owned: number[] = [];
+    let offset = 0;
+    for (const mesh of meshes) {
+      const index = mesh.geometry.getAttribute('skinIndex');
+      const weight = mesh.geometry.getAttribute('skinWeight');
+      const names = mesh.skeleton.bones.map((bone) => bone.name);
+      for (let i = 0; i < index.count; i += 1) {
+        let best = 0;
+        let bone = 0;
+        for (let c = 0; c < 4; c += 1) {
+          const w = weight.getComponent(i, c);
+          if (w > best) {
+            best = w;
+            bone = index.getComponent(i, c);
+          }
+        }
+        if ((names[bone] ?? '').startsWith(`mixamorig${side}Hand`)) owned.push(offset + i);
+      }
+      offset += index.count;
+    }
+    return owned;
+  };
+  const paws = { Right: pawOf('Right'), Left: pawOf('Left') };
+  const arms = findArms(find);
+
+  const play = (name: string, seconds: number): (() => void) => {
+    const clip = clips.find((c) => c.name === name);
+    if (clip === undefined) throw new Error(`${url} has no clip ${name}`);
+    const mixer = new AnimationMixer(scene);
+    mixer.clipAction(clip).play();
+    mixer.setTime(seconds);
+    root.updateMatrixWorld(true);
+    return () => {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(scene);
+    };
+  };
+  {
+    const stop = play('idle', 0);
+    applyNormalisation(wrapper, measureNormalisation(wrapper));
+    root.updateMatrixWorld(true);
+    stop();
+  }
+
+  /* His mouth, read once standing at rest in the idle's first frame, in his head's frame. */
+  const lips = new Vector3();
+  {
+    const stop = play('idle', 0);
+    const head = find('mixamorigHead');
+    if (head === undefined) throw new Error(`${url} has no head`);
+    const points: Vector3[] = [];
+    const v = new Vector3();
+    for (const mesh of meshes) {
+      const count = mesh.geometry.getAttribute('position').count;
+      for (let i = 0; i < count; i += 1) {
+        mesh.getVertexPosition(i, v);
+        points.push(v.clone().applyMatrix4(mesh.matrixWorld));
+      }
+    }
+    lips.copy(
+      mouthInHead(
+        points,
+        head.getWorldPosition(new Vector3()),
+        head.getWorldQuaternion(new Quaternion()),
+      ),
+    );
+    stop();
+  }
+
+  const states = new Map<HandheldPropId, PropState | null>();
+  const driver = new HandheldDriver(arms, (prop) => {
+    const made = new Group();
+    return { root: made, set: (state) => states.set(prop, state) };
+  });
+  /* On the bench's worktop unless a test takes it away (`surface`). */
+  driver.holder.userData['surface'] = true;
+
+  return {
+    at: (name, seconds) => {
+      /* The first frame of the clip, where the driver reads his reach, then the frame asked for. */
+      let stop = play(name, 0);
+      driver.update('idle', 0, lean);
+      driver.update(name, 0, lean);
+      stop();
+      stop = play(name, seconds);
+      states.clear();
+      driver.update(name, seconds, lean);
+      root.updateMatrixWorld(true);
+      const points: Vector3[] = [];
+      const v = new Vector3();
+      for (const mesh of meshes) {
+        const count = mesh.geometry.getAttribute('position').count;
+        for (let i = 0; i < count; i += 1) {
+          mesh.getVertexPosition(i, v);
+          points.push(v.clone().applyMatrix4(mesh.matrixWorld));
+        }
+      }
+      /* Read now: once the clip is stopped the bones go back to how they were bound. */
+      const places = new Map<string, Vector3>();
+      const turns = new Map<string, Quaternion>();
+      scene.traverse((child) => {
+        if (!('isBone' in child) || child.isBone !== true) return;
+        places.set(child.name, child.getWorldPosition(new Vector3()));
+        turns.set(child.name, child.getWorldQuaternion(new Quaternion()));
+      });
+      const joint = (bone: string): Vector3 => {
+        const found = places.get(bone);
+        if (found === undefined) throw new Error(`${url} has no ${bone}`);
+        return found;
+      };
+      const jointTurn = (bone: string): Quaternion => {
+        const found = turns.get(bone);
+        if (found === undefined) throw new Error(`${url} has no ${bone}`);
+        return found;
+      };
+      const mouth = lips
+        .clone()
+        .applyQuaternion(jointTurn('mixamorigHead'))
+        .add(joint('mixamorigHead'));
+      const things = new Map<HandheldPropId, PlacedThing>();
+      for (const child of driver.holder.children) {
+        const prop = child.name as HandheldPropId;
+        const matrix = child.matrixWorld.clone();
+        things.set(prop, {
+          seen: child.visible,
+          matrix,
+          state: states.get(prop) ?? null,
+          point: (local) => new Vector3(...local).applyMatrix4(matrix),
+        });
+      }
+      const moment: Moment = {
+        thing: (prop) => {
+          const found = things.get(prop);
+          if (found !== undefined) return found;
+          const matrix = new Matrix4();
+          return { seen: false, matrix, state: null, point: (l) => new Vector3(...l) };
+        },
+        points,
+        paw: (side) => paws[side].flatMap((i) => points[i] ?? []),
+        joint,
+        jointTurn,
+        mouth,
+        spots: { right: driver.spots.right.clone(), left: driver.spots.left.clone() },
+      };
+      stop();
+      return moment;
+    },
+  };
+}
+
+/**
+ * His mouth in his head joint's own frame, found as the clip builder finds
+ * it (`measureMouth`): standing upright, the furthest-forward fur level
+ * with his skull joint down his middle is his nose, and his mouth is under
+ * it by `MOUTH_UNDER_NOSE_M`.
+ */
+function mouthInHead(points: readonly Vector3[], skull: Vector3, headTurn: Quaternion): Vector3 {
+  let nose: Vector3 | null = null;
+  for (const point of points) {
+    if (Math.abs(point.x - skull.x) > 0.03) continue;
+    if (point.y < skull.y - 0.04 || point.y > skull.y + 0.06) continue;
+    if (nose === null || point.z > nose.z) nose = point;
+  }
+  if (nose === null) return new Vector3();
+  const [down, behind] = MOUTH_UNDER_NOSE_M;
+  return new Vector3(nose.x, nose.y - down, nose.z - behind)
+    .sub(skull)
+    .applyQuaternion(headTurn.clone().invert());
+}
+
+/** How far a point is from a thing's upright (its own y), and how far up it. */
+export function aroundThing(
+  thing: PlacedThing,
+  point: Vector3,
+): { readonly out: number; readonly up: number } {
+  const local = point.clone().applyMatrix4(thing.matrix.clone().invert());
+  return { out: Math.hypot(local.x, local.z), up: local.y };
+}
+
+export const sizeOf = (prop: HandheldPropId): readonly [number, number, number] =>
+  HANDHELD_PROPS[prop].size;

@@ -1,0 +1,255 @@
+/**
+ * What is in which paw, and when, for each everyday clip.
+ *
+ * A clip says what the body does; this says what the things do: when the
+ * paw closes on the bottle, when the cap comes off, how the water falls
+ * with each swallow, when a bite goes missing, which sound plays. The
+ * client draws it from this table alone (`scene/handheld/`), so anybody
+ * playing the clip (the player, a roommate, a film's actor) has the thing
+ * in hand and uses it the same way.
+ *
+ * Times are seconds into the clip. A thing that is in no paw stands at a
+ * **spot**: the place in front of him his own paw reaches to, worked out
+ * from his own shoulder and arm (`REACH`), because the cast's arms are a
+ * third of a metre and no two the same. The paw is put on the thing there
+ * (the arm is solved to it) before `take` and at `release`, so the thing
+ * never jumps into a paw that is somewhere else.
+ */
+
+import type { EverydayClip } from './names.js';
+import type { HandheldPropId } from './props.js';
+import type { PawVec } from './paw.js';
+
+export type Paw = 'right' | 'left';
+
+/** The sounds an everyday action makes: names from the client's own table (`audio/sounds.ts`). */
+export type HandheldSound =
+  | 'pickUp'
+  | 'putDown'
+  | 'latch'
+  | 'glass'
+  | 'tapOn'
+  | 'tapOff'
+  | 'splash'
+  | 'scrub'
+  | 'bin'
+  | 'drip'
+  | 'cloth'
+  | 'pageTurn'
+  | 'bookClose'
+  | 'typing';
+/** Where a thing stands when no paw has it: in front of that paw, or between the two. */
+export type RestSpot = 'right' | 'left' | 'centre';
+
+export interface HandheldCue {
+  readonly prop: HandheldPropId;
+  readonly paw: Paw;
+  /** The paw closes on it. Left out, it is in the paw from the first frame. */
+  readonly take?: number;
+  /** The paw lets it go. Left out, it is in the paw to the last frame. */
+  readonly release?: number;
+  /**
+   * Where it is before `take`: at a spot, on the thing listed first (a cap
+   * on its bottle), or nowhere to be seen (a pocket, a cupboard).
+   */
+  readonly from?: RestSpot | 'on' | 'away';
+  /** Where it goes at `release`. */
+  readonly to?: RestSpot | 'on' | 'away';
+  /**
+   * Spans it stays at its spot with the paw on it: a pan steadied by its
+   * handle. Each is from and to, seconds.
+   */
+  readonly steadied?: readonly (readonly [number, number])[];
+  /**
+   * Spans it is held out in front of his middle, upright, for the other paw
+   * to work on: a bottle while its cap is unscrewed. His arms are short;
+   * his paws meet only there.
+   */
+  readonly presented?: readonly (readonly [number, number])[];
+  /** Spans it is not kept level: tipped to a mouth, tipped out over a pan. */
+  readonly tipped?: readonly (readonly [number, number])[];
+  /** Turned this far about its own upright at its spot, degrees. */
+  readonly spotTurn?: number;
+  /** Moved from the spot by this, metres in his frame (+x his left, +z ahead). */
+  readonly spotShift?: PawVec;
+}
+
+export interface Keyed {
+  readonly at: number;
+  readonly value: number;
+}
+
+export interface ClipCues {
+  readonly props: readonly HandheldCue[];
+  /** How full the drink is, 0 to 1, by time: steps down with each swallow. */
+  readonly level?: readonly Keyed[];
+  /** When each bite is taken. */
+  readonly bites?: readonly number[];
+  /** The span the bottle's cap is off, or the paste is on the brush. */
+  readonly open?: readonly [number, number];
+  /** How done the food in the pan is, 0 raw to 1 cooked to 2 burnt, by time. */
+  readonly cooked?: readonly Keyed[];
+  /** Smoke off the pan, 0 to 1, by time. */
+  readonly smoke?: readonly Keyed[];
+  /** Lather on the paws or foam at the mouth, 0 to 1, by time. */
+  readonly foam?: readonly Keyed[];
+  /** Water drops flying, as a spill or a shake: when each burst starts. */
+  readonly splash?: readonly number[];
+  readonly sounds?: readonly { readonly at: number; readonly sound: HandheldSound }[];
+}
+
+/**
+ * Where a paw reaches to, from its own shoulder: a direction in his frame
+ * for the right paw (the left is mirrored) and the share of his arm's
+ * length it is from the shoulder. Low and forward: where a worktop would
+ * be if worktops were built for raccoons.
+ */
+export const REACH = {
+  direction: [0.16, -0.5, 0.85] as PawVec,
+  share: 0.93,
+  /**
+   * Where his two paws meet, from the middle of his shoulders, in arm
+   * lengths: down and ahead, at the full stretch of the shortest arms in
+   * the cast, which is what it takes to clear the widest belly.
+   */
+  centre: [0, -0.3, 1.0] as PawVec,
+  /** Seconds the arm takes to settle on a thing before `take`, and to leave it. */
+  settleSeconds: 0.32,
+  leaveSeconds: 0.28,
+  /** Seconds a thing takes to come level, or to tip, in the paw. */
+  tipSeconds: 0.3,
+} as const;
+
+/**
+ * Water thrown off a thing's open end. Each throw is a drop: metres a
+ * second to the side, up and out the way the end points, then its radius
+ * in metres. They fall as things fall and are gone in `seconds`.
+ */
+export const SPLASH = {
+  seconds: 0.5,
+  gravity: 9.8,
+  colour: '#bfe3f7',
+  throws: [
+    [0.1, 1.1, 0.9, 0.008],
+    [-0.25, 0.8, 1.2, 0.006],
+    [0.3, 1.4, 0.6, 0.005],
+    [-0.05, 0.5, 1.5, 0.007],
+    [0.18, 0.9, 1.1, 0.004],
+    [-0.32, 1.2, 0.8, 0.005],
+    [0.02, 1.6, 0.4, 0.006],
+  ],
+} as const satisfies {
+  seconds: number;
+  gravity: number;
+  colour: string;
+  throws: readonly (readonly [number, number, number, number])[];
+};
+
+/** The value of a keyed track at a time: held between keys, the first before any. */
+export function stepped(track: readonly Keyed[] | undefined, seconds: number, start = 0): number {
+  let value = track?.[0]?.value ?? start;
+  for (const key of track ?? []) if (seconds >= key.at) value = key.value;
+  return value;
+}
+
+/** The same, eased from key to key. */
+export function eased(track: readonly Keyed[] | undefined, seconds: number, start = 0): number {
+  if (track === undefined || track.length === 0) return start;
+  const first = track[0];
+  if (first === undefined || seconds <= first.at) return first?.value ?? start;
+  for (let i = 1; i < track.length; i += 1) {
+    const a = track[i - 1];
+    const b = track[i];
+    if (a === undefined || b === undefined) continue;
+    if (seconds <= b.at) {
+      const u = (seconds - a.at) / Math.max(1e-6, b.at - a.at);
+      return a.value + (b.value - a.value) * u * u * (3 - 2 * u);
+    }
+  }
+  return track[track.length - 1]?.value ?? start;
+}
+
+/** How many bites are gone by a time. */
+export function bitesBy(cues: ClipCues | undefined, seconds: number): number {
+  return (cues?.bites ?? []).filter((at) => seconds >= at).length;
+}
+
+export const HANDHELD_CUES: Readonly<Partial<Record<EverydayClip, ClipCues>>> = {
+  /*
+   * A bottle of water. Reach 0.9, cap off at 2.3, the first long drink
+   * 3.3 to 5.0 (three swallows), a breath, a short second drink 6.0 to
+   * 6.9, cap on at 7.9, put back at 9.2.
+   */
+  'drink-bottle': {
+    props: [
+      {
+        prop: 'water-bottle',
+        paw: 'right',
+        take: 0.9,
+        release: 9.2,
+        presented: [
+          [1.75, 2.75],
+          [7.3, 8.25],
+        ],
+        tipped: [
+          [2.9, 5.2],
+          [5.7, 7.1],
+        ],
+      },
+      { prop: 'bottle-cap', paw: 'left', take: 2.3, release: 7.9, from: 'on', to: 'on' },
+    ],
+    open: [2.3, 7.9],
+    /* Full until the first swallow; each swallow takes its share and then it waits. */
+    level: [
+      { at: 3.4, value: 1 },
+      { at: 3.7, value: 0.86 },
+      { at: 3.9, value: 0.86 },
+      { at: 4.2, value: 0.72 },
+      { at: 4.4, value: 0.72 },
+      { at: 4.7, value: 0.58 },
+      { at: 6.3, value: 0.58 },
+      { at: 6.8, value: 0.46 },
+    ],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.3, sound: 'latch' },
+      { at: 7.9, sound: 'latch' },
+      { at: 9.2, sound: 'putDown' },
+    ],
+  },
+  /* The same drink, coughed back at 4.3: three bursts off the rim, a third of it on the floor. */
+  'drink-bottle-splutter': {
+    props: [
+      {
+        prop: 'water-bottle',
+        paw: 'right',
+        take: 0.9,
+        release: 8.6,
+        presented: [
+          [1.75, 2.75],
+          [6.75, 7.75],
+        ],
+        tipped: [[2.9, 4.3]],
+      },
+      { prop: 'bottle-cap', paw: 'left', take: 2.3, release: 7.4, from: 'on', to: 'on' },
+    ],
+    open: [2.3, 7.4],
+    level: [
+      { at: 3.4, value: 1 },
+      { at: 3.7, value: 0.86 },
+      { at: 3.9, value: 0.86 },
+      { at: 4.2, value: 0.74 },
+      { at: 4.3, value: 0.74 },
+      { at: 4.45, value: 0.6 },
+    ],
+    splash: [4.32, 4.84, 5.38],
+    sounds: [
+      { at: 0.9, sound: 'pickUp' },
+      { at: 2.3, sound: 'latch' },
+      { at: 4.32, sound: 'splash' },
+      { at: 4.84, sound: 'drip' },
+      { at: 7.4, sound: 'latch' },
+      { at: 8.6, sound: 'putDown' },
+    ],
+  },
+};

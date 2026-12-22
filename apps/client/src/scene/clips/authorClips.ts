@@ -499,7 +499,7 @@ function buildTracks(def: AuthoredClipDef, rig: RigRest): KeyframeTrack[] {
       const w = (i: number): number => def.keys[i]?.pose[field] ?? 0;
       return Math.min(1, Math.max(0, catmull(w(i0), w(i1), w(i2), w(i3), u)));
     });
-    fitReach(rig, rig.seat, side, posed, hipValues, weights);
+    fitReach(rig, rig.seat, side, posed, hipValues, weights, def.toMouth);
   }
   for (const { bone, values } of posed) {
     tracks.push(
@@ -883,12 +883,46 @@ const canWant = new Vector3();
 const tipTurn = new Quaternion();
 const NO_TURN = new Quaternion();
 
-/** Turns the paw so the can points `want` (world), by `weight` of the way. */
-function tipCan(hand: Object3D, want: Vector3, weight: number): void {
+/** Turns the paw so the can (its length `along`, in the paw's frame) points `want` (world), by `weight` of the way. */
+function tipCan(hand: Object3D, along: Vector3, want: Vector3, weight: number): void {
   hand.getWorldQuaternion(boneWorld);
-  canNow.copy(CAN_IN_PAW).applyQuaternion(boneWorld);
+  canNow.copy(along).applyQuaternion(boneWorld);
   tipTurn.setFromUnitVectors(canNow, want).slerp(NO_TURN, 1 - weight);
   turnInWorld(hand, tipTurn);
+}
+
+const offLine = new Vector3();
+const nearLine = new Vector3();
+const rollTurn = new Quaternion();
+
+/**
+ * Rolls the paw about the line of what it holds (`line`, world) so the paw
+ * is on the side of the thing nearest his own shoulder: the thing's end
+ * stays at his lips and his wrist comes as close to him as it can. A held
+ * thing reaches his mouth from underneath and outside, the way an arm
+ * comes; left as the keys rolled it, a short arm could not get there.
+ */
+function rollNear(
+  armBone: Object3D,
+  hand: Object3D,
+  endInPaw: Vector3,
+  line: Vector3,
+  lips: Vector3,
+  weight: number,
+): void {
+  hand.getWorldQuaternion(boneWorld);
+  /* From the wrist out to the thing's end, and the part of that across the line. */
+  offLine.copy(endInPaw).applyQuaternion(boneWorld);
+  const alongLine = offLine.dot(line);
+  offLine.addScaledVector(line, -alongLine);
+  /* Where the wrist would best be: toward the shoulder from the end, across the line. */
+  armBone.getWorldPosition(shoulderAt);
+  nearLine.copy(lips).addScaledVector(line, -alongLine).sub(shoulderAt);
+  nearLine.addScaledVector(line, -nearLine.dot(line));
+  if (offLine.lengthSq() < 1e-10 || nearLine.lengthSq() < 1e-10) return;
+  const angle =
+    Math.atan2(line.dot(reachAt.crossVectors(offLine, nearLine)), offLine.dot(nearLine)) * weight;
+  turnInWorld(hand, rollTurn.setFromAxisAngle(line, angle));
 }
 
 /** The rim's place in the world, for a paw posed as it is now. */
@@ -946,6 +980,7 @@ function fitReach(
   posed: readonly Posed[],
   hipValues: Float32Array | null,
   weights: readonly number[],
+  held: AuthoredClipDef['toMouth'],
 ): void {
   const arm = posed.find((p) => p.part === `${side}Arm`);
   const fore = posed.find((p) => p.part === `${side}Fore`);
@@ -957,10 +992,15 @@ function fitReach(
   const hips = rig.hips;
   const restLocal = posed.map(({ bone }) => bone.quaternion.clone());
   const restPosition = hips?.bone.position.clone() ?? null;
-  const rimInPaw = new Vector3(...RIM_IN_PAW_M);
-  if (side === 'l') rimInPaw.x = -rimInPaw.x;
+  /* A can's rim, or the end of whatever the clip says he holds (`toMouth`). */
+  const rimInPaw = new Vector3(...(held?.point ?? RIM_IN_PAW_M));
+  const along = held === undefined ? CAN_IN_PAW.clone() : new Vector3(...held.axis).normalize();
+  if (side === 'l') {
+    rimInPaw.x = -rimInPaw.x;
+    if (held !== undefined) along.x = -along.x;
+  }
   rimInPaw.multiplyScalar(scaleOf(root.matrixWorld) / seat.metres);
-  const [tx, ty, tz] = CAN_AT_LIPS_TILT;
+  const [tx, ty, tz] = held?.tilt ?? CAN_AT_LIPS_TILT;
   const tilt = new Vector3(side === 'r' ? tx : -tx, ty, tz).normalize();
   weights.forEach((weight, f) => {
     if (weight <= 0) return;
@@ -980,7 +1020,8 @@ function fitReach(
     canWant.copy(tilt).transformDirection(root.matrixWorld);
     for (let i = 0; i < REACH_SETTLE; i += 1) {
       reachWrist(arm.bone, fore.bone, hand, wristGoal);
-      tipCan(hand, canWant, weight);
+      tipCan(hand, along, canWant, weight);
+      if (held !== undefined) rollNear(arm.bone, hand, rimInPaw, canWant, lipsAt, weight);
       rimOf(hand, rimInPaw, rimAt);
       wristGoal.add(lipsAt).sub(rimAt);
     }

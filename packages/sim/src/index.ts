@@ -11,6 +11,7 @@ export * from './interact/points.js';
 export * from './needs/needs.js';
 export * from './interact/catalogue.js';
 export * from './interact/interact.js';
+export * from './interact/handheld.js';
 export * from './interact/approach.js';
 export * from './interact/rest.js';
 export * from './interact/gesture.js';

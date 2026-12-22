@@ -59,6 +59,7 @@ import {
   PICKED_UP,
   bodyClipAt,
   type InteractionDef,
+  type HandheldOutcome,
   INSULATION,
   weeklyRentForHome,
   QUEST_COPY,
@@ -126,6 +127,8 @@ import {
   resolveChoice,
   resolveConfrontation,
   resolveInteraction,
+  rollHandheld,
+  withHandheldOutcome,
   roommateCatches,
   restFrameFor,
   seatsTaken,
@@ -322,6 +325,8 @@ interface LocalState {
     rest: RestFrame | null;
     /** Absolute sim minute it began, so stopping dead does not cancel it. */
     startedMinute: number;
+    /** How an everyday thing in it went (`HANDHELD_FLOWS`), rolled as it began; or null. */
+    outcome: HandheldOutcome | null;
   } | null;
   /** The walk up to an action, while the flat is driving one. */
   approach: ApproachState | null;
@@ -1092,10 +1097,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
             verbLabel: state.action.verbLabel,
             objectName: state.action.objectName,
             anim: state.action.effects.anim,
-            clip: bodyClipAt(
-              state.action.effects.interactionId,
-              1 - state.action.remainingMinutes / Math.max(1e-6, state.action.totalMinutes),
-            ),
+            clip:
+              state.action.outcome?.clip ??
+              bodyClipAt(
+                state.action.effects.interactionId,
+                1 - state.action.remainingMinutes / Math.max(1e-6, state.action.totalMinutes),
+              ),
             held: PICKED_UP[state.action.effects.interactionId] ?? null,
             sweptPatch: state.action.effects.sweptPatch ?? null,
             rest: state.action.rest,
@@ -1290,17 +1297,26 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         return;
       }
     }
+    /*
+     * A thing in the paw can go two ways: rolled here, once, on the flat's
+     * own dice, so the body, the timer and the meters all tell one story.
+     */
+    const went = rollHandheld(state.rng, result.effects.interactionId);
+    state.rng = went.rng;
+    const effects =
+      went.outcome === null ? result.effects : withHandheldOutcome(result.effects, went.outcome);
     // Optimistic: the action shows the instant it is asked for, before any
     // authority has agreed. The server's answer replaces it, it never waits.
     state.action = {
-      effects: result.effects,
+      effects,
+      outcome: went.outcome,
       tag: def?.tag ?? VERB_LABEL[verb],
       label: def?.label ?? VERB_LABEL[verb],
       verbLabel: VERB_LABEL[verb],
       objectName: objectNameOf(home, objectId),
-      remainingMinutes: result.effects.durationMinutes,
-      totalMinutes: result.effects.durationMinutes,
-      rest: restOf(home, objectId, result.effects.anim, playerSeat(objectId, result.effects.anim)),
+      remainingMinutes: effects.durationMinutes,
+      totalMinutes: effects.durationMinutes,
+      rest: restOf(home, objectId, effects.anim, playerSeat(objectId, effects.anim)),
       startedMinute: simMinute(),
     };
     note('start', nowMs);
@@ -1421,6 +1437,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       react('mess', 'local');
     }
     catchSnacker(effects.verb);
+    /* The drink that came back up gets a word; the one that went down needs none. */
+    if (inFlight.outcome?.line !== undefined) say(inFlight.outcome.line, nowMs);
     /* The bins taken down by hand empty the bin the flat's comedy smells (COM-153). */
     const solo = useComedy.getState().soloFlat;
     if (solo !== null && emptiesBin(effects.interactionId)) {

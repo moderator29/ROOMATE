@@ -8,18 +8,18 @@ import type { CityPoint, DrawnDistrict } from '../types.ts';
 const ASIDE: Readonly<Record<string, CityPoint>> = {
   /* Clear of the player's own door, beside the hall. */
   'market-row': { x: -138, z: 86 },
-  'tower-quay': { x: -24, z: 62 },
+  'tower-quay': { x: -40, z: 62 },
   'ring-road': { x: -20, z: 34 },
   'silk-walk': { x: -20, z: -14 },
-  lampside: { x: -52, z: -44 },
-  'old-lanes': { x: -20, z: 46 },
-  'the-green': { x: 52, z: 30 },
+  lampside: { x: -66, z: -44 },
+  'old-lanes': { x: -4, z: 46 },
+  'the-green': { x: 98, z: 30 },
   waterfront: { x: -104, z: 74 },
   larkhill: { x: 0, z: 40 },
   hillcrest: { x: -20, z: 14 },
   'villa-estate': { x: 0, z: 40 },
   'airport-edge': { x: 0, z: 60 },
-  glasswharf: { x: 8, z: 4 },
+  glasswharf: { x: -14, z: 4 },
 };
 
 /** A map smaller than this has no room for signs or words: a car's, or a corner's. */
@@ -46,3 +46,9 @@ export const landmarksShown = (
 /** How tall a landmark stands on the screen: large from afar, then growing slower than the city. */
 export const landmarkPx = (scale: number): number =>
   Math.max(38, Math.min(112, 45 * (scale / 0.3) ** 0.62));
+
+/** The screen a landmark takes up, for words to keep off: left, right, top and foot. */
+export function landmarkBox(foot: { readonly x: number; readonly y: number }, scale: number) {
+  const tall = landmarkPx(scale);
+  return { x0: foot.x - tall * 0.42, x1: foot.x + tall * 0.42, y0: foot.y - tall, y1: foot.y };
+}

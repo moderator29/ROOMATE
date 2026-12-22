@@ -1,12 +1,15 @@
 /** The first picture: the city fills it, and every district in it has a name. */
 
 import { describe, expect, it } from 'vitest';
+import { HOME_UNIT } from '@roomate/content';
 import { cityView, placeSpan } from './cityView.ts';
 import { cityDrawing } from './draw/city.ts';
+import { landmarkAt, landmarkPx } from './draw/landmarks/anchors.ts';
 import { projectorOf, toScreen, type MapFrame } from './draw/projection.ts';
 import { areaNames } from './pinLayout.ts';
+import { playerPoint } from './registry.ts';
 
-const HOME = { x: -18, z: 19 };
+const HOME = playerPoint(HOME_UNIT, null);
 const drawing = cityDrawing();
 /** The peek's own height, read off the running app at each size. */
 const PHONES: readonly (readonly [string, MapFrame])[] = [
@@ -36,6 +39,17 @@ describe('the city, as the map opens', () => {
     const { across, down } = filled(frame);
     expect(across).toBeGreaterThanOrEqual(0.7);
     expect(down).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it.each(PHONES)('cuts no landmark at the side of the screen at %s', (_, frame) => {
+    const view = cityView(frame);
+    const p = projectorOf(view, frame);
+    const half = landmarkPx(view.scale) * 0.46;
+    for (const district of drawing.districts.filter((entry) => entry.centre.x < 800)) {
+      const { x } = toScreen(p, landmarkAt(district));
+      expect(x - half, district.name).toBeGreaterThanOrEqual(0);
+      expect(x + half, district.name).toBeLessThanOrEqual(frame.width);
+    }
   });
 
   it.each(PHONES)('names every district it shows at %s', (_, frame) => {

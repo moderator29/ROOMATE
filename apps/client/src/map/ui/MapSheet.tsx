@@ -20,6 +20,8 @@ const ORDER: readonly SheetRest[] = ['peek', 'half', 'full'];
 const FLICK = 0.45;
 const SLOP = 6;
 const MIDDLE_SHARE = 0.54;
+/** Air under the last line of a sheet that fits its words. */
+const BREATH_PX = 28;
 
 export interface SheetSizes {
   readonly peek: number;
@@ -27,11 +29,17 @@ export interface SheetSizes {
   readonly full: number;
 }
 
-export function sheetSizes(height: number, peek: number, topClear: number): SheetSizes {
+/** Half way is no taller than what it holds: `content` is everything under the head. */
+export function sheetSizes(
+  height: number,
+  peek: number,
+  topClear: number,
+  content = Number.POSITIVE_INFINITY,
+): SheetSizes {
   const full = Math.max(peek, height - topClear);
   return {
     peek: Math.min(peek, full),
-    half: Math.min(full, Math.max(peek, height * MIDDLE_SHARE)),
+    half: Math.min(full, Math.max(peek, Math.min(height * MIDDLE_SHARE, peek + content))),
     full,
   };
 }
@@ -59,6 +67,8 @@ export interface MapSheetProps {
   readonly sizes: SheetSizes;
   /** Told the height of what must show at a peek, whenever it changes. */
   readonly onHead: (height: number) => void;
+  /** Told the height of what lies under the head, foot included, whenever it changes. */
+  readonly onContent: (height: number) => void;
   readonly head: ReactNode;
   readonly children: ReactNode;
   readonly foot?: ReactNode;
@@ -70,6 +80,7 @@ export function MapSheet({
   side,
   sizes,
   onHead,
+  onContent,
   head,
   children,
   foot,
@@ -97,6 +108,22 @@ export function MapSheet({
       observer.disconnect();
     };
   }, [onHead]);
+
+  const inner = useRef<HTMLDivElement | null>(null);
+  const under = useRef<HTMLElement | null>(null);
+  const footed = foot !== undefined;
+  useEffect(() => {
+    const body = inner.current;
+    if (body === null) return undefined;
+    const observer = new ResizeObserver(() => {
+      onContent(body.offsetHeight + (under.current?.offsetHeight ?? 0) + BREATH_PX);
+    });
+    observer.observe(body);
+    if (under.current !== null) observer.observe(under.current);
+    return () => {
+      observer.disconnect();
+    };
+  }, [onContent, footed]);
 
   const release = useCallback(() => {
     const held = hand.current;
@@ -185,10 +212,11 @@ export function MapSheet({
         inert={!side && rest === 'peek' && drag === null}
         style={side ? undefined : { paddingBottom: sizes.full - sizes[rest] }}
       >
-        {children}
+        <div ref={inner}>{children}</div>
       </div>
       {foot === undefined ? null : (
         <footer
+          ref={under}
           className={styles.sheetFoot}
           style={side ? undefined : { bottom: sizes.full - height }}
         >

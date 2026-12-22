@@ -5,7 +5,7 @@
  * foot at 0, up is minus y, lit from the left like the city it stands in.
  */
 
-import { mix, type MapPalette } from '../colours.ts';
+import { mix, roomsLit, type MapPalette } from '../colours.ts';
 
 export type Point = readonly [x: number, y: number];
 export type Ink = CanvasRenderingContext2D;
@@ -155,7 +155,8 @@ export function brushOn(ctx: Ink, palette: MapPalette): Brush {
       for (let row = 0; row < rows; row += 1)
         for (let column = 0; column < columns; column += 1) {
           const on =
-            ((row * 7 + column * 5 + row * column) % 10) / 10 < Math.max(0.12, night * share);
+            ((row * 7 + column * 5 + row * column) % 10) / 10 <
+            Math.max(0.06, roomsLit(palette.light) * share * 1.5);
           ctx.fillStyle = on ? '#ffd27a' : lit('#54708c', 0.95);
           ctx.fillRect(x + w * (column + 0.2), top + h * (row + 0.2), w * 0.6, h * 0.62);
         }

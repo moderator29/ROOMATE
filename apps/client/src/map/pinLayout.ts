@@ -7,7 +7,7 @@
  * something is left off until there is room. Pure, so it is tested.
  */
 
-import { landmarkAt, landmarkPx, landmarksShown } from './draw/landmarks/anchors.ts';
+import { landmarkAt, landmarkBox, landmarksShown } from './draw/landmarks/anchors.ts';
 import type { CityPoint, DestinationRecord } from '@roomate/sim';
 import type { CityDrawing, DrawnDistrict } from './draw/types.ts';
 import {
@@ -148,10 +148,8 @@ export function areaNames(
     drawing.areas.some(
       (area) => area.district !== null && area.district !== id && inRing(area.ring, at.x, at.z),
     );
-  const tall = landmarkPx(view.scale);
   const stands: readonly Box[] = landmarksShown(districts, view.scale, frame).map((district) => {
-    const foot = toScreen(p, landmarkAt(district));
-    return { x0: foot.x - tall * 0.42, x1: foot.x + tall * 0.42, y0: foot.y - tall, y1: foot.y };
+    return landmarkBox(toScreen(p, landmarkAt(district)), view.scale);
   });
   const pin = toScreen(p, you);
   const wide = frame.width >= WIDE_KEYS.from;

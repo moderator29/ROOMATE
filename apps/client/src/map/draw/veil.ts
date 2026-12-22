@@ -5,7 +5,7 @@
  * roughly what. On the day it opens the mist parts, once, as the map opens.
  */
 
-import { fade, type MapPalette } from './colours.ts';
+import { fade, mix, type MapPalette } from './colours.ts';
 import { screenX, screenY, type Projector } from './projection.ts';
 import { rollFrom } from './shapes.ts';
 import type { DrawnDistrict } from './types.ts';
@@ -66,7 +66,7 @@ export function paintVeil(
     ctx.fillStyle = fade(colour, alpha * (1 - gone));
     ctx.fill();
   };
-  const dark = palette.light.night > 0.5;
-  lay(dark ? '#5468a6' : '#b6c4e2', dark ? 0.5 : 0.62, 0, 1);
-  lay(dark ? '#7286c6' : '#f4f7fd', dark ? 0.42 : 0.66, 5, 0.86);
+  const { night } = palette.light;
+  lay(mix('#b6c4e2', '#5468a6', night), 0.62 - night * 0.12, 0, 1);
+  lay(mix('#f4f7fd', '#7286c6', night), 0.66 - night * 0.24, 5, 0.86);
 }

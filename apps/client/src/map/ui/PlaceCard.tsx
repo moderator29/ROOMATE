@@ -23,7 +23,7 @@ import { cityDrawing } from '../draw/city.ts';
 import { paintCity } from '../draw/paintCity.ts';
 import { plainFrame } from '../draw/projection.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
-import { districtOpen } from '../entry.ts';
+import { closedWords, districtOpen } from '../entry.ts';
 import { placeSpan } from '../cityView.ts';
 import { viewAt } from '../motion.ts';
 import { stillOf, stillSource } from '../pictures.ts';
@@ -121,6 +121,8 @@ export function PlaceCard({
         detail: distanceLabel(entry.metres, entry.basis),
       }));
 
+  const closed = record.kind === 'district' ? closedWords(record.place) : null;
+
   return (
     <div className={styles.card} data-testid="place-panel">
       {still === null ? (
@@ -128,8 +130,8 @@ export function PlaceCard({
       ) : (
         <img className={styles.picture} src={stillSource(still)} alt={record.name} />
       )}
-      <p className={styles.lead}>{record.line}</p>
-      {record.stage === 'planned' && !districtOpen(record.place) ? (
+      <p className={styles.lead}>{closed === null ? record.line : closed.line}</p>
+      {closed !== null ? null : record.stage === 'planned' && !districtOpen(record.place) ? (
         <p className={styles.quiet}>{t('nav.planned.note')}</p>
       ) : (
         <dl className={styles.facts}>

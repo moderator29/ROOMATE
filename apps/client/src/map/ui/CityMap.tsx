@@ -135,6 +135,7 @@ export function CityMap(): React.JSX.Element {
   const [selectedId, setSelectedId] = useState<string | null>(useTravel.getState().destination);
   const [rest, setRest] = useState<SheetRest>(view === 'list' ? 'peek' : 'half');
   const [head, setHead] = useState(150);
+  const [content, setContent] = useState(Number.POSITIVE_INFINITY);
   const [tab, setTab] = useState<ListTab>('nearby');
   const [filter, setFilter] = useState<PlaceCategory | null>(null);
   const [search, setSearch] = useState('');
@@ -148,8 +149,8 @@ export function CityMap(): React.JSX.Element {
   const bare =
     view === 'go' && selected !== null && (arrival !== null || journey?.phase === 'travelling');
   const sizes = useMemo(
-    () => sheetSizes(height, head, bare ? height : TOP_PX),
-    [height, head, bare],
+    () => sheetSizes(height, head, bare ? height : TOP_PX, content),
+    [height, head, bare, content],
   );
   const frame: MapFrame = useMemo(
     () =>
@@ -513,7 +514,7 @@ export function CityMap(): React.JSX.Element {
                 <span className={styles.quickText}>
                   <span className={styles.quickName}>{record.name}</span>
                   <span className={styles.quickTime}>
-                    {distanceLabel(metres, basis)} ·{' '}
+                    {distanceLabel(metres, basis, true)} ·{' '}
                     <OpenWord record={record} minuteOfDay={minuteOfDay} />
                   </span>
                 </span>
@@ -677,7 +678,7 @@ export function CityMap(): React.JSX.Element {
         </span>
       </div>
 
-      {opened.map((id) => {
+      {opened.slice(0, 1).map((id) => {
         const district = cityDrawing().districts.find((entry) => entry.id === id);
         return district === undefined ? null : (
           <p key={id} className={styles.news} role="status" data-testid={`opened-${id}`}>
@@ -739,6 +740,7 @@ export function CityMap(): React.JSX.Element {
         side={side}
         sizes={sizes}
         onHead={setHead}
+        onContent={setContent}
         head={sheetHead}
         foot={foot}
       >

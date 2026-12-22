@@ -5,7 +5,8 @@
  */
 
 import { paintVeil } from './veil.ts';
-import type { DrawnDistrict } from './types.ts';
+import { paintWinterLife } from './paintWinterLife.ts';
+import type { CityDrawing, DrawnDistrict } from './types.ts';
 import type { CityPoint } from '@roomate/sim';
 import { fade, type MapPalette } from './colours.ts';
 import { RIVER_LINE } from '@roomate/content';
@@ -30,6 +31,7 @@ export interface LiveOptions {
   readonly seconds: number;
   readonly vehicles: readonly LiveVehicle[];
   readonly route: readonly CityPoint[] | null;
+  readonly drawing: CityDrawing;
   /** Districts whose mist is parting, and how far it has gone, 0 to 1. */
   readonly parting?: { readonly districts: readonly DrawnDistrict[]; readonly gone: number };
 }
@@ -238,6 +240,7 @@ function paintSnowfall(ctx: Ink, { frame, palette, seconds }: LiveOptions): void
 
 export function paintLive(ctx: Ink, options: LiveOptions): void {
   paintGlints(ctx, options);
+  paintWinterLife(ctx, options, options.drawing);
   paintRoute(ctx, options);
   paintVehicles(ctx, options);
   for (const district of options.parting?.districts ?? [])

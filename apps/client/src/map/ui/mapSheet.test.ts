@@ -32,4 +32,10 @@ describe('a throw', () => {
     const slow = [0, 65, 130].map((at) => ({ at, x: at * 0.5, y: 0 }));
     expect(speedOf(slow, 165).vx).toBeCloseTo(0.5);
   });
+
+  it('stops half way at its last line when it has little to say', () => {
+    const short = sheetSizes(844, 110, 64, 210);
+    expect(short.half).toBe(320);
+    expect(sheetSizes(844, 110, 64, 2000).half).toBe(sheetSizes(844, 110, 64).half);
+  });
 });

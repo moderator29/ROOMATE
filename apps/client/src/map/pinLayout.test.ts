@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { HOME_UNIT } from '@roomate/content';
 import { landmarkAt } from './draw/landmarks/anchors.ts';
 import { cityDrawing } from './draw/city.ts';
 import { projectorOf, toScreen } from './draw/projection.ts';
 import { fitView, viewAt } from './motion.ts';
 import { areaNames, placePins, signposts } from './pinLayout.ts';
-import { REGISTRY } from './registry.ts';
+import { REGISTRY, playerPoint } from './registry.ts';
 
 const FRAME = { width: 390, height: 844, left: 0, right: 0, top: 64, bottom: 150 };
 const DISTRICTS = cityDrawing().districts;
@@ -15,7 +16,7 @@ const CITY = fitView(
   { margin: 40 },
 );
 /** Number 14's door, where a new player stands. */
-const HOME = { x: -18, z: 19 };
+const HOME = playerPoint(HOME_UNIT, null);
 const ROW = 'mainland/riverside/market-row';
 
 describe('names on the city view', () => {

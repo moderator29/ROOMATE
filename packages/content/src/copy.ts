@@ -1053,6 +1053,7 @@ export const SHELL_COPY = {
   'nav.metres': '{metres} m',
   'nav.km': '{km} km',
   'nav.about': 'about {distance}',
+  'nav.about.tight': '~{distance}',
   'nav.min.under': 'under 1 min',
   'nav.min': '{minutes} min',
   'nav.hours': '{hours} h {minutes} min',

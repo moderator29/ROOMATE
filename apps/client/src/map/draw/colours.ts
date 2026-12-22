@@ -260,6 +260,8 @@ export interface MapLight {
   readonly cloud: number;
   readonly wet: boolean;
   readonly sleet: boolean;
+  /** 0 to 1: how many rooms have somebody up in them, by the clock on the wall. */
+  readonly awake: number;
 }
 
 export interface MapPalette {
@@ -316,6 +318,40 @@ const step = (from: number, to: number, value: number): number => {
 /** The hours the light turns, on the game's own day. */
 const SUN = { dawn: 5.2, up: 7, down: 18, dark: 20.4 } as const;
 
+/** Who is up, hour by hour: a city that goes to bed late and gets up in the dark. */
+const UP: readonly (readonly [hour: number, share: number])[] = [
+  [0, 0.46],
+  [1, 0.24],
+  [2, 0.11],
+  [3, 0.05],
+  [4.5, 0.05],
+  [5.5, 0.2],
+  [6.5, 0.55],
+  [7.5, 0.7],
+  [9, 0.5],
+  [16, 0.5],
+  [18, 0.86],
+  [20, 1],
+  [22, 0.92],
+  [23, 0.7],
+  [24, 0.46],
+];
+
+/** The share of rooms with somebody awake in them. Real time: the sun has no say in it. */
+export function awakeAt(hour: number): number {
+  const k = UP.findIndex(([at]) => at > hour);
+  const [fromHour, from] = UP[k - 1] ?? [0, 0.46];
+  const [toHour, to] = UP[k] ?? [24, 0.46];
+  return from + ((to - from) * (hour - fromHour)) / (toHour - fromHour);
+}
+
+/**
+ * The share of windows lit: rooms that are up, once it is dark enough to need
+ * a lamp. A winter noon keeps a few on.
+ */
+export const roomsLit = ({ night, awake, season }: MapLight): number =>
+  Math.max(season === 'winter' && night < 0.5 ? 0.13 : 0, Math.min(1, night * 1.8) * awake * 0.7);
+
 /**
  * The light of a minute of the day. The season is the city's own unless one is
  * given, so every map is in the same weather as the street outside.
@@ -325,7 +361,9 @@ export function lightAt(
   weather: WeatherId,
   season: Season = seasonNow(),
 ): MapLight {
-  const hour = (((minuteOfDay / 60) % 24) + 24) % 24;
+  const clock = (((minuteOfDay / 60) % 24) + 24) % 24;
+  /* The hour the city looks like, on one line: `lightHour(clock)` when it lands. */
+  const hour = clock;
   const night = hour < 12 ? 1 - step(SUN.dawn, SUN.up, hour) : step(SUN.down, SUN.dark, hour);
   const sky = getWeather(weather);
   return {
@@ -335,6 +373,7 @@ export function lightAt(
     cloud: 1 - sky.sunScale,
     wet: isWetWeather(weather),
     sleet: weather === 'sleet',
+    awake: awakeAt(clock),
   };
 }
 

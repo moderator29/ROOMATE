@@ -67,6 +67,7 @@ export * from './world.js';
 export * from './city/places.js';
 export * from './city/riverside-layout.js';
 export * from './city/river.js';
+export * from './city/closedDistricts.js';
 export * from './city/streetNames.js';
 export * from './city/market-row.js';
 export * from './city/towers.js';

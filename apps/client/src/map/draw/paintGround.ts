@@ -6,7 +6,7 @@
  */
 
 import { fade, mix, type MapPalette } from './colours.ts';
-import { ROOM_PX } from './landmarks/anchors.ts';
+import { ROOM_PX, landmarkAt, landmarkBox, landmarksShown } from './landmarks/anchors.ts';
 import { RIVER_LINE } from '@roomate/content';
 import type { MapFrame, MapView, Projector } from './projection.ts';
 import { screenX, screenY, toScreen } from './projection.ts';
@@ -395,8 +395,15 @@ export function paintStationNames(
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 4;
+  const stands = landmarksShown(drawing.districts, p.view.scale, frame).map((district) =>
+    landmarkBox(toScreen(p, landmarkAt(district)), p.view.scale),
+  );
   for (const station of namedStations(drawing, p.view, frame)) {
     const at = toScreen(p, station.at);
+    /* Never across a landmark: that one needs no name. */
+    const end = at.x + 14 + station.name.length * 8;
+    if (stands.some((b) => at.x < b.x1 && end > b.x0 && at.y + 9 > b.y0 && at.y - 9 < b.y1))
+      continue;
     ctx.strokeStyle = night ? '#0d1730' : '#ffffff';
     ctx.strokeText(station.name, at.x + 12, at.y);
     ctx.fillStyle = night ? '#ffffff' : '#0d1730';

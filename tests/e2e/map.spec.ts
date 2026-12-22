@@ -105,7 +105,7 @@ test('the map reads the city, the district and the street, and finds places', as
   /* It opens on the whole city: open districts by name, the others said honestly. */
   await expect(map).toHaveAttribute('data-level', 'city');
   await expect(page.getByTestId(`mark-${DISTRICT}`)).toBeVisible();
-  await expect(page.getByTestId(`mark-${HILLCREST}`)).toContainText('Not open yet');
+  await expect(page.getByTestId(`mark-${HILLCREST}`)).toContainText('Not built yet');
   await shoot(page, `city-${size}`);
 
   /* A district pressed on the map is flown to, and lists what is open in it. */

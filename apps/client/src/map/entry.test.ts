@@ -1,8 +1,8 @@
 /** The honest list: which of the city's twelve districts can be entered today. */
 
 import { describe, expect, it } from 'vitest';
-import { RIVERSIDE_DISTRICTS } from '@roomate/content';
-import { districtEntry, type DistrictEntry } from './entry.ts';
+import { CLOSED_DISTRICTS, RIVERSIDE_DISTRICTS, SEED_CITY } from '@roomate/content';
+import { closedWords, districtEntry, type DistrictEntry } from './entry.ts';
 
 /**
  * Change a line here only when a district really opens or shuts: this is what
@@ -38,5 +38,20 @@ describe('what can be entered today', () => {
 
   it('and Glasswharf, which the place tree has beside the twelve, has open rooms', () => {
     expect(districtEntry('glasswharf')).toBe('rooms');
+  });
+
+  it('says something true, and only something true, about each one that is shut', () => {
+    const shut = Object.keys(TODAY).filter((id) => TODAY[id] === 'shut');
+    for (const id of shut) {
+      const words = closedWords(`${SEED_CITY}/${id}`);
+      expect(words, id).not.toBeNull();
+      const said = `${words?.word ?? ''}. ${words?.line ?? ''}`;
+      expect((words?.line ?? '').split(' ').length, id).toBeLessThanOrEqual(12);
+      /* No dates, and nothing to earn, buy or wait at the door for. */
+      expect(said, id).not.toMatch(/\d|soon|tomorrow|week|month|unlock|level|earn|reach|coin/i);
+    }
+    expect(shut.filter((id) => CLOSED_DISTRICTS[id]?.state === 'building')).toEqual(['the-green']);
+    expect(closedWords(`${SEED_CITY}/larkhill`)).toBeNull();
+    expect(closedWords(`${SEED_CITY}/market-row`)).toBeNull();
   });
 });

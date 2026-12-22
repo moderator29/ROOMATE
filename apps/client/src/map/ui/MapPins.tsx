@@ -13,7 +13,8 @@ import { Icon, Portrait } from '../../kit/index.ts';
 import { cx, vars } from '../../ui/index.ts';
 import type { AreaName, PlacePin } from '../pinLayout.ts';
 import { AreaKey, MapPinKey } from './controls.tsx';
-import { CarFront, Lock } from './icons.ts';
+import { closedWords } from '../entry.ts';
+import { CarFront, Hammer } from './icons.ts';
 import type { MapEngine } from './mapEngine.ts';
 import { accentOf, markOf } from './marks.tsx';
 import styles from './CityMap.module.css';
@@ -60,6 +61,22 @@ export interface MapPinsProps {
   readonly onGather: (at: CityPoint) => void;
 }
 
+/** The mist says a district is shut; a hammer says somebody is at work under it. */
+function ClosedMark({ place }: { readonly place: string }): React.JSX.Element | null {
+  const words = closedWords(place);
+  if (words === null) return null;
+  return (
+    <>
+      {words.state === 'building' ? (
+        <span className={styles.areaLock}>
+          <Icon icon={Hammer} size="s" />
+        </span>
+      ) : null}
+      <span className={styles.unseen}>{words.word}</span>
+    </>
+  );
+}
+
 function MapPinsInner({
   engine,
   areas,
@@ -90,14 +107,7 @@ function MapPinsInner({
               testId={`mark-${district.place}`}
             >
               {district.name}
-              {district.state === 'open' ? null : (
-                <>
-                  <span className={styles.areaLock}>
-                    <Icon icon={Lock} size="s" />
-                  </span>
-                  <span className={styles.unseen}>{t('map.listed')}</span>
-                </>
-              )}
+              {district.state === 'open' ? null : <ClosedMark place={district.place} />}
             </AreaKey>
           </span>
         </Carried>

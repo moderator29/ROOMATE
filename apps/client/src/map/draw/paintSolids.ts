@@ -7,7 +7,7 @@
  */
 
 import { WIND } from '@roomate/content';
-import { MAP_DAY, MAP_NIGHT, fade, mix, type MapPalette } from './colours.ts';
+import { MAP_DAY, MAP_NIGHT, fade, mix, roomsLit, type MapPalette } from './colours.ts';
 import { nearness, screenX, screenY, type MapFrame, type Projector } from './projection.ts';
 import { rollFrom } from './shapes.ts';
 import type { CityDrawing, CityPoint, DrawnSolid, DrawnTree } from './types.ts';
@@ -263,7 +263,7 @@ function paintWindows(
   const h = stepY * (glass ? 0.62 : 0.54);
   const { night } = palette.light;
   /* Winter days are short: a few rooms have their lamps on at noon. */
-  const share = Math.max(palette.snowy ? 0.14 : 0, night * (glass ? 0.58 : 0.66));
+  const share = roomsLit(palette.light) * (glass ? 0.86 : 1);
   const lights = new Path2D();
   const panes = new Path2D();
   for (let r = 0; r < rows; r += 1) {
@@ -286,9 +286,8 @@ function paintWindows(
 
 /** A house somebody is home in: one or two warm windows, in the evening more than at noon. */
 function paintHomeLights(ctx: Ink, p: Projector, wall: Wall, b: Placed, palette: MapPalette): void {
-  const { night } = palette.light;
   const roll = rollFrom(`${b.solid.id}${wall.front ? 'f' : 's'}`);
-  if (roll() > Math.max(palette.snowy ? 0.12 : 0, night * 0.66)) return;
+  if (roll() > roomsLit(palette.light)) return;
   const count = wall.length > 12 ? 3 : 2;
   const w = Math.max(1.5, 1.1 / p.view.scale);
   const h = Math.max(1.7, 1.15 / Math.max(p.rise, 0.01));

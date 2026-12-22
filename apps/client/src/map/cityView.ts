@@ -16,6 +16,8 @@ import { REGISTRY, recordOf } from './registry.ts';
 
 /** Metres past which a district is a signpost at the edge, not part of the first picture. */
 const CITY_REACH_M = 800;
+/** Pixels the upright city stands left of the middle, so no landmark is cut at the right. */
+const EAST_PX = 13;
 
 export const districtRecords = REGISTRY.records.filter(
   (record) => record.kind === 'district' && record.city === SEED_CITY,
@@ -41,7 +43,9 @@ export function cityView(frame: MapFrame): MapView {
   const points = districtRecords
     .filter((record) => wide || Math.hypot(record.point.x, record.point.z) < CITY_REACH_M)
     .flatMap((record) => cornersOf(record.place, wide ? 0.9 : 0.16));
-  return fitView(points, frame, { margin: wide ? 26 : 10 });
+  const view = fitView(points, frame, { margin: wide ? 26 : 10 });
+  /* Upright, the east of the city is the busy side: it stands a little left of the middle. */
+  return wide ? view : { ...view, cx: view.cx + EAST_PX / view.scale };
 }
 
 /** The ground the map may be moved over. */

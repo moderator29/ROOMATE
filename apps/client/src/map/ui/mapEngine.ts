@@ -502,6 +502,7 @@ export class MapEngine {
       seconds: reduced ? 4 : seconds,
       vehicles: this.now.vehicles(seconds),
       route: this.now.route,
+      drawing: this.options.drawing,
       ...this.parting(seconds),
     });
   }

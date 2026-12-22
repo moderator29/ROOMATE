@@ -4467,6 +4467,26 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **One coin:** the kit's R. The crown stays in the wordmark, which is the founder's.
 - **A cut-out of a real render may be page art** on the landing page, recorded, never captioned as a game scene.
 
+## 22 December 2026: the home kit, and Loft 3B's first room (lane `world`)
+
+- **A home on the kit says so with `shell`** (`InteriorDef.shell`, `packages/content/src/interior/shell.ts`): its ceiling height, beams, light by the hour and lamps. `Apartment` hands such a home to `scene/home/HomeInterior.tsx`; every other interior is drawn by the old path, untouched.
+- **Walls are finished face by face.** `wallFaces` cuts each wall where a room begins or ends and gives each side to the room that sees it, so two rooms wear different treatments on one partition. Treatments are data (`WALL_TREATMENTS`).
+- **Rooms are drawn only in view.** `roomsInView` passes the camera's view through the doorways of the plan. A room is built the first time it is seen.
+- **Real light in the home.** One shadowed key through the windows and at most five lamps with no shadows, always the same number, because the count is compiled into every shader. Everything smaller is a feathered patch in one draw. The clock's sun is off in such a home; its fill is kept in part.
+- **Raccoons in such a home take 0.15 of the painted room reflection**, as ruled, and are lit by the room's lamps.
+- **The loft's body-touched pieces are built in code**, not scaled models: a 0.30 m seat needs its own proportions, and merged parts cost one draw a surface.
+- **`loft-3b` is the home's stable id** for the map and for links. It is not in `INTERIORS` yet: the flag is `HOME_FLAG` (`homes/loft-3b.ts`) and the preview is `?room&home=loft-3b`.
+- **The loft's living room is double height with a book gallery.** Why: the founder asked for very huge rooms; height is what an upright phone can show of size. The gallery is not walkable until the sim has a second floor.
+- **The fire is a shader, not shapes** (`scene/home/HearthFire.tsx`): flame, sparks and the hearth's glow in one draw, so it costs less than the cones it replaced and never repeats.
+- **`loft-3b`'s address is `LOFT_UNIT`** (`.../number-14/f3/loft-3b`), with its place row in `LOFT_PLACE`. Neither the place list nor `INTERIORS` holds it while `HOME_FLAG.live` is `flat`, so nothing can offer it early. The flag has three states: `flat`, `alone` (players on their own; a shared flat keeps the old one until the server serves `loft-3b`) and `everyone`.
+- **The loft's shadows are kept between frames** (`useStillShadows` in `HomeLamps`): its furniture never moves, so the key's map is drawn again only when the hour turns the light. That paid for two more places in the room.
+- **What a frame of the home may cost is data by device** (`HOME_BUDGET`), and `tools/world/shoot-home.ts` fails a still over it. The numbers are guesses until a real phone runs the room.
+- **In a home on the kit a near wall ends in a clean line**, not a band of dots: the dots showed as a ragged seam where a faded wall met a beam that stays. A second seam, down the doorways, was two rooms' linings drawn in one plane; each now stops at the middle of its wall.
+- **Nothing the player should see stands on the line from him to the lens.** The game clears furniture that hides him, so a chair placed there is a chair nobody ever sees.
+- **The cat's wool game belongs to the home** (`HomeShell.cat`), so she is in the game and not only in the preview.
+- **The loft's kitchen has a chequered stone floor, navy joinery, green handmade tile and a copper hood.** Why: every room of this home is to look like a different room, and the living room is brick, brown and teal.
+- **A home's few real lamps move between its rooms in the dark.** They go down, move and come up, so the number compiled into the shaders never changes and no lamp is seen to jump.
+
 ## 22 December 2026, midday: camera, names, needs, winter light, the long walk home
 
 - **The player stands at about 20 percent of the screen's height**, indoors and outdoors. Why: the founder said the character still looks a bit big; a pair sheet at 20 and 25 percent showed more of the room at 20 with nothing hiding him. Models are not rescaled. He can still ask for 25.

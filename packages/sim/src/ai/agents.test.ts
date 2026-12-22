@@ -395,3 +395,11 @@ describe('flatCast: who makes way when the flat is full', () => {
     expect([...away].sort()).toEqual(ROOMMATES.map((mate) => mate.id).sort());
   });
 });
+
+describe('the minute a session opens', () => {
+  it('finds every roommate still on their starting spot: nobody decides in minute zero', () => {
+    const state = createAgents(FLAT_3B, createRng(7), 'boss');
+    expect(state.agents.length).toBeGreaterThan(0);
+    for (const agent of state.agents) expect(agent.nextDecisionMinute).toBeGreaterThan(0);
+  });
+});

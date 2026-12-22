@@ -83,6 +83,8 @@ interface FurnitureModelProps {
   readonly model: FurnitureModel;
   /** Fade up over this many seconds when it lands (late dressing); at once if left out. */
   readonly fadeSeconds?: number;
+  /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
+  readonly level?: 0 | 1;
 }
 
 /**
@@ -117,13 +119,20 @@ export function FurnitureModelView({
   object,
   model,
   fadeSeconds,
+  level = 0,
 }: FurnitureModelProps): React.JSX.Element {
-  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
+  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
     prepare(scene, object.height > CUT_ABOVE, REST.seat.soft.includes(object.kind), model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
+    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
+    if (level === 1 && object.kind === 'pendant-lamp') {
+      copy.traverse((child) => {
+        child.castShadow = false;
+      });
+    }
     copy.rotation.y = model.turn * DEG;
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
@@ -167,6 +176,7 @@ export function FurnitureModelView({
     object.height,
     object.depth,
     object.kind,
+    level,
   ]);
 
   const fading = useMemo(

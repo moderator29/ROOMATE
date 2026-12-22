@@ -124,10 +124,21 @@ Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. R
 - [ ] `docs/refs/library/`: reference library, one section per lane
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
+
 # WORLD (lane `t22-world`, from 22 December 2026)
 
 Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
 
+- [ ] Loft 3B, the rebuilt home (`docs/design/LOFT-3B-PLAN.md`)
+  - [x] The kit: wall treatments per room, ceiling per interior, lamps by the hour, rooms drawn only in view
+  - [x] The living room's first view (6.5 from the lead and the coordinator), then reframed: two storeys, gallery, street outside, real fire, quiet rug (`docs/screens/t22-world/loft/`)
+  - [x] Three places in the living room: fire and sofa, puzzle table, games corner under a clock that tells the game's time; coats, mirror and bicycle in the hall; proof through the game's own camera at 20 percent
+  - [x] The kitchen's first view: range, hood, sink and washing-up, island, floor, clock (`docs/screens/t22-world/loft/kitchen-*`)
+  - [ ] The rest of the kitchen, to the reach rules in the plan (0.60 m tops, 0.08 m from the edge, a place for the step stool)
+  - [ ] Swap `outdoorHour` for the shared winter clock when it is on the base, and `LOFT_CUT` for lane bodies' table
+  - [ ] A stair and a second floor in the sim, so the gallery can be walked (needs a ruling)
+  - [ ] The rest of the living room (south and east sides), then the kitchen under the cooker rule, on the lead's word
+  - [ ] The leaning sofa pose from `t22-motion`; the seat figures from `REST` when `d21-bodies` lands
 - [x] Audit of the street, homes, shops and the flat, with pictures (`docs/screens/t22-world/audit/`)
 - [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
 - [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle

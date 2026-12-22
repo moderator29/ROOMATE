@@ -58,6 +58,10 @@ const m4 = (x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, rotY = 0, r
 
 const BOX = new BoxGeometry(1, 1, 1);
 const CYL = new CylinderGeometry(1, 1, 1, 14);
+/* Posts a few centimetres thick, foot in the ground and top out of sight: eight sides, no ends. */
+const POST = new CylinderGeometry(1, 1, 1, 8, 1, true);
+const RING = new CylinderGeometry(1, 1, 1, 10, 1, true);
+const BOLLARD = new CylinderGeometry(1, 1, 1, 10);
 const BLOB = new IcosahedronGeometry(1, 1);
 /*
  * A litter bin's body: a square that widens a little to the top, unit
@@ -65,7 +69,7 @@ const BLOB = new IcosahedronGeometry(1, 1);
  * read as a capsule raccoon on the pavement (15 December).
  */
 const BIN = new CylinderGeometry(Math.SQRT2, Math.SQRT2 * 0.86, 1, 4, 1).rotateY(Math.PI / 4);
-const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 6, 16, Math.PI);
+const HOOP = new TorusGeometry(K.hoops.radius, K.hoops.tube, 5, 12, Math.PI);
 
 const steel = new MeshStandardMaterial(libraryParameters('black-steel'));
 /** The kit's shared steel and painted materials, for parts merged in from elsewhere. */
@@ -127,7 +131,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
           local: m4(0, 0.006, 0, K.treePit.size, 0.012, K.treePit.size),
         },
         {
-          geometry: CYL,
+          geometry: POST,
           ...bark,
           local: m4(0, t.trunkHeight / 2, 0, t.trunkRadius, t.trunkHeight, t.trunkRadius),
         },
@@ -201,7 +205,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
     case 'bollard':
       return [
         {
-          geometry: CYL,
+          geometry: BOLLARD,
           material: steel,
           local: m4(
             0,
@@ -213,7 +217,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
           ),
         },
         {
-          geometry: CYL,
+          geometry: RING,
           ...band,
           local: m4(
             0,
@@ -271,7 +275,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null): readonly Part[] 
     case 'sign':
       return [
         {
-          geometry: CYL,
+          geometry: POST,
           material: steel,
           local: m4(0, K.sign.pole / 2, 0, 0.04, K.sign.pole, 0.04),
         },
@@ -328,7 +332,7 @@ function lampParts(
   );
   const h = spot.height - 0.14;
   return [
-    { part: { geometry: CYL, material: steel, local: m4(0, h / 2, 0, 0.07, h, 0.07) }, frame },
+    { part: { geometry: POST, material: steel, local: m4(0, h / 2, 0, 0.07, h, 0.07) }, frame },
     {
       part: {
         geometry: BOX,

@@ -47,7 +47,7 @@ const PHONE = { width: 390, height: 844 } as const;
 const COUNTER = `(() => {
   const P = WebGL2RenderingContext.prototype;
   const ids = new WeakMap(); let next = 1; let bound = null; let view = [0, 0];
-  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, began: {}, blits: 0, dry: false, log: [] };
+  const c = window.__frameCost = { on: false, passes: {}, upload: 0, commits: 0, rendered: {}, began: {}, blits: 0, dry: false, log: [], drew: 0 };
   const pass = () => {
     const id = bound === null ? 'screen' : (ids.get(bound) ?? (ids.set(bound, next), next++));
     const key = id + ' ' + view[0] + 'x' + view[1];
@@ -60,11 +60,12 @@ const COUNTER = `(() => {
   wrap('viewport', (a) => { view = [a[2], a[3]]; });
   let calls = 0, tris = 0;
   /* What each frame drew, for the spread. */
-  const tick = () => { if (c.on) c.log.push([calls, tris]); calls = 0; tris = 0; requestAnimationFrame(tick); };
+  const tick = () => { if (calls > 0) c.drew++; if (c.on) c.log.push([calls, tris]); calls = 0; tris = 0; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   const draw = (mode, count, copies) => {
+    calls++;
     if (!c.on) return;
-    const p = pass(); p.calls++; calls++;
+    const p = pass(); p.calls++;
     if (mode !== 4) return;
     tris += (count / 3) * copies;
     p.tris += (count / 3) * copies;
@@ -146,6 +147,10 @@ const QUIET_MS = 3000;
 /** Stop waiting after this: a scene that never goes quiet is measured as it is, and says so. */
 const PATIENCE_MS = 90_000;
 
+/** Frames the game has to have drawn while it was quiet: a card over an undrawn world is quiet too. */
+const DRAWN_WHILE_QUIET = 30;
+const DREW = 'window.__frameCost.drew';
+
 /** Watches the page's downloads from its first; the answer is whether it went quiet in time. */
 function watchArrivals(page: Page): () => Promise<boolean> {
   const open = new Set<unknown>();
@@ -163,9 +168,14 @@ function watchArrivals(page: Page): () => Promise<boolean> {
     const from = Date.now();
     /* The home's dressing is only asked for this long after the player is in. */
     const earliest = from + LATE_DRESSING.afterSeconds * 1000 + QUIET_MS;
+    let quietFrom: number | null = null;
     while (Date.now() - from < PATIENCE_MS) {
       await page.waitForTimeout(250);
-      if (open.size === 0 && Date.now() > earliest && Date.now() - last > QUIET_MS) return true;
+      const drew = await page.evaluate<number>(DREW);
+      if (open.size > 0 || Date.now() - last < 500) quietFrom = null;
+      else quietFrom ??= drew;
+      if (quietFrom === null || Date.now() < earliest || Date.now() - last < QUIET_MS) continue;
+      if (drew - quietFrom >= DRAWN_WHILE_QUIET) return true;
     }
     return false;
   };

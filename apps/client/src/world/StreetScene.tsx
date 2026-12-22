@@ -491,6 +491,7 @@ export function StreetScene({
   return (
     <>
       <Canvas
+        resize={{ offsetSize: true }}
         shadows={{ enabled: settings.shadows, type: PCFShadowMap }}
         dpr={[1, 2]}
         gl={{

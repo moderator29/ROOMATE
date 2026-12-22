@@ -58,6 +58,7 @@ const SOUNDS: Readonly<Record<string, readonly SoundCue[]>> = {
     ...laughter(0),
     { t: 2.4, file: voice('freeloader-munch'), gain: -6 },
   ],
+  home: [room('tone-next-door', -20), ...steps(0, 5, 0.3, -9), { t: 0.9, file: 'keys', gain: -6 }],
   laughing: [
     room('walla-in-sparse', -18),
     { t: 0, file: 'door-open', gain: -8 },

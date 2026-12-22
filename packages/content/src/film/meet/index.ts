@@ -11,7 +11,7 @@ import {
   THE_KNOCK,
   THE_NIGHT_OWL,
 } from './visits.js';
-import { ALREADY_LAUGHING, QUICK_HUG } from './evening.js';
+import { ALREADY_LAUGHING, HOME_WITH_IT, QUICK_HUG } from './evening.js';
 
 export { SUPPER_LIGHT, VISIT_LIGHT } from './light.js';
 export type { MeetLight, MeetShot } from './shot.js';
@@ -30,6 +30,7 @@ export const MEET_SHOTS: readonly MeetShot[] = [
   GLASSHOUSE_FIRE,
   PROTEIN_BAR,
   TABLE_FOR_SIX,
+  HOME_WITH_IT,
   ALREADY_LAUGHING,
   QUICK_HUG,
   FIVE_CHAIRS,

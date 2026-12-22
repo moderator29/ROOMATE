@@ -2,6 +2,7 @@
 
 import type { Blocking, DirectedScene, PlanPoint } from '../../comedy/directed.js';
 import type { CharacterId } from '../../characters.js';
+import { NUMBER_14_THIRD } from '../../building/number-14.js';
 import { LEAD_S, shot } from './shot.js';
 
 const L = LEAD_S;
@@ -36,6 +37,66 @@ const party = (
       ...(expression === undefined ? {} : { expression }),
     },
   ],
+});
+
+/** Along the landing in file, `behind` metres after the one with the key. */
+const comesHome = (
+  id: CharacterId,
+  behind: number,
+  z: number,
+  beat: Omit<Blocking, 'from' | 'to' | 'path'>,
+): DirectedScene['cast'][number] => ({
+  id,
+  blocking: [
+    {
+      from: 0,
+      to: 3.2,
+      path: [
+        [11 - behind, z],
+        [13.1 - behind, z - 0.15],
+      ],
+      ...beat,
+    },
+  ],
+});
+
+/** 14b. Why they are home: somebody at Number 4 gave them a box. He carries it. */
+export const HOME_WITH_IT = shot('home', {
+  light: 'evening',
+  interior: NUMBER_14_THIRD,
+  scene: {
+    seconds: L + 1.7,
+    hour: 23,
+    cast: [
+      {
+        id: 'billpayer',
+        blocking: [
+          {
+            from: 0,
+            to: 2.4,
+            path: [
+              [11, 1.75],
+              [12.6, 1.1],
+            ],
+            expression: 'happy',
+          },
+        ],
+      },
+      comesHome('freeloader', 0.95, 1.9, {
+        carry: ['breakfast-cereal'],
+        crumbs: 1,
+        expression: 'happy',
+      }),
+      comesHome('gymbro', 1.95, 1.65, { expression: 'laughing' }),
+      comesHome('nightowl', 2.85, 2, { expression: 'giggle' }),
+      comesHome('boss', 3.8, 1.7, { expression: 'laughing' }),
+      comesHome('bosslady', 4.7, 1.95, { expression: 'happy' }),
+    ],
+    camera: [
+      { t: 0, target: [11.6, 0.74, 1.7], azimuth: 64, pitch: 11, distance: 3.3, fov: 40 },
+      { t: L + 1.7, target: [11.9, 0.76, 1.6], azimuth: 62, pitch: 11, distance: 3, fov: 40 },
+    ],
+  },
 });
 
 /** 15. Through his own front door, onto a room that is already laughing. */

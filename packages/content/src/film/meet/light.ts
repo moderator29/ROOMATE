@@ -40,6 +40,9 @@ export const SUPPER_LIGHT: HomeLightLook = {
     lit('lamp-floor', 1.5, 3, 4.5),
     lit('lamp', 1.2, 2.2, 4),
     lit('cooker', 1.6, 1.6, 3),
+    /* The landing outside 3B. */
+    lit('mat-3b', 2.3, 5, 5, true),
+    lit('mat-3c', 2.3, 4, 5),
     /* Number 4. */
     lit('dining-table', 2.1, 11, 6, true),
     lit('island', 2, 5, 5),

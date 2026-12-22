@@ -55,6 +55,8 @@ Longest without a laugh: 31.0 to 37.0. The map is kept under five seconds for th
 
 The same takes, and: dinner for six at Number 4, Fern Close; the queue for the bathroom; laundry day; the landlord at the door and four raccoons hiding; the friends' homes at full length; the walk home in the snow; four alarm clocks.
 
-## Honest state
+## Honest state, 22 December, late evening
 
-Nothing here has been drawn yet on the current build.
+The cut as it stands is `tools/film-meet/edit.ts`; the shots are `packages/content/src/film/meet/`. Where the table above differs, those are right: a shot of six coming home along the landing with a cereal box was added after Number 4, and "Fridge lock. Ordering it now." is said over the caught face.
+
+All staged shots have been drawn as stills except the homecoming. The two played shots have not. No take exists. The whole cut has been watched as held stills with its sound.

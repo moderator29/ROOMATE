@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { CAMERA_ARRIVAL } from '@roomate/content';
+import { arrivalShare, arrivalTurn } from './arrival.ts';
+
+const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
+
+describe('the first look at him', () => {
+  it('is no turn at all when the lens already stands a quarter to his front', () => {
+    expect(arrivalTurn(45 + Q, 45)).toBeCloseTo(0, 6);
+    expect(arrivalTurn(45 - Q, 45)).toBeCloseTo(0, 6);
+  });
+
+  it('takes the shorter way round to a front quarter', () => {
+    /* He looks away from the lens: half a turn less a quarter, either way. */
+    expect(Math.abs(arrivalTurn(225, 45))).toBeCloseTo(180 - Q, 6);
+    /* He looks across it: the near quarter is the smaller turn. */
+    expect(arrivalTurn(135, 45)).toBeCloseTo(90 - Q, 6);
+    expect(arrivalTurn(-45, 45)).toBeCloseTo(-(90 - Q), 6);
+  });
+
+  it('is held to the room indoors', () => {
+    expect(arrivalTurn(225, 45, 70)).toBe(70 * Math.sign(arrivalTurn(225, 45)));
+  });
+
+  it('is all there for the hold, then eases to nothing with no step', () => {
+    expect(arrivalShare(0, null)).toBe(1);
+    expect(arrivalShare(CAMERA_ARRIVAL.holdMs, null)).toBe(1);
+    let previous = 1;
+    for (
+      let ms = CAMERA_ARRIVAL.holdMs;
+      ms <= CAMERA_ARRIVAL.holdMs + CAMERA_ARRIVAL.easeMs;
+      ms += 16
+    ) {
+      const now = arrivalShare(ms, null);
+      expect(now).toBeLessThanOrEqual(previous);
+      expect(previous - now).toBeLessThan(0.05);
+      previous = now;
+    }
+    expect(arrivalShare(CAMERA_ARRIVAL.holdMs + CAMERA_ARRIVAL.easeMs, null)).toBe(0);
+  });
+
+  it('starts easing at once when he walks before the hold is up, from the same place', () => {
+    expect(arrivalShare(400, 400)).toBe(1);
+    expect(arrivalShare(400 + CAMERA_ARRIVAL.easeMs / 2, 400)).toBeCloseTo(0.5, 6);
+    expect(arrivalShare(400 + CAMERA_ARRIVAL.easeMs, 400)).toBe(0);
+  });
+
+  it('is not shortened by a walk that starts after the ease has begun', () => {
+    const late = CAMERA_ARRIVAL.holdMs + 200;
+    expect(arrivalShare(late, late)).toBe(arrivalShare(late, null));
+  });
+});

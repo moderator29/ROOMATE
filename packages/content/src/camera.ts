@@ -816,3 +816,17 @@ export const CAMERA_FOREGROUND = {
 export const CAMERA_MEMORY = {
   storageKey: 'roomate.camera.v1',
 } as const;
+
+/**
+ * The first look on arriving somewhere (`scene/camera/arrival.ts`): the lens
+ * stands a quarter to the front of him, holds, then eases to where the rig
+ * would have it. He sees his own face once before he sees his back.
+ */
+export const CAMERA_ARRIVAL = {
+  /** How far off straight-on the lens stands, in degrees: a three-quarter view of his face. */
+  frontQuarterDegrees: 35,
+  /** How long it holds if he does not move, in milliseconds. A push on the stick ends the hold at once. */
+  holdMs: 2000,
+  /** How long the ease round takes, in milliseconds. */
+  easeMs: 1400,
+} as const;

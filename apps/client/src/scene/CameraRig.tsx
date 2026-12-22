@@ -59,6 +59,7 @@ import { indoorArm } from './camera/indoorArm.ts';
 import { wallFadeUniforms } from './camera/wallFade.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
+import { arrivalShare, arrivalTurn } from './camera/arrival.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
@@ -381,6 +382,8 @@ export function CameraRig({
       }),
     [pad],
   );
+  /** The first look on arrival: its turn, how long ago, and when he first walked. */
+  const arrival = useRef<{ turn: number; sinceMs: number; leftAtMs: number | null } | null>(null);
   /** The body's write count last frame, and the point watched this frame (reused). */
   const bodyStamp = useRef(playerBody.stamp);
   const watched = useMemo<[number, number, number]>(
@@ -793,6 +796,27 @@ export function CameraRig({
         orbit.current.tilt *= keep;
       }
       wantedYaw += orbit.current.yaw;
+      /*
+       * The first look (`camera/arrival.ts`): a quarter to his front on
+       * arrival, held, then eased away; at once if he walks. Taken once,
+       * from the way he faces on the first frame his body is live, and not
+       * at all for someone who has asked for less motion.
+       */
+      if (bodyLive && !reducedMotion) {
+        const first = arrival.current ?? {
+          turn: arrivalTurn(
+            (playerFacing.radians * 180) / Math.PI,
+            wantedYaw,
+            indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
+          ),
+          sinceMs: 0,
+          leftAtMs: null as number | null,
+        };
+        arrival.current = first;
+        first.sinceMs += delta * 1000;
+        if (first.leftAtMs === null && walkingMs.current > 0) first.leftAtMs = first.sinceMs;
+        wantedYaw += first.turn * arrivalShare(first.sinceMs, first.leftAtMs);
+      }
       pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
     }
     if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;

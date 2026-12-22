@@ -4240,6 +4240,7 @@ Builds the entry above. What was decided, and why.
 - **Tabs hold five at most** (`MAX_TABS`); a sixth throws. Ten bottom tabs is regrouped, not scrolled.
 - **Desktop, keyboard and controller are first class** (the founder, 22 December: the web build is also the desktop release): visible focus on every control, one Tab stop per set with arrow keys inside, layouts at 1440x900 that are not stretched phones.
 
+
 ## 22 December 2026: one purse, owned by the server (lane `backend`, branch `t22-backend`)
 
 The independent audit found play money living in the browser (`profile.coinsMinor` in localStorage), a second balance in Supabase on a different scale, and a third in each flat's room memory. Decided, with the lead:

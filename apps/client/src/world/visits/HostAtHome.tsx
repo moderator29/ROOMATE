@@ -33,6 +33,8 @@ import { CHARACTER_HEIGHT_M } from '../../scene/normaliseCharacter.ts';
 import { useGameStore } from '../../game/store.ts';
 import { useProfile } from '../../state/profile.ts';
 import { TalkBubbles, type SaidNow } from '../life/TalkBubbles.tsx';
+import { playerLoading } from '../../perf/playerFirst.ts';
+import { roomInSight } from '../../perf/worldLoad.ts';
 import { timesLetIn } from './callOn.ts';
 
 /** How fast he turns to a new heading, per second. */
@@ -151,11 +153,15 @@ function Host({
     action: null,
   });
   const talk = useRef<readonly SaidNow[]>([]);
+  const seen = useRef(false);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1);
     const before = state.current;
     if (before === null) return;
+    /* He waits with his hello until the door between them is off the screen. */
+    seen.current ||= !playerLoading() && roomInSight();
+    if (!seen.current) return;
     const { x, z } = visitor.current;
     const now = stepHost(before, { host, room, visitor: { x, z }, name, visits, dt });
     state.current = now;

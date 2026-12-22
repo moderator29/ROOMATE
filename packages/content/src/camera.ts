@@ -873,6 +873,8 @@ export const CAMERA_FOREGROUND = {
   bodyHalfWidth: 0.3,
   /** Over this share of his outline hidden, a piece goes. */
   coverGone: 0.1,
+  /** A seat with a friend on it stays whole until it hides more of him than this: his shins, not his chest. */
+  coverSatOn: 0.35,
   /** A piece that is away is judged this much bigger all round, in metres, so it comes back only once he is clear of it. */
   coverBack: 0.12,
   /** Nothing drawn from a model stands within this of the lens, in metres. */

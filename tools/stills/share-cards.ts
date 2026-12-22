@@ -47,7 +47,7 @@ async function main(): Promise<void> {
         says: ['Someone ate', 'your breakfast.'],
         ground: 'snow',
         dark: false,
-        art: `<img class="street" src="${MEDIA}/hero-wide-empty.webp"><img class="street" src="${MEDIA}/hero-wide-cast.webp">`,
+        art: `<img class="street" src="${MEDIA}/hero-wide.webp">`,
       }).replace('108px', '46px'),
     ],
   ]);

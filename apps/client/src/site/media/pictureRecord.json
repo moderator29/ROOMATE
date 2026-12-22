@@ -26,18 +26,25 @@
   "stills/station": ["graded", ""],
   "stills/station-tall": ["graded", ""],
   "landing/hero-wide": [
-    "retouched",
-    "Snow reshaped, a passer-by painted out, foot shadows painted, the Boss darkened and browless."
+    "graded",
+    "The four in one frame on the street, 8:12 in the morning. Traffic, banners, boards and passers-by taken off the set; a light near the camera on the four."
   ],
-  "landing/hero-wide-empty": ["retouched", "The hero's street, with the same painting."],
-  "landing/hero-wide-cast": ["retouched", "The hero's four, with painted shadows."],
-  "landing/hero-wide-lights": ["retouched", "Windows and lamps drawn over the street for evening."],
-  "landing/hero-tall-empty": ["retouched", "The upright street the four are stood on."],
+  "landing/hero-wide-empty": [
+    "graded",
+    "The same camera and light before the four are there; one resident stands far off by the shops. Shown only while the four hop in."
+  ],
+  "landing/hero-wide-cast": [
+    "graded",
+    "Cut from the full frame by the outline the game drew for it, for the headline to go behind. It lies on the same pixels."
+  ],
+  "landing/hero-tall-empty": [
+    "graded",
+    "The same camera and light before the four are there; one resident stands far off by the shops. Shown only while the four hop in."
+  ],
   "landing/hero-tall-cast": [
-    "retouched",
-    "Photographed one by one, made smaller and put together."
+    "graded",
+    "Cut from the full frame by the outline the game drew for it, for the headline to go behind. It lies on the same pixels."
   ],
-  "landing/hero-tall-lights": ["retouched", "Windows and lamps drawn over the street for evening."],
   "landing/facade-wide": ["retouched", "The windows are retouched and one lamp is turned up."],
   "landing/facade-tall": ["retouched", "As the wide one."],
   "landing/wall-night": ["retouched", "Made from the front of No. 14."],
@@ -70,5 +77,9 @@
   "stills/market-row-tall": [
     "graded",
     "Traffic, banners, boards and passers-by taken off the set; a light near the camera on the three. Not cropped."
+  ],
+  "landing/hero-tall": [
+    "graded",
+    "The four in one frame on the street, 8:12 in the morning. Traffic, banners, boards and passers-by taken off the set; a light near the camera on the four."
   ]
 }

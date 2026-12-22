@@ -8,6 +8,8 @@
  * It waits for the scene, never for a count of seconds: the game says it has
  * a frame (`__roomateBudget`), then downloads must be quiet for five seconds (`--quiet`).
  * `--path` opens another page of the client (the districts review page).
+ * `--shots "name|path|query;name|path|query"` takes several in one browser,
+ * most important first, so the second loads from the first one's cache.
  * The pictures are the game's own frames; nothing is retouched.
  */
 
@@ -23,36 +25,54 @@ const name = flag('name') ?? 'street';
 /** How long downloads must be quiet before the picture: models decode after they arrive. */
 const quietMs = Number(flag('quiet') ?? '5000');
 const ready = flag('ready') ?? 'window.__roomateBudget !== undefined';
+/** A review page has no budget meter: its canvas is the sign it has drawn. */
+const HARNESS_READY = "document.querySelector('canvas') !== null";
 const sizes = (flag('sizes') ?? '390x844').split(',').map((size) => {
   const [w, h] = size.split('x').map(Number);
   return { width: w ?? 390, height: h ?? 844 };
 });
+
+interface Shot {
+  readonly name: string;
+  readonly path: string;
+  readonly query: string;
+}
+const shots: readonly Shot[] =
+  flag('shots') === undefined
+    ? [{ name, path, query }]
+    : (flag('shots') ?? '').split(';').map((entry) => {
+        const [shotName, shotPath, shotQuery] = entry.split('|');
+        return { name: shotName ?? name, path: shotPath ?? path, query: shotQuery ?? '' };
+      });
 
 const browser = await launch();
 try {
   mkdirSync(out, { recursive: true });
   for (const size of sizes) {
     const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1 });
-    const page = await context.newPage();
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    let last = Date.now();
-    page.on('request', () => {
-      last = Date.now();
-    });
-    page.on('requestfinished', () => {
-      last = Date.now();
-    });
-    await page.addInitScript(seedScript('medium'));
-    const hash = path === '/' ? '#play' : '';
-    const full = path === '/' ? `${query === '' ? '' : `${query}&`}debug=1` : query;
-    await page.goto(`${base}${path}?${full}${hash}`, { timeout: 120_000 });
-    await page.waitForFunction(ready, undefined, { timeout: 150_000 });
-    const until = Date.now() + 60_000;
-    while (Date.now() - last < quietMs && Date.now() < until) await page.waitForTimeout(250);
-    const file = join(out, `${name}-${String(size.width)}x${String(size.height)}.jpg`);
-    await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 60_000 });
-    process.stdout.write(`${file}${errors.length > 0 ? ` errors: ${errors.join(' | ')}` : ''}\n`);
+    for (const shot of shots) {
+      const page = await context.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      let last = Date.now();
+      page.on('request', () => {
+        last = Date.now();
+      });
+      page.on('requestfinished', () => {
+        last = Date.now();
+      });
+      await page.addInitScript(seedScript('medium'));
+      const game = shot.path === '/';
+      const full = game ? `${shot.query === '' ? '' : `${shot.query}&`}debug=1` : shot.query;
+      await page.goto(`${base}${shot.path}?${full}${game ? '#play' : ''}`, { timeout: 120_000 });
+      await page.waitForFunction(game ? ready : HARNESS_READY, undefined, { timeout: 150_000 });
+      const until = Date.now() + 60_000;
+      while (Date.now() - last < quietMs && Date.now() < until) await page.waitForTimeout(250);
+      const file = join(out, `${shot.name}-${String(size.width)}x${String(size.height)}.jpg`);
+      await page.screenshot({ path: file, type: 'jpeg', quality: 88, timeout: 60_000 });
+      process.stdout.write(`${file}${errors.length > 0 ? ` errors: ${errors.join(' | ')}` : ''}\n`);
+      await page.close();
+    }
     await context.close();
   }
 } finally {

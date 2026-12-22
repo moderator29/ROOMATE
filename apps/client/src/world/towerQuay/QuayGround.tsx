@@ -32,8 +32,17 @@ import { corridorHalf, quayBenches, QUAY_SEAT } from './quayPlan.ts';
 const Q = QUAY_PLAN;
 const Y = KERB.height;
 
-type Key = 'granite' | 'paving' | 'trim' | 'glow' | 'water' | 'clock' | 'signs';
-const KEYS: readonly Key[] = ['granite', 'paving', 'trim', 'glow', 'water', 'clock', 'signs'];
+type Key = 'granite' | 'paving' | 'asphalt' | 'trim' | 'glow' | 'water' | 'clock' | 'signs';
+const KEYS: readonly Key[] = [
+  'granite',
+  'paving',
+  'asphalt',
+  'trim',
+  'glow',
+  'water',
+  'clock',
+  'signs',
+];
 
 const STONE = new Color('#d8d2c4');
 const STONE_DARK = new Color('#a9a294');
@@ -141,6 +150,23 @@ function build(): Record<Key, BufferGeometry | null> {
     slab(b.paving, x0, x1, Q.quay.fromZ, north, WHITE);
     slab(b.paving, x0, x1, south, 260, WHITE);
   }
+  /* Under the roads and past their ends: one asphalt ground, so nothing shows through. */
+  b.asphalt.box([0, -0.26, 113], [1600, 0.4, 294], new Color('#ffffff'));
+  /* Where the walkable district ends: planters across the pavements, so the edge is seen. */
+  for (const x of [Q.bounds.minX - 0.8, Q.bounds.maxX + 0.8]) {
+    for (const z of [north + 2, south - 2]) planter(b.trim, x, z, 1, 3.4);
+  }
+  for (const laneX of [Q.plumbLaneX, Q.halyardStreetX]) {
+    for (const side of [-1, 1] as const) {
+      planter(b.trim, laneX + side * (lane - 1.8), Q.bounds.maxZ + 0.8, 3, 1);
+    }
+  }
+  /* The way back to the Row: a finger post at the west end of the south pavement. */
+  b.trim.box([-147.4, Y + 1.5, south - 0.9], [0.12, 3, 0.12], METAL);
+  b.trim.box([-147.4, Y + 3.04, south - 0.9], [0.2, 0.08, 0.2], BRONZE);
+  b.trim.box([-146.5, Y + 2.62, south - 0.9], [1.9, 0.36, 0.05], KIOSK);
+  b.signs.quad([-146.5, Y + 2.62, south - 0.93], 1.8, 0.1125, Math.PI, signUv(1));
+  b.signs.quad([-146.5, Y + 2.62, south - 0.87], 1.8, 0.1125, 0, signUv(1));
   /* The lanes stop short of the water: the quay walk runs unbroken across their ends. */
   slab(b.granite, -far, far, Q.quay.edgeZ, Q.quay.fromZ, GRANITE);
   for (const x of [Q.plumbLaneX, Q.halyardStreetX]) {
@@ -228,7 +254,19 @@ function build(): Record<Key, BufferGeometry | null> {
   }
   /* Ledger Coffee: a kiosk with a canopy, a counter a raccoon can see over, and its board. */
   const k = Q.kiosk;
-  b.trim.box([k.x, Y + 1.3, k.z + 1.2], [4, 2.6, 2.2], KIOSK);
+  /* Open to the square: a back wall, two cheeks and a floor, so the keeper stands inside it. */
+  b.trim.box([k.x, Y + 1.3, k.z + 2.2], [4, 2.6, 0.14], KIOSK);
+  for (const side of [-1, 1] as const) {
+    b.trim.box([k.x + side * 1.93, Y + 1.3, k.z + 1.2], [0.14, 2.6, 2.1], KIOSK);
+  }
+  b.trim.box([k.x, Y + 0.03, k.z + 1.2], [4, 0.06, 2.2], STONE_DARK);
+  /* The back wall: the lit board, a shelf of cups and tins, the machine. */
+  for (let n = 0; n < 9; n++) {
+    const jar = n % 3 === 0 ? CREAM : n % 3 === 1 ? BRONZE : WHITE;
+    b.trim.box([k.x - 1.5 + n * 0.37, Y + 1.12, k.z + 2.02], [0.16, 0.22, 0.14], jar);
+  }
+  b.trim.box([k.x, Y + 1.0, k.z + 2.0], [3.6, 0.04, 0.3], TIMBER);
+  b.trim.box([k.x + 1.2, Y + 0.5, k.z + 1.9], [1, 1, 0.5], METAL);
   b.trim.box([k.x, Y + 2.68, k.z + 0.7], [4.7, 0.12, 3.6], METAL);
   b.trim.box([k.x, Y + 2.56, k.z - 1.06], [4.7, 0.24, 0.06], KIOSK);
   b.signs.quad([k.x, Y + 2.56, k.z - 1.095], 3.6, 0.225, Math.PI, signUv(0));
@@ -237,7 +275,17 @@ function build(): Record<Key, BufferGeometry | null> {
   b.trim.box([k.x, Y + 0.8, k.z - 0.04], [3.86, 0.05, 0.6], TIMBER);
   b.trim.box([k.x - 1.2, Y + 1.02, k.z + 0.02], [0.5, 0.4, 0.36], METAL);
   b.trim.box([k.x + 0.2, Y + 0.9, k.z - 0.05], [0.7, 0.16, 0.3], CREAM);
-  b.glow.box([k.x, Y + 1.7, k.z + 0.2], [3.4, 1.1, 0.02], new Color('#ffdfae'));
+  b.glow.box([k.x, Y + 1.86, k.z + 2.12], [3.3, 0.8, 0.02], new Color('#ffdfae'));
+  for (let n = 0; n < 3; n++) {
+    b.trim.box([k.x - 1.1 + n * 1.1, Y + 1.86, k.z + 2.1], [0.9, 0.62, 0.02], KIOSK);
+    for (let row = 0; row < 4; row++) {
+      b.trim.box(
+        [k.x - 1.1 + n * 1.1, Y + 2.06 - row * 0.13, k.z + 2.085],
+        [0.66 - (row % 2) * 0.16, 0.035, 0.01],
+        CREAM,
+      );
+    }
+  }
   b.trim.box([k.x + 2.6, Y + 0.55, k.z - 0.9], [0.62, 1.1, 0.05], METAL, 0.2, -0.16);
   b.trim.box([k.x + 2.6, Y + 0.62, k.z - 0.93], [0.5, 0.8, 0.02], CREAM, 0.2, -0.16);
   /* Tables and stools on the square beside it. */
@@ -404,6 +452,10 @@ export function QuayGround({ night, minuteRef, shadows }: QuayGroundProps): Reac
         tint: TOWER_QUAY_KIT.ground.pavement,
         macro: 0.45,
       }),
+      asphalt: surfaceMaterial('asphalt', {
+        vertexColors: true,
+        tint: TOWER_QUAY_KIT.ground.road,
+      }),
       trim: new MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.04 }),
       glow: new MeshBasicMaterial({ vertexColors: true }),
       water: new MeshStandardMaterial({
@@ -459,7 +511,7 @@ export function QuayGround({ night, minuteRef, shadows }: QuayGroundProps): Reac
             geometry={geometry}
             material={materials[key]}
             castShadow={shadows && key === 'trim'}
-            receiveShadow={shadows && (solid || key === 'paving')}
+            receiveShadow={shadows && (solid || key === 'paving' || key === 'asphalt')}
           />
         );
       })}

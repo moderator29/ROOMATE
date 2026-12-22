@@ -100,8 +100,17 @@ export function quayKitPlan(): QuayKitPlan {
 
 /** The towers as the tower renderer's boxes: one or two stages each, with a crown. */
 export function quayTowerBoxes(): readonly TowerBox[] {
-  const towers = TOWER_QUAY_TOWERS.map((tower, index): CityTower => {
+  const podiums = quayKitPlan().plots;
+  const towers = TOWER_QUAY_TOWERS.map((placed, index): CityTower => {
     const storey = 3.5;
+    /* A tower on a podium starts at the podium's own roof, whatever the kit made it. */
+    const podium = placed.near
+      ? podiums.find((plot) => {
+          const f = quayFootprint(plot);
+          return placed.x > f.minX && placed.x < f.maxX && placed.z > f.minZ && placed.z < f.maxZ;
+        })
+      : undefined;
+    const tower = podium === undefined ? placed : { ...placed, base: kitPlotHeight(podium) - 0.6 };
     const top = tower.base + tower.floors * storey;
     const half = { x: tower.width / 2, z: tower.depth / 2 };
     const chamfer = tower.chamfer * Math.min(tower.width, tower.depth);

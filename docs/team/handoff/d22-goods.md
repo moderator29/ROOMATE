@@ -5,7 +5,7 @@
 - 311 goods in the registry (32 before): 24 bath, 18 desk, 46 plug-in, 17 home, 21 kitchen, 14 bedding, 8 plants,
   14 cleaning, 32 tools, 21 travel, 31 hobby, 23 oddments, 10 floor pieces, plus the first 32. No downloads, no generator.
 - `pnpm goods:measure` on the pushed code: 941 passed, 311 skipped (the skips are the "row matches the measure" test, off
-  while it writes; run `goods.test.ts` plainly next). It proves near is at most 2,000 triangles, far at most 300, every
+  while it writes; run plainly, it passes too). It proves near is at most 2,000 triangles, far at most 300, every
   good stands on zero, and size and weight are the same in every colourway.
 - Rows are split: `goodsRow.ts` (types), `goodsRowsHome.ts`, `goodsRowsShop.ts`. 13 corner-shop ids were added to `SAME_AS`.
 - Earlier commit c9d125e7: priced tickets, grips, `goods-bay-<name>` objects, the `general` bay.
@@ -15,10 +15,11 @@
 ## Not proven / not run
 
 - None of the 279 new goods has been seen in the real renderer, or at play distance. No score is claimed for them.
-- Whole-repo typecheck: NOT RUN. A scoped `tsc` over goods and content was clean before the last small edits to the makers.
-- eslint and prettier's check on the new files, `oneLook`, `naming` and `ledger` guards: NOT RUN since the new files.
-  `oneLook` failed on c9d125e7 (two `.toUpperCase()`, mine to have caught); both are removed, the guard has not been re-run.
-  `ledger` failed too; my guess is the sparse checkout (no docs/screens, docs/refs), not checked.
+- Whole-repo typecheck: NOT RUN. The scoped `tsc` over goods and content is clean on the pushed code.
+- eslint on the new files: NOT RUN.
+- Guards and the plain goods test were run together: 1,394 passed, 1 failed. The failure is `ledger` (A-078,
+  `docs/screens/t22-design/kit/`), a folder this sparse checkout leaves out. `oneLook` failed on c9d125e7 (two
+  `.toUpperCase()` calls I pushed) and passes now.
 - Far versions have only been counted, not looked at. Grips (`GRIP_AT`) are defaults for every new good: handles need places.
 
 ## Faults seen in the previews
@@ -50,6 +51,7 @@ absolute paths to this machine's scratchpad and worktree: change those first.
 
 ## Traps
 
+- `pnpm goods:measure` writes an unformatted file: run prettier on `goodsMeasures.ts` after it.
 - vite reloads on first visit, so the atlas script can fail once; `run.sh` retries.
 - A shelf is clear for about 0.30 m; taller things belong on the floor or the top shelf.
 - The sheet holds 128 priced tickets a session. After that a good shares the plain ticket.
@@ -58,7 +60,7 @@ absolute paths to this machine's scratchpad and worktree: change those first.
 
 ## Next three steps
 
-1. Fix the faults above, run lint, guards and the plain test, then shoot the real thing at 390x844 (DPR 1) and look at it.
+1. Fix the faults above, run eslint, then shoot the real thing at 390x844 (DPR 1) and look at it.
 2. Lift the bay to 8: ink back board, charcoal ticket rail, strip light under shelves, coloured header. Add named bays in
    `goodsBays.ts` for mall and Market Row fronts first (bath, tech, books, home, travel), then kitchen, plants, tools, bedding.
 3. Write the commerce patch in docs/team (`hasArt` to `fitToSell(itemId) || hasGoodsModel(itemId)` in

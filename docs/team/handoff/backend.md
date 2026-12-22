@@ -1,5 +1,10 @@
 # Handoff: the backend lane (`t22-backend`)
 
+**First commit for whoever takes this up:** move `supabase/migrations/20261222140000_roomate_homes.sql` to
+`supabase/pending/`, beside the other two, and fix whatever names its old path. It has not been applied to the hosted
+project. The coordinator's rule: nothing sits in `migrations` that the founder has not approved. This branch does not
+land before that is done.
+
 Written 22 December 2026, as the lane was wound down. The readable contract is `docs/team/purse-contract.md`; the reasons are in `docs/DECISIONS.md` under 22 December. Nothing is half built: there is no work in progress on the branch.
 
 **Do not edit, rename or move `supabase/migrations/20261214230000_roomate_daily_streaks.sql`.** It has been applied to the live project since 17 December. Its function `keep_streak_day` pays the old wallet, which nobody can spend, and is dropped by a later migration that waits in `supabase/pending`. The tables were empty when they were looked at on 22 December.

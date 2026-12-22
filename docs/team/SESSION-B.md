@@ -64,3 +64,13 @@ You are a long-running lane. Work in milestones of real, visible value. At each 
 The lead looks at your pictures, sends back anything under 8, and gives you the next job. You are never idle: if you are waiting on a lock or another lane, work the next thing in your area. Stop only for: money, a secret or account, something irreversible, or the same error three times with no new idea. In those cases return a report that leads with the blocker.
 
 Two lanes that need the same file: tell the lead first, keep the edit small.
+
+## The founder's standing rule on mistakes (22 December)
+
+His words: "stop making mistakes if make mistakes fix it okay like while building always cross check all single code works etc and re audit and fix anything and keep grinding non stop". For every lane, from now:
+
+1. **Before any push**, re-read your own whole diff against the base as a reviewer would, and run your changed-file tests, typecheck, lint and prettier.
+2. **Every bug fixed gets a test the old code fails.**
+3. **Every number quoted is measured, with the method named**, never eyeballed from a picture.
+4. **A lane that finds its own mistake says so at once and fixes it.** That is the behaviour wanted.
+5. **Nothing is called done on a statement**: a picture looked at, or a spec that ran on the tip.

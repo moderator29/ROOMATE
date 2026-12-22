@@ -2791,3 +2791,11 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 3. **Passkeys later.** Supabase Auth's WebAuthn sign-in, on the same accounts, would remove the password for phones that support it. Medium; needs the founder's yes and a dashboard setting.
 4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
 5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).
+
+## 22 December: driving (lane drive)
+
+1. **A horn on the wheel.** A small horn button on the drive's cluster; the crowd in front hops aside and somebody tells the car off. It is the car's voice, a world sound, not a control sound. Small.
+2. **Passengers.** A roommate walks up to the other door and rides in the front seat; the hero car already has the seat and the door. Medium (needs the pose to carry the vehicle).
+3. **Parking bays that count.** Leave it inside a painted bay and it is still there tomorrow; leave it on the pavement and it is back at home with a note under the wiper. Small, and a joke.
+4. **A first-drive errand.** "Take the lent car to the corner shop and back": a three-minute errand that teaches the stick, the pedal and the kerb, paid in Coin. Small.
+5. **Hand over the keys.** The courtesy car for a small hire fee by the day, if the founder wants the first drive to cost something. Needs his yes. Small.

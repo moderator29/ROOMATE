@@ -95,6 +95,25 @@ The founder will pitch with two videos:
 Delete no area. Upgrade what exists. Characters, faces and humour come
 first. After the videos, a brief round-up.
 
+## Lane drive, 22 Dec: get in and drive it yourself (branch `d22-drive`)
+
+The founder: "when I enter a car like a character it should then [start] in my flow to be controlling as the car is driving". Found already built: get in and out with door, belt and key beats on the hero hatchback, the stick driving the car, the brake pedal, the chase view, engine sound, buying on the Forecourt. Built here:
+
+- [x] The old fault, found again: a driven car passed through every other vehicle, and the traffic stopped for its middle, not its bumper. `stepDriveAmong` and `bodySpots`, with tests the old code fails
+- [x] Point-to-go stick: sideways from rest pulls away and comes round; back is the brake, then reverse; brake as hard as the pedal when the stick opposes the roll
+- [x] Kerbs: off the carriageway the car crawls; mounting one at pace is a thump (`roadsOfDistrict`)
+- [x] Bumps: a thump for walls and kerbs, the other car's horn for a vehicle, a short roll back; the car's own horn when somebody on foot holds it up
+- [x] Body roll and pitch in the fleet's cars; brake, reverse and head lamps on the driven car; front wheels drawn at a real lock (were drawn at up to 57 degrees)
+- [x] A speed read-out on the drive's cluster (km/h)
+- [x] A car anybody may take at the home kerb (`COURTESY_CAR`), so an empty garage can still drive
+- [x] `tests/e2e/drive-city.spec.ts`: walk to the car, get in, 50 m, the turn at the junction, the pedal, out; touch stick, phone upright and sideways
+- [ ] Other players see the driver gliding without a car: the pose carries no vehicle. Plan: add `riding: { kindId, colour, facing } | null` to the pose a client reports (zod, `packages/shared`), keep the server's speed and bounds check as it is for walking, and have `RemotePlayers` put the car in the fleet's spare slots with the raccoon on its seat frame
+- [ ] The driven car does not stop at a red light or a stop line (the traffic does). Decide: a horn from the cross traffic, never a fine
+- [ ] Driver's seat cut to the raccoon with the bodies lane's `seatMeasure` once it is on the base (today: the hero car's own anchors)
+- [ ] A recorded bumper thud for the sound lane (today: the car-door sound, low and slow)
+- [ ] Passengers: a friend in the front seat (`HERO_CAR.seats.front` exists, nothing offers it)
+- [ ] Other districts: the drive reads Market Row's obstacles and roads; each new district hands in its own
+
 ## Lane 7, 16 Dec: accounts, login first (branch `lane7-accounts`)
 
 Founder's follow-up 15 (`docs/refs/chat-prompts/2026-12-16-interiors-directive.md`). How it is built: `docs/DECISIONS.md`, "how login first is built".

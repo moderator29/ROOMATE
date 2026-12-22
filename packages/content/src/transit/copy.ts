@@ -130,7 +130,7 @@ export const TRANSIT_COPY = {
   'yard.sell.yes': 'Yes, sell it',
   'yard.sell.no': 'Keep it',
   'yard.sold.heading': 'Sold',
-  'yard.sold.line': 'The dealer paid {back}. The kerb outside is empty again.',
+  'yard.sold.line': 'The dealer paid {back}. Its space at the kerb is free again.',
 
   /* The two controls on the street: walking up to your own car, and getting
      back out of it. The note under Get out is either which car it is or the

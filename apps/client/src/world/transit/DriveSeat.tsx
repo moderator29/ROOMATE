@@ -335,6 +335,8 @@ export function DriveSeat({
     perfStats.x = next.x;
     perfStats.z = next.z;
     perfStats.driveSpeedMps = next.speedMps;
+    perfStats.driveFacing = next.facing;
+    perfStats.driveCoveredM = next.coveredM;
     const stopped = isParked(next);
     stoppedRef.current = stopped;
     perfStats.driveParked = stopped ? 1 : 0;

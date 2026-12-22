@@ -191,7 +191,8 @@ export function HeroVehicles({
       steer,
       lean: lean.current,
       parked: false,
-      braking,
+      /* The pedal, or the stick pulled back: the drive lights the lamps. */
+      braking: braking || (pose.lamps?.tail ?? 0) >= 1,
     });
   });
 

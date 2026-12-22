@@ -13,9 +13,10 @@
  *   the flat and on the street: the small map. Its side is `--hud-map` (96 px on a phone, 128 px on a tablet
  *   or a desktop); fill it to the edge, the HUD rounds and rims it. It is put
  *   away with the rest of the buttons and while somebody is at the door.
- * - `drive-map`: stands in for `map` at the wheel. A square map with a 48 px
- *   strip under it for the next turn; the square's side is `--hud-drive`
- *   (144 px upright, 128 px sideways, 168 px on a tablet or a desktop).
+ * - `drive-map`: stands in for `map` at the wheel, `--hud-drive` wide and
+ *   `--hud-drive-tall` high with the next turn in it: 144 by 192 px upright,
+ *   228 by 98 sideways, 100 by 92 on a small phone sideways, and 168 by 216
+ *   on a tablet or a desktop.
  *   Sideways it is on the edge away from the stick. While nothing fills it
  *   the small map stays.
  *

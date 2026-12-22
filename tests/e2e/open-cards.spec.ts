@@ -110,39 +110,79 @@ async function holdsAtEverySize(page: Page, testId: string): Promise<void> {
   }
 }
 
-test('an open card is clear of the player and of the room controls', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone-upright', 'It turns the window itself: once is enough.');
-  test.setTimeout(420_000);
+interface FlatState {
+  readonly pendingEvent: unknown;
+  readonly roomId: string | null;
+  readonly devices: readonly { readonly room: string; readonly kind: string }[];
+}
+
+/** Opens the flat and stands him, as the game sees it, where there is a fan to set. */
+async function openFlat(page: Page, address: string): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
      window.localStorage.removeItem('roomate.comedy.v1');`,
   );
-  await page.goto('/?comedy=inspection&pace=5#play');
-  await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 180_000 });
-  await holdsAtEverySize(page, 'comedy-choice');
+  await page.goto(address);
+  await expect(page.getByTestId('hud-status-toggle')).toBeVisible({ timeout: 150_000 });
+  await holdInFlat(page, null);
+}
 
-  /* One of the flat's own events, held open over the running game. */
-  await page.getByTestId('comedy-choice').getByRole('button').first().click({ force: true });
+/** Keeps the fan's room, and an event when one is given, over what the running flat says. */
+async function holdInFlat(page: Page, event: unknown): Promise<void> {
   await page.evaluate(
     async ({ event, store }) => {
       const { useGameStore } = (await import(store)) as {
         useGameStore: {
-          getState: () => { pendingEvent: unknown };
-          setState: (next: { pendingEvent: unknown }) => void;
+          getState: () => FlatState;
+          setState: (next: Partial<FlatState>) => void;
           subscribe: (then: () => void) => void;
         };
       };
       const hold = (): void => {
-        if (useGameStore.getState().pendingEvent !== event) {
+        const now = useGameStore.getState();
+        const room = now.devices.find((one) => one.kind !== 'tv')?.room ?? null;
+        if (room !== null && now.roomId !== room) useGameStore.setState({ roomId: room });
+        if (event !== null && now.pendingEvent !== event) {
           useGameStore.setState({ pendingEvent: event });
         }
       };
       useGameStore.subscribe(hold);
       hold();
     },
-    { event: EVENT, store: '/src/game/store.ts' },
+    { event, store: '/src/game/store.ts' },
   );
-  await expect(page.getByTestId('event-sheet')).toBeVisible();
-  await holdsAtEverySize(page, 'event-sheet');
+}
+
+test.describe('an open card is clear of the player and of the room controls', () => {
+  test.beforeEach(({ browserName: _browser }, info) => {
+    test.skip(info.project.name !== 'phone-upright', 'It turns the window itself: once is enough.');
+    test.setTimeout(420_000);
+  });
+
+  test('a scene asks', async ({ page }) => {
+    await openFlat(page, '/?comedy=inspection&pace=5#play');
+    await expect(page.getByTestId('comedy-choice')).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByTestId('device-panel')).toBeAttached();
+    await holdsAtEverySize(page, 'comedy-choice');
+
+    /* Answered, the fan comes back to where it was. */
+    await page.getByTestId('comedy-choice').getByRole('button').first().click({ force: true });
+    await expect(page.getByTestId('comedy-choice')).toBeHidden();
+    await expect(page.getByTestId('comfort-word')).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('the flat asks', async ({ page }) => {
+    await openFlat(page, '/#play');
+    /* The rows are open, which is the most of the screen they ever take. */
+    await expect(page.getByTestId('comfort-word')).toBeVisible({ timeout: 60_000 });
+    await page.getByTestId('comfort-word').dispatchEvent('click');
+    await expect(page.getByTestId('comfort-word')).toHaveAttribute('aria-expanded', 'true');
+    await jpegShot(page, 'docs/screens/d21-upright/cards/room-controls-390x844.jpg');
+
+    await holdInFlat(page, EVENT);
+    await expect(page.getByTestId('event-sheet')).toBeVisible();
+    await expect(page.getByTestId('device-panel')).toBeAttached();
+    await holdsAtEverySize(page, 'event-sheet');
+  });
 });

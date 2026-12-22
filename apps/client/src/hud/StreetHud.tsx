@@ -23,7 +23,10 @@ import { useSlotBelow } from './useSlotBelow.ts';
 import { cx } from '../ui/cx.ts';
 import { useInterfaceHour } from '../ui/useInterfaceHour.ts';
 import { useGameStore } from '../game/store.ts';
+import { CHAPTERS } from '@roomate/content';
+import { currentObjective } from '@roomate/sim';
 import { useDriving } from '../state/driving.ts';
+import { useStorySave } from '../state/storySave.ts';
 import styles from './hud.module.css';
 import { StoryPill } from '../story/missions/index.ts';
 
@@ -34,14 +37,28 @@ export function StreetHud(): React.JSX.Element {
   const hidden = useHudHidden((s) => s.hidden);
   const atWheel = useDriving((s) => s.riding !== null);
   const driveMap = useHudSlot('drive-map');
+  /* The chapter line stays only while it names a place he can drive to. */
+  const forTheTrip = useStorySave((s) => currentObjective(s.story, CHAPTERS)?.kind === 'arrive');
   useSlotBelow(left, hidden);
 
   return (
-    <div className={styles.hud} data-rm="ink" data-phase={phase} data-testid="street-hud">
+    <div
+      className={styles.hud}
+      data-rm="ink"
+      data-phase={phase}
+      data-testid="street-hud"
+      data-driving={atWheel ? (forTheTrip ? 'trip' : 'clear') : undefined}
+    >
       {hidden ? null : (
         <div className={styles.topLeft} ref={left}>
-          <StatusChip />
-          <div className={styles.cards} data-testid="hud-cards">
+          <div className={styles.onFoot} data-walking="">
+            <StatusChip />
+          </div>
+          <div
+            className={cx(styles.cards, styles.onFoot)}
+            data-walking={forTheTrip ? undefined : ''}
+            data-testid="hud-cards"
+          >
             <StoryPill />
           </div>
         </div>

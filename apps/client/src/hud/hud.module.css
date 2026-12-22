@@ -2013,17 +2013,20 @@
   }
 }
 
-/* The driving map: the same window, larger, with the next turn along its foot. */
+/* The driving map: the same window, larger, with room for the next turn. */
 .driveSlot {
+  --hud-drive-tall: calc(var(--hud-drive) + 48px);
+
   composes: mapSlot;
   width: var(--hud-drive);
-  height: calc(var(--hud-drive) + 48px);
+  height: var(--hud-drive-tall);
 }
 
-/* Sideways it stands over the pedals, on the edge away from the stick. */
+/* Sideways it lies low over the pedals, on the edge away from the stick. */
 @media (orientation: landscape) and (max-height: 699px) {
   .driveSlot {
-    --hud-drive: 128px;
+    --hud-drive: 228px;
+    --hud-drive-tall: 98px;
 
     right: calc(var(--safe-right) + var(--s-3));
     left: auto;
@@ -2039,6 +2042,7 @@
 @media (orientation: landscape) and (max-height: 379px) {
   .driveSlot {
     --hud-drive: 100px;
+    --hud-drive-tall: 92px;
   }
 }
 
@@ -2046,6 +2050,29 @@
   .driveSlot {
     --hud-drive: 168px;
   }
+}
+
+/*
+ * At the wheel the street keeps the hour, the purse, the phone, the pause and
+ * the map. What he uses on foot folds away where it stands, and the map comes
+ * up under the hour in its place.
+ */
+.onFoot {
+  transition:
+    opacity var(--motion-state) var(--ease-smooth),
+    translate var(--motion-state) var(--ease-smooth),
+    visibility var(--motion-state);
+}
+
+[data-driving] .onFoot[data-walking] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+[data-driving='clear'] .mapSlot,
+[data-driving='clear'] .driveSlot {
+  top: calc(var(--safe-top) + var(--s-2) + var(--hud-key) + var(--s-2));
 }
 
 @keyframes slotIn {

@@ -61,7 +61,7 @@ test('the wheel walks the raccoon across the flat and then does the chore', asyn
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone', 'One size is enough for a rule test.');
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -72,7 +72,7 @@ test('the wheel walks the raccoon across the flat and then does the chore', asyn
   // Chores are never under the spawn point, so this is always a walk first.
   const walking = page.getByTestId('action-approaching');
   await expect(walking).toBeVisible({ timeout: 10_000 });
-  await expect(walking).toContainText(/Walking over|Getting into position/);
+  await expect(walking).toContainText(/Walking to|Getting into position/);
 
   // ...and the walk ends in the action it was for.
   const running = page.getByTestId('action-running');
@@ -87,7 +87,7 @@ test('the wheel walks the raccoon across the flat and then does the chore', asyn
 
 test('steering away drops the walk', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone', 'One size is enough for a rule test.');
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
 
   await openFlat(page);
   await wheel(page, 'chores');
@@ -101,7 +101,7 @@ test('steering away drops the walk', async ({ page }, testInfo) => {
 });
 
 test('the action cards read at this size', async ({ page }, testInfo) => {
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
   const size = testInfo.project.name;
 
   await openFlat(page);

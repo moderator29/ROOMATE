@@ -28,7 +28,6 @@ interface Row {
   readonly heightPx: number;
   readonly share: number;
   readonly inFrame: boolean;
-  readonly measured: string;
 }
 
 function rows(label: string, dirs: string): { readonly row: Row; readonly image: string }[] {
@@ -45,11 +44,11 @@ function rows(label: string, dirs: string): { readonly row: Row; readonly image:
 const a = rows(labelA ?? '', dirsA);
 const b = rows(labelB ?? '', dirsB);
 const [w = 390] = size.split('x').map(Number);
-const scale = w > 500 ? 0.36 : 0.5;
+const scale = w > 500 ? 0.36 : 0.6;
 const cell = (title: string, found: { row: Row; image: string } | undefined): string =>
   found === undefined
     ? '<figure></figure>'
-    : `<figure><img src="data:image/jpeg;base64,${found.image}"><figcaption>${title}: ${found.row.share.toFixed(1)}% (${String(found.row.heightPx)} px${found.row.inFrame ? '' : ', cropped'}, ${found.row.measured})</figcaption></figure>`;
+    : `<figure><img src="data:image/jpeg;base64,${found.image}"><figcaption>${title}: measured ${found.row.share.toFixed(1)}%, ${String(Math.round(found.row.heightPx))} px${found.row.inFrame ? '' : ', cropped'}</figcaption></figure>`;
 const body = a
   .map(
     (left) =>
@@ -69,8 +68,8 @@ const page = await browser.newPage({
   viewport: { width: Math.ceil(w * scale * 8 + 160), height: 900 },
 });
 await page.setContent(
-  `<style>body{margin:10px;background:#14182b;color:#fff;font:14px sans-serif;display:grid;grid-template-columns:repeat(4,max-content);gap:14px}h2{font-size:15px;margin:0 0 4px}section div{display:flex;gap:4px}figure{margin:0}img{width:${String(Math.round(w * scale))}px;display:block}figcaption{padding:4px 0;max-width:${String(Math.round(w * scale))}px}</style>${body}`,
+  `<style>body{margin:10px;background:#fff;color:#222;font:14px sans-serif;display:grid;grid-template-columns:repeat(4,max-content);gap:14px}h2{font-size:15px;margin:0 0 4px}section div{display:flex;gap:4px}figure{margin:0}img{width:${String(Math.round(w * scale))}px;display:block}figcaption{padding:4px 0;max-width:${String(Math.round(w * scale))}px}</style>${body}`,
 );
-await page.screenshot({ path: out, type: 'jpeg', quality: 74, fullPage: true });
+await page.screenshot({ path: out, type: 'jpeg', quality: 86, fullPage: true });
 await browser.close();
 console.log(`${out}: ${String(a.length)} places`);

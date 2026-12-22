@@ -33,6 +33,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Raycaster, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
 import {
   CAMERA,
+  CAMERA_ARRIVAL,
   CAMERA_FEEL,
   CAMERA_INDOOR,
   CAMERA_ORBIT,
@@ -57,6 +58,7 @@ import { padCamera } from '../input/padCamera.ts';
 import { inputSuspended, onRest } from '../input/lifecycle.ts';
 import { armAt, indoorArm } from './camera/indoorArm.ts';
 import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
+import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival } from './camera/arrival.ts';
@@ -65,13 +67,14 @@ import { useWorldLoad, worldPending } from '../perf/worldLoad.ts';
 import { clampPosition, restAt } from '../input/zoomGesture.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { cameraStep, holdable } from '../perf/stillMoment.ts';
 import { useProfile } from '../state/profile.ts';
 import {
   cameraOffset,
   clampDistance,
   distanceForAspect,
   farPlaneFor,
-  followFraction,
+  followTo,
   indoorLens,
   pitchForAspect,
 } from './cameraFraming.ts';
@@ -142,8 +145,12 @@ const ARRIVE_OFF =
   typeof window !== 'undefined' &&
   debugEnabled() &&
   new URLSearchParams(window.location.search).get('arrive') === '0';
-/** Behind `?debug=1` only: `rest=0.25` frames him at that share of the screen at rest, to measure one preset against another. */
-const REST_AS =
+/**
+ * Behind `?debug=1` only: `rest=0.25`, or `__roomateShare(0.25)` while it
+ * runs, frames him at that share of the screen at rest, to measure one
+ * preset against another.
+ */
+let restAs =
   typeof window !== 'undefined' && debugEnabled()
     ? ((): number | null => {
         const asked = Number(new URLSearchParams(window.location.search).get('rest') ?? 'NaN');
@@ -385,6 +392,12 @@ export function CameraRig({
           const material = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
           if (material === undefined || !material.visible) return false;
           if (material.transparent || material.opacity < 0.9 || !material.depthWrite) return false;
+          /* One piece of a merged mesh, cleared: its slot is in the vertices. */
+          const slot =
+            found.face === null || found.face === undefined
+              ? undefined
+              : (mesh.geometry.attributes[PIECE_ATTRIBUTE]?.getX(found.face.a) ?? 0);
+          if (slot !== undefined && pieceSolid(slot) < 0.5) return false;
           const fades = material.customProgramCacheKey().includes('wall-fade');
           if (
             fades &&
@@ -406,6 +419,10 @@ export function CameraRig({
       __roomateBlocked?: typeof blocked;
       __roomateSkins?: typeof skins;
       __roomateDrawnBox?: typeof drawn;
+      __roomateShare?: (share: number | null) => void;
+    };
+    host.__roomateShare = (share) => {
+      restAs = share;
     };
     host.__roomateSkins = skins;
     host.__roomateBlocked = blocked;
@@ -543,7 +560,11 @@ export function CameraRig({
     [],
   );
 
-  useFrame((_, delta) => {
+  const clock = useThree((state) => state.clock);
+  useEffect(() => holdable(clock), [clock]);
+
+  useFrame((_, sceneDelta) => {
+    const delta = cameraStep(sceneDelta);
     const aspect = size.width / size.height;
     const given = targetRef?.current ?? target;
     /*
@@ -661,7 +682,7 @@ export function CameraRig({
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
-      const low = indoorLens(aspect, REST_AS ?? undefined);
+      const low = indoorLens(aspect, restAs ?? undefined);
       sideShift = low.sideShift;
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect)
@@ -803,16 +824,6 @@ export function CameraRig({
       wantedPoint.current.x = kept.x;
       wantedPoint.current.z = kept.z;
     }
-    // A soft deadzone: small steps do not shove the room about, a real walk
-    // takes the camera with it. The dev tools aim at a fixed point, so they
-    // skip the slack and go straight there.
-    const slack = manual
-      ? 1
-      : followFraction(
-          wantedPoint.current.distanceTo(look.current),
-          CAMERA_FEEL.deadzone * view.slackScale,
-          CAMERA_FEEL.deadzoneFalloff,
-        );
     // The far plane follows the ladder, so climbing above the building does
     // not clip the world off. It never moves while the camera is in the flat.
     const far = Math.max(sceneFar.current, farPlaneFor(framed));
@@ -912,7 +923,17 @@ export function CameraRig({
         /* The hold starts when the loading card and the curtain are off and he is drawn, not at mount. */
         arrivalSeen.current ||=
           !playerLoading() && !worldPending() && !useWorldLoad.getState().curtainUp;
-        const left = stepArrival(first, delta * 1000, arrivalSeen.current, walkingMs.current > 0);
+        /*
+         * Walking by the mover's own speed: the aim passing from the place he
+         * was put to his body reads as a step, and it spent the hold on the
+         * first frame of every visit.
+         */
+        const left = stepArrival(
+          first,
+          delta * 1000,
+          arrivalSeen.current,
+          playerBody.speed > CAMERA_ARRIVAL.walkingSpeed,
+        );
         wantedYaw += first.turn * left;
         perfStats.arrivalLook = left;
       }
@@ -926,8 +947,28 @@ export function CameraRig({
       easedYaw.current += turn * (1 - Math.exp((-delta * 1000) / yawEaseMs));
     }
 
+    /*
+     * A soft deadzone: small steps do not shove the room about, a real walk
+     * takes the camera with it. Along the line to the lens it is nearly
+     * none under the low camera, because slack there is his size on the
+     * screen (`CAMERA_FEEL.deadzoneDepth`). The dev tools aim at a fixed
+     * point, so they skip the slack and go straight there.
+     */
     if (cutNow) look.current.copy(wantedPoint.current);
-    else look.current.lerp(wantedPoint.current, ease * slack);
+    else if (manual) look.current.lerp(wantedPoint.current, ease);
+    else {
+      const across = CAMERA_FEEL.deadzone * view.slackScale;
+      const toLens = (easedYaw.current * Math.PI) / 180;
+      followTo(
+        look.current,
+        wantedPoint.current,
+        Math.sin(toLens),
+        Math.cos(toLens),
+        across,
+        across + (Math.min(across, CAMERA_FEEL.deadzoneDepth) - across) * lowShare,
+        ease,
+      );
+    }
     const offset = cameraOffset(framed, pitch, easedYaw.current);
     /*
      * The way back, with the buildings in it. A wanted offset that runs
@@ -1007,6 +1048,7 @@ export function CameraRig({
     perfStats.cameraLevel = cameraView.level;
     /* The proof that a room shot is the room: how much of the frame it fills. */
     if (debugEnabled()) {
+      perfStats.worldStage = useWorldLoad.getState().stage;
       perfStats.cameraPitch = pitch;
       perfStats.cameraFov = fov;
       camera.updateMatrixWorld();

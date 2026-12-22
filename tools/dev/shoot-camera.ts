@@ -22,8 +22,15 @@ if (base === undefined || outDir === undefined) {
 }
 mkdirSync(outDir, { recursive: true });
 
-/** Where he stands: lane `world`'s seven and the bedside. Facing in degrees, 0 towards +Z. */
-const PLACES: readonly { readonly id: string; readonly x: number; readonly z: number }[] = [
+/** Where he stands: lane `world`'s seven and the bedside. `facing` in degrees, 0 towards +Z; left out, he faces the lens. */
+interface Place {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly facing?: number | undefined;
+}
+const FACES_LENS = 45;
+const PLACES: readonly Place[] = [
   { id: 'hall', x: 1.3, z: 2.6 },
   { id: 'living-a', x: 3.6, z: 2.0 },
   { id: 'living-b', x: 5.2, z: 3.2 },
@@ -35,6 +42,8 @@ const PLACES: readonly { readonly id: string; readonly x: number; readonly z: nu
   /* The east edge: what is seen through the faded outer wall. */
   { id: 'study', x: 13.6, z: 2.6 },
   { id: 'terrace', x: 16.4, z: 2.4 },
+  /* At the cooker, his back to the lens, the long counter between them. */
+  { id: 'cooker', x: 10.4, z: 1.25, facing: 180 },
 ];
 
 const PROFILE = {
@@ -115,6 +124,120 @@ async function afterFrames(page: Page, count: number): Promise<void> {
   );
 }
 
+/** His own body is in the scene where the game says it is, drawn solid. */
+async function seated(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const host = window as unknown as {
+        __roomatePerf: { bodyX: number; bodyZ: number };
+        __roomateSkins: () => {
+          at: number[];
+          hiddenBy: string[];
+          materials: { opacity: number; visible: boolean }[];
+        }[];
+      };
+      const { bodyX, bodyZ } = host.__roomatePerf;
+      return host
+        .__roomateSkins()
+        .some(
+          (skin) =>
+            Math.hypot((skin.at[0] ?? 0) - bodyX, (skin.at[2] ?? 0) - bodyZ) < 0.9 &&
+            skin.hiddenBy.length === 0 &&
+            skin.materials.every((m) => m.visible && m.opacity >= 0.99),
+        );
+    },
+    undefined,
+    { timeout: 60_000 },
+  );
+}
+
+/**
+ * `SHOOT_PAIR="0.2,0.25"`: at each place the moment is held and the same
+ * instant is taken at each share, so the two stills differ in the framing
+ * and in nothing else: one hour, one pose, everyone where they stood. The
+ * stills are what the browser drew, untouched. Written as
+ * `<label>-<percent>-<place>-<size>.jpg` with a json a share, which is what
+ * `pair-sheet.ts` reads.
+ */
+async function shootPair(
+  page: Page,
+  shares: readonly number[],
+  { w, h }: { readonly w: number; readonly h: number },
+): Promise<void> {
+  const rows = new Map<number, unknown[]>(shares.map((share) => [share, []]));
+  for (const place of wanted) {
+    await page.evaluate(
+      ({ x, z, facing }) => {
+        const host = window as unknown as {
+          __roomateHold: (on: boolean) => void;
+          __roomatePlace: (x: number, z: number, facing: number) => void;
+        };
+        host.__roomateHold(false);
+        host.__roomatePlace(x, z, facing);
+      },
+      { x: place.x, z: place.z, facing: ((place.facing ?? FACES_LENS) * Math.PI) / 180 },
+    );
+    /* Enough of the game for his step to end and the keys to name what is near him. */
+    await afterFrames(page, 8);
+    await seated(page);
+    await page.evaluate(() => {
+      (window as unknown as { __roomateHold: (on: boolean) => void }).__roomateHold(true);
+    });
+    for (const share of shares) {
+      await page.evaluate((value) => {
+        (window as unknown as { __roomateShare: (share: number) => void }).__roomateShare(value);
+      }, share);
+      await afterFrames(page, 14);
+      const now = await reading(page);
+      const { box, blocked, clock } = await page.evaluate(() => {
+        const host = window as unknown as {
+          __roomateDrawnBox: () => (Box & { metres: number }) | null;
+          __roomateBlocked: () => number;
+        };
+        return {
+          box: host.__roomateDrawnBox(),
+          blocked: host.__roomateBlocked(),
+          clock: document.querySelector('[data-testid="hud-clock"]')?.textContent ?? null,
+        };
+      });
+      if (box === null) throw new Error(`${place.id}: he is not drawn`);
+      const heightPx = Math.round((box.bottom - box.top) * 10) / 10;
+      const row = {
+        id: place.id,
+        heightPx,
+        share: Math.round((heightPx / h) * 1000) / 10,
+        inFrame: box.left >= 0 && box.top >= 0 && box.right <= w && box.bottom <= h,
+        measured: 'drawn',
+        metres: box.metres,
+        /** Of his feet, chest and head, how many have something solid in front of them. */
+        blocked,
+        feetPx: Math.round(box.bottom),
+        cameraDistance: Math.round(now.cameraDistance * 100) / 100,
+        clock,
+        box,
+      };
+      rows.get(share)?.push(row);
+      const percent = String(Math.round(share * 100));
+      await page.screenshot({
+        path: join(outDir ?? '.', `${label}-${percent}-${place.id}-${String(w)}x${String(h)}.jpg`),
+        type: 'jpeg',
+        quality: 84,
+      });
+      console.log(
+        `${String(w)}x${String(h)} ${place.id.padEnd(10)} asked ${percent}% drawn ${String(heightPx)} px ${row.share.toFixed(1)}% ${row.inFrame ? 'whole' : 'CROPPED'}, in front of him ${String(blocked)} of 3, arm ${row.cameraDistance.toFixed(2)} m, ${clock ?? 'no clock'}`,
+      );
+    }
+  }
+  for (const [share, found] of rows)
+    writeFileSync(
+      join(
+        outDir ?? '.',
+        `${label}-${String(Math.round(share * 100))}-${String(w)}x${String(h)}.json`,
+      ),
+      `${JSON.stringify(found, null, 2)}\n`,
+    );
+}
+
 const bundled = '/opt/pw-browsers/chromium';
 const browser = await chromium.launch({
   ...(existsSync(bundled) ? { executablePath: bundled } : {}),
@@ -159,18 +282,16 @@ const STEP_M = 0.35;
 /*
  * Another place than the flat: `SHOOT_PLACE=<place id>` opens it through the
  * dev server's `?at=place:` entry, and `SHOOT_SPOTS="name:x,z;name:x,z"`
- * says where he stands in it. Nothing here knows the flat's rooms then.
+ * says where he stands in it, with a third number for the way he faces. Nothing here knows the flat's rooms then.
  */
 const elsewhere = process.env['SHOOT_PLACE'];
-const spots: readonly { readonly id: string; readonly x: number; readonly z: number }[] = (
-  process.env['SHOOT_SPOTS'] ?? ''
-)
+const spots: readonly Place[] = (process.env['SHOOT_SPOTS'] ?? '')
   .split(';')
   .filter((spot) => spot.includes(':'))
   .map((spot) => {
     const [id = 'spot', at = '0,0'] = spot.split(':');
-    const [x = 0, z = 0] = at.split(',').map(Number);
-    return { id, x, z };
+    const [x = 0, z = 0, facing] = at.split(',').map(Number);
+    return { id, x, z, facing };
   });
 
 /* The eight in the flat's rooms are the fixed set; the east edge is asked for by name. */
@@ -178,7 +299,7 @@ const wanted =
   spots.length > 0
     ? spots
     : only === undefined
-      ? PLACES.filter((p) => p.id !== 'study' && p.id !== 'terrace')
+      ? PLACES.filter((p) => !['study', 'terrace', 'cooker'].includes(p.id))
       : PLACES.filter((p) => only.split(',').includes(p.id));
 
 for (const size of sizeList.split(',')) {
@@ -312,6 +433,27 @@ for (const size of sizeList.split(',')) {
     { timeout: 90_000 },
   );
 
+  /* The game's own word that the world is drawn and the home is dressed, never a number of seconds. */
+  await page.waitForFunction(
+    () => {
+      const s = (
+        window as unknown as {
+          __roomatePerf: { worldStage?: string; dressingDue?: number; dressingIn?: number };
+        }
+      ).__roomatePerf;
+      return (s.worldStage ?? 'ready') === 'ready' && (s.dressingIn ?? 0) >= (s.dressingDue ?? 0);
+    },
+    undefined,
+    { timeout: 120_000 },
+  );
+
+  const pair = process.env['SHOOT_PAIR'];
+  if (pair !== undefined && pair !== '') {
+    await shootPair(page, pair.split(',').map(Number), { w, h });
+    await context.close();
+    continue;
+  }
+
   const strip = process.env['SHOOT_STRIP'];
   if (strip !== undefined && strip !== '') {
     /*
@@ -421,12 +563,12 @@ for (const size of sizeList.split(',')) {
   })[] = [];
   for (const place of wanted) {
     await page.evaluate(
-      ({ x, z }) => {
+      ({ x, z, facing }) => {
         (
           window as unknown as { __roomatePlace?: (x: number, z: number, facing: number) => void }
-        ).__roomatePlace?.(x, z, Math.PI / 4);
+        ).__roomatePlace?.(x, z, facing);
       },
-      { x: place.x, z: place.z },
+      { x: place.x, z: place.z, facing: ((place.facing ?? FACES_LENS) * Math.PI) / 180 },
     );
     /* The follow, the arm and the fit all ease: give them their time. */
     await afterFrames(page, 26);

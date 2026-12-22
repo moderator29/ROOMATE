@@ -121,24 +121,37 @@ Known and not fixed:
 The founder still read him as big. The rest framing is now a share of the screen's height, and the arm is worked out from it (`armForShare` in `scene/cameraFraming.ts`), so nothing about a room's size is in the rig.
 
 - `CAMERA_SUBJECT` in `packages/content/src/camera.ts`: `presets { roomInView: 0.2, closer: 0.25 }`, `rest: 'roomInView'`, pinch from 0.16 to 0.30, kept between sessions. Changing the default is that one word.
-- Upright, 18 degrees down, 70 degree lens: 20 percent is a 4.58 m arm, 25 percent is 3.67 m. The only clamp is the room's own ceiling.
+- Upright, 18 degrees down, 70 degree lens: 20 percent is a 4.72 m arm, 25 percent is 3.78 m. The only clamp is the room's own ceiling.
 
-Measured by the outline of his posed vertices (`tools/dev/shoot-camera.ts`, build 0d5b181f3, 390x844, he is placed at each spot, software renderer). Sheet: `docs/screens/t22-controls/pair-20-vs-25-390x844.jpg`; tables in `docs/screens/t22-controls/measured/w20-*.json` and `w25-*.json`.
+The pair, at 390x844: `docs/screens/t22-controls/pair-20-vs-25-390x844.jpg`. At each spot the moment is held (`?debug=1`, `__roomateHold`: the flat's sim and every animation stand still, the camera goes on) and both framings are taken of the same instant, so hour, pose and flatmates are the same and only the framing differs. Between spots the clock runs, 14:11 to 14:17. Stills are what the browser drew, then scaled into the sheet. Height is his posed outline: every third vertex of the skinned meshes, posed, through the real camera (`__roomateDrawnBox`). "Hidden" is a line from the lens to his feet, chest and head. Full rows in `measured/pair-20-390x844.json` and `pair-25-390x844.json`.
 
-| Place     | 20 percent preset | 25 percent preset |
-| --------- | ----------------- | ----------------- |
-| Hall      | 20.0% (169 px)    | 25.2% (213 px)    |
-| Living A  | 22.2% (187 px)    | 27.1% (229 px)    |
-| Living B  | 21.3% (180 px)    | 28.2% (238 px)    |
-| Kitchen   | 21.8% (184 px)    | 27.6% (233 px)    |
-| Bathroom  | 22.2% (187 px)    | 28.1% (237 px)    |
-| Bedroom A | 20.0% (169 px)    | 25.9% (219 px)    |
-| Bedside   | 20.3% (171 px)    | 24.6% (208 px)    |
-| Bedroom C | 21.3% (180 px)    | 27.6% (233 px)    |
+| Place     | 20 percent       | 25 percent       | Hidden       |
+| --------- | ---------------- | ---------------- | ------------ |
+| Hall      | 20.5% (172.9 px) | 25.8% (217.4 px) | 0 and 0 of 3 |
+| Living A  | 20.6% (173.9 px) | 26% (219.4 px)   | 0 and 0 of 3 |
+| Living B  | 20.6% (173.8 px) | 26% (219.3 px)   | 0 and 0 of 3 |
+| Kitchen   | 20.3% (171.3 px) | 25.6% (216 px)   | 0 and 0 of 3 |
+| Bathroom  | 20.6% (173.6 px) | 25.9% (218.4 px) | 0 and 0 of 3 |
+| Bedroom A | 20.1% (169.5 px) | 25.2% (212.9 px) | 0 and 0 of 3 |
+| Bedside   | 20.2% (170.3 px) | 25.3% (213.6 px) | 0 and 0 of 3 |
+| Bedroom C | 20.7% (174.4 px) | 26.1% (220 px)   | 0 and 0 of 3 |
 
-He is whole in all sixteen. The preset is exact where he stands on the aim; he reads up to 2 points over at 20 and 3 over at 25 where the room frame slides him lower in the picture, nearer the lens. At 20 percent his feet are at 501 to 537 px and the controls' top is at 730 px.
+He is whole in all sixteen. What is left over 20 and 25 is the breath he is on and the reach of his muzzle toward the lens.
 
-Seen in the sheet and not fixed, because this flat is being replaced: dark faces of the kitchen run fill the lower left of both kitchen frames; the shower screen stands ghosted over him in the bathroom; a choice card covers the lower half of the 20 percent kitchen frame (the still was taken with a scene up).
+**A correction.** This page said he read up to 3 points over because the room frame slid him nearer the lens. That was wrong: the room frame is off at the play zoom. It was the follow's slack. The aim may trail him by 0.34 m in any direction, and along the line to the lens that is his size. The slack in depth is now 0.05 m (`CAMERA_FEEL.deadzoneDepth`); across the screen it is unchanged. `cameraFollow.test.ts`.
+
+### Furniture in the way, second pass
+
+What the sheet of 22 December's morning showed and why:
+
+- **The kitchen counter was shredded and the bathroom fittings cut open.** Furniture built from code parts is merged into one mesh a surface, so it could not be hidden by the piece and a tube was cut through it. Each piece now has a slot in one small texture (`camera/pieceTable.ts`), written into its vertices by the merge, and is cleared whole. No draw call and no material added; four bytes a vertex on merged furniture. The tube cuts nothing under the low camera.
+- **The picture behind the hall's lens and the kettle never cleared.** The piece's own materials were swapped in twice by React's development build and the fade held the set that was not on the mesh. Swapped once a copy now. Development build only; `ownMaterials.test.ts`.
+- **A kettle hung in the air where its counter had been.** What stands on a piece goes with it (`camera/standing.ts`), and so does its contact shadow.
+- **Ghosts at rest.** A piece is here or gone, over 200 ms; it comes back 12 cm later than it went, so it does not flicker. Only the piece he is using may be see-through.
+- **What counts as in the way** is his outline: eighteen lines from the lens to him, against the piece's own box, turned as it is turned. It was a circle round the piece, which reached him from the side of a long counter.
+- **The dotted strip where a wall ends** is a line: the fade band is 3 cm, not 35.
+
+For lane `world`, not fixed here because the flat is being replaced: from the bathroom and the bedrooms the lens stands outside and the lower left of the picture is the facade below the floor; the light strips under the kitchen cupboards and over bedroom C's desk read as loose bars; the hall's slat wall ends in a broken line. For `bodies`: a flatmate close to the lens is a see-through ghost over the lower half (living B).
 
 ### The first look on arrival
 

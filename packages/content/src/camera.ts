@@ -345,6 +345,14 @@ export const CAMERA_FEEL = {
    */
   deadzone: 0.34,
   /**
+   * The slack along the line to the lens under the low indoor camera. It is
+   * small because slack there is not a still room, it is his size: standing
+   * 0.34 m nearer the lens than its aim he read 22 to 23 percent of the
+   * screen where the ruling is 20, and 28 where it is 25 (measured
+   * 22 December). At 0.05 m it is a third of a point.
+   */
+  deadzoneDepth: 0.05,
+  /**
    * How far past the slack the raccoon has to get before the camera closes
    * the gap completely, in metres. Inside this band the follow eases in, so
    * there is no edge where the room suddenly starts moving.
@@ -652,12 +660,13 @@ export const CAMERA_SUBJECT = {
   nearest: 0.3,
   farthest: 0.16,
   /**
-   * How tall he stands as drawn, ears included, in metres: measured off the
-   * posed body on 22 December (1.34 to 1.35). The first tuning used the
-   * height a person is meant to be and he came out a fifth smaller on the
-   * glass than the numbers said.
+   * How tall he reads to the lens, in metres. He stands 1.33 to 1.35 as
+   * drawn, ears included, but his muzzle and toes are nearer the lens than
+   * his middle, which the share is worked out at. With 1.39 his posed
+   * outline is 20.1 to 20.7 percent for 20 and 25.2 to 26.1 for 25 at the
+   * flat's eight spots (22 December); what is left is the breath he is on.
    */
-  height: 1.35,
+  height: 1.39,
 } as const satisfies {
   presets: Record<string, number>;
   rest: string;
@@ -706,7 +715,7 @@ export const CAMERA_INDOOR = {
    */
   wideEnd: 1.35,
   /** How far under the ceiling the lens stays, in metres. */
-  ceilingClearance: 0.3,
+  ceilingClearance: 0.2,
   /** The shortest the arm is ever pulled in to, in metres; nearer than this he fills the lens. */
   minArm: 1.2,
   /** In fast, out slow, as on the street: milliseconds to pull in and to ease back out. */
@@ -718,12 +727,14 @@ export const CAMERA_INDOOR = {
    * front of him (toward the camera) and is `fadeMost` gone `fadeSoftness`
    * metres further on. The margin is under his own radius, so a wall he
    * stands right against on the camera's side cannot hide him; the band is
-   * narrow, so the dither is an edge and never a patch; and `fadeMost` is
+   * a few centimetres, so the wall ends at a clean line. It was 0.35, and a
+   * wall running along the line of sight showed that as a wide strip of
+   * dots; and `fadeMost` is
    * all of it, because the lens may stand outside the flat and a wall left
    * a fifth there is a haze over the whole room.
    */
   fadeMargin: 0.1,
-  fadeSoftness: 0.35,
+  fadeSoftness: 0.03,
   fadeMost: 1,
   /** How long the fade takes to come in and go, in milliseconds, so moving between stops never pops. */
   fadeEaseMs: 260,
@@ -812,8 +823,8 @@ export const CAMERA_LOCATOR = {
  * Furniture in the way of the low indoor camera (`scene/camera/foregroundFade.ts`).
  *
  * A wall between the lens and him fades in the shader. A piece of furniture
- * drawn from a model cannot be cut that way without showing its hollow
- * inside, so the whole piece is taken away, eased, in two cases:
+ * cannot be cut that way without showing its hollow inside, so the whole
+ * piece is taken away, eased, in two cases, with whatever stands on it:
  *
  * - It stands close under the lens, where anything in view is a blur across
  *   the bottom of the frame.
@@ -822,20 +833,25 @@ export const CAMERA_LOCATOR = {
  *   20 to 25 degrees from three metres, a coffee table hides his shins and
  *   a desk hides him to the waist.
  *
- * The raccoon himself is never faded.
+ * A piece is here or gone, never left half drawn, and it comes back a hand's
+ * breadth later than it went, so it does not flicker when he stands on the
+ * line. The raccoon himself is never faded.
  */
 export const CAMERA_FOREGROUND = {
-  /** How far to the side of a piece, in metres, its hold on the line from the lens to him fades out: his own width and a margin, so a piece comes and goes over a stretch of his walk. */
-  bodyHalfWidth: 0.45,
-  /** The share of his height a piece may hide before it starts to go, and the share at which it is gone. */
-  coverFrom: 0.06,
-  coverBy: 0.16,
+  /** Half his width as the lens sees him, in metres: how far to each side of his middle he is looked for. */
+  bodyHalfWidth: 0.3,
+  /** Over this share of his outline hidden, a piece goes. */
+  coverGone: 0.1,
+  /** A piece that is away is judged this much bigger all round, in metres, so it comes back only once he is clear of it. */
+  coverBack: 0.12,
   /** Nothing drawn from a model stands within this of the lens, in metres. */
   nearLens: 2.2,
   /** A wide piece is cleared from further off: when its half width is this share of its distance. */
   nearSpread: 0.45,
-  /** The clearing eases in over this many metres, so a piece does not pop as he walks. */
-  nearSoft: 0.5,
+  /** A piece cleared for being near the lens comes back this many metres further off. */
+  nearBack: 0.35,
+  /** Nothing whose top is under this is ever cleared, in metres: a rug, a mat, a floor mark. */
+  flat: 0.12,
   /**
    * The piece he is using is never taken away, but if it stands over him on
    * the lens's side it lets him show through: a sofa seen from behind, with
@@ -863,6 +879,8 @@ export const CAMERA_ARRIVAL = {
   frontQuarterDegrees: 35,
   /** How long it holds if he does not move, in milliseconds. A push on the stick ends the hold at once. */
   holdMs: 2000,
+  /** Over this speed, in metres a second, he is walking and the hold is over. */
+  walkingSpeed: 0.1,
   /** How long the ease round takes, in milliseconds. */
   easeMs: 1400,
   /**

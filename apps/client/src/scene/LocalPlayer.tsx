@@ -265,6 +265,7 @@ export function LocalPlayer({
     playerBody.x = body.x;
     playerBody.y = body.y;
     playerBody.z = body.z;
+    playerBody.speed = next.speed;
     playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;

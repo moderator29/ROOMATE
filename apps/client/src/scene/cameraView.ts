@@ -66,9 +66,11 @@ export const playerFacing = { radians: 0 };
  * keeps where he stood before an action; the camera has to watch the body,
  * or it frames the floor he left while he lies a step away, close under the
  * lens. `stamp` goes up on every write, so the rig can tell a live body from
- * one left over by a scene that has gone.
+ * one left over by a scene that has gone. `speed` is the mover's, in metres
+ * a second: whether he is walking, which how far the drawn body moved this
+ * frame does not say (putting him down somewhere moves him too).
  */
-export const playerBody = { x: 0, y: 0, z: 0, stamp: 0 };
+export const playerBody = { x: 0, y: 0, z: 0, speed: 0, stamp: 0 };
 
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {

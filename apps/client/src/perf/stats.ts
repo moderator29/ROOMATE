@@ -115,6 +115,11 @@ export interface PerfStats {
   cameraYaw: number;
   /** How much of the first look on arrival is still turned in, 1 held to 0 over (`camera/arrival.ts`). */
   arrivalLook: number;
+  /** How far along the world is (`perf/worldLoad.ts`): a still waits for `ready`. Written only behind `?debug=1`. */
+  worldStage: string;
+  /** Late dressing the home has asked for, and how much of it has landed and faded up. A still waits for both to match. */
+  dressingDue: number;
+  dressingIn: number;
   /** Which way the local raccoon faces, in radians, 0 towards +Z. */
   facing: number;
   /**
@@ -201,6 +206,9 @@ export const perfStats: PerfStats = {
   doorsOpen: 0,
   cameraYaw: 45,
   arrivalLook: 0,
+  worldStage: 'code',
+  dressingDue: 0,
+  dressingIn: 0,
   facing: 0,
   driveSpeedMps: 0,
   driveParked: 0,

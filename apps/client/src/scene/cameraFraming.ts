@@ -297,3 +297,33 @@ export function followFraction(gap: number, deadzone: number, falloff: number): 
   const trail = deadzone * (1 - relax);
   return Math.min(1, Math.max(0, (gap - trail) / gap));
 }
+
+/**
+ * One frame of the follow: the aim moved toward where it is wanted, with its
+ * own slack along the line to the lens and across it. `lensX, lensZ` is the
+ * level unit direction from the aim to the lens. The two are apart because
+ * they are seen apart: slack across is a room that holds still, slack in
+ * depth is him growing and shrinking.
+ */
+export function followTo(
+  look: Vector3,
+  wanted: Vector3,
+  lensX: number,
+  lensZ: number,
+  slackAcross: number,
+  slackDepth: number,
+  ease: number,
+): void {
+  const dx = wanted.x - look.x;
+  const dy = wanted.y - look.y;
+  const dz = wanted.z - look.z;
+  const depth = dx * lensX + dz * lensZ;
+  const sideX = dx - depth * lensX;
+  const sideZ = dz - depth * lensZ;
+  const falloff = CAMERA_FEEL.deadzoneFalloff;
+  const across = followFraction(Math.hypot(sideX, dy, sideZ), slackAcross, falloff) * ease;
+  const along = followFraction(Math.abs(depth), slackDepth, falloff) * ease;
+  look.x += sideX * across + depth * lensX * along;
+  look.y += dy * across;
+  look.z += sideZ * across + depth * lensZ * along;
+}

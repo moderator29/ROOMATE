@@ -78,9 +78,9 @@ export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thig
   return Math.max(0, leaning, front + past - hip.thigh);
 }
 
-/** The table he is sat up to, in the room: its top, and a point on its near edge. */
+/** The table he lays his arms on, in the room: its top, and a point on its near edge. */
 export function tableEdge(frame: RestFrame, into = new Vector3()): PawsRest['table'] {
-  if (frame.table === undefined) return null;
+  if (frame.table === undefined || !REST.seat.table.armsOn) return null;
   const { topY, nearM } = frame.table;
   into.set(
     frame.head.x + Math.sin(frame.facing) * nearM,

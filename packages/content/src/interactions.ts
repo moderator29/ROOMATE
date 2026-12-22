@@ -422,6 +422,8 @@ export const REST = {
       ],
       overM: 0.035,
       upright: 0.35,
+      /** Off until it has been looked at in the game: till then his paws lie on his thighs there too. */
+      armsOn: false as boolean,
       /** Where he stands to get in: this far to the side of the seat. */
       besideM: 0.4,
     },

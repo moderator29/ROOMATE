@@ -241,7 +241,7 @@ export function atTable(frame: RestFrame, objects: readonly TableObject[]): Rest
   const { kinds, nearMostM, overLeastM, overMostM } = REST.seat.table;
   if (frame.pose !== 'sit') return frame;
   const seatY = frame.origin.y + REST.sitSink;
-  let nearest = nearMostM;
+  let nearest: number = nearMostM;
   let best: NonNullable<RestFrame['table']> | null = null;
   for (const object of objects) {
     const topY = (object.elevation ?? 0) + object.height;
@@ -267,14 +267,17 @@ function reachOf(frame: RestFrame, object: TableObject): number | null {
   const along = local(Math.sin(frame.facing), Math.cos(frame.facing));
   let near = 0;
   let far = Infinity;
-  for (const axis of [0, 1] as const) {
-    const half = (axis === 0 ? object.width : object.depth) / 2;
-    if (Math.abs(along[axis]) < 1e-6) {
-      if (Math.abs(from[axis]) > half) return null;
+  const axes = [
+    { half: (object.width ?? 0) / 2, at: from[0], way: along[0] },
+    { half: (object.depth ?? 0) / 2, at: from[1], way: along[1] },
+  ];
+  for (const { half, at, way } of axes) {
+    if (Math.abs(way) < 1e-6) {
+      if (Math.abs(at) > half) return null;
       continue;
     }
-    const a = (-half - from[axis]) / along[axis];
-    const b = (half - from[axis]) / along[axis];
+    const a = (-half - at) / way;
+    const b = (half - at) / way;
     near = Math.max(near, Math.min(a, b));
     far = Math.min(far, Math.max(a, b));
   }

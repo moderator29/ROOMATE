@@ -31,7 +31,7 @@ const REFLECTION = 0.3;
 /** Rough enough that a bulb a metre off spreads into the floor instead of showing in it. */
 const LAMPLIT_ROUGHNESS = 0.68;
 /** The same for a surface whose roughness is a picture: how many times over it is read. */
-const LAMPLIT_SCALE = 2.4;
+const LAMPLIT_SCALE = 4;
 /** Just over the slab, under every decal that lies on the floor. */
 const FLOOR_Y = 0.001;
 

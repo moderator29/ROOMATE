@@ -13,8 +13,8 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { AUTHORED_CLIPS, CHARACTERS } from '@roomate/content';
-import { armsCheck, clipsOf, type ArmsCheck } from './armsClear.testkit.ts';
+import { AUTHORED_CLIPS, CHARACTERS, EXPRESSION_POSTURE, standClipFor } from '@roomate/content';
+import { armsCheck, clipsOf, type ArmsCheck, type Buried } from './armsClear.testkit.ts';
 import { isBuried, isMeant } from './armsMeant.testkit.ts';
 import known from './armsKnown.json' with { type: 'json' };
 
@@ -30,8 +30,28 @@ const FAMILIES: Readonly<Record<string, RegExp>> = {
 const familyOf = (clip: string): string =>
   Object.keys(FAMILIES).find((name) => FAMILIES[name]?.test(clip) === true) ?? 'other';
 
-const key = (clip: string, who: string, what: string): string => `${clip} / ${who} / ${what}`;
-const KNOWN = new Map(known.map(({ clip, who, what, cm }) => [key(clip, who, what), cm]));
+const key = ({ clip, mood, who, what }: (typeof known)[number] | Buried): string =>
+  `${clip}${mood === null ? '' : ` (${mood})`} / ${who} / ${what}`;
+const KNOWN = new Map(known.map((fault) => [key(fault), fault.cm]));
+
+/** What is new or deeper among these faults, and which of the known ones they cover. */
+function judge(found: readonly Buried[]): { worse: string[]; seen: Set<string> } {
+  const seen = new Set<string>();
+  const worse: string[] = [];
+  for (const fault of found) {
+    if (!isBuried(fault) || isMeant(fault)) continue;
+    const name = key(fault);
+    const cm = fault.depth * 100;
+    const was = KNOWN.get(name);
+    seen.add(name);
+    if (was !== undefined && cm <= was + SLACK_CM) continue;
+    const before = was === undefined ? 'new' : `was ${String(was)}`;
+    worse.push(`${name}: ${cm.toFixed(1)} cm at ${fault.at.toFixed(2)} s, ${before}`);
+  }
+  return { worse, seen };
+}
+
+const PUT_RIGHT = 'put right: take these out of armsKnown.json';
 
 describe('arms clear of his own body', () => {
   const bodies: ArmsCheck[] = [];
@@ -43,29 +63,36 @@ describe('arms clear of his own body', () => {
   it.each([...Object.keys(FAMILIES), 'other'])(
     'in the %s clips',
     (family) => {
-      const worse: string[] = [];
-      const seen = new Set<string>();
-      for (const body of bodies)
-        for (const clip of clipsOf(body.who).filter((name) => familyOf(name) === family))
-          for (const found of body.sweep(clip)) {
-            if (!isBuried(found) || isMeant(found)) continue;
-            const name = key(clip, body.who, found.what);
-            const cm = found.depth * 100;
-            const was = KNOWN.get(name);
-            seen.add(name);
-            if (was !== undefined && cm <= was + SLACK_CM) continue;
-            const before = was === undefined ? 'new' : `was ${String(was)}`;
-            worse.push(`${name}: ${cm.toFixed(1)} cm at ${found.at.toFixed(2)} s, ${before}`);
-          }
+      const { worse, seen } = judge(
+        bodies.flatMap((body) =>
+          clipsOf(body.who)
+            .filter((clip) => familyOf(clip) === family)
+            .flatMap((clip) => body.sweep(clip)),
+        ),
+      );
       expect(worse).toEqual([]);
-      const right = known
-        .filter(({ clip }) => familyOf(clip) === family)
-        .map(({ clip, who, what }) => key(clip, who, what))
-        .filter((name) => !seen.has(name));
-      expect(right, 'put right: take these out of armsKnown.json').toEqual([]);
+      const mine = known.filter(({ clip, mood }) => mood === null && familyOf(clip) === family);
+      expect(
+        mine.map(key).filter((name) => !seen.has(name)),
+        PUT_RIGHT,
+      ).toEqual([]);
     },
     180_000,
   );
+
+  it('stood there in every mood he has', () => {
+    const { worse, seen } = judge(
+      bodies.flatMap((body) =>
+        Object.keys(EXPRESSION_POSTURE).flatMap((mood) => body.sweep(standClipFor(body.who), mood)),
+      ),
+    );
+    expect(worse).toEqual([]);
+    const mine = known.filter(({ mood }) => mood !== null);
+    expect(
+      mine.map(key).filter((name) => !seen.has(name)),
+      PUT_RIGHT,
+    ).toEqual([]);
+  }, 180_000);
 
   it('names no clip that is gone', () => {
     const clips = new Set<string>(AUTHORED_CLIPS);

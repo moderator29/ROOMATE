@@ -50,7 +50,8 @@ export function findFeet(root: Object3D, legs: readonly Leg[]): BuiltFoot[] {
     feet.push({
       turn,
       toe,
-      toeTurn: toeAt === undefined ? new Quaternion() : turn.clone().invert().multiply(turnIn(toeAt)),
+      toeTurn:
+        toeAt === undefined ? new Quaternion() : turn.clone().invert().multiply(turnIn(toeAt)),
       out: toeAt === undefined ? 0 : Math.atan2(ahead.x, ahead.z),
     });
   }
@@ -174,7 +175,8 @@ export function settleFeet(
       want.copy(ahead).applyAxisAngle(UP, outward * how.apart * on.follows * RAD);
       want.multiplyScalar(Math.sin(out + swing));
       want.y = -Math.cos(out + swing);
-      if (on.follows < 0) want.addScaledVector(side, outward * Math.sin(how.apart * on.follows * RAD));
+      if (on.follows < 0)
+        want.addScaledVector(side, outward * Math.sin(how.apart * on.follows * RAD));
       want.normalize();
       aim(leg.shin, leg.foot, want, air * weight);
     }

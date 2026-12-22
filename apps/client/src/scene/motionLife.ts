@@ -24,11 +24,13 @@ import {
   IDLE_ARM_RELAX,
   IDLE_HEAD,
   LOOK_AT,
+  MOOD_ARMS,
   MOTION_LIFE,
   SIT_POSE,
   SLEEP_BREATH,
   type MoodPosture,
 } from '@roomate/content';
+import { aim } from './seatedLegs.ts';
 import { findBone } from './studio/idlePose.ts';
 
 export interface LifeRig {
@@ -40,6 +42,7 @@ export interface LifeRig {
   readonly head: Object3D | undefined;
   readonly arm: readonly [Object3D | undefined, Object3D | undefined];
   readonly fore: readonly [Object3D | undefined, Object3D | undefined];
+  readonly hand: readonly [Object3D | undefined, Object3D | undefined];
   readonly thigh: readonly [Object3D | undefined, Object3D | undefined];
   readonly shin: readonly [Object3D | undefined, Object3D | undefined];
   readonly foot: readonly [Object3D | undefined, Object3D | undefined];
@@ -71,6 +74,7 @@ export function resolveLifeRig(root: Object3D, skeleton: Object3D = root, lookSc
     head: bone('Head'),
     arm: [bone('LeftArm'), bone('RightArm')],
     fore: [bone('LeftForeArm'), bone('RightForeArm')],
+    hand: [bone('LeftHand'), bone('RightHand')],
     thigh: [bone('LeftUpLeg'), bone('RightUpLeg')],
     shin: [bone('LeftLeg'), bone('RightLeg')],
     foot: [bone('LeftFoot'), bone('RightFoot')],
@@ -138,6 +142,8 @@ export interface LifeInput {
   readonly posture?: MoodPosture | null;
   /** How much he is standing in the generated idle, 0 to 1: lets its offered arm down. */
   readonly idle?: number;
+  /** Only standing there: his own stand is playing, and its arms may be taken from it. */
+  readonly atRest?: boolean;
   /** Peering over his shades, 0 to 1 (`FaceDriver.peer`): the chin dips so the eyes clear the frame. */
   readonly peer?: number;
   /** The idle clip is what is playing, so its head turn is held (`IDLE_HEAD`). */
@@ -243,6 +249,55 @@ function strideOf(rig: LifeRig, state: LifeState, delta: number): number {
 }
 
 /**
+ * How far an arm is hanging with nothing to do, 0 to 1. A mood may do as it
+ * likes with that one. An arm the clip has raised or bent is busy: a pointing
+ * paw with a cross raccoon's elbow added to it went into his own head.
+ */
+export function armFree(rig: LifeRig, index: 0 | 1): number {
+  const shoulder = rig.arm[index];
+  const elbow = rig.fore[index];
+  const wrist = rig.hand[index];
+  if (shoulder === undefined || elbow === undefined || wrist === undefined) return 1;
+  shoulder.getWorldPosition(left);
+  elbow.getWorldPosition(right);
+  const upper = left.sub(right).normalize().dot(UP);
+  wrist.getWorldPosition(left);
+  const lower = right.sub(left).normalize().dot(UP);
+  const { upperFrom, upperFull, lowerFrom, lowerFull } = MOOD_ARMS;
+  return (
+    MathUtils.smoothstep(upper, upperFrom, upperFull) *
+    MathUtils.smoothstep(lower, lowerFrom, lowerFull)
+  );
+}
+
+const hangs = new Vector3();
+
+/** Lets an arm down to his side by `weight`, wherever his stand had it. Gives back how free it is. */
+function dropArm(rig: LifeRig, index: 0 | 1, weight: number): number {
+  const free = armFree(rig, index);
+  const upper = rig.arm[index];
+  const fore = rig.fore[index];
+  const hand = rig.hand[index];
+  if (weight <= 0 || upper === undefined || fore === undefined || hand === undefined) return free;
+  const rad = Math.PI / 180;
+  hangs.copy(UP).multiplyScalar(-1);
+  hangs.addScaledVector(side, (index === 0 ? 1 : -1) * Math.tan(MOOD_ARMS.hangsOut * rad));
+  aim(upper, fore, hangs.normalize(), weight * (1 - free));
+  hangs.copy(UP).multiplyScalar(-1);
+  hangs.addScaledVector(forward, Math.tan(MOOD_ARMS.hangsAhead * rad));
+  aim(fore, hand, hangs.normalize(), weight * (1 - free));
+  return Math.max(free, weight);
+}
+
+/** How high a joint is, from his waist (0) to his neck (1). */
+function heightOn(rig: LifeRig, joint: Object3D | undefined): number {
+  if (joint === undefined || rig.spine === undefined || rig.neck === undefined) return 0;
+  const waist = rig.spine.getWorldPosition(left).y;
+  const neck = rig.neck.getWorldPosition(left).y;
+  return (joint.getWorldPosition(left).y - waist) / Math.max(1e-3, neck - waist);
+}
+
+/**
  * Lays the life over the pose the mixer just wrote. Returns how far the
  * body should rise this frame, in metres of the rig's own space, for the
  * caller to add to whatever it places the body with.
@@ -333,6 +388,18 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const posture = input.posture ?? null;
   if (posture !== null) {
     const rad = Math.PI / 180;
+    /* Before the back bends: afterwards nothing hangs plumb. */
+    const letGo =
+      input.atRest === true ? MathUtils.smoothstep(posture.elbows, ...MOOD_ARMS.letGo) : 0;
+    const free = [dropArm(rig, 0, letGo), dropArm(rig, 1, letGo)] as const;
+    const high = [heightOn(rig, rig.hand[0]), heightOn(rig, rig.hand[1])] as const;
+    const { restsTo, restsShare, faceFrom, headStill, inMost, outWithElbow } = MOOD_ARMS;
+    /* A paw at his face, or an elbow up beside it. */
+    const atFace = Math.max(
+      MathUtils.smoothstep(Math.max(high[0], heightOn(rig, rig.fore[0])), ...faceFrom),
+      MathUtils.smoothstep(Math.max(high[1], heightOn(rig, rig.fore[1])), ...faceFrom),
+    );
+    const nods = 1 - headStill * atFace;
     turnInWorld(rig.spine, side, posture.spine * rad);
     turnInWorld(rig.chest, side, posture.chest * rad);
     /*
@@ -340,17 +407,23 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
      * only its share of the head's drop; the rest goes into the chest, so a
      * slump bends the back instead of burying the head in the chest.
      */
-    turnInWorld(rig.head, side, posture.head * rig.lookScale * rad);
+    turnInWorld(rig.head, side, posture.head * rig.lookScale * nods * rad);
     turnInWorld(rig.chest, side, posture.head * (1 - rig.lookScale) * rad);
-    turnInWorld(rig.head, forward, posture.tilt * rad);
+    turnInWorld(rig.head, forward, posture.tilt * nods * rad);
+    const bent = posture.spine + posture.chest + posture.head * (1 - rig.lookScale);
     for (const [index, out] of [
       [0, 1],
       [1, -1],
     ] as const) {
       /* A hanging arm turned the head's way swings its paw back, so the shoulders go the other way. */
-      turnInWorld(rig.arm[index], side, -posture.shoulders * rad);
-      turnInWorld(rig.arm[index], forward, out * posture.armsIn * rad);
-      turnInWorld(rig.fore[index], side, -posture.elbows * rad);
+      const his = free[index] * rad;
+      turnInWorld(rig.arm[index], side, -posture.shoulders * his);
+      const inward = Math.min(posture.armsIn, inMost) - posture.elbows * outWithElbow;
+      turnInWorld(rig.arm[index], forward, -out * inward * his);
+      const rests =
+        restsShare * (1 - free[index]) * (1 - MathUtils.smoothstep(high[index], ...restsTo));
+      turnInWorld(rig.arm[index], side, -bent * rests * rad);
+      turnInWorld(rig.fore[index], side, -posture.elbows * his);
       turnInWorld(rig.thigh[index], side, -posture.knees * rad);
       turnInWorld(rig.shin[index], side, 2 * posture.knees * rad);
       turnInWorld(rig.foot[index], side, -posture.knees * rad);

@@ -15,6 +15,7 @@ import {
   EXPRESSION_POSTURE,
   LOOK_SCALE,
   clipFace,
+  isStandClip,
   standClipFor,
   type CharacterId,
 } from '@roomate/content';
@@ -28,6 +29,8 @@ import { loadFile } from './posedBody.testkit.ts';
 /** One limb inside him in one clip, at its worst. */
 export interface Buried {
   readonly clip: string;
+  /** The mood asked for over it, or null for the clip's own. */
+  readonly mood: string | null;
   readonly who: CharacterId;
   /** "left hand in torso", "right forearm in head", "pointing paw over the chin". */
   readonly what: string;
@@ -232,8 +235,11 @@ interface Asked {
 
 export interface ArmsCheck {
   readonly who: CharacterId;
-  /** Every limb that goes into him in a clip, at its worst. */
-  sweep(clip: string): Buried[];
+  /**
+   * Every limb that goes into him in a clip, at its worst: in the clip's own
+   * mood, or in `mood`.
+   */
+  sweep(clip: string, mood?: string): Buried[];
 }
 
 /** The clips a body plays: all of them, and of the ways to stand only his own. */
@@ -286,7 +292,11 @@ export async function armsCheck(who: CharacterId, model: string): Promise<ArmsCh
     .map((vertex) => {
       const name = nameOf(vertex);
       const side = name.includes('Left') ? 'left' : 'right';
-      return { vertex, limb: `${side} ${name.includes('ForeArm') ? 'forearm' : 'hand'}`, elbow: false };
+      return {
+        vertex,
+        limb: `${side} ${name.includes('ForeArm') ? 'forearm' : 'hand'}`,
+        elbow: false,
+      };
     });
   /* The elbow end of the upper arm, which only the head can be in the way of. */
   for (const side of ['Left', 'Right']) {
@@ -333,17 +343,23 @@ export async function armsCheck(who: CharacterId, model: string): Promise<ArmsCh
     return filled.bone[here] === bone ? at(filled.deep, here) * CELL_M : 0;
   };
 
-  const sweep = (clip: string): Buried[] => {
+  const sweep = (clip: string, mood?: string): Buried[] => {
     const track = clips.find(({ name }) => name === clip);
     if (track === undefined) throw new Error(`${who} has no clip ${clip}`);
     const lifeState = createLifeState(who.length * 7919);
     const action = mixer.clipAction(track).reset().play();
     action.paused = true;
     const worst = new Map<string, Buried>();
-    const note = (what: string, depth: number, share: number, seconds: number, by: number): void => {
+    const note = (
+      what: string,
+      depth: number,
+      share: number,
+      seconds: number,
+      by: number,
+    ): void => {
       const was = worst.get(what);
       if (was === undefined || by > (what.startsWith('pointing') ? was.depth : was.share))
-        worst.set(what, { clip, who, what, depth, share, at: seconds });
+        worst.set(what, { clip, mood: mood ?? null, who, what, depth, share, at: seconds });
     };
     const steps = Math.min(MOST_STEPS, Math.max(8, Math.ceil(track.duration / 0.15)));
     const point = new Vector3();
@@ -353,13 +369,16 @@ export async function armsCheck(who: CharacterId, model: string): Promise<ArmsCh
       mixer.update(0);
       clipPose.take();
       /* The mood goes over a clip in the game, and is most of what goes wrong. */
-      const posture = EXPRESSION_POSTURE[clipFace(clip, seconds) ?? 'neutral'] ?? null;
+      const posture = EXPRESSION_POSTURE[mood ?? clipFace(clip, seconds) ?? 'neutral'] ?? null;
       const lookAt = { yaw: 0, pitch: 0 };
-      applyLife(life, lifeState, { delta: 0, speed: 0, moving: 0, posture, lookAt });
+      const atRest = isStandClip(track.name);
+      applyLife(life, lifeState, { delta: 0, speed: 0, moving: 0, posture, lookAt, atRest });
       root.updateMatrixWorld(true);
       clipPose.keep();
       bones.forEach((bone, i) => {
-        at(carry, i).multiplyMatrices(bone.matrixWorld, at(boneInverses, i)).multiply(mesh.bindMatrix);
+        at(carry, i)
+          .multiplyMatrices(bone.matrixWorld, at(boneInverses, i))
+          .multiply(mesh.bindMatrix);
       });
       for (const bone of solid) at(back, bone).copy(at(carry, bone)).invert();
       const now = new Map<string, { count: number; deep: number }>();
@@ -424,7 +443,10 @@ function readSkin(scene: Group['children'][number]): Skin {
   }
   const head = names.indexOf('mixamorigHead');
   const unit = new Matrix4()
-    .multiplyMatrices(at(mesh.skeleton.bones, head).matrixWorld, at(mesh.skeleton.boneInverses, head))
+    .multiplyMatrices(
+      at(mesh.skeleton.bones, head).matrixWorld,
+      at(mesh.skeleton.boneInverses, head),
+    )
     .multiply(mesh.bindMatrix)
     .getMaxScaleOnAxis();
   return { mesh, points, boneOf, names, unit };
@@ -443,8 +465,7 @@ function faceMarks(
   );
   const front = Math.max(...face.map(({ z }) => z));
   const chin = new Vector3(headAt.x, Infinity, 0);
-  for (const p of face)
-    if (p.z > headAt.z + (front - headAt.z) * 0.6 && p.y < chin.y) chin.copy(p);
+  for (const p of face) if (p.z > headAt.z + (front - headAt.z) * 0.6 && p.y < chin.y) chin.copy(p);
   const chest = chestAt.clone();
   points.forEach((p, i) => {
     if (!IN_TRUNK.test(at(names, at(boneOf, i))) || chestBone < 0) return;

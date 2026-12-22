@@ -609,6 +609,7 @@ function GlbRig({
         idle: stance.current,
         peer: faceDriver.current?.peer() ?? 0,
         idleClip: current.current === 'idle',
+        atRest,
         /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
         acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
         posture: easePosture(

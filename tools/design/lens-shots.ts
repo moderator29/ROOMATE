@@ -15,6 +15,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { pumpFrames } from './pump.ts';
 
 const [base, outDir, ids] = process.argv.slice(2);
 if (base === undefined || outDir === undefined || ids === undefined) {
@@ -44,18 +45,27 @@ for (const id of ids.split(',')) {
       viewport: { width: distance.width, height: distance.height },
       deviceScaleFactor: distance.scale,
     });
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.log(`  console: ${message.text().slice(0, 300)}`);
+    });
+    page.on('pageerror', (error) => console.log(`  page error: ${error.message.slice(0, 300)}`));
     await page.goto(`${base}/src/kit/gallery/index.html?view=lists&stage=${id}&bare=1&ground=day`);
     const stage = page.getByTestId('kit-stage');
     await stage.waitFor();
-    await page.waitForFunction(
-      () =>
-        document.querySelector('[data-testid="kit-stage"]')?.getAttribute('data-ready') === 'true',
-      undefined,
-      { timeout: 60_000 },
-    );
+    const ready = await page
+      .waitForFunction(
+        () =>
+          document.querySelector('[data-testid="kit-stage"]')?.getAttribute('data-ready') ===
+          'true',
+        undefined,
+        { timeout: 40_000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    await pumpFrames(page);
     await page.waitForTimeout(distance.settle);
     await stage.screenshot({ path: join(outDir, `${id}-${distance.name}.png`) });
-    console.log(`saved ${id}-${distance.name}.png`);
+    console.log(`saved ${id}-${distance.name}.png ready=${String(ready)}`);
     await page.close();
   }
 }

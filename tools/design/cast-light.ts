@@ -14,6 +14,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { pumpFrames } from './pump.ts';
 
 const [base, outDir, ground = 'day', ids = 'boss,billpayer,freeloader', settle = '2500'] =
   process.argv.slice(2);
@@ -46,6 +47,7 @@ for (const id of ids.split(',')) {
     { timeout: 90_000 },
   );
   // The settle and the first shader compile, then a still frame.
+  await pumpFrames(page);
   await page.waitForTimeout(Number(settle));
   await stage.screenshot({ path: join(outDir, `${id}-${ground}.png`) });
   console.log(`saved ${id}-${ground}.png`);

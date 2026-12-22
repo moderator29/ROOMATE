@@ -11,9 +11,9 @@
  * file.
  *
  * The far files are fetched only when a raccoon first stands far enough
- * away to want one, and nothing waits for them: until they arrive he is
- * drawn in full, so a raccoon never pops in or waits on a download, and a
- * flat where everybody stands close fetches nothing at all.
+ * away to want one, in company (`LOD_WORTH_FETCHING`), and nothing waits for
+ * them: until they arrive he is drawn in full, so a raccoon never pops in or
+ * waits on a download, and a flat with a few of them fetches nothing at all.
  *
  * Under a street's sun the lightest level also throws his shadow at every
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
@@ -35,7 +35,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
+import { CHARACTER_LOD_BANDS, GATE_TIER, LOD_WORTH_FETCHING, lodLevelFor } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
 import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
@@ -171,10 +171,13 @@ const BANDS = CHARACTER_LOD_BANDS[GATE_TIER];
  * run, so it does not matter which raccoon counts first.
  */
 let countedFrame = -1;
+/** How many there were in the last whole frame. */
+let together = 0;
 
 function count(frame: number, level: 0 | 1 | 2): void {
   if (frame !== countedFrame) {
     countedFrame = frame;
+    together = perfStats.characterLods.reduce((sum, one) => sum + one, 0);
     perfStats.characterLods = [0, 0, 0];
   }
   perfStats.characterLods[level] += 1;
@@ -245,7 +248,8 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
   useFrame(() => {
     scene.getWorldPosition(where);
     const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, BANDS);
-    if (!asked.current && (wanted > 0 || (casts.current && takesShadowOnly(root)))) {
+    const worth = wanted > 0 && together >= LOD_WORTH_FETCHING;
+    if (!asked.current && (worth || (casts.current && takesShadowOnly(root)))) {
       asked.current = true;
       const [one, two] = characterLodUrls(url);
       const mine = generation.current;

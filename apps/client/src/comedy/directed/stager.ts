@@ -9,7 +9,6 @@
 
 import {
   headRoom,
-  STAGE_ROOM,
   type AnimHint,
   type Blocking,
   type CharacterClip,
@@ -23,7 +22,8 @@ import {
   type InteriorDef,
   type PlanPoint,
 } from '@roomate/content';
-import { buildObstacles, isWalkable, keepApart, restFrameFor, stepAside } from '@roomate/sim';
+import { keepApart, restFrameFor, stageFloor, stepAside } from '@roomate/sim';
+import { roundTheFurniture } from './roundTheFurniture.ts';
 
 export interface ActorState {
   readonly x: number;
@@ -230,17 +230,20 @@ export interface StagedCast {
  * into; null out of doors.
  */
 export function stageCast(scene: DirectedScene, room: InteriorDef | null): StagedCast {
-  const blockings = new Map(scene.cast.map((member) => [member.id, member.blocking]));
+  const cast = scene.cast.map(({ id, blocking }) => ({
+    id,
+    blocking: room === null ? blocking : roundTheFurniture(blocking, room),
+  }));
+  const blockings = new Map(cast.map((member) => [member.id, member.blocking]));
   const mark: (t: number) => Locate = (t) => (id) => {
     const blocking = blockings.get(id);
     return blocking === undefined ? undefined : positionAt(blocking, t);
   };
-  const solid = room === null ? null : buildObstacles(room);
   const plan = keepApart(
     0,
     scene.seconds,
     (t) =>
-      scene.cast.map(({ id, blocking }) => {
+      cast.map(({ id, blocking }) => {
         const { x, z, facing, rest, restPose, seat, clip, action } = stateAt(blocking, t, mark(t));
         const head = headRoom(id, clip ?? action, rest !== null);
         const on = room?.objects.find((object) => object.id === rest);
@@ -249,7 +252,7 @@ export function stageCast(scene: DirectedScene, room: InteriorDef | null): Stage
         const { origin, facing: faces } = frame;
         return { id, x: origin.x, z: origin.z, facing: faces, head, held: true };
       }),
-    (x, z) => solid === null || isWalkable(x, z, STAGE_ROOM.wallM, solid),
+    room === null ? undefined : stageFloor(room),
   );
   const at = (id: CharacterId, t: number): PlanPoint | undefined => {
     const spot = mark(t)(id);

@@ -20,5 +20,5 @@ export const CREATE_COPY = {
   surprise: 'Surprise me',
   nameHint: 'What the flat will call you.',
   /** The rows of choices, one word each. */
-  steps: { who: 'Who', name: 'Name', vibe: 'Vibe' },
+  steps: { who: 'Who', name: 'Name', look: 'Look', vibe: 'Vibe' },
 } as const;

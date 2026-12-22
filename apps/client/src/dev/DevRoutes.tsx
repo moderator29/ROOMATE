@@ -46,7 +46,11 @@ const Lookbook = lazy(async () => {
   return { default: module.Lookbook };
 });
 
-/* The bodies lane's two sheets: seats and doors, measured in the running game. */
+const ClipSheet = lazy(async () => {
+  const module = await import('./ClipSheet.tsx');
+  return { default: module.ClipSheet };
+});
+
 const SeatSheet = lazy(async () => {
   const module = await import('./SeatSheet.tsx');
   return { default: module.SeatSheet };
@@ -57,9 +61,9 @@ const DoorSheet = lazy(async () => {
   return { default: module.DoorSheet };
 });
 
-const ClipSheet = lazy(async () => {
-  const module = await import('./ClipSheet.tsx');
-  return { default: module.ClipSheet };
+const PassingSheet = lazy(async () => {
+  const module = await import('./PassingSheet.tsx');
+  return { default: module.PassingSheet };
 });
 
 const Showcase = lazy(async () => {
@@ -120,14 +124,6 @@ export function DevRoutes({
     );
   }
 
-  if (query.has('clips')) {
-    return (
-      <Suspense fallback={<SceneLoading />}>
-        <ClipSheet query={query} />
-      </Suspense>
-    );
-  }
-
   if (query.has('seats')) {
     return (
       <Suspense fallback={<SceneLoading />}>
@@ -140,6 +136,22 @@ export function DevRoutes({
     return (
       <Suspense fallback={<SceneLoading />}>
         <DoorSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('passing')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <PassingSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('clips')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <ClipSheet query={query} />
       </Suspense>
     );
   }

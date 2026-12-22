@@ -7,11 +7,11 @@
  * gold key that moves him in. Nothing here is a form.
  *
  * What is not here, on purpose (22 December):
- * - No Look step. Every worn thing in the game today is a stand-in shape
- *   with no fitted model (`hasArt` in `@roomate/content`), and the first
- *   screen does not hand a new player something the shop will not sell. A
- *   raccoon who already wears one keeps it; the step returns when
- *   `WORN_MODELS` has rows.
+ * - No Look step yet. The step lists only worn things with a fitted model
+ *   (`hasArt` in `@roomate/content`), and today none has one: the first
+ *   screen does not hand a new player a stand-in shape the shop will not
+ *   sell. It appears by itself, between Name and Vibe, the day
+ *   `WORN_MODELS` has a row this raccoon can wear.
  * - No build. Build scales the model (girth and height), and a rescaled
  *   raccoon has not been shown to fit a seat, a bed or a grip. He keeps the
  *   build his character has.
@@ -32,9 +32,12 @@ import {
   PERSONALITIES,
   WEAR_SLOTS,
   fitAccessories,
+  NO_LOOK,
+  accessoriesFor,
   getCharacter,
   hasArt,
   t,
+  toggleAccessory,
   type WearSlot,
 } from '@roomate/content';
 import { createRng, seedFromString, type RngState } from '@roomate/sim';
@@ -67,8 +70,7 @@ import {
 } from './createDraft.ts';
 import styles from './CreateCharacterScreen.module.css';
 
-const STEPS = ['who', 'name', 'vibe'] as const;
-type Step = (typeof STEPS)[number];
+type Step = 'who' | 'name' | 'look' | 'vibe';
 
 /** The slots the accessories row can fill, taken off when it leaves them empty. */
 const ACCESSORY_SLOTS: readonly WearSlot[] = WEAR_SLOTS.filter((slot) =>
@@ -223,6 +225,34 @@ export function CreateCharacterScreen(): React.JSX.Element {
     />
   );
 
+  /* Only what has a real, fitted model. Empty today, so there is no Look step. */
+  const looks = useMemo(
+    () => accessoriesFor(characterId).filter((one) => one.id !== NO_LOOK && hasArt(one.id)),
+    [characterId],
+  );
+  const steps: readonly Step[] =
+    looks.length > 0 ? ['who', 'name', 'look', 'vibe'] : ['who', 'name', 'vibe'];
+  const look = (
+    <div
+      className={styles.wrap}
+      role="group"
+      aria-label={CREATE_COPY.steps.look}
+      data-testid="accessory-strip"
+    >
+      {looks.map((one) => (
+        <Choice
+          key={one.id}
+          label={one.name}
+          selected={draft.accessoryIds.includes(one.id)}
+          onClick={() => {
+            change({ accessoryIds: toggleAccessory(draft.accessoryIds, one.id) }, 'look');
+          }}
+          testId={`look-${one.id}`}
+        />
+      ))}
+    </div>
+  );
+
   const vibe = (
     <div className={styles.vibe}>
       <div
@@ -247,7 +277,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
     </div>
   );
 
-  const rows: Readonly<Record<Step, React.JSX.Element>> = { who, name: naming, vibe };
+  const rows: Readonly<Record<Step, React.JSX.Element>> = { who, name: naming, look, vibe };
 
   return (
     <Surface ground="day" className={styles.screen} testId="create-screen">
@@ -298,7 +328,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
       <div className={styles.pane}>
         {roomy ? (
           <div className={styles.all}>
-            {STEPS.map((id) => (
+            {steps.map((id) => (
               <section key={id} className={styles.block}>
                 {/* The name field carries its own label. */}
                 {id === 'name' ? null : (
@@ -314,7 +344,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
               label={CREATE_COPY.banner}
               value={step}
               onChange={openStep}
-              items={STEPS.map((id) => ({
+              items={steps.map((id) => ({
                 id,
                 label: CREATE_COPY.steps[id],
                 done:

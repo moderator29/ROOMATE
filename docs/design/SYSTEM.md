@@ -88,7 +88,7 @@ Twelve words or fewer per line in the game. Numbers that change use `number` so 
 - One stroke weight (`--rm-icon-stroke`). An icon takes the colour of the text beside it. Never filled, never two-tone, never an emoji.
 - A kit component takes the glyph itself (`icon={Shirt}`), never an element, so no screen picks its own size or weight.
 - An icon alone is a button only with a `label`. If two icons could mean the same thing, one of them goes.
-- The coin is ours and is drawn only by `Price`.
+- **One coin mark.** The crown from the wordmark on a gold disc: the brand's coin (`public/brand/coin.svg`) drawn flat for the interface (gold face, darker rim, the crown in ink; no gradient, no outline) so it reads at 16 px on both grounds. It is `Coin` in the kit and `Price` draws it; nothing else draws a coin. The letter-in-a-circle the kit first shipped and the Lucide coins in older screens are retired as screens move over.
 
 ## 5. Components
 
@@ -182,6 +182,21 @@ The older interface loads Baloo 2 (two weights) and Nunito (three): 5 latin file
 | Freeloader cheek fur | 0.67, 0.55, 0.67            | 0.69, 0.59, 0.67                 |
 
 Value is within 0.05 of the sheet on every fur and cloth patch but the Bill-Payer's trousers (0.09 dark). Brown fur saturation is within 0.08. Not met: the Bill-Payer's greys are 0.07 to 0.18 under the sheet's saturation; his sheet is a lavender grey and his bake is a neutral one, and lifting a near-grey paints a false tint (tried: purple fur, teal trousers), so they are left neutral.
+
+**Lenses, raccoon by raccoon** (each checked against his own sheet in `docs/refs/characters/`, 22 December):
+
+| On his sheet                                  | Who                                                    | On the stage                                                                                                                                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dark sunglasses, eyes hidden                  | Boss, Shopkeeper, Cook, Server, Caretaker, Musician    | Dark lenses, eyes hidden: as drawn. The Boss's lens measures 0.14 median luminance against 0.09 on his sheet, highlight 0.42 to 0.52 against 0.51.                                                                                       |
+| Dark sunglasses with at most a hint of an eye | Crypto Degen, Night Owl, Gym Bro, Tech Bro, Influencer | Crypto Degen, Night Owl and Gym Bro are drawn by the face rig with eyes showing through a tint, which is more than their sheets show and is the face rig's choice for expression; Tech Bro and Influencer are dark, as their sheets are. |
+| Clear or lightly tinted glasses, eyes read    | Bill-Payer, Freeloader                                 | Eyes with an iris and a pupil behind the lens. Lens luminance, sheet to stage: Bill-Payer 0.12 to 0.15, Freeloader 0.15 to 0.14; white of the eye, Freeloader 0.53 to 0.59.                                                              |
+| Clear glasses, eyes read                      | Night Nurse, Student                                   | Clear glasses with the eyes showing: as drawn.                                                                                                                                                                                           |
+| No glasses                                    | Meter Man                                              | No glasses: as drawn. His sheet has heavy lids; the stage's greeting opens them.                                                                                                                                                         |
+| Dark sunglasses, eyes hidden                  | Delivery Rider, Banker                                 | Both are drawn by the face rig with open eyes and no dark lens, which is more eye than their sheets show: the same knowing question as the three above.                                                                                  |
+
+So no lens on the stage is darker than its sheet. The open question is the other way round (five raccoons show more eye than their sheets: Crypto Degen, Night Owl, Gym Bro, Delivery Rider and Banker), and it belongs to the face rig's owner.
+
+**The whole cast on one sheet** (`docs/screens/t22-design/cast/all-eighteen-stage.jpg`): `tools/design/cast-light.ts` with the eighteen ids and a settle of 800 ms, then `tools/design/cast-sheet.py`; the exact commands are at the top of that file. The stage is held on one frame (`still`), so two runs give the same picture.
 
 **Method**, so anyone can repeat it: with the dev server up, `flock -w 1500 /tmp/roomate-render.lock pnpm tsx tools/design/cast-light.ts http://localhost:<port> <dir>` photographs each raccoon bare and facing front on the stage; `python3 tools/design/cast-light.py <dir>` samples named square patches (listed in that file, picked once by eye in both pictures) and prints both numbers and the difference. A change to the rig, the grade or a model is checked with it before it lands.
 

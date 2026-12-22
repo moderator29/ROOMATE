@@ -15,7 +15,7 @@ export { Field, type FieldProps } from './Field.tsx';
 export { Icon, type IconProps, type IconSize } from './Icon.tsx';
 export { IconButton, type IconButtonProps } from './IconButton.tsx';
 export { Portrait, type PortraitProps } from './Portrait.tsx';
-export { Price, type PriceProps, type PriceTone } from './Price.tsx';
+export { Coin, Price, type PriceProps, type PriceTone } from './Price.tsx';
 export { Progress, type ProgressProps, type ProgressTone } from './Progress.tsx';
 export { RaccoonStage, type RaccoonPose, type RaccoonStageProps } from './RaccoonStage.tsx';
 export { List, Row, type ListProps, type RowProps } from './Row.tsx';

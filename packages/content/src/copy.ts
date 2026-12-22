@@ -304,11 +304,10 @@ export const SHELL_COPY = {
   'flat.help.back': 'Back to the menu',
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
 
-  // The welcome journey: the founder's eleven steps, first run only
+  // The welcome journey: first the shell's five steps, then the flat's three, first run only
   'welcome.progress': 'Welcome journey progress',
   'welcome.skip': 'Skip the tour',
   'welcome.skip.toast': 'Tour skipped. It all lives in the pause menu.',
-  'welcome.done.toast': 'Tour done. Flat 3B is yours now.',
   'settings.tour.heading': 'Welcome tour',
   'settings.tour.note': 'Run the first-run walkthrough again, from the top.',
   'welcome.replay': 'Replay the welcome tour',
@@ -345,16 +344,6 @@ export const SHELL_COPY = {
 
   'welcome.needs.title': 'How you are doing',
   'welcome.needs.line': 'Let a bar run out and he sulks.',
-
-  'welcome.quest.title': 'Something to do',
-  'welcome.quest.line': 'Follow this. It pays.',
-
-  'welcome.interface.title': 'The way out',
-  'welcome.interface.line': 'Pause here for settings, or to step back home.',
-
-  'welcome.freeplay.title': 'You are on your own',
-  'welcome.freeplay.line': 'Rent lands on day seven. Try not to be the problem.',
-  'welcome.freeplay.action': 'Play',
 
   // Failure
   'error.roomNotFound.title': 'No flat at that code',

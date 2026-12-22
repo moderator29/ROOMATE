@@ -40,13 +40,13 @@ export interface SpeakerScene {
 
 /** Whether both are seen, and neither hides the other, from `yaw` at `arm` metres. */
 export function bothInShot(scene: SpeakerScene, yaw: number, arm: number): boolean {
-  const { inside, nearest, bodyMetres } = CAMERA_SPEAKER;
+  const { inside, nearest, nearestShare, bodyMetres } = CAMERA_SPEAKER;
   const sin = Math.sin(yaw * DEG);
   const cos = Math.cos(yaw * DEG);
   /* Along the way the lens looks, and across it: the player is at `arm`, on the line. */
   const depth = arm - (scene.dx * sin + scene.dz * cos);
   const across = scene.dx * cos - scene.dz * sin;
-  if (depth < nearest) return false;
+  if (depth < Math.max(nearest, arm * nearestShare)) return false;
   const seen = Math.abs(across / depth);
   if (seen > Math.tan(scene.halfView * DEG) * inside) return false;
   /* The nearer one is the wider on the glass. */

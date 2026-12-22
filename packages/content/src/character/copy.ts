@@ -13,6 +13,8 @@ export const CREATE_COPY = {
   rowName: 'Name',
   rowRaccoon: 'Raccoon',
   rowPersonality: 'Personality',
+  /** The one question a new player is asked before the flat. */
+  whoMovesIn: 'Who is moving in?',
   /** The dice beside the name field. */
   rollName: 'Roll a name',
   start: 'Move in',

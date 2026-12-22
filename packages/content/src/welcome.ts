@@ -15,7 +15,6 @@ export const WELCOME_COPY = {
   'front.skip': 'Skip',
   'front.intro.1': 'A small city on the sea.',
   'front.intro.2': 'One flat. Four raccoons. One kitchen.',
-  'front.intro.3': 'Rent is due every week. Plan for it.',
 
   'front.continue': 'Continue',
   'front.continue.line': 'Day {day}, {phase}. {name} is home.',

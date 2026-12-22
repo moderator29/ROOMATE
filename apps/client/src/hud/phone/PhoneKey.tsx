@@ -9,17 +9,20 @@
 import { Smartphone } from '../../ui/icons/index.ts';
 import { t } from '@roomate/content';
 import { IconButton } from '../../kit/index.ts';
+import { useFlatCoachStep } from '../../state/welcome.ts';
 import { openPlaces, usePlacesBadge } from './placesHome.ts';
 
 export function PhoneKey(): React.JSX.Element {
   const badge = usePlacesBadge();
+  /* While he is shown round, one thing asks for him at a time. */
+  const shownRound = useFlatCoachStep() !== null;
 
   return (
     <IconButton
       icon={Smartphone}
       size="s"
       label={t('phone.open')}
-      count={badge}
+      count={shownRound ? 0 : badge}
       onClick={() => {
         openPlaces();
       }}

@@ -16,16 +16,11 @@ const ANCHORS: Readonly<Record<WelcomeStepId, CoachAnchor>> = {
   move: 'joystick',
   interact: 'actions',
   needs: 'needs',
-  quest: 'quest',
-  interface: 'pause',
-  freeplay: 'centre',
 };
 
 /** Pressing the thing a card points at is doing what it asks. */
 const CONTROLS: Readonly<Partial<Record<WelcomeStepId, string>>> = {
   needs: 'hud-status-toggle',
-  quest: 'quest-card',
-  interface: 'pause-button',
 };
 
 /** The card that is up, and for a moment the one that has just gone, on its way out. */
@@ -52,7 +47,7 @@ export interface FlatCoachProps {
 }
 
 /**
- * The six steps of the welcome journey that are taught in the flat.
+ * The three steps of the welcome journey that are taught in the flat.
  *
  * Movement and interaction clear themselves by being done, which is the whole
  * point: the player learns the stick by walking, not by reading about it. The
@@ -87,7 +82,6 @@ export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null 
       ? undefined
       : (): void => {
           complete(step.id);
-          if (step.id === 'freeplay') push(t('welcome.done.toast'), 'success');
         };
 
   return (

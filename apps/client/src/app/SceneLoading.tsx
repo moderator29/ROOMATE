@@ -61,9 +61,11 @@ export function SceneLoading({
         ) : (
           <>
             <span>{t(door === 'slow' ? 'boot.label.slow' : 'arrival.stuck.line')}</span>
-            <Button variant="secondary" onClick={onReload} testId="world-reload">
-              {t('error.action.reload')}
-            </Button>
+            {door === 'stuck' ? (
+              <Button variant="secondary" onClick={onReload} testId="world-reload">
+                {t('error.action.reload')}
+              </Button>
+            ) : null}
           </>
         )}
       </Threshold>

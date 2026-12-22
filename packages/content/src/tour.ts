@@ -14,8 +14,6 @@ export const TOUR = {
   holdsUntilMinutes: 120,
   /** Seconds into any visit after which scenes no longer wait for his first step. */
   firstStepSeconds: 180,
-  /** On the last card he is on his own: this far walked, in metres, and it goes. */
-  freeplayMetres: 1,
   /** How long a card takes to ease out, in milliseconds. */
   leaveMs: 260,
 } as const;

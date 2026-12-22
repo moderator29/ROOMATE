@@ -931,7 +931,9 @@ export const CAMERA_SPEAKER = {
   /** The share of the picture's half width a speaker has to stand inside. */
   inside: 0.72,
   /** Nearer the lens than this, in metres, he is a wall of fur and not a face. */
-  nearest: 1.1,
+  nearest: 1.6,
+  /** And at no less than this share of the player's own distance, or he fills the foot of the picture. */
+  nearestShare: 0.55,
   /** A raccoon's width, in metres, and how much of it one may hide of the other. */
   bodyMetres: 0.62,
   /** How far back the arm may go when a turn alone will not hold both. */

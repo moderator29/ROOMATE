@@ -17,8 +17,6 @@ const IN_AT: Readonly<Partial<Record<WelcomeStepId, number>>> = {
   move: 0,
   interact: 1,
   needs: 2,
-  quest: 3,
-  interface: 4,
 };
 
 /** The parts still to come, in order: empty once the HUD is whole. */

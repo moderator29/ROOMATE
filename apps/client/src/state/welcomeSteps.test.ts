@@ -9,8 +9,8 @@ import {
 } from './welcomeSteps.ts';
 
 describe('the welcome journey', () => {
-  it('is eleven steps, in order, with no repeats', () => {
-    expect(WELCOME_STEP_COUNT).toBe(11);
+  it('is eight steps, in order, with no repeats', () => {
+    expect(WELCOME_STEP_COUNT).toBe(8);
     expect(WELCOME_STEPS.map((step) => step.id)).toEqual([...WELCOME_STEP_IDS]);
     expect(new Set(WELCOME_STEP_IDS).size).toBe(WELCOME_STEP_COUNT);
   });
@@ -35,7 +35,7 @@ describe('the welcome journey', () => {
 
   it('numbers steps from one for the progress dots', () => {
     expect(welcomeStepNumber('hello')).toBe(1);
-    expect(welcomeStepNumber('freeplay')).toBe(WELCOME_STEP_COUNT);
+    expect(welcomeStepNumber('needs')).toBe(WELCOME_STEP_COUNT);
   });
 
   it('points every step at copy that exists', () => {

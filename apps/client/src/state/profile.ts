@@ -48,7 +48,7 @@ import {
   touchNight,
   type Nights,
 } from '@roomate/sim';
-import { WELCOME_STEP_IDS, type WelcomeStepId } from './welcomeSteps.ts';
+import { isWelcomeStep, type WelcomeStepId } from './welcomeSteps.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 
 const STORAGE_KEY = 'roomate.profile.v2';
@@ -227,7 +227,10 @@ const outfitSchema: z.ZodType<Outfit> = z
 const welcomeSchema = z
   .object({
     /** Step ids the player has cleared, in no particular order. */
-    done: z.array(z.enum(WELCOME_STEP_IDS)).catch([]),
+    done: z
+      .array(z.string())
+      .transform((ids) => ids.filter(isWelcomeStep))
+      .catch([]),
     /** True once the player has asked for the tour to stop. */
     skipped: z.boolean().catch(false),
   })

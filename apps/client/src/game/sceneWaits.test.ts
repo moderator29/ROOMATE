@@ -234,7 +234,7 @@ describe('a brand new life, on the tour', () => {
     const { useProfile } = await import('../state/profile.ts');
     flat.run(70);
     expect(flat.scene()).toBeNull();
-    for (const card of ['move', 'interact', 'needs', 'quest', 'interface', 'freeplay'] as const)
+    for (const card of ['move', 'interact', 'needs'] as const)
       useProfile.getState().completeWelcomeStep(card);
     /* Sim minutes to real seconds at 90 seconds a sim hour. */
     const breath = TOUR.afterMinutes * 1.5;

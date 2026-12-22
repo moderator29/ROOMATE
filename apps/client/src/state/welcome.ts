@@ -5,6 +5,7 @@
  * a returning player never sees the tour twice.
  */
 
+import { readFlatSave } from './flatSave.ts';
 import { useProfile } from './profile.ts';
 import { nextWelcomeStep, nextFlatStep, type WelcomeStep } from './welcomeSteps.ts';
 import type { Route } from './router.ts';
@@ -36,14 +37,18 @@ export function useFlatCoachStep(): WelcomeStep | null {
 }
 
 /**
- * Where Play goes: into the flat.
+ * Where Play goes: into the flat, past one question for somebody new.
  *
  * It used to go to a slideshow of eleven cards, then an account prompt, then
  * a four-step creator, and the raccoon could not take a step until all of it
  * was behind the player. Agency arrived last. The tour is still there and is
  * still worth reading — it is offered from pause — and the creator is on the
- * title screen and in the Den. Neither of them stands in the doorway.
+ * title screen and in the Den. Neither of them stands in the doorway. Who he
+ * is does, once: one tap, and he moves in as that raccoon. Nobody who has made
+ * or picked one already (here, or with his account) is asked, and nobody who
+ * has a day saved in the flat.
  */
 export function useStartRoute(): Route {
-  return 'play';
+  const made = useProfile((s) => s.created);
+  return made || readFlatSave() !== null ? 'play' : 'choose';
 }

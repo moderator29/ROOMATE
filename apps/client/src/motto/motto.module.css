@@ -178,6 +178,13 @@
   transform: translateX(-50%);
 }
 
+/* Held upright the row along the top is full: under it and the row below. */
+@media (max-width: 559px) and (orientation: portrait) {
+  .stamp {
+    top: calc(var(--safe-top) + 104px);
+  }
+}
+
 .stampLand {
   display: inline-block;
   transform: rotate(-6deg);

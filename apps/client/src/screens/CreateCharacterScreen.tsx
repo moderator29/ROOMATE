@@ -60,6 +60,7 @@ import { tap } from '../ui/haptics.ts';
 import { prefersReducedMotion } from '../ui/useReducedMotion.ts';
 import { useIsRoomy, useIsShort, useMediaQuery } from '../ui/useMediaQuery.ts';
 import { displayNameError, DISPLAY_NAME_MAX, useProfile } from '../state/profile.ts';
+import { useSession } from '../auth/session.ts';
 import { useRouter } from '../state/router.ts';
 import { useWelcomeStep } from '../state/welcome.ts';
 import {
@@ -122,7 +123,27 @@ const NAME_CLEAR_WIDE = 150;
 const COLUMN_QUERY = '(max-width: 999px) and (min-height: 561px)';
 const BESIDE_QUERY = '(max-height: 560px) and (min-width: 560px), (min-width: 1000px)';
 
-export function CreateCharacterScreen(): React.JSX.Element {
+/**
+ * The first step alone, for somebody pressing Play for the first time: one
+ * tap on a raccoon and one on the gold key. He goes by his account's name, or
+ * by one off the dice, up on the wall behind him where he can read it before
+ * he moves in; the rest is his to change from the Den.
+ */
+export function ChooseRaccoonScreen(): React.JSX.Element {
+  return <CreateCharacterScreen first />;
+}
+
+/** The name a new player goes by until he picks another. */
+function firstName(rng: RngState): string {
+  const username = useSession.getState().player?.username ?? '';
+  return displayNameError(username) === null ? username : rollName('', rng).name;
+}
+
+export function CreateCharacterScreen({
+  first = false,
+}: {
+  readonly first?: boolean;
+}): React.JSX.Element {
   const go = useRouter((s) => s.go);
   const back = useRouter((s) => s.back);
   const setIdentity = useProfile((s) => s.setIdentity);
@@ -136,7 +157,11 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const short = useIsShort();
 
   const rng = useRef<RngState>(createRng(seedFromString(String(Date.now()))));
-  const [history, setHistory] = useState(() => createHistory(openingDraft(useProfile.getState())));
+  const [history, setHistory] = useState(() => {
+    const opening = openingDraft(useProfile.getState());
+    if (!first || opening.name !== '') return createHistory(opening);
+    return createHistory({ ...opening, name: firstName(rng.current) });
+  });
   const [step, setStep] = useState<Step>('who');
   const [touched, setTouched] = useState(false);
   /* A step is done once the player has been to it; the name also has to pass. */
@@ -195,7 +220,7 @@ export function CreateCharacterScreen(): React.JSX.Element {
   const moveOn = (): void => {
     if (away.current) return;
     away.current = true;
-    if (welcomeStep?.id === 'character') {
+    if (!first && welcomeStep?.id === 'character') {
       completeWelcomeStep('character');
       go('welcome');
       return;
@@ -319,8 +344,11 @@ export function CreateCharacterScreen(): React.JSX.Element {
     () => accessoriesFor(characterId).filter((one) => one.id !== NO_LOOK && hasArt(one.id)),
     [characterId],
   );
-  const steps: readonly Step[] =
+  const all: readonly Step[] =
     looks.length > 0 ? ['who', 'name', 'look', 'vibe'] : ['who', 'name', 'vibe'];
+  const steps: readonly Step[] = first ? ['who'] : all;
+  const titleOf = (id: Step): string =>
+    first && id === 'who' ? CREATE_COPY.whoMovesIn : CREATE_COPY.steps[id];
   const look = (
     <div
       className={styles.wrap}
@@ -460,33 +488,35 @@ export function CreateCharacterScreen(): React.JSX.Element {
             {steps.map((id) => (
               <section key={id} className={styles.block}>
                 {/* The name field carries its own label. */}
-                {id === 'name' ? null : (
-                  <h2 className={styles.blockTitle}>{CREATE_COPY.steps[id]}</h2>
-                )}
+                {id === 'name' ? null : <h2 className={styles.blockTitle}>{titleOf(id)}</h2>}
                 {rows[id]}
               </section>
             ))}
           </div>
         ) : (
           <>
-            <Tabs
-              label={CREATE_COPY.banner}
-              value={step}
-              onChange={openStep}
-              items={steps.map((id) => ({
-                id,
-                label: CREATE_COPY.steps[id],
-                done:
-                  id !== step &&
-                  visited.includes(id) &&
-                  (id !== 'name' || displayNameError(name) === null),
-              }))}
-              testId="create-steps"
-            />
+            {first ? (
+              <h2 className={styles.blockTitle}>{titleOf(step)}</h2>
+            ) : (
+              <Tabs
+                label={CREATE_COPY.banner}
+                value={step}
+                onChange={openStep}
+                items={steps.map((id) => ({
+                  id,
+                  label: CREATE_COPY.steps[id],
+                  done:
+                    id !== step &&
+                    visited.includes(id) &&
+                    (id !== 'name' || displayNameError(name) === null),
+                }))}
+                testId="create-steps"
+              />
+            )}
             <div
               className={styles.row}
               key={step}
-              role="tabpanel"
+              role={first ? 'group' : 'tabpanel'}
               aria-label={CREATE_COPY.steps[step]}
             >
               {rows[step]}

@@ -173,6 +173,7 @@ export * from './homes/index.js';
 export * from './homes/windowViews.js';
 export * from './welcome.js';
 export * from './tour.js';
+export * from './readBack.js';
 export * from './motto.js';
 export * from './thresholds.js';
 export * from './landlord/index.js';

@@ -36,6 +36,25 @@ describe('the lens turning to whoever speaks', () => {
     }
   });
 
+  it('never takes a view that puts the speaker against the glass', () => {
+    /* The Boss Lady at the far end of the flat, 4.6 m off: the lens went and stood beside her. */
+    const scene: SpeakerScene = {
+      dx: 4.6,
+      dz: -0.5,
+      yaw: 45,
+      from: -90,
+      to: 90,
+      arm: 4.7,
+      halfView: 17,
+    };
+    const shot = speakerShot(scene);
+    if (shot === null) throw new Error('no shot');
+    const yaw = ((scene.yaw + shot.turn) * Math.PI) / 180;
+    const arm = scene.arm * shot.arm;
+    const depth = arm - (scene.dx * Math.sin(yaw) + scene.dz * Math.cos(yaw));
+    expect(depth).toBeGreaterThan(arm * CAMERA_SPEAKER.nearestShare);
+  });
+
   it('gives up on somebody standing behind the lens', () => {
     expect(speakerShot(at(0, 6))).toBeNull();
   });

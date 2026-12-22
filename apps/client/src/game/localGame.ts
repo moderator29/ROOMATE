@@ -213,7 +213,8 @@ import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
-import { roomInSight } from '../perf/worldLoad.ts';
+import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
+import { readLine, unread } from './readBack.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
 import { debugEnabled } from '../perf/stats.ts';
@@ -1082,7 +1083,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function push(): void {
     const quest = activeQuest(state.quests, questContext());
     const room = roomAt(home, state.x, state.z);
-    const reachable = interactablesInRange(world(), 'local');
+    const offered = (reach?: number) =>
+      unread(interactablesInRange(world(), 'local', reach), readAt, simMinute());
+    const reachable = offered();
     const next: Partial<GameState> = {
       clock: state.clock,
       phase: clockPhase(state.clock),
@@ -1112,7 +1115,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
        * meant the walk-over offer and the mark on the floor would almost
        * never appear, which is the complaint rather than the fix.
        */
-      within: interactablesInRange(world(), 'local', GO_TO.offerMetres)
+      within: offered(GO_TO.offerMetres)
         .filter((item) => !reachable.some((near) => near.objectId === item.objectId))
         .slice(0, GO_TO.offerMax),
       greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
@@ -1284,6 +1287,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const taken = seatsTaken(state.agents.reservations, objectId, 'local');
     return freeSeat(object, anim, taken) ?? 0;
   }
+
+  /** When he last read each thing that is read (`readBack.ts`). */
+  const readAt = new Map<string, number>();
 
   function clearApproach(): void {
     state.approach = null;
@@ -1510,6 +1516,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       react('mess', 'local');
     }
     catchSnacker(effects.verb);
+    /* Read out as he reads it; it has nothing new for him for a while. */
+    const read = readLine(state.rng, effects.interactionId);
+    if (read !== null) {
+      state.rng = read.rng;
+      readAt.set(effects.interactionId, simMinute());
+      say(read.line, nowMs, 'local', 'think');
+    }
     /* The drink that came back up gets a word; the one that went down needs none. */
     if (inFlight.outcome?.line !== undefined) say(inFlight.outcome.line, nowMs);
     /* The bins taken down by hand empty the bin the flat's comedy smells (COM-153). */
@@ -1580,11 +1593,12 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     };
   }
 
-  /** Whether he stands at a fan or an AC of the room he is in. */
+  /** Whether he stands at a fan or an AC of the room he is in. The one on the ceiling is over all of it. */
   function deviceInReach(): boolean {
     const room = roomAt(home, state.x, state.z)?.id;
     return state.home.devices.some((device) => {
-      if (device.kind === 'tv' || device.room !== room) return false;
+      if (device.kind === 'tv' || device.kind === 'ceiling-fan') return false;
+      if (device.room !== room) return false;
       const at = home.objects.find((object) => object.id === device.objectId);
       return (
         at !== undefined && Math.hypot(at.x - state.x, at.z - state.z) <= HOME_COMFORT.reachMetres
@@ -1620,15 +1634,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (hasHim()) return;
     const { welcome, completeWelcomeStep } = useProfile.getState();
     const stepped = stepTour(tour, {
-      x: state.x,
-      z: state.z,
       seconds,
       done: welcome.done,
       skipped: welcome.skipped,
       inReach: useGameStore.getState().nearby.length > 0,
       needLow: NEED_KEYS.some((key) => state.needs[key] < NEEDS.complainBelow),
-      quest: useGameStore.getState().quest !== null,
-      acting: state.action !== null,
     });
     tour = stepped.tour;
     if (stepped.finished !== null) completeWelcomeStep(stepped.finished);
@@ -2004,6 +2014,11 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (dt <= 0) return;
     // Paused or reading the day recap alone, the flat stands still.
     if (simHeldNow()) return;
+    /* Under the loading card or the curtain it has not begun: he came home at two, not ten past. */
+    if (worldCovered()) {
+      leaveAlone();
+      return;
+    }
 
     /* A walk to a job stops where it is while an answer is owed: he slows to a stand. */
     if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();

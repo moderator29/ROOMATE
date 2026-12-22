@@ -15,7 +15,7 @@ import styles from './WelcomeScreen.module.css';
  * world, household.
  *
  * One card at a time, in the order the founder set, and nothing else on
- * screen. The other six steps are taught inside the flat, where the controls
+ * screen. The other three steps are taught inside the flat, where the controls
  * they talk about actually are. Progress lives in the profile store, so
  * leaving halfway through and coming back resumes on the same card.
  */

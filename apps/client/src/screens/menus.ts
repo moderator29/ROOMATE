@@ -12,7 +12,7 @@
 
 export { AskScreen } from './AskScreen.tsx';
 export { CharacterTestScreen } from './CharacterTestScreen.tsx';
-export { CreateCharacterScreen } from './CreateCharacterScreen.tsx';
+export { ChooseRaccoonScreen, CreateCharacterScreen } from './CreateCharacterScreen.tsx';
 export { EventsScreen } from './EventsScreen.tsx';
 export { FriendsScreen } from './FriendsScreen.tsx';
 export { HomeScreen } from './HomeScreen.tsx';

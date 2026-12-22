@@ -61,7 +61,9 @@ describe('walks', () => {
 
   it('still run along Market Row and along the quay', () => {
     expect(ways(HOME, record(MARKET_BUILDING)).some((way) => way.kind === 'walk')).toBe(true);
-    const square = record('mainland/riverside/tower-quay/meridian-square');
+    /* The quay has a street to walk from the day it opens. */
+    const square = recordOf('mainland/riverside/tower-quay/meridian-square');
+    if (square?.stage !== 'open') return;
     const lettings = record('mainland/riverside/tower-quay/keyhole-lettings');
     expect(streetsAt(square.point)).not.toBe(STREETS);
     expect(ways(square.point, lettings).some((way) => way.kind === 'walk')).toBe(true);
@@ -82,4 +84,43 @@ describe('a taxi on the map', () => {
       expect(longest, end.id).toBeLessThan(straight * 0.6);
     }
   });
+});
+
+describe('every open place and every other', () => {
+  const at = (record: (typeof OPEN)[number]) => record.door ?? record.point;
+  const pairs = OPEN.flatMap((from) =>
+    OPEN.filter((to) => to !== from).map((to) => ({ from, to, trip: `${from.id} to ${to.id}` })),
+  );
+  const offered = (trip: (typeof pairs)[number], minute: number) =>
+    waysTo(trip.to, at(trip.from), 1440 + minute, minute, coins(5000)).filter((w) => w.available);
+
+  it.each([
+    ['morning', 8 * 60],
+    ['late evening', 23 * 60],
+  ])(
+    'have a way between them, both ways round, in the %s',
+    (_, minute) => {
+      for (const pair of pairs) expect(offered(pair, minute).length, pair.trip).toBeGreaterThan(0);
+    },
+    120_000,
+  );
+
+  it('are still joined at three in the morning where they are neighbours', () => {
+    /* No taxi runs from one till five: between districts there is only the walk home. */
+    for (const pair of pairs.filter(({ from, to }) => from.district === to.district))
+      expect(offered(pair, 3 * 60).length, pair.trip).toBeGreaterThan(0);
+  }, 120_000);
+
+  it('are next door only inside one district, for nothing, and with no line to follow', () => {
+    let doors = 0;
+    for (const pair of pairs) {
+      const next = offered(pair, 14 * 60).find((way) => way.kind === 'nextdoor');
+      if (next === undefined) continue;
+      doors += 1;
+      expect(pair.from.district, pair.trip).toBe(pair.to.district);
+      expect(next.fareMinor, pair.trip).toBe(0);
+      expect(next.route, pair.trip).toEqual([]);
+    }
+    expect(doors).toBeGreaterThan(8);
+  }, 120_000);
 });

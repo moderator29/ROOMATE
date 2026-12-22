@@ -27,7 +27,8 @@ function towerQuay(): StreetNetwork {
   const origin = cityPointOf(REGISTRY.places, TOWER_QUAY);
   const nodes = new Map(TOWER_QUAY_ROADS.nodes.map((node) => [node.id, node]));
   return {
-    reachM: STREETS.reachM,
+    /* The quay is open ground down to the water: its walk stands further off a kerb. */
+    reachM: 60,
     lines: TOWER_QUAY_ROADS.segments.flatMap((road) => {
       const ends = [nodes.get(road.from), ...road.via, nodes.get(road.to)];
       return ends.slice(1).flatMap((to, k) => {
@@ -49,7 +50,8 @@ let networks: readonly StreetNetwork[] | null = null;
 
 /** The streets this point stands on, or none: inside the airport there are none to walk. */
 export function streetsAt(point: CityPoint): StreetNetwork {
-  networks ??= [STREETS, towerQuay()];
+  networks ??=
+    REGISTRY.places.get(TOWER_QUAY)?.status === 'open' ? [STREETS, towerQuay()] : [STREETS];
   return (
     networks.find((network) => walkRoute(network, point, point).basis === 'street') ?? NO_STREETS
   );

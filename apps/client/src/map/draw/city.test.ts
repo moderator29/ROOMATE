@@ -3,6 +3,7 @@
  * either somewhere a player can go today, or is marked as not open.
  */
 
+import { closedWords } from '../closed.ts';
 import { districtEntry } from '../entry.ts';
 import { describe, expect, it } from 'vitest';
 import {
@@ -12,7 +13,7 @@ import {
   TOWER_QUAY_PLOTS,
 } from '@roomate/content';
 import { MARKET_ROW_LAYOUT } from '../../world/marketRowLayout.ts';
-import { REGISTRY } from '../registry.ts';
+import { REGISTRY, recordOf } from '../registry.ts';
 import { reachable } from '../travelWorld.ts';
 import { cityDrawing } from './city.ts';
 import { KIT_DISTRICTS } from './kitDistricts.ts';
@@ -29,7 +30,8 @@ describe('the city drawing', () => {
     for (const plot of RIVERSIDE_DISTRICTS) {
       const drawn = drawing.districts.find((district) => district.id === plot.id);
       expect(drawn, plot.id).toBeDefined();
-      const open = districtEntry(plot.id) !== 'shut';
+      const open =
+        districtEntry(plot.id) !== 'shut' && closedWords(`mainland/riverside/${plot.id}`) === null;
       expect(drawn?.state, plot.id).toBe(open ? 'open' : 'planned');
     }
   });
@@ -43,7 +45,11 @@ describe('the city drawing', () => {
       expect(ids.has(`market-row/${building.id}`), building.id).toBe(true);
     for (const plot of TOWER_QUAY_PLOTS)
       expect(ids.has(`tower-quay/${plot.id}`), plot.id).toBe(true);
-    expect(inKit.every((solid) => solid.state === 'open')).toBe(true);
+    for (const solid of inKit)
+      expect(solid.state === 'open', solid.id).toBe(
+        drawing.districts.find((district) => district.id === solid.district)?.state === 'open' ||
+          (solid.place !== null && recordOf(solid.place)?.stage === 'open'),
+      );
   });
 
   it('only calls a building open when it is in an open district or is an open place', () => {

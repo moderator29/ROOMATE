@@ -2,7 +2,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { CLOSED_DISTRICTS, RIVERSIDE_DISTRICTS, SEED_CITY } from '@roomate/content';
-import { closedWords, districtEntry, type DistrictEntry } from './entry.ts';
+import { closedWords } from './closed.ts';
+import { REGISTRY } from './registry.ts';
+import { districtEntry, type DistrictEntry } from './entry.ts';
+
+const QUAY_IS_OPEN = REGISTRY.places.get(`${SEED_CITY}/tower-quay`)?.status === 'open';
 
 /**
  * Change a line here only when a district really opens or shuts: this is what
@@ -10,7 +14,8 @@ import { closedWords, districtEntry, type DistrictEntry } from './entry.ts';
  */
 const TODAY: Readonly<Record<string, DistrictEntry>> = {
   'market-row': 'street',
-  'tower-quay': 'street',
+  /* Its towers have rooms before it has a street: the place tree says which day it is. */
+  'tower-quay': QUAY_IS_OPEN ? 'street' : 'rooms',
   'airport-edge': 'rooms',
   larkhill: 'rooms',
   'ring-road': 'shut',
@@ -53,5 +58,6 @@ describe('what can be entered today', () => {
     expect(shut.filter((id) => CLOSED_DISTRICTS[id]?.state === 'building')).toEqual(['the-green']);
     expect(closedWords(`${SEED_CITY}/larkhill`)).toBeNull();
     expect(closedWords(`${SEED_CITY}/market-row`)).toBeNull();
+    expect(closedWords(`${SEED_CITY}/tower-quay`) === null).toBe(QUAY_IS_OPEN);
   });
 });

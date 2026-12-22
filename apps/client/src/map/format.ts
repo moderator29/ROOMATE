@@ -8,7 +8,7 @@
 
 import { CLOCK, clockLabel, formatNumber, t } from '@roomate/content';
 import { openStateAt, type DestinationRecord, type DistanceBasis } from '@roomate/sim';
-import { closedWords, districtOpen } from './entry.ts';
+import { closedWords, districtOpen } from './closed.ts';
 import type { DestinationStage } from '@roomate/content';
 
 /** `tight` is for a chip, where "about" is one sign. */
@@ -46,11 +46,11 @@ export function openingOf(
   record: DestinationRecord,
   minuteOfDay: number,
 ): { readonly tone: OpenTone; readonly text: string } {
+  const closed = record.kind === 'district' ? closedWords(record.place) : null;
+  if (closed !== null) return { tone: 'listed', text: closed.word };
   /* No street of its own yet, but homes to visit: that is not shut. */
   if (record.kind === 'district' && record.stage !== 'open' && districtOpen(record.place))
     return { tone: 'open', text: t('nav.doors.open') };
-  const closed = record.kind === 'district' ? closedWords(record.place) : null;
-  if (closed !== null) return { tone: 'listed', text: closed.word };
   if (record.stage === 'planned' || record.stage === 'built')
     return { tone: 'listed', text: stageWord(record.stage) };
   if (record.stage === 'locked') return { tone: 'shut', text: stageWord(record.stage) };

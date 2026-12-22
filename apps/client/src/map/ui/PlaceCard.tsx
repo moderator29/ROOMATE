@@ -23,7 +23,7 @@ import { cityDrawing } from '../draw/city.ts';
 import { paintCity } from '../draw/paintCity.ts';
 import { plainFrame } from '../draw/projection.ts';
 import { distanceLabel, minutesLabel, openingOf } from '../format.ts';
-import { closedWords, districtOpen } from '../entry.ts';
+import { closedWords, districtOpen } from '../closed.ts';
 import { placeSpan } from '../cityView.ts';
 import { viewAt } from '../motion.ts';
 import { stillOf, stillSource } from '../pictures.ts';

@@ -26,6 +26,7 @@ export const CLOSED_STATE_WORD: Readonly<Record<ClosedState, string>> = {
 
 /** By the last part of a district's address. An open district's row is never read. */
 export const CLOSED_DISTRICTS: Readonly<Record<string, ClosedDistrict>> = {
+  'tower-quay': { state: 'building', line: 'The clock is up. The time on it is a guess.' },
   'the-green': { state: 'building', line: 'They are still filling the lake.' },
   lampside: { state: 'next', line: 'Somebody is still untangling the fairy lights.' },
   waterfront: { state: 'planned', line: 'The gulls have moved in early. They like it empty.' },

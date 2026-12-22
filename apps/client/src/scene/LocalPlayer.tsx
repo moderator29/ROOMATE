@@ -271,12 +271,16 @@ export function LocalPlayer({
     motion.current.held = held;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
-    perfStats.bodyX = body.x;
-    perfStats.bodyY = body.y;
-    perfStats.bodyZ = body.z;
     reportCharacters(presence, ride ? NOBODY : standing);
     onMove?.(next, dt);
   }, -1);
+
+  /* After the rig has placed him: read any sooner, this is where he was a frame ago. */
+  useFrame(() => {
+    perfStats.bodyX = body.x;
+    perfStats.bodyY = body.y;
+    perfStats.bodyZ = body.z;
+  });
 
   return (
     <CharacterRig

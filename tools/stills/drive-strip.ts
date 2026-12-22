@@ -208,55 +208,58 @@ async function main(): Promise<void> {
     await shot('seated');
     if (LENS !== undefined) return;
 
-    const box = await page.getByTestId('joystick').boundingBox();
-    if (box === null) throw new Error('no stick');
-    const cdp = await context.newCDPSession(page);
-    const centre = { x: box.x + box.width / 2, y: box.y + box.height * 0.7 };
-    const reach = Math.min(box.width, box.height) / 2 - 4;
-    await touch(cdp, 'touchStart', centre);
-    const push = async (dx: number, dz: number): Promise<Pose> => {
-      const now = await pose(page);
-      const yaw = (now.yaw * Math.PI) / 180;
-      const length = Math.hypot(dx, dz) || 1;
-      const wx = dx / length;
-      const wz = dz / length;
-      await touch(cdp, 'touchMove', {
-        x: centre.x + (wx * Math.cos(yaw) - wz * Math.sin(yaw)) * reach,
-        y: centre.y + (wx * Math.sin(yaw) + wz * Math.cos(yaw)) * reach,
-      });
-      return now;
-    };
+    /* `--leg 4`: neither driven nor bumped, only got out of. */
+    if (FIRST_LEG < 4) {
+      const box = await page.getByTestId('joystick').boundingBox();
+      if (box === null) throw new Error('no stick');
+      const cdp = await context.newCDPSession(page);
+      const centre = { x: box.x + box.width / 2, y: box.y + box.height * 0.7 };
+      const reach = Math.min(box.width, box.height) / 2 - 4;
+      await touch(cdp, 'touchStart', centre);
+      const push = async (dx: number, dz: number): Promise<Pose> => {
+        const now = await pose(page);
+        const yaw = (now.yaw * Math.PI) / 180;
+        const length = Math.hypot(dx, dz) || 1;
+        const wx = dx / length;
+        const wz = dz / length;
+        await touch(cdp, 'touchMove', {
+          x: centre.x + (wx * Math.cos(yaw) - wz * Math.sin(yaw)) * reach,
+          y: centre.y + (wx * Math.sin(yaw) + wz * Math.cos(yaw)) * reach,
+        });
+        return now;
+      };
 
-    const taken = new Set<string>();
-    const once = async (name: string, when: boolean): Promise<void> => {
-      if (!when || taken.has(name)) return;
-      taken.add(name);
-      await shot(name);
-    };
-    let leg = FIRST_LEG;
-    while (left() > 25_000 && !(UNTIL !== undefined && taken.has(UNTIL))) {
-      const now = await pose(page);
-      const target = ROUTE[leg];
-      if (target === undefined) break;
-      if (Math.hypot(target.x - now.x, target.z - now.z) < 5) {
-        leg += 1;
-        continue;
+      const taken = new Set<string>();
+      const once = async (name: string, when: boolean): Promise<void> => {
+        if (!when || taken.has(name)) return;
+        taken.add(name);
+        await shot(name);
+      };
+      let leg = FIRST_LEG;
+      while (left() > 25_000 && !(UNTIL !== undefined && taken.has(UNTIL))) {
+        const now = await pose(page);
+        const target = ROUTE[leg];
+        if (target === undefined) break;
+        if (Math.hypot(target.x - now.x, target.z - now.z) < 5) {
+          leg += 1;
+          continue;
+        }
+        await push(target.x - now.x, target.z - now.z);
+        await once('pulling-away', now.covered > 1.5);
+        await once('road', now.covered > 9 && Math.abs(now.speed) > 2);
+        await once('junction', leg === 1 && Math.abs(now.facing - SPACE.facing) > 0.45);
+        await once('street', leg === 2 && now.covered > 60);
+        await page.waitForTimeout(120);
       }
-      await push(target.x - now.x, target.z - now.z);
-      await once('pulling-away', now.covered > 1.5);
-      await once('road', now.covered > 9 && Math.abs(now.speed) > 2);
-      await once('junction', leg === 1 && Math.abs(now.facing - SPACE.facing) > 0.45);
-      await once('street', leg === 2 && now.covered > 60);
-      await page.waitForTimeout(120);
+      if (UNTIL !== undefined && taken.has(UNTIL)) return;
+      const before = (await pose(page)).bumps;
+      while (left() > 15_000 && (await pose(page)).bumps === before) {
+        await push(-1, 0.35);
+        await page.waitForTimeout(120);
+      }
+      await shot('bump');
+      await touch(cdp, 'touchEnd', null);
     }
-    if (UNTIL !== undefined && taken.has(UNTIL)) return;
-    const before = (await pose(page)).bumps;
-    while (left() > 15_000 && (await pose(page)).bumps === before) {
-      await push(-1, 0.35);
-      await page.waitForTimeout(120);
-    }
-    await shot('bump');
-    await touch(cdp, 'touchEnd', null);
     await page.evaluate(() => {
       (globalThis as Bench).__drive?.driving.getState().setBraking(true);
     });
@@ -265,6 +268,8 @@ async function main(): Promise<void> {
     await page.evaluate(() => {
       (globalThis as Bench).__drive?.driving.getState().getOut(true);
     });
+    await page.waitForTimeout(600);
+    await shot('unbelting');
     await page.waitForFunction(
       () => (globalThis as Bench).__drive?.driving.getState().riding === null,
       undefined,
@@ -272,7 +277,8 @@ async function main(): Promise<void> {
         timeout: 25_000,
       },
     );
-    await page.waitForTimeout(1500);
+    await shot('getting-out');
+    await page.waitForTimeout(4000);
     await shot('out');
   } finally {
     await browser.close();

@@ -60,9 +60,10 @@ describe('Loft 3B is shut', () => {
       /* What stands outside each home's windows, by its id: looked up by a home already open. */
       ...['INTERIOR_SETTINGS', 'HOME_SETTINGS'],
     ]);
-    const others = Object.entries(content)
+    const everything: Readonly<Record<string, unknown>> = content;
+    const others = Object.entries(everything)
       .filter(([name, value]) => !own.has(name) && typeof value !== 'function')
-      .filter(([, value]) => saysLoft(value instanceof Map ? [...value] : value))
+      .filter(([, value]) => saysLoft(value instanceof Map ? Array.from<unknown>(value) : value))
       .map(([name]) => name);
     expect(others).toEqual([]);
   });

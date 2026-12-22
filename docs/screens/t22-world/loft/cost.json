@@ -189,43 +189,6 @@
     "size": "390x844",
     "drawCalls": 63,
     "triangles": 119349,
-    "programs": 49,
-    "within": true,
-    "raccoons": [
-      {
-        "share": 9.7,
-        "box": [
-          293,
-          494,
-          359,
-          576
-        ]
-      },
-      {
-        "share": 13.9,
-        "box": [
-          317,
-          319,
-          392,
-          436
-        ]
-      },
-      {
-        "share": 19.5,
-        "box": [
-          142,
-          348,
-          252,
-          512
-        ]
-      }
-    ]
-  },
-  {
-    "name": "living-evening",
-    "size": "390x844",
-    "drawCalls": 63,
-    "triangles": 119349,
     "programs": 52,
     "within": true,
     "raccoons": [

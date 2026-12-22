@@ -1,3 +1,38 @@
+# THE TRANSFORMATION (from 22 December 2026)
+
+Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Shared brief: `docs/team/TRANSFORMATION.md`. Agents: `docs/team/REGISTER.md`. Base branch `claude/blissful-cray-scx7vo` (`fix-21dec` locally). Bar: 8 out of 10 in every area, looked at in the running game. Never main, never a deploy, no Vercel previews, nothing spent.
+
+Priority A, the core experience:
+- [ ] `motion` (B): action audit with frame sequences; locomotion blending, starts, stops, turns, no foot slide; gait and idle life per personality; one action system for every object; sleep that looks like a person sleeping; sitting per furniture; chores that look like the chore
+- [ ] `controls` (B): the "moves by itself" report traced and fixed with tests; camera framing and distance per device; zoom; interior and exterior transitions; wall and roof fading
+- [ ] `bodies` (A): doors that block and open, seat contract, cabin passengers, knocking, traffic that stops for bodies, camera through walls; `docs/team/bodies-contract.md`
+- [ ] `upright` (A, the HUD lane): top status, objective, Play Together, task list, joystick and action tray, compact with 44 px targets; contextual prompts; every screen upright
+- [ ] `design` (B): shared tokens, components, icon family, motion rules (`docs/design/SYSTEM.md`); loading, title, sign-in, character creation, first entry rebuilt
+- [ ] `frame` (A): frame cost fixes seen in a browser; `docs/perf/RULES.md` kept as the budget every lane obeys
+- [ ] `load` (A): time to playable, frozen flat after the card, shader stalls, memory; `docs/perf/LOADING-RULES.md`
+
+Priority B, connected lifestyle systems:
+- [ ] `commerce` (B): shops, wardrobe, inventory, wallet, history, streak and progression, wired end to end; suits and outfits that fit and survive a reload
+- [ ] `backend` (B): validation of every message, persistence, shared objects, reconnection, honest scale plan with measurements
+- [ ] Raccoon inventory: every model, rig, clip and garment audited; then the exact list of files the founder needs to send (owner: `motion` with `commerce`)
+- [ ] NPC routines, neighbours, street life with purpose (after `motion`'s action system lands)
+
+Priority C, the world:
+- [ ] `world` (B): audit; one residential street with a bungalow and a duplex, whole inside and out; an avenue of shops with interiors; a richer map; then the airport
+- [ ] Vehicles and traffic rules; public services and police scenes; second district; rural edge (queued behind the street and the avenue)
+
+The site and the standing review:
+- [ ] `landing`, `media` (A): the site at 8 out of 10, real hero render, cast, city, clips, docs and legal pages; `docs/recommendations/landing-59.md` reworked toward looks, motion and honest excitement
+- [ ] `slop` (A): field guide, audit, contained clean-up, reviews of every lane's pictures
+- [ ] Visual reference library with sources (`docs/refs/library/`), owned by `design` with one section per lane
+- [ ] Player journey maps and an architecture overview (`docs/design/JOURNEYS.md`, `docs/ARCHITECTURE.md`), owned by `design` and `backend`
+- [ ] Coordinator: review pictures, merge lanes into the base, full checks on the merged base, two independent audits
+
+Paused or waiting on the founder:
+- [ ] Films 1, 2 and 3: paused on his word; resume notes `docs/films/RESUME-22DEC.md` on `d21-films`
+- [ ] His screenshot with the yellow circles (did not arrive with the message)
+- [ ] His word before anything goes to `main`; the live site still has the 17 December faults
+
 # DESIGN LANE `t22-design` (from 22 December 2026)
 
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.

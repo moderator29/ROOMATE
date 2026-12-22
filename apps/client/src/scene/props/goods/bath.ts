@@ -54,7 +54,11 @@ function bottle(
   const shape = turned(fine, outline, { deep, square, ease: 2, far: 10 });
   return [
     gloss(body, seated(shape, tall, 0.12)),
-    hugging(fine, label[0], outline, label[1], label[2], label[3], paper, { deep, square }),
+    hugging(fine, label[0], outline, label[1], label[2], label[3], paper, {
+      deep,
+      square,
+      far: 10,
+    }),
   ];
 }
 

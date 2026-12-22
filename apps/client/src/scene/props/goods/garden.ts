@@ -92,7 +92,7 @@ const blade = (
 const hangingPlant: GoodsMaker = (fine, [glaze = T.white, cord = T.oat]) => {
   const roll = dice(19);
   const y = 0.17;
-  const vines = fine ? 6 : 2;
+  const vines = fine ? 6 : 3;
   const out: Piece[] = [...potted(fine, 0.066, 0.086, glaze, [0, y, 0], 18)];
   for (let i = 0; i < (fine ? 3 : 2); i += 1) {
     const a = (i / (fine ? 3 : 2)) * Math.PI * 2;
@@ -145,7 +145,7 @@ const hangingPlant: GoodsMaker = (fine, [glaze = T.white, cord = T.oat]) => {
             [s * 0.092, y + 0.09 - drop - 0.06, c * 0.092],
           ],
           0.0018,
-          6,
+          fine ? 6 : 2,
         ),
       ),
     );
@@ -156,8 +156,8 @@ const hangingPlant: GoodsMaker = (fine, [glaze = T.white, cord = T.oat]) => {
         ...blade(
           fine,
           k % 3 === 0 ? T.leafLight : T.leaf,
-          0.036,
-          0.03,
+          fine ? 0.036 : 0.075,
+          fine ? 0.03 : 0.058,
           0.5,
           [
             s * (0.07 + 0.025 * Math.min(1, t * 2)),
@@ -417,22 +417,23 @@ const palm: GoodsMaker = (fine, [basket = T.rattan, band = T.black]) => {
     ];
     out.push(matte(T.leafDark, rod(path, 0.006, fine ? 8 : 3, fine ? 4 : 3)));
     const stalk = run(path);
-    const pairs = fine ? 6 : 2;
+    /* Across the shop, one broad pair near the tip of each stem and nothing lower. */
+    const pairs = fine ? 6 : 1;
     for (let k = 0; k < pairs; k += 1) {
-      const t = 0.42 + (0.58 * k) / (pairs - 1);
+      const t = fine ? 0.42 + (0.58 * k) / (pairs - 1) : 0.62;
       const { x, y, z } = stalk.getPointAt(t);
       for (const side of [-1, 1])
         out.push(
           ...blade(
             fine,
             k % 3 === 0 ? T.leafLight : T.leaf,
-            0.2 * (1.15 - t * 0.5),
-            0.036,
+            fine ? 0.2 * (1.15 - t * 0.5) : 0.34,
+            fine ? 0.036 : 0.13,
             0.9,
             [x, y, z],
             [0.95, a + side * 0.95, 0],
             3,
-          ).slice(0, fine ? 2 : 1),
+          ),
         );
     }
   }
@@ -573,7 +574,10 @@ const windowBox: GoodsMaker = (fine, [paint = T.teal, petal = T.tomato, second =
     matte(T.soil, box(false, [0.4, 0.006, 0.1], 0, [0, 0.107, 0])),
     ...(fine
       ? [-0.13, 0, 0.13].map((x) =>
-          matte(T.white, box(false, [0.09, 0.05, 0.002], 0, [x, 0.05, 0.0605])),
+          /* Sunk panels, a shade of the box itself. */ matte(
+            paint,
+            toned(box(false, [0.1, 0.054, 0.002], 0, [x, 0.048, 0.0605]), () => 0.72),
+          ),
         )
       : []),
   ];

@@ -184,10 +184,13 @@ export function hugging(
   high: number,
   arc: number,
   paper = '#ffffff',
-  section: Section = {},
-  ease = 2,
+  /** The body's own section and sides, so the label bends where the body does. */
+  { near = 20, far = 8, ease = 2, ...section }: TurnOf = {},
 ): Piece {
   const line = eased(corners, fine ? ease : 0);
+  /* The label's points stand on the body's own columns: no corner comes through between them. */
+  const side = (Math.PI * 2) / (fine ? near : far);
+  const half = Math.max(1, Math.round(arc / 2 / side));
   const reach = (y: number): number => {
     let r = 0;
     line.forEach(([r1, y1], i) => {
@@ -197,12 +200,12 @@ export function hugging(
     });
     return r + PROUD;
   };
-  const steps = fine ? 5 : 2;
-  const strip: [number, number][] = Array.from({ length: steps + 1 }, (_, i) => {
-    const y = low + ((high - low) * i) / steps;
-    return [reach(y), y];
-  });
-  return print(label, spun(strip, fine ? 9 : 3, { ...section, arc }), paper);
+  /* A row at every height the body turns at, or the light one's few corners come through. */
+  const rows = fine
+    ? Array.from({ length: 6 }, (_, i) => low + ((high - low) * i) / 5)
+    : [low, ...line.map(([, y]) => y).filter((y) => y > low + 0.002 && y < high - 0.002), high];
+  const strip = rows.map((y): [number, number] => [reach(y), y]);
+  return print(label, spun(strip, half * 2, { ...section, arc: half * 2 * side }), paper);
 }
 
 /** A label round the front of a turned body. */

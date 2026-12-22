@@ -98,9 +98,15 @@ function printed(key: string, cell: Cell, shape: BufferGeometry): BufferGeometry
 export const labelled = (id: LabelId, shape: BufferGeometry): BufferGeometry =>
   printed(id, ART[id], shape);
 
-/** Tickets are two units by one, in the rows at the foot of the sheet. */
-const TICKET_SIZE = [2, 1] as const;
-const TICKETS_ACROSS = SHEET_SIDE / SHEET_UNIT / TICKET_SIZE[0];
+/**
+ * Tickets are printed narrow, in the rows at the foot of the sheet, and come
+ * out at their true two by one on the shelf: more of them fit that way.
+ */
+const TICKET_SIZE = [1.5, 1] as const;
+const TICKET_SQUEEZE = TICKET_SIZE[0] / 2;
+const TICKETS_ACROSS = Math.floor(SHEET_SIDE / SHEET_UNIT / TICKET_SIZE[0]);
+/** Different things that can be priced in one session before the plain ticket is used. */
+export const TICKETS = TICKETS_ACROSS * TICKET_ROWS;
 const tickets = new Map<string, Cell>();
 
 /**
@@ -112,13 +118,15 @@ const tickets = new Map<string, Cell>();
 export function ticketed(itemId: string, shape: BufferGeometry): BufferGeometry {
   const thing = buyable(itemId);
   let cell = tickets.get(itemId);
-  if (cell === undefined && thing !== undefined && tickets.size < TICKETS_ACROSS * TICKET_ROWS) {
+  if (cell === undefined && thing !== undefined && tickets.size < TICKETS) {
     const n = tickets.size;
     const row = SHEET_SIDE / SHEET_UNIT - TICKET_ROWS + Math.floor(n / TICKETS_ACROSS);
     cell = {
       at: [(n % TICKETS_ACROSS) * TICKET_SIZE[0], row],
       size: TICKET_SIZE,
-      draw: (g, w, h) => {
+      draw: (g, narrow, h) => {
+        const w = narrow / TICKET_SQUEEZE;
+        g.scale(TICKET_SQUEEZE, 1);
         wash(g, PAPER, 0, 0, w, h);
         words(g, formatCoins(thing.priceMinor), w / 2, h * 0.36, h * 0.6, INK, w * 0.92);
         words(g, thing.name, w / 2, h * 0.8, h * 0.26, INK, w * 0.94, 700);

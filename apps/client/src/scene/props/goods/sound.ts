@@ -8,7 +8,7 @@ import { type BufferGeometry, Ray, Vector3 } from 'three';
 import type { Piece } from './piece.ts';
 
 /** Every triangle's three corners, flat, shared corners and all. */
-function corners(shape: BufferGeometry): Vector3[] {
+export function corners(shape: BufferGeometry): Vector3[] {
   const spots = shape.getAttribute('position');
   const index = shape.getIndex();
   const count = index?.count ?? spots.count;
@@ -125,6 +125,32 @@ export function floating(pieces: readonly Piece[], gap: number): Vector3[] {
     loose.set(root, sum);
   }
   return [...loose.values()].map(({ at, count }) => at.divideScalar(count));
+}
+
+/** Points all over the drawn surface, no further apart than `gap`. */
+export function strewn(pieces: readonly Piece[], gap: number): Vector3[] {
+  const out: Vector3[] = [];
+  for (const { shape } of pieces) {
+    const points = corners(shape);
+    for (let i = 0; i + 2 < points.length; i += 3) {
+      const [a, b, c] = [points[i], points[i + 1], points[i + 2]];
+      if (a === undefined || b === undefined || c === undefined) continue;
+      const across = Math.max(1, Math.ceil(a.distanceTo(b) / gap));
+      const down = Math.max(1, Math.ceil(Math.max(a.distanceTo(c), b.distanceTo(c)) / gap));
+      for (let v = 0; v <= down; v += 1) {
+        const t = v / down;
+        const wide = Math.max(1, Math.ceil(across * (1 - t)));
+        for (let u = 0; u <= wide; u += 1)
+          out.push(
+            a
+              .clone()
+              .lerp(b, u / wide)
+              .lerp(c, t),
+          );
+      }
+    }
+  }
+  return out;
 }
 
 /** How much of a label a paw in front of it could read: 1 is all of it. */

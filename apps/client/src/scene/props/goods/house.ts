@@ -5,7 +5,20 @@
 
 import type { BufferGeometry } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, cut, dice, flat, hoop, pushed, rod, seated, set, sheet, spun } from './form.ts';
+import {
+  type At,
+  cut,
+  dice,
+  flat,
+  hoop,
+  pushed,
+  rod,
+  seated,
+  set,
+  sheet,
+  spun,
+  toned,
+} from './form.ts';
 import { bar, board, box, drum, folded, laid, patch, stuck, turned, wire } from './kit.ts';
 import type { LabelId } from './labelArt.ts';
 import { glow, gloss, type GoodsMaker, matte, type Piece, print } from './piece.ts';
@@ -40,7 +53,15 @@ const paperLantern: GoodsMaker = (fine, [paper = T.white, wood = T.black]) => {
     return [Math.sin(a) * r * (i % 2 === 0 ? 1 : 0.965), 0.012 + r - Math.cos(a) * r];
   });
   return [
-    glow(paper, spun(rows, fine ? 26 : 12)),
+    /* Lit from inside: brightest between the ribs, and dimmer towards the foot. */
+    glow(
+      paper,
+      toned(spun(rows, fine ? 26 : 12), (p) => {
+        const out = Math.hypot(p.x, p.z);
+        const whole = Math.sqrt(Math.max(0, r * r - (p.y - 0.012 - r) ** 2));
+        return (out > whole * 0.985 ? 0.8 : 1) * (0.84 + (0.16 * p.y) / (r * 2));
+      }),
+    ),
     gloss(wood, hoop(0.034, 0.0035, 0.016, fine ? 20 : 8, 4)),
     gloss(wood, hoop(0.034, 0.0035, 0.268, fine ? 20 : 8, 4)),
     matte(
@@ -550,12 +571,12 @@ const bathMat: GoodsMaker = (fine, [cloth = T.cobalt, stripe = T.white]) => {
   return [
     matte(cloth, roll(0.15)),
     ...[-1, 1].flatMap((side) =>
-      [0.036, 0.022, 0.009].map((r, i) =>
+      (fine ? [0.036, 0.022, 0.009] : [0.036]).map((r, i) =>
         matte(
           i % 2 === 0 ? stripe : cloth,
           set(
             drum(fine, r, 0.002, 0, { near: 18, far: 8 }),
-            [side * 0.15 + (side > 0 ? i * 0.0006 : -0.002 - i * 0.0006), 0.05, 0],
+            [side * 0.15 + (side > 0 ? i * 0.0012 : -0.0012 - i * 0.0012), 0.05, 0],
             [0, 0, Math.PI / 2],
           ),
         ),
@@ -575,7 +596,7 @@ const bathMat: GoodsMaker = (fine, [cloth = T.cobalt, stripe = T.white]) => {
       ),
     ),
     matte(stripe, box(fine, [0.3, 0.0152, 0.012], 0.002, [0, 0.0072, 0.084])),
-    matte(stripe, box(fine, [0.034, 0.102, 0.103], 0.045, [0, 0.05, 0])),
+    matte(stripe, bar(fine, [-0.017, 0.05, 0], [0.017, 0.05, 0], 0.0512, 20)),
   ];
 };
 
@@ -725,21 +746,17 @@ const floorLamp: GoodsMaker = (fine, [metal = T.black, shade = T.cream, trim = T
       { near: 32, far: 10, ease: 0 },
     ),
   ),
-  ...(fine
-    ? [
-        matte(
-          T.white,
-          turned(
-            true,
-            [
-              [0.1035, 0.94],
-              [0.1485, 0.74],
-            ],
-            { near: 32, ease: 0 },
-          ),
-        ),
-      ]
-    : []),
+  matte(
+    T.white,
+    turned(
+      fine,
+      [
+        [0.1035, 0.94],
+        [0.1485, 0.74],
+      ],
+      { near: 32, far: 10, ease: 0 },
+    ),
+  ),
   /* The bar the shade sits on, over the bulb. */
   gloss(trim, bar(fine, [-0.122, 0.86, 0], [0.122, 0.86, 0], 0.0026, 5)),
   gloss(trim, hoop(0.1502, 0.0022, 0.741, fine ? 30 : 9, 3)),

@@ -57,7 +57,12 @@ export const washingUp: GoodsMaker = (fine, [liquid = T.leafLight, trim = T.whit
   return [
     gloss(liquid, seated(body, 0.2, 0.14)),
     gloss(trim, collar),
-    hugging(fine, 'dishes', corners, 0.062, 0.14, 1.5, T.paper, section, 3),
+    hugging(fine, 'dishes', corners, 0.062, 0.14, 1.5, T.paper, {
+      ...section,
+      near: 22,
+      far: 11,
+      ease: 3,
+    }),
   ];
 };
 

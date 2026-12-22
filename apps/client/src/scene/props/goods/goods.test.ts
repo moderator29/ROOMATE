@@ -17,22 +17,30 @@ import {
   GOODS_BUDGET,
   GOODS_IDS,
   GOODS_PROPS,
+  HANDLE_AT,
+  hasGoodsModel,
+  TAKE_HEIGHT,
   type GoodsId,
+  type GoodsSolid,
   type ObjectKind,
 } from '@roomate/content';
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { paintParts, placeParts, type Part } from '../shapes.tsx';
 import { GOODS_BAY_BUILDERS } from './bays.ts';
-import { GOODS_BUILDERS, GOODS_MAKERS } from './index.ts';
+import { heldGoods, nearestPiece, PAW_REACH, PINCH_REACH } from './held.ts';
+import { GOODS_BUILDERS, GOODS_MAKERS, goodsPieces } from './index.ts';
 import { ART, TICKET_ROWS, type LabelId } from './labelArt.ts';
 import { SHEET_SIDE, SHEET_UNIT } from './labelPen.ts';
+import { TICKETS } from './labels.ts';
 import { measureGoods } from './measure.ts';
 import { bayParts, joinedBays, stockParts } from './shelf.ts';
+import { corners, strewn } from './sound.ts';
 
 const WRITE = process.env['GOODS_WRITE'] === '1';
-const OUT = fileURLToPath(
-  new URL('../../../../../../packages/content/src/props/goodsMeasures.ts', import.meta.url),
-);
+const out = (name: string): string =>
+  fileURLToPath(
+    new URL(`../../../../../../packages/content/src/props/${name}.ts`, import.meta.url),
+  );
 const mm = (metres: number): number => Math.round(metres * 1000) / 1000;
 
 /** The surfaces a good may be drawn in: each is a material the game already has. */
@@ -44,7 +52,7 @@ if (WRITE) {
     return `  '${id}': [${String(mm(size[0]))}, ${String(mm(size[2]))}, ${String(mm(size[1]))}, ${String(triangles)}],`;
   });
   writeFileSync(
-    OUT,
+    out('goodsMeasures'),
     `/**
  * Each shop good as its maker really builds it: width, depth and height in
  * metres, then triangles near the lens.
@@ -56,6 +64,31 @@ export const GOODS_MEASURES: Readonly<
 > = {
 ${rows.join('\n')}
 };
+`,
+  );
+  writeFileSync(
+    out('goodsIds'),
+    `/**
+ * Every shop good with a model, by id and nothing else: small enough for the
+ * first screen. Written by \`pnpm goods:measure\`. Do not edit by hand.
+ */
+export const GOODS_MODELLED: ReadonlySet<string> = new Set([
+${GOODS_IDS.map((id) => `  '${id}',`).join('\n')}
+]);
+`,
+  );
+  writeFileSync(
+    out('goodsHeld'),
+    `/**
+ * Where a paw takes each shop good and the solid its fingers stop at, read off
+ * the drawn models. Written by \`pnpm goods:measure\`. Do not edit by hand.
+ */
+
+import type { GoodsHeld } from './goodsHold.js';
+
+export const GOODS_HELD: Readonly<Record<string, GoodsHeld>> = ${JSON.stringify(
+      Object.fromEntries(GOODS_IDS.map((id) => [id, heldGoods(id)])),
+    )};
 `,
   );
 }
@@ -118,6 +151,73 @@ describe('the goods makers', () => {
   });
 });
 
+/** How far outside a solid a point is, metres: negative inside it. */
+function outside(solid: GoodsSolid, p: Vector3): number {
+  if (solid.kind === 'block') {
+    const [w, h, d] = solid.size;
+    const [x, y, z] = solid.at;
+    return Math.max(
+      Math.abs(p.x - x) - w / 2,
+      Math.abs(p.y - y - h / 2) - h / 2,
+      Math.abs(p.z - z) - d / 2,
+    );
+  }
+  const { profile } = solid;
+  let r = 0;
+  profile.forEach(([y1, r1], i) => {
+    const [y0, r0] = profile[i - 1] ?? [y1, r1];
+    if (p.y >= y0 && p.y <= y1)
+      r = y1 === y0 ? Math.max(r0, r1) : r0 + ((r1 - r0) * (p.y - y0)) / (y1 - y0);
+  });
+  return Math.hypot(p.x, p.z) - r;
+}
+
+describe('a good in a paw', () => {
+  it.skipIf(WRITE).each(GOODS_IDS)('%s is taken where its row says', (id) => {
+    expect(heldGoods(id)).toEqual(GOODS_PROPS[id].held);
+  });
+
+  it.skipIf(WRITE).each(GOODS_IDS)('%s has a solid that is the shape it is drawn', (id) => {
+    const { solid, take } = GOODS_PROPS[id].held;
+    const pieces = goodsPieces(id, true);
+    const at = new Vector3(...take.at);
+    const furthest = (points: readonly Vector3[]): number =>
+      points.reduce((most, p) => Math.max(most, outside(solid, p)), -Infinity);
+    if (take.by === 'two-paw' || take.by === 'onPalm') {
+      expect(Math.abs(furthest(pieces.flatMap(({ shape }) => corners(shape))))).toBeLessThan(0.002);
+      return;
+    }
+    /* A handle's solid is the handle; everything else's is the thing. */
+    const drawn =
+      take.by === 'byHandle' || take.by === 'fisted'
+        ? nearestPiece(pieces, new Vector3(...(HANDLE_AT[id] ?? take.at))).points
+        : strewn(pieces, 0.004);
+    const asked = new Vector3(...(HANDLE_AT[id] ?? [0, at.y, 0]));
+    const reached = drawn.filter((p) => {
+      if (take.by === 'wrapped') return Math.abs(p.y - at.y) <= PAW_REACH;
+      if (take.by !== 'pinched') return p.distanceTo(asked) <= PAW_REACH;
+      return (
+        p.distanceTo(new Vector3(0, GOODS_PROPS[id].height * TAKE_HEIGHT.pinch, 0)) <= PINCH_REACH
+      );
+    });
+    expect(reached.length, 'nothing is drawn where the paw goes').toBeGreaterThan(0);
+    /* Fingers stop on the skin of it: nothing sticks out, and it is really there. */
+    expect(Math.abs(furthest(reached))).toBeLessThan(0.004);
+  });
+
+  it('has a point on the handle of everything taken by one, and of nothing else', () => {
+    const handled = GOODS_IDS.filter((id) => GOODS_PROPS[id].hold === 'handle');
+    expect(Object.keys(HANDLE_AT).sort()).toEqual([...handled].sort());
+    for (const id of handled) {
+      const { gap } = nearestPiece(
+        goodsPieces(id, true),
+        new Vector3(...(HANDLE_AT[id] ?? [0, 0, 0])),
+      );
+      expect(gap, `${id}: no drawn handle there`).toBeLessThan(0.02);
+    }
+  });
+});
+
 describe('the goods label sheet', () => {
   const cells = (Object.keys(ART) as LabelId[]).map((id) => ({ id, ...ART[id] }));
 
@@ -170,11 +270,22 @@ describe('a stocked bay', () => {
     expect(weigh('none')).toBeLessThan(weigh('front') / 3);
   });
 
+  it.each(GOODS_BAY_NAMES)('the %s bay shelves only what is fit to sell', (name) => {
+    for (const { id } of GOODS_BAYS[name].flat()) expect(hasGoodsModel(id), id).toBe(true);
+  });
+
   it.each(GOODS_BAY_NAMES)('the %s bay fits its stock and stays light', (name) => {
     const kind = `goods-bay-${name}` as const;
     const meshes = drawn(GOODS_BAY_BUILDERS[kind]());
     expect(meshes.length).toBeLessThanOrEqual(5);
     expect(GOODS_BAYS[name].length).toBeLessThanOrEqual(GOODS_BAY.decks.length);
+  });
+
+  it('has a priced ticket for everything the named bays sell, all in one session', () => {
+    const sold = new Set(
+      GOODS_BAY_NAMES.flatMap((name) => GOODS_BAYS[name].flat().map(({ id }) => id)),
+    );
+    expect(sold.size).toBeLessThanOrEqual(TICKETS);
   });
 
   it('says so when a thing is taller than the room under the next board', () => {

@@ -5,7 +5,20 @@
 
 import { type BufferGeometry, Vector3 } from 'three';
 import { GOODS_TONE as T } from '@roomate/content';
-import { type At, type Corner, cut, eased, flat, pillow, pushed, rod, seam, set } from './form.ts';
+import {
+  type At,
+  type Corner,
+  cut,
+  eased,
+  flat,
+  pillow,
+  pushed,
+  rod,
+  seam,
+  set,
+  sheet,
+  spun,
+} from './form.ts';
 import { bar, board, box, folded, patch, stuck, turned, wire } from './kit.ts';
 import type { LabelId } from './labelArt.ts';
 import { gloss, type GoodsMaker, matte, type Piece, print } from './piece.ts';
@@ -68,8 +81,8 @@ function puffed(
   );
 }
 
-const ribbon = (fine: boolean, tone: string, h: number, d: number, x: number): Piece[] => [
-  matte(tone, box(fine, [0.026, h + 0.005, d + 0.006], 0.012, [x, h / 2, 0])),
+/** The two loops of a tied bow, on top of what it ties. */
+const bow = (fine: boolean, tone: string, h: number, d: number, x: number): Piece[] => [
   ...(fine
     ? [-1, 1].map((side) =>
         matte(
@@ -91,6 +104,11 @@ const ribbon = (fine: boolean, tone: string, h: number, d: number, x: number): P
         ),
       )
     : []),
+];
+
+const ribbon = (fine: boolean, tone: string, h: number, d: number, x: number): Piece[] => [
+  matte(tone, box(fine, [0.026, h + 0.005, d + 0.006], 0.012, [x, h / 2, 0])),
+  ...bow(fine, tone, h, d, x),
 ];
 
 const singleDuvet: GoodsMaker = (fine, [cloth = T.white, tie = T.cobalt]) => [
@@ -217,10 +235,27 @@ const pillows: GoodsMaker = (fine, [cloth = T.white, piping = T.cobalt]) => [
   ...lying(fine, 0.4, 0.26, 0.08, cloth, piping, [0.01, 0.142, 0], 0.06, 0.062),
 ];
 
-const goodPillow: GoodsMaker = (fine, [cloth = T.white, piping = T.brass]) => [
-  ...lying(fine, 0.42, 0.28, 0.2, cloth, piping, [0, 0, 0], -0.05),
-  ...ribbon(fine, piping, 0.158, 0.2, 0.0),
-];
+const goodPillow: GoodsMaker = (fine, [cloth = T.white, piping = T.brass]) => {
+  const [w, d, plump] = [0.42, 0.28, 0.2];
+  return [
+    ...lying(fine, w, d, plump, cloth, piping, [0, 0, 0], 0),
+    /* A ribbon over the top of it, seam to seam, lying where the pillow does. */
+    matte(
+      piping,
+      sheet(1, fine ? 14 : 6, (u, v) => {
+        const b = 1 - v * 2;
+        const draw = 1 - 0.035 * b * b;
+        const lift = (Math.max(0, 1 - b * b) ** 0.55 * plump) / 2;
+        return [
+          (u - 0.5) * 0.03,
+          plump * 0.42 + lift + (fine ? 0.003 : 0.006),
+          ((b * d) / 2) * draw,
+        ];
+      }),
+    ),
+    ...bow(fine, piping, plump * 0.92, 0, 0),
+  ];
+};
 
 const pillowcases: GoodsMaker = (fine, [cloth = T.brick, second = T.blush, band = T.white]) =>
   linen(fine, cloth, second, 'dots', 2, band);
@@ -492,12 +527,12 @@ const beanBag: GoodsMaker = (fine, [cloth = T.mustard, seams = T.ink]) => {
     [0, 0.36],
   ];
   const around = fine ? 30 : 12;
-  const body = turned(fine, outline, { near: around, far: around, ease: 3 });
+  const body = spun(eased(outline, fine ? 3 : 1), around);
   /* Six seams, each laid along a column of the cloth's own points so it never dips under. */
   const lines = Array.from({ length: 6 }, (_, i): BufferGeometry => {
     const a = (i / 6 + 1 / 12) * Math.PI * 2;
-    const run = eased(outline, fine ? 3 : 0)
-      .slice(fine ? 2 : 1)
+    const run = eased(outline, fine ? 3 : 1)
+      .slice(2)
       .filter(([r]) => r > 0.02)
       .map(([r, y]): At => [Math.sin(a) * r, y, Math.cos(a) * r]);
     return rod(run, fine ? 0.0042 : 0.006, fine ? run.length : 3, 3);

@@ -33,7 +33,11 @@ function bottle(
   const section = { deep: 0.62, square: 2.8, ...how };
   return [
     gloss(body, seated(turned(fine, outline, { ...section, near: 22, far: 9 }), 0.2, 0.14)),
-    hugging(fine, label[0], outline, label[1], label[2], label[3], T.paper, section),
+    hugging(fine, label[0], outline, label[1], label[2], label[3], T.paper, {
+      ...section,
+      near: 22,
+      far: 9,
+    }),
   ];
 }
 

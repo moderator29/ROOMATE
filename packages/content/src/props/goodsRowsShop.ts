@@ -84,7 +84,7 @@ export const SHOP_ROWS = {
   'spare-batteries-pack': row('tech', 'pinch', ['black', 'copper'], ['cobalt', 'brass']),
   'hand-torch-led': row(
     'tech',
-    'cylinder',
+    'handle',
     ['mustard', 'black'],
     ['tomato', 'black'],
     ['forest', 'steel'],
@@ -128,7 +128,7 @@ export const SHOP_ROWS = {
   'screen-protector': row('tech', 'pinch', ['leaf'], ['cobalt'], ['tomato']),
   'computer-mouse': row('tech', 'pinch', ['white', 'tomato'], ['black', 'leafLight']),
   'desk-microphone': row('tech', 'two-paw', ['black', 'brass'], ['cream', 'tomato']),
-  'ring-light': row('tech', 'cylinder', ['black'], ['white']),
+  'ring-light': row('tech', 'handle', ['black'], ['white']),
   'smart-plug': row('tech', 'pinch', ['white', 'sky'], ['black', 'leafLight']),
   'wifi-router': row('tech', 'two-paw', ['black', 'leafLight'], ['white', 'sky']),
   'memory-card': row('tech', 'pinch', ['tomato', 'black'], ['mustard', 'cobalt']),
@@ -415,7 +415,7 @@ export const SHOP_ROWS = {
   'swim-goggles': row('hobby', 'pinch', ['cobalt', 'sky'], ['tomato', 'ink']),
   'bicycle-basic': row(
     'hobby',
-    'handle',
+    'two-paw',
     ['tomato', 'walnut'],
     ['teal', 'walnut'],
     ['mustard', 'black'],

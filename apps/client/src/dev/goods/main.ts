@@ -23,6 +23,7 @@
 import {
   AgXToneMapping,
   Box3,
+  type BufferGeometry,
   Color,
   DirectionalLight,
   Group,
@@ -89,6 +90,7 @@ setPropEnvironment(createRoomEnvironment(renderer));
 const scene = new Scene();
 /** Everything a view puts up, and takes down again. */
 const set = new Group();
+const shapes: BufferGeometry[] = [];
 scene.add(set);
 scene.background = new Color(PALETTE.wallUpper);
 scene.add(
@@ -138,6 +140,7 @@ function stand(parts: readonly Part[], at: readonly [number, number, number], tu
     const drawn = new Mesh(mesh.geometry, paintedMaterialFor(mesh.surface, mesh.opacity));
     drawn.castShadow = mesh.surface !== 'glass' && mesh.surface !== 'glow';
     drawn.receiveShadow = true;
+    shapes.push(mesh.geometry);
     set.add(drawn);
   }
 }
@@ -240,7 +243,7 @@ function atlasView(): void {
 }
 
 function strike(): void {
-  for (const thing of set.children) if (thing instanceof Mesh) thing.geometry.dispose();
+  for (const shape of shapes.splice(0)) shape.dispose();
   set.clear();
 }
 

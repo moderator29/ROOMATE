@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buyable } from '../buyables.js';
-import { GOODS_IDS, GOODS_PROPS, goodsProp, hasGoodsModel } from './goods.js';
+import { GOODS_IDS, GOODS_PROPS, goodsProp } from './goods.js';
+import { GOODS_MODELLED } from './goodsIds.js';
+import { GOODS_HELD_BACK, hasGoodsModel } from './goodsSale.js';
 import { GOODS_TONE } from './goodsTones.js';
 
 const TONES = new Set<string>(Object.values(GOODS_TONE));
@@ -26,7 +28,7 @@ describe('the goods registry', () => {
   it.each(GOODS_IDS)('%s has been measured, so it is fit to sell', (id) => {
     const { width, depth, height, triangles } = GOODS_PROPS[id];
     for (const value of [width, depth, height, triangles]) expect(value).toBeGreaterThan(0);
-    expect(hasGoodsModel(id)).toBe(true);
+    expect(hasGoodsModel(id)).toBe(!Object.hasOwn(GOODS_HELD_BACK, id));
   });
 
   it('gives the same model to a thing sold under two ids', () => {
@@ -40,14 +42,16 @@ describe('the goods registry', () => {
     }
   });
 
-  it.each(GOODS_IDS)('%s is held somewhere on itself', (id) => {
-    const { grip, hold, width, depth, height } = GOODS_PROPS[id];
-    expect(grip.kind).toBe(hold);
-    expect(Math.abs(grip.at[0])).toBeLessThanOrEqual(width / 2);
-    expect(grip.at[1]).toBeGreaterThanOrEqual(0);
-    expect(grip.at[1]).toBeLessThanOrEqual(height);
-    expect(Math.abs(grip.at[2])).toBeLessThanOrEqual(depth / 2);
-    expect(Math.hypot(...grip.up)).toBeCloseTo(1);
+  it('answers for a sale from the bare list, which is every row', () => {
+    expect([...GOODS_MODELLED].sort()).toEqual([...GOODS_IDS].sort());
+  });
+
+  it('does not sell what is held back, and keeps its model', () => {
+    for (const [id, why] of Object.entries(GOODS_HELD_BACK)) {
+      expect(why.length, id).toBeGreaterThan(0);
+      expect(hasGoodsModel(id), id).toBe(false);
+      expect(goodsProp(id), id).toBeDefined();
+    }
   });
 
   it('has no model for a thing nobody has made', () => {

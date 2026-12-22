@@ -6,7 +6,7 @@ export const HOME_ROWS = {
   /* Kitchen. */
   'mug-set': row(
     'kitchen',
-    'handle',
+    'two-paw',
     ['mustard', 'white'],
     ['forest', 'white'],
     ['brick', 'white'],
@@ -26,7 +26,7 @@ export const HOME_ROWS = {
     ['cream', 'ochre'],
     ['sage', 'deepSage'],
   ),
-  'glass-set': row('kitchen', 'cylinder', ['glass', 'white'], ['blue', 'white']),
+  'glass-set': row('kitchen', 'two-paw', ['glass', 'white'], ['blue', 'white']),
   'kettle-fast': row(
     'kitchen',
     'handle',
@@ -104,7 +104,7 @@ export const HOME_ROWS = {
     ['blue', 'ink'],
   ),
   /* Home. */
-  'candle-set': row('home', 'cylinder', ['plum', 'blush'], ['wax', 'oat'], ['forest', 'sage']),
+  'candle-set': row('home', 'two-paw', ['plum', 'blush'], ['wax', 'oat'], ['forest', 'sage']),
   'reed-diffuser': row('home', 'cylinder', ['amber', 'oat'], ['glass', 'cream'], ['plum', 'blush']),
   'vase-tall': row(
     'home',
@@ -140,7 +140,7 @@ export const HOME_ROWS = {
   ),
   'bedside-lamp': row(
     'home',
-    'cylinder',
+    'handle',
     ['ink', 'oat', 'brass'],
     ['cream', 'oat', 'brass'],
     ['forest', 'white', 'brass'],
@@ -205,7 +205,7 @@ export const HOME_ROWS = {
   /* Tech. */
   'bluetooth-speaker-small': row(
     'tech',
-    'cylinder',
+    'two-paw',
     ['charcoal', 'black'],
     ['sage', 'cream'],
     ['terracotta', 'cream'],
@@ -250,7 +250,7 @@ export const HOME_ROWS = {
   ),
   'toothpaste-tube': row(
     'bath',
-    'cylinder',
+    'pinch',
     ['white', 'cobalt'],
     ['white', 'tomato'],
     ['teal', 'white'],
@@ -366,7 +366,7 @@ export const HOME_ROWS = {
   'door-stop': row('home', 'pinch', ['tomato'], ['cobalt'], ['mustard']),
   'floor-lamp': row(
     'home',
-    'cylinder',
+    'two-paw',
     ['black', 'cream', 'brass'],
     ['brass', 'white', 'black'],
     ['forest', 'cream', 'brass'],

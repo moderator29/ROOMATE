@@ -744,6 +744,8 @@ export const LAMPS = {
    * over everything, and the road between the lamps went brown.
    */
   poolLift: 0.8,
+  /** How far over the ground a pool is laid, metres: enough that the two never flicker. */
+  poolClearanceM: 0.012,
 } as const;
 
 /**

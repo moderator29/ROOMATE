@@ -32,7 +32,8 @@ import {
   ZeroFactor,
 } from 'three';
 import { LAMPS } from '@roomate/content';
-import { lightPools, type DistrictLayout } from '@roomate/world';
+import { lightPools, type DistrictLayout, type GroundHeight } from '@roomate/world';
+import { poolHeight } from './poolHeight.ts';
 
 /**
  * The pool of light under a lamp: a fan of triangles, bright in the middle
@@ -90,9 +91,11 @@ interface LampsProps {
   readonly layout: DistrictLayout;
   /** 0 off, 1 full. The hour fades them up rather than switching them. */
   readonly strength: number;
+  /** How high the ground is at a point. */
+  readonly ground: GroundHeight;
 }
 
-export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | null {
+export function Lamps({ layout, strength, ground }: LampsProps): React.JSX.Element | null {
   const lamps = useMemo(() => lightPools(layout, LAMPS.radiusMetres), [layout]);
   const pools = useRef<InstancedMesh>(null);
 
@@ -111,14 +114,14 @@ export function Lamps({ layout, strength }: LampsProps): React.JSX.Element | nul
     const flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 
     lamps.forEach((lamp, index) => {
-      position.set(lamp.x, 0.09, lamp.z);
+      position.set(lamp.x, poolHeight(lamp, ground), lamp.z);
       scale.set(lamp.radius, lamp.radius, 1);
       matrix.compose(position, flat, scale);
       pools.current?.setMatrixAt(index, matrix);
     });
 
     if (pools.current !== null) pools.current.instanceMatrix.needsUpdate = true;
-  }, [lamps, lit]);
+  }, [lamps, lit, ground]);
 
   if (lamps.length === 0 || !lit) return null;
 

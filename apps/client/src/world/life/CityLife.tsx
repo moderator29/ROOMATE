@@ -32,7 +32,7 @@ import {
   type SimClock,
   signalSeconds,
 } from '@roomate/sim';
-import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
+import { crowdGroundFor, streetHeight, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
 import { Crowd } from './Crowd.tsx';
 import type { RideLink } from './rideLink.ts';
@@ -147,7 +147,9 @@ export function CityLife({
 }: CityLifeProps): React.JSX.Element {
   const lite = useCrowdLite();
   /* The road kit's zebras, so people cross where the paint is (`pedCrossings`). */
-  const crossings = useMemo(() => pedCrossings(districtRoads(layout)), [layout]);
+  const roads = useMemo(() => districtRoads(layout), [layout]);
+  const crossings = useMemo(() => pedCrossings(roads), [roads]);
+  const height = useMemo(() => streetHeight(roads, layout), [roads, layout]);
   /*
    * The townsfolk cross at the mid-block zebras, where the traffic gives way
    * to them at any time; the lights' crossings are the passers-by's, who
@@ -325,7 +327,7 @@ export function CityLife({
         umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
         ride={ride}
       />
-      <Lamps layout={layout} strength={glow} />
+      <Lamps layout={layout} strength={glow} ground={height} />
       {breathe ? (
         <Breath
           heads={() => people.current.map((p) => ({ id: p.id, x: p.x, z: p.z, facing: p.facing }))}

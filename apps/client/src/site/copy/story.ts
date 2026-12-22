@@ -159,8 +159,8 @@ export const COMING = {
  */
 export const TOMORROW = {
   title: 'Come back tomorrow.',
-  lede: 'Sign in, finish one day in the flat, and a page comes off. Real days. You may miss one a week.',
-  paidLabel: 'Days in a row that pay, once each',
+  lede: 'Sign in, finish one day in the flat, and a page comes off. Real days, not game ones.',
+  paidLabel: 'Days that pay, once each',
   after: (days: number): string => `coins, day ${String(days)}`,
   day: 'Day',
   coins: 'coins',

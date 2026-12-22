@@ -19,6 +19,8 @@ The page announces only what a player can already use. Each line is ticked by so
 | Seats at raccoon knee height     | On a train and on a plane, a seated raccoon has both feet on the floor                            | Planes: tested, every body in the cast, hips on the cushion and soles on the floor (`seatFit.test.ts`, 135 checks pass). Trains: the same cushion height and the same fitted clips, but no test of the bench itself. The story was reworded to say only that | [ ]    |
 | The Boss Lady moves in           | She lives in Flat 3B in a new save, with her clipboard and her whistle                            | She is one of the four flatmates on both, and both things are drawn on her                                                                                                                                                                                   | [ ]    |
 
+Also to check that day, on "Come back tomorrow": the coins and the days are the game's `DAILY_STREAK`, held by a test. The decision of 22 December (days played never fall) is not in the code yet, so the words were made true both ways; when it lands, the page may promise it.
+
 A story that is not true that day comes off the page (`copy/story.ts`), or waits. The dates are the days the work was done; if it reaches players later, the date must change to that day. "This week" drops off by itself after seven days.
 
 ## The page, scored on the brief's eight lines (22 December, 390x844 and 1440x900)

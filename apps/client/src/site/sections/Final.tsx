@@ -90,9 +90,11 @@ export function Final(): React.JSX.Element {
               <HeroPicture look="morning" alt={FINAL.sceneLabel} />
             </div>
             <div className={cx(scene.box, street.box, street.sky)}>
-              <h2 ref={title} id="final-title" className={cx(street.title, styles.title)}>
-                {FINAL.title}
-              </h2>
+              <div className={street.head}>
+                <h2 ref={title} id="final-title" className={cx(street.title, styles.title)}>
+                  {FINAL.title}
+                </h2>
+              </div>
             </div>
             <span ref={glare} className={styles.glare} aria-hidden="true" />
             <div ref={words} className={cx(street.go, styles.go)}>

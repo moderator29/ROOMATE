@@ -38,6 +38,13 @@
   animation: none;
 }
 
+/* Sideways the dock is folded to its corner here, so they stand on the road, as they did at the top. */
+@media (min-aspect-ratio: 1/1) {
+  .stage .go {
+    bottom: clamp(16px, 6svh, 72px);
+  }
+}
+
 /* One line, so it sits where two did. */
 .stage .title {
   margin-top: 0.2em;

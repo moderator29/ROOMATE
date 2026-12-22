@@ -234,6 +234,31 @@ test('there is never more than one gold Play on the screen', async ({ page }) =>
   expect(await seen()).toBe(1);
 });
 
+for (const [width, height] of [
+  [390, 844],
+  [844, 390],
+  [1440, 900],
+] as const) {
+  test(`the last door opens on its own line at ${String(width)}x${String(height)}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await page.locator('#s-final [data-scene]').evaluate((node) => {
+      const run = node.parentElement ?? node;
+      const foot = run.getBoundingClientRect().bottom + window.scrollY;
+      window.scrollTo({ top: foot - window.innerHeight, behavior: 'instant' });
+    });
+    await page.waitForTimeout(600);
+    const title = await page.locator('#final-title').boundingBox();
+    if (title === null) throw new Error('the last door has no line');
+    expect(title.x).toBeGreaterThan(0);
+    expect(title.y).toBeGreaterThan(0);
+    expect(title.x + title.width).toBeLessThan(width);
+    expect(Math.abs(title.x + title.width / 2 - width / 2)).toBeLessThan(width * 0.06);
+  });
+}
+
 test('the day can be driven from the keyboard', async ({ page }) => {
   await open(page);
   const dial = page.getByTestId('site-dial');

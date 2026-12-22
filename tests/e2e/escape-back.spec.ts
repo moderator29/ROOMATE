@@ -104,9 +104,7 @@ test.describe('Escape on a keyboard', () => {
     await page.getByTestId('shop-confirm').click();
     await page.getByTestId('shop-receipt-keep').click();
     await expect(page.getByTestId('shop-receipt')).toBeHidden();
-    await page.evaluate(() => {
-      window.location.hash = 'inventory';
-    });
+    await page.getByTestId('shop-to-bag').click();
     await expect(page.getByTestId('inventory-screen')).toBeVisible({ timeout: 10_000 });
 
     /* By what the button says, not by a test id: the tile's id carries the

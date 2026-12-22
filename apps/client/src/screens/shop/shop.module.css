@@ -75,6 +75,17 @@
   composes: label from '../../kit/type.module.css';
 }
 
+.line {
+  composes: lead from '../../kit/type.module.css';
+  margin: 0 0 var(--rm-sp-4);
+  color: var(--rm-text-soft);
+}
+
+.shortBy {
+  composes: small from '../../kit/type.module.css';
+  color: var(--rm-warn);
+}
+
 .owned {
   composes: small from '../../kit/type.module.css';
   display: inline-flex;

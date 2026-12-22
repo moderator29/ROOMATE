@@ -19,6 +19,8 @@ export interface Shelf {
   readonly id: ShelfId;
   /** One or two words, sentence case: the tab. */
   readonly label: string;
+  /** One line in the shop's own voice, twelve words or fewer. */
+  readonly line: string;
   readonly items: readonly Buyable[];
 }
 
@@ -65,6 +67,19 @@ const BY_SHOP: Readonly<Record<ShopCategory, ShelfId>> = {
   odd: 'kit',
 };
 
+/** What the shop says about each shelf. */
+const SHELF_LINE: Readonly<Record<ShelfId, string>> = {
+  furniture: 'Somewhere to sit that is not the floor.',
+  home: 'Things that make the flat less of a crime scene.',
+  plants: 'Alive when you buy them. After that it is on you.',
+  wear: 'Nobody needs it. Everybody notices it.',
+  food: 'Eat now, regret later. Fills the raccoon.',
+  kit: 'Tools. They make the chores hurt less.',
+};
+
+/** What the shop says when every shelf is showing. */
+export const SHOP_LINE = 'Real things for a real flat. Rent not included.';
+
 /** Every shelf with something on it, cheapest first within a shelf. */
 export function shopShelves(): readonly Shelf[] {
   const placed = new Map<string, ShelfId>();
@@ -86,6 +101,7 @@ export function shopShelves(): readonly Shelf[] {
       {
         id,
         label: SHELF_LABEL[id],
+        line: SHELF_LINE[id],
         items: [...items].sort((a, b) => a.priceMinor - b.priceMinor || a.id.localeCompare(b.id)),
       },
     ];

@@ -1,0 +1,48 @@
+/**
+ * Whether a thing has real art: a model of its own that the game draws, and
+ * so a true picture of itself. Nothing without it is put on a shelf.
+ *
+ * The answer is derived from the registries of models and never typed by
+ * hand beside an item:
+ *
+ * - **Things for the flat** have a model when the placeables registry holds
+ *   one: the same object that stands in the room is what the picture is
+ *   rendered from.
+ * - **Things that are worn** have a model when `WORN_MODELS` holds a fitted
+ *   one. It is empty on purpose (22 December): every worn thing in the game
+ *   was a few boxes and spheres built in code, and none sat right on a head.
+ *   `docs/team/garment-inventory.md` lists them and the files needed.
+ * - **Food and drink** have a model when `FOOD_MODELS` holds one. The media
+ *   lane's `props/food` registry fills it, in this shape; until it lands
+ *   there is no food model in the game.
+ * - Anything else has none.
+ *
+ * An item with no art stays in the data, owned things stay owned and worn
+ * things stay worn; it is only not offered for sale.
+ */
+
+import { buyable } from './buyables.js';
+import { isPlaceable } from './placeables.js';
+
+/** One row of a model registry: the file the game draws the thing from. */
+export interface ModelEntry {
+  /** Path of the model under the client's public assets. */
+  readonly model: string;
+}
+
+export type ModelRegistry = Readonly<Record<string, ModelEntry>>;
+
+/** Fitted models for things that are worn, by item id. */
+export const WORN_MODELS: ModelRegistry = {};
+
+/** Models for food and drink, by item id. Filled from the shared `props/food` registry. */
+export const FOOD_MODELS: ModelRegistry = {};
+
+/** Whether the game has a real model, and so a real picture, of this thing. */
+export function hasArt(itemId: string): boolean {
+  const item = buyable(itemId);
+  if (item === undefined) return false;
+  if (item.wearSlot !== undefined) return itemId in WORN_MODELS;
+  if (item.consumable) return itemId in FOOD_MODELS;
+  return isPlaceable(itemId);
+}

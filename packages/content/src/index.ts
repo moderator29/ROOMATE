@@ -31,6 +31,8 @@ export * from './fabrics.js';
 export * from './placeables.js';
 export * from './buyables.js';
 export * from './missingWearables.js';
+export * from './art.js';
+export * from './shelves.js';
 export * from './catalogue/index.js';
 export * from './profile/documents.js';
 export * from './profile/den.js';

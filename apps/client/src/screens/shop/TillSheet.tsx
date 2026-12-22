@@ -17,15 +17,14 @@ import {
   t,
   type CharacterBuild,
   type CharacterId,
+  type Buyable,
   type Outfit,
-  type ShopItemDef,
 } from '@roomate/content';
-import type { ItemPlace } from '@roomate/sim';
+import { priceOf, type ItemPlace } from '@roomate/sim';
 import { Button, ErrorState, List, Price, Row, Sheet } from '../../kit/index.ts';
 import { Backpack, Home, Shirt } from '../../ui/icons/index.ts';
 import { useIsShort } from '../../ui/index.ts';
 import { ItemThumb } from '../../thumbs/index.ts';
-import { ItemIcon } from '../parts/itemIcons.tsx';
 import { RaccoonPreview } from '../RaccoonPreview.tsx';
 import styles from './till.module.css';
 
@@ -42,14 +41,14 @@ const RECEIPT_SETTLE_MS = 450;
 export type TillView =
   | {
       readonly stage: 'ask';
-      readonly item: ShopItemDef;
+      readonly item: Buyable;
       readonly intentId: string;
       /** Why the last try failed, and whether sending it again could work. */
       readonly failure?: { readonly line: string; readonly retry: boolean };
     }
   | {
       readonly stage: 'receipt';
-      readonly item: ShopItemDef;
+      readonly item: Buyable;
       readonly paidMinor: number;
       readonly leftMinor: number;
       readonly place: ItemPlace;
@@ -119,6 +118,7 @@ export function TillSheet({
   const cannotAfford = !bought && shortByMinor > 0;
   const failure = shown.stage === 'ask' ? shown.failure : undefined;
   const placeable = thing?.placeable === true;
+  const priceMinor = priceOf(item.id) ?? item.priceMinor;
 
   const footer =
     shown.stage === 'receipt' ? (
@@ -183,11 +183,7 @@ export function TillSheet({
       <div className={styles.till}>
         {slot === undefined ? (
           <div className={styles.picture} aria-hidden="true">
-            <ItemThumb
-              kind="prop"
-              id={item.id}
-              fallback={<ItemIcon icon={item.icon} size={40} />}
-            />
+            <ItemThumb kind="prop" id={item.id} fallback={null} large />
           </div>
         ) : (
           <div className={styles.stage}>
@@ -218,7 +214,7 @@ export function TillSheet({
         ) : (
           <div className={styles.priceRow}>
             <Price
-              amountMinor={item.price}
+              amountMinor={priceMinor}
               size="l"
               exact
               tone={cannotAfford ? 'short' : 'plain'}

@@ -1,0 +1,108 @@
+/* The shop's layout. Every colour, size and curve is a kit token. */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-3);
+  padding: calc(var(--rm-sp-3) + env(safe-area-inset-top)) var(--rm-gutter) var(--rm-sp-3);
+}
+
+.title {
+  composes: title from '../../kit/type.module.css';
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.purse {
+  flex: none;
+}
+
+.tabs {
+  padding: 0 var(--rm-gutter);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--rm-sp-4) var(--rm-gutter) calc(var(--rm-sp-8) + env(safe-area-inset-bottom));
+}
+
+/* A few large cards: two across on a phone, more as the screen widens. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rm-sp-3);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  max-width: 1280px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: var(--rm-surface-sunken);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-1);
+  padding: var(--rm-sp-3);
+}
+
+.name {
+  composes: label from '../../kit/type.module.css';
+}
+
+.owned {
+  composes: small from '../../kit/type.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rm-sp-1);
+  color: var(--rm-ok);
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--rm-sp-4);
+  }
+}
+
+@media (max-height: 560px) {
+  .header {
+    padding-top: calc(var(--rm-sp-2) + env(safe-area-inset-top));
+    padding-bottom: var(--rm-sp-2);
+  }
+
+  .picture {
+    aspect-ratio: 16 / 9;
+  }
+}

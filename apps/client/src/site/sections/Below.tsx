@@ -13,6 +13,7 @@ import { EarlyAccess } from './EarlyAccess.tsx';
 import { FaqBlock } from './FaqBlock.tsx';
 import { Final } from './Final.tsx';
 import { Flat } from './Flat.tsx';
+import { Gameplay } from './Gameplay.tsx';
 import { News } from './News.tsx';
 import { Race } from './Race.tsx';
 import { Together } from './Together.tsx';
@@ -25,6 +26,7 @@ const SECTIONS = [
   Day,
   Race,
   WorldExplorer,
+  Gameplay,
   Together,
   Coming,
   Tomorrow,

@@ -31,7 +31,7 @@ A story that is not true that day comes off the page (`copy/story.ts`), or waits
 
 ## Length (22 December, 390x844)
 
-24,444 px became 14,417: 29 screens to 17. The calendar tears itself in one screen instead of being scrolled through; the clips are off the page (a53532b88, which can be undone alone); the rota keeps four hours; a phone's stairwell stops at three floors, and a desk's still has four; the box under the hero is a desk's only.
+24,444 px became 14,417: 29 screens to 17. The calendar tears itself in one screen instead of being scrolled through; the clips came off and went back on the same day, because the founder wants more of the game seen moving; the rota keeps four hours; a phone's stairwell stops at three floors, and a desk's still has four; the box under the hero is a desk's only.
 
 On a phone held upright a section no longer leaves a clock bar's height of blank floor at its foot. `landing.spec.ts` holds instead that whatever a section opens on is clear of the bar, and so is the foot of the page.
 

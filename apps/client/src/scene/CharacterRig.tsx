@@ -42,6 +42,7 @@ import {
   MODEL_ARRIVAL,
   BED_BEATS,
   BED_IN_SECONDS,
+  BED_STEPS,
   bedClips,
   seatBody,
   MOVEMENT,
@@ -129,6 +130,7 @@ import {
   type BedRest,
   type Point,
 } from './bedStage.ts';
+import { createFoot, reachFoot, stepFoot, type FootAim } from './footPlant.ts';
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
@@ -901,6 +903,11 @@ function tiltOf(hips: Object3D, head: Object3D): number {
 /** A late model's fade-in, and a little over. */
 const BODY_ARRIVED_S = MODEL_ARRIVAL.fadeMs / 1000 + 0.25;
 const UPWARD = new Vector3(0, 1, 0);
+const bodyTurn = new Quaternion();
+const bodyAhead = new Vector3();
+const footAt = new Vector3();
+const footGoal = new Vector3();
+const footAim: FootAim = { x: 0, z: 0, lift: 0 };
 const ACROSS_BED = new Vector3(1, 0, 0);
 const bedTurn = new Quaternion();
 const shift = new Vector3();
@@ -913,6 +920,7 @@ interface BedBoneSet {
   readonly crown: Object3D;
   readonly knees: readonly Object3D[];
   readonly ankles: readonly Object3D[];
+  readonly thighs: readonly Object3D[];
 }
 
 function findBedBones(root: Object3D): BedBoneSet | null {
@@ -930,6 +938,7 @@ function findBedBones(root: Object3D): BedBoneSet | null {
     crown: bone('HeadTop_End') ?? head,
     knees: present([bone('LeftLeg'), bone('RightLeg')]),
     ankles: present([bone('LeftFoot'), bone('RightFoot')]),
+    thighs: present([bone('LeftUpLeg'), bone('RightUpLeg')]),
   };
 }
 
@@ -1065,6 +1074,15 @@ export function CharacterRig({
   /** Whether he has been read since he fell still, and how far up him the cover is drawn. */
   const readAsleep = useRef(false);
   const coverUp = useRef(0);
+  /** His two feet on the way round to the bedside, and how far in he was last frame. */
+  const feet = useMemo(() => [createFoot(), createFoot()] as const, []);
+  const lastIn = useRef(0);
+  /** The leg bones as the clip left them, to put back before the next frame's clip. */
+  const legsWere = useRef<{ bone: Object3D; turn: Quaternion }[]>([]);
+  useFrame(() => {
+    for (const { bone, turn } of legsWere.current) bone.quaternion.copy(turn);
+    legsWere.current.length = 0;
+  }, -1);
   /** Seconds his bones have been there to read. */
   const bodyFor = useRef(0);
   /** His ankle over his sole, read while he still stands. */
@@ -1247,6 +1265,48 @@ export function CharacterRig({
             REST.bed.slopeMost,
           );
         }
+        /*
+         * His feet, round to the bedside: each planted where it was put, or
+         * stepping to where his body now wants it (`footPlant.ts`).
+         */
+        const stepping =
+          1 - MathUtils.smoothstep(k, BED_BEATS.crouched, BED_BEATS.crouched + BED_STEPS.liftOff);
+        if (bones !== null && room !== null && stepping > 0 && bones.thighs.length === 2) {
+          g.updateMatrixWorld(true);
+          tipper.getWorldQuaternion(bodyTurn);
+          bodyAhead.set(0, 0, 1).applyQuaternion(bodyTurn);
+          const firstFoot = plan.side === 1 ? 0 : 1;
+          for (let i = 0; i < 2; i += 1) {
+            const thigh = bones.thighs[i];
+            const shin = bones.knees[i];
+            const ankle = bones.ankles[i];
+            const foot = feet[i];
+            if (!thigh || !shin || !ankle || !foot) continue;
+            room.worldToLocal(ankle.getWorldPosition(footAt));
+            stepFoot(
+              foot,
+              i === firstFoot ? BED_STEPS.first : BED_STEPS.second,
+              k,
+              lastIn.current,
+              footAt,
+              footAim,
+            );
+            footGoal.set(
+              MathUtils.lerp(footAt.x, footAim.x, stepping),
+              MathUtils.lerp(footAt.y, ankleM.current + footAim.lift * REST.bed.stepLiftM, stepping),
+              MathUtils.lerp(footAt.z, footAim.z, stepping),
+            );
+            room.localToWorld(footGoal);
+            legsWere.current.push(
+              { bone: thigh, turn: thigh.quaternion.clone() },
+              { bone: shin, turn: shin.quaternion.clone() },
+            );
+            reachFoot(thigh, shin, ankle, footGoal, bodyAhead);
+          }
+        } else {
+          for (const foot of feet) foot.down = false;
+        }
+        lastIn.current = k;
         if (bones === null || room === null) {
           /* No body yet: his shadow waits where the held point will be. */
           tipper.position

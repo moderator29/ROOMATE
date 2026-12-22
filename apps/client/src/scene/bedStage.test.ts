@@ -73,8 +73,8 @@ describe('getting into bed', () => {
 
   it('sits on the edge with his backside on the mattress, not over it', () => {
     const { bones } = bodyAt(plan, BED_BEATS.up);
-    expect(bones.hips.x).toBeLessThan(bed.head.x + plan.half);
-    expect(bones.hips.x).toBeGreaterThan(bed.head.x);
+    /* On the very edge, so his legs hang over the side of it. */
+    expect(Math.abs(bones.hips.x - (bed.head.x + plan.half))).toBeLessThan(0.08);
     expect(bones.hips.y - body.seat).toBeCloseTo(plan.mattressY - REST.bed.sinkM, 5);
   });
 
@@ -105,8 +105,11 @@ describe('getting into bed', () => {
     expect(left.side).toBe(-right.side);
     const front = (p: BedPlan): Vector3 =>
       new Vector3(0, 0, 1).applyQuaternion(bedMoment(p, standing, 1, createBedMoment()).turn);
-    expect(front(left).x).toBeGreaterThan(0.9);
-    expect(front(right).x).toBeLessThan(-0.9);
+    expect(front(left).x).toBeGreaterThan(0.8);
+    expect(front(right).x).toBeLessThan(-0.8);
+    /* And up a little, never down into the pillow. */
+    expect(front(left).y).toBeGreaterThan(0.2);
+    expect(front(right).y).toBeGreaterThan(0.2);
   });
 
   it('never jumps between two frames, in or out', () => {

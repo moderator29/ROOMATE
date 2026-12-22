@@ -29,6 +29,7 @@ export interface DrapeTuning {
   readonly sag: number;
   readonly fall: number;
   readonly squash: number;
+  readonly settle: number;
   readonly edgeBlend: number;
   readonly fold: { readonly depth: number; readonly roll: number; readonly slope: number };
   readonly colour: string;
@@ -218,6 +219,33 @@ export function drapeHeights(grid: DrapeGrid, t: DrapeTuning): Float32Array {
         }
         const k = r * nx + i;
         next[k] = Math.max(sum / count - t.sag, need[k] ?? 0);
+      }
+    }
+    h = Float32Array.from(next);
+  }
+  /*
+   * Then one form. Below the turned edge he is not drawn, so the cloth need
+   * not clear every paw and knee of him there: it is smoothed freely into a
+   * ridge along his line, and held to his real shape only at the edge.
+   */
+  for (let pass = 0; pass < t.settle; pass++) {
+    for (let r = 0; r < nz; r++) {
+      const held = (squashAt(grid, t, r) - t.squash) / Math.max(1e-6, 1 - t.squash);
+      for (let i = 0; i < nx; i++) {
+        let sum = 0;
+        let count = 0;
+        for (let a = -1; a <= 1; a++) {
+          for (let b = -1; b <= 1; b++) {
+            const rr = r + a;
+            const ii = i + b;
+            if (rr < 0 || rr >= nz || ii < 0 || ii >= nx) continue;
+            sum += h[rr * nx + ii] ?? 0;
+            count++;
+          }
+        }
+        const k = r * nx + i;
+        const now = h[k] ?? 0;
+        next[k] = Math.max(t.thick, now + (sum / count - now) * (1 - held));
       }
     }
     h = Float32Array.from(next);

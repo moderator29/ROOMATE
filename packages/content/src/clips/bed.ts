@@ -32,10 +32,29 @@ export const BED_BEATS = {
   up: 0.32,
   /** The stretch done, a paw planted towards the pillow. */
   sat: 0.5,
+  /** Legs up, lowered onto his elbow; and how long he rests on it. */
+  elbow: 0.655,
+  elbowHeld: 0.7,
   /** Laid over on his side, legs up, curled. */
   over: 0.82,
   /** Nestled, and the cover up. */
   done: 1,
+} as const;
+
+/**
+ * The steps round to the bedside, as shares of the whole: when each foot is
+ * in the air. The foot on the pillow's side goes first, then the other, then
+ * the first again to bring them level. Between steps a foot stays where it
+ * was put (`scene/footPlant.ts`); they leave the floor for good `liftOff`
+ * after the crouch.
+ */
+export const BED_STEPS = {
+  first: [
+    [0.004, 0.046],
+    [0.09, 0.136],
+  ],
+  second: [[0.046, 0.09]],
+  liftOff: 0.03,
 } as const;
 
 /** The seconds the keys are written across; the rig scrubs it, so this is only its length. */
@@ -76,12 +95,13 @@ const ON_EDGE: KeyPose = {
   lFore: { dir: [0.2, -0.97, -0.1] },
   rArm: { dir: [-0.62, -0.74, -0.25] },
   rFore: { dir: [-0.2, -0.97, -0.1] },
-  lThigh: { x: -84, z: 8 },
-  rThigh: { x: -84, z: -8 },
-  lShin: { x: 88 },
-  rShin: { x: 88 },
-  lFoot: { x: 14 },
-  rFoot: { x: 14 },
+  /* Knees a little lower than his hips and his shins straight down: legs that hang, however short. */
+  lThigh: { x: -66, z: 8 },
+  rThigh: { x: -66, z: -8 },
+  lShin: { x: 68 },
+  rShin: { x: 68 },
+  lFoot: { x: 18 },
+  rFoot: { x: 18 },
 };
 
 const at = (share: number): number => share * BED_IN_SECONDS;
@@ -92,19 +112,9 @@ const BED_IN: AuthoredClipDef = {
   loop: false,
   keys: [
     k(0, STAND),
-    /* Two small steps as he turns his back to the bed. */
-    k(at(0.045), STAND, {
-      spine: { x: 4, y: -8 },
-      head: { y: -22, x: 4 },
-      lThigh: { x: -30 },
-      lShin: { x: 46 },
-    }),
-    k(at(0.095), STAND, {
-      spine: { x: 4, y: -4 },
-      head: { y: -26, x: 6 },
-      rThigh: { x: -30 },
-      rShin: { x: 46 },
-    }),
+    /* Three small steps round as he turns his back to the bed: his feet are placed by the rig (`BED_STEPS`). */
+    k(at(0.045), STAND, { spine: { x: 5, y: -8 }, head: { y: -22, x: 4 } }),
+    k(at(0.095), STAND, { spine: { x: 5, y: -4 }, head: { y: -26, x: 6 } }),
     k(at(BED_BEATS.backed), STAND, { head: { y: -18, x: 8 }, spine: { x: 6 } }),
     /* Down, paws reaching back for the mattress. */
     k(at(BED_BEATS.crouched), STAND, {
@@ -170,29 +180,52 @@ const BED_IN: AuthoredClipDef = {
       rArm: { dir: [-0.5, -0.7, 0.5] },
       rFore: { dir: [-0.1, -0.5, 0.86] },
     }),
-    /* Over on his elbow, the legs coming up off the edge. */
-    k(at(0.62), ON_EDGE, {
-      spine: { x: 10, z: -12 },
-      chest: { x: 6, z: -6 },
-      head: { x: 6, y: 14, z: 10 },
-      lArm: { dir: [0.75, -0.1, 0.65] },
-      lFore: { dir: [0.1, 0.6, 0.79] },
-      rArm: { dir: [-0.1, -0.5, 0.86] },
-      rFore: { dir: [0.4, -0.2, 0.9] },
-      lThigh: { x: -70, z: 4 },
-      rThigh: { x: -62, z: 0 },
-      lShin: { x: 70 },
-      rShin: { x: 48 },
+    /* The legs come up first, his body still nearly upright over them. */
+    k(at(0.575), ON_EDGE, {
+      spine: { x: 8, z: 6 },
+      chest: { x: 4, z: 4 },
+      neck: { z: 6 },
+      head: { x: 2, y: 16, z: 12 },
+      lArm: { dir: [0.9, -0.4, 0.15] },
+      lFore: { dir: [0.5, -0.6, 0.62] },
+      rArm: { dir: [-0.3, -0.6, 0.74] },
+      rFore: { dir: [0.2, -0.3, 0.93] },
+      lThigh: { x: -74, z: 4 },
+      rThigh: { x: -70, z: 0 },
+      lShin: { x: 66 },
+      rShin: { x: 50 },
       lFoot: { x: 20 },
       rFoot: { x: 24 },
     }),
-    k(at(0.73), CURLED, {
-      spine: { x: 12, z: -8 },
-      head: { x: 4, z: 8, y: 8 },
-      rArm: { dir: [0.1, -0.4, 0.91] },
-      rFore: { dir: [0.5, 0.2, 0.84] },
-      rThigh: { x: -58, z: 4 },
-      rShin: { x: 60 },
+    /* Down onto his elbow: the forearm along the mattress, his head held up off it. */
+    k(at(BED_BEATS.elbow), CURLED, {
+      spine: { x: 10, z: 8 },
+      chest: { x: 6, z: 6 },
+      neck: { x: 0, z: 12 },
+      head: { x: 0, y: 10, z: 20 },
+      lArm: { dir: [0.79, -0.6, 0.12] },
+      lFore: { dir: [0.2, -0.1, 0.97] },
+      rArm: { dir: [-0.15, -0.55, 0.82] },
+      rFore: { dir: [0.35, 0.1, 0.93] },
+      rThigh: { x: -62, z: 6 },
+      rShin: { x: 66 },
+    }),
+    k(at(BED_BEATS.elbowHeld), CURLED, {
+      spine: { x: 10, z: 6 },
+      chest: { x: 6, z: 4 },
+      neck: { x: 0, z: 12 },
+      head: { x: 2, y: 8, z: 18 },
+      lArm: { dir: [0.72, -0.5, 0.3] },
+      lFore: { dir: [0.1, 0.1, 0.99] },
+      rArm: { dir: [0.0, -0.5, 0.87] },
+      rFore: { dir: [0.4, 0.2, 0.9] },
+    }),
+    /* The elbow slides out from under him and his head follows it down. */
+    k(at(0.765), CURLED, {
+      neck: { x: 2, z: 10 },
+      head: { x: 2, y: 6, z: 16 },
+      lArm: { dir: [0.4, 0.0, 0.92] },
+      lFore: { dir: [-0.05, 0.6, 0.8] },
     }),
     /* Down: the head still a little off the pillow. */
     k(at(BED_BEATS.over), CURLED, { head: { x: 4, z: 2, y: 6 } }),

@@ -1,0 +1,161 @@
+/**
+ * Feet that stay where they are put.
+ *
+ * A body eased from one spot to another with its legs still is a slide: the
+ * founder's word for it. Here each foot is either planted (held at one point
+ * on the floor while the body moves over it) or stepping (carried in an arc
+ * from where it was planted to where the body now wants it). `stepFoot` is
+ * the rule, pure numbers; `reachFoot` bends one leg so its ankle is at the
+ * point the rule gives. The rig uses them for the steps round to the bedside
+ * (`bedStage.ts`), and anything else that moves a standing body a short way
+ * can do the same.
+ */
+
+import { Quaternion, Vector3, type Object3D } from 'three';
+
+export interface FootState {
+  /** Where it is planted, or where its step has got to. */
+  x: number;
+  z: number;
+  /** Whether it has been put down at all yet. */
+  down: boolean;
+  stepping: boolean;
+  fromX: number;
+  fromZ: number;
+}
+
+export function createFoot(): FootState {
+  return { x: 0, z: 0, down: false, stepping: false, fromX: 0, fromZ: 0 };
+}
+
+export interface FootAim {
+  x: number;
+  z: number;
+  /** 0 on the floor, 1 at the top of its step. */
+  lift: number;
+}
+
+/** A step: between these two points of whatever drives it, the foot is in the air. */
+export type StepWindow = readonly [from: number, to: number];
+
+const ease = (t: number): number => t * t * (3 - 2 * t);
+
+/**
+ * Where one foot should be. `at` is how far along the move the body is and
+ * `was` where it was last frame (the move may run backwards); `natural` is
+ * where the foot would be if it simply hung under the body. Outside its
+ * windows the foot does not move, whatever the body does.
+ */
+export function stepFoot(
+  foot: FootState,
+  windows: readonly StepWindow[],
+  at: number,
+  was: number,
+  natural: { readonly x: number; readonly z: number },
+  aim: FootAim,
+): FootAim {
+  if (!foot.down) {
+    foot.down = true;
+    foot.stepping = false;
+    foot.x = natural.x;
+    foot.z = natural.z;
+  }
+  const forwards = at >= was;
+  const lo = Math.min(at, was);
+  const hi = Math.max(at, was);
+  let lift = 0;
+  let inAir = false;
+  for (const [from, to] of windows) {
+    if (at > from && at < to) {
+      if (!foot.stepping) {
+        foot.stepping = true;
+        foot.fromX = foot.x;
+        foot.fromZ = foot.z;
+      }
+      const u = forwards ? (at - from) / (to - from) : (to - at) / (to - from);
+      const e = ease(u);
+      foot.x = foot.fromX + (natural.x - foot.fromX) * e;
+      foot.z = foot.fromZ + (natural.z - foot.fromZ) * e;
+      lift = Math.sin(u * Math.PI);
+      inAir = true;
+    } else if (lo <= from && hi >= to) {
+      /* A frame so long the whole step went by in it: it lands where it would have. */
+      foot.x = natural.x;
+      foot.z = natural.z;
+    }
+  }
+  if (!inAir && foot.stepping) {
+    /* Down: under the body as it is now, and there it stays. */
+    foot.stepping = false;
+    foot.x = natural.x;
+    foot.z = natural.z;
+  }
+  aim.x = foot.x;
+  aim.z = foot.z;
+  aim.lift = lift;
+  return aim;
+}
+
+const hip = new Vector3();
+const knee = new Vector3();
+const ankle = new Vector3();
+const reach = new Vector3();
+const pole = new Vector3();
+const bent = new Vector3();
+const before = new Vector3();
+const after = new Vector3();
+const turn = new Quaternion();
+const world = new Quaternion();
+const parent = new Quaternion();
+
+/** Turns `bone` in the world so that `before` (a direction out of it) becomes `after`. */
+function swing(bone: Object3D): void {
+  if (before.lengthSq() < 1e-10 || after.lengthSq() < 1e-10) return;
+  turn.setFromUnitVectors(before.normalize(), after.normalize());
+  bone.getWorldQuaternion(world);
+  world.premultiply(turn);
+  if (bone.parent === null) bone.quaternion.copy(world);
+  else bone.quaternion.copy(bone.parent.getWorldQuaternion(parent).invert().multiply(world));
+  bone.updateWorldMatrix(false, true);
+}
+
+/**
+ * Bends one leg so its ankle is at `target` (the world's metres), the knee
+ * towards `ahead`. A target further than the leg is reached for, straight.
+ * World matrices must be current; the leg's own are left current.
+ */
+export function reachFoot(
+  thigh: Object3D,
+  shin: Object3D,
+  foot: Object3D,
+  target: Vector3,
+  ahead: Vector3,
+): void {
+  thigh.getWorldPosition(hip);
+  shin.getWorldPosition(knee);
+  foot.getWorldPosition(ankle);
+  const upper = hip.distanceTo(knee);
+  const lower = knee.distanceTo(ankle);
+  reach.copy(target).sub(hip);
+  const far = reach.length();
+  if (far < 1e-6 || upper < 1e-6 || lower < 1e-6) return;
+  reach.divideScalar(far);
+  const d = Math.min(Math.max(far, Math.abs(upper - lower) + 1e-3), upper + lower - 1e-3);
+  const along = (upper * upper - lower * lower + d * d) / (2 * d);
+  const out = Math.sqrt(Math.max(0, upper * upper - along * along));
+  pole.copy(ahead).addScaledVector(reach, -ahead.dot(reach));
+  if (pole.lengthSq() < 1e-8) {
+    pole.copy(knee).sub(hip);
+    pole.addScaledVector(reach, -pole.dot(reach));
+  }
+  pole.normalize();
+  bent.copy(hip).addScaledVector(reach, along).addScaledVector(pole, out);
+  before.copy(knee).sub(hip);
+  after.copy(bent).sub(hip);
+  swing(thigh);
+  shin.getWorldPosition(knee);
+  foot.getWorldPosition(ankle);
+  before.copy(ankle).sub(knee);
+  after.copy(hip).addScaledVector(reach, d).sub(knee);
+  swing(shin);
+}

@@ -98,6 +98,8 @@ export interface BedMoment {
   lift: number;
   /** The arc of the hop onto the edge, 0 to 1 and back. */
   hop: number;
+  /** Metres his hips drop while he steps round, so a planted leg can reach. */
+  dip: number;
   /** 0 upright, 1 lying. */
   lying: number;
   /** 0 with his legs hanging over the edge, 1 with them up on the mattress. */
@@ -114,6 +116,7 @@ export function createBedMoment(): BedMoment {
     z: 0,
     lift: 0,
     hop: 0,
+    dip: 0,
     lying: 0,
     legsUp: 0,
     cover: 0,
@@ -154,7 +157,14 @@ export function bedMoment(
   const B = BED_BEATS;
   const backing = smooth(0, B.backed, k);
   const mounting = smooth(B.crouched, B.up, k);
-  const lying = smooth(B.sat, B.over, k);
+  /* Half over onto his elbow, a beat on it, then down. */
+  const onElbow = REST.bed.elbowLean;
+  const lying =
+    k <= B.elbow
+      ? onElbow * smooth(B.sat, B.elbow, k)
+      : k <= B.elbowHeld
+        ? mix(onElbow, onElbow + 0.05, (k - B.elbow) / (B.elbowHeld - B.elbow))
+        : mix(onElbow + 0.05, 1, smooth(B.elbowHeld, B.over, k));
   stood.setFromAxisAngle(UP, from.facing);
   outward.setFromAxisAngle(UP, plan.outFacing);
   lyingTurn(plan, laid);
@@ -170,8 +180,9 @@ export function bedMoment(
   moment.lift = mounting;
   const hopping = Math.min(1, Math.max(0, (k - B.crouched) / (B.up - B.crouched)));
   moment.hop = Math.sin(hopping * Math.PI);
+  moment.dip = REST.bed.stepDipM * smooth(0, 0.03, k) * (1 - mounting);
   moment.lying = lying;
-  moment.legsUp = smooth(mix(B.sat, B.over, 0.4), B.over, k);
+  moment.legsUp = smooth(B.elbowHeld, B.over, k);
   moment.cover = smooth(1 - REST.bed.coverShare, 1, k);
   return moment;
 }
@@ -202,7 +213,7 @@ export function bedBody(body: SeatBody, girth: number, height: number, ankle: nu
   const side = body.lap[0] ?? 0.25;
   return {
     ankle,
-    seat: REST.sitHipOverSeatM * height,
+    seat: (REST.sitHipOverSeatM - REST.bed.seatSinkM) * height,
     hipSide: side * REST.bed.hipSideShare * girth,
     chestSide: side * REST.bed.chestSideShare * girth,
     headSide: body.head * REST.bed.headSideShare * girth,
@@ -261,6 +272,7 @@ export function bedShift(
   for (const ankle of bones.ankles) {
     onBed = Math.min(onBed, over(ankle, REST.bed.footM, bed, legsUp));
   }
-  const dy = mix(-onFloor, -onBed, moment.lift) + moment.hop * REST.bed.hopM * (1 - lying);
+  const dy =
+    mix(-onFloor, -onBed, moment.lift) + moment.hop * REST.bed.hopM * (1 - lying) - moment.dip;
   return into.set(moment.x - pinX, dy, moment.z - pinZ);
 }

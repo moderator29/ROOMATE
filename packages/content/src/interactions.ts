@@ -152,14 +152,16 @@ export const REST = {
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
      * raccoon lies under low hills rather than a block his own depth.
      */
-    squash: 0.62,
+    squash: 0.5,
+    /** Passes that smooth it into one form where he is not drawn under it. */
+    settle: 14,
     /** Metres below the turned edge over which the cloth comes down to that share. */
     edgeBlend: 0.3,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
     /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
-    fold: { depth: 0.08, roll: 0.018, slope: 0.9 },
+    fold: { depth: 0.08, roll: 0.018, slope: 0.3 },
     /** The bed's own bedding, turned back up over him: the made bed's colours. */
     colour: '#e7e4e1',
     sheetColour: '#f6f4f0',
@@ -176,13 +178,17 @@ export const REST = {
     /** Stood with his back to the bed: his hip bone this far outside its edge. */
     standOffM: 0.26,
     /** Sat on the edge: his hip bone this far in from it. */
-    edgeInM: 0.04,
+    edgeInM: -0.03,
+    /** Sat on the edge, how far his backside sinks into the mattress. */
+    seatSinkM: 0.04,
+    /** How far over he is when he rests on his elbow, nought upright to one lying. */
+    elbowLean: 0.56,
     /** Half a bed's width where the frame does not say: a single. */
     halfAcrossM: 0.5,
     /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */
     hipFromHeadShare: 0.4,
     /** How far onto his side he lies, degrees: under 90 keeps his face a little up. */
-    rollDegrees: 76,
+    rollDegrees: 62,
     /** The pillow's top over the mattress, squashed under a head. */
     pillowM: 0.07,
     /** How far a body sinks into bedding. */
@@ -203,6 +209,9 @@ export const REST = {
     slopeGuess: 0.3,
     slopeGain: 0.6,
     slopeMost: 0.6,
+    /** Stepping round to the bedside: how high a foot lifts, and how far his hips drop so his legs can reach. */
+    stepLiftM: 0.045,
+    stepDipM: 0.035,
     /** How high the hop over the edge of the mattress goes. */
     hopM: 0.07,
     /** Lying, the middle of his head is this far from the pillow's point towards the side he faces. */

@@ -3,7 +3,7 @@
  * `tools/render/thresholds/entrances/`.
  */
 
-import { AIRPORT, GLASSWHARF, HOSPITAL, SEED_DISTRICT } from '../city/places.js';
+import { AIRPORT, GLASSWHARF, HOSPITAL, SEED_DISTRICT, THE_GREEN } from '../city/places.js';
 import { SQUARE_PLACE } from '../city/square.js';
 import type { Entrance } from './types.js';
 
@@ -63,5 +63,13 @@ export const TRAVEL_ENTRANCES = {
     leaves: 2,
     opens: 'swing',
     ground: '#c9ab95',
+  },
+  /** The park's iron gates between brick piers, its name on a painted board over them. */
+  'the-green': {
+    place: THE_GREEN,
+    opening: { x: 0.3962, y: 0.5064, width: 0.2077, height: 0.3013 },
+    leaves: 2,
+    opens: 'swing',
+    ground: '#a9b0a0',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

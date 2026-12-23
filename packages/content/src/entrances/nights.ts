@@ -9,6 +9,7 @@ import {
   SHOWROOM,
   SOCIAL_VENUE,
 } from '../city/places.js';
+import { KEYHOLE_PLACE } from '../landlord/places.js';
 import type { Entrance } from './types.js';
 
 export const NIGHTS_ENTRANCES = {
@@ -67,5 +68,13 @@ export const NIGHTS_ENTRANCES = {
     leaves: 1,
     opens: 'slide',
     ground: '#988374',
+  },
+  /** A gabled green shopfront between brick houses, a brass keyhole cut through the door. */
+  keyhole: {
+    place: KEYHOLE_PLACE,
+    opening: { x: 0.3885, y: 0.5577, width: 0.08, height: 0.2885 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#b0a08c',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

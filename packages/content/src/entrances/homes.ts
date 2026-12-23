@@ -1,7 +1,13 @@
 /** Homes, halls and landings. Pictures: `tools/render/thresholds/entrances/homes.py`. */
 
 import { GROUND_FLOOR, HOME_FLOOR } from '../city/places.js';
-import { GLASSHOUSE_PLACE, NUMBER_4_GROUND } from '../homes/places.js';
+import {
+  GLASSHOUSE_PLACE,
+  NUMBER_4_GROUND,
+  TERN_12A,
+  TERN_HOUSE_PLACE,
+  TERN_TWELFTH,
+} from '../homes/places.js';
 import { LANDLORD_HOME_PLACE } from '../landlord/places.js';
 import type { Entrance } from './types.js';
 
@@ -45,5 +51,29 @@ export const HOMES_ENTRANCES = {
     leaves: 1,
     opens: 'slide',
     ground: '#a57f58',
+  },
+  /** A walnut door the height of the wall, a line of light beside it, 12A on the stone. */
+  'studio-12a': {
+    place: TERN_12A,
+    opening: { x: 0.393, y: 0.2442, width: 0.1302, height: 0.5523 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#a18d74',
+  },
+  /** Tern House's lift at the twelfth floor, the city at evening through the window beside it. */
+  'tern-house-twelfth': {
+    place: TERN_TWELFTH,
+    opening: { x: 0.368, y: 0.4333, width: 0.124, height: 0.375 },
+    leaves: 2,
+    opens: 'slide',
+    ground: '#a07c63',
+  },
+  /** A tower's portico of tall bronze fins on the quay, the lobby behind its glass. */
+  'tern-house': {
+    place: TERN_HOUSE_PLACE,
+    opening: { x: 0.4, y: 0.4889, width: 0.2, height: 0.3111 },
+    leaves: 2,
+    opens: 'slide',
+    ground: '#8d6f56',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

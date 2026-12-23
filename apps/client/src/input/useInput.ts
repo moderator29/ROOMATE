@@ -84,7 +84,13 @@ export class HeldBasis {
   ) {}
 
   /** `seconds` is the time since the last reading; only a thumb is listened to over time. */
-  worldOf(x: number, z: number, run: boolean, device: InputDevice, seconds = 1 / 60): MoveInput {
+  worldOf(
+    x: number,
+    z: number,
+    run: boolean,
+    device: InputDevice = 'stick',
+    seconds = 1 / 60,
+  ): MoveInput {
     if (x === 0 && z === 0) {
       this.yaw = null;
       this.#thumb.release();

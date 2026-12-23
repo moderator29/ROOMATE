@@ -9,6 +9,10 @@
  *   pnpm rooms:walk ... --hold still         presses once and never moves the thumb: does he keep his line
  *   pnpm rooms:walk ... --hold drift         the same with a hand's own tremble, under two pixels at a time
  *   pnpm rooms:walk ... --steer hand         a whole hand: late, trembling, and pushing further when he drifts
+ *   pnpm rooms:walk ... --stick fixed        with the stick set to Fixed (or Off) in Settings
+ *   pnpm rooms:walk ... --px 30              the thumb that far out; the stick's rim is at 38, and 44 is past it
+ *   pnpm rooms:walk ... --lens never         a trial build's lens, by its name in the address
+ *   pnpm rooms:walk ... --turns              far past the rim and back, and straight to the other side: does he turn
  *   pnpm rooms:walk ... --aside 0.15         starts that far to the side, to walk a leg again
  *
  * The page runs on a steady clock: a thirtieth of a second for each frame it
@@ -20,6 +24,11 @@
  * (`HeldBasis`, client `input/useInput.ts`) and is for looking at rooms.
  * `--steer thumb` pushes to where the place lies in the picture now, and is
  * for looking at the stick.
+ *
+ * A leg passes by a bar and not by arriving: the right rooms, no more frames
+ * than the build before the turning lens took, under half a metre off the way,
+ * and at most two frames against the thumb on open floor. Two and not none: a
+ * hand a fifth of a second late is a frame or two behind a picture that turns.
  *
  * Counts told before 23 December 2026 ("3 of 5") came from a walker that looked
  * only every five or six frames, and are not a player's odds.
@@ -41,29 +50,53 @@ import { FIND_STORE, ROOTS } from '../perf/sceneStore.ts';
 type Spot = readonly [x: number, z: number];
 
 const FRONT: Spot = [0.9, 2.7];
+/** The way in between the sofa and the coffee table, clear of the pouf and the dining table. */
+const BY_THE_SOFA: readonly Spot[] = [
+  [2.4, 3.06],
+  [5.9, 3.06],
+];
 /** Each leg from where it starts; one that starts elsewhere has him set down there. */
 const LEGS: Readonly<Record<string, readonly Spot[]>> = {
-  kitchen: [FRONT, [9.2, 3.2], [10.4, 2.2]],
-  'kitchen-home': [[10.4, 2.2], [9, 4.5], [9, 5.5], [2.38, 5.5], [2.38, 4.4], FRONT],
-  'bedroom-b': [FRONT, [5.86, 4.5], [5.86, 6.5], [5.8, 7.2]],
-  'bedroom-b-home': [[5.86, 6.9], [5.86, 5.5], [2.38, 5.5], [2.38, 4.5], FRONT],
+  kitchen: [FRONT, ...BY_THE_SOFA, [5.9, 1.66], [9, 1.66], [10.4, 2.2]],
+  'kitchen-home': [[10.4, 2.2], [9, 1.66], [9, 4.5], [9, 5.5], [2.38, 5.5], [2.38, 4.4], FRONT],
+  'bedroom-b': [FRONT, ...BY_THE_SOFA, [5.86, 4.5], [5.86, 6.5], [5.8, 7.2]],
+  'bedroom-b-home': [[5.86, 6.8], [5.86, 5.5], [2.38, 5.5], [2.38, 4.5], FRONT],
   bathroom: [FRONT, [2.38, 4.6], [2.38, 5.5], [10.64, 5.5], [10.6, 6.9]],
+  /* The thumb straight at the front door from the living room: it meets the sofa's corner, as many will. */
   'bathroom-home': [[10.6, 6.9], [10.64, 5.5], [5.86, 5.5], [5.86, 4.5], FRONT],
+  'bathroom-home-round': [
+    [10.6, 6.9],
+    [10.64, 5.5],
+    [5.86, 5.5],
+    [5.86, 4.5],
+    [5.9, 3.06],
+    [2.4, 3.06],
+    FRONT,
+  ],
   study: [FRONT, [2.38, 4.6], [2.38, 5.5], [12.9, 5.5], [12.9, 4.4]],
   terrace: [
     [12.9, 4.4],
     [13.4, 2.6],
     [15, 2.5],
-    [16.4, 2.4],
+    [16.3, 2.55],
   ],
   'terrace-home': [
-    [16.4, 2.4],
+    [16.3, 2.55],
     [15, 2.5],
     [12.9, 4.4],
     [12.9, 5.5],
   ],
-  balcony: [FRONT, [5.86, 4.6], [5.86, 5.5], [8.25, 5.5], [8.25, 7.2]],
-  'balcony-home': [[8.25, 7.2], [8.25, 5.5], [9, 5.4], [9, 4.4], FRONT],
+  balcony: [FRONT, ...BY_THE_SOFA, [5.86, 4.6], [5.86, 5.5], [8.25, 5.5], [8.25, 7.2]],
+  'balcony-home': [
+    [8.25, 7.2],
+    [8.25, 5.5],
+    [9, 5.4],
+    [9, 4.45],
+    [5.9, 4.45],
+    [5.9, 3.06],
+    [2.4, 3.06],
+    FRONT,
+  ],
   'bedroom-c': [
     [2.38, 5.5],
     [12.9, 5.5],
@@ -72,15 +105,18 @@ const LEGS: Readonly<Record<string, readonly Spot[]>> = {
   ],
   dressing: [
     [13.7, 6.8],
-    [14.4, 7.63],
+    [13.9, 7.5],
     [15.4, 7.63],
+    [15.5, 6.9],
     [16.4, 6.6],
   ],
   'dressing-home': [
     [16.4, 6.6],
+    [15.5, 6.9],
     [15.4, 7.63],
-    [14.4, 7.63],
-    [13.6, 6.6],
+    [13.9, 7.5],
+    [13.6, 6.8],
+    [12.9, 6.5],
     [12.9, 5.5],
   ],
   'bedroom-a': [FRONT, [2.38, 4.6], [2.38, 6.5], [2.4, 7.5], [2.38, 6.4], [2.38, 4.5], FRONT],
@@ -138,12 +174,25 @@ interface Now extends Frame {
   readonly card: boolean;
 }
 
+/** The stick as a player set it, written into the seeded profile before the game reads it. */
+const STICK_SET = `(() => {
+  const all = Object.keys(localStorage).filter((key) => key.startsWith('roomate.profile'));
+  for (const key of all) {
+    const profile = JSON.parse(localStorage.getItem(key));
+    profile.settings.stickMode = ${JSON.stringify(flag('stick') ?? 'move')};
+    localStorage.setItem(key, JSON.stringify(profile));
+  }
+})()`;
+
+/** For a trial build that takes its lens from the address. */
+const LENS = flag('lens') === undefined ? '' : `&lens=${String(flag('lens'))}`;
+
 const DEG = Math.PI / 180;
 /** Past this the game takes a held stick's direction from the lens again. */
 const REAIM = Math.PI / 5;
 const RUN_PX = 44;
 /** Half out, he walks. */
-const THUMB_PX = flag('pace') === 'walk' ? 24 : RUN_PX;
+const THUMB_PX = Number(flag('px') ?? (flag('pace') === 'walk' ? 24 : RUN_PX));
 const THERE_M = 0.22;
 /** Held a second with less than this to show for it, he is stopped. */
 const STOPPED_M = 0.06;
@@ -226,6 +275,15 @@ class Thumb {
     if (!isWalkable(to.x, to.z, MOVEMENT.radius + 0.12, OBSTACLES)) return;
     const off = wrap(Math.atan2(to.x - from.x, to.z - from.z) - this.angle - this.held);
     if (Math.abs(off) < REAIM) this.held += off * 0.5;
+  }
+
+  /** Straight to a spot this far out on the first push's line; behind the start when less than 0. */
+  async slide(px: number): Promise<void> {
+    await this.touch(
+      'touchMove',
+      this.home[0] - Math.sin(this.angle) * px,
+      this.home[1] - Math.cos(this.angle) * px,
+    );
   }
 
   /** The thumb where it is, moved by a hand's tremble and no more. */
@@ -572,6 +630,60 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
   }
 }
 
+/** Frames until he goes the other way: a third of a second is at once. */
+const AT_ONCE_FRAMES = 10;
+
+/**
+ * What a stick that follows must not lose. Far past the rim and part of the
+ * way back is the other side of a centre that came along; and a thumb put
+ * straight to the other side turns him whatever the centre did.
+ */
+async function turns(page: Page, say: (line: string) => void, fresh: () => Thumb) {
+  const tries = [
+    ['far past the rim (120 px) and back to 40', [44, 70, 95, 120], [100, 80, 60, 40]],
+    ['a full reversal, 44 px to the other side', [44], [-44]],
+    ['a full reversal inside the rim, 30 px', [30], [-30]],
+  ] as const;
+  for (const [name, out, back] of tries) {
+    await page.evaluate('window.__roomatePlace(6.4, 5.5, 1.57)');
+    await pass(page, 45);
+    const thumb = fresh();
+    const start = await look(page);
+    await thumb.push(Math.PI / 2, start.yaw, 1);
+    for (const px of out) {
+      await thumb.slide(px);
+      await pass(page, 2);
+    }
+    await pass(page, 14);
+    const before = await look(page);
+    for (const px of back) {
+      await thumb.slide(px);
+      await pass(page, 1);
+    }
+    let was = await look(page);
+    let frames = 0;
+    for (; frames < 45; frames += 1) {
+      await pass(page, 1);
+      const he = await look(page);
+      if (he.x - was.x < -0.03) break;
+      was = he;
+    }
+    const lens = Math.abs(wrap(was.yaw - start.yaw)) / DEG;
+    say(
+      `${frames <= AT_ONCE_FRAMES ? 'PASS' : 'FAIL'} ${name}: ` +
+        `${frames < 45 ? `went the other way ${String(frames)} frames after` : 'never went the other way'}, ` +
+        `having gone ${(before.x - start.x).toFixed(1)} m out; the lens turned ${lens.toFixed(0)} deg`,
+    );
+    await thumb.lift();
+    await pass(page, 20);
+  }
+}
+
+/** The bar: 150 frames for the bathroom leg's 13 m, and as many for each metre of any other. */
+const FRAMES_A_METRE = 11.6;
+const OFF_BAR_M = 0.5;
+const AGAINST_BAR = 2;
+
 async function walkLeg(name: string, url: string, out: string): Promise<void> {
   const [start, ...stops] = LEGS[name] ?? [];
   if (start === undefined) throw new Error(`No leg called ${name}: ${Object.keys(LEGS).join(' ')}`);
@@ -592,8 +704,9 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     page.on('pageerror', (error) => {
       say(`  ERROR ${error.message}`);
     });
-    for (const script of [ROOTS, STEADY, seedScript('medium')]) await page.addInitScript(script);
-    await page.goto(`${url}/?debug=1&hour=${flag('hour') ?? '13'}#play`);
+    for (const script of [ROOTS, STEADY, seedScript('medium'), STICK_SET])
+      await page.addInitScript(script);
+    await page.goto(`${url}/?debug=1&hour=${flag('hour') ?? '13'}${LENS}#play`);
     await page.waitForFunction(
       'window.__roomatePerf?.x > 0 && !document.querySelector(\'[data-testid="flat-curtain"],[data-testid="scene-loading"],[data-testid="front-loading"]\')',
       undefined,
@@ -610,11 +723,27 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
 
     const pad = await page.locator('[data-testid="joystick"]').boundingBox();
     if (pad === null) throw new Error('no stick on the glass');
-    const thumb = new Thumb(
-      await context.newCDPSession(page),
-      [pad.x + Math.min(66, pad.width / 2), pad.y + pad.height - 66],
-      !BY_EYE,
+    const mode = await page.locator('[data-testid="joystick"]').getAttribute('data-mode');
+    /* A fixed stick has a middle of its own, and a push is measured from it. */
+    const own =
+      mode === 'fixed' ? await page.locator('[data-testid="joystick-pad"]').boundingBox() : null;
+    if (flag('stick') !== undefined && mode !== flag('stick'))
+      throw new Error(`the stick is ${String(mode)}, not ${String(flag('stick'))}`);
+    say(
+      `the stick on the glass says ${String(mode)}; the thumb ${String(THUMB_PX)} px out${LENS.replace('&', '; ')}`,
     );
+    const at: Spot =
+      own === null
+        ? [pad.x + Math.min(66, pad.width / 2), pad.y + pad.height - 66]
+        : [own.x + own.width / 2, own.y + own.height / 2];
+    const cdp = await context.newCDPSession(page);
+    const thumb = new Thumb(cdp, at, !BY_EYE);
+    if (has('turns')) {
+      /* Room below and to the side for a thumb that goes far out either way. */
+      const middle: Spot = own === null ? [Math.max(at[0], 150), at[1] - 90] : at;
+      await turns(page, say, () => new Thumb(cdp, middle, false));
+      return;
+    }
     const held = flag('hold');
     if (held !== undefined) {
       say(`a thumb held ${held}`);
@@ -643,12 +772,25 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     const goal = stops.at(-1);
     const home =
       end !== undefined && goal !== undefined && Math.hypot(end.x - goal[0], end.z - goal[1]) < 1;
+    const metres = stops.reduce((sum, [x, z], i) => {
+      const [fx, fz] = i === 0 ? start : (stops[i - 1] ?? start);
+      return sum + Math.hypot(x - fx, z - fz);
+    }, 0);
+    const most = Math.round(metres * FRAMES_A_METRE);
+    const off = furthestOff(trace, [start, ...stops]);
+    const bar: readonly (readonly [string, boolean])[] = [
+      ['did not get there', home],
+      [`wrong room ${wrong.join(', ')}`, wrong.length === 0],
+      [`over ${String(most)} frames`, trace.length <= most],
+      [`over ${String(OFF_BAR_M)} m off the way`, off < OFF_BAR_M],
+      [`over ${String(AGAINST_BAR)} against on open floor`, felt.open <= AGAINST_BAR],
+    ];
+    const failed = bar.filter(([, held]) => !held).map(([what]) => what);
     say(
-      `${wrong.length === 0 && home ? 'PASS' : 'FAIL'} ${name}, steered ${String(LATE)} frames late${TREMBLES ? `, trembling ${String(TREMBLE_PX)} px` : ''}${HAND ? ', pushing further when he drifts' : ''}, from ${aside.toFixed(2)} m aside: ` +
-        `${home ? 'got there' : 'did not get there'}${process.uptime() > CUT_OFF_S ? ' in the time a page has' : ''}, ` +
-        `wrong rooms ${wrong.length === 0 ? 'none' : wrong.join(', ')}, ${String(trace.length)} frames, ` +
-        `at most ${furthestOff(trace, [start, ...stops]).toFixed(2)} m off the way, ` +
-        `${String(felt.against)} of ${String(felt.frames)} frames against the thumb, ${String(felt.open)} of those on open floor`,
+      `${failed.length === 0 ? 'PASS' : `FAIL (${failed.join('; ')})`} ${name}, ${flag('steer') ?? 'rule'}, from ${aside.toFixed(2)} m aside: ` +
+        `${String(trace.length)} frames, at most ${off.toFixed(2)} m off the way, ` +
+        `${String(felt.against)} of ${String(felt.frames)} against the thumb, ${String(felt.open)} on open floor` +
+        `${process.uptime() > CUT_OFF_S ? '; cut off by the page' : ''}`,
     );
     report(name, trace, out, say);
   } finally {
@@ -686,7 +828,7 @@ function each(jobs: readonly (readonly string[])[]): void {
   }
 }
 
-const leg = flag('leg') ?? (flag('hold') === undefined ? undefined : 'kitchen');
+const leg = flag('leg') ?? (flag('hold') === undefined && !has('turns') ? undefined : 'kitchen');
 if (leg !== undefined) await walkLeg(leg, url, out);
 else if (has('thumbs')) each(THUMBS);
 else each(Object.keys(LEGS).map((name) => ['--leg', name]));

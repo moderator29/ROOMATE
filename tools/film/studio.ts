@@ -111,9 +111,11 @@ const STRIDE = 2;
 /**
  * A shot starts on a round moment of the page's clock, in milliseconds, and
  * with the same chance each time: how long a place took to load must not
- * decide where its cars are, or a take could not be taken up again.
+ * decide where its cars are, or a take could not be taken up again. A machine
+ * with one film on it seldom stops a take, and may ask for a nearer moment:
+ * `FILM_ROUND_MS=2000` saves some twenty seconds a shot.
  */
-const ROUND_MS = 20_000;
+const ROUND_MS = Number(process.env['FILM_ROUND_MS'] ?? 20_000);
 /** For a still nobody joins to anything, a nearer one will do. */
 const ROUND_STILL_MS = 2_000;
 /** Frames really drawn before a kept one, at its own size: shaders are built and trails are laid. */

@@ -147,7 +147,7 @@ export const FLAT: readonly ActedShot[] = [
         food: LEFT_OVER,
         cam: glide(
           { pos: [9.45, 1.5, 3.1], look: [7.1, 0.68, 3.3], fov: 48 },
-          { pos: [9.2, 1.22, 3.2], look: [7.55, 0.76, 3.82], fov: 38 },
+          { pos: [9.25, 1.22, 3.2], look: [7.52, 0.69, 3.8], fov: 42 },
           t,
           0,
           3.6,

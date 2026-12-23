@@ -1,6 +1,12 @@
 /** Nights out, the hotel, showrooms and lettings. Pictures: `tools/render/thresholds/entrances/nights.py`. */
 
-import { DEEP_END_PLACE, OVERNIGHT_LOBBY, SHOWROOM, SOCIAL_VENUE } from '../city/places.js';
+import {
+  DEEP_END_PLACE,
+  KEYTURN_PLACE,
+  OVERNIGHT_LOBBY,
+  SHOWROOM,
+  SOCIAL_VENUE,
+} from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const NIGHTS_ENTRANCES = {
@@ -35,5 +41,13 @@ export const NIGHTS_ENTRANCES = {
     leaves: 1,
     opens: 'swing',
     ground: '#968475',
+  },
+  /** A black glass box, one frameless pane two storeys high, one car on a lit turntable. */
+  keyturn: {
+    place: KEYTURN_PLACE,
+    opening: { x: 0.3906, y: 0.3594, width: 0.2188, height: 0.4479 },
+    leaves: 1,
+    opens: 'slide',
+    ground: '#6e7582',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

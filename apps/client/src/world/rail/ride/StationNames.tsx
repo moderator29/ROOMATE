@@ -15,8 +15,15 @@ import type { StationMaterials } from '../stationMaterials.ts';
 const P = RIVERSIDE_CENTRAL.platforms;
 /** Along the platform: one just east of his door, seen through it, and the rest spaced out west of his way off. */
 const BOARDS_X = [-42, -16, TRAIN_RIDE.places.doorway[0] + 4.4, 42, 60] as const;
-const EDGE_Z = P.islands[0] + P.width / 2 - 1.9;
+/** Back from the edge, behind the line he waits on: a post there stood between him and the lens. */
+const EDGE_Z = P.islands[0] + P.width / 2 - 3.2;
 const WIDTH = 3.2;
+/** How far a board's two posts stand either side of its middle. */
+const POST_AT = WIDTH / 2 - 0.1;
+/** Where every post stands, in the station's frame. */
+export const NAME_POSTS = BOARDS_X.flatMap((x) =>
+  [-1, 1].map((side) => ({ x: x + side * POST_AT, z: EDGE_Z })),
+);
 const HEIGHT = 0.6;
 const LIFT = 2.35;
 
@@ -51,7 +58,7 @@ export function StationNames({
               key={side}
               geometry={UNIT_BOX}
               material={m.darkMetal}
-              position={[side * (WIDTH / 2 - 0.1), (LIFT + HEIGHT / 2) / 2, 0]}
+              position={[side * POST_AT, (LIFT + HEIGHT / 2) / 2, 0]}
               scale={[0.07, LIFT + HEIGHT / 2, 0.07]}
               castShadow
             />

@@ -527,7 +527,7 @@ def houses(y, walls, blinds, snow=None, seed=2, bay=5.4, high=11.0, start=-16.0,
                 box((c, y - 0.02, z), (1.02, 0.1, 1.62), frame, 0.01)
                 box((c, y - 0.06, z), (0.86, 0.04, 1.46), warm if pick.random() < lights else panes, 0)
                 box((c, y - 0.09, z), (0.05, 0.03, 1.46), frame, 0)
-                box((c, y - 0.09, z), (0.86, 0.03, 0.05), frame, 0)
+                box((c, y - 0.094, z), (0.86, 0.03, 0.05), frame, 0)
                 box((c, y - 0.1, z - 0.88), (1.2, 0.24, 0.09), snow or stone, 0.02)
 
 

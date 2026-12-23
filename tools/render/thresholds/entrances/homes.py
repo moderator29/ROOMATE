@@ -104,7 +104,7 @@ def number_14_third():
     look(9.2, -1.1, 8.0, 1.4)
     opening(1.35, 2.2, 1, "slide")
     green, rail, cream = _landing(3.7)
-    oak = mat("oak", "#a86f3f", 0.45, noise=24, bump=0.12, coat=0.3)
+    oak = mat("oak", "#8a664c", 0.45, noise=24, bump=0.12, coat=0.3)
     brass, dark = mat("brass", "#d9a441", 0.25, 1), mat("charcoal", "#2b2f33", 0.5)
     _wainscot(-7, -1.0, green, rail, cream, 3.7)
     _wainscot(1.0, 7, green, rail, cream, 3.7)
@@ -259,55 +259,62 @@ def tern_house():
 
 
 def tern_house_twelfth():
-    """The twelfth floor by the lift: brushed steel in pale stone, 12 in light, the river far below."""
-    look(8.6, -1.05, 8.0, 1.3)
-    opening(1.5, 2.25, 2, "slide")
-    pale = mat("pale", "#ebe5d8", 0.6, noise=16, bump=0.08)
-    steel = mat("steel", "#c3c9cc", 0.24, 1)
+    """The twelfth floor at evening: the lift to one side, 12 in light over it, the river and the city far below."""
+    look(10.0, -1.15, 8.0, 1.4)
+    opening(1.24, 2.25, 2, "slide", -0.7)
+    pale = mat("pale", "#e6dac6", 0.6, noise=16, bump=0.08)
+    bronze = mat("bronze", "#c4b096", 0.24, 1)
     dark = mat("dark", "#2a2622", 0.4, 0.4)
-    oak = mat("oak", "#a8693c", tex="oak-warm", tile=1.2, bump=0.2)
     terrazzo = mat("terrazzo", "#f0ece2", tex="terrazzo-white", tile=1.2, bump=0.02)
+    walnut = mat("walnut", "#7d5a43", 0.5, noise=20, bump=0.12)
     box((0, -4, -0.05), (16, 12, 0.1), terrazzo, 0)
-    box((0, -4, 3.25), (16, 12, 0.1), mat("ceiling", "#f8f5ee", 0.9), 0)
-    joint = mat("joint", "#c9c0ae", 0.8)
+    box((0, -4, 3.45), (16, 12, 0.1), mat("ceiling", "#f8f1e4", 0.9), 0)
+    # the lift's wall: stone, a walnut bay, the doors in it
+    box((-4.7, 0.1, 1.7), (6.68, 0.2, 3.4), pale, 0)
+    box((-0.02, 0.1, 1.7), (0.16, 0.2, 3.4), pale, 0)
+    box((-0.73, 0.1, 2.83), (1.26, 0.2, 1.14), pale, 0)
+    for x in (-2.55, -1.98, -1.68):
+        box((x, -0.02, 1.7), (0.26, 0.05, 3.4), walnut, 0.01)
+    width, height, _, _, at = view.door
     for q in (-1, 1):
-        a, b = sorted((q * 0.85, q * 2.25))
-        box(((a + b) / 2, 0.1, 1.6), (b - a, 0.2, 3.2), pale, 0)
-        box((q * 1.55, -0.001, 1.6), (0.008, 0.01, 3.2), joint, 0)
-        for z in (0.8, 1.6, 2.4):
-            box(((a + b) / 2, -0.001, z), (b - a, 0.01, 0.008), joint, 0)
-    box((0, 0.1, 2.78), (1.7, 0.2, 0.84), pale, 0)
-    surround(steel, 0.06, 0.26)
-    width, height, *_ = view.door
-    for q in (-1, 1):
-        box((q * width / 4, 0.02, height / 2), (width / 2 - 0.004, 0.04, height - 0.006), steel, 0.004)
-        box((q * width / 4, -0.004, height / 2), (0.012, 0.012, height - 0.1), dark, 0)
-    box((0, 0.05, height / 2), (0.03, 0.01, height), dark, 0)
-    box((0, -0.02, 2.62), (0.74, 0.05, 0.4), dark, 0.03)
-    lettering("12", (0, -0.05, 2.62), 0.36, lit("#ffd9a0", 4), font="round", depth=0.004)
-    box((1.12, -0.02, 1.25), (0.14, 0.03, 0.34), steel, 0.015)
-    for z in (1.32, 1.19):
-        lathe([(0, 0.02), (0.026, 0.014), (0.028, 0)], (1.12, -0.035, z), lit("#ffd9a0", 3), 24, (math.pi / 2, 0, 0))
-    # right: the corridor's window over the river; left: the first of its doors
-    for x0, x1 in ((2.25, 7),):
-        glazing(x0, x1, 0.0, 3.2, (2.3, 4.0, 5.7), (0.05, 3.15), dark, pane(shine=0.1), 0.07, 0.14)
-    box((0, 60, -30), (300, 100, 0.1), mat("river", "#5f9bb8", 0.12, noise=0.5, bump=0.4), 0)
-    for x, y, wide, tall in ((30, 130, 11, 40), (46, 140, 12, 56), (62, 128, 11, 38), (39, 180, 11, 68), (78, 170, 12, 62), (22, 170, 10, 50)):
-        with placed((0, 0, -30)):
-            tower(x, y, wide, tall)
-    box((-4.6, 0.1, 1.6), (4.7, 0.2, 3.2), pale, 0)
-    box((-3.5, -0.02, 1.1), (1.0, 0.06, 2.2), oak, 0.01)
-    box((-3.12, -0.07, 1.05), (0.12, 0.05, 0.03), steel, 0.01)
-    box((-3.5, -0.0, 1.13), (1.16, 0.05, 2.34), dark, 0.01)
-    box((-2.3, -0.02, 1.6), (0.05, 0.05, 3.2), lit("#ffe3b8", 3.5), 0)
-    prop("kit-luxe-palm-potted", (-1.72, -0.55, 0), 0, 1.6)
-    prop("kit-luxe-accent-stool", (1.75, -0.7, 0), 0)
-    for x in (-3, 0, 3):
-        downlight(x, -0.9, 3.19, 26, "#ffe6c4")
-    person("techbro", "idle", (1.62, -1.2), -30)
-    glow((0, -5, 3.0), (0, 0, 1.2), 3, 90, "#fff3e2")
-    sun((0.8, 0.5, 0.5), 2.2, "#ffe2b8", 1.0)
-    heaven("#5c93d0", "#f3e6d6", 0.8, 0.0, 0.5, "#ffffff")
+        box((at + q * (width / 2 + 0.035), -0.02, height / 2 + 0.03), (0.07, 0.26, height + 0.06), dark, 0.008)
+        c = at + q * width / 4
+        box((c, 0.03, height / 2), (width / 2 - 0.004, 0.04, height - 0.006), bronze, 0.004)
+        box((c, 0.004, height / 2), (width / 2 - 0.12, 0.014, height - 0.2), bronze, 0.02)
+        box((at + q * 0.012, 0.004, height / 2), (0.01, 0.02, height - 0.02), dark, 0)
+    box((at, -0.02, height + 0.035), (width, 0.26, 0.07), dark, 0.008)
+    lettering("12", (at, -0.012, 2.82), 0.62, lit("#ffdca6", 4.5), font="round", depth=0.012)
+    box((-0.02, -0.02, 1.25), (0.1, 0.03, 0.3), dark, 0.012)
+    for z in (1.31, 1.19):
+        lathe([(0, 0.02), (0.022, 0.014), (0.024, 0)], (-0.02, -0.035, z), lit("#ffd9a0", 3), 24, (math.pi / 2, 0, 0))
+    # the corridor's window from floor to ceiling, the river and the far bank under it
+    glazing(0.06, 7, 0.0, 3.4, (0.1, 1.75, 3.4, 5.05), (0.04, 3.36), dark, pane(shine=0.05), 0.06, 0.12)
+    box((0, 150, -34), (700, 290, 0.1), mat("river", "#6f93b4", 0.1, noise=0.35, bump=0.35, coat=1), 0)
+    spark = mat("city lamp", "#ffe2b0", 0.6, emit=("#ffd08a", 2.6))
+    pick = random.Random(12)
+    for k in range(26):
+        x, y = -6 + k * 7.5, 180 + pick.uniform(0, 70)
+        wide, tall = pick.uniform(9, 14), pick.uniform(26, 78) * (1.25 if 6 < k < 12 else 0.85)
+        with placed((0, 0, -34)):
+            tower(x, y, wide, tall, "#8f8fa6", "#5b5f86")
+            for _ in range(int(tall / 2.2)):
+                at_ = (x + (pick.randrange(int(wide / 2)) - wide / 4) * 2 + 1, y - wide / 2 - 0.1, pick.randrange(1, int(tall / 3.2)) * 3.2 - 1.6)
+                box(at_, (1.3, 0.1, 1.9), spark, 0)
+    for k in range(3):
+        box((14 + k * 26, 120 + k * 14, -33.4), (3.4, 9, 1.2), mat("boat", "#f4efe4", 0.5), 0.4)
+    # somewhere to wait for the lift with that to look at
+    prop("rm-armchair-boucle", (0.98, -0.85, 0), -28)
+    prop("kit-luxe-palm-potted", (2.35, -0.7, 0), 0, 1.7)
+    prop("ph-side-table-01", (1.75, -1.0, 0), 0, 0.5)
+    prop("kit-luxe-buffet-sideboard", (-3.6, -0.35, 0), 0, 0.75)
+    prop("kit-living-print-landscape", (-3.6, -0.03, 1.45), 0, 0.85)
+    for x in (-3.4, -0.7, 2.0):
+        downlight(x, -0.9, 3.39, 16, "#ffdcae")
+    glow((0, -5, 3.1), (0, 0, 1.3), 3, 70, "#ffe8cc")
+    beam = glow((3.6, 1.2, 1.7), (-0.8, -1.4, 0.2), 1.6, 70, "#ffb878", 2.2)
+    beam.data.spread = 1.2
+    sun((0.75, 0.62, 0.22), 2.4, "#ffb070", 1.5)
+    heaven("#4a5fa6", "#ffbf8c", 0.9, 0.0, 0.42, "#f7a98a")
 
 
 def studio_12a():
@@ -315,15 +322,15 @@ def studio_12a():
     look(8.6, -1.05, 8.0, 1.3)
     opening(1.12, 2.85, 1, "swing", -0.36)
     pale = mat("pale", "#ece6da", 0.6, noise=16, bump=0.08)
-    walnut = mat("walnut", "#9a6844", 0.45, noise=20, bump=0.12, coat=0.2)
-    deep = mat("walnut wall", "#855636", 0.5, noise=20, bump=0.12, coat=0.2)
+    walnut = mat("walnut", "#7f604a", 0.45, noise=20, bump=0.12, coat=0.2)
+    deep = mat("walnut wall", "#6d5240", 0.5, noise=20, bump=0.12, coat=0.2)
     steel, dark = mat("steel", "#c9b28c", 0.28, 1), mat("dark", "#2a2622", 0.5)
     carpet = mat("carpet", "#7c8a86", 0.95, noise=260, bump=0.6)
     box((0, -4, -0.05), (16, 12, 0.1), carpet, 0)
     box((0, -4, 3.1), (16, 12, 0.1), mat("ceiling", "#f8f5ee", 0.9), 0)
     box((3.9, 0.1, 1.55), (7.4, 0.2, 3.1), pale, 0)
     box((-4.6, 0.1, 1.55), (7.3, 0.2, 3.1), pale, 0)
-    box((-0.36, 0.1, 2.98), (1.4, 0.2, 0.26), pale, 0)
+    box((-0.375, 0.1, 2.98), (1.15, 0.2, 0.26), pale, 0)
     # walnut panels either side make one tall leaf-coloured bay
     for x0, x1 in ((-1.84, -0.94), (0.32, 0.5)):
         box(((x0 + x1) / 2, -0.02, 1.43), (x1 - x0 - 0.012, 0.06, 2.86), deep, 0.004)
@@ -361,7 +368,7 @@ def glasshouse():
     lawn(1.6, 8, -4.8, -0.4, seed=2)
     for k in range(5):
         box((0, -0.75 - k * 1.05, -0.03), (2.7, 0.92, 0.1), slab, 0.015)
-    box((0, 3.2, -0.04), (12.4, 6.8, 0.12), oak, 0.01)
+    box((0, 3.2, -0.04), (12.4, 6.8, 0.12), mat("floor", "#e4cfae", 0.45, noise=20, bump=0.05), 0.01)
     # posts, glass and the deep roof
     glazing(-6.0, -1.25, 0.02, 2.75, (-5.95, -3.6, -1.3), (0.05, 2.72), dark, glass, 0.07, 0.12)
     glazing(1.25, 6.0, 0.02, 2.75, (1.3, 3.6, 5.95), (0.05, 2.72), dark, glass, 0.07, 0.12)
@@ -374,9 +381,10 @@ def glasshouse():
     for x in (-4.6, -2.3, 0, 2.3, 4.6):
         downlight(x, -0.9, 2.765, 18, "#ffe0b4", 0.07)
     # the name along the roof's edge
-    lettering("GLASSHOUSE", (0, -1.725, 3.02), 3.1, lit("#fff4df", 2.2), font="thin", depth=0.012).data.offset = 0.01
+    lettering("GLASSHOUSE", (0, -1.725, 3.02), 2.55, lit("#fff4df", 2.2), font="thin", depth=0.012).data.offset = 0.01
     # the room: living side left, table right, the garden through the far wall
-    box((0, 6.5, 1.4), (4.6, 0.12, 2.8), oak, 0)
+    pale = mat("pale wall", "#f1e6d2", 0.8)
+    box((-0.95, 6.5, 1.4), (1.1, 0.12, 2.8), pale, 0)
     prop("rm-sofa-boucle-cream", (-3.3, 4.0, 0.02), 25)
     prop("rm-coffee-table-round", (-2.3, 2.6, 0.02), 0)
     prop("rm-floor-lamp-linen", (-5.1, 4.2, 0.02), 0)
@@ -385,8 +393,8 @@ def glasshouse():
     for x, turn in ((2.6, 90), (4.3, -90)):
         prop("rm-dining-chair-oak", (x, 3.4, 0.02), turn)
     prop("kit-luxe-pendant-rattan-dome", (3.4, 3.4, 1.75), 0, 0.5)
-    prop("kit-living-print-landscape", (0.0, 6.4, 1.15), 0, 0.95)
-    prop("kit-luxe-buffet-sideboard", (0, 6.1, 0.02), 0, 0.8)
+    prop("kit-living-print-arches", (-0.95, 6.4, 1.2), 0, 0.95)
+    prop("kit-living-plant-monstera", (1.35, 5.6, 0.02), 0, 1.5)
     for x in (-3.4, 0, 3.4):
         glow((x, 3.2, 2.7), (x, 3.2, 0), 1.0, 280, "#ffdcae")
     person("influencer", "idle", (0.55, 2.2, 0.02), -12)
@@ -457,43 +465,43 @@ def number_4():
 
 
 def number_4_up():
-    """The head of the stairs at Number 4: white rails, a window on the trees, a panelled door."""
+    """The head of the stairs at Number 4: white rails, garden light from the window, the family up the wall."""
     look(8.4, -1.3, 8.0, 1.5)
-    opening(0.98, 2.1, 1, "swing", 0.3)
-    wall = mat("wall", "#e9e4d6", 0.85, noise=60, bump=0.05)
+    opening(0.96, 2.1, 1, "swing", 0.48)
+    wall = mat("wall", "#cfdcd0", 0.85, noise=60, bump=0.05)
     paint = mat("skirt", "#fbf8f0", 0.45, coat=0.2)
     oak = mat("oak", "#c08d5a", tex="oak-light", tile=1.4, bump=0.2)
     brass = mat("brass", "#d9a441", 0.25, 1)
-    door = mat("door", "#f4f0e4", 0.4, coat=0.4)
+    door = mat("door", "#d9843f", 0.4, coat=0.4)
     runner = mat("runner", "#5f7f8c", 0.95, noise=260, bump=0.5)
     high = 2.75
     box((0, -1.0, -0.05), (16, 2.0, 0.1), oak, 0)
     box((-5.2, -4.0, -0.05), (7.0, 4.2, 0.1), oak, 0)
     box((5.4, -4.0, -0.05), (7.0, 4.2, 0.1), oak, 0)
-    for x0, x1 in ((-7, -3.1), (-1.5, -0.25), (0.85, 7)):
+    for x0, x1 in ((-7, -1.28), (-0.32, -0.06), (1.02, 7)):
         box(((x0 + x1) / 2, 0.1, high / 2 + 0.6), (x1 - x0, 0.2, high + 1.2), wall, 0)
         box(((x0 + x1) / 2, -0.015, 0.08), (x1 - x0, 0.04, 0.16), paint, 0.008)
-    box((0.3, 0.1, 3.1), (1.1, 0.2, 1.9), wall, 0)
-    box((-2.3, 0.1, 3.2), (1.6, 0.2, 1.6), wall, 0)
-    box((-2.3, 0.1, 0.45), (1.6, 0.2, 0.9), wall, 0)
+    box((0.48, 0.1, 3.1), (1.08, 0.2, 1.9), wall, 0)
+    box((-0.8, 0.1, 3.2), (0.96, 0.2, 1.6), wall, 0)
+    box((-0.8, 0.1, 0.45), (0.96, 0.2, 0.9), wall, 0)
     # the roof's own slope overhead, with its beam
     for q in (-1, 1):
         box((q * 3.6, -2.0, 3.35), (7.6, 8, 0.12), paint, 0, (0, q * 0.33, 0))
     box((0, -0.35, 3.86), (0.3, 0.3, 0.3), oak, 0.02)
     # the window, and the trees outside it
-    sheet(-3.1, -1.5, 0.9, 2.4, 0.06, pane(shine=0.08))
-    for x in (-3.08, -2.3, -1.52):
+    sheet(-1.28, -0.32, 0.9, 2.4, 0.06, pane(shine=0.08))
+    for x in (-1.26, -0.8, -0.34):
         box((x, 0.02, 1.65), (0.07, 0.1, 1.5), paint, 0.008)
     for z in (0.93, 1.65, 2.37):
-        box((-2.3, 0.025, z), (1.6, 0.09, 0.06), paint, 0.008)
-    box((-2.3, -0.12, 0.88), (1.9, 0.34, 0.06), paint, 0.015)
-    for x, y, tall, seed in ((-6, 9, 5.5, 1), (-2.6, 11, 6.0, 2), (-9.5, 12, 6.5, 3)):
+        box((-0.8, 0.025, z), (0.96, 0.09, 0.06), paint, 0.008)
+    box((-0.8, -0.12, 0.88), (1.14, 0.34, 0.06), paint, 0.015)
+    for x, y, tall, seed in ((-2.6, 9, 4.6, 1), (0.6, 13, 5.2, 2), (-5.5, 13, 5.6, 3)):
         with placed((0, 0, -2.4)):
             tree(x, y, tall, mat("crown", "#7aa655", 0.55), seed)
-    prop("kit-living-succulent-row", (-2.4, -0.13, 0.91), 0, 0.2)
-    for x in (-0.25, 0.85):
+    prop("kit-living-succulent-row", (-0.8, -0.13, 0.91), 0, 0.18)
+    for x in (-0.06, 1.02):
         box((x, -0.03, 1.1), (0.12, 0.12, 2.2), paint, 0.015)
-    box((0.3, -0.03, 2.2), (1.24, 0.14, 0.14), paint, 0.015)
+    box((0.48, -0.03, 2.2), (1.24, 0.14, 0.14), paint, 0.015)
     panel_leaves(door, brass, ((0.07, 0.33), (0.38, 0.62), (0.67, 0.94)), 2)
     # the flight we came up by, its rails, a runner held with brass
     _stairs(0, -2.0, True, oak, paint, 8, 3.0)
@@ -509,14 +517,19 @@ def number_4_up():
             lathe([(0.018, 0), (0.024, 0.3), (0.014, 0.5), (0.018, 0.93)], (q * (x0 + 0.1 + k * 0.135), -2.0, 0), paint, 12)
         lathe([(0.06, -0.2), (0.06, 1.02), (0.09, 1.07), (0.08, 1.17), (0, 1.22)], (q * x0, -2.0, 0), paint)
         rod([(q * x0, -2.0, 0.95), (q * x0, -4.4, -0.58)], 0.034, oak)
-    prop("kit-living-print-leaf", (1.35, -0.03, 1.35), 0, 0.62)
-    prop("kit-luxe-accent-stool", (1.4, -0.45, 0), 0)
-    prop("ph-potted-plant-04", (-1.05, -0.4, 0), 0, 0.85)
-    prop("kit-kitchen-pendant-dining", (0.3, -1.2, 2.55), 0, 0.9)
+    for k, (thing, tall) in enumerate((("kit-living-print-leaf", 0.5), ("ph-hanging-picture-frame-02", 0.44), ("kit-living-print-arches", 0.56), ("kit-living-print-blocks", 0.46))):
+        prop(thing, (1.5 + k * 0.72, -0.03, 1.2 + k * 0.24), 0, tall)
+    prop("kit-living-print-landscape", (-2.2, -0.03, 1.5), 0, 0.5)
+    prop("kit-living-print-leaf", (-3.1, -0.03, 1.35), 0, 0.62)
+    prop("kit-luxe-accent-stool", (1.5, -0.45, 0), 0)
+    prop("ph-potted-plant-04", (-1.75, -0.4, 0), 0, 0.85)
+    prop("kit-kitchen-pendant-dining", (0.1, -1.2, 2.55), 0, 0.9)
     glow((0.3, -1.2, 2.5), (0.3, -0.6, 0), 0.4, 60, "#ffdcae")
     glow((0, -5, 3.0), (0, 0, 1.2), 3, 120, "#fff0dc")
-    sun((-0.7, 0.5, 0.55), 3.0, "#ffe2b8", 1.0)
-    heaven("#5c93d0", "#f0ece0", 0.55, 0.0, 0.5, "#ffffff")
+    beam = glow((-1.6, 1.2, 2.6), (0.2, -1.6, 0.0), 0.8, 90, "#ffe9b8", 1.2)
+    beam.data.spread = 0.9
+    sun((-0.35, 0.8, 0.62), 4.0, "#ffe6b8", 1.0)
+    heaven("#6fa8e0", "#eaf4ec", 1.1, 0.0, 0.5, "#ffffff")
 
 
 def number_9():

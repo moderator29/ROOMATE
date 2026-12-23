@@ -3,7 +3,7 @@
  * `tools/render/thresholds/entrances/`.
  */
 
-import { AIRPORT, HOSPITAL, SEED_DISTRICT } from '../city/places.js';
+import { AIRPORT, SEED_DISTRICT } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const TRAVEL_ENTRANCES = {
@@ -22,14 +22,6 @@ export const TRAVEL_ENTRANCES = {
     leaves: 2,
     opens: 'slide',
     ground: '#a5a09a',
-  },
-  /** A white clinic with a teal porch, its coral heart, and one broad pane. */
-  'the-mend': {
-    place: HOSPITAL,
-    opening: { x: 0.425, y: 0.494, width: 0.15, height: 0.2976 },
-    leaves: 1,
-    opens: 'slide',
-    ground: '#d3d6d4',
   },
   /** A garden gate with nobody's name on it: what open ground borrows until its own is drawn. */
   outdoors: {

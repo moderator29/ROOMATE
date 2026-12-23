@@ -44,6 +44,7 @@ import {
   MARKET_ROW_KIT,
   pitch2Shot,
   SNOW_CREW,
+  STREET_GLOW,
   SUNBURN_TINT,
   type CharacterId,
   isWetWeather,
@@ -515,7 +516,13 @@ export function StreetScene({
          * fog. It replaces the old hemisphere and ambient fill, which lit
          * every face the same and left the street without shade.
          */}
-        <RenderFoundation district="downtown" hour={sky.hour} cloud={cloud} focusRef={focusRef} />
+        <RenderFoundation
+          district="downtown"
+          hour={sky.hour}
+          cloud={cloud}
+          focusRef={focusRef}
+          lampsGivenBack={winter ? 1 : STREET_GLOW.bare}
+        />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />

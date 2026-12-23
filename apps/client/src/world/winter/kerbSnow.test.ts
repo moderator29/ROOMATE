@@ -171,6 +171,32 @@ describe('the ploughed snow along the kerbs', () => {
     }
     expect(steepest).toBeLessThan(KERB_SNOW.bank.steepest);
   });
+
+  it('draws in to a round end, and is never cut square across the pavement', () => {
+    const position = bank.getAttribute('position');
+    const ring = KERB_SNOW.bank.rings + 4;
+    const wide = (row: number): number =>
+      Math.hypot(
+        position.getX(row * ring + ring - 2) - position.getX(row * ring),
+        position.getZ(row * ring + ring - 2) - position.getZ(row * ring),
+      );
+    /* A row is laid across the bank; where two follow each other far apart, one bank ended. */
+    let ends = 0;
+    for (let row = 0; row < skin / ring; row += 1) {
+      const next =
+        row + 1 < skin / ring
+          ? Math.hypot(
+              position.getX((row + 1) * ring) - position.getX(row * ring),
+              position.getZ((row + 1) * ring) - position.getZ(row * ring),
+            )
+          : Infinity;
+      if (next < 1.5) continue;
+      ends += 1;
+      expect(wide(row)).toBeLessThan(0.01);
+      expect(wide(row - 1)).toBeGreaterThan(0.1);
+    }
+    expect(ends).toBeGreaterThan(10);
+  });
 });
 
 describe("the snow's glints", () => {

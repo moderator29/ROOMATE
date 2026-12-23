@@ -18,6 +18,7 @@ import {
   CROWD_MODEL_IDS,
   KEEPERS_ONLY,
   CHARACTERS,
+  isFlatmate,
   type CrowdCasting,
   type CrowdModelId,
 } from '@roomate/content';
@@ -44,9 +45,9 @@ function pick(list: readonly CrowdCasting[], roll: number): CrowdModelId {
   return list[list.length - 1]?.model ?? 'shopkeeper';
 }
 
-/** Everybody a passer-by may be, in the roster's own order. */
+/** Everybody a passer-by may be, in the roster's own order: never somebody the player lives with. */
 export const PASSERS_BY: readonly CrowdModelId[] = CROWD_MODEL_IDS.filter(
-  (model) => !KEEPERS_ONLY.has(model),
+  (model) => !KEEPERS_ONLY.has(model) && !isFlatmate(model),
 );
 
 function listFor(roleId: string | undefined): readonly CrowdCasting[] {

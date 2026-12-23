@@ -96,10 +96,11 @@ export type MallRole =
  */
 export const MALL_CASTING: Readonly<Record<MallRole, readonly CrowdCasting[]>> = {
   'mall-shopper': [
-    { model: 'billpayer', weight: 2 },
-    { model: 'freeloader', weight: 2 },
+    { model: 'banker', weight: 2 },
+    { model: 'student', weight: 2 },
+    { model: 'influencer', weight: 2 },
+    { model: 'musician', weight: 1 },
     { model: 'rider', weight: 1 },
-    { model: 'boss', weight: 1 },
   ],
   'mall-assistant': [
     { model: 'shopkeeper', weight: 3 },
@@ -112,7 +113,7 @@ export const MALL_CASTING: Readonly<Record<MallRole, readonly CrowdCasting[]>> =
   'mall-cook': [{ model: 'cook', weight: 4 }],
   'mall-guard': [
     { model: 'meterreader', weight: 2 },
-    { model: 'boss', weight: 1 },
+    { model: 'caretaker', weight: 1 },
   ],
   'mall-cleaner': [{ model: 'caretaker', weight: 3 }],
   'mall-desk': [{ model: 'server', weight: 2 }],

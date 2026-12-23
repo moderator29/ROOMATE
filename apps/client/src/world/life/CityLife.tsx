@@ -47,6 +47,7 @@ import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
 import { createArrivalRoom } from './arrivalRoom.ts';
+import { createElbowRoom } from './elbowRoom.ts';
 import { createCounterQueue } from './counterQueue.ts';
 import { createClearLane } from './clearLane.ts';
 import { streetWallPlaces } from './streetWallPlaces.ts';
@@ -206,6 +207,7 @@ export function CityLife({
     [layout, ground, crossings, putOut],
   );
   const room = useMemo(() => createArrivalRoom(), []);
+  const elbows = useMemo(() => createElbowRoom(ground), [ground]);
   const roundLens = useMemo(() => createRoundLens(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
@@ -302,6 +304,8 @@ export function CityLife({
     lane.step(all, dt);
     /* Nobody on the spot he lands on. */
     room.step(all, viewerRef.current, LOOK, dt, useWorldLoad.getState().stage === 'ready');
+    /* Nor two of them in one place. */
+    elbows.step(all, viewerRef.current, givenRoom(cast.current), frozen ? 0 : dt);
     /* And nobody walks through the camera. */
     roundLens.step(all, camera.position, LOOK, dt);
     reportCharacters(presence, all);

@@ -128,7 +128,8 @@
   padding: var(--rm-sp-2) 0 0;
 }
 
-.pane > [role='tablist'] {
+.pane > [role='tablist'],
+.pane > .blockTitle {
   margin: 0 var(--rm-gutter);
 }
 

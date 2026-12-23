@@ -192,3 +192,21 @@ export const FERN_CLOSE_GROUND: InteriorDef = {
   ],
   spawnPoints: [FERN_CLOSE_ARRIVAL],
 };
+
+/** The light over a front door after dark: how high, how far out from the wall, and how much of it. */
+export const PORCH_LIGHT = {
+  up: 2.3,
+  out: 0.6,
+  colour: '#ffcf8a',
+  candela: 14,
+  reach: 7,
+} as const;
+
+/** Where each front door's light hangs, in the plan's metres: one for every door that can be knocked at. */
+export const FERN_CLOSE_PORCHES: readonly {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+}[] = FERN_CLOSE_GROUND.objects
+  .filter((object) => object.kind === 'door')
+  .map(({ id, x, z }) => ({ id, x, z: z + PORCH_LIGHT.out }));

@@ -170,7 +170,7 @@
   animation-name: swingRight;
 }
 
-/* A sliding leaf stays in its half of the doorway and its picture goes into the wall. */
+/* A sliding leaf stays in its half of the doorway and its picture goes into the wall, or up over the doorway. */
 .slides {
   animation: none;
 }
@@ -181,12 +181,12 @@
 
 @keyframes slide {
   12% {
-    transform: translateX(calc(var(--away) * 0.02));
+    transform: translate(var(--give));
   }
 
   66%,
   to {
-    transform: translateX(var(--away));
+    transform: translate(var(--away));
   }
 }
 

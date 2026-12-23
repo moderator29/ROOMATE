@@ -62,12 +62,14 @@ function Leaf({
   width,
   height,
   hinge,
-  slides,
+  opens,
 }: ThresholdScene['opening'] & {
   readonly door: ThresholdId;
   readonly hinge: 'left' | 'right';
-  readonly slides: boolean;
+  readonly opens: ThresholdScene['opens'];
 }): React.JSX.Element {
+  const slides = opens !== 'swing';
+  const away = opens === 'up' ? [0, -height] : [hinge === 'left' ? -width : width, 0];
   return (
     <span
       className={cx(styles.leaf, slides ? styles.slides : hinge === 'right' && styles.fromRight)}
@@ -76,7 +78,10 @@ function Leaf({
       <span
         className={styles.whole}
         style={vars(
-          { '--away': percent(hinge === 'left' ? -width : width) },
+          {
+            '--away': `${percent(away[0] ?? 0)}, ${percent(away[1] ?? 0)}`,
+            '--give': `${percent((away[0] ?? 0) * 0.02)}, ${percent((away[1] ?? 0) * 0.02)}`,
+          },
           {
             left: percent(-x / width),
             top: percent(-y / height),
@@ -102,8 +107,7 @@ export function Threshold({
   named = false,
   children,
 }: ThresholdProps): React.JSX.Element {
-  const { opening, leaves, opens, ground, someoneIn } = THRESHOLDS[door];
-  const slides = opens === 'slide';
+  const { opening, leaves, opens, ground, someoneIn } = THRESHOLDS[door] as ThresholdScene;
   const { x, y, width, height } = opening;
   const right = x + width;
   const foot = y + height;
@@ -135,19 +139,11 @@ export function Threshold({
         <span className={styles.wall} style={open ? { clipPath: hole } : undefined}>
           <Picture door={door} />
         </span>
-        {!open ? null : leaves === 1 ? (
-          <Leaf door={door} {...opening} hinge="left" slides={slides} />
+        {!open ? null : leaves === 1 || opens === 'up' ? (
+          <Leaf door={door} {...opening} hinge="left" opens={opens} />
         ) : (
           <>
-            <Leaf
-              door={door}
-              x={x}
-              y={y}
-              width={half}
-              height={height}
-              hinge="left"
-              slides={slides}
-            />
+            <Leaf door={door} x={x} y={y} width={half} height={height} hinge="left" opens={opens} />
             <Leaf
               door={door}
               x={x + half}
@@ -155,7 +151,7 @@ export function Threshold({
               width={half}
               height={height}
               hinge="right"
-              slides={slides}
+              opens={opens}
             />
           </>
         )}

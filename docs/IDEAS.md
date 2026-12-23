@@ -2872,3 +2872,11 @@ And from the street that day: **other sheets as wide as a district** (the statio
 - **People on the benches of Market Row.** The road kit's benches stand empty all day; the only outdoor seats used there are the square's four stools. Give each bench a sitter with a coffee, a phone or a nap, by hour. Small: seats and rule exist (`legsAlong`, `seating.ts`).
 - **Other players seen sitting online.** The network sends no action, so a second player in the flat is always drawn standing. Send the action and the seat id. Medium.
 - **The game loads while the landing page is read.** Code only, when idle, never with data saving on: about 2.6 s sooner from tap to door on 12 Mbps. Small to medium, planned for the next round.
+
+## 23 December 2026: from the founder's villa recording
+
+- **Walk me round.** One tap in the eye view and the lens walks itself through the home, room by room, at eye height. Sells a home before it is rented. Medium.
+- **The room's name, quietly.** Two words at the foot of the glass on crossing into a room, gone in a second. Small.
+- **A plan you can step into.** Tap a room on the home's floor plan and stand in it, looking through his eyes. Medium.
+- **Day, dusk, night.** Three small lights on the home's card: the same room at each hour before he moves in. Small to medium.
+- **A mirror that shows him.** In the eye view nobody sees his own raccoon; the bathroom mirror and dark windows would. Medium; needs a cheap reflection on phones.

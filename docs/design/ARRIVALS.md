@@ -18,11 +18,18 @@ Never a black card, a spinner, a percentage or the word "loading".
 
 | In before `ready`                                                  | May arrive after, through `ArriveFade`     |
 | ------------------------------------------------------------------ | ------------------------------------------ |
-| Ground, walls, ceiling or sky, the main light and its shadows      | People beyond 15 m                         |
+| Ground, walls, ceiling or sky, the main light and its shadows      | People, but the two nearest within 7 m     |
 | The player's raccoon, dressed                                      | Goods on shelves beyond the first two bays |
 | Everything within 8 m of the landing point                         | Loose props, papers, plants in corners     |
 | The one thing the place is for: the counter, the platform, the bed | Traffic and anything moving far off        |
 | At least one thing already moving                                  | Sounds of the place, eased up              |
+
+How the door is kept short (23 December, his word: under two seconds):
+
+- **Ahead of him.** Picking a place, or standing at its door, fetches its code and the files in `arrivalFiles.ts` (`game/aheadOfHim.ts`).
+- **After the door.** `<AfterDoor turn={n}>` (`perf/AfterDoor.tsx`) asks for its children only once the door has opened, one after another. `PlacePeople` uses it for everybody but the two beside him; the airport for all that is outside its hall.
+- **The first view only.** Shaders and pictures are got ready for what is in the picture or within 9 m of the lens (`perf/firstView.ts`); the rest is built a little a frame, and left undrawn until its shader is done (`perf/restOfPlace.ts`).
+- **Kept shaders.** A canvas holds on to what it has built (`perf/keepShaders.ts`), so a second visit builds almost none.
 
 Two habits that keep the door honest:
 

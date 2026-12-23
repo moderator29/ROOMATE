@@ -88,15 +88,45 @@ function seamMaps(): { normal: CanvasTexture; rough: CanvasTexture } {
 
 let made: Map<StructureSlot, Material> | null = null;
 
+/**
+ * What is laid with a photographed surface, made when it is first asked for:
+ * the hall wears none of these, and its door must not wait for the pictures
+ * of the road outside.
+ */
+const LAID: Partial<Record<StructureSlot, () => Material>> = {
+  concrete: () => surfaceMaterial('concrete', 3, { tint: '#efece6' }),
+  paving: () => surfaceMaterial('concrete', 1.6, { tint: '#dcd6cb' }),
+  green: () => surfaceMaterial('grass', 2, { tint: '#c9d2a8' }),
+  /* The lighter stripe a mower leaves across the infield. */
+  mown: () => surfaceMaterial('grass', 3, { tint: '#e4dfc4' }),
+  /*
+   * A mid asphalt grey. The scanned asphalt is nearly black on its own, so
+   * it is lifted past white: the kerb road reads as road, not a void.
+   */
+  road: () => surfaceMaterial('asphalt', 4, { lift: ROAD_LIFT }),
+};
+
 /** The glazing's own faint glow by day, and how far the scanned asphalt is lifted. */
 const GLASS_DAY_EMISSIVE = '#0b1418';
 const ROAD_LIFT = 2.2;
 
-/** The shared material for every slot, made on first use. */
-export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
-  if (made !== null) return made;
+/** The shared material for a slot, made on first use. */
+function materialOf(slot: StructureSlot): Material | undefined {
+  made ??= plain();
+  const known = made.get(slot);
+  if (known !== undefined) return known;
+  const laid = LAID[slot]?.();
+  if (laid !== undefined) made.set(slot, laid);
+  return laid;
+}
+
+export function structureMaterials(): { readonly get: typeof materialOf } {
+  return { get: materialOf };
+}
+
+function plain(): Map<StructureSlot, Material> {
   const seams = seamMaps();
-  made = new Map<StructureSlot, Material>([
+  return new Map<StructureSlot, Material>([
     ['cladding', cladding()],
     [
       'roof',
@@ -119,7 +149,6 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
         emissive: GLASS_DAY_EMISSIVE,
       }),
     ],
-    ['concrete', surfaceMaterial('concrete', 3, { tint: '#efece6' })],
     ['steel', new MeshStandardMaterial({ color: '#59606a', metalness: 0.65, roughness: 0.42 })],
     ['dark', new MeshStandardMaterial({ color: '#25292e', metalness: 0.2, roughness: 0.6 })],
     ['white', new MeshStandardMaterial({ color: '#e6e8e9', metalness: 0.1, roughness: 0.45 })],
@@ -127,17 +156,8 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
       'lit',
       new MeshStandardMaterial({ color: '#fff4dc', emissive: '#fff1d0', emissiveIntensity: 1.4 }),
     ],
-    ['paving', surfaceMaterial('concrete', 1.6, { tint: '#dcd6cb' })],
-    ['green', surfaceMaterial('grass', 2, { tint: '#c9d2a8' })],
-    /* The lighter stripe a mower leaves across the infield. */
-    ['mown', surfaceMaterial('grass', 3, { tint: '#e4dfc4' })],
     ['foliage', new MeshStandardMaterial({ color: '#4d6b39', roughness: 0.9 })],
     ['bark', new MeshStandardMaterial({ color: '#6a563f', roughness: 0.95 })],
-    /*
-     * A mid asphalt grey. The scanned asphalt is nearly black on its own, so
-     * it is lifted past white: the kerb road reads as road, not a void.
-     */
-    ['road', surfaceMaterial('asphalt', 4, { lift: ROAD_LIFT })],
     /* The hall's inner ceiling, seen from below: warm and matte. */
     [
       'ceiling',
@@ -154,7 +174,6 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
     ['paint', new MeshStandardMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0.42 })],
     ['hivis', new MeshStandardMaterial({ color: '#d4e04a', emissive: '#2a2e08', roughness: 0.5 })],
   ]);
-  return made;
 }
 
 /**

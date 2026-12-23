@@ -50,6 +50,7 @@ import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
 import { bodyReady } from '../scene/bodyReady.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
+import { gettingReady } from './worldLoad.ts';
 
 /** The two far files for a model URL: `/a/b/boss.glb` becomes `/a/b/lod/boss.lod1.glb` and `.lod2.glb`. */
 export function characterLodUrls(url: string): readonly [string, string] {
@@ -263,7 +264,8 @@ export function useCharacterLods(
     scene.getWorldPosition(where);
     const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, bands);
     const worth = wanted > 0 && together >= company;
-    if (!asked.current && (worth || (casts.current && takesShadowOnly(root)))) {
+    /* A lighter body is worth nothing to a picture nobody sees yet: the door does not wait for one. */
+    if (!asked.current && !gettingReady() && (worth || (casts.current && takesShadowOnly(root)))) {
       asked.current = true;
       const [one, two] = characterLodUrls(url);
       const mine = generation.current;

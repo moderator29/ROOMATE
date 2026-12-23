@@ -17,6 +17,8 @@ const map = (at: string, hour: number): Pick<FilmShot, 'page' | 'query' | 'playe
   query: `at=${at}&debug=1&hour=${String(hour)}#map`,
 });
 
+/** The airport lies past the city: from near by, the map keeps a key at its edge for it. */
+const AIRPORT = `${mark('airport-edge')}, ${id(`edge-${RIVERSIDE}/airport-edge`)}`;
 const HOME = row('market-row/block-a/number-14/f3/flat-3b');
 
 export const MAPS: readonly FilmShot[] = [
@@ -51,10 +53,11 @@ export const MAPS: readonly FilmShot[] = [
     id: 'map-train',
     stage: 'play',
     ...map('spot:43:-15.2:180', 15.2),
-    seconds: 4,
+    seconds: 4.6,
     hands: [
-      { kind: 'tap', t: 0.7, on: mark('glasswharf') },
-      { kind: 'tap', t: 2.2, on: id('panel-go') },
+      { kind: 'tap', t: 0.6, on: mark('glasswharf') },
+      { kind: 'tap', t: 1.8, on: mark('glasswharf/plaza-block/glasswharf-plaza') },
+      { kind: 'tap', t: 3, on: id('panel-go') },
     ],
   },
   {
@@ -63,7 +66,7 @@ export const MAPS: readonly FilmShot[] = [
     stage: 'play',
     ...map('spot:43:-15.2:180', 16.4),
     seconds: 3.5,
-    hands: [{ kind: 'tap', t: 1.6, on: mark('airport-edge') }],
+    hands: [{ kind: 'tap', t: 1.6, on: AIRPORT }],
   },
   {
     /* Ninety metres from home, at eleven at night. */

@@ -53,9 +53,9 @@ export const CUES: Readonly<Record<string, Cues>> = {
     sounds: [
       bed('wind-light', -16),
       bed('tone-garden', -22),
-      { t: 1.4, file: `${VOICE}/F1-42.mp3`, voice: true },
+      { t: 0.4, file: `${VOICE}/F1-42.mp3`, voice: true },
     ],
-    captions: [him(1.4, 4.6, 'Five more minutes. Or days.')],
+    captions: [him(0.4, 3.8, 'Five more minutes. Or days.')],
   },
   biscuit: { sounds: [bed('tone-cafe'), bed('kettle', -20), at(0.9, 'glass', -14)] },
   platform: {
@@ -72,7 +72,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
   },
   escalator: { sounds: [bed('tone-atrium'), bed('escalator-hum', -18), bed('walla-in-busy', -20)] },
   'map-train': {
-    sounds: [bed('wind-light', -22), at(0.7, 'page-turn', -14), at(2.5, 'train-run', -22)],
+    sounds: [bed('wind-light', -22), at(0.6, 'page-turn', -14), at(3.2, 'train-run', -22)],
   },
   'map-dusk': {
     captions: [boss(0.3, 2.1, 'It is 130 metres.')],

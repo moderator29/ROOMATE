@@ -55,13 +55,13 @@ export const LAKE: readonly ActedShot[] = [
     id: 'queue',
     stage: 'acted',
     ...PAGE,
-    seconds: 5,
+    seconds: 4,
     at: (t) => {
-      const round = ease(t, 3.7, 4.2);
+      const round = ease(t, 2.7, 3.2);
       const { actor, chair } = sitting(END, {
         id: 'freeloader',
         clip: 'seated-phone',
-        face: t < 3.9 ? 'deadpan' : 'side-eye',
+        face: t < 2.9 ? 'deadpan' : 'side-eye',
         look: [END.x - 2 + round * 1.2, END.y + 0.5 + round * 0.4, END.z - 2 + round * 2.6],
       });
       return {
@@ -70,18 +70,18 @@ export const LAKE: readonly ActedShot[] = [
           { pos: [40.2, 1.85, 39.5], look: [38, 1.25, 35], fov: 44 },
           { pos: [47.2, 3.95, 48.3], look: [44.6, 3.05, 42.5], fov: 44 },
           t,
-          0.3,
-          3.6,
+          0.1,
+          2.6,
         ),
         chair,
         cast: [
           actor,
           {
             id: 'caretaker',
-            x: 45.6,
-            y: 2.73,
+            x: 44.95,
+            y: 2.66,
             z: 41.7,
-            facing: 22,
+            facing: 31,
             clip: 'hands-hips',
             face: 'suspicious',
             look: [END.x, END.y + 0.5, END.z],

@@ -118,7 +118,7 @@ export const RAIL: readonly ActedShot[] = [
         chair: onHead(him, 62),
         cast: [
           him,
-          { id: 'student', x: 9.3, z: -36.4, facing: -25, face: 'surprised', look: seen },
+          { id: 'student', x: 8.85, z: -36.3, facing: 4, face: 'surprised', look: seen },
           /* Farther along, minding their trains: nobody twice. */
           { id: 'cook', x: 4.4, z: -34.6, facing: 25, clip: 'talk', look: [5.2, 0.9, -34] },
           { id: 'shopkeeper', x: 5.1, z: -34.1, facing: 215, clip: 'listen' },
@@ -131,15 +131,6 @@ export const RAIL: readonly ActedShot[] = [
             facing: 200,
             clip: 'talk',
             face: 'giggle',
-            look: seen,
-          },
-          {
-            id: 'techbro',
-            x: 10.1,
-            z: -34.5,
-            facing: 215,
-            clip: 'listen',
-            face: 'gasp',
             look: seen,
           },
         ],

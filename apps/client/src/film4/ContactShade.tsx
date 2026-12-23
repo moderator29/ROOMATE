@@ -13,8 +13,8 @@ import { Bone, type Group, type Object3D, Vector3 } from 'three';
 import { contactShade } from '../world/theGreen/greenMaterials.ts';
 import type { StageChair, StillActor } from '../stills/stillStage.ts';
 
-/** Over the floor by this much, metres. */
-const OVER_FLOOR = 0.014;
+/** Over the floor by this much, metres: the train's floor lies 27 mm over the platform. */
+const OVER_FLOOR = 0.03;
 /** How wide and long the dark under one foot is, and under a chair. */
 const FOOT_WIDE = 0.3;
 const FOOT_LONG = 0.42;
@@ -108,7 +108,7 @@ export function ContactShade({
   return (
     <>
       {cast
-        .filter((one) => one.seat === undefined && one.on === undefined)
+        .filter((one) => one.on === undefined)
         .flatMap(({ id, y }) =>
           ([0, 1] as const).map((side) => (
             <FootShade key={`${id}-${String(side)}`} who={id} side={side} floor={y ?? 0} />

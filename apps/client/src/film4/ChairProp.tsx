@@ -22,6 +22,8 @@ const DEG = Math.PI / 180;
 const BACK_UNDER = 0.2;
 /** Frames his pose is given to settle before the chair is set on his head for good. */
 const SETTLED = 8;
+/** The district pages lay snow on whatever is flat; it is carried about, and stays red. */
+const NO_SNOW = { roomateNoSnow: true };
 const ONE = new Vector3(1, 1, 1);
 
 /** The bone his head turns on, or null while he is still loading. */
@@ -148,6 +150,7 @@ export function ChairProp({ chair }: { readonly chair: StageChair }): React.JSX.
             material={materialFor(mesh.surface, mesh.colour, mesh.opacity)}
             castShadow
             receiveShadow
+            userData={NO_SNOW}
           />
         ))}
       </group>

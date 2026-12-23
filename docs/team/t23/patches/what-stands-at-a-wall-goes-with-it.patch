@@ -1,0 +1,364 @@
+What stands at a wall goes with that wall: no washbasin alone in the room.
+
+The low camera fades the wall between it and him, but a washbasin that stood
+at that wall stayed, alone on the floor of the next room (the Glasshouse, he
+at the front door, the lens over the bathroom). With this it goes when its
+wall has gone and a wall parts it from him. In his own room it stays.
+For the homes lane, with its test (standing.test.ts), on top of 5ab0b1d5a.
+Tests of scene/camera passed with it in; never seen in a picture.
+Apply: git apply docs/team/t23/patches/what-stands-at-a-wall-goes-with-it.patch
+
+diff --git a/apps/client/src/scene/Apartment.tsx b/apps/client/src/scene/Apartment.tsx
+index b2c33ef4a..51237db33 100644
+--- a/apps/client/src/scene/Apartment.tsx
++++ b/apps/client/src/scene/Apartment.tsx
+@@ -862,7 +862,13 @@ const WholeInterior = memo(function WholeInterior({
+ 
+   return (
+     <>
+-      <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
++      <Scenery
++        objects={props}
++        structure={structure}
++        walls={wallPlaced}
++        swap={swap}
++        home={apartment.walls}
++      />
+       {style === undefined ? null : (
+         <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
+       )}
+diff --git a/apps/client/src/scene/camera/foregroundFade.ts b/apps/client/src/scene/camera/foregroundFade.ts
+index 57e502cfc..da2ee94a6 100644
+--- a/apps/client/src/scene/camera/foregroundFade.ts
++++ b/apps/client/src/scene/camera/foregroundFade.ts
+@@ -31,6 +31,18 @@ export interface Standing {
+   readonly hung: boolean;
+   /** The piece it stands on, which it leaves with: a kettle on a worktop. */
+   readonly on?: string | undefined;
++  /** The wall it stands at, and every wall of the home. Nothing for a piece out on the floor. */
++  readonly at?: AtWall | undefined;
++}
++
++/** Where a piece's back meets its wall, and the walls that could part it from him, on the floor plan. */
++export interface AtWall {
++  readonly x: number;
++  readonly z: number;
++  readonly walls: readonly {
++    readonly from: readonly [number, number];
++    readonly to: readonly [number, number];
++  }[];
+ }
+ 
+ /** Where on his outline the rule looks: this many heights, at his middle and to each side. */
+@@ -187,6 +199,29 @@ export function onLensSide(thing: Standing, eye: Vec3, focus: Vec3): boolean {
+   return along - reachOf(thing) < span;
+ }
+ 
++/** Whether the line between two points on the floor plan crosses the wall, doorways and all. */
++function parts(
++  [ax, az]: readonly [number, number],
++  [bx, bz]: readonly [number, number],
++  { from, to }: AtWall['walls'][number],
++): boolean {
++  const side = (px: number, pz: number): number =>
++    (to[0] - from[0]) * (pz - from[1]) - (to[1] - from[1]) * (px - from[0]);
++  const over = (px: number, pz: number): number => (bx - ax) * (pz - az) - (bz - az) * (px - ax);
++  return side(ax, az) * side(bx, bz) < 0 && over(from[0], from[1]) * over(to[0], to[1]) < 0;
++}
++
++/**
++ * Whether a piece has lost the wall it stands at to the lens, in a room he
++ * is not in: a washbasin alone on the floor, between the lens and him, with
++ * no bathroom round it. In his own room it stays, seen from behind.
++ */
++export function leftWithoutItsWall(thing: Standing, eye: Vec3, focus: Vec3): boolean {
++  const { at } = thing;
++  if (at === undefined || wallFadeAt([at.x, 0, at.z], eye, focus) <= 0.5) return false;
++  return at.walls.some((wall) => parts([focus[0], focus[2]], [thing.x, thing.z], wall));
++}
++
+ interface Watched {
+   readonly thing: Standing;
+   readonly show: (opacity: number) => void;
+@@ -297,7 +332,8 @@ export function stepForegroundFade(
+       on &&
+       (thing.hung
+         ? wallFadeAt([thing.x, thing.top, thing.z], eye, focus) > 0.5
+-        : standsInTheWay(thing, eye, focus, entry.gone, sideSlope));
++        : standsInTheWay(thing, eye, focus, entry.gone, sideSlope) ||
++          leftWithoutItsWall(thing, eye, focus));
+     if (entry.gone) away.add(under(entry));
+   }
+   const using = kept === null ? undefined : byId.get(kept);
+diff --git a/apps/client/src/scene/camera/standing.test.ts b/apps/client/src/scene/camera/standing.test.ts
+index b3ac47051..bb56594d9 100644
+--- a/apps/client/src/scene/camera/standing.test.ts
++++ b/apps/client/src/scene/camera/standing.test.ts
+@@ -1,8 +1,9 @@
+ import { describe, expect, it } from 'vitest';
+ import { Matrix4 } from 'three';
+-import { FLAT_3B } from '@roomate/content';
++import { FLAT_3B, GLASSHOUSE } from '@roomate/content';
+ import { box, paintParts } from '../props/shapes.tsx';
+ import { PIECE_ATTRIBUTE, pieceSlot, pieceSolid, setPieceSolid } from './pieceTable.ts';
++import { stepForegroundFade, watchForeground } from './foregroundFade.ts';
+ import { carriedBy, standingOf } from './standing.ts';
+ 
+ const at = (id: string, x: number, elevation: number, height: number, width = 0.3) => ({
+@@ -56,6 +57,44 @@ describe('what stands on what', () => {
+   });
+ });
+ 
++describe('what stands at a wall the lens looks through', () => {
++  /** How solid each of the Glasshouse's floor pieces is once the camera has settled. */
++  function settled(
++    eye: readonly [number, number, number],
++    focus: readonly [number, number, number],
++  ): ReadonlyMap<string, number> {
++    const solid = new Map<string, number>();
++    const stops = GLASSHOUSE.objects
++      .filter((object) => (object.elevation ?? 0) === 0)
++      .map((object) => {
++        solid.set(object.id, 1);
++        return watchForeground(standingOf(object, undefined, GLASSHOUSE.walls), (opacity) => {
++          solid.set(object.id, opacity);
++        });
++      });
++    for (let i = 0; i < 60; i += 1) stepForegroundFade(eye, focus, 1, 0.1);
++    const end = new Map(solid);
++    for (const stop of stops) stop();
++    return end;
++  }
++
++  it('goes with the wall when he is in the next room: no washbasin alone on the floor', () => {
++    const solid = settled([5.4, 2.5, 8.2], [1.7, 0, 7.4]);
++    expect(solid.get('basin')).toBe(0);
++  });
++
++  it('stays while he is in the room with it', () => {
++    const solid = settled([1.2, 2.5, 7.4], [4.9, 0, 7.4]);
++    expect(solid.get('toilet')).toBe(1);
++    expect(settled([4.6, 2.5, 9.6], [4.5, 0, 7]).get('basin')).toBe(1);
++  });
++
++  it('stays while its wall does', () => {
++    const solid = settled([1.7, 2.5, 3.9], [1.7, 0, 7.4]);
++    expect(solid.get('basin')).toBe(1);
++  });
++});
++
+ describe('the piece table', () => {
+   it('gives a piece one slot for good, and never the whole one', () => {
+     const slot = pieceSlot('kitchen-run');
+diff --git a/apps/client/src/scene/camera/standing.ts b/apps/client/src/scene/camera/standing.ts
+index b19dc4969..6f5bc3edc 100644
+--- a/apps/client/src/scene/camera/standing.ts
++++ b/apps/client/src/scene/camera/standing.ts
+@@ -3,9 +3,9 @@
+  * (`foregroundFade.ts`), and which object stands on which.
+  */
+ 
+-import type { InteriorObjectDef } from '@roomate/content';
++import type { InteriorObjectDef, WallDef } from '@roomate/content';
+ import { hangsOnWall, standingOn } from '../props/wallMounts.ts';
+-import type { Standing } from './foregroundFade.ts';
++import type { AtWall, Standing } from './foregroundFade.ts';
+ 
+ const DEG = Math.PI / 180;
+ type Placed = Pick<
+@@ -13,7 +13,36 @@ type Placed = Pick<
+   'id' | 'kind' | 'x' | 'z' | 'width' | 'depth' | 'height' | 'rotation' | 'elevation'
+ >;
+ 
+-export function standingOf(object: Placed, on?: string): Standing {
++/** How far a piece's back may be from the face of a wall and still stand at it, in metres. */
++const AT_WALL_M = 0.2;
++
++/** The wall the piece's nearest side is up against, or nothing for one out on the floor. */
++function wallBehind(object: Placed, walls: readonly WallDef[]): AtWall | undefined {
++  const cos = Math.abs(Math.cos(object.rotation * DEG));
++  const sin = Math.abs(Math.sin(object.rotation * DEG));
++  const halfX = (object.width * cos + object.depth * sin) / 2;
++  const halfZ = (object.width * sin + object.depth * cos) / 2;
++  let nearest = AT_WALL_M;
++  let at: AtWall | undefined;
++  for (const { from, to, thickness } of walls) {
++    const dx = to[0] - from[0];
++    const dz = to[1] - from[1];
++    const length = Math.hypot(dx, dz);
++    if (length < 1e-6) continue;
++    const along = ((object.x - from[0]) * dx + (object.z - from[1]) * dz) / length;
++    if (along < 0 || along > length) continue;
++    const x = from[0] + (along * dx) / length;
++    const z = from[1] + (along * dz) / length;
++    const reach = (Math.abs(dz) * halfX + Math.abs(dx) * halfZ) / length;
++    const gap = Math.hypot(object.x - x, object.z - z) - reach - thickness / 2;
++    if (gap >= nearest) continue;
++    nearest = gap;
++    at = { x, z, walls };
++  }
++  return at;
++}
++
++export function standingOf(object: Placed, on?: string, walls: readonly WallDef[] = []): Standing {
+   const base = object.elevation ?? 0;
+   return {
+     id: object.id,
+@@ -26,6 +55,8 @@ export function standingOf(object: Placed, on?: string): Standing {
+     top: base + object.height,
+     hung: hangsOnWall(object),
+     on,
++    /* What stands on something goes with that; what hangs has its own rule. */
++    at: base > 0 || on !== undefined ? undefined : wallBehind(object, walls),
+   };
+ }
+ 
+diff --git a/apps/client/src/scene/home/HomeInterior.tsx b/apps/client/src/scene/home/HomeInterior.tsx
+index 7fa964560..44cdfbc90 100644
+--- a/apps/client/src/scene/home/HomeInterior.tsx
++++ b/apps/client/src/scene/home/HomeInterior.tsx
+@@ -260,6 +260,7 @@ function Room({
+         objects={own}
+         structure={structure}
+         walls={walls}
++        home={home.walls}
+         swap={swap}
+         closed
+         still
+diff --git a/apps/client/src/scene/props/FurnitureModel.tsx b/apps/client/src/scene/props/FurnitureModel.tsx
+index c036165cc..ae4a520a4 100644
+--- a/apps/client/src/scene/props/FurnitureModel.tsx
++++ b/apps/client/src/scene/props/FurnitureModel.tsx
+@@ -29,6 +29,7 @@ import {
+   runOf,
+   type FurnitureModel,
+   type InteriorObjectDef,
++  type WallDef,
+ } from '@roomate/content';
+ import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
+ import { stillCaster } from '../../render/stillCasters.ts';
+@@ -85,6 +86,8 @@ interface FurnitureModelProps {
+   readonly level?: 0 | 1;
+   /** The piece it stands on, which it is cleared with. */
+   readonly on?: string | undefined;
++  /** The home's walls: what stands at one goes with it when he is in another room. */
++  readonly home?: readonly WallDef[];
+ }
+ 
+ /**
+@@ -130,6 +133,7 @@ export function FurnitureModelView({
+   model,
+   level = 0,
+   on,
++  home,
+ }: FurnitureModelProps): React.JSX.Element {
+   const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
+   const placed = useMemo(() => {
+@@ -208,7 +212,7 @@ export function FurnitureModelView({
+    * a piece on a faded wall goes with the wall (`camera/foregroundFade.ts`).
+    * Its own materials are made only the first time it has to fade.
+    */
+-  const standing = useMemo(() => standingOf(object, on), [object, on]);
++  const standing = useMemo(() => standingOf(object, on, home), [object, on, home]);
+   useEffect(() => {
+     let ghost: readonly (Faded & { readonly depth: boolean })[] | null = null;
+     const stop = watchForeground(standing, (opacity) => {
+diff --git a/apps/client/src/scene/props/Prop.tsx b/apps/client/src/scene/props/Prop.tsx
+index 5a4b4becb..16f494371 100644
+--- a/apps/client/src/scene/props/Prop.tsx
++++ b/apps/client/src/scene/props/Prop.tsx
+@@ -25,6 +25,7 @@ import {
+   type FurnitureModel,
+   type InteriorObjectDef,
+   type MaterialSwap,
++  type WallDef,
+ } from '@roomate/content';
+ import {
+   composeMatrix,
+@@ -198,6 +199,8 @@ export interface SceneryProps {
+    * merged with the rest, instead of from its own model.
+    */
+   readonly plain?: boolean;
++  /** The home's walls, all of them, so what stands at one can go with it near the lens. */
++  readonly home?: readonly WallDef[];
+ }
+ 
+ const NO_SWAP: MaterialSwap = {};
+@@ -209,6 +212,7 @@ function swapped(part: Part, swap: MaterialSwap): Part {
+ }
+ 
+ const NO_WALLS: readonly PlacedPart[] = [];
++const NO_HOME: readonly WallDef[] = [];
+ 
+ export function Scenery({
+   objects,
+@@ -219,6 +223,7 @@ export function Scenery({
+   closed = false,
+   lightless = false,
+   plain = false,
++  home = NO_HOME,
+ }: SceneryProps): React.JSX.Element {
+   const goods = useMemo(
+     () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
+@@ -281,7 +286,8 @@ export function Scenery({
+       const hung = cutWithItsWall(object);
+       const into = hung ? onWalls : placed;
+       const piece = hung ? 0 : pieceSlot(object.id);
+-      if (piece > 0) pieces.push({ slot: piece, thing: standingOf(object, under.get(object.id)) });
++      if (piece > 0)
++        pieces.push({ slot: piece, thing: standingOf(object, under.get(object.id), home) });
+       for (const part of parts) {
+         if (!part.node || !animatable) {
+           into.push({
+@@ -315,7 +321,7 @@ export function Scenery({
+       modelled: real,
+       standing: pieces,
+     };
+-  }, [objects, plain, structure, swap, walls, closed]);
++  }, [objects, plain, structure, swap, walls, closed, home]);
+ 
+   useEffect(() => {
+     const stops = standing.map(({ slot, thing }) =>
+@@ -361,7 +367,13 @@ export function Scenery({
+         .filter(({ object }) => !arrivesLate(object))
+         .map(({ object, model, on }) => (
+           <ModelBoundary key={object.id} name={object.id}>
+-            <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
++            <FurnitureModelView
++              object={object}
++              model={model}
++              level={closed ? 1 : 0}
++              on={on}
++              home={home}
++            />
+           </ModelBoundary>
+         ))}
+       {goods.length > 0 && (
+@@ -372,6 +384,7 @@ export function Scenery({
+       <LateDressing
+         modelled={modelled.filter(({ object }) => arrivesLate(object))}
+         level={closed ? 1 : 0}
++        home={home}
+       />
+       {moving.map((object) => (
+         <group
+@@ -505,8 +518,10 @@ const landed = (): void => {
+ function LateDressing({
+   modelled,
+   level,
++  home,
+ }: {
+   readonly level: 0 | 1;
++  readonly home: readonly WallDef[];
+   readonly modelled: readonly Modelled[];
+ }): React.JSX.Element | null {
+   const here = useDressingHere(LATE_DRESSING.afterSeconds);
+@@ -520,7 +535,7 @@ function LateDressing({
+     <>
+       {modelled.map(({ object, model, on }) => (
+         <ModelBoundary key={object.id} name={object.id} late onShown={landed}>
+-          <FurnitureModelView object={object} model={model} level={level} on={on} />
++          <FurnitureModelView object={object} model={model} level={level} on={on} home={home} />
+         </ModelBoundary>
+       ))}
+     </>

@@ -36,6 +36,9 @@ export const SNOW_COVER = { value: 0 };
 /** The camera's world matrix, so a view-space normal can be turned back to the world's. */
 export const SNOW_VIEW_INVERSE = { value: new Matrix4() };
 
+/** How much light the sky gives everything on the street just now (`scene.environmentIntensity`). */
+export const SNOW_SKY = { value: 1 };
+
 const COLOUR = new Color(WINTER.coverColour);
 const GLOW = new Color(WINTER.capGlow);
 
@@ -53,6 +56,7 @@ vRoomateSnowNormal = normalize( ( roomateViewInverse * vec4( transformedNormal, 
 
 const FRAGMENT_HEAD = `
 uniform float roomateCover;
+uniform float roomateSky;
 varying vec3 vRoomateSnowNormal;
 varying vec3 vRoomateSnowWorld;
 float roomateCoverHash( vec2 p ) {
@@ -99,6 +103,24 @@ const SURFACE_BODY = `
 #include <metalnessmap_fragment>
 roughnessFactor = mix( roughnessFactor, 0.78, roomateSnow );
 metalnessFactor = mix( metalnessFactor, 0.0, roomateSnow );
+`;
+
+/*
+ * A piece that brings its own reflections (a car's paint) keeps them at full
+ * strength all night, as its lacquer should. Snow on it has no lacquer: it
+ * takes the street's sky like the snow beside it, or a white roof lit by
+ * that glares like a lamp at four in the morning.
+ */
+const SKY_BODY = `
+#include <lights_fragment_maps>
+#if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_PMREM ) && defined( STANDARD )
+  float roomateSkyShare = mix( 1.0, roomateSky / max( envMapIntensity, 0.001 ), roomateSnow );
+  iblIrradiance *= roomateSkyShare;
+  radiance *= roomateSkyShare;
+#endif
+#ifdef USE_CLEARCOAT
+  material.clearcoat *= 1.0 - roomateSnow;
+#endif
 `;
 
 /*
@@ -157,6 +179,7 @@ function patch(material: Material): void {
   ) => {
     before(shader, renderer);
     shader.uniforms.roomateCover = SNOW_COVER;
+    shader.uniforms.roomateSky = SNOW_SKY;
     shader.uniforms.roomateViewInverse = SNOW_VIEW_INVERSE;
     if (car !== null) shader.uniforms.roomateCarSnow = { value: car };
     shader.vertexShader =
@@ -177,7 +200,7 @@ function patch(material: Material): void {
     if (fragment.includes('#include <metalnessmap_fragment>')) {
       fragment = fragment.replace('#include <metalnessmap_fragment>', SURFACE_BODY);
     }
-    shader.fragmentShader = fragment;
+    shader.fragmentShader = fragment.replace('#include <lights_fragment_maps>', SKY_BODY);
   };
   material.customProgramCacheKey = () => `${key()}-roomate-snow${car === null ? '' : '-car'}`;
   material.userData.roomateSnow = true;

@@ -9,6 +9,7 @@
  */
 
 import { useEffect } from 'react';
+import { oursToMove } from '../../input/oursToMove.ts';
 import type { ScreenPoint } from '../draw/projection.ts';
 import type { MapEngine } from './mapEngine.ts';
 
@@ -201,6 +202,7 @@ export function useMapGestures(
       action();
     };
 
+    const letGo = oursToMove(element);
     element.addEventListener('pointerdown', down);
     element.addEventListener('pointermove', move);
     element.addEventListener('pointerup', up);
@@ -209,6 +211,7 @@ export function useMapGestures(
     element.addEventListener('wheel', wheel, { passive: false });
     element.addEventListener('keydown', key);
     return () => {
+      letGo();
       element.removeEventListener('pointerdown', down);
       element.removeEventListener('pointermove', move);
       element.removeEventListener('pointerup', up);

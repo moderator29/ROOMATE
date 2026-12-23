@@ -9,6 +9,7 @@
  */
 
 import { CAMERA_FOREGROUND, CAMERA_SUBJECT } from '@roomate/content';
+import { acrossTheWall, wallSpotOf, type SeenThrough } from './acrossTheWall.ts';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -29,6 +30,8 @@ export interface Standing {
   readonly top: number;
   /** Fixed to a wall: it goes when the wall behind it does, and goes entirely. */
   readonly hung: boolean;
+  /** Hung on a wall or plumbed at one: it goes with it (`acrossTheWall.wallSpotOf`). */
+  readonly fixed?: boolean;
   /** The piece it stands on, which it leaves with: a kettle on a worktop. */
   readonly on?: string | undefined;
 }
@@ -280,6 +283,16 @@ export function shownOf(id: string): number | null {
   return byId.get(id)?.shown ?? null;
 }
 
+let walls: readonly SeenThrough[] = [];
+
+/** The home's full-height walls, which the lens looks through. Returns the undo. */
+export function seeThroughWalls(here: readonly SeenThrough[]): () => void {
+  walls = here;
+  return () => {
+    if (walls === here) walls = [];
+  };
+}
+
 /** How many pieces are registered, for the cost note in the report. */
 export function foregroundWatched(): number {
   return watched.size;
@@ -300,9 +313,12 @@ export function stepForegroundFade(
     const { thing } = entry;
     entry.gone =
       on &&
-      (thing.hung
-        ? wallFadeAt([thing.x, thing.top, thing.z], eye, focus) > 0.5
-        : standsInTheWay(thing, eye, focus, entry.gone, sideSlope));
+      (((thing.hung || thing.fixed === true) &&
+        wallFadeAt(wallSpotOf(thing, walls), eye, focus) > 0.5) ||
+        (!thing.hung &&
+          (standsInTheWay(thing, eye, focus, entry.gone, sideSlope) ||
+            (onLensSide(thing, eye, focus) &&
+              acrossTheWall(thing, eye, focus, walls, entry.gone)))));
     if (entry.gone) away.add(under(entry));
   }
   const using = kept === null ? undefined : byId.get(kept);

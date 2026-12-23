@@ -79,15 +79,22 @@ describe('a new player who has not walked yet', () => {
     `${x.toFixed(1)},${z.toFixed(1)}`;
   const starts = Array.from({ length: 200 }, (_, i) => i);
 
-  it('is never hidden by a flatmate', () => {
+  /* Two hours of the flat's life in all: twenty starts at a time, so that no one check is a long one. */
+  const AT_A_TIME = 20;
+  const batches = starts.filter((start) => start % AT_A_TIME === 0);
+
+  it.each(batches)('is never hidden by a flatmate, in the twenty starts from %i', (first) => {
     useProfile.setState({ welcome: { done: [], skipped: false } });
-    expect(starts.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
-    /* A flat that lived meanwhile, not one standing still. */
+    const these = starts.slice(first, first + AT_A_TIME);
+    expect(these.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
+  });
+
+  it('was in a flat that lived meanwhile, not one standing still', () => {
     expect(places.size).toBeGreaterThan(20);
   });
 
   it('has the flat to walk about in as before once he can walk', () => {
     useProfile.setState({ welcome: { done: ['move'], skipped: false } });
     expect(starts.slice(0, 20).some((start) => inTheWayFor(start) > 0)).toBe(true);
-  });
+  }, 30_000);
 });

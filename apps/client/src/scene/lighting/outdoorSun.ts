@@ -5,7 +5,7 @@
  */
 
 import { Color, Vector3 } from 'three';
-import { CITY_SKY_VEIL, LOW_SUN_AIR, OUTDOOR_SUN, SUN_SET } from '@roomate/content';
+import { CITY_SKY_VEIL, LOW_SUN_AIR, OUTDOOR_SUN, STREET_GLOW, SUN_SET } from '@roomate/content';
 
 const DEG = Math.PI / 180;
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -64,6 +64,12 @@ export function outdoorSun(hours: number, cloud = 0): OutdoorSun {
     sun: up ? light : toward(at, sunElevation),
     sunElevation,
   };
+}
+
+/** How much lamp and window light the street gives back from below at an hour (`STREET_GLOW`). */
+export function streetGlow(hours: number): number {
+  const { from, to, t } = between(STREET_GLOW.hours, hours);
+  return lerp(from.strength, to.strength, t);
 }
 
 /** How much of the winter's cold the air has at this hour, 0 to 1: least while the sun is low. */

@@ -5,7 +5,7 @@ Branch `t23-film-world` (`t23-film-crew` 3c17eae5d is merged in; the game under 
 ## The film as it is in code
 
 - The running order is `ORDER` in `tools/film4/shots/index.ts`; the cut, with titles and melts, is `tools/film4/edit.ts`; sound and lines are `tools/film4/cues.ts`; the music is `tools/film4/music.ts`.
-- 80 pieces, 357.7 s with the end card, 59 spoken lines, none over another (checked against the takes' lengths). `script.md` still lists `grocer`, `crossing`, `tower-lobby` and `dusk-corner`: they were cut for length, and `walkers`, `bikes` and `junction` came in.
+- `tools/film4/stitch.ts` lays the film: each piece once, kept, then all of them with the sound. `--drawn` leaves out what has no take; `--size 960x540 --preset veryfast --crf 21` with a keep folder of its own is the quick one for a phone.
 - `tools/film4/voices.ts`: `say(t, id)` gives a line its caption and its sound; `SPOKEN` in `index.ts` moves the speaker's mouth at the same second. Move a line in both places.
 - A place with its own life is an `empty` shot in `shots/tour.ts`; `inside()` opens any open place of the map by its id. The chair's shots are in the other files. The two flights and the flat's window are `shots/flights.ts`.
 - Changing a caption or a sound does not make a take old (`plain` in `tools/film/studio.ts`). Changing the stage does.
@@ -41,8 +41,9 @@ Changed on this machine:
 
 - Rooms of the map open empty, so `shots/rooms.ts` stands a cast in seven of them. Positions come from the room's own plan (`interiorAt`).
 - `bikes`: the lens waits for a cyclist (`meet` in `tools/film/shot.ts`) and rides ten metres ahead of him, since the game draws no rider within seven metres of a lens.
-- `junction` is the drive from film 3's set, `cab` the back seat from film 1's.
-- `descent` rolls 3.6 seconds before its cut, for the snow on far lots.
+- `junction` and `cab` are rides made for this film (`film3/sets/CarRide.tsx`, `RingRoadSet.tsx`, `CabFareSet.tsx`, opened by `film3.html?ring-road` and `?cab-fare`): the founder asked for paws that hold the wheel and talk between the seats. Their lines' seconds are in the set and in `cues.ts`: move both. `F4-49` to `F4-51` are theirs.
+- Snow lies on a far lot when the lens is near enough, not after a time: `descent` has it from frame 152. `descent-hold` is therefore made from frames 152 to 215 of `descent`, by motion between them, eased up from nearly still. `take.ts` cannot make it: its frames were packed by hand.
+- Cut after they were seen: taken-wide, long-night, coast-above, speedboat, cliffs, and before them the four in `script.md`.
 - A film machine of its own: `SWIFTSHADER_THREADS=2`, `SWIFTSHADER_SUSTAINED_THREADS=2` and `FILM_ROUND_MS=2000` before `take.ts`, and `FILM_LOCK` with a file of its own for each of two lanes. A street frame then takes about 2.6 s, a room 1.7 s.
 - `mix.ts` made one-channel tunes silent: fixed.
 
@@ -54,15 +55,6 @@ Changed on this machine:
 - **The Row.** North pavement z 18.35, its height 0.14. Cycle lanes at z 22.35 (going west) and 29.65 (going east), and at x -65.65, -58.35, -3.65, 3.65. Give a street shot `lead` seconds so that walkers and bikes are there.
 - **`alone: true`** (ridge, platform, gate) empties the street of the crowd; it needs a build with 3c17eae5d, or bags glide by themselves.
 - **Fern Close** is green while the city is in snow.
-
-## Still to make
-
-1. Freeze this commit and serve it. Stills of descent, flat-in, sits, flat-out, ascent first; then these in motion, to the lead.
-2. Stills of every untested shot, five a shot. Replace what is poor.
-3. Finals, best first, the machine never idle. Ridge, sunset and dance-floor can start at once.
-4. Five or more shots where riding or driving is easy to see: bikes, junction, cab, speedboat and tram are meant for it; prove them.
-5. The join, then listen: loudness about -14 LUFS, peak under -1 dBTP, music gains in `music.ts` have been set by measured loudness and never heard; footsteps and beds likewise.
-6. `docs/films/world/faults.md`: so far Fern Close without snow, and almost no shade under feet on snow.
 
 ## Checks
 

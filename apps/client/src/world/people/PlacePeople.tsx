@@ -17,6 +17,7 @@ import { MathUtils } from 'three';
 import {
   strangerFor,
   type InteriorObjectDef,
+  type LodBands,
   type PlaceCrowdDef,
   type QueueDef,
   type RoundsDef,
@@ -36,7 +37,13 @@ const TURN_RATE = 7;
 const DEG = Math.PI / 180;
 
 /** Somebody standing at their post, or in their place in a queue. */
-export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
+export function Posted({
+  def,
+  bands,
+}: {
+  readonly def: StanderDef;
+  readonly bands?: LodBands | undefined;
+}): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(
     () => ({
@@ -55,6 +62,7 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
       unseen
       characterId={strangerFor(def.model, player)}
       motion={motion}
+      {...(bands === undefined ? {} : { bands })}
       build={def.build}
       worn={def.worn}
     />
@@ -65,9 +73,11 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
 function Visitor({
   place,
   objects,
+  bands,
 }: {
   readonly place: Placement;
   readonly objects: readonly InteriorObjectDef[];
+  readonly bands: LodBands | undefined;
 }): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(() => {
@@ -99,6 +109,7 @@ function Visitor({
       unseen
       characterId={strangerFor(place.visitor.model, player)}
       motion={motion}
+      {...(bands === undefined ? {} : { bands })}
       build={place.visitor.build}
     />
   );
@@ -108,9 +119,11 @@ function Visitor({
 function Queuer({
   def,
   index,
+  bands,
 }: {
   readonly def: QueueDef;
   readonly index: number;
+  readonly bands: LodBands | undefined;
 }): React.JSX.Element | null {
   const player = useProfile((state) => state.characterId);
   const clock = useRef(0);
@@ -141,6 +154,7 @@ function Queuer({
       unseen
       characterId={strangerFor(who.model, player)}
       motion={motion}
+      {...(bands === undefined ? {} : { bands })}
       build={who.build}
     />
   );
@@ -158,11 +172,13 @@ function Walker({
   offset,
   crowd,
   lead,
+  bands,
 }: {
   readonly def: RoundsDef;
   readonly offset: number;
   readonly crowd: PlaceCrowdDef;
   readonly lead: LeadRequest | null;
+  readonly bands: LodBands | undefined;
 }): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const plan = useMemo(() => roundsPlan(def), [def]);
@@ -215,6 +231,7 @@ function Walker({
       unseen
       characterId={strangerFor(def.model, player)}
       motion={motion}
+      {...(bands === undefined ? {} : { bands })}
       build={def.build}
       worn={def.worn}
     />
@@ -228,9 +245,12 @@ function Walker({
 export function PlacePeople({
   crowd,
   lead = null,
+  bands,
 }: {
   readonly crowd: PlaceCrowdDef;
   readonly lead?: LeadRequest | null;
+  /** From how far off they are drawn lighter: a street's own distances, for a place out of doors. */
+  readonly bands?: LodBands | undefined;
 }): React.JSX.Element {
   /* Drawn with the passing crowd, all of them, where the place asks for it. */
   const apart = crowd.together !== true;
@@ -238,16 +258,21 @@ export function PlacePeople({
   return (
     <>
       {(apart ? crowd.posted : []).map((def) => (
-        <Posted key={def.id} def={def} />
+        <Posted key={def.id} def={def} bands={bands} />
       ))}
       {placed.map((place) => (
-        <Visitor key={place.visitor.id} place={place} objects={crowd.interior.objects} />
+        <Visitor
+          key={place.visitor.id}
+          place={place}
+          objects={crowd.interior.objects}
+          bands={bands}
+        />
       ))}
       {(crowd.queues ?? []).flatMap((queue) =>
-        queue.people.map((who, i) => <Queuer key={who.id} def={queue} index={i} />),
+        queue.people.map((who, i) => <Queuer key={who.id} def={queue} index={i} bands={bands} />),
       )}
       {crowd.walkers.map((def, i) => (
-        <Walker key={def.id} def={def} offset={i * 9} crowd={crowd} lead={lead} />
+        <Walker key={def.id} def={def} offset={i * 9} crowd={crowd} lead={lead} bands={bands} />
       ))}
       {crowd.bustle === undefined ? null : <PlaceBustle crowd={crowd} />}
     </>

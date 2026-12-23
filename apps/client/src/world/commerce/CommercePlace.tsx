@@ -10,12 +10,14 @@
 import { useMemo } from 'react';
 import { Pane } from './Pane.tsx';
 import {
+  CROWD_LOD_BANDS,
   FORKYARD_COUNTERS,
   FORKYARD_CROWD,
   FORKYARD_DIRECTORY,
   FORKYARD_PLACE,
   FORKYARD_TENANTS,
   FORKYARD_TOTEM,
+  GATE_TIER,
   GLASSWHARF,
   GLASSWHARF_CROWD,
   GLASSWHARF_GALLERY,
@@ -41,6 +43,7 @@ import { PlazaWinter } from './PlazaWinter.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
 import type { Front } from './shopFronts.ts';
 import { ShowroomParts } from './ShowroomParts.tsx';
+import { StreetSun } from './StreetSun.tsx';
 import { Together } from './Together.tsx';
 
 /** The gallery's floor over the plaza's, metres. */
@@ -76,7 +79,8 @@ function Plaza({
       <PlazaFloor night={night} />
       <WaterGrid night={night} />
       <PlazaNeighbours night={night} hour={hour} />
-      <PlacePeople crowd={GLASSWHARF_CROWD} />
+      <PlacePeople crowd={GLASSWHARF_CROWD} bands={CROWD_LOD_BANDS[GATE_TIER]} />
+      <StreetSun />
       <PlazaWinter />
     </>
   );

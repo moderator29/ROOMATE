@@ -10,9 +10,11 @@
  * back to the far side of the field. Both are put back on the way out.
  */
 
-import { useEffect } from 'react';
+import { use, useContext, useEffect, type ComponentType } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Fog, PerspectiveCamera } from 'three';
+import { AfterDoor, CameLate } from '../../perf/AfterDoor.tsx';
+import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { FarGround } from '../../render/foundation/FarGround.tsx';
 import { RenderFoundation } from '../../render/foundation/RenderFoundation.tsx';
 import { AirportAircraft } from './aircraft/AirportAircraft.tsx';
@@ -31,7 +33,7 @@ import { disposeStructureMaterials } from './buildings/structureMaterials.ts';
 import { setAirfieldClock } from './airfieldClock.ts';
 import { AirfieldGround } from './field/AirfieldGround.tsx';
 import { FieldDressing } from './field/FieldDressing.tsx';
-import { disposeSurfaces } from './field/surfaces.ts';
+import { disposeSurfaces, fieldSurfaces } from './field/surfaces.ts';
 import { lightHour } from '../winter/light.ts';
 
 /** How far the airport is drawn, and where its haze starts and ends. */
@@ -54,6 +56,76 @@ const CENTRE = { current: [22, 0, 24] as const };
  * below, because the airfield runs kilometres past a room's haze.
  */
 const FOUNDATION_PARTS = { sky: true, backdrop: false, fog: false, sun: false } as const;
+
+/** Faded in, if the door did not wait for it and he would see it come. */
+function Eased({
+  name,
+  children,
+}: {
+  readonly name: string;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
+  return (
+    <ModelBoundary name={name} fade="once open" late={useContext(CameLate)}>
+      {children}
+    </ModelBoundary>
+  );
+}
+
+/** The airfield's own ground, once its pictures are in. */
+function Field(): React.JSX.Element {
+  use(fieldSurfaces());
+  return (
+    <>
+      <AirfieldGround />
+      <FieldDressing />
+    </>
+  );
+}
+
+interface FarProps {
+  readonly hour: number;
+  readonly minute: () => number;
+}
+
+function Forecourt({ hour, minute }: FarProps): React.JSX.Element {
+  use(fieldSurfaces());
+  const light = lightHour(hour);
+  return (
+    <>
+      <Landside />
+      <LandsideTraffic hour={hour} />
+      <KerbDownlights night={light < 7 || light >= 17.5} />
+      <NightFront hour={light} minute={minute} />
+    </>
+  );
+}
+
+function Stands(): React.JSX.Element {
+  use(fieldSurfaces());
+  return (
+    <>
+      <Piers />
+      <JetBridges />
+    </>
+  );
+}
+
+/**
+ * What is outside the hall. He comes in with his back to the forecourt and
+ * the length of the hall between him and the field, so the door does not
+ * wait for any of it: it comes in behind the glass once he is there.
+ */
+const FAR = [
+  { name: 'airport: forecourt', Part: Forecourt },
+  { name: 'airport: field', Part: Field },
+  { name: 'airport: stands', Part: Stands },
+  { name: 'airport: aircraft', Part: AirportAircraft },
+  { name: 'airport: ground crews', Part: GroundVehicles },
+] as const satisfies readonly {
+  readonly name: string;
+  readonly Part: ComponentType<FarProps>;
+}[];
 
 export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Element {
   const camera = useThree((state) => state.camera);
@@ -114,20 +186,17 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
         parts={FOUNDATION_PARTS}
       />
       <FarGround level={-0.6} />
-      <AirfieldGround />
-      <FieldDressing />
-      <AirportAircraft />
-      <Piers />
-      <JetBridges />
-      <GroundVehicles />
-      <Landside />
       <HallCeiling />
       <HallFittings />
       <HallDressing />
-      <LandsideTraffic hour={hour} />
-      <KerbDownlights night={light < 7 || light >= 17.5} />
       <AirportBrand hour={light} />
-      <NightFront hour={light} minute={minute} />
+      {FAR.map(({ name, Part }, turn) => (
+        <AfterDoor key={name} turn={turn}>
+          <Eased name={name}>
+            <Part hour={hour} minute={minute} />
+          </Eased>
+        </AfterDoor>
+      ))}
     </group>
   );
 }

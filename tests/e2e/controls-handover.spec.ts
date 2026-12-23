@@ -98,7 +98,8 @@ async function open(page: Page, saved?: unknown): Promise<void> {
   await page.waitForFunction(() => (window.__roomatePerf?.x ?? 0) !== 0, undefined, {
     timeout: 120_000,
   });
-  /* The opening curtain takes touches until it has lifted. */
+  /* The loading door and the opening curtain take touches until they have gone. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
   await expect(page.getByTestId('flat-curtain')).toHaveCount(0, { timeout: 60_000 });
 }
 

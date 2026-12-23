@@ -88,14 +88,14 @@ async function movedIn(page: Page): Promise<void> {
 }
 
 test('a brand new player: Play opens the flat', async ({ page }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(320_000);
   const errors: string[] = [];
   watch(page, errors);
   await page.addInitScript(`window.localStorage.clear()`);
 
   await page.goto('/play');
-  await expect(page.getByTestId('boot-screen')).toBeVisible();
-  await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 20_000 });
+  /* The boot screen is gone in a blink on a warm server and slow to come on a cold one. */
+  await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 90_000 });
   /*
    * Play opens the flat. Nothing stands in the doorway: no slideshow, no
    * account prompt and no creator. The raccoon on the title screen is the
@@ -104,6 +104,8 @@ test('a brand new player: Play opens the flat', async ({ page }) => {
   await throughTheDoor(page);
   await page.getByTestId('play-button').click();
   await expect(page.getByTestId('flat-screen')).toBeVisible({ timeout: 60_000 });
+  /* The first card waits for the loading door, which a CPU opens slowly. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
   await expect(page.getByTestId('flat-coach')).toContainText('Find your feet', { timeout: 60_000 });
 
   expect(errors, errors.join(' | ')).toEqual([]);

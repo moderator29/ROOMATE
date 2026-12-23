@@ -680,6 +680,7 @@ export function StreetScene({
               ride={bikeRide}
               breathe={winter}
               snowCrew={winter}
+              putOut={MARKET_ROW_FRONTAGE.blocks}
             />
           </GroundProvider>
         </group>

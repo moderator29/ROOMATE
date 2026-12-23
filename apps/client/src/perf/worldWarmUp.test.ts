@@ -173,3 +173,18 @@ it('opens onto bare shelves when what fills a place is lost, and at once when it
   await full.wait(300);
   expect(full.compiled()).toBe(1);
 });
+
+it('stays shut on a slow line for as long as files keep coming, however long that is', async () => {
+  const place = await arriving();
+  for (let i = 0; i < 5; i += 1) DefaultLoadingManager.itemStart(`chair ${String(i)}`);
+  await place.land();
+  for (let i = 0; i < 4; i += 1) {
+    await place.wait(2_500);
+    DefaultLoadingManager.itemEnd(`chair ${String(i)}`);
+  }
+  /* Ten seconds in, one still to come: it used to open after four, on half a room. */
+  expect(place.compiled()).toBe(0);
+  DefaultLoadingManager.itemEnd('chair 4');
+  await place.wait(500);
+  expect(place.compiled()).toBe(1);
+}, 30_000);

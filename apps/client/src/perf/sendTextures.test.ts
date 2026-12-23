@@ -56,11 +56,23 @@ describe('sending textures ahead', () => {
     const mine = [picture(600), picture(600)];
     const yours = [picture(600)];
     const now = performance.now();
-    expect(sendSome(gl, mine, now, false)).toBe(true);
+    expect(sendSome(gl, mine, now, false)).toBe(false);
     expect(sendSome(gl, yours, now, false)).toBe(false);
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(1);
     frame += 1;
     expect(sendSome(gl, yours, performance.now(), false)).toBe(true);
+  });
+
+  it('gives a picture too big for any share a frame of its own', () => {
+    const sent: Texture[] = [];
+    let frame = 30;
+    const gl = card(sent, () => frame);
+    const queue = [picture(1024), picture(10)];
+    sendSome(gl, queue, performance.now(), false);
+    expect(sent).toHaveLength(1);
+    frame += 1;
+    expect(sendSome(gl, queue, performance.now(), false)).toBe(true);
+    expect(sent).toHaveLength(2);
   });
 
   it('does not send again what the card has', () => {

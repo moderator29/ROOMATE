@@ -63,6 +63,7 @@ async function stage(
   fade: ModelBoundaryProps['fade'] = true,
   player = false,
   late = false,
+  unseen = false,
 ): Promise<Stage> {
   const builds: (() => void)[] = [];
   let seen: { opacity: number } | null = null;
@@ -118,6 +119,7 @@ async function stage(
       name: 'a raccoon',
       fade,
       late,
+      unseen,
       children: h(Model),
       onShown: usePlayerShown(player),
     });
@@ -209,6 +211,17 @@ describe('a late model', () => {
     await page.frame();
     await page.built();
     expect((await page.frame())?.opacity).toBe(0);
+  });
+
+  it('comes unseen where that is asked: never while he is looking, and whole when he is not', async () => {
+    const page = await stage('demand', undefined, true, false, true, true);
+    await page.frame();
+    await page.built();
+    for (let i = 0; i < 90; i += 1) expect(await page.frame()).toBeNull();
+    page.look(true);
+    expect(await page.frame()).toEqual({ opacity: 1 });
+    page.look(false);
+    expect(await page.frame()).toEqual({ opacity: 1 });
   });
 
   it('still fades when his first frame took longer than the whole fade', async () => {

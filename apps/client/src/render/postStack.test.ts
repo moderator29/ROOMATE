@@ -10,6 +10,11 @@ import { PostStack } from './PostStack.tsx';
 const made = vi.hoisted((): { passes: unknown[]; disposed: boolean; rendered: number }[] => []);
 vi.mock('postprocessing', () => {
   class Part {}
+  class Glow {
+    luminancePass = {
+      fullscreenMaterial: { fragmentShader: 'vec4 texel=texture2D(inputBuffer,vUv);' },
+    };
+  }
   class EffectComposer {
     passes: unknown[] = [];
     disposed = false;
@@ -33,7 +38,7 @@ vi.mock('postprocessing', () => {
   }
   return {
     EffectComposer,
-    BloomEffect: Part,
+    BloomEffect: Glow,
     BrightnessContrastEffect: Part,
     EffectPass: Part,
     HueSaturationEffect: Part,

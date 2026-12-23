@@ -123,7 +123,7 @@ import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
-import { bodyReady } from './bodyReady.ts';
+import { wearerReady } from './bodyReady.ts';
 import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
@@ -266,7 +266,7 @@ function GlbRig({
   const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
   /* His skin is got ready between frames, not on the one he comes in on. */
-  use(bodyReady(gltf.scene));
+  use(wearerReady(gltf.scene, { characterId, animations: gltf.animations, young }));
   const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
@@ -1614,6 +1614,15 @@ export interface CharacterRigProps {
   readonly player?: boolean;
   /** He steps aside for others (`MakeWay.tsx`). Left out for anybody a scene has placed. */
   readonly makesWay?: boolean;
+  /**
+   * He belongs to the place: he is there when its door opens, and if his model
+   * comes later, he waits until nobody is looking his way (`ModelBoundary`).
+   */
+  readonly unseen?: boolean;
+  /** His model was asked for after the door had opened, by whoever draws him. */
+  readonly late?: boolean;
+  /** Whether the player would see him come, where a wall can say so. Left out, whether he is in the picture. */
+  readonly inSight?: (camera: Camera) => boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
   readonly framed?: boolean;
 }
@@ -1635,6 +1644,9 @@ export function CharacterRig({
   player = false,
   framed = false,
   makesWay = false,
+  unseen = false,
+  late = false,
+  inSight,
 }: CharacterRigProps): React.JSX.Element {
   /* The one door every pose comes in by: nobody sits on what is not there. A film places its own. */
   const motion = useMemo(() => (framed ? asked : guarded(asked)), [asked, framed]);
@@ -2517,8 +2529,12 @@ export function CharacterRig({
       <group ref={buildGroup} scale={scale}>
         <ModelBoundary
           name={model}
-          fallback={<ArrivingShadow />}
-          broken={<ArrivingShadow />}
+          fallback={<ArrivingShadow drawn={!unseen} />}
+          broken={<ArrivingShadow drawn={!unseen} />}
+          fade="once open"
+          late={late}
+          unseen={unseen}
+          inSight={inSight}
           onShown={playerShown}
         >
           <GlbRig

@@ -69,7 +69,7 @@ function Kiosk({ desk }: { readonly desk: ActivityDeskDef }): React.JSX.Element 
         </mesh>
       </group>
       <ModelBoundary name="desk staff">
-        <CharacterRig characterId="rider" motion={staff} />
+        <CharacterRig unseen characterId="rider" motion={staff} />
       </ModelBoundary>
     </group>
   );

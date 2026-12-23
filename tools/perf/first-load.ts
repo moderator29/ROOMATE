@@ -36,7 +36,7 @@ import {
   FIRST_PLAYABLE_MARK,
   FIRST_PLAYABLE_SETTLE_MS,
 } from '../../packages/content/src/perf/budgets.ts';
-import { LATE_HOME } from '../../packages/content/src/characters.ts';
+import { LATE_DRESSING } from '../../packages/content/src/furniture/models.ts';
 import { DIST, writeFirstLoad } from './files.ts';
 
 interface Pending {
@@ -152,7 +152,7 @@ const STEP_TIMEOUT_MS = 90_000;
 /** Without a graphics chip the flat's door alone has taken 70 s. */
 const PLAYABLE_TIMEOUT_MS = 150_000;
 /** After the mark: the last of the late ones is asked for this long after the player is in, and some more. */
-const LATE_MS = LATE_HOME.afterSeconds * 1000 + 8_000;
+const LATE_MS = LATE_DRESSING.afterSeconds * 1000 + 12_000;
 
 async function step(
   recorder: Recorder,

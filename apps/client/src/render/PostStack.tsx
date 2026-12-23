@@ -22,7 +22,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { AgXToneMapping, Color, HalfFloatType, NoToneMapping, type Texture } from 'three';
+import {
+  AgXToneMapping,
+  Color,
+  HalfFloatType,
+  NoToneMapping,
+  type ShaderMaterial,
+  type Texture,
+} from 'three';
 import {
   BloomEffect,
   BrightnessContrastEffect,
@@ -41,7 +48,7 @@ import {
 import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
-import './goodPixels.ts';
+import { readGoodPixels } from './goodPixels.ts';
 import { drawingHeld } from '../perf/worldLoad.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 
@@ -109,19 +116,19 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
       ao.setQualityMode('Low');
       made.addPass(ao);
     }
+    const glow = bloom
+      ? new BloomEffect({
+          luminanceThreshold: POST_FX.bloomThreshold,
+          luminanceSmoothing: POST_FX.bloomSmoothing,
+          intensity: POST_FX.bloomIntensity,
+          mipmapBlur: true,
+          levels: bloomSteps,
+        })
+      : null;
+    if (glow !== null) readGoodPixels(glow.luminancePass.fullscreenMaterial as ShaderMaterial);
     const effects = [
       ...(sky ?? []),
-      ...(bloom
-        ? [
-            new BloomEffect({
-              luminanceThreshold: POST_FX.bloomThreshold,
-              luminanceSmoothing: POST_FX.bloomSmoothing,
-              intensity: POST_FX.bloomIntensity,
-              mipmapBlur: true,
-              levels: bloomSteps,
-            }),
-          ]
-        : []),
+      ...(glow === null ? [] : [glow]),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
       ...(lut === undefined
         ? [

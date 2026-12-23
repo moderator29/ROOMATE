@@ -4609,3 +4609,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Gone:** naps on rugs, perching on a coffee table, and "Read" on the hood, the dumbbell and the handbags.
 - **One guard:** `CharacterRig` reads its motion through `poseGuard.ts`. A sit with no seat, or with a seat not on the screen yet, is drawn standing. A cabin or a carriage says `aboard`.
 - **A seat's height is what is drawn** (`seatMeasure.test.ts` measures every one). Wall benches had him 21 cm in the air.
+
+## 23 December 2026: nothing comes into a room he is already in
+
+- **Why:** the founder's recordings of 23 December: "that's when the furnitures etc start coming itself wtf is that". On a phone's line 21 pieces of the flat came into the picture 5.6 to 8.2 seconds after the door had opened (`pnpm perf:late`).
+- **The rule:** the door waits for every piece he can see from where he comes in, within 7.5 metres and wherever round him the lens is (`seenFrom`; a shut door hides, an open way does not), and for whoever stands within 4 metres of him. It replaces "dressing six seconds later" of 15 December.
+- **What he cannot see comes after the door,** two pieces at a time, the nearest and the way he is heading first, and each shows itself only while it is out of his picture (`ModelBoundary`, `unseen`). So do the cat, who also changes her spot only then, a roommate further off, the Boss Lady, and hosts, staff and visitors whose model is late.
+- **The door waits ten seconds for files at the most,** and opens sooner without a file when nothing at all has arrived for four. It used to open four seconds after his own model on whatever was there.
+- **Exceptions, still to be cured:** a shop's goods and the street's crowd are each one large thing that is always partly in the picture, so if the door had to open without them they fade in.
+- **The first load is 7.26 MB** (`pnpm perf:first-load`). The Boss Lady beside the door would make it 7.60, against the 7.2 aimed at, so she comes later, her body made ready in slices (`bodyReady.ts`).

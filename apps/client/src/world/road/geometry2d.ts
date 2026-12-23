@@ -121,8 +121,9 @@ export function bendsOf(...lines: readonly (readonly P2[])[]): number[] {
       if (!a || !b || distance(a, b) > LONGEST_M) return false;
       for (let k = from + 1; k < to; k += 1) {
         const p = line[k];
-        const even = add(a, scale(sub(b, a), (k - from) / (to - from)));
-        if (!p || distance(p, even) > STRAIGHT_M) return false;
+        const t = (k - from) / (to - from);
+        if (!p || Math.hypot(a.x + (b.x - a.x) * t - p.x, a.z + (b.z - a.z) * t - p.z) > STRAIGHT_M)
+          return false;
       }
       return true;
     });

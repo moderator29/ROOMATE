@@ -57,6 +57,8 @@ const PLAN: FilmShot = {
       ],
       /* He came from outside, early: his things are where he stepped out of them. */
       food: [OWL_SHOES, HIS_PHONE],
+      /* The standing lamp in the shot, on the one who speaks by the dark front door. */
+      light: { face: { from: [3.1, 1.35, 1.35], color: '#ffd9a8', strength: 0.5, who: ['boss'] } },
     },
     said: [
       { id: 'F2-42', t: 0.45 },

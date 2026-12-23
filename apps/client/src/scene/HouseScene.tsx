@@ -264,6 +264,9 @@ export function HouseScene({
   const ownLight =
     lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
 
+  /* The plan starts at nought in every interior. */
+  const floor = useMemo(() => ({ width: interior.width, depth: interior.depth }), [interior]);
+
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
     () => ({
@@ -342,7 +345,8 @@ export function HouseScene({
           home={isHomeInterior(interior.id)}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
-          hall={drawsItsOwnWalls(interior.id) ? interior : undefined}
+          floor={floor}
+          hall={drawsItsOwnWalls(interior.id)}
         />
       )}
       {/*

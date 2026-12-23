@@ -17,6 +17,7 @@ export * from './grocery.js';
 export * from './wardrobe.js';
 export * from './home.js';
 export * from './gear.js';
+export * from './unpictured.js';
 
 /** Everything that can be bought, in one place. */
 export const CATALOGUE: readonly CatalogueItem[] = [...GROCERY, ...WARDROBE, ...HOME, ...GEAR];

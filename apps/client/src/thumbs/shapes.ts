@@ -10,9 +10,12 @@
 import {
   type BuiltKind,
   FOOD_PROPS,
+  hasGoodsModel,
   hasOwnObject,
   isGoodsKind,
   placeableFor,
+  PRODUCE_PROPS,
+  sameGood,
 } from '@roomate/content';
 
 /** What the prop builders need to draw one free-standing object. */
@@ -45,7 +48,15 @@ export function propShapeFor(itemId: string): PropShape | undefined {
   };
 }
 
-/** A picture baked ahead of time for this thing, as a path under public, if there is one. */
+/**
+ * The small picture of this thing, as a path under public, if the game has a
+ * model to have taken it of. One file a thing (`pnpm goods-pictures`), the
+ * same one in a shop's list and in the bag, so whatever is on the screen is
+ * all that is fetched and nothing is fetched twice.
+ */
 export function bakedPictureFor(itemId: string): string | undefined {
-  return FOOD_PROPS[itemId]?.thumbnail;
+  const good = sameGood(itemId);
+  const modelled = hasGoodsModel(good) || Object.hasOwn(PRODUCE_PROPS, good);
+  if (!modelled && propShapeFor(good) === undefined) return undefined;
+  return `/assets/goods/${good}.webp`;
 }

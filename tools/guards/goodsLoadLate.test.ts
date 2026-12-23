@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 const SRC = fileURLToPath(new URL('../../apps/client/src/', import.meta.url));
 const GOODS = join('scene', 'props', 'goods') + sep;
 /** Pages of their own, and files no build ever reaches. */
-const NOT_THE_GAME = [`dev${sep}`, GOODS];
+const NOT_THE_GAME = [`dev${sep}`, join('portrait', 'objects.ts'), GOODS];
 
 const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .filter((path) => /\.tsx?$/.test(path) && !/\.(test|testkit)\.tsx?$/.test(path))

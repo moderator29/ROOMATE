@@ -1,7 +1,8 @@
 /**
- * The art on a tile for something you can own: the real object, rendered,
- * or the fallback the caller hands in (a line icon) when there is no object
- * to draw or the device will not draw it. A shimmer fills the well while the
+ * The art on a tile for something you can own: the real object, rendered; the
+ * sign of its kind for a food with no model yet; or the fallback the caller
+ * hands in (a line icon) when there is no object to draw or the device will
+ * not draw it. A shimmer fills the well while the
  * picture is being made.
  *
  * One component for every screen that shows owned or buyable things: the
@@ -9,7 +10,9 @@
  */
 
 import { useRef, type ReactNode } from 'react';
+import { FOOD_UNPICTURED } from '@roomate/content';
 import { cx } from '../ui/index.ts';
+import { FoodSign } from './FoodSign.tsx';
 import type { ThumbKind } from './render.ts';
 import { useItemThumbnail } from './useItemThumbnail.ts';
 import styles from './itemThumb.module.css';
@@ -31,6 +34,7 @@ export function ItemThumb({
 }: ItemThumbProps): React.JSX.Element {
   const well = useRef<HTMLSpanElement>(null);
   const thumb = useItemThumbnail(kind, id, well);
+  const sign = FOOD_UNPICTURED[id];
   return (
     <span
       ref={well}
@@ -44,8 +48,10 @@ export function ItemThumb({
         <img className={styles.img} src={thumb.url} alt="" draggable={false} />
       ) : thumb.status === 'loading' ? (
         <span className={styles.shimmer} />
-      ) : (
+      ) : sign === undefined ? (
         fallback
+      ) : (
+        <FoodSign sign={sign} size={large ? 34 : 22} />
       )}
     </span>
   );

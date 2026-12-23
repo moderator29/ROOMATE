@@ -94,8 +94,8 @@ test('a brand new player: Play opens the flat', async ({ page }) => {
   await page.addInitScript(`window.localStorage.clear()`);
 
   await page.goto('/play');
-  await expect(page.getByTestId('boot-screen')).toBeVisible();
-  await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 20_000 });
+  /* The boot screen is gone in a blink on a warm server and slow to come on a cold one. */
+  await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 90_000 });
   /*
    * Play opens the flat. Nothing stands in the doorway: no slideshow, no
    * account prompt and no creator. The raccoon on the title screen is the

@@ -116,6 +116,17 @@ function walkOut(m: Motion, star: MeetStar, into: number): void {
   m.expression = into < walkTime ? 'neutral' : star.expression;
 }
 
+/** Sat down after the trip the Boss's short legs are under the floor: how far up they need him, metres. */
+const SAT_UP = 0.17;
+function satUp({ kind, index, into }: Moment): number {
+  if (kind !== 'star' || MEET_STARS[index]?.trips !== true) return 0;
+  return (
+    SAT_UP *
+    smooth(into, TRIP_AT + 0.3, TRIP_AT + 0.6) *
+    (1 - smooth(into, TRIP_UP - 0.15, TRIP_UP))
+  );
+}
+
 /** One raccoon, on only while he is the one on stage (or in the team shot). */
 function Walker({
   id,
@@ -155,7 +166,9 @@ function Walker({
       on = true;
     }
     m.talk = on ? talkAt(lips, id, filmSeconds()) : 0;
-    if (group.current !== null) group.current.visible = on;
+    if (group.current === null) return;
+    group.current.visible = on;
+    group.current.position.y = on ? satUp(now) : 0;
   });
   return (
     <group ref={group}>
@@ -177,9 +190,9 @@ function Lens(): null {
       const arrive = tripper ? TRIP_UP + 0.7 : STAR_ARRIVES;
       if (tripper && into >= TRIP_AT - 0.2 && into < arrive) {
         /* The trip, wide and still: let it play. */
-        camera.position.set(1.5, 0.75, 1.3);
-        camera.lookAt(0, 0.35, -0.9);
-        fov = 40;
+        camera.position.set(1.32, 0.85, 1.35);
+        camera.lookAt(0, 0.5, -0.65);
+        fov = 44;
       } else if (into < arrive) {
         /* Backing away in front of him as he walks, the tunnel behind. */
         const z = Math.min(

@@ -323,9 +323,9 @@ const USED: Readonly<Record<string, number>> = {
 };
 /** The laundry begins at the squat; the sock before it is not in the cut. */
 const SQUAT = 3.05;
-/** Faces up a little by day; the thief's kitchen down to three in the morning. */
+/** Faces up a little by day; the thief's lifted to the fridge's light. */
 const DAY = { curve: '0/0 0.22/0.27 0.55/0.63 1/1', saturation: 1.08 } as const;
-const NIGHT = { curve: '0/0 0.25/0.23 0.6/0.55 1/0.96', saturation: 0.96 } as const;
+const NIGHT = { curve: '0/0 0.1/0.15 0.3/0.39 0.65/0.69 1/0.98', saturation: 0.94 } as const;
 /** His eyes over the box have to be read on a phone. */
 const MOONLIT = { curve: '0/0 0.12/0.17 0.45/0.53 1/1', saturation: 1.05 } as const;
 /** The Glasshouse's white winter outside washes the room out: its colours back. */

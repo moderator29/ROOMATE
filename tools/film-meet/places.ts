@@ -48,10 +48,6 @@ const rider = (
   ...rest,
 });
 const ABOARD: readonly StillActor[] = [
-  rider('caretaker', 16.4, true, { clip: 'seated-doze', face: 'asleep' }),
-  rider('musician', 17.4, true, { clip: 'seated-sip' }),
-  rider('student', 16.5, false, { clip: 'seated-phone' }),
-  rider('nurse', 17.6, false, { clip: 'seated-doze', face: 'asleep' }),
   rider('cook', 21.7, true, { clip: 'seated-talk', face: 'happy' }),
   rider('shopkeeper', 22.7, true, { clip: 'seated-listen', face: 'giggle' }),
   rider('techbro', 21.7, false, { clip: 'seated-phone' }),
@@ -103,9 +99,10 @@ export const PLACES: readonly FilmShot[] = [
                 0.1,
                 3.9,
               )
-            : glide(
-                { pos: [44.6, 3.95, 43.6], look: [46.8, 3.72, 44.9], fov: 38 },
-                { pos: [44.95, 3.9, 43.75], look: [46.8, 3.76, 44.9], fov: 36 },
+            : /* Round behind him: he has turned on whoever is pushing in, and it is us. */
+              glide(
+                { pos: [48.35, 3.95, 47.05], look: [47.15, 3.5, 44.6], fov: 42 },
+                { pos: [48.15, 3.9, 46.75], look: [47.1, 3.54, 44.6], fov: 41 },
                 t,
                 DUCK_LINE - 0.3,
                 8,
@@ -114,11 +111,11 @@ export const PLACES: readonly FilmShot[] = [
           {
             id: 'freeloader',
             ...LAST,
-            facing: -125,
+            facing: t < DUCK_LINE - 0.3 ? -125 : 34,
             face: t < DUCK_LINE ? 'hungry' : 'pleading',
             clip: t < DUCK_LINE ? 'listen' : 'talk',
             talk,
-            look: t < DUCK_LINE ? [44, 3, 42] : [44.9, 3.7, 43.6],
+            look: t < DUCK_LINE - 0.3 ? [44, 3, 42] : [48.2, 3.9, 46.8],
           },
           {
             id: 'caretaker',

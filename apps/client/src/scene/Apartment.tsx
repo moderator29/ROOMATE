@@ -17,6 +17,7 @@ import {
   DEFAULT_HOUR,
   FLOOR,
   INTERIOR_KIT,
+  ladderIndexOf,
   INTERIOR_STYLES,
   styleFinish,
   type InteriorStyle,
@@ -49,8 +50,7 @@ import { KitLife } from './KitLife.tsx';
 import { DevHide } from './DevHide.tsx';
 import { WallArt } from './WallArt.tsx';
 import { seeThroughWalls } from './camera/foregroundFade.ts';
-import { useCameraLevel } from './cameraView.ts';
-import { useLowCamera } from './useLowCamera.ts';
+import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 import { HomeInterior } from './home/HomeInterior.tsx';
 import { wallRuns, windowHoles, type WallHeights, type WallRun } from './wallRuns.ts';
@@ -329,6 +329,21 @@ function useFocusRoom(
     setRoom(inside);
   });
   return enabled ? room : null;
+}
+
+/**
+ * Whether the low indoor camera is framing the room: anywhere below the
+ * building stop (`CameraRig`'s `lowCameraShare`). Read from the rig's own
+ * record every frame and set only when it crosses the line.
+ */
+function useLowCamera(enabled: boolean): boolean {
+  const [low, setLow] = useState(() => cameraView.position < ladderIndexOf('building'));
+  useFrame(() => {
+    if (!enabled) return;
+    const now = cameraView.position < ladderIndexOf('building');
+    if (now !== low) setLow(now);
+  });
+  return enabled && low;
 }
 
 /**

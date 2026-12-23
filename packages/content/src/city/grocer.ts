@@ -21,6 +21,7 @@
  * from, so a shop cannot display one thing and sell another.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { CatalogueItem } from '../catalogue/index.js';
 import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
 import { FOOD_PROPS } from '../props/food.js';
@@ -47,11 +48,11 @@ const WALLS: readonly WallDef[] = [
     id: 'grocer-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: 5.2, width: 1.6 }],
   },
-  { id: 'grocer-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'grocer-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
 ];
 
 const ROOMS = [
@@ -245,7 +246,13 @@ export const GREEN_CRATE: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: [...shelving(), ...goods(VENUE === undefined ? [] : venueStock(VENUE)), ...FITTINGS],
+  objects: [
+    ...shelving(),
+    ...goods(VENUE === undefined ? [] : venueStock(VENUE)),
+    ...FITTINGS,
+    ...frontWindows('grocer', 'shop', { z: DEPTH }, [2, 9.4]),
+    ...frontWindows('grocer', 'shop', { x: WIDTH }, [3]),
+  ],
   /* Just inside the door, looking into the shop. Arrival is the place's. */
   spawnPoints: [{ x: 5.2, z: 8.2 }],
 };

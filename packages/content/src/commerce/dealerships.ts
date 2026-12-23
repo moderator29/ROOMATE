@@ -20,6 +20,7 @@
  * ```
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
 import type { CharacterId } from '../characters.js';
 import type { PlaceCrowdDef, StanderDef, VisitorDef } from '../city/people.js';
@@ -72,6 +73,8 @@ interface ShowroomLook {
   readonly looking: readonly [CharacterId, CharacterId, CharacterId];
 }
 
+const FRONT = { width: 4, height: 2.6, sill: 0.4 } as const;
+
 const SEAT_Y = 0.49;
 /** A sofa cushion's top, as the sofa prop draws it (`KIND_POINTS.sofa`). */
 const SOFA_SEAT_Y = 0.45;
@@ -111,11 +114,17 @@ function walls(prefix: string): readonly WallDef[] {
       id: `${prefix}-south`,
       from: [0, DEPTH],
       to: [WIDTH, DEPTH],
-      kind: 'low',
+      kind: 'exterior',
       thickness: 0.2,
       openings: [{ at: DOOR_AT, width: 2.6 }],
     },
-    { id: `${prefix}-east`, from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+    {
+      id: `${prefix}-east`,
+      from: [WIDTH, 0],
+      to: [WIDTH, DEPTH],
+      kind: 'exterior',
+      thickness: 0.2,
+    },
   ];
 }
 
@@ -135,7 +144,7 @@ function fittings(prefix: string, room: string, look: ShowroomLook): InteriorObj
   ];
   return [
     /* The brand wall: the mark and the name, lit. Drawn by the commerce layer. */
-    piece(room, `${prefix}-wall`, 'brand-fitting', 9, 0.3, [10, 0.4, 3.2], 0, { solid: false }),
+    piece(room, `${prefix}-wall`, 'brand-fitting', 9, 0.3, [10, 0.4, 3.2]),
     /* Two sales desks facing the floor, each with a customer chair turned to it. */
     piece(room, `${prefix}-desk-1`, 'desk', 14.2, 8.3, [1.6, 0.8, 0.76], 180),
     piece(room, `${prefix}-desk-2`, 'desk', 18.4, 8.3, [1.6, 0.8, 0.76], 180),
@@ -286,7 +295,12 @@ function showroom(
     cellSize: 0.25,
     rooms: [{ id: room, name, x: [0, WIDTH], z: [0, DEPTH], floor: 'tile', surface: look.floor }],
     walls: walls(prefix),
-    objects: cutToSize([...fittings(prefix, room, look), ...bayObjects(room, bays)]),
+    objects: cutToSize([
+      ...fittings(prefix, room, look),
+      ...bayObjects(room, bays),
+      /* A showroom's front is glass from the knee up, both sides of the door. */
+      ...frontWindows(prefix, room, { z: DEPTH }, [3.4, 8, 18, 22.6], FRONT),
+    ]),
     spawnPoints: [{ x: DOOR_AT, z: DEPTH - 1.2 }],
   };
   const crowd = people(prefix, bays, look);

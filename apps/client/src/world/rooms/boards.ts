@@ -36,7 +36,7 @@ function dark(geometry: BufferGeometry, count: number): BufferGeometry {
 export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number): BufferGeometry {
   const count = boards.length;
   const tall = sheetHeight(count);
-  const parts = boards.flatMap(({ x, y, z, width, facing, lies = false }, row) => {
+  const parts = boards.flatMap(({ x, y, z, width, facing, lies = false, onWall = false }, row) => {
     const height = width / BOARD_SHAPE;
     const faces = [0, Math.PI].map((turn) => {
       const face = new PlaneGeometry(width, height);
@@ -58,7 +58,7 @@ export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number)
           ];
     }
     const drop = Math.max(0, ceiling - (y + height / 2));
-    const rods = [-1, 1].map((side) =>
+    const rods = (onWall ? [] : [-1, 1]).map((side) =>
       new BoxGeometry(ROD_M, drop, ROD_M).translate(side * width * 0.4, height / 2 + drop / 2, 0),
     );
     const body = new BoxGeometry(width, height, THICK_M);

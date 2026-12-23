@@ -33,7 +33,6 @@ const CORD = '#2a2c2f';
 const CORD_M = 0.018;
 const LEAVES = ['#4d7a45', '#5f8f50', '#3f6b3c'] as const;
 const TROUGH = '#6b5038';
-const WOOD = '#8a6442';
 const DAY = '#dcebf2';
 /** Clear of the ceiling and the floor, so neither fights with what lies on it. */
 const CLEAR_M = 0.012;
@@ -234,96 +233,6 @@ function mats({ mats: defs = [] }: RoomDressDef): BufferGeometry[] {
   });
 }
 
-const FRUIT = ['#d9662b', '#5f8f50', '#c23b3b', '#e0b44a'] as const;
-
-function tubs({ tubs: defs = [] }: RoomDressDef): BufferGeometry[] {
-  return defs.flatMap(({ kind, x, z, colour }, which) => {
-    if (kind === 'umbrellas')
-      return [
-        painted(new CylinderGeometry(0.2, 0.17, 0.5, 14, 1, true).translate(x, 0.25, z), colour),
-        painted(new CylinderGeometry(0.17, 0.17, 0.02, 14).translate(x, 0.02, z), colour),
-        ...(['#b8452f', '#2f5f78', '#26282b', '#d9a441'] as const).flatMap((cloth, i) => {
-          const lean = (i - 1.5) * 0.1;
-          const [ox, oz] = [(i - 1.5) * 0.07, (i % 2 === 0 ? 1 : -1) * 0.05];
-          return [
-            painted(
-              new ConeGeometry(0.05, 0.62, 8)
-                .rotateX(Math.PI)
-                .rotateZ(-lean)
-                .translate(x + ox, 0.42, z + oz),
-              cloth,
-            ),
-            painted(
-              new CylinderGeometry(0.014, 0.014, 0.16, 6)
-                .rotateZ(-lean)
-                .translate(x + ox * 1.6, 0.8, z + oz),
-              WOOD,
-            ),
-          ];
-        }),
-      ];
-    if (kind === 'luggage')
-      return [
-        ...[
-          { w: 0.62, h: 0.7, d: 0.28, ox: 0, oz: 0, tone: colour },
-          { w: 0.46, h: 0.5, d: 0.24, ox: 0.5, oz: 0.16, tone: '#b8653f' },
-        ].flatMap(({ w, h, d, ox, oz, tone }) => [
-          box(tone, [x + ox, h / 2 + 0.05, z + oz], [w, h, d]),
-          box(CORD, [x + ox, h * 0.35, z + oz], [w + 0.012, 0.03, d + 0.012]),
-          box(CORD, [x + ox, h * 0.75, z + oz], [w + 0.012, 0.03, d + 0.012]),
-          box(CORD, [x + ox, h + 0.1, z + oz], [w * 0.36, 0.03, 0.03]),
-        ]),
-        painted(
-          new SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)
-            .scale(1, 0.7, 1)
-            .translate(x - 0.05, 0.76, z),
-          '#5a4636',
-        ),
-      ];
-    if (kind === 'trays')
-      return [
-        box('#3b474e', [x, 0.32, z], [0.66, 0.64, 0.48]),
-        ...Array.from({ length: 7 }, (_, i) =>
-          box(
-            i % 2 === 0 ? colour : '#e8dcc4',
-            [
-              x + (share(i + which) - 0.5) * 0.04,
-              0.66 + i * 0.035,
-              z + (share(i * 3) - 0.5) * 0.03,
-            ],
-            [0.56, 0.02, 0.4],
-          ),
-        ),
-      ];
-    if (kind === 'cones')
-      return [-0.35, 0.35].flatMap((o) => [
-        box('#2a2c2f', [x + o, 0.02, z - o], [0.34, 0.04, 0.34]),
-        painted(new ConeGeometry(0.13, 0.5, 10).translate(x + o, 0.29, z - o), colour),
-        painted(
-          new CylinderGeometry(0.075, 0.095, 0.09, 10).translate(x + o, 0.3, z - o),
-          '#f4f1ea',
-        ),
-      ]);
-    const piles = [0, 0.34];
-    const top = 0.68;
-    return [
-      ...piles.map((up, i) =>
-        box(colour, [x + i * 0.05, up + 0.16, z], [0.78 - i * 0.06, 0.3, 0.54]),
-      ),
-      ...Array.from({ length: 15 }, (_, i) =>
-        painted(
-          new SphereGeometry(0.085, 7, 5).translate(
-            x + ((i % 5) / 4 - 0.5) * 0.56 + 0.03,
-            top + share(which * 20 + i) * 0.03,
-            z + (Math.floor(i / 5) - 1) * 0.16,
-          ),
-          FRUIT[(which + Math.floor(i / 5)) % FRUIT.length] ?? FRUIT[0],
-        ),
-      ),
-    ];
-  });
-}
-
 function merged(parts: BufferGeometry[]): BufferGeometry | null {
   if (parts.length === 0) return null;
   const whole = mergeGeometries(parts);
@@ -338,7 +247,6 @@ export function dressGeometry(def: RoomDressDef, floor: Floor): DressGeometry {
     ...plants(def),
     ...banners(def),
     ...mats(def),
-    ...tubs(def),
   ];
   const glow: BufferGeometry[] = [];
   const pools: BufferGeometry[] = [];

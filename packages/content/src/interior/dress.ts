@@ -83,18 +83,6 @@ export interface MatDef {
   readonly stripe?: string;
 }
 
-/**
- * Something low by the way in, on the near side of the picture. It stands
- * past the wall he comes in by, which is not drawn when the lens looks over
- * it, so it is never in his way.
- */
-export interface TubDef {
-  readonly kind: 'crates' | 'cones' | 'umbrellas' | 'luggage' | 'trays';
-  readonly x: number;
-  readonly z: number;
-  readonly colour: string;
-}
-
 export interface RoomDressDef {
   readonly ceiling: number;
   readonly beams?: BeamsDef;
@@ -104,7 +92,6 @@ export interface RoomDressDef {
   readonly plants?: readonly HangingPlantDef[];
   readonly skylights?: readonly SkylightDef[];
   readonly mats?: readonly MatDef[];
-  readonly tubs?: readonly TubDef[];
 }
 
 /** A grid of spots, for lamps in rows. */

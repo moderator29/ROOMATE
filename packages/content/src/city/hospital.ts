@@ -45,6 +45,7 @@
  * balance reads exact, out of `formatCoinsFull`.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import { coins } from '../money.js';
 import { PALETTE, PROPS } from '../palette.js';
 import type { NeedKey } from '../needs.js';
@@ -699,12 +700,7 @@ const WARD_DOOR_AT = 3.6;
 /** Where the door is in the south wall, measured from its west end. */
 const DOOR_AT = 4.6;
 
-/**
- * North and west are full height so the fixed south-east camera sees them
- * behind the room; south and east are low and get cut to a lip, exactly as
- * the flat, the grocer and the venue on the square do. The door is in the
- * low south wall, where the camera can see a raccoon arrive through it.
- */
+/** Four walls to the ceiling, the way in through the south one. */
 const WALLS: readonly WallDef[] = [
   { id: 'mend-north', from: [0, 0], to: [WIDTH, 0], kind: 'exterior', thickness: 0.2 },
   { id: 'mend-west', from: [0, 0], to: [0, DEPTH], kind: 'exterior', thickness: 0.2 },
@@ -1863,6 +1859,9 @@ const OBJECTS: readonly InteriorObjectDef[] = [
     ...(piece.restAt === undefined ? {} : { restAt: piece.restAt }),
     ...(piece.powered === undefined ? {} : { powered: piece.powered }),
   })),
+  /* Onto the street, in the wall he came in by. */
+  ...frontWindows('mend', 'mend-front', { z: DEPTH }, [1.7, 7.0]),
+  ...frontWindows('mend', 'mend-ward', { z: DEPTH }, [12.8]),
   DOOR,
 ];
 

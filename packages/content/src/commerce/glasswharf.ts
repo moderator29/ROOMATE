@@ -352,6 +352,8 @@ export const GLASSWHARF_STANDERS: readonly StanderDef[] = [
   /* Two who have met by chance on the way in, and one who is lost. */
   { id: 'gw-met-a', model: 'server', x: 19.6, z: 25.2, facing: 110, busy: false },
   { id: 'gw-met-b', model: 'techbro', x: 20.7, z: 24.8, facing: 290, busy: false },
+  { id: 'gw-waiting', model: 'cook', x: 27.4, z: 25.6, facing: 200, busy: true },
+  { id: 'gw-late', model: 'student', x: 28.6, z: 24.4, facing: 250, busy: false },
   { id: 'gw-lost', model: 'rider', x: 22.2, z: 24.2, facing: 200, busy: true },
   {
     id: 'gw-guard',

@@ -8,7 +8,7 @@
  */
 
 import { useMemo } from 'react';
-import { ClearGlass } from '../../scene/camera/ClearGlass.tsx';
+import { Pane } from './Pane.tsx';
 import {
   FORKYARD_COUNTERS,
   FORKYARD_CROWD,
@@ -80,13 +80,12 @@ function EscalatorHead({ night }: { readonly night: boolean }): React.JSX.Elemen
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 0.75, 0, 0]}>
           <mesh position={[0, 0.97, 0]}>
-            <boxGeometry args={[0.09, 0.06, 1.4]} />
-            {/* The rail goes with its pane: it ran across his middle. */}
-            <ClearGlass color="#26292c" opacity={1} roughness={0.6} />
+            <boxGeometry args={[0.05, 0.03, 1.4]} />
+            <meshStandardMaterial color="#8d979c" metalness={0.6} roughness={0.35} />
           </mesh>
           <mesh position={[0, 0.5, 0]}>
             <boxGeometry args={[0.02, 0.9, 1.34]} />
-            <ClearGlass color="#cfe0e4" opacity={0.28} />
+            <Pane />
           </mesh>
           <mesh position={[0, 0.03, 0]}>
             <boxGeometry args={[0.12, 0.06, 1.4]} />

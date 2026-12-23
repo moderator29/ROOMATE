@@ -12,7 +12,6 @@ import {
   CAMERA,
   CAMERA_FEEL,
   CAMERA_INDOOR,
-  CAMERA_PUBLIC,
   CAMERA_LADDER,
   CAMERA_READABILITY,
   CAMERA_STREET,
@@ -77,13 +76,11 @@ export function restShare(): number {
  * The low indoor camera on this window: `CAMERA_INDOOR`'s lens, upright to
  * sideways, and the three arms that give him `CAMERA_SUBJECT`'s shares of
  * the screen through that lens. `rest` overrides the share at rest, for
- * measuring one preset against another. Anywhere but home it stands lower
- * (`CAMERA_PUBLIC`).
+ * measuring one preset against another.
  */
 export function indoorLens(
   aspect: number,
   rest: number = restShare(),
-  home = true,
 ): {
   readonly pitch: number;
   readonly fov: number;
@@ -95,14 +92,13 @@ export function indoorLens(
   readonly closeArm: number;
   readonly farArm: number;
 } {
-  const { upright, fov, sideShift } = CAMERA_INDOOR;
-  const stands = home ? CAMERA_INDOOR : CAMERA_PUBLIC;
-  const lensPitch = shaped(stands.upright.pitch, stands.pitch, aspect);
+  const { upright, pitch, fov, aimHeight, sideShift } = CAMERA_INDOOR;
+  const lensPitch = shaped(upright.pitch, pitch, aspect);
   const lensFov = shaped(upright.fov, fov, aspect);
   return {
     pitch: lensPitch,
     fov: lensFov,
-    aimHeight: shaped(stands.upright.aimHeight, stands.aimHeight, aspect),
+    aimHeight: shaped(upright.aimHeight, aimHeight, aspect),
     sideShift: shaped(upright.sideShift, sideShift, aspect),
     roomArm: armForShare(rest, lensPitch, lensFov),
     closeArm: armForShare(Math.max(CAMERA_SUBJECT.nearest, rest), lensPitch, lensFov),

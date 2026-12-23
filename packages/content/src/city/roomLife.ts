@@ -29,6 +29,8 @@ export interface HangingBoard {
   readonly ink: string;
   /** It lies on the floor: the word on a door mat. */
   readonly lies?: boolean;
+  /** It is fixed to a wall, with no rods. */
+  readonly onWall?: boolean;
 }
 
 export interface RoomLifeDef {
@@ -105,12 +107,39 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
     dress: ROOM_DRESS['green-crate'],
     boards: [
       {
+        id: 'on-the-way-out',
+        title: 'Thank you',
+        line: 'Squeeze the avocado, buy the avocado.',
+        x: 5.2,
+        z: 9.86,
+        y: 2.6,
+        width: 2,
+        facing: 180,
+        onWall: true,
+        ground: '#2f5f38',
+        ink: '#f3efe2',
+      },
+      {
+        id: 'returns',
+        title: 'Returns',
+        line: 'Not the bananas. Never the bananas.',
+        x: 11.86,
+        z: 6.6,
+        y: 1.9,
+        width: 1.6,
+        facing: 270,
+        onWall: true,
+        ground: '#c98f2c',
+        ink: '#2a2118',
+      },
+
+      {
         id: 'greens',
         title: 'Greens',
         line: 'Bought on Sunday. Found on Friday.',
         x: 2.3,
         z: 5,
-        y: 2.44,
+        y: 2.92,
         width: 1.5,
         facing: 45,
         ground: '#2f5f38',
@@ -123,16 +152,31 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
     dress: ROOM_DRESS['the-long-night'],
     boards: [
       {
+        id: 'last-orders',
+        title: 'Last orders',
+        line: 'We mean it this time.',
+        x: 4.2,
+        z: 11.87,
+        y: 2.55,
+        width: 1.9,
+        facing: 180,
+        onWall: true,
+        ground: '#26282b',
+        ink: '#f4c542',
+      },
+
+      {
         id: 'tonight',
         title: 'Tonight',
         line: 'Somebody sings. Nobody asked.',
-        x: 2.2,
-        z: 6.6,
-        y: 2.44,
+        x: 0.13,
+        z: 8,
+        y: 1.9,
         width: 1.5,
-        facing: 45,
+        facing: 90,
         ground: '#26282b',
         ink: '#f4c542',
+        onWall: true,
       },
     ],
   },
@@ -140,13 +184,26 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
     crowd: MARKET_HALL_CROWD,
     dress: ROOM_DRESS['market-hall'],
     boards: [
+      {
+        id: 'exit-market',
+        title: 'Come back hungry',
+        line: 'Bring the bag back too.',
+        x: 12,
+        z: 13.85,
+        y: 3.3,
+        width: 2.8,
+        facing: 180,
+        onWall: true,
+        ground: '#33463f',
+        ink: '#f3e6c8',
+      },
       ...MARKET_STALLS.flatMap(overStall),
       {
         id: 'mat',
         title: 'Wipe. We mean it.',
         line: 'All four of them.',
-        x: 13.5,
-        z: 14.75,
+        x: 12,
+        z: 12.7,
         y: 0.03,
         width: 2.2,
         facing: 0,
@@ -160,7 +217,7 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
         line: 'The price is the price. Bags cost extra.',
         x: 12,
         z: 2.2,
-        y: 2.8,
+        y: 2.96,
         width: 2.6,
         facing: 0,
         ground: '#26282b',
@@ -172,6 +229,20 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   'overnight-lobby': {
     dress: ROOM_DRESS['overnight-lobby'],
     boards: [
+      {
+        id: 'enjoy',
+        title: 'Mind the city',
+        line: 'It has not been tidied.',
+        x: 7.2,
+        z: 12.86,
+        y: 2.75,
+        width: 2.2,
+        facing: 180,
+        onWall: true,
+        ground: '#5a4636',
+        ink: '#f0dfc0',
+      },
+
       {
         id: 'late-checkout',
         title: 'Late checkout',
@@ -190,6 +261,20 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
     dress: ROOM_DRESS['keyturn-showroom'],
     boards: [
       {
+        id: 'exit-one',
+        title: 'Drive safely',
+        line: 'Or at least drive away.',
+        x: 13,
+        z: 15.87,
+        y: 3.4,
+        width: 2.6,
+        facing: 180,
+        onWall: true,
+        ground: '#1f2a3a',
+        ink: '#f4c542',
+      },
+
+      {
         id: 'careful-owner',
         title: 'One careful owner',
         line: 'And three we do not discuss.',
@@ -206,6 +291,20 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   'short-lease-showroom': {
     dress: ROOM_DRESS['short-lease-showroom'],
     boards: [
+      {
+        id: 'exit-two',
+        title: 'See you soon',
+        line: 'On the date it says.',
+        x: 13,
+        z: 15.87,
+        y: 3.4,
+        width: 2.6,
+        facing: 180,
+        onWall: true,
+        ground: '#d9662b',
+        ink: '#fff4e2',
+      },
+
       {
         id: 'bring-it-back',
         title: 'Bring it back',
@@ -224,11 +323,25 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
     dress: ROOM_DRESS['the-mend'],
     boards: [
       {
+        id: 'exit-three',
+        title: 'Feel better',
+        line: 'That is the whole plan.',
+        x: 4.6,
+        z: 11.87,
+        y: 2.55,
+        width: 1.7,
+        facing: 180,
+        onWall: true,
+        ground: '#2f7f78',
+        ink: '#f4fbf8',
+      },
+
+      {
         id: 'mat',
         title: 'Mind the rest',
         line: 'Paws first, then the problem.',
-        x: 5.8,
-        z: 12.7,
+        x: 4.6,
+        z: 10.9,
         y: 0.03,
         width: 2.2,
         facing: 0,
@@ -240,13 +353,14 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
         id: 'please-wait',
         title: 'Please wait',
         line: 'It only gets better or worse.',
-        x: 3,
-        z: 6.6,
-        y: 2.4,
+        x: 0.13,
+        z: 2.2,
+        y: 1.9,
         width: 1.4,
-        facing: 45,
+        facing: 90,
         ground: '#2f7f78',
         ink: '#f4fbf8',
+        onWall: true,
       },
     ],
   },
@@ -256,6 +370,20 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   },
   forkyard: {
     dress: ROOM_DRESS.forkyard,
-    boards: [],
+    boards: [
+      {
+        id: 'trays',
+        title: 'Trays back, please',
+        line: 'They miss each other.',
+        x: 20,
+        z: 27.85,
+        y: 3.6,
+        width: 3,
+        facing: 180,
+        onWall: true,
+        ground: '#46525a',
+        ink: '#ffe2b8',
+      },
+    ],
   },
 };

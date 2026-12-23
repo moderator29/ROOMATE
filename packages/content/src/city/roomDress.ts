@@ -1,14 +1,22 @@
-/** What hangs from the ceiling of each public room, and how high that is (`interior/dress.ts`). */
+/**
+ * What hangs from the ceiling of each public room and lies on its floor, and
+ * how high that ceiling is (`interior/dress.ts`). The camera flies inside the
+ * room, close behind him: away from the walls nothing hangs under
+ * `HANGS_CLEAR_M` (`rooms.solid.test.ts`).
+ */
 
-import { rows, type MatDef, type RoomDressDef } from '../interior/dress.js';
-import { MARKET_HALL_CEILING } from './marketHall.js';
+import { rows, type RoomDressDef } from '../interior/dress.js';
+import { INTERIOR_KIT } from '../interior/kit.js';
+import { KEYTURN_SHOWROOM, SHORT_LEASE_SHOWROOM } from '../commerce/dealerships.js';
+import { FORKYARD } from '../commerce/forkyard.js';
+import { OVERNIGHT_LOBBY_INTERIOR } from '../leisure/overnight.js';
 import { GREEN_CRATE } from './grocer.js';
 import { THE_MEND } from './hospital.js';
-import { INTERIOR_KIT } from '../interior/kit.js';
+import { MARKET_HALL_CEILING } from './marketHall.js';
 import { THE_LONG_NIGHT } from './social-venue.js';
-import { OVERNIGHT_LOBBY_INTERIOR } from '../leisure/overnight.js';
-import { FORKYARD } from '../commerce/forkyard.js';
-import { KEYTURN_SHOWROOM, SHORT_LEASE_SHOWROOM } from '../commerce/dealerships.js';
+
+/** The underside of whatever hangs where the lens may go, metres off the floor. */
+export const HANGS_CLEAR_M = 2.6;
 
 const high = ({ ceiling }: { readonly ceiling?: number }): number =>
   ceiling ?? INTERIOR_KIT.ceiling;
@@ -16,41 +24,22 @@ const high = ({ ceiling }: { readonly ceiling?: number }): number =>
 const WARM = '#ffd9a0';
 const WHITE = '#fff3dc';
 
-/** A parking bay's outline, painted on the floor. */
-const bay = (
-  at: { readonly x: number; readonly z: number; readonly width: number; readonly depth: number },
-  colour: string,
-): readonly MatDef[] =>
-  [-1, 1].flatMap((side) => [
-    {
-      x: at.x + (side * at.width) / 2,
-      z: at.z,
-      width: 0.12,
-      depth: at.depth,
-      edge: colour,
-      field: colour,
-    },
-    {
-      x: at.x,
-      z: at.z + (side * at.depth) / 2,
-      width: at.width,
-      depth: 0.12,
-      edge: colour,
-      field: colour,
-    },
-  ]);
+/** A line painted on the floor. */
+const line = (x: number, z: number, width: number, depth: number, colour: string) => ({
+  x,
+  z,
+  width,
+  depth,
+  edge: colour,
+  field: colour,
+});
 
 export const ROOM_DRESS = {
-  /* An iron market roof: trusses, daylight between them, produce-crate greens hung over the walk. */
+  /* An iron market roof: trusses, daylight between them, banners over the walk. */
   'market-hall': {
     ceiling: MARKET_HALL_CEILING,
     beams: { along: 'x', every: 3.4, wide: 0.16, deep: 0.6, colour: '#33463f', truss: true },
-    skylights: [
-      { x: 7, z: 7.2, width: 7, depth: 1.5 },
-      { x: 17, z: 7.2, width: 7, depth: 1.5 },
-      { x: 7, z: 3.6, width: 7, depth: 1.5 },
-      { x: 17, z: 3.6, width: 7, depth: 1.5 },
-    ],
+    skylights: rows([7, 17], [3.6, 7.2, 10.8]).map(([x, z]) => ({ x, z, width: 7, depth: 1.5 })),
     lamps: [
       {
         shape: 'dome',
@@ -62,65 +51,46 @@ export const ROOM_DRESS = {
       },
     ],
     banners: [
-      {
-        x: 10.6,
-        z: 8.4,
-        top: 4.1,
-        width: 0.8,
-        drop: 1.15,
-        facing: 45,
-        colour: '#b8452f',
-        stripe: '#f3e6c8',
-      },
-      {
-        x: 3.2,
-        z: 7.2,
-        top: 4.1,
-        width: 0.8,
-        drop: 1.15,
-        facing: 45,
-        colour: '#2f5f38',
-        stripe: '#f3e6c8',
-      },
-    ],
+      { x: 10.6, z: 8.4, colour: '#b8452f' },
+      { x: 3.2, z: 7.2, colour: '#2f5f38' },
+      { x: 20.8, z: 7.2, colour: '#2d5d8a' },
+    ].map((one) => ({ ...one, top: 4.1, width: 0.8, drop: 1.15, facing: 45, stripe: '#f3e6c8' })),
     mats: [
-      { x: 13.5, z: 14.75, width: 2.6, depth: 1.3, edge: '#6b5038', field: '#7d6144' },
-      { x: 10.3, z: 7.4, width: 0.12, depth: 9.4, edge: '#e8dcc0', field: '#e8dcc0' },
-      { x: 13.7, z: 7.4, width: 0.12, depth: 9.4, edge: '#e8dcc0', field: '#e8dcc0' },
+      line(10.3, 7.4, 0.12, 9.4, '#e8dcc0'),
+      line(13.7, 7.4, 0.12, 9.4, '#e8dcc0'),
+      { x: 12, z: 12.7, width: 2.6, depth: 1.3, edge: '#6b5038', field: '#7d6144' },
     ],
-    tubs: [{ kind: 'crates', x: 12.9, z: 14.3, colour: '#a9784a' }],
   },
-  /* A barn of a shop: timber, enamel shades low over the shelves, herbs drying. */
+  /* A barn of a shop: timber, enamel shades over the displays, ivy along the walls. */
   'green-crate': {
     ceiling: high(GREEN_CRATE),
     beams: { along: 'z', every: 2, wide: 0.2, deep: 0.26, colour: '#8a6442' },
     lamps: [
       {
         shape: 'dome',
-        y: 2.35,
-        radius: 0.3,
+        y: 2.66,
+        radius: 0.28,
         shade: '#2f5f38',
         light: WARM,
-        at: rows([3.4, 6.6], [2.6, 6.8]),
+        at: rows([4, 8.4], [2.6, 6.8]),
       },
     ],
     plants: [
-      { x: 1.4, z: 6.4, y: 2.5, long: 1.7, along: 'z' },
-      { x: 1.4, z: 3, y: 2.5, long: 1.7, along: 'z' },
-      { x: 4, z: 1, y: 2.5, long: 1.7, along: 'x' },
+      { x: 0.45, z: 6.4, y: 2.6, long: 1.7, along: 'z' },
+      { x: 0.45, z: 3.4, y: 2.6, long: 1.7, along: 'z' },
+      { x: 5.4, z: 0.45, y: 2.6, long: 1.7, along: 'x' },
     ],
-    tubs: [{ kind: 'crates', x: 6.2, z: 10.5, colour: '#a9784a' }],
   },
   /* Low and dark, with small lamps over the tables. */
   'the-long-night': {
     ceiling: high(THE_LONG_NIGHT),
     beams: { along: 'x', every: 1.7, wide: 0.22, deep: 0.22, colour: '#3a2a26' },
-    pipes: [{ along: 'z', at: 0.5, y: 2.5, radius: 0.09, colour: '#a98a52' }],
+    pipes: [{ along: 'z', at: 0.4, y: 2.55, radius: 0.09, colour: '#a98a52' }],
     lamps: [
       {
         shape: 'cone',
-        y: 2.05,
-        radius: 0.2,
+        y: 2.61,
+        radius: 0.16,
         shade: '#a98a52',
         light: '#ffc27a',
         at: [
@@ -130,13 +100,14 @@ export const ROOM_DRESS = {
           [4.4, 7.2],
           [2.2, 1.9],
           [4.2, 1.9],
+          [12.3, 3],
+          [12.3, 6.4],
         ],
       },
     ],
-    mats: [{ x: 5.3, z: 12.6, width: 2.4, depth: 1.5, edge: '#a98a52', field: '#4c2a30' }],
-    tubs: [{ kind: 'umbrellas', x: 5, z: 12.4, colour: '#a98a52' }],
+    mats: [{ x: 4.2, z: 10.6, width: 2, depth: 1.1, edge: '#a98a52', field: '#4c2a30' }],
   },
-  /* Coffered timber and globes, as an old hotel has. */
+  /* Coffered timber and globes, as an old hotel has. The floor is enough by itself. */
   'overnight-lobby': {
     ceiling: high(OVERNIGHT_LOBBY_INTERIOR),
     beams: { along: 'x', every: 2.6, wide: 0.3, deep: 0.28, colour: '#6e4c33' },
@@ -150,10 +121,9 @@ export const ROOM_DRESS = {
         at: rows([1.4, 3.6, 8.6, 10.8], [4.4, 7.2, 10]),
       },
     ],
-    plants: [{ x: 0.9, z: 9.6, y: 2.7, long: 1.6, along: 'z' }],
-    tubs: [{ kind: 'luggage', x: 8.1, z: 13.5, colour: '#35504e' }],
+    plants: [{ x: 0.4, z: 10.6, y: 2.7, long: 1.6, along: 'z' }],
   },
-  /* A gallery for cars: white lines of light on black rails. */
+  /* A gallery for cars: white lines of light on black rails, a yellow line to walk by. */
   'keyturn-showroom': {
     ceiling: high(KEYTURN_SHOWROOM.interior),
     beams: { along: 'x', every: 5.3, wide: 0.12, deep: 0.18, colour: '#14171b' },
@@ -167,13 +137,9 @@ export const ROOM_DRESS = {
         at: rows([3.6, 9, 14.4], [2.6, 5.4, 8.6, 11.6]),
       },
     ],
-    mats: [
-      ...bay({ x: 14.9, z: 16.9, width: 2.6, depth: 4.4 }, '#f4c542'),
-      { x: 12, z: 8, width: 0.12, depth: 15.4, edge: '#f4c542', field: '#f4c542' },
-      { x: 19.6, z: 11, width: 0.12, depth: 9.4, edge: '#f4c542', field: '#f4c542' },
-    ],
+    mats: [line(12, 8, 0.12, 15.4, '#f4c542'), line(19.6, 11, 0.12, 9.4, '#f4c542')],
   },
-  /* A garage: ducts, trusses and bright shades. */
+  /* A garage: ducts, trusses, bright shades, and stripes that say mind your paws. */
   'short-lease-showroom': {
     ceiling: high(SHORT_LEASE_SHOWROOM.interior),
     beams: { along: 'z', every: 3.7, wide: 0.14, deep: 0.5, colour: '#3f5560', truss: true },
@@ -192,28 +158,19 @@ export const ROOM_DRESS = {
       },
     ],
     mats: [
-      ...[2.6, 3.5, 4.4, 5.3, 6.2].map((z) => ({
-        x: 12.9,
-        z: z + 5,
-        width: 1.8,
-        depth: 0.45,
-        edge: '#f4efe2',
-        field: '#f4efe2',
-      })),
-
+      ...[7.6, 8.5, 9.4, 10.3, 11.2].map((z) => line(12.9, z, 1.8, 0.45, '#f4efe2')),
       {
-        x: 14.6,
-        z: 16.6,
-        width: 3.4,
-        depth: 1.9,
+        x: 13,
+        z: 14.4,
+        width: 3,
+        depth: 1.7,
         edge: '#d9662b',
         field: '#f0c94f',
         stripe: '#2a2c2f',
       },
     ],
-    tubs: [{ kind: 'cones', x: 13.9, z: 16.5, colour: '#d9662b' }],
   },
-  /* The food court's deck: ducts over the tables, bunting colours to steer by. */
+  /* The food court's deck: ducts over the tables, plants between them. */
   forkyard: {
     ceiling: high(FORKYARD),
     beams: { along: 'z', every: 5, wide: 0.22, deep: 0.4, colour: '#46525a' },
@@ -222,49 +179,47 @@ export const ROOM_DRESS = {
       { along: 'x', at: 9.6, y: 3.7, radius: 0.32, colour: '#c9793b' },
     ],
     plants: [
-      { x: 14.6, z: 20.4, y: 3.1, long: 2.2, along: 'x' },
-      { x: 9.8, z: 15.6, y: 3.1, long: 2.2, along: 'x' },
+      { x: 14.6, z: 20.4, y: 3.3, long: 2.2, along: 'x' },
+      { x: 9.8, z: 15.6, y: 3.3, long: 2.2, along: 'x' },
+      { x: 26, z: 18, y: 3.3, long: 2.2, along: 'x' },
     ],
-    tubs: [{ kind: 'trays', x: 21, z: 28.1, colour: '#c9793b' }],
   },
-  /* A clinic that has been cheered up: lines of light, planters, a blue way to follow. */
+  /* A clinic that has been cheered up: lines of light, and two lines to follow. */
   'the-mend': {
     ceiling: high(THE_MEND),
     beams: { along: 'x', every: 3, wide: 0.1, deep: 0.1, colour: '#4f9c94' },
     lamps: [
       {
         shape: 'tube',
-        y: 2.5,
+        y: 2.62,
         radius: 0.8,
         shade: '#dfe7e5',
         light: WHITE,
         at: rows([2.4, 5.6], [2.2, 5, 7.8]),
       },
     ],
-    plants: [{ x: 1, z: 5.6, y: 2.2, long: 1.4, along: 'z' }],
+    plants: [{ x: 0.35, z: 5.2, y: 2.35, long: 1.4, along: 'z' }],
     mats: [
-      { x: 5.8, z: 12.7, width: 2.6, depth: 1.3, edge: '#2f7f78', field: '#3f8f88' },
-
-      { x: 3.95, z: 7, width: 0.16, depth: 9, edge: '#3b7fb8', field: '#3b7fb8' },
-      { x: 4.25, z: 7, width: 0.16, depth: 9, edge: '#e8c15a', field: '#e8c15a' },
+      { x: 4.6, z: 10.9, width: 2.4, depth: 1.2, edge: '#2f7f78', field: '#3f8f88' },
+      line(3.95, 6.6, 0.16, 7.2, '#3b7fb8'),
+      line(4.25, 6.6, 0.16, 7.2, '#e8c15a'),
     ],
-    tubs: [{ kind: 'umbrellas', x: 5.4, z: 12.3, colour: '#e8c15a' }],
   },
-  /* Open to its own glass roof: only what stands and lies by the way in. */
+  /* Open to its own glass roof: only what lies on the floor. */
   'glasswharf-plaza': {
     ceiling: 9,
     mats: [
       {
-        x: 25.6,
-        z: 32.6,
+        x: 24,
+        z: 30.6,
         width: 4,
-        depth: 2.2,
+        depth: 1.9,
         edge: '#c9a24a',
         field: '#34505e',
         stripe: '#3f5f6e',
       },
-      { x: 20.6, z: 26, width: 0.3, depth: 9, edge: '#7fa6b5', field: '#7fa6b5' },
-      { x: 16, z: 21.4, width: 9.4, depth: 0.3, edge: '#7fa6b5', field: '#7fa6b5' },
+      line(20.6, 26, 0.3, 9, '#7fa6b5'),
+      line(16, 21.4, 9.4, 0.3, '#7fa6b5'),
     ],
   },
 } as const satisfies Readonly<Record<string, RoomDressDef>>;

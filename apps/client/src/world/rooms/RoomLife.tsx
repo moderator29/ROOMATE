@@ -8,7 +8,7 @@ import {
   type InteriorDef,
   type RoomDressDef,
 } from '@roomate/content';
-import { useLowCamera } from '../../scene/useLowCamera.ts';
+import { useUnderCeiling } from './useUnderCeiling.ts';
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { boardsGeometry, boardsTexture } from './boards.ts';
 import { dressGeometry } from './dress.ts';
@@ -98,7 +98,7 @@ export function RoomLife({
 }): React.JSX.Element | null {
   const life = ROOM_LIFE[interior.id];
   /* From the map's height the ceiling is off, and what hangs from it with it. */
-  const under = useLowCamera(true);
+  const under = useUnderCeiling();
   if (life === undefined) return null;
   return (
     <>

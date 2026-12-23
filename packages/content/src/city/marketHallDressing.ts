@@ -147,5 +147,4 @@ export const marketHallDressing = (): readonly InteriorObjectDef[] => [
   thing('bin-west', 'waste-bin', [1.1, 13.3], [0.5, 0.5, 0.9]),
   thing('bin-east', 'waste-bin', [20.4, 13.3], [0.5, 0.5, 0.9]),
   thing('baskets', 'basket', [9.6, 13.4], [0.5, 0.4, 0.5], { solid: false }),
-  thing('rug', 'rug', [12, 12.6], [3, 1.6, 0.01], { solid: false }),
 ];

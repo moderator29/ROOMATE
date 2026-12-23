@@ -24,6 +24,7 @@
  * fit-out of Lane 11's tenants, on the slot seam in `slots.ts`.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
 import type { CharacterId } from '../characters.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
@@ -118,11 +119,11 @@ const WALLS: readonly WallDef[] = [
     id: 'fy-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: ESCALATOR_AT, width: 4 }],
   },
-  { id: 'fy-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'fy-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
 ];
 
 const SEAT_Y = 0.49;
@@ -336,7 +337,15 @@ export const FORKYARD: InteriorDef = {
     },
   ],
   walls: WALLS,
-  objects: cutToSize([...FITTINGS, ...TABLES]),
+  objects: cutToSize([
+    ...FITTINGS,
+    ...TABLES,
+    ...frontWindows('fy', ROOM, { z: DEPTH }, [5, 11, 29, 35], {
+      width: 4,
+      height: 2.8,
+      sill: 0.6,
+    }),
+  ]),
   /* Off the escalator, looking up the aisle at the counters. */
   spawnPoints: [{ x: ESCALATOR_AT, z: DEPTH - 2.2 }],
 };

@@ -1,6 +1,6 @@
 /**
- * Every public room has people in it, and whoever comes in sees them: from
- * the door's own spot, through the lens a phone held upright has.
+ * Every public room has people in it, and whoever comes in walks towards
+ * them: they are before him as he stands, and not at the far end only.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -24,7 +24,6 @@ import {
   type PlaceCrowdDef,
 } from '@roomate/content';
 import { fillPlace } from '@roomate/sim';
-import { firstPicture } from '../../scene/camera/firstPicture.ts';
 import { placeVisitors } from '../people/crowdPlan.ts';
 import { landingFor } from '../place/arrive.ts';
 
@@ -92,6 +91,8 @@ const OPEN = [
   'the-deep-end',
 ];
 
+/** As far as a face is still somebody's, metres. */
+const IN_SIGHT_M = 14;
 /** Up to this many square metres a room is a small one. */
 const SMALL_M2 = 130;
 
@@ -124,8 +125,12 @@ describe('the people of a public room', () => {
       const arrival = SEED_PLACES.find(({ id }) => id === place)?.arrival;
       const landing = door === undefined ? arrival : landingFor(door);
       if (landing === undefined) throw new Error(place);
-      const picture = firstPicture(interior.id, landing);
-      const seen = people.filter(({ x, z }) => picture.shows(x, z)).length;
+      const seen = people.filter(({ x, z }) => {
+        const [dx, dz] = [x - landing.x, z - landing.z];
+        const ahead = dx * Math.sin(landing.facing) + dz * Math.cos(landing.facing);
+        /* Within sight, and within a third of a turn of the way he walks. */
+        return Math.hypot(dx, dz) < IN_SIGHT_M && ahead > Math.hypot(dx, dz) * 0.5;
+      }).length;
       const wanted = interior.width * interior.depth > SMALL_M2 ? 5 : 2;
       expect(seen, `${interior.id} from ${door?.id ?? 'its arrival'}`).toBeGreaterThanOrEqual(
         wanted,

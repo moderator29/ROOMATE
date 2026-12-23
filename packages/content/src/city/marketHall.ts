@@ -11,6 +11,7 @@
  * `marketHallDressing.ts`.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
 import { cutToSize } from '../furniture/cutToSize.js';
 import { marketHallDressing } from './marketHallDressing.js';
@@ -35,11 +36,11 @@ const WALLS: readonly WallDef[] = [
     id: 'market-south',
     from: [0, D],
     to: [W, D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.25,
     openings: [{ at: DOOR_AT, width: DOOR_WIDTH }],
   },
-  { id: 'market-east', from: [W, 0], to: [W, D], kind: 'low', thickness: 0.25 },
+  { id: 'market-east', from: [W, 0], to: [W, D], kind: 'exterior', thickness: 0.25 },
 ];
 
 const FITTINGS: readonly InteriorObjectDef[] = [
@@ -86,6 +87,9 @@ const FITTINGS: readonly InteriorObjectDef[] = [
   },
 ];
 
+/** A market's: from the hip to well over his head. */
+const BIG_WINDOW = { width: 2.6, height: 2.2, sill: 0.95 } as const;
+
 export const MARKET_HALL_INTERIOR: InteriorDef = {
   id: 'market-hall',
   name: 'Market hall',
@@ -107,7 +111,12 @@ export const MARKET_HALL_INTERIOR: InteriorDef = {
     },
   ],
   walls: WALLS,
-  objects: cutToSize([...FITTINGS, ...marketHallDressing()]),
+  objects: cutToSize([
+    ...FITTINGS,
+    ...marketHallDressing(),
+    ...frontWindows('market', 'hall', { z: D }, [4, 8, 16, 20], BIG_WINDOW),
+    ...frontWindows('market', 'hall', { x: W }, [3, 10.4], BIG_WINDOW),
+  ]),
   /* Just inside the door, looking up the hall. */
   spawnPoints: [{ x: DOOR_AT, z: D - 1.8 }],
 };

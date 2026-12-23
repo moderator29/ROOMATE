@@ -22,6 +22,7 @@
  * chunky low-poly kit.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type {
   InteriorDef,
   InteriorObjectDef,
@@ -143,11 +144,17 @@ const LOBBY_WALLS: readonly WallDef[] = [
     id: 'lobby-south',
     from: [0, LOBBY_D],
     to: [LOBBY_W, LOBBY_D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.22,
     openings: [{ at: OVERNIGHT_DOOR_AT, width: 2.6 }],
   },
-  { id: 'lobby-east', from: [LOBBY_W, 0], to: [LOBBY_W, LOBBY_D], kind: 'low', thickness: 0.22 },
+  {
+    id: 'lobby-east',
+    from: [LOBBY_W, 0],
+    to: [LOBBY_W, LOBBY_D],
+    kind: 'exterior',
+    thickness: 0.22,
+  },
   {
     id: 'lobby-lift-stub',
     from: [LIFT_HALL_X, 0],
@@ -606,6 +613,8 @@ const LOBBY_PIECES: readonly Piece[] = [
 ];
 
 /** The ground floor: street doors, the desk, the lifts and the lounge. */
+const LOBBY_PANE = { width: 2.4, height: 1.9, sill: 0.6 } as const;
+
 export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
   id: 'overnight-lobby',
   name: 'The Overnight lobby',
@@ -618,7 +627,11 @@ export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
   cellSize: 0.25,
   rooms: LOBBY_ROOMS,
   walls: LOBBY_WALLS,
-  objects: cutToSize(LOBBY_PIECES.map(piece)),
+  objects: cutToSize([
+    ...LOBBY_PIECES.map(piece),
+    ...frontWindows('overnight', 'lobby-hall', { z: LOBBY_D }, [2.4, 10.4], LOBBY_PANE),
+    ...frontWindows('overnight', 'lobby-lounge', { z: LOBBY_D }, [15], LOBBY_PANE),
+  ]),
   spawnPoints: [{ x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.6 }],
 };
 

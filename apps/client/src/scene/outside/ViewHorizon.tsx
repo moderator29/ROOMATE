@@ -26,6 +26,7 @@ import {
   TextureLoader,
 } from 'three';
 import type { ViewSky } from '@roomate/content';
+import { fillingComing } from '../../perf/worldLoad.ts';
 import type { PlanBounds } from '../surround.ts';
 
 /** Metres out to the painted horizon, and how tall the band is. */
@@ -246,22 +247,31 @@ function useBakedView(url: string | undefined): Texture | null {
   useEffect(() => {
     if (url === undefined) return undefined;
     let live = true;
-    const loading = new TextureLoader().load(url, (texture) => {
-      if (!live) return;
-      texture.colorSpace = SRGBColorSpace;
-      texture.wrapS = MirroredRepeatWrapping;
-      /* The still fills the middle of the band; its top and bottom rows run on to the band's edges. */
-      texture.repeat.set(REPEATS, HEIGHT / BAKED_HEIGHT);
-      /*
-       * Half a tile round, so the middle of the still faces north, south,
-       * east and west: unshifted, the seams between its mirrored copies lay
-       * on those bearings and every window looked at the still's edge.
-       */
-      texture.offset.set(0.5, BAKED_HORIZON - HEIGHT / BAKED_HEIGHT / 2);
-      setBaked(texture);
-    });
+    /* It fills the room's windows: the door waits for it, so it never appears by itself. */
+    const came = fillingComing();
+    const loading = new TextureLoader().load(
+      url,
+      (texture) => {
+        came();
+        if (!live) return;
+        texture.colorSpace = SRGBColorSpace;
+        texture.wrapS = MirroredRepeatWrapping;
+        /* The still fills the middle of the band; its top and bottom rows run on to the band's edges. */
+        texture.repeat.set(REPEATS, HEIGHT / BAKED_HEIGHT);
+        /*
+         * Half a tile round, so the middle of the still faces north, south,
+         * east and west: unshifted, the seams between its mirrored copies lay
+         * on those bearings and every window looked at the still's edge.
+         */
+        texture.offset.set(0.5, BAKED_HORIZON - HEIGHT / BAKED_HEIGHT / 2);
+        setBaked(texture);
+      },
+      undefined,
+      came,
+    );
     return () => {
       live = false;
+      came();
       loading.dispose();
       setBaked(null);
     };

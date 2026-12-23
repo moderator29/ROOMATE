@@ -189,7 +189,7 @@ function floorSeen(
 }
 
 describe('the first picture of a place', () => {
-  const upright = indoorLens(390 / 844, undefined, false);
+  const upright = indoorLens(390 / 844);
   const LENS = {
     flat: upright.roomArm * Math.cos((upright.pitch * Math.PI) / 180),
     y: upright.aimHeight + upright.roomArm * Math.sin((upright.pitch * Math.PI) / 180),
@@ -293,7 +293,7 @@ describe('the first picture of a place', () => {
     { interior, arrival }: Pick<(typeof doors)[number], 'interior' | 'arrival'>,
     held: boolean,
   ) => {
-    const lens = indoorLens(390 / 844, undefined, false);
+    const lens = indoorLens(390 / 844);
     const facing = (arrival.facing * 180) / Math.PI;
     const turn = firstTurn(false, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange, {
       ...arrival,

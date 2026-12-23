@@ -53,7 +53,8 @@ export const MAPS: readonly FilmShot[] = [
     id: 'map-train',
     stage: 'play',
     ...map('spot:43:-15.2:180', 15.7),
-    seconds: 4.7,
+    /* Long enough after the last tap for the way to draw and his face to set off on it. */
+    seconds: 5.5,
     hands: [
       { kind: 'tap', t: 0.7, on: AIRPORT },
       { kind: 'tap', t: 1.7, on: `${id('panel-inside')} button` },
@@ -65,8 +66,8 @@ export const MAPS: readonly FilmShot[] = [
     /* Ninety metres from home, at eleven at night. */
     id: 'map-night',
     stage: 'play',
-    ...map('deep-end-front', 23),
+    ...map('the-deep-end', 23),
     seconds: 4,
-    hands: [{ kind: 'tap', t: 1.2, on: HOME }],
+    hands: [{ kind: 'tap', t: 1, on: HOME }],
   },
 ];

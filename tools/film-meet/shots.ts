@@ -331,6 +331,7 @@ const NIGHT = { curve: '0/0 0.25/0.2 0.6/0.5 1/0.94', saturation: 0.96 } as cons
 const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   hide: DAY,
   post: DAY,
+  'landlord-knocks': DAY,
   billpayer: DAY,
   bosslady: DAY,
   alarm: DAY,

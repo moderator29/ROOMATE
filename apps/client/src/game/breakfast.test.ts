@@ -3,6 +3,7 @@ import {
   afterBreakfast,
   BREAKFAST_FOOD,
   BREAKFAST_MISSION,
+  BREAKFAST_HOUR,
   BREAKFAST_OPENS,
   breakfastTable,
   CLOCK,
@@ -129,6 +130,16 @@ describe('the first morning', () => {
     flat.answer(1);
     expect(flat.phase()).toBe('errand');
     expect(flat.active()).toMatchObject({ id: BREAKFAST_MISSION, step: 0, opened: true });
+  });
+
+  it('is set behind the door, which waits for it, while the day does not begin', async () => {
+    const flat = await open();
+    const { useWorldLoad } = await import('../perf/worldLoad.ts');
+    useWorldLoad.setState({ stage: 'files', veilUp: true });
+    flat.start();
+    flat.run(3);
+    expect(flat.scene()?.play.kind).toBe('breakfast');
+    expect(flat.useGameStore.getState().clock.minuteOfDay).toBe(BREAKFAST_HOUR * 60);
   });
 
   it('counts the three of them as met', async () => {

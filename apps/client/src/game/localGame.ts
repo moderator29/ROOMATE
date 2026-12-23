@@ -1949,6 +1949,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return place === HOME_UNIT && aboard === null && !placing;
   }
 
+  /** Whether the door is about to open on one of the breakfast's scenes: the morning itself, or home with the box. */
+  function opensOnBreakfast(): boolean {
+    if (useShowcase.getState().run !== null) return false;
+    const solo = useComedy.getState().soloFlat ?? savedComedy;
+    if (solo === null) return firstMorning;
+    if (solo.breakfast === 'errand')
+      return useStorySave.getState().story.active?.id !== BREAKFAST_MISSION;
+    return solo.breakfast === 'owed' || solo.breakfast === 'asked';
+  }
+
   function stepComedy(): void {
     if (home.id !== FLAT_3B.id || useNetStore.getState().status === 'connected') return;
     const store = useComedy.getState();
@@ -2240,6 +2250,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* Under the loading card or the curtain it has not begun: he came home at two, not ten past. */
     if (worldCovered()) {
       leaveAlone();
+      /* But a scene that opens the flat is what the door opens on: it is set behind it. */
+      if (opensOnBreakfast()) stepComedy();
       return;
     }
 

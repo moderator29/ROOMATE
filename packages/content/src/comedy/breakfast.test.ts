@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from '../apartment/flat-3b.js';
 import { CAMERA } from '../camera.js';
 import { CHARACTERS, PLAYABLE_CHARACTER_IDS, type CharacterId } from '../characters.js';
+import { BREAKFAST_FOOD } from '../story/chapterOne.js';
+import { stockedShelves, VENUES, venueStock } from '../city/venues.js';
 import { ROOMMATES } from '../roommates.js';
 import {
   afterBreakfast,
@@ -250,4 +252,13 @@ describe('the table it is played on', () => {
 
 it('knows everybody by the name on his door', () => {
   for (const { id, name } of CHARACTERS) expect(name).toContain(calledToHisFace(id));
+});
+
+it('has breakfast at the front of The Late Shelf, however much else is on it', () => {
+  const shop = VENUES.find(({ id }) => id === 'corner-shop');
+  if (shop === undefined) throw new Error('no corner shop');
+  const [open] = stockedShelves(shop);
+  const first = venueStock(shop).filter(({ category }) => category === open);
+  expect(first[0]?.id).toBe(BREAKFAST_FOOD[0]);
+  expect(first.slice(0, 3).map(({ id }) => id)).toEqual([...BREAKFAST_FOOD]);
 });

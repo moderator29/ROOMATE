@@ -107,8 +107,13 @@ export function playerOrderSpot(slot: UnitSlot): { x: number; z: number; facing:
   return { ...at, facing: (slot.facing + 180) % 360 };
 }
 
-/** The directory blade by the escalator: every counter's mark and name, read on arrival. */
-export const FORKYARD_DIRECTORY = { x: 17.2, z: 22.5, height: 3.6, width: 0.9 } as const;
+/** The directory blade on the pier between two counters, facing whoever walks in: nothing tall stands in the lanes. */
+export const FORKYARD_DIRECTORY = {
+  x: 16.15,
+  z: COUNTER.depth + 0.23,
+  height: 3.6,
+  width: 0.9,
+} as const;
 
 /* ------------------------------------------------------------ the hall */
 
@@ -292,22 +297,6 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     rotation: 0,
     solid: true,
   },
-  /* Pendants over the tables, a warm pool each. */
-  ...TABLE_ROWS.flatMap((z, row) =>
-    ([11.5, 28.5, 34.2] as const).map((x, col): InteriorObjectDef => ({
-      id: `fy-pendant-${row * 3 + col + 1}`,
-      kind: 'pendant-lamp',
-      room: ROOM,
-      x,
-      z,
-      width: 0.5,
-      depth: 0.5,
-      height: 0.6,
-      elevation: 2.4,
-      rotation: 0,
-      solid: false,
-    })),
-  ),
 ];
 
 export const FORKYARD: InteriorDef = {

@@ -32,6 +32,8 @@ const LANE_M = 1.3;
 const BEHIND_HIM_M = 2.4;
 const DOOR_M = 1;
 const TALL_M = 1.3;
+/** The least there is under a lamp anywhere he walks. */
+const OVERHEAD_M = 2.3;
 
 const boxOf = (one: InteriorObjectDef): readonly [number, number] =>
   Math.round(one.rotation / 90) % 2 !== 0 ? [one.depth, one.width] : [one.width, one.depth];
@@ -195,6 +197,17 @@ describe('a public room that stays', () => {
       solid?.dispose();
       glow?.dispose();
     }
+  });
+
+  it('hangs its own lamps out of reach of his ears', () => {
+    const low = ROOMS.flatMap((room) =>
+      room.objects
+        .filter(({ kind }) => FROM_CEILING.includes(kind))
+        .filter(({ x, z }) => toWall(room, x, z) >= 0.9)
+        .filter((one) => (one.elevation ?? 0) < OVERHEAD_M && !againstAWall(room, one))
+        .map(({ id }) => `${room.id}: ${id}`),
+    );
+    expect(low).toEqual([]);
   });
 
   it('draws every seat, and hangs nothing in the air', () => {

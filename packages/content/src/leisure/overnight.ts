@@ -297,7 +297,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 6.4,
     z: 6.6,
     size: [1.3, 1.3, 0.55],
-    elevation: 1.95,
+    elevation: 3.0,
   },
   {
     id: 'overnight-mat',

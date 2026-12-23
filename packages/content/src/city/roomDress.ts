@@ -178,6 +178,17 @@ export const ROOM_DRESS = {
       { along: 'x', at: 14.8, y: 3.7, radius: 0.32, colour: '#c9793b' },
       { along: 'x', at: 9.6, y: 3.7, radius: 0.32, colour: '#c9793b' },
     ],
+    /* Over the tables, a warm pool each. */
+    lamps: [
+      {
+        shape: 'cone',
+        y: 2.68,
+        radius: 0.25,
+        shade: '#2c3036',
+        light: WARM,
+        at: rows([11.5, 28.5, 34.2], [12.6, 17, 21.4]),
+      },
+    ],
     plants: [
       { x: 14.6, z: 20.4, y: 3.3, long: 2.2, along: 'x' },
       { x: 9.8, z: 15.6, y: 3.3, long: 2.2, along: 'x' },

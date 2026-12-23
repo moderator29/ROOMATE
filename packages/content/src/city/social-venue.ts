@@ -352,8 +352,8 @@ const PIECES: readonly Piece[] = [
     z: 9.6,
     width: 0.46,
     depth: 0.46,
-    height: 0.9,
-    elevation: 1.7,
+    height: 0.65,
+    elevation: 2.35,
   },
   {
     kind: 'pendant-lamp',
@@ -362,8 +362,8 @@ const PIECES: readonly Piece[] = [
     z: 5.0,
     width: 0.46,
     depth: 0.46,
-    height: 0.9,
-    elevation: 1.7,
+    height: 0.65,
+    elevation: 2.35,
   },
   {
     kind: 'pendant-lamp',
@@ -372,8 +372,8 @@ const PIECES: readonly Piece[] = [
     z: 3.0,
     width: 0.46,
     depth: 0.46,
-    height: 0.75,
-    elevation: 1.85,
+    height: 0.65,
+    elevation: 2.35,
   },
   {
     kind: 'pendant-lamp',
@@ -382,8 +382,8 @@ const PIECES: readonly Piece[] = [
     z: 3.0,
     width: 0.46,
     depth: 0.46,
-    height: 0.75,
-    elevation: 1.85,
+    height: 0.65,
+    elevation: 2.35,
   },
 
   // --- The games end ---

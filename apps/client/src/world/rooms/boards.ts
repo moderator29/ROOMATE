@@ -38,7 +38,8 @@ export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number)
   const tall = sheetHeight(count);
   const parts = boards.flatMap(({ x, y, z, width, facing, lies = false, onWall = false }, row) => {
     const height = width / BOARD_SHAPE;
-    const faces = [0, Math.PI].map((turn) => {
+    /* One against a wall has nobody behind it. */
+    const faces = (onWall ? [0] : [0, Math.PI]).map((turn) => {
       const face = new PlaneGeometry(width, height);
       const uv = face.getAttribute('uv');
       const foot = DARK_PX + (count - 1 - row) * STRIP.height;

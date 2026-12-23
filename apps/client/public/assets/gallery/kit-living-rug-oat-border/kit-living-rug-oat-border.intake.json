@@ -17,8 +17,8 @@
         "triangles": 732,
         "materials": 2,
         "meshes": 1,
-        "textures": 5,
-        "textureSize": 256,
+        "textures": 3,
+        "textureSize": 512,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 2000,
         "textureSize": 1024
       },
-      "bytes": 57784,
+      "bytes": 116180,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.glb"
@@ -37,7 +37,7 @@
         "triangles": 732,
         "materials": 2,
         "meshes": 1,
-        "textures": 5,
+        "textures": 3,
         "textureSize": 512,
         "skinned": false,
         "animations": 0
@@ -46,7 +46,7 @@
         "triangles": 800,
         "textureSize": 512
       },
-      "bytes": 201468,
+      "bytes": 116180,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.lod1.glb"
@@ -54,10 +54,10 @@
     {
       "level": "lod2",
       "measured": {
-        "triangles": 186,
+        "triangles": 192,
         "materials": 2,
         "meshes": 1,
-        "textures": 5,
+        "textures": 3,
         "textureSize": 256,
         "skinned": false,
         "animations": 0
@@ -66,14 +66,14 @@
         "triangles": 200,
         "textureSize": 256
       },
-      "bytes": 59068,
+      "bytes": 35012,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-rug-oat-border/kit-living-rug-oat-border.lod2.glb"
     }
   ],
-  "totalBytes": 318320,
+  "totalBytes": 267372,
   "downloadBudget": 500000,
   "pass": true,
-  "date": "2026-12-15"
+  "date": "2026-12-23"
 }

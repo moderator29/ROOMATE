@@ -36,6 +36,7 @@ export const SWATCHES = {
   cream: { colour: '#e9e1d3', roughness: 0.7, metal: 0 },
   oatmeal: { colour: '#d6cab6', roughness: 0.75, metal: 0 },
   sand: { colour: '#c6b297', roughness: 0.75, metal: 0 },
+  'deep-oat': { colour: '#a99c8a', roughness: 0.8, metal: 0 },
   taupe: { colour: '#9a8a79', roughness: 0.7, metal: 0 },
   stone: { colour: '#b9b3a9', roughness: 0.8, metal: 0 },
   greige: { colour: '#8d8880', roughness: 0.7, metal: 0 },

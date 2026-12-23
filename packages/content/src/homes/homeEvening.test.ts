@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLAT_LAMPS_DRAWN } from '../apartment/flatLight.js';
+import { FLAT_LAMPS_DRAWN, FLAT_LIGHT } from '../apartment/flatLight.js';
 import { HOMES_TO_ENTER, INTERIORS } from '../building/index.js';
 import { homeLightAt, lampAt } from '../interior/shell.js';
 import { HOME_HOSTS } from './hosts.js';
@@ -47,6 +47,15 @@ describe('the evening in every home a player can enter', () => {
         );
         expect(near.length, `${wall.id} at ${String(at)}`).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('keeps flat 3B’s own colours and cove light out of every other home', () => {
+    for (const [place, home] of HOMES) {
+      if (home.light === undefined || home.light === FLAT_LIGHT) continue;
+      expect(home.light.glows, place).not.toBe(FLAT_LIGHT.glows);
+      expect(home.light.room, place).not.toBe(FLAT_LIGHT.room);
+      expect(home.light.eveningGrade, place).not.toBe(FLAT_LIGHT.eveningGrade);
     }
   });
 

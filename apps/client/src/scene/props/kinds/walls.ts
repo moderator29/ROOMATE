@@ -7,10 +7,18 @@
  */
 
 import { glowOf } from '../warmth.ts';
-import { AUTO_DOOR, DOOR_PLATES, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import {
+  AUTO_DOOR,
+  DOOR_PLATES,
+  isRiverPicture,
+  PALETTE,
+  PROPS,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { box, cylinder, lightPool, type Part, type PartExtra } from '../shapes.tsx';
 import { LEVER_HEIGHT_M } from '../doorLever.ts';
 import { NODE } from './kitchen.ts';
+import { riverPicture } from './riverPicture.ts';
 import { plateGlyph } from './building.ts';
 
 /** How wide the frame's moulding is, and how much paper shows inside it. */
@@ -43,6 +51,7 @@ export function pictureMount(o: InteriorObjectDef): {
  * (`scene/WallArt.tsx`).
  */
 export function picture(o: InteriorObjectDef): Part[] {
+  if (isRiverPicture(o)) return riverPicture(o);
   const { width: w, depth: d, height: h } = o;
   return [
     box(PROPS.paper, [0, h / 2, d / 2 - 0.004], [w - FRAME, h - FRAME, 0.012]),

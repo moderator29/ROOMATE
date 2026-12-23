@@ -66,7 +66,7 @@ const world = new Quaternion();
 const parent = new Quaternion();
 
 /** Bends the hand at the wrist so it points `along`, from the way his forearm does. */
-function layHand(fore: Object3D, hand: Object3D, along: Vector3, weight: number): void {
+export function layHand(fore: Object3D, hand: Object3D, along: Vector3, weight: number): void {
   from.subVectors(hand.getWorldPosition(wrist), fore.getWorldPosition(elbow)).normalize();
   to.copy(from)
     .lerp(along, weight * REST.seat.paws.bend)

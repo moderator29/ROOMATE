@@ -16,6 +16,7 @@ export * from './interact/interact.js';
 export * from './interact/handheld.js';
 export * from './interact/approach.js';
 export * from './interact/rest.js';
+export * from './interact/laptop.js';
 export * from './interact/seating.js';
 export * from './interact/roomThings.js';
 export * from './interact/seatMeasure.js';

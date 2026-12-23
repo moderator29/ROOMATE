@@ -55,6 +55,7 @@ import {
   seatOfBack,
   SIT_BEATS,
   SIT_IN_CLIP_SECONDS,
+  LAPTOP,
   SIT_LOOK,
   SIT_STEPS,
   STAND_HIP_M,
@@ -141,11 +142,13 @@ import { FaceDriver } from './face/faceDriver.ts';
 import { findFeet, settleFeet, shinsFollow } from './seatedFeet.ts';
 import { bendLegs, findLegs, type Sole } from './seatedLegs.ts';
 import { softDisc } from './softDisc.ts';
-import { findTrunk, leanBack } from './seatedSpine.ts';
+import { findTrunk, leanBack, leanIn } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws, type Arm } from './pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from './seatedPaws.ts';
+import { layOnKeys, type LaptopKeys } from './laptopPaws.ts';
+import { holdLaptop, laptopNow } from './props/laptopSlide.ts';
 import { createSpots, leaveSeat, pressSeat } from './seatDent.ts';
 import { createStand, stepStand, useGround } from './walk/ground.ts';
 import { slipPast } from './walk/slipPast.ts';
@@ -406,6 +409,12 @@ function GlbRig({
   }, [arms, handheld, scene]);
   /** How far his paws are laid on his lap. */
   const lapWeight = useRef(0);
+  /** How far they are on the keys before him, the last keys there were, and how long he has been at them. */
+  const keysWeight = useRef(0);
+  const lastKeys = useRef<LaptopKeys | null>(null);
+  const keysFor = useRef(0);
+  /** How far he leans in to reach them, radians. */
+  const leansIn = useRef(0);
   const spine = useMemo(() => {
     if (!measured || !debugEnabled()) return null;
     const hips = findBone(scene, 'mixamorig:Hips');
@@ -546,7 +555,7 @@ function GlbRig({
     if (face.current !== null && faceDriver.current !== null) {
       const playingClip = isAuthoredClip(current.current) ? current.current : null;
       const eyeRoll = playingClip === 'eye-roll' && clipSeconds.current < 1.1;
-      const looking = sit?.current.look ?? lookFor(motion.current);
+      const looking = sit?.current.look ?? lookFor(motion.current) ?? sit?.current.screen ?? null;
       faceDriver.current.update(
         delta,
         motion.current.expression ??
@@ -677,7 +686,11 @@ function GlbRig({
       speed,
       moving: MathUtils.clamp(speed / MOVEMENT.walkSpeed, 0, 1),
       talking: (motion.current.talk ?? 0) > 0.05 && (!authoredNow || current.current === 'seated'),
-      lookAt: sit?.current.look ?? lookFor(motion.current) ?? leadLook(headLead.current, speed),
+      lookAt:
+        sit?.current.look ??
+        lookFor(motion.current) ??
+        sit?.current.screen ??
+        leadLook(headLead.current, speed),
       manner: carriageFor(
         ladenManner(GAIT_MANNER[characterId], carriedWeight.current),
         walkRig.current,
@@ -751,7 +764,8 @@ function GlbRig({
       const bent = current.current === 'sleep-sofa' ? 0 : sit.current.weight;
       const staging = current.current === 'seat-in';
       seatedBend.current = staging ? bent : MathUtils.damp(seatedBend.current, bent, 12, delta);
-      const idleLean = (sit.current.paws?.table ?? null) === null ? 1 : REST.seat.table.upright;
+      const atWork = (sit.current.paws?.table ?? null) !== null || sit.current.keys !== null;
+      const idleLean = atWork ? REST.seat.table.upright : 1;
       /* With something to do he sits up to it; with nothing to do he is right back on it. */
       const back =
         sit.current.recline *
@@ -772,8 +786,11 @@ function GlbRig({
             trunk,
             facingAhead.set(0, 0, 1).applyQuaternion(facingTurn),
             recline.current,
-            sitsOver((sit.current.paws?.seatY ?? null) !== null) * lapWeight.current,
+            sitsOver((sit.current.paws?.seatY ?? null) !== null) *
+              lapWeight.current *
+              (1 - keysWeight.current),
           );
+          leanIn(trunk, facingAhead, leansIn.current);
         }
         bendLegs(
           legs,
@@ -818,6 +835,28 @@ function GlbRig({
       const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
       if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
     }
+    const keys = sit?.current.keys ?? null;
+    if (keys !== null) lastKeys.current = keys;
+    const keysGoal = keys === null || !idleLap ? 0 : 1;
+    keysWeight.current = MathUtils.damp(keysWeight.current, keysGoal, 5, delta);
+    if (lastKeys.current !== null && keysWeight.current > 0.001 && arms.length > 0) {
+      keysFor.current += delta;
+      facingAhead.set(0, 0, 1).applyQuaternion(facingTurn);
+      const shortM = layOnKeys(
+        arms,
+        facingAhead,
+        lastKeys.current,
+        rigScale.y,
+        keysFor.current,
+        keysWeight.current,
+      );
+      const { rate, most } = LAPTOP.leanIn;
+      const by = keysGoal === 0 ? -1 : shortM;
+      leansIn.current = MathUtils.clamp(leansIn.current + by * rate * delta, 0, most);
+    } else {
+      keysFor.current = 0;
+      leansIn.current = 0;
+    }
     const grip = motion.current.grip ?? pawsRound(load, lean.current, armsRound.current);
     gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
     if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
@@ -859,7 +898,8 @@ function GlbRig({
      * quarter of a metre behind him, in the backrest, and its head pokes
      * forward. The authored one sits up, on every body alike.
      */
-    const acting = staged === 'sit' && (actions['seated'] ?? null) !== null ? 'seated' : staged;
+    const sits = staged === 'sit' || (sit?.current.keys ?? null) !== null;
+    const acting = sits && (actions['seated'] ?? null) !== null ? 'seated' : staged;
     /*
      * A named clip (`motion.clip`) wins while he stands still, over an action
      * too: a sofa sleep is asked for with the sit action and the sleep-sofa
@@ -1459,6 +1499,9 @@ function readBedBones(
 
 const spotAt = new Vector3();
 const spotTo = new Vector3();
+/** Sat, his eyes over his hip bone. */
+const SEATED_EYES_M = 0.45;
+
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
 
 const ARMS = new WeakMap<object, readonly Arm[]>();
@@ -1791,6 +1834,7 @@ export function CharacterRig({
   const hungMap = useMemo(softDisc, []);
   const lipAt = useMemo(() => new Vector3(), []);
   const tableAt = useMemo(() => new Vector3(), []);
+  const keysAt = useMemo(() => new Vector3(), []);
   const shadeFeet = (bones: BedBoneSet, body: Object3D): void => {
     const shadow = hung.current;
     const [left, right] = bones.ankles;
@@ -1852,6 +1896,8 @@ export function CharacterRig({
     sit.current.land = null;
     sit.current.look = null;
     sit.current.paws = null;
+    sit.current.keys = null;
+    sit.current.screen = null;
     sit.current.lip = null;
     if (hung.current) hung.current.visible = false;
     if (pressed.current === null) return;
@@ -1932,6 +1978,8 @@ export function CharacterRig({
     lap: 0,
     look: null,
     paws: null,
+    keys: null,
+    screen: null,
     paw: null,
     lip: null,
     lipSoft: false,
@@ -2443,6 +2491,21 @@ export function CharacterRig({
           scale[1],
           table === null ? null : { topY: table.edge.y, edge: table.edge },
         );
+        const { laptop } = asIs;
+        if (laptop !== undefined && target === 1 && k >= SIT_BEATS.sunk) {
+          holdLaptop(laptop);
+          const now = laptopNow(laptop);
+          room.localToWorld(keysAt.set(now.x, laptop.y, now.z));
+          sit.current.keys = { at: keysAt, depth: laptop.depth, typed: laptop.typed };
+          sit.current.screen = lookToward(
+            { x: asIs.head.x, y: plan.hipY + SEATED_EYES_M * scale[1], z: asIs.head.z },
+            asIs.facing,
+            { x: now.x, y: laptop.y + LAPTOP.screenOverM, z: now.z },
+          );
+        } else {
+          sit.current.keys = null;
+          sit.current.screen = null;
+        }
         /* The seat first, over the shoulder it is coming round to; then up, and ahead of him. */
         const round = Math.sign(shortestTurn(here.facing, plan.facing)) || 1;
         sit.current.look =

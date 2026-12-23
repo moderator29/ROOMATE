@@ -35,6 +35,7 @@ import {
   type InteriorObjectDef,
   type MaterialSwap,
 } from '@roomate/content';
+import { laptopMoves } from '@roomate/sim';
 import {
   composeMatrix,
   decal,
@@ -58,6 +59,7 @@ import { GoodsComing } from './GoodsComing.tsx';
 import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
+import { SlidingLaptop } from './SlidingLaptop.tsx';
 import { FurnitureModelView } from './FurnitureModel.tsx';
 import { DressLate, useDressingHere } from '../../perf/arriveLate.ts';
 import { shareLeft } from '../../perf/arrivalShare.ts';
@@ -170,6 +172,8 @@ interface MovingObject {
   readonly position: Vec3;
   readonly rotation: Vec3;
   readonly nodes: readonly MovingNode[];
+  /** A laptop that comes to whoever sits down to it. */
+  readonly slides: boolean;
   /** Its slot in the piece table, so its moving parts are cleared with it. */
   readonly piece: number;
 }
@@ -288,7 +292,8 @@ export function Scenery({
         continue;
       }
       const build = BUILDERS[object.kind];
-      const animatable = isAnimatable(object);
+      const slides = laptopMoves({ objects: among }, object);
+      const animatable = slides || isAnimatable(object);
       const built = build(object);
       /*
        * A kind with an approved model is drawn from it (`drawnAs.ts`), keeping
@@ -332,6 +337,7 @@ export function Scenery({
           position: [object.x, object.elevation ?? 0, object.z] as Vec3,
           rotation: [0, object.rotation * DEG, 0] as Vec3,
           nodes: [],
+          slides,
           piece,
         };
         const found = owner.nodes.find((n) => n.node === part.node);
@@ -405,31 +411,38 @@ export function Scenery({
         </ModelBoundary>
       )}
       <LateDressing modelled={late} level={closed ? 1 : 0} inSight={behindDoors?.inSight} />
-      {moving.map((object) => (
-        <group
-          key={object.objectId}
-          name={object.objectId}
-          position={object.position}
-          rotation={object.rotation}
-        >
-          {object.nodes.map((node) => (
-            <group key={node.node} name={node.node} position={node.pivot}>
-              {OWN_MATERIAL_NODES.has(node.node) ? (
-                node.parts.map((part, index) => (
-                  <PartMesh
-                    key={`${node.node}-${index}`}
-                    part={part}
-                    pivot={node.pivot}
-                    piece={object.piece}
-                  />
-                ))
-              ) : (
-                <NodeMeshes node={node} piece={object.piece} casts={!shaded} />
-              )}
-            </group>
-          ))}
-        </group>
-      ))}
+      {moving.map((object) => {
+        const { objectId, position, rotation } = object;
+        const nodes = (
+          <>
+            {object.nodes.map((node) => (
+              <group key={node.node} name={node.node} position={node.pivot}>
+                {OWN_MATERIAL_NODES.has(node.node) ? (
+                  node.parts.map((part, index) => (
+                    <PartMesh
+                      key={`${node.node}-${index}`}
+                      part={part}
+                      pivot={node.pivot}
+                      piece={object.piece}
+                    />
+                  ))
+                ) : (
+                  <NodeMeshes node={node} piece={object.piece} casts={!shaded} />
+                )}
+              </group>
+            ))}
+          </>
+        );
+        return object.slides ? (
+          <SlidingLaptop key={objectId} id={objectId} position={position} rotation={rotation}>
+            {nodes}
+          </SlidingLaptop>
+        ) : (
+          <group key={objectId} name={objectId} position={position} rotation={rotation}>
+            {nodes}
+          </group>
+        );
+      })}
     </group>
   );
 }

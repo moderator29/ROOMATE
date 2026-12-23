@@ -515,7 +515,7 @@ export const GLASSHOUSE: InteriorDef = {
       rotation: 0,
       solid: true,
     },
-    onTop('laptop-island', 'laptop', 'kitchen', 11.4, 2.6, [0.34, 0.24, 0.02], MOUNT.worktop),
+    onTop('laptop-island', 'laptop', 'kitchen', 11.4, 2.6, [0.34, 0.24, 0.22], MOUNT.worktop),
     onTop('mug-island', 'mug', 'kitchen', 11.8, 2.45, [0.11, 0.11, 0.1], MOUNT.worktop),
     onTop('bowl-island', 'bowl', 'kitchen', 12.4, 2.55, [0.3, 0.3, 0.14], MOUNT.worktop),
     ...[11.15, 11.8, 12.45].map((x, index): InteriorObjectDef => ({
@@ -899,7 +899,7 @@ export const GLASSHOUSE: InteriorDef = {
       verbs: ['use'],
       interactAt: { x: 11.5, z: 7.0, facing: 270 },
     },
-    onTop('laptop-desk', 'laptop', 'study', 10.6, 6.8, [0.34, 0.24, 0.02], MOUNT.desk, 90),
+    onTop('laptop-desk', 'laptop', 'study', 10.8, 7, [0.34, 0.24, 0.22], MOUNT.desk, 90),
     onTop('screen-desk', 'tv', 'study', 10.45, 7.25, [0.6, 0.05, 0.38], MOUNT.desk, 90),
     onTop('mug-desk', 'mug', 'study', 10.7, 7.55, [0.11, 0.11, 0.1], MOUNT.desk),
     {

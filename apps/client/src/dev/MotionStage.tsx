@@ -32,7 +32,7 @@ import {
   type CharacterId,
   type InteriorObjectDef,
 } from '@roomate/content';
-import { atTable, interactSpot, restFrameFor, type RestFrame } from '@roomate/sim';
+import { atTable, interactSpot, poseOf, restFrameFor, type RestFrame } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../scene/CharacterRig.tsx';
 import { readBody } from '../scene/duvet.ts';
 import { Scenery } from '../scene/props/Prop.tsx';
@@ -163,6 +163,7 @@ function Actor({
   object,
   room,
   anim,
+  laptop,
   clip,
   walk,
   settled,
@@ -174,6 +175,8 @@ function Actor({
   readonly object: InteriorObjectDef | undefined;
   readonly room: readonly InteriorObjectDef[];
   readonly anim: AnimHint | null;
+  /** `&laptop=`: the laptop he sits down on `&on=` to work at. */
+  readonly laptop: string | null;
   readonly clip: CharacterClip | null;
   readonly walk: number;
   readonly settled: boolean;
@@ -182,9 +185,13 @@ function Actor({
   readonly focus: { readonly current: Vector3 };
 }): React.JSX.Element {
   const frame: RestFrame | null = useMemo(() => {
+    if (object !== undefined && laptop !== null) {
+      const use = { targetObjectId: laptop, verb: 'work', seatOn: object.id, seat: 0 } as const;
+      return poseOf({ objects: room }, use)?.frame ?? null;
+    }
     const found = object === undefined || anim === null ? undefined : restFrameFor(object, anim, 0);
     return found === undefined ? null : atTable(found, room);
-  }, [object, anim, room]);
+  }, [object, anim, room, laptop]);
   const start = useMemo(() => {
     if (object === undefined) return { x: 0, z: 0, facing: 0 };
     const spot = interactSpot(object);
@@ -349,6 +356,7 @@ export function MotionStage({ query }: { readonly query: URLSearchParams }): Rea
             object={object}
             room={roomOf(place)}
             anim={anim}
+            laptop={query.get('laptop')}
             clip={clip}
             walk={walk}
             settled={query.has('settled')}

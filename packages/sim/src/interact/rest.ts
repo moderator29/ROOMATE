@@ -14,6 +14,7 @@
  */
 
 import { REST, SEATING, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
+import type { LaptopStand } from './laptop.js';
 import { kindRestAnchors } from './points.js';
 import { seatAt, toEdge, type SeatMeasure } from './seatMeasure.js';
 
@@ -196,6 +197,8 @@ export interface RestFrame {
   readonly hipOver?: number | undefined;
   /** Sitting, the table he is sat up to: its top over the floor, and how far ahead of the anchor it begins. */
   readonly table?: { readonly topY: number; readonly nearM: number } | undefined;
+  /** At that table with a laptop: where it stands before him. */
+  readonly laptop?: LaptopStand | undefined;
 }
 
 /**

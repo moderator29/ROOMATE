@@ -14,7 +14,7 @@
  */
 
 import { Quaternion, Vector3, type Object3D } from 'three';
-import { REST } from '@roomate/content';
+import { LAPTOP, REST } from '@roomate/content';
 
 export interface Trunk {
   readonly hips: Object3D;
@@ -67,4 +67,13 @@ export function leanBack(trunk: Trunk, forward: Vector3, angle: number, over = 0
     tip(bone, side, (angle * level) / trunk.neck.length);
     tip(bone, forward, -over / trunk.neck.length);
   }
+}
+
+/** Leans him in over what he is at by `angle` radians, from his waist up, his face still on it. */
+export function leanIn(trunk: Trunk, forward: Vector3, angle: number): void {
+  if (angle < 1e-4) return;
+  side.set(forward.z, 0, -forward.x).normalize();
+  for (const bone of trunk.spine) tip(bone, side, angle / trunk.spine.length);
+  for (const bone of trunk.neck)
+    tip(bone, side, (-angle * LAPTOP.leanIn.level) / trunk.neck.length);
 }

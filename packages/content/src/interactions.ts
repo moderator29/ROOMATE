@@ -2185,6 +2185,40 @@ export const SEATING = {
   watchTurnM: 4,
 } as const;
 
+/** A laptop comes to whoever sits down to it at a table (`laptopStand` in the sim), metres. */
+export const LAPTOP = {
+  /** Its near edge in from the table's, and how much further in it may go to find room. */
+  inM: 0.03,
+  furtherM: 0.12,
+  /** How far to the side of him at most, and how finely room is looked for. */
+  asideMostM: 0.24,
+  stepM: 0.02,
+  /** Kept free round it. Things no higher than `overM` (paper, cables) are not in its way. */
+  clearM: 0.01,
+  overM: 0.02,
+  /** How close a thing's foot is to the table's top to be standing on it. */
+  standsWithinM: 0.06,
+  /** Under this it is before him already, and is left alone. */
+  thereM: 0.03,
+  /** How long it is on its way, seconds. */
+  slideSeconds: 0.9,
+  /**
+   * His wrists on it: how far from its middle towards him, a share of its
+   * depth, how far out from the middle of it, and over the table's top.
+   */
+  wrists: { backShare: 0.3, outM: 0.062, overM: 0.048 },
+  /** Typing: how far a paw goes down, taps a second, and how long he types and then reads. */
+  taps: { downM: 0.014, perSecond: 3.4, typesFor: 2.6, readsFor: 1.3 },
+  /**
+   * With arms too short to have his paws there he leans in until they are:
+   * radians a second for each metre short, and the most. `level` is the share
+   * of it his neck gives back.
+   */
+  leanIn: { rate: 6, most: 0.5, level: 0.7 },
+  /** The middle of its screen, over the table, for his eyes. */
+  screenOverM: 0.12,
+} as const;
+
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */
 export const REFUSAL = {
   outOfRange: 'Too far away. Walk right up to it.',

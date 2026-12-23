@@ -15,6 +15,7 @@
  */
 
 import {
+  LAPTOP,
   SEATING,
   type AnimHint,
   type InteractionDef,
@@ -24,6 +25,7 @@ import {
 } from '@roomate/content';
 import { isFreeFor, seatOf, seatsTaken, type Reservations } from '../ai/reservations.js';
 import { findInteraction, interactionsForKind } from './catalogue.js';
+import { laptopStand } from './laptop.js';
 import {
   atTable,
   restAnchorsFor,
@@ -266,9 +268,36 @@ function posedIn(room: Room, { targetObjectId, verb, seatOn, seat }: InUse): Pos
     object === undefined || verb === null ? undefined : findInteraction(object.kind, verb);
   if (def === undefined) return null;
   if (restPoseFor(def.anim) === undefined) return { anim: def.anim, frame: null };
-  const under = room.objects.find(({ id }) => id === seatOn);
-  const frame = under === undefined ? undefined : restFrameFor(under, def.anim, seat);
-  return frame === undefined
-    ? { anim: 'stand-use', frame: null }
-    : { anim: def.anim, frame: atTable(frame, room.objects) };
+  const piece = room.objects.find(({ id }) => id === seatOn);
+  const frame = piece === undefined ? undefined : restFrameFor(piece, def.anim, seat);
+  if (frame === undefined || object === undefined) return { anim: 'stand-use', frame: null };
+  return { anim: def.anim, frame: withLaptop(room, object, atTable(frame, room.objects), verb) };
+}
+
+/** The same seat, knowing where the laptop he sat down to stands before him. */
+function withLaptop(
+  room: Room,
+  thing: InteriorObjectDef,
+  frame: RestFrame,
+  verb: InteractionVerb | null = null,
+): RestFrame {
+  if (thing.kind !== 'laptop') return frame;
+  const base = under(room, thing);
+  const own = atTable({ ...frame, table: undefined }, [base]);
+  const laptop = laptopStand(room.objects, thing, base, own, verb === 'work');
+  return laptop === null ? frame : { ...own, laptop };
+}
+
+/**
+ * Whether a laptop is ever moved for somebody who sits down to it: one that
+ * stands before the only chair at its desk is not.
+ */
+export function laptopMoves(room: Room, thing: InteriorObjectDef): boolean {
+  if (thing.kind !== 'laptop') return false;
+  return choicesFor(room, thing).some(({ objectId, seat }) => {
+    const piece = room.objects.find(({ id }) => id === objectId);
+    const frame = piece && restFrameFor(piece, 'sit', seat);
+    const stand = frame && withLaptop(room, thing, frame).laptop;
+    return stand !== undefined && Math.hypot(stand.x - thing.x, stand.z - thing.z) > LAPTOP.thereM;
+  });
 }

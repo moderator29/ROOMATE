@@ -49,7 +49,7 @@ const FRONT: readonly Piece[] = [
     h: 1.05,
     solid: true,
   },
-  { id: 'keyhole-laptop', kind: 'laptop', x: 5.0, z: 4.2, w: 0.34, d: 0.24, h: 0.02, el: 1.05 },
+  { id: 'keyhole-laptop', kind: 'laptop', x: 5.0, z: 4.2, w: 0.34, d: 0.24, h: 0.22, el: 1.05 },
   { id: 'keyhole-ledger', kind: 'books', x: 5.8, z: 4.2, w: 0.3, d: 0.22, h: 0.06, el: 1.05 },
   { id: KEYHOLE_DESK_SPOT, kind: 'staff', x: 5.2, z: 3.45, w: 0.6, d: 0.6, h: 1.3 },
   { kind: 'chair', x: 4.6, z: 5.35, w: 0.5, d: 0.5, h: 0.9, rot: 180, solid: true },

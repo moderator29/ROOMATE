@@ -67,6 +67,7 @@ export function bowl(o: InteriorObjectDef): Part[] {
 export function laptop(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const lid = h * 0.95;
+  /* All of it on one node: it comes to whoever sits down to it (`SlidingLaptop.tsx`). */
   return [
     round(PROPS.steel, [0, 0.013, 0], [w, 0.026, d]),
     round(PROPS.charcoal, [0, 0.0275, -d * 0.14], [w - 0.05, 0.005, d * 0.54]),
@@ -79,5 +80,5 @@ export function laptop(o: InteriorObjectDef): Part[] {
       turn: [-0.22, 0, 0],
       surface: 'glow',
     }),
-  ];
+  ].map((part) => ({ ...part, node: 'laptop' }));
 }

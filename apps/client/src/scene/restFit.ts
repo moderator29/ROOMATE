@@ -16,6 +16,7 @@ import { Vector3 } from 'three';
 import { REST, SPINE_HEIGHTS_M } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
 import type { PawsRest } from './seatedPaws.ts';
+import type { LaptopKeys } from './laptopPaws.ts';
 
 /** How far under a seat's surface the origin of a body `heightM` tall goes. */
 export function sitDropFor(heightM: number): number {
@@ -48,6 +49,10 @@ export interface SitDrawing {
   look: { readonly yaw: number; readonly pitch: number } | null;
   /** How his paws rest on this seat, or null while he is not on one. */
   paws: PawsRest | null;
+  /** The laptop he sits before, in the world, once he is in his seat; null with none. */
+  keys: LaptopKeys | null;
+  /** Where its screen is from his eyes: he looks there with nobody speaking to him. */
+  screen: { readonly yaw: number; readonly pitch: number } | null;
   /** Where that paw came down, in the world, or null. */
   paw: Vector3 | null;
   /** The middle of the seat's front edge, in the world, for a heel to rest on; null with none. */

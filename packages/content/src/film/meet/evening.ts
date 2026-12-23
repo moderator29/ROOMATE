@@ -108,11 +108,11 @@ export const ALREADY_LAUGHING = shot('laughing', {
     struck: CLEARED,
     doors: [{ objectId: 'door-front', opens: L + 0.2, shuts: 99 }],
     cast: [
-      party('gymbro', [5.0, 2.35], [2.0, 2.5], 'dance', 'laughing'),
+      party('gymbro', [4.9, 2.2], [2.0, 2.5], 'dance', 'laughing'),
       party('nightowl', [4.35, 1.35], [2.2, 2.4], 'laugh', 'crying-laughing'),
-      party('bosslady', [5.75, 1.75], [2.4, 2.4], 'laugh', 'laughing'),
-      party('boss', [5.8, 3.0], [2.4, 2.8], 'cheer', 'laughing'),
-      party('billpayer', [6.55, 2.35], [2.4, 2.6], 'laugh', 'giggle'),
+      party('bosslady', [5.55, 1.65], [2.4, 2.4], 'laugh', 'laughing'),
+      party('boss', [5.35, 3.2], [2.4, 2.8], 'cheer', 'laughing'),
+      party('billpayer', [5.95, 2.72], [2.4, 2.6], 'laugh', 'giggle'),
       {
         id: 'freeloader',
         blocking: [
@@ -130,9 +130,9 @@ export const ALREADY_LAUGHING = shot('laughing', {
       },
     ],
     camera: [
-      { t: 0, target: [4.1, 0.66, 2.4], azimuth: -90, pitch: 15, distance: 3.3, fov: 40 },
-      { t: L + 0.6, target: [4.1, 0.66, 2.4], azimuth: -90, pitch: 15, distance: 3.2, fov: 40 },
-      { t: L + 4.8, target: [4.75, 0.72, 2.45], azimuth: -87, pitch: 14, distance: 2.95, fov: 40 },
+      { t: 0, target: [4.2, 0.74, 2.5], azimuth: -90, pitch: 11, distance: 3.2, fov: 38 },
+      { t: L + 0.6, target: [4.2, 0.74, 2.5], azimuth: -90, pitch: 11, distance: 3.15, fov: 38 },
+      { t: L + 4.8, target: [4.35, 0.76, 2.5], azimuth: -88, pitch: 10, distance: 2.95, fov: 38 },
     ],
   },
 });
@@ -142,9 +142,9 @@ const IN = FINE + 2.1;
 /** Nearer than the stage lets two bodies stand (`closer`): one has his arms round the other. */
 const HELD: PlanPoint = [4, 2.3];
 const HOLDS: PlanPoint = [4.52, 2.3];
-/** When he has been held long enough to do something about it. */
-const PATS = IN + 1.5;
-/** 16. The Bill-Payer gives in. He is hugged; he pats him, once, stiffly, over the shoulder. */
+/** When he has been held long enough to stop minding. */
+const GIVES_IN = IN + 1.7;
+/** 16. The Bill-Payer gives in. He is hugged, arms by his sides; and then, a little, he likes it. */
 export const QUICK_HUG = shot(
   'hug',
   {
@@ -162,19 +162,26 @@ export const QUICK_HUG = shot(
             {
               from: 0,
               to: IN,
-              at: [3.9, 2.3],
-              look: 'freeloader',
+              at: [3.95, 2.3],
+              look: [4.9, 3.1],
               clip: 'talk',
-              expression: 'embarrassed',
+              expression: 'deadpan',
             },
-            { from: IN, to: PATS, at: HELD, look: [5.6, 3], clip: 'listen', expression: 'gasp' },
             {
-              from: PATS,
+              from: IN,
+              to: GIVES_IN,
+              at: HELD,
+              look: [5.3, 3.2],
+              clip: 'listen',
+              expression: 'gasp',
+            },
+            {
+              from: GIVES_IN,
               to: 20,
               at: HELD,
-              look: [5.6, 3],
-              clip: 'door-knock',
-              expression: 'deadpan',
+              look: [5.3, 3.2],
+              clip: 'listen',
+              expression: 'happy',
             },
           ],
         },
@@ -185,7 +192,7 @@ export const QUICK_HUG = shot(
               from: 0,
               to: IN,
               at: [5.35, 2.3],
-              look: 'billpayer',
+              look: [4.4, 3.1],
               clip: 'listen',
               crumbs: 1,
               expression: 'pleading',
@@ -207,17 +214,17 @@ export const QUICK_HUG = shot(
       camera: [
         { t: 0, target: [4.6, 0.82, 2.2], azimuth: 6, pitch: 12, distance: 2.2, fov: 46 },
         { t: IN - 0.05, target: [4.6, 0.83, 2.2], azimuth: 8, pitch: 12, distance: 2.1, fov: 46 },
-        /* The cut is the step in. Over the Freeloader's shoulder, at the face of the one he has hold of. */
+        /* The cut is the step in. From the side: the arms round him, and the face of the one held. */
         {
           t: IN,
           target: [4.2, 0.92, 2.32],
-          azimuth: 56,
+          azimuth: 34,
           pitch: 9,
           distance: 1.95,
           fov: 38,
           cut: true,
         },
-        { t: L + 5.2, target: [4.15, 0.95, 2.3], azimuth: 60, pitch: 8, distance: 1.6, fov: 38 },
+        { t: L + 5.2, target: [4.15, 0.95, 2.3], azimuth: 30, pitch: 8, distance: 1.6, fov: 38 },
       ],
     },
   },

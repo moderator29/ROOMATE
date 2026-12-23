@@ -41,13 +41,13 @@ export const BREAKFAST_LIGHT: HomeLightLook = {
 /** Supper: a lamp over the table, one by the sofa, one over the hob. Other homes' lamps are skipped. */
 export const SUPPER_LIGHT: HomeLightLook = {
   ...NIGHT_HOME,
-  fillScale: 0.34,
+  fillScale: 0.46,
   key: { colour: '#ffcf9c', intensity: 0.5, from: [-1.5, 8, -8] },
   lamps: [
     /* Flat 3B. */
     lit('table', 2.2, 7, 5, true),
     lit('plant-corner', 2.3, 5, 3.5),
-    lit('sofa', 2.3, 4.2, 5),
+    lit('sofa', 2.3, 7, 5),
     lit('lamp-floor', 1.5, 3, 4.5),
     lit('lamp', 1.2, 2.2, 4),
     lit('cooker', 1.6, 1.6, 3),

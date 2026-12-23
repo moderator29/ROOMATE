@@ -19,4 +19,5 @@
 ## Known limits
 
 - A pinch with one finger inside the zone walks him and turns the camera instead of zooming. Both fingers have to be off the zone.
+- The three key specs of the older controls wait for the loading door before they press.
 - iPhones offer web pages no vibration, so the run is seen there and not felt.

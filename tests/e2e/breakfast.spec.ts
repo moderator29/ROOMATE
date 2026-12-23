@@ -143,7 +143,10 @@ test('closed on the errand, it opens on the errand, and the map loses nothing', 
   await page.goto('/#map');
   await page.waitForTimeout(4_000);
   await page.goto('/#play');
-  await expect(page.getByTestId('story-card')).toContainText('Buy breakfast', { timeout: 200_000 });
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
+  await expect(page.getByTestId('story-card')).toContainText('Buy breakfast');
+  /* Long enough for a scene to open, if one were going to. */
+  await page.waitForTimeout(3_000);
   await expect(page.locator(SCENE)).toHaveCount(0);
   expect(await saved(page, 'roomate.flat.v1')).toMatchObject({ comedy: { breakfast: 'errand' } });
 });

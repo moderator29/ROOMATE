@@ -13,10 +13,14 @@ import { CITY_SKY } from '@roomate/content';
 
 export type SkyName = 'day' | 'golden' | 'dusk';
 
+/*
+ * A thousand pixels round is one for one what the glass can show of it
+ * (`cityPhotograph.ts`); twice that was 8.4 MB sent to the card in one frame.
+ */
 const URLS: Readonly<Record<SkyName, string>> = {
-  day: '/assets/sky/city-day-2k.webp',
-  golden: '/assets/sky/city-golden-2k.webp',
-  dusk: '/assets/sky/city-dusk-2k.webp',
+  day: '/assets/sky/city-day-1k.webp',
+  golden: '/assets/sky/city-golden-1k.webp',
+  dusk: '/assets/sky/city-dusk-1k.webp',
 };
 
 const loaded = new Map<SkyName, Texture>();

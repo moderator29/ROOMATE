@@ -19,6 +19,7 @@ import { marketRowStanding, parkedBoxes } from '../../world/marketRowStanding.ts
 import { parkedVehiclesOf } from '../../world/transit/parked.ts';
 import { seesPast, type SolidBox } from './clearance.ts';
 import { arriveHeading, stepHeading } from './streetHeading.ts';
+import { holdLens, newLeash } from './streetLeash.ts';
 import { newAside, offPosts, outOfWalls, stepAside } from './streetThings.ts';
 
 export const STREET_THINGS: readonly SolidBox[] = [
@@ -101,6 +102,7 @@ export function filmStreet(
   const square = { at: heading.kind === 'square' ? 1 : 0, speed: 0 };
   const lead = { at: 0, speed: 0 };
   const state = newAside();
+  const leash = newLeash();
   const look = new Vector3();
   const eye = new Vector3();
   let clear = 1;
@@ -192,6 +194,7 @@ export function filmStreet(
     if (aside) {
       offPosts(state, eye);
       outOfWalls(blockers, x, look.y, z, eye);
+      holdLens(leash, eye, x, z, FRAME_S, placed);
     } else {
       const held = eye.clone().sub(look);
       const now = clearCameraFraction(blockers, look, held);

@@ -18,6 +18,7 @@
 import { CAMERA_FOLLOW, CAMERA_SUBJECT } from '@roomate/content';
 import { clearReach, enters, insideAny, seesPast, type SolidBox } from './clearance.ts';
 import { doorLeaves } from './doorLeaves.ts';
+import { goesTo, route, routeRound } from './lensRoute.ts';
 import type { LensRoom } from './lensRoom.ts';
 import { ceilingAt } from '../roomFrame.ts';
 
@@ -100,6 +101,12 @@ export interface FollowState {
   fresh: boolean;
   /** The answer: the lens, the point it looks at, its field of view, and how far it is from his chest. */
   readonly eye: { x: number; y: number; z: number };
+  /** Where the rules would have it; the lens itself goes there no faster than anybody can watch. */
+  readonly ideal: { x: number; y: number; z: number };
+  /** How fast it goes to it, metres a second against him; how fast it turns, degrees a second; and the way it looks, degrees. */
+  slide: number;
+  sweep: number;
+  looks: number;
   readonly look: { x: number; y: number; z: number };
   fov: number;
   away: number;
@@ -137,6 +144,10 @@ export function newFollow(yaw = 0): FollowState {
     z: 0,
     fresh: true,
     eye: { x: 0, y: 0, z: 0 },
+    ideal: { x: 0, y: 0, z: 0 },
+    slide: 0,
+    sweep: 0,
+    looks: 0,
     look: { x: 0, y: 0, z: 0 },
     fov: 60,
     away: 1,
@@ -280,7 +291,7 @@ function comesAt(state: FollowState): boolean {
 
 /** Whether the lens can go from where it is to a place on that bearing, straight or by the way he came, through nothing. */
 function glidesTo(state: FollowState, yaw: number, far: number): boolean {
-  const { eye } = state;
+  const { ideal: eye } = state;
   const x = state.x + Math.sin(yaw * DEG) * far;
   const z = state.z + Math.cos(yaw * DEG) * far;
   return seesPast(near, eye.x, eye.y, eye.z, x, eye.y, z) || wayRound(state, x, z);
@@ -296,7 +307,7 @@ function dropCrumb(state: FollowState, x: number, z: number): void {
 }
 
 /** Where he will be in a moment, the way he steps now and at a good pace from the first of them, short of any wall. */
-const soon = { x: 0, z: 0, far: 0 };
+const soon = { x: 0, y: 0, z: 0, far: 0 };
 
 function foresee({ x, y, z, lastX, lastZ, paceX, paceZ }: FollowState, ask: FollowAsk): void {
   const { foresees, foreseesPace } = CAMERA_FOLLOW;
@@ -314,6 +325,7 @@ function foresee({ x, y, z, lastX, lastZ, paceX, paceZ }: FollowState, ask: Foll
   );
   soon.far = clearReach(near, x, y, z, dx, dz, y, ahead * foresees, 0.12);
   soon.x += dx * soon.far;
+  soon.y = y;
   soon.z += dz * soon.far;
 }
 
@@ -322,7 +334,7 @@ const via = { x: 0, z: 0, long: 0 };
 
 /** Tries a spot as a way round: the lens goes there straight, and from it either on to (`x`, `z`) or has him in sight. */
 function tryVia(state: FollowState, cx: number, cz: number, x: number, z: number): void {
-  const { eye } = state;
+  const { ideal: eye } = state;
   const long = Math.hypot(cx - eye.x, cz - eye.z) + Math.hypot(cx - x, cz - z);
   if (long >= via.long || long < 1e-3) return;
   /* A thumb's breadth off every corner on the way there. */
@@ -769,9 +781,10 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
 
   state.tight = 1 - Math.min(1, state.reach / Math.max(wanted, 1e-3));
   glide(state, ask, x, y, z, placed);
-  if (!ask.his) keepInSight(state, x, z, wanted, ask.tilt);
+  if (!ask.his) keepInSight(state, x, z, wanted, ask.tilt, ask.seconds);
   stepOut(state, place.soft);
-  lookAt(state, ask.tilt, ask.leans);
+  follow(state, ask, placed);
+  lookAt(state, ask, placed);
   state.away = Math.hypot(state.eye.x - ask.x, state.eye.y - chestY, state.eye.z - ask.z);
   /* Held in close it sees as much wider as he needs to leave some of the picture to the room. */
   const needs = CAMERA_SUBJECT.height / (2 * CAMERA_FOLLOW.fills * Math.max(state.away, 0.1));
@@ -791,7 +804,7 @@ function glide(
   z: number,
   placed: boolean,
 ): void {
-  const { eye } = state;
+  const { ideal: eye } = state;
   /* It has lost him and finds no way: it is there at once. A cut is better than a wall. */
   const sees = seesPast(near, state.x, state.y, state.z, eye.x, eye.y, eye.z);
   state.blind = placed || sees ? 0 : state.blind + ask.seconds;
@@ -851,13 +864,98 @@ function glide(
   eye.z = waits ? fromZ : roundZ;
 }
 
+/**
+ * The lens itself, last of all: it goes to where the rules would have it, round
+ * whatever is between, and never faster against him than `cap` has it.
+ * Better he is behind a door frame for a tenth of a second than a jump.
+ */
+function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
+  const { eye, ideal } = state;
+  if (placed || ask.his) {
+    eye.x = ideal.x;
+    eye.y = ideal.y;
+    eye.z = ideal.z;
+    state.slide = 0;
+    return;
+  }
+  /* Along with him and straight to it; or, with a corner between, from where it is and round that. */
+  let fromX = eye.x + state.movedX;
+  let fromZ = eye.z + state.movedZ;
+  const lost = !seesPast(near, state.x, state.y, state.z, eye.x, eye.y, eye.z);
+  let toX = lost ? state.x : ideal.x;
+  let toZ = lost ? state.z : ideal.z;
+  /* It turns only so fast: with him going out at the side, it comes round behind him no quicker than it turns. */
+  const { late, round: aside } = CAMERA_FOLLOW.cap;
+  const bearing = Math.atan2(state.x - eye.x, state.z - eye.z) / DEG;
+  const out = (Math.abs(wrap(bearing - state.looks)) - late) / aside;
+  if (out > 0 && !lost) {
+    const share = Math.min(1, out);
+    const [bx, bz] = [-Math.sin(state.looks * DEG), -Math.cos(state.looks * DEG)];
+    const long = Math.max(CAMERA_FOLLOW.beside, Math.hypot(toX - state.x, toZ - state.z));
+    const room = clearReach(near, state.x, state.y, state.z, bx, bz, eye.y, long, GRAZES);
+    if (room > CAMERA_FOLLOW.overhead) {
+      toX += (state.x + bx * room - toX) * share;
+      toZ += (state.z + bz * room - toZ) * share;
+    }
+  }
+  let after = 0;
+  let goes = 0;
+  if (
+    !goesTo(near, eye.x, eye.y, eye.z, fromX, fromZ, GRAZES) ||
+    !goesTo(near, fromX, eye.y, fromZ, toX, toZ, GRAZES)
+  ) {
+    fromX = eye.x;
+    fromZ = eye.z;
+    goes = Math.hypot(state.movedX, state.movedZ);
+    if (!goesTo(near, fromX, eye.y, fromZ, toX, toZ, GRAZES)) {
+      const round =
+        routeRound(near, state, eye, toX, toZ, GRAZES) ||
+        (lost && routeRound(near, state, eye, toX, toZ, SQUEEZES));
+      toX = round ? route.x : fromX;
+      toZ = round ? route.z : fromZ;
+      after = round ? route.long : 0;
+    }
+  }
+  const { calm, hidden, gathers, easesMs } = CAMERA_FOLLOW.cap;
+  /* In the open it is in no hurry; it is where a corner has him, or is about to. */
+  const most =
+    wholeFrom(state, eye.x, eye.y, eye.z, FUR) && wholeFrom(soon, eye.x, eye.y, eye.z, FUR)
+      ? calm
+      : hidden;
+  const far = Math.hypot(toX - fromX, ideal.y - eye.y, toZ - fromZ);
+  /* Round a corner it does not slow down at the corner. */
+  const whole = far + after;
+  const eased =
+    (whole * (1 - Math.exp((-ask.seconds * 1000) / easesMs))) / Math.max(ask.seconds, 1e-4);
+  const gained = gathers * ask.seconds;
+  /* It gathers way and loses it, and never steps from one pace to another. */
+  state.slide = Math.min(eased, state.slide + gained, Math.max(most, state.slide - gained));
+  const share = far < 1e-4 ? 1 : Math.min(1, (state.slide * ask.seconds + goes) / far);
+  eye.x = fromX + (toX - fromX) * share;
+  const y = eye.y + (ideal.y - eye.y) * share;
+  eye.z = fromZ + (toZ - fromZ) * share;
+  /* Nor down onto the top of anything, or up under a shelf. */
+  if (!insideAny(near, eye.x, y, eye.z, GRAZES)) eye.y = y;
+}
+
+/** The lens itself comes this near a corner on its way round it, in metres. */
+const GRAZES = 0.06;
+/** And this near, where two doors stand open against each other and there is no other way. */
+const SQUEEZES = 0.02;
+
 /** Whether he is whole from a spot: his chest and the points of both shoulders. */
-function wholeFrom({ x, y, z }: FollowState, cx: number, cy: number, cz: number): boolean {
+function wholeFrom(
+  { x, y, z }: Pick<FollowState, 'x' | 'y' | 'z'>,
+  cx: number,
+  cy: number,
+  cz: number,
+  shoulders: readonly number[],
+): boolean {
   const flat = Math.hypot(cx - x, cz - z);
   if (flat < 1e-3) return true;
   const dx = (cx - x) / flat;
   const dz = (cz - z) / flat;
-  for (const aside of SHOULDERS) {
+  for (const aside of shoulders) {
     const fromX = x + dz * aside;
     const fromZ = z - dx * aside;
     /* A shoulder against the wall is not behind it. */
@@ -869,7 +967,9 @@ function wholeFrom({ x, y, z }: FollowState, cx: number, cy: number, cz: number)
   }
   return true;
 }
-const SHOULDERS = [0, 0.2, -0.2] as const;
+/** The bones of him, which are never behind anything, and his fur, which is not to be for long. */
+const BONES = [0, 0.2, -0.2] as const;
+const FUR = [0, 0.32, -0.32] as const;
 /** A door's lining stands this proud of its wall, and a little: in metres. */
 const LINING = 0.02;
 
@@ -878,37 +978,79 @@ const LINING = 0.02;
  * lens behind a corner it slides to the nearest place that sees all of him,
  * straight if it can.
  */
-function keepInSight(state: FollowState, x: number, z: number, wanted: number, tilt: number): void {
-  const { eye } = state;
+function keepInSight(
+  state: FollowState,
+  x: number,
+  z: number,
+  wanted: number,
+  tilt: number,
+  seconds: number,
+): void {
+  const { ideal: eye } = state;
   /* Right over his head is no place to see him from either. */
   const over = Math.hypot(eye.x - state.x, eye.z - state.z) < CAMERA_FOLLOW.overhead;
-  if (!over && wholeFrom(state, eye.x, eye.y, eye.z)) return;
+  const bones = !over && wholeFrom(state, eye.x, eye.y, eye.z, BONES);
+  if (bones && wholeFrom(state, eye.x, eye.y, eye.z, FUR)) return;
+  const [fromX, fromY, fromZ] = [eye.x, eye.y, eye.z];
+  const { beside, besideBest, slideFastest } = CAMERA_FOLLOW;
+  /* Straight to a place that is not in his fur, if there is one near; then straight to any; then there at once. */
+  if (bones) {
+    if (!slides(state, x, z, wanted, tilt, besideBest, 1.3, true, FUR)) return;
+    const far = Math.hypot(eye.x - fromX, eye.y - fromY, eye.z - fromZ);
+    const share = Math.min(1, (slideFastest * seconds) / Math.max(far, 1e-3));
+    eye.x = fromX + (eye.x - fromX) * share;
+    eye.y = fromY + (eye.y - fromY) * share;
+    eye.z = fromZ + (eye.z - fromZ) * share;
+    if (!insideAny(near, eye.x, eye.y, eye.z, 0.07) && wholeFrom(state, eye.x, eye.y, eye.z, BONES))
+      return;
+    eye.x = fromX;
+    eye.y = fromY;
+    eye.z = fromZ;
+    return;
+  }
+  if (slides(state, x, z, wanted, tilt, beside, 2.6, true, BONES)) return;
+  slides(state, x, z, wanted, tilt, beside, 2.6, false, BONES);
+}
+
+/** Moves the lens to the nearest spot that sees all of him, at least `least` metres from him and at most `most` from where it is. False where there is none. */
+function slides(
+  state: FollowState,
+  x: number,
+  z: number,
+  wanted: number,
+  tilt: number,
+  least: number,
+  most: number,
+  straight: boolean,
+  shoulders: readonly number[],
+): boolean {
+  const { ideal: eye } = state;
   const [fromX, fromZ] = [eye.x, eye.z];
-  for (const straight of [true, false])
-    for (let ring = 0.06; ring < 2.6; ring *= 1.35) {
-      let least = Number.POSITIVE_INFINITY;
-      for (let i = 0; i < WAYS; i += 3) {
-        const cx = fromX + Math.sin(i * STEP * DEG) * ring;
-        const cz = fromZ + Math.cos(i * STEP * DEG) * ring;
-        const flat = Math.hypot(cx - state.x, cz - state.z);
-        const far = Math.hypot(cx - x, cz - z);
-        if (flat < CAMERA_FOLLOW.beside || flat > wanted || far >= least) continue;
-        const cy = state.y + riseAt(flat, wanted, tilt);
-        if (insideAny(near, cx, cy, cz, 0.07) || !wholeFrom(state, cx, cy, cz)) continue;
-        if (straight && !seesPast(near, fromX, eye.y, fromZ, cx, cy, cz)) continue;
-        least = far;
-        eye.x = cx;
-        eye.z = cz;
-      }
-      if (least < Number.POSITIVE_INFINITY) {
-        eye.y = state.y + riseAt(Math.hypot(eye.x - state.x, eye.z - state.z), wanted, tilt);
-        return;
-      }
+  for (let ring = 0.06; ring < most; ring *= 1.35) {
+    let best = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < WAYS; i += 3) {
+      const cx = fromX + Math.sin(i * STEP * DEG) * ring;
+      const cz = fromZ + Math.cos(i * STEP * DEG) * ring;
+      const flat = Math.hypot(cx - state.x, cz - state.z);
+      const far = Math.hypot(cx - x, cz - z);
+      if (flat < least || flat > wanted || far >= best) continue;
+      const cy = state.y + riseAt(flat, wanted, tilt);
+      if (insideAny(near, cx, cy, cz, 0.07) || !wholeFrom(state, cx, cy, cz, shoulders)) continue;
+      if (straight && !seesPast(near, fromX, eye.y, fromZ, cx, cy, cz)) continue;
+      best = far;
+      eye.x = cx;
+      eye.z = cz;
     }
+    if (best < Number.POSITIVE_INFINITY) {
+      eye.y = state.y + riseAt(Math.hypot(eye.x - state.x, eye.z - state.z), wanted, tilt);
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Out of a plant, a chair, whatever low or soft thing the lens has come to stand in: towards him, and over it where he is too near. */
-function stepOut({ eye, x, z }: FollowState, soft: readonly SolidBox[]): void {
+function stepOut({ ideal: eye, x, z }: FollowState, soft: readonly SolidBox[]): void {
   const { clear, step } = CAMERA_FOLLOW.soft;
   /* Out of one it may be in the next: round them all until it is in none. */
   for (let k = 0; k < soft.length * 3; k += 1) {
@@ -950,7 +1092,11 @@ function easeReach(state: FollowState, room: number, placed: boolean, seconds: n
 }
 
 /** His chest; past him, into the room, where the lens looks down on him. */
-function lookAt(state: FollowState, tilt: number, leans: number): void {
+function lookAt(
+  state: FollowState,
+  { tilt, leans, seconds, his }: FollowAsk,
+  placed: boolean,
+): void {
   const { eye, look } = state;
   /* From where the lens really is, on its way or there. */
   let dx = state.x - eye.x;
@@ -967,8 +1113,31 @@ function lookAt(state: FollowState, tilt: number, leans: number): void {
   }
   /* Close to, on a wide window, he stands a little left of the middle: the buttons are on the right. */
   const aside = Math.tan(leans * DEG) * (flat + past) * state.tight;
-  look.x = state.x + dx * past - dz * aside;
+  /* He runs with his head out in front of him. */
+  const { leads } = CAMERA_FOLLOW;
+  look.x = state.x + state.paceX * leads + dx * past - dz * aside;
   /* Close to, a wide window is not as tall as he is: it looks at the middle of him. */
   look.y = state.y - CAMERA_FOLLOW.aimsLower * state.tight;
-  look.z = state.z + dz * past + dx * aside;
+  look.z = state.z + state.paceZ * leads + dz * past + dx * aside;
+  /* It turns no faster than anybody can watch, but for keeping him off the edge. */
+  const wide = Math.atan2(look.x - eye.x, look.z - eye.z) / DEG;
+  const off = wrap(wide - state.looks);
+  const { turns, turnsLate, turnGathers, late, easesMs } = CAMERA_FOLLOW.cap;
+  const eased =
+    (Math.abs(off) * (1 - Math.exp((-seconds * 1000) / easesMs))) / Math.max(seconds, 1e-4);
+  const gained = turnGathers * seconds;
+  const ceiling = Math.abs(off) > late ? turnsLate : turns;
+  const same = Math.sign(off) === Math.sign(state.sweep) ? Math.abs(state.sweep) : 0;
+  const speed = Math.min(eased, same + gained, Math.max(ceiling, same - gained));
+  state.sweep = Math.sign(off) * speed;
+  const most = speed * seconds;
+  if (placed || his) {
+    state.looks = wide;
+    state.sweep = 0;
+    return;
+  }
+  state.looks = wrap(state.looks + Math.sign(off) * most);
+  const long = Math.hypot(look.x - eye.x, look.z - eye.z);
+  look.x = eye.x + Math.sin(state.looks * DEG) * long;
+  look.z = eye.z + Math.cos(state.looks * DEG) * long;
 }

@@ -1,0 +1,107 @@
+/**
+ * The way for the lens round whatever stands between it and where it goes:
+ * a flood over a small grid about the two of them, asked only while it cannot go there
+ * straight.
+ */
+import { clearReach, insideAny, type SolidBox } from './clearance.ts';
+
+/** The grid: how wide a cell, and how many each way. Seven metres, with him and the lens about its middle. */
+const CELL_M = 0.12;
+const SIDE = 59;
+
+const steps = new Int16Array(SIDE * SIDE);
+const queue = new Int16Array(SIDE * SIDE);
+
+/** Where it goes first, and how far it is from there on. */
+export const route = { x: 0, z: 0, long: 0 };
+
+export function goesTo(
+  boxes: readonly SolidBox[],
+  x: number,
+  y: number,
+  z: number,
+  toX: number,
+  toZ: number,
+  spare: number,
+): boolean {
+  const far = Math.hypot(toX - x, toZ - z);
+  if (far < 1e-3) return true;
+  const dx = (toX - x) / far;
+  const dz = (toZ - z) / far;
+  /* Already as near a corner as that, it may come off it. */
+  const least = spare * 0.85;
+  const keeps = !insideAny(boxes, x, y, z, spare)
+    ? spare
+    : insideAny(boxes, x, y, z, least)
+      ? 0
+      : least;
+  return clearReach(boxes, x, y, z, dx, dz, y, far, keeps) >= far - 1e-6;
+}
+
+/** Fills `route` with the furthest spot on the shortest way that can be gone to straight. False where there is no way. */
+export function routeRound(
+  boxes: readonly SolidBox[],
+  him: { readonly x: number; readonly z: number },
+  from: { readonly x: number; readonly y: number; readonly z: number },
+  toX: number,
+  toZ: number,
+  spare: number,
+): boolean {
+  const left = (him.x + from.x) / 2 - (SIDE * CELL_M) / 2;
+  const back = (him.z + from.z) / 2 - (SIDE * CELL_M) / 2;
+  const cellOf = (x: number, z: number): number => {
+    const i = Math.floor((x - left) / CELL_M);
+    const j = Math.floor((z - back) / CELL_M);
+    return i < 0 || j < 0 || i >= SIDE || j >= SIDE ? -1 : j * SIDE + i;
+  };
+  const start = cellOf(from.x, from.z);
+  const goal = cellOf(toX, toZ);
+  if (start < 0 || goal < 0) return false;
+  steps.fill(0);
+  steps[goal] = 1;
+  queue[0] = goal;
+  let last = 1;
+  for (let at = 0; at < last && steps[start] === 0; at += 1) {
+    const cell = queue[at] ?? 0;
+    const i = cell % SIDE;
+    for (const next of [
+      i > 0 ? cell - 1 : -1,
+      i < SIDE - 1 ? cell + 1 : -1,
+      cell - SIDE,
+      cell + SIDE,
+    ]) {
+      if (next < 0 || next >= SIDE * SIDE || steps[next] !== 0) continue;
+      const x = left + ((next % SIDE) + 0.5) * CELL_M;
+      const z = back + (Math.floor(next / SIDE) + 0.5) * CELL_M;
+      const shut = next !== start && insideAny(boxes, x, from.y, z, spare);
+      steps[next] = shut ? -1 : (steps[cell] ?? 0) + 1;
+      if (!shut) {
+        queue[last] = next;
+        last += 1;
+      }
+    }
+  }
+  if ((steps[start] ?? 0) <= 0) return false;
+  /* Down the steps to the goal, as far as it can go there straight. */
+  let cell = start;
+  let found = false;
+  while (cell !== goal) {
+    const less = (steps[cell] ?? 0) - 1;
+    const i = cell % SIDE;
+    cell =
+      [i > 0 ? cell - 1 : -1, i < SIDE - 1 ? cell + 1 : -1, cell - SIDE, cell + SIDE].find(
+        (next) => next >= 0 && steps[next] === less,
+      ) ?? goal;
+    const x = left + ((cell % SIDE) + 0.5) * CELL_M;
+    const z = back + (Math.floor(cell / SIDE) + 0.5) * CELL_M;
+    if (!goesTo(boxes, from.x, from.y, from.z, x, z, spare)) {
+      if (found) break;
+      continue;
+    }
+    found = true;
+    route.x = x;
+    route.z = z;
+    route.long = less * CELL_M;
+  }
+  return found;
+}

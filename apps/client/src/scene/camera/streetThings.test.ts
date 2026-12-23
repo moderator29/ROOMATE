@@ -28,7 +28,7 @@ const COVERED = 1 / 3;
 const LONGEST_S = 0.5;
 /** Round him, in degrees a second, and along with him or against him, in metres a second. */
 const FASTEST_TURN = 90;
-const FASTEST_SLIDE = 5;
+const FASTEST_SLIDE = 6.5;
 
 interface Seen {
   /** The longest he is covered, in seconds, and where. */

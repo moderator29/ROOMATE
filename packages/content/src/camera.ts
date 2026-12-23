@@ -909,6 +909,25 @@ export const CAMERA_FOLLOW = {
   fastest: 11,
   /** Lost behind a corner for this long, with no way round, it cuts to where it belongs. Milliseconds. */
   blindMs: 200,
+  /**
+   * Over all the rules, how fast the lens itself may go: metres a second
+   * against him where all of him is in sight, and where something hides him;
+   * how quickly it gets up to that, and how it settles; and degrees a second
+   * it may turn, and may where he is more than `late` degrees off the middle.
+   * Only put down somewhere new is it there at once.
+   */
+  cap: {
+    calm: 4.5,
+    hidden: 8,
+    gathers: 40,
+    easesMs: 70,
+    turns: 180,
+    turnsLate: 270,
+    turnGathers: 1800,
+    late: 14,
+    /** This much further off the middle, it holds back in the way it looks, and comes round as it turns. */
+    round: 8,
+  },
 
   /**
    * Held in close it does not climb: it stays behind his shoulder and looks
@@ -928,6 +947,12 @@ export const CAMERA_FOLLOW = {
   /** It stands this clear of a plant or a chair, and steps out of one this much at a time, in metres. */
   soft: { clear: 0.14, step: 0.04 },
   beside: 0.6,
+  /** And at least this, where there is such a place at hand. */
+  besideBest: 1.2,
+  /** With only his fur behind a corner it slides there no faster than this, in metres a second. */
+  slideFastest: 14,
+  /** It looks this far ahead of him, in seconds of his pace: he runs with his head out in front. */
+  leads: 0.06,
 
   /** Coming round behind him. A room is one place seen from one side: it turns seldom, and once. */
   turn: {

@@ -75,6 +75,7 @@ import {
   type OutdoorWays,
   type StreetHeading,
 } from './camera/streetHeading.ts';
+import { holdLens, newLeash } from './camera/streetLeash.ts';
 import { newAside, offPosts, outOfWalls, stepAside } from './camera/streetThings.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
@@ -535,6 +536,7 @@ export function CameraRig({
   /** Out of doors: which way the view looks and why, the turn on its way there, and how much of the picture is a square's. */
   const street = useRef<StreetHeading | null>(null);
   const aside = useRef(newAside());
+  const leash = useRef(newLeash());
   const streetTurn = useRef<Turning>({ at: CAMERA.yaw, speed: 0 });
   const squareShare = useRef<Turning>({ at: 0, speed: 0 });
   /** How far the aim leads him across the picture, in metres. */
@@ -1077,6 +1079,9 @@ export function CameraRig({
     if (goesRound) {
       offPosts(aside.current, camera.position);
       outOfWalls(blockers, t[0], look.current.y, t[2], camera.position);
+      const { held: his = false, yaw } = orbit.current;
+      const free = placed || cutNow || his || Math.abs(yaw) > 3;
+      holdLens(leash.current, camera.position, t[0], t[2], delta, free);
     } else if (blockers !== undefined && blockers.length > 0) {
       held.subVectors(camera.position, look.current);
       const clearNow = clearCameraFraction(
@@ -1086,6 +1091,7 @@ export function CameraRig({
       );
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
+    if (!goesRound) leash.current.fresh = true;
     if (follows && solid !== undefined && shot === null) {
       const { eye, look: at } = inside.lens;
       desired.current.copy(look.current).add(offset);

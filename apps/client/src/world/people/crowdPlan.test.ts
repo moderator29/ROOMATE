@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   AIRPORT_CROWD,
   CHARACTERS,
+  GREEN_CRATE_CROWD,
+  LONG_NIGHT_CROWD,
   MARKET_HALL_CROWD,
   MEND_CROWD,
   PEOPLE_PLACEMENT,
@@ -15,6 +17,8 @@ const CROWDS: readonly [string, PlaceCrowdDef][] = [
   ['the Mend', MEND_CROWD],
   ['the airport', AIRPORT_CROWD],
   ['the market hall', MARKET_HALL_CROWD],
+  ['the Green Crate', GREEN_CRATE_CROWD],
+  ['the Long Night', LONG_NIGHT_CROWD],
 ];
 
 describe.each(CROWDS)('the people in %s', (_, crowd) => {

@@ -8,6 +8,8 @@ import { MARKET_HALL_CEILING, MARKET_HALL_INTERIOR } from './marketHall.js';
 import { MARKET_HALL_CROWD } from './marketHallPeople.js';
 import { MARKET_STALLS, type MarketStall } from './marketHallDressing.js';
 import type { PlaceCrowdDef } from './people.js';
+import { GREEN_CRATE_CROWD, LONG_NIGHT_CROWD } from './roomPeople.js';
+import { INTERIOR_KIT } from '../interior/kit.js';
 
 /** A painted board on two rods from the ceiling, the same on both faces. */
 export interface HangingBoard {
@@ -94,6 +96,54 @@ const overStall = (stall: MarketStall): readonly HangingBoard[] => {
 };
 
 export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
+  [GREEN_CRATE_CROWD.interior.id]: {
+    crowd: GREEN_CRATE_CROWD,
+    ceiling: INTERIOR_KIT.ceiling,
+    boards: [
+      {
+        id: 'greens',
+        title: 'Greens',
+        line: 'Bought on Sunday. Found on Friday.',
+        x: 2.3,
+        z: 5,
+        y: 2.44,
+        width: 1.5,
+        facing: 45,
+        ground: '#2f5f38',
+        ink: '#f3efe2',
+      },
+      {
+        id: 'nearly-new',
+        title: 'Nearly new',
+        line: 'Half price. Do not ask which half.',
+        x: 4.4,
+        z: 2.6,
+        y: 2.44,
+        width: 1.5,
+        facing: 45,
+        ground: '#c98f2c',
+        ink: '#2a2118',
+      },
+    ],
+  },
+  [LONG_NIGHT_CROWD.interior.id]: {
+    crowd: LONG_NIGHT_CROWD,
+    ceiling: INTERIOR_KIT.ceiling,
+    boards: [
+      {
+        id: 'tonight',
+        title: 'Tonight',
+        line: 'Somebody sings. Nobody asked.',
+        x: 2.2,
+        z: 6.6,
+        y: 2.44,
+        width: 1.5,
+        facing: 45,
+        ground: '#26282b',
+        ink: '#f4c542',
+      },
+    ],
+  },
   [MARKET_HALL_INTERIOR.id]: {
     crowd: MARKET_HALL_CROWD,
     ceiling: MARKET_HALL_CEILING,

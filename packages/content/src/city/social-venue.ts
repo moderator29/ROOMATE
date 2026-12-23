@@ -24,7 +24,7 @@
  * data and merges into a handful of draw calls.
  */
 
-import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
 import { SQUARE_PAVILION, SQUARE_VENUE_PLACE } from './square.js';
 
 /** The plan, in metres. The pavilion's own footprint, less its walls. */
@@ -93,6 +93,12 @@ interface Piece {
   readonly rotation?: number;
   readonly elevation?: number;
   readonly solid?: boolean;
+  /** Where people sit on it, from its middle: metres along the plan, and the way they face. */
+  readonly seats?: readonly {
+    readonly dx: number;
+    readonly dz: number;
+    readonly facing: number;
+  }[];
 }
 
 /**
@@ -230,6 +236,11 @@ const PIECES: readonly Piece[] = [
     height: 1.0,
     rotation: 180,
     solid: true,
+    seats: [
+      { dx: 1, dz: -0.05, facing: 180 },
+      { dx: 0, dz: -0.05, facing: 180 },
+      { dx: -1, dz: -0.05, facing: 180 },
+    ],
   },
   { kind: 'cafe-table', room: 'venue-floor', x: 1.6, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
   { kind: 'cafe-table', room: 'venue-floor', x: 3.3, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
@@ -242,6 +253,7 @@ const PIECES: readonly Piece[] = [
     depth: 0.88,
     height: 0.82,
     rotation: 20,
+    seats: [{ dx: 0, dz: 0.05, facing: 20 }],
   },
   {
     kind: 'armchair',
@@ -252,6 +264,7 @@ const PIECES: readonly Piece[] = [
     depth: 0.88,
     height: 0.82,
     rotation: 340,
+    seats: [{ dx: 0, dz: 0.05, facing: 340 }],
   },
   {
     kind: 'barrel-table',
@@ -482,6 +495,17 @@ const OBJECTS: readonly InteriorObjectDef[] = [
     rotation: piece.rotation ?? 0,
     ...(piece.elevation === undefined ? {} : { elevation: piece.elevation }),
     solid: piece.solid ?? false,
+    ...(piece.seats === undefined
+      ? {}
+      : {
+          restAt: piece.seats.map(({ dx, dz, facing }): RestAnchor => ({
+            x: piece.x + dx,
+            z: piece.z + dz,
+            surfaceY: piece.kind === 'banquette' ? 0.48 : 0.46,
+            facing,
+            pose: 'sit',
+          })),
+        }),
   })),
   DOOR,
 ];

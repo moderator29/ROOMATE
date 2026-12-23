@@ -106,6 +106,7 @@ export * from './city/hospital.js';
 export * from './city/people.js';
 export * from './city/marketHallPeople.js';
 export * from './city/roomLife.js';
+export * from './city/roomPeople.js';
 export * from './city/bustle.js';
 export * from './flight/index.js';
 export * from './building/index.js';

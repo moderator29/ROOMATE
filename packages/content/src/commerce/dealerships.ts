@@ -178,6 +178,11 @@ function people(
     },
     { id: `${prefix}-service-staff`, model: 'caretaker', x: 22.0, z: 0.5, facing: 0, busy: false },
   ];
+  /* Beside the way in, one of each: she has decided, he is walking round it again. */
+  posted.push(
+    { id: `${prefix}-asking`, model: 'musician', x: 12.25, z: 9.5, facing: 270, busy: false },
+    { id: `${prefix}-answering`, model: 'shopkeeper', x: 12.2, z: 10.5, facing: 215, busy: true },
+  );
   const [first, second] = bays;
   /* Out on the floor: an advisor and a customer in front of the first bay, one more at the second. */
   if (first !== undefined) {
@@ -225,8 +230,8 @@ function people(
       stops: [
         { x: 22.4, z: 6.6, facing: 90, pause: 4, busy: true },
         { x: 22.4, z: 11.2, facing: 180, pause: 0, busy: false },
-        { x: 12.4, z: 11.2, facing: 270, pause: 3, busy: false },
-        { x: 12.4, z: 6.6, facing: 0, pause: 0, busy: false },
+        { x: 13, z: 11.2, facing: 270, pause: 3, busy: false },
+        { x: 13, z: 6.6, facing: 0, pause: 0, busy: false },
       ],
     },
   ];

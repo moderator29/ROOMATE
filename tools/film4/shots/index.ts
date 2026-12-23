@@ -133,6 +133,8 @@ const OWN: Readonly<Record<string, Grade>> = {
   walkers: DAY,
   junction: CAR,
   cab: CAR,
+  'airport-aerial': { curve: '0/0 0.1/0.13 0.4/0.6 0.7/0.93 1/1', saturation: 1.12 },
+  'larkhill-above': { curve: '0/0 0.2/0.08 0.45/0.5 0.65/0.86 1/1', saturation: 1.02 },
   bikes: { curve: '0/0 0.15/0.1 0.45/0.5 0.8/0.88 1/1', saturation: 1.2 },
   sits: { curve: '0/0 0.1/0.12 0.4/0.5 0.75/0.86 1/1', saturation: 1.12 },
 };

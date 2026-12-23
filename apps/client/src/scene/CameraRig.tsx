@@ -62,7 +62,13 @@ import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
-import { type ArrivalClock, firstTurn, stepArrival, takesFirstLook } from './camera/arrival.ts';
+import {
+  type ArrivalClock,
+  firstHold,
+  firstTurn,
+  stepArrival,
+  takesFirstLook,
+} from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { RideStage } from './camera/rideLens.ts';
 import { NO_TURN, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
@@ -983,6 +989,7 @@ export function CameraRig({
             wantedYaw,
             indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
           ),
+          holdMs: firstHold(home),
           sinceMs: 0,
           leftAtMs: null,
         };

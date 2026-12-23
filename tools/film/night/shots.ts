@@ -655,8 +655,7 @@ const SAMPLE: FilmShot = {
 
 /* ------------------------------------------------------ the friend's home */
 
-/** Without the standing lamp behind the host: lit, its shade is still cold and white. */
-const GLASS = 'set=flat&home=glasshouse&outside=winter&clear=floor-lamp';
+const GLASS = 'set=flat&home=glasshouse&outside=winter';
 const seated = (id: Parameters<typeof actor>[0], thing: string, seat: number): typeof OWL =>
   actor(id, 0, 0, 0, { on: { home: 'glasshouse', thing, seat } });
 

@@ -43,6 +43,7 @@ import {
   type TypedArray,
 } from 'three';
 import { easeArmpits } from './armpitWeights.ts';
+import { slimBody } from './slimBody.ts';
 
 /** Behind the leg bones by these shares of his height the fur is leg, and tail. */
 const TAIL_FROM = 0.085;
@@ -556,6 +557,11 @@ function mendingOf(
     geometry.getAttribute('skinWeight').needsUpdate = true;
     geometry.getAttribute('skinIndex').needsUpdate = true;
   });
+  /* Last, with every point on the bone it belongs to. Cloth is cut to him as it is fitted. */
+  if (of === 'body')
+    jobs.push(() => {
+      slimBody(mesh, height);
+    });
   return jobs;
 }
 

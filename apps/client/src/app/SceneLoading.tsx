@@ -1,8 +1,7 @@
 import { t, thresholdOf } from '@roomate/content';
 import { Button } from '../ui/index.ts';
-import { CalmLine } from '../motto/CalmLine.tsx';
 import { useWorldLoad } from '../perf/worldLoad.ts';
-import { sentBackTo } from '../platform/comeBack.ts';
+import { usePlace } from '../world/place/placeStore.ts';
 import type { DoorPhase } from '../threshold/doorPhase.ts';
 import { Threshold } from '../threshold/Threshold.tsx';
 import styles from './SceneLoading.module.css';
@@ -24,14 +23,13 @@ export interface SceneLoadingProps {
 
 /**
  * What fills the screen while the 3D arrives (FRONTEND-INVENTORY 1.2): the
- * outside of Flat 3B, with everybody's shoes by the mat. Never a blank
- * frame. The veil over the world (`GameReveal`) is this same door, so the
+ * way into wherever he is, which at the start of a game is Flat 3B. Never a
+ * blank frame. The veil over the world (`GameReveal`) is this same door, so the
  * code arriving and the world being built are one wait, and it ends the way
  * coming home does.
  *
- * Loading is the calm half of the motto (DECISIONS, 15 December): calm lines
- * turn at the foot. The status is named once for a screen reader; the
- * turning lines are not read out every few seconds.
+ * It says nothing while things go well (the founder, 23 December: "not all
+ * this text on the down"). Only a slow or a stuck door has words.
  */
 export function SceneLoading({
   measured = false,
@@ -39,9 +37,9 @@ export function SceneLoading({
   door = 'waiting',
   onReload,
 }: SceneLoadingProps): React.JSX.Element {
-  /* A page loaded again waits at the door he was standing at, not at home. */
-  const back = sentBackTo();
-  const way = (back === null ? null : thresholdOf(back.place)) ?? 'home';
+  const place = usePlace((s) => s.place);
+  const from = usePlace((s) => s.from);
+  const way = thresholdOf(place, from?.place ?? null);
   const fraction = useWorldLoad((s) => s.fraction);
   return (
     <div
@@ -56,9 +54,7 @@ export function SceneLoading({
         open={open}
         fraction={measured ? fraction : undefined}
       >
-        {door === 'waiting' || door === 'open' || onReload === undefined ? (
-          <CalmLine />
-        ) : (
+        {door === 'waiting' || door === 'open' || onReload === undefined ? undefined : (
           <>
             <span>{t(door === 'slow' ? 'boot.label.slow' : 'arrival.stuck.line')}</span>
             {door === 'stuck' ? (

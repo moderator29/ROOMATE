@@ -57,7 +57,6 @@ test.describe('the motto', () => {
     const at = size(page);
     await page.goto('/play');
     await expect(page.getByTestId('boot-screen')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('calm-line')).toBeVisible();
     await jpegShot(page, `${OUT}/boot-${at}.jpg`);
 
     const line = page.getByTestId('motto-line');

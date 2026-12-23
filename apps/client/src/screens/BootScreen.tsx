@@ -11,8 +11,8 @@ export interface BootScreenProps {
 
 /**
  * The first thing a player sees: the front door of Flat 3B, with the light
- * under it filling as the real work finishes and one line saying what that
- * is. The picture's own ground is painted before the picture lands, so there
+ * under it filling as the real work finishes. What that work is, is said to a
+ * screen reader only. The picture's own ground is painted before the picture lands, so there
  * is no white flash and no blank.
  */
 export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
@@ -33,12 +33,11 @@ export function BootScreen({ onReady }: BootScreenProps): React.JSX.Element {
       role="progressbar"
       aria-label={t('boot.aria.loading')}
       aria-valuenow={Math.round(fraction * 100)}
+      aria-valuetext={label}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <Threshold door="home" named fraction={fraction}>
-        {label}
-      </Threshold>
+      <Threshold door="home" named fraction={fraction} />
     </div>
   );
 }

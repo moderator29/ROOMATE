@@ -227,14 +227,17 @@ function crossingMs(kind: Crossing): number {
 }
 
 /**
- * Where the player is, in one word that changes when the world he left does.
+ * Whose game is waiting, in one word that changes when it can no longer be
+ * gone back to. Another PLACE is no reason: the game crosses to it by itself,
+ * behind that place's own door (`PlaceTransition`). Thrown away instead, a
+ * trip off the map built the whole 3D world again behind the door of 3B.
  * Null on a train or a plane: a ride keeps its own time, and is not left waiting.
  */
 function useWhereabouts(): string | null {
   const characterId = useProfile((s) => s.characterId);
-  return usePlace(({ place, arrivals, tries, aboard }) =>
+  return usePlace(({ aboard }) =>
     aboard === null || aboard.kind === 'coast'
-      ? [characterId, place, arrivals, tries, aboard?.kind ?? 'here'].join(' ')
+      ? [characterId, aboard?.kind ?? 'here'].join(' ')
       : null,
   );
 }

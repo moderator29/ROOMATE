@@ -77,14 +77,14 @@ export const CUES: Readonly<Record<string, Cues>> = {
     [bed('tone-fountain', -20), bed('walla-out-busy', -18), at(0.1, 'bird-1', -20)],
     say(0.2, 'F4-08'),
   ),
-  reception: heard([bed('tone-ward', -14), at(0.1, 'call-chime', -16)], say(0.5, 'F4-09')),
+  reception: heard([bed('tone-ward', -14), at(0.1, 'call-chime', -16)], say(1.15, 'F4-09')),
   ward: heard(
     [bed('tone-ward', -14), at(0.2, 'monitor-beep', -20), at(1.4, 'monitor-beep', -20)],
-    say(1, 'F4-10'),
+    say(1.1, 'F4-10'),
   ),
   'hotel-lobby': heard(
     [bed('tone-atrium', -16), bed('walla-in-sparse', -20), at(3.4, 'lift-ding', -16)],
-    say(0.2, 'F4-11'),
+    say(0.45, 'F4-11'),
   ),
   'hotel-roof': heard([bed('wind-light', -16), bed('tone-lapping', -16), at(1.2, 'splash', -14)]),
   'hotel-room': heard(
@@ -143,15 +143,20 @@ export const CUES: Readonly<Record<string, Cues>> = {
     [bed('walla-in-busy', -16), bed('tone-atrium', -18), at(0, 'radio/pa-chime', -22)],
     say(0.3, 'F4-25'),
   ),
-  'map-train': heard(
-    [
+  /* Its fares are cut out: the words stay up over the cut, as the voice does. */
+  'map-train': {
+    captions: [
+      { ...say(0.5, 'F4-26').caption, until: 1.95 },
+      { ...say(4, 'F4-26').caption, until: 5.1 },
+    ],
+    sounds: [
       bed('wind-light', -22),
       at(0.7, 'page-turn', -14),
       at(1.7, 'page-turn', -14),
-      at(3.9, 'train-run', -22),
+      at(4, 'train-run', -22),
+      say(0.5, 'F4-26').sound,
     ],
-    say(0.6, 'F4-26'),
-  ),
+  },
   platform: heard([
     bed('walla-in-busy', -16),
     at(0.2, 'train-brakes', -16),
@@ -174,16 +179,13 @@ export const CUES: Readonly<Record<string, Cues>> = {
     bed('walla-in-busy', -18),
     at(0.2, 'radio/ANN-06', -9),
   ]),
-  'check-in': heard(
-    [bed('tone-atrium', -14), bed('walla-in-busy', -20), at(3, 'zip', -16)],
-    say(0.3, 'F4-30'),
-  ),
+  'check-in': heard([bed('tone-atrium', -14), bed('walla-in-busy', -20), at(1.6, 'zip', -16)]),
   security: heard([
     bed('tone-atrium', -16),
     at(0.1, 'notice-chime', -18),
     at(1.6, 'gate-paddle', -16),
   ]),
-  gate: heard([bed('tone-atrium', -18), bed('walla-in-busy', -18), at(0.6, 'call-chime', -14)]),
+  gate: heard([bed('tone-atrium', -18), bed('walla-in-busy', -18)], say(0.15, 'F4-30')),
   apron: heard([bed('tone-runway', -12), bed('engine-diesel', -20)], say(0.2, 'F4-31')),
   passport: heard([bed('tone-atrium', -16), bed('walla-in-busy', -20)], say(0.35, 'F3-16')),
   blinds: heard(

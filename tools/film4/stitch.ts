@@ -18,6 +18,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   renameSync,
   rmSync,
   statSync,
@@ -73,6 +74,10 @@ const squeeze = (file: string): string[] => [
   ...['-pix_fmt', 'yuv420p', '-g', '48', '-r', String(FPS), '-video_track_timescale', '24000'],
   ...[...BT709, file],
 ];
+/** How the words are drawn is part of a piece that has any: a change there makes it again. */
+const DRAWN_BY = createHash('sha256')
+  .update(readFileSync(new URL('../film/words.ts', import.meta.url)))
+  .digest('hex');
 const takeOf = (shot: string): string => join(takes, `${shot}.mp4`);
 /** A take still being drawn, or written, has no slip beside it yet. */
 const drawn = (shot: string): boolean => existsSync(join(takes, `${shot}.json`));
@@ -131,6 +136,7 @@ async function piece(i: number, words: Words, dir: string): Promise<string | nul
     ),
     [one.melt, length, preset],
     said.map(({ t, until, what, fade }) => [t - from, until - from, what, fade]),
+    ...(said.length > 0 ? [DRAWN_BY] : []),
   ]);
   const file = join(
     keep,

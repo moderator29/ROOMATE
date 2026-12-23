@@ -195,13 +195,18 @@ export const FLIGHTS: readonly ActedShot[] = [
     stage: 'acted',
     page: 'stills.html',
     query: `set=flat&hour=0.2&${FLAT}`,
-    seconds: 5.8,
-    /* On him until he has said it in his sleep; then out. */
+    seconds: 6.4,
+    /* On his face: caught by the question, and then the only answer he has. Then out. */
     at: (t) => {
-      const u = ease(t, 2.1, 5.8);
+      const u = ease(t, 3, 6.4);
       const { actor, chair } = sitting(
         { x: 7.66, y: 0, z: 4.07, turn: 152 },
-        { id: 'freeloader', clip: 'seated-doze', face: 'asleep' },
+        {
+          id: 'freeloader',
+          clip: 'seated-listen',
+          face: t < 0.5 ? 'happy' : t < 2.5 ? 'nervous' : 'cheeky',
+          look: t < 0.5 ? [7, 0.8, 3.2] : [9.3, 1.45, 2.3],
+        },
       );
       return {
         light: { fill: 1 },

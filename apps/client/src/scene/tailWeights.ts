@@ -32,6 +32,7 @@
  * shoulders, so cloth hands the head's and the neck's share to the chest.
  */
 
+import { closeHoles } from './closeHoles.ts';
 import {
   BufferAttribute,
   Matrix4,
@@ -502,6 +503,7 @@ export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number)
   easeArmpits(mesh, height);
   /* After the armpits, which are eased as they would be without it. */
   if (of === 'body') freeRuff(mesh);
+  if (of === 'body') closeHoles(geometry);
   geometry.getAttribute('skinWeight').needsUpdate = true;
   geometry.getAttribute('skinIndex').needsUpdate = true;
 }

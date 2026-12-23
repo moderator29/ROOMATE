@@ -574,27 +574,11 @@ export const LIGHT_POOL = {
  * stands 3.9 metres from the camera, which is three in front of the player
  * — read off `__roomatePerf.nearestRaccoonM` rather than guessed.
  *
- * The one case to watch: a roommate at the far edge of greeting range
- * (`INTERACT.greetMetres`, three metres) and directly between the player
- * and the camera lands around four metres, so he is drawn thinned rather
- * than whole. That is deliberate — at that distance he is a wall of fur
- * across the bottom of the screen — but it is the number to move if a
- * greeted roommate ever looks ghostly.
+ * 22 December: nobody is ever half there. The founder turned down the dots,
+ * then the ghosts, and a roommate who hid almost nothing still went pale in
+ * the middle of the room. A body is whole, or it is not drawn.
  */
 export const NEAR_FADE = {
-  /**
-   * 14 December: the founder's photo of the Mend and his wardrobe shot
-   * both showed the raccoons nearest the camera broken into heavy dots.
-   * They were faded for being near the camera, through an alpha-hashed
-   * screen of holes. Now a character fades only while it stands between
-   * the camera and the player, and the fade is a clean blend, not dots.
-   *
-   * How close to the camera-to-player line a body has to be to be in the
-   * way, in metres from its chest.
-   */
-  occludeRadius: 0.75,
-  /** How much of a body in the way is still drawn: a ghost, not a hole. */
-  occludedOpacity: 0.28,
   /**
    * Less than this share of the way from the lens to the player, and within
    * this many metres of the line between them, a body is not drawn at all:
@@ -604,6 +588,9 @@ export const NEAR_FADE = {
    */
   clearShare: 0.5,
   clearRadius: 1.3,
+  /** Once gone he comes back only this much further out, so nobody flickers on the edge. */
+  backShare: 0.06,
+  backRadius: 0.2,
   /** Nearer the camera than this, a body is not drawn: the lens is inside it. */
   insideM: 0.9,
   /**
@@ -614,18 +601,8 @@ export const NEAR_FADE = {
   directorInsideM: 0.22,
   /** Within this of the player's chest a body is beside him, not in front of him. */
   besidePlayerM: 0.7,
-  /** How long the fade takes to follow, in milliseconds. */
-  easeMs: 180,
-  /**
-   * The thumbs' corners (wave 53, UI-187). A roommate close to the camera
-   * in the bottom-left or bottom-right of the frame stood behind the stick
-   * or the action keys. Nearer than `cornerNearM` and past these screen
-   * marks (normalised, -1 to 1, y up), a body fades to `cornerOpacity`.
-   */
-  cornerNearM: 4,
-  cornerX: 0.5,
-  cornerY: -0.3,
-  cornerOpacity: 0.3,
+  /** How quickly he goes and comes back, in milliseconds. */
+  easeMs: 90,
 } as const;
 
 /**

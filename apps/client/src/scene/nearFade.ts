@@ -1,14 +1,13 @@
 /**
- * A character standing between the camera and the player is faded, and
- * nobody else is.
+ * A character right in front of the lens, on the way to the player, is not
+ * drawn; everybody else is drawn whole.
  *
  * The founder's photos of 14 December showed the raccoons nearest the
  * camera broken into heavy dots: every character within five metres of the
  * lens was alpha-hashed out, whether or not it hid anything. Now the test
- * is occlusion, not distance: a body fades while its chest is near the line
- * from the camera to the player, and the fade is a plain blend to a ghost,
- * so it reads as a deliberate see-through rather than broken rendering. A
- * body with the lens inside it is not drawn at all.
+ * is occlusion, not distance. From 22 December nobody is ever half there: a
+ * body is whole, or, with its back across the bottom of the picture or the
+ * lens inside it, gone.
  *
  * The flat's furniture has its own cutaway tube (`props/materials.ts`);
  * this is the same line, read for characters.
@@ -57,24 +56,20 @@ export function playCameraLive(): boolean {
 }
 
 /**
- * How solid a body is drawn, 0 to 1. Under a play camera, a body that may
- * fade takes the less solid of being in the way (`occlusionFade`) and being
- * behind a thumb (`cornerFade`); the player, a film's actor and a sleeper
- * never fade. Under any other camera a body is all or nothing: solid, or not
- * drawn while the lens is inside him (`NEAR_FADE.directorInsideM` from his
- * chest), never a half-alpha ghost. `fromCameraM` is his chest's distance
- * from the lens.
+ * Whether a body is drawn: 1 or 0, never between. Under a play camera, a
+ * body that may go does so while it is in the way (`occlusionFade`); the
+ * player, a film's actor and a sleeper never do. Under any other camera a
+ * body goes only while the lens is inside him (`NEAR_FADE.directorInsideM`
+ * from his chest). `fromCameraM` is his chest's distance from the lens.
  */
 export function solidity(
   fadeable: boolean,
   playCamera: boolean,
   fromCameraM: number,
   occlusion: () => number,
-  corner: () => number,
 ): number {
   if (!playCamera) return fromCameraM < NEAR_FADE.directorInsideM ? 0 : 1;
-  if (!fadeable) return 1;
-  return Math.min(occlusion(), corner());
+  return fadeable ? occlusion() : 1;
 }
 
 /**
@@ -107,11 +102,18 @@ interface Point3 {
 }
 
 /**
- * How solid a body with its chest at `chest` should be, 0 to 1, with the
+ * Whether a body with its chest at `chest` is drawn (1) or not (0), with the
  * camera at `camera` looking at the player's chest `player`. Null `player`
- * (no player in the scene) leaves everybody solid unless the lens is in them.
+ * (no player in the scene) leaves everybody drawn unless the lens is in them.
+ * `gone` is whether he is out of the picture now: he comes back a little
+ * further out than he went.
  */
-export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | null): number {
+export function occlusionFade(
+  camera: Point3,
+  chest: Point3,
+  player: Point3 | null,
+  gone = false,
+): number {
   const toChest = Math.hypot(chest.x - camera.x, chest.y - camera.y, chest.z - camera.z);
   if (toChest < NEAR_FADE.insideM) return 0;
   if (player === null) return 1;
@@ -133,24 +135,9 @@ export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | nu
     camera.y + ly * t - chest.y,
     camera.z + lz * t - chest.z,
   );
-  if (t < NEAR_FADE.clearShare && off < NEAR_FADE.clearRadius) return 0;
-  return off < NEAR_FADE.occludeRadius ? NEAR_FADE.occludedOpacity : 1;
-}
-
-/**
- * How solid a body should be for the thumbs: faded when it is near the
- * camera and drawn in a bottom corner of the screen, where the stick and
- * the action keys are. `ndc` is its chest on screen, -1 to 1 with y up.
- */
-export function cornerFade(
-  ndc: { readonly x: number; readonly y: number },
-  distanceM: number,
-  thumbsOnGlass = true,
-): number {
-  /* With the buttons put away there is no thumb in the corner to keep clear. */
-  if (!thumbsOnGlass || distanceM > NEAR_FADE.cornerNearM) return 1;
-  const inCorner = Math.abs(ndc.x) > NEAR_FADE.cornerX && ndc.y < NEAR_FADE.cornerY;
-  return inCorner ? NEAR_FADE.cornerOpacity : 1;
+  const share = NEAR_FADE.clearShare + (gone ? NEAR_FADE.backShare : 0);
+  const radius = NEAR_FADE.clearRadius + (gone ? NEAR_FADE.backRadius : 0);
+  return t < share && off < radius ? 0 : 1;
 }
 
 /** Puts an opacity on a body's materials, blending only while it is see-through. */

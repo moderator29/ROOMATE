@@ -56,13 +56,7 @@ import {
   type LifeRig,
 } from '../../scene/motionLife.ts';
 import { playerBody } from '../../scene/cameraView.ts';
-import {
-  applyFade,
-  cornerFade,
-  occlusionFade,
-  playCameraLive,
-  solidity,
-} from '../../scene/nearFade.ts';
+import { applyFade, occlusionFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
@@ -112,7 +106,6 @@ interface CrowdNearProps {
 /** How far up a body its chest is, as a share of its height. */
 const CHEST = 0.5;
 const chest = new Vector3();
-const onScreen = new Vector3();
 
 /** Everything a slot's body is wearing, its far levels' copies too. */
 function worn(scene: Object3D): readonly Material[] {
@@ -264,19 +257,14 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     group.position.set(slot.x, slot.y, slot.z);
     /* Gone while they stand across the picture, like a flatmate (`scene/nearFade.ts`). */
     chest.set(slot.x, slot.y + slot.height * CHEST, slot.z);
-    onScreen.copy(chest).project(camera);
     const fromLens = camera.position.distanceTo(chest);
     const live = playCameraLive();
     const him =
       playerBody.stamp > 0
         ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
         : null;
-    const wantedSolid = solidity(
-      true,
-      live,
-      fromLens,
-      () => occlusionFade(camera.position, chest, him),
-      () => cornerFade(onScreen, fromLens),
+    const wantedSolid = solidity(true, live, fromLens, () =>
+      occlusionFade(camera.position, chest, him, solid.current < 0.5),
     );
     const before = solid.current;
     solid.current = live

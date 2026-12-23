@@ -138,8 +138,12 @@ export const FLAT: readonly ActedShot[] = [
           id: 'freeloader',
           clip: 'seated',
           face: t < 0.8 ? 'sleepy' : 'smug',
-          /* Along the table at all of them, then at us, and there he stays. */
-          look: [6.4 + ease(t, 0.7, 1.2) * 2.6, 0.8 + ease(t, 0.7, 1.2) * 0.45, 3.1],
+          /* Over the table at the ones across from him, half in profile; then at us, and there he stays. */
+          look: [
+            7.1 + ease(t, 0.7, 1.2) * 1.9,
+            0.85 + ease(t, 0.7, 1.2) * 0.4,
+            2.4 + ease(t, 0.7, 1.2) * 0.7,
+          ],
         },
       );
       return {

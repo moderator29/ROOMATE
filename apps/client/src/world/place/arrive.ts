@@ -60,9 +60,11 @@ function mouthOf(portal: PortalDef): Mouth | null {
   return { x: at.x, z: at.z, facing: at.facing };
 }
 
-/** How far in he is put down from the door's own spot, off a street and off anything else, metres, and in what steps it is tried. */
+/** How far in he is put down from the door's own spot, off a street into a shop or a hall and off anything else, metres, and in what steps it is tried. */
 const STEP_IN = {
-  street: 1.6,
+  street: 1.2,
+  hall: 1.8,
+  bigM2: 150,
   inside: 2.6,
   step: 0.2,
   aside: 0.8,
@@ -94,7 +96,9 @@ function longOf(
  * of a lift, off the stairs, and home through his own front door.
  */
 function stepIn(interior: InteriorDef, at: Landing, kind: PortalDef['kind']): Landing {
-  const metres = kind === 'street' ? STEP_IN.street : STEP_IN.inside;
+  /* In a small shop a step more and the people in it are behind him. */
+  const big = interior.width * interior.depth >= STEP_IN.bigM2;
+  const metres = kind !== 'street' ? STEP_IN.inside : big ? STEP_IN.hall : STEP_IN.street;
   /* Through a door into a furnished room; off a stair or a lift he comes straight on. */
   const aside = kind === 'door' ? STEP_IN.aside : 0;
   const grid = navGridFor(interior);

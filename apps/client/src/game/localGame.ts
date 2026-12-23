@@ -88,13 +88,17 @@ import {
   type FaceReactionCue,
   greetablesInRange,
   keepTheView,
+  leaveTheLine,
+  NOBODY_LEAVING,
   stepAgents,
+  stepRest,
   type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
   payIntoRent,
   applyNeedDeltas,
   emptiesBin,
+  paidByTheHour,
   partialNeedDeltas,
   timeScaleFor,
   treatmentGain,
@@ -218,6 +222,7 @@ import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
 import { lensStands } from '../scene/cameraView.ts';
+import { NO_STRANGERS, strangersNow } from './strangers.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
 import { readLine, unread } from './readBack.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
@@ -661,6 +666,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
   lensStands.live = false;
   let viewKept = true;
+  /* Who is stepping out of the line to him in ordinary play. */
+  let leaving = NOBODY_LEAVING;
+  let strangers = NO_STRANGERS;
 
   const roommates = startingRoommates(options.playerId, cast);
   /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
@@ -1168,7 +1176,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       within: offered(GO_TO.offerMetres)
         .filter((item) => !reachable.some((near) => near.objectId === item.objectId))
         .slice(0, GO_TO.offerMax),
-      greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
+      greetable: offeredHello(performance.now()),
       action: state.action
         ? {
             objectId: state.action.effects.objectId,
@@ -1453,6 +1461,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     push();
   }
 
+  /** Who he may say hello to, as the key and its press both see it. */
+  function offeredHello(nowMs: number): readonly CharacterId[] {
+    const inReach = greetablesInRange(state.agents.agents, here(), state.met);
+    strangers = strangersNow(strangers, inReach, state.met, nowMs);
+    return strangers.offered;
+  }
+
   /** Beside him: a stranger gets his hello, and anybody else gets the chips. */
   function reach(mate: CharacterId, nowMs: number): void {
     const inReach = greetablesInRange(state.agents.agents, here(), state.met);
@@ -1529,6 +1544,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const inFlight = state.action;
     if (!inFlight) return;
     state.action = null;
+    oncePlugged = null;
+    if (paidByTheHour(inFlight.effects.verb)) return;
     const done = 1 - inFlight.remainingMinutes / Math.max(1, inFlight.totalMinutes);
     state.needs = applyNeedDeltas(
       state.needs,
@@ -1544,7 +1561,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     const effects = inFlight.effects;
     state.inHand = takenAlong(effects.interactionId);
-    state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
+    if (!paidByTheHour(effects.verb)) {
+      state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
+    }
     state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
     /* The plug is home, the fan is on: the device answers as the body finishes. */
     if (effects.setsDevice !== undefined) {
@@ -1600,6 +1619,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       // as in the corner of the screen.
       state.emote = { mark: 'heart', at: nowMs };
     }
+    if (oncePlugged?.socketId === effects.objectId) oncePlugged.go();
   }
 
   /*
@@ -1618,6 +1638,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /* What the house has yet to roll for: it waits for him, and is never let go. */
   let owed = { argument: false, phase: false };
   let tour: Tour = TOUR_START;
+  /** What he asked of a thing that had no power: he does it once its plug is home. */
+  let oncePlugged: { readonly socketId: string; readonly go: () => void } | null = null;
   /** Sim minutes of this visit that went by behind the loading door. */
   let unseenMinutes = 0;
   const soloShop: SoloShop = {
@@ -1699,6 +1721,19 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function showTheTour(): void {
     const card = hasHim() || !roomInSight() ? null : tour.card;
     if (useTourCard.getState().card !== card) useTourCard.setState({ card });
+  }
+
+  /** Something has the room: a scene, an event waiting, or a row. */
+  function inAScene(): boolean {
+    return hasHim() || state.confrontationId !== null;
+  }
+
+  /** He has a line up, or the player has only just spoken to him. */
+  function inTalk(id: string, nowMs: number): boolean {
+    const { spokeTo, bubbles } = state;
+    const holdMs = SPEECH_TIMING.holdSeconds * 1000;
+    if (spokeTo?.id === id && nowMs - spokeTo.at < holdMs) return true;
+    return bubbles.some((bubble) => bubble.actorId === id);
   }
 
   /** The seat a flatmate is drawn on, which is not where he stopped walking. */
@@ -1888,6 +1923,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.needs = stepNeeds(previousNeeds, dtHours, {
       gainPerHour: { sanity: -grimySanityDrain(state.household) },
     });
+    if (state.action) {
+      const { effects, totalMinutes, remainingMinutes } = state.action;
+      state.needs = stepRest(
+        state.needs,
+        { verb: effects.verb, needDeltas: effects.needDeltas, totalMinutes, remainingMinutes },
+        dtHours * 60,
+      );
+    }
 
     // The flat lives whether or not anybody is watching: the three of them
     // keep their own hours, use the same objects the player does and say so.
@@ -1910,6 +1953,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);
     }
     viewKept = keep;
+    ({ leaving, state: state.agents } = leaveTheLine(leaving, state.agents, {
+      player: { x: state.x, z: state.z },
+      lens: lensStands,
+      obstacles,
+      apartment: home,
+      dtSeconds,
+      held: keep || !lensStands.live || state.action !== null || inAScene(),
+      talking: (id) => inTalk(id, nowMs),
+    }));
     if (keep && debugEnabled()) {
       perfStats.firstLook = {
         lens: [lens.x, lens.z],
@@ -2245,10 +2297,27 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       // A second ask replaces the walk the first one started, rather than
       // being refused by a flat that is already busy walking.
       clearApproach();
+      oncePlugged = null;
       const result = resolveInteraction(world(), 'local', objectId, verb);
       if (!result.ok) {
         if (result.reason === REFUSAL.outOfRange) {
           beginApproach(objectId, verb, nowMs);
+          return;
+        }
+        const socket =
+          result.reason === REFUSAL.unplugged
+            ? home.objects.find((object) => object.powers === objectId)
+            : undefined;
+        /* He says it is not plugged in, sees to it, and comes back for what he asked. */
+        if (socket !== undefined) {
+          say(result.reason, nowMs);
+          api.interact(socket.id, 'switch-on');
+          oncePlugged = {
+            socketId: socket.id,
+            go: () => {
+              api.interact(objectId, verb);
+            },
+          };
           return;
         }
         say(result.reason, nowMs);
@@ -2287,21 +2356,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         push();
         return;
       }
-      clearApproach();
-      const result = resolveInteraction(world(), 'local', found.object.id, found.verb);
-      if (result.ok) {
-        startAction(found.object.id, found.verb, nowMs);
-        return;
-      }
-      if (result.reason === REFUSAL.outOfRange) {
-        beginApproach(found.object.id, found.verb, nowMs);
-        return;
-      }
-      say(result.reason, nowMs);
-      note('refuse', nowMs);
-      push();
+      api.interact(found.object.id, found.verb);
     },
     cancelApproach: () => {
+      oncePlugged = null;
       if (!state.approach) return;
       clearApproach();
       note('cancel', performance.now());
@@ -2420,12 +2478,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
     },
     greet: (characterId: CharacterId) => {
-      // Reach is checked here, not trusted from the button: the roommate is
-      // walking, so he can leave while the prompt is still on screen.
-      const here = { x: state.x, z: state.z };
-      const inReach = greetablesInRange(state.agents.agents, here, state.met);
+      // Reach is checked here, not trusted from the button, by the rule the
+      // button is drawn by: he is held for a beat after he has walked by.
       const nowMs = performance.now();
-      if (!inReach.includes(characterId)) {
+      if (!offeredHello(nowMs).includes(characterId)) {
         // He walked out of reach between the button being drawn and the
         // thumb landing on it. Say so: a button that does nothing at all
         // reads as broken, which is worse than missing him.

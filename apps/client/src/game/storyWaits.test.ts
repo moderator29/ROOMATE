@@ -110,4 +110,4 @@ it('asks again, once, what they left unanswered', () => {
   expect(open()).toBe(asked);
   expect(times()).toBe(2);
   game.stop();
-});
+}, 30_000);

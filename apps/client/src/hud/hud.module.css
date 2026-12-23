@@ -2304,6 +2304,27 @@
     left: calc(var(--safe-left) + var(--arc-c) + var(--arc-d));
   }
 
+  /* A small phone has no React key in the arc, so the wheel stands in its place. */
+  @media (max-width: 379px) {
+    .hud > .radial {
+      --column-edge: calc(var(--arc-c) - var(--s-3));
+
+      right: calc(var(--safe-right) + var(--arc-c));
+      bottom: calc(var(--safe-bottom) + var(--arc-c) + var(--arc-r));
+    }
+
+    :global(html[data-stick='right']) .hud > .radial {
+      right: auto;
+      left: calc(var(--safe-left) + var(--arc-c));
+    }
+
+    /* While the marks are out, React's own key has the wheel's place, to shut them. */
+    .hud:has([data-testid='emote-button'][aria-expanded='true']) > .radial {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
   /* The corner itself: a box the size of the main key. */
   .actions {
     right: calc(var(--safe-right) + var(--s-4));

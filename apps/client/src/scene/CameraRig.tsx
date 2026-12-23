@@ -62,7 +62,13 @@ import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
 import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
-import { type ArrivalClock, arrivalTurn, stepArrival, takesFirstLook } from './camera/arrival.ts';
+import {
+  type ArrivalClock,
+  firstHold,
+  firstTurn,
+  stepArrival,
+  takesFirstLook,
+} from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { RideStage } from './camera/rideLens.ts';
 import { newWatch, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
@@ -264,6 +270,8 @@ interface CameraRigProps {
   readonly indoors?: boolean;
   /** Under the sky on a room's camera (Fern Close): he is seen from behind at once. */
   readonly openAir?: boolean;
+  /** Somebody's home (`isHomeInterior`): coming in, he is shown his own face first. */
+  readonly home?: boolean;
   /**
    * The buildings the lens has to stay out of, outdoors.
    *
@@ -299,6 +307,7 @@ export function CameraRig({
   pitch: heldPitch,
   indoors = false,
   openAir = false,
+  home = false,
   blockers,
   ways,
   rooms,
@@ -965,8 +974,8 @@ export function CameraRig({
       const turned = ride.turn(orbit.current, delta);
       wantedYaw += turned.yaw;
       /*
-       * The first look (`camera/arrival.ts`): a quarter to his front on
-       * arrival, held, then eased away; at once if he walks. Taken once,
+       * The first look (`camera/arrival.ts`): his face on coming
+       * home, the place on coming in anywhere else, held, then eased away; at once if he walks. Taken once,
        * from the way he faces on the first frame his body is live, and not
        * at all for someone who has asked for less motion. Indoors only: out
        * of doors the first thing to see is the street, and put down facing a
@@ -974,11 +983,13 @@ export function CameraRig({
        */
       if (bodyLive && takesFirstLook(indoors, openAir, reducedMotion) && !ARRIVE_OFF) {
         const first: ArrivalClock = arrival.current ?? {
-          turn: arrivalTurn(
+          turn: firstTurn(
+            home,
             (playerFacing.radians * 180) / Math.PI,
             wantedYaw,
             indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
           ),
+          holdMs: firstHold(home),
           sinceMs: 0,
           leftAtMs: null,
         };
@@ -1125,6 +1136,7 @@ export function CameraRig({
     wallFadeUniforms.uFadeStrength.value +=
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
     lensStands.x = camera.position.x;
+    lensStands.y = camera.position.y;
     lensStands.z = camera.position.z;
     lensStands.live = indoors;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);

@@ -81,6 +81,7 @@ export {
   UPRIGHT_QUERY,
   useIsRoomy,
   useIsShort,
+  useIsSmallUpright,
   useIsUpright,
   useIsWide,
   useMediaQuery,

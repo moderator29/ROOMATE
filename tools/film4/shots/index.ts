@@ -76,7 +76,6 @@ const ORDER = [
   'studio',
   'mall-entrance',
   'mall-atrium',
-  'fashion',
   'supermarket',
   'forkyard',
   'ninth-course',

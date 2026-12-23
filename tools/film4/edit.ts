@@ -40,7 +40,6 @@ export const PIECES: readonly Cut[] = [
   { shot: 'studio' },
   { shot: 'mall-entrance', titles: place('Glasswharf', '15:20') },
   { shot: 'mall-atrium' },
-  { shot: 'fashion' },
   { shot: 'supermarket' },
   { shot: 'forkyard' },
   { shot: 'ninth-course' },

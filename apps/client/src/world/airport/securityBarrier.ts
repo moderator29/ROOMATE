@@ -7,7 +7,7 @@
  * flight has gone can always walk back out.
  */
 
-import { AIRPORT_PASS_GATE_ID, RIVERSIDE_INTL } from '@roomate/content';
+import { AIRPORT_PASS_GATE_ID, MOVEMENT, RIVERSIDE_INTL } from '@roomate/content';
 import type { Bounds, Ticket } from '@roomate/sim';
 
 /** How thick the closed line is, metres: thinner than a pace, wider than a step. */
@@ -27,9 +27,16 @@ export const SECURITY_LINE: Bounds | null =
         maxZ: GATE.z + GATE.width / 2,
       };
 
+/**
+ * As far as a raccoon walking up to the closed line can get, with a finger's
+ * width over. Anybody past this is in the gap or airside and on his way out:
+ * a line that closed on him there held him by the middle for good.
+ */
+const REACH = GATE === undefined ? 0 : GATE.x - THICKNESS / 2 - MOVEMENT.radius + 0.03;
+
 /** Whether the line is closed to a raccoon standing at `x`, holding `ticket`, at `now`. */
 export function securityHolds(x: number, ticket: Ticket | null, now: number): boolean {
   if (GATE === undefined) return false;
-  if (x >= GATE.x) return false;
+  if (x > REACH) return false;
   return ticket === null || !ticket.cleared || ticket.departsAt <= now;
 }

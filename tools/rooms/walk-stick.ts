@@ -4,6 +4,7 @@
  *
  *   pnpm rooms:walk --base-url http://localhost:4173 --out /tmp/walk
  *   pnpm rooms:walk ... --steer thumb        corrects a little, as a player does
+ *   pnpm rooms:walk ... --thumbs             the three thumbs: still, trembling, steering; PASS or FAIL
  *   pnpm rooms:walk ... --leg kitchen        one leg only
  *   pnpm rooms:walk ... --hold still         presses once and never moves the thumb: does he keep his line
  *   pnpm rooms:walk ... --hold drift         the same with a hand's own tremble, under two pixels at a time
@@ -394,6 +395,12 @@ function report(leg: string, trace: readonly Frame[], out: string, say: (line: s
       );
 }
 
+/** How far a resting thumb wanders each way: half a millimetre on a phone. */
+const TREMBLE_PX = Number(flag('tremble') ?? '4');
+/** His way is judged over a third of a second, once he has had as long to come round. */
+const OVER_FRAMES = 10;
+const LINE_DEG = 10;
+
 /** Presses once, holds through the turn, and tells how far off his first line he was led. */
 async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: string) => void) {
   for (const [name, from, facing, to] of HOLDS.slice(0, has('first') ? 1 : 9)) {
@@ -420,9 +427,9 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
       if (Math.hypot(he.x - mark.x, he.z - mark.z) > STOPPED_M) mark = he;
       else if (he.frames - mark.frames > HELD_FRAMES) break;
       if (drifts) {
-        /* A slow round of 1.4 px steps, never further than 4 px from where it was put. */
+        /* A slow wander in a small square round where it was put. */
         step += 1;
-        const [nx, ny] = [4 * Math.sin(step * 0.35), 4 * Math.sin(step * 0.23)];
+        const [nx, ny] = [TREMBLE_PX * Math.sin(step * 0.35), TREMBLE_PX * Math.sin(step * 0.23)];
         await thumb.tremble(nx - x, ny - y);
         [x, y] = [nx, ny];
       }
@@ -444,6 +451,17 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
       led = Math.max(led, Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG);
     });
     const lens = Math.abs(wrap(last.yaw - first.yaw)) / DEG;
+    const way = trace.slice(2 * OVER_FRAMES).flatMap((at, i) => {
+      const was = trace[i + OVER_FRAMES];
+      if (was === undefined || Math.hypot(at.x - was.x, at.z - was.z) < 0.4) return [];
+      return [Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG];
+    });
+    const widest = Math.max(0, ...way);
+    const there = Math.hypot(last.x - first.x, last.z - first.z) > full - 0.5;
+    say(
+      `${widest <= LINE_DEG && there ? 'PASS' : 'FAIL'} a thumb held ${drifts ? `trembling ${String(TREMBLE_PX)} px` : 'still'}, ${name}: ` +
+        `his line within ${widest.toFixed(1)} deg while the lens came round ${lens.toFixed(0)}`,
+    );
     say(
       `  ${name}: ${Math.hypot(last.x - first.x, last.z - first.z).toFixed(1)} m, the lens came round ${lens.toFixed(0)} deg, ` +
         `he was led off by at most ${led.toFixed(1)} deg and ${Math.abs(far).toFixed(2)} m; ended ${last.x.toFixed(2)}, ${last.z.toFixed(2)} by ${beside(last.x, last.z)}`,
@@ -519,7 +537,14 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     await thumb.lift();
     const trace = await page.evaluate<Frame[]>('window.__steady.trace');
     const wrong = wrongRooms(trace, [start, ...stops]);
-    say(`  wrong rooms: ${wrong.length === 0 ? 'none' : wrong.join(', ')}`);
+    const end = trace.at(-1);
+    const goal = stops.at(-1);
+    const home =
+      end !== undefined && goal !== undefined && Math.hypot(end.x - goal[0], end.z - goal[1]) < 1;
+    say(
+      `${wrong.length === 0 && home ? 'PASS' : 'FAIL'} ${name}, steered ${String(LATE)} frames late, from ${aside.toFixed(2)} m aside: ` +
+        `${home ? 'got there' : 'did not get there'}, wrong rooms ${wrong.length === 0 ? 'none' : wrong.join(', ')}`,
+    );
     report(name, trace, out, say);
   } finally {
     await browser.close();
@@ -530,11 +555,31 @@ const out = flag('out') ?? '/tmp/walk-stick';
 const url = flag('base-url');
 if (url === undefined) throw new Error('--base-url: where the build to walk is served');
 mkdirSync(out, { recursive: true });
+/** The three thumbs a new stick has to pass before anybody plays with it. */
+const THUMBS: readonly (readonly string[])[] = [
+  ['--hold', 'still', '--first'],
+  ['--hold', 'drift', '--first', '--tremble', '4'],
+  ['--hold', 'drift', '--first', '--tremble', '6'],
+  ...['-0.30', '-0.15', '0', '0.15', '0.30'].map((aside) => [
+    ...['--leg', 'bathroom', '--steer', 'thumb', '--late', '6'],
+    ...['--aside', aside],
+  ]),
+];
+
+/** A page of its own for each, under the render lock, so that none is cut off by it. */
+function each(jobs: readonly (readonly string[])[]): void {
+  for (const job of jobs) {
+    const again = [...process.argv.slice(1).filter((one) => one !== '--thumbs'), ...job];
+    const done = spawnSync('render', ['pnpm', 'exec', 'tsx', ...again], { stdio: 'inherit' });
+    if (done.status !== 0) {
+      const line = `FAIL ${job.join(' ')}: not finished (${String(done.status)})`;
+      console.log(line);
+      appendFileSync(`${out}/walk.log`, `${line}\n`);
+    }
+  }
+}
+
 const leg = flag('leg') ?? (flag('hold') === undefined ? undefined : 'kitchen');
 if (leg !== undefined) await walkLeg(leg, url, out);
-else
-  for (const name of Object.keys(LEGS)) {
-    const again = [...process.argv.slice(1), '--leg', name];
-    const done = spawnSync('render', ['pnpm', 'exec', 'tsx', ...again], { stdio: 'inherit' });
-    if (done.status !== 0) console.log(`${name}: not finished (${String(done.status)})`);
-  }
+else if (has('thumbs')) each(THUMBS);
+else each(Object.keys(LEGS).map((name) => ['--leg', name]));

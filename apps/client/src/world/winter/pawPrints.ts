@@ -98,15 +98,18 @@ export function rowTrails(): readonly Print[] {
   ];
 }
 
-/** The pad and four toes, metres in the paw's own frame: across, ahead, radius. */
+/**
+ * The pad and four toes, metres in the paw's own frame: across, ahead, radius,
+ * and how many corners. A toe is a centimetre and a half across, and there are
+ * a hundred and forty prints: five corners each are as round as it is seen.
+ */
 const PAW = [
-  [0, -0.012, 0.036],
-  [-0.042, 0.036, 0.014],
-  [-0.015, 0.056, 0.015],
-  [0.015, 0.056, 0.015],
-  [0.042, 0.036, 0.014],
+  [0, -0.012, 0.036, 7],
+  [-0.042, 0.036, 0.014, 5],
+  [-0.015, 0.056, 0.015, 5],
+  [0.015, 0.056, 0.015, 5],
+  [0.042, 0.036, 0.014, 5],
 ] as const;
-const SIDES = 7;
 
 export function pawPrintGeometry(prints: readonly Print[], surfaceY: number): BufferGeometry {
   const position: number[] = [];
@@ -114,17 +117,16 @@ export function pawPrintGeometry(prints: readonly Print[], surfaceY: number): Bu
   for (const print of prints) {
     const cos = Math.cos(print.facing);
     const sin = Math.sin(print.facing);
-    for (const [across, ahead, r] of PAW) {
-      const middle = position.length / 3;
-      for (let k = 0; k <= SIDES; k += 1) {
-        const a = (k / SIDES) * Math.PI * 2;
-        const u = k === SIDES ? across : across + Math.cos(a) * r;
-        const v = k === SIDES ? ahead : ahead + Math.sin(a) * r;
+    for (const [across, ahead, r, corners] of PAW) {
+      const first = position.length / 3;
+      for (let k = 0; k < corners; k += 1) {
+        const a = (k / corners) * Math.PI * 2;
+        const u = across + Math.cos(a) * r;
+        const v = ahead + Math.sin(a) * r;
         position.push(print.x + u * cos + v * sin, surfaceY, print.z - u * sin + v * cos);
       }
-      for (let k = 0; k < SIDES; k += 1)
-        /* Wound to face the sky, so one side is enough. */
-        index.push(middle + SIDES, middle + ((k + 1) % SIDES), middle + k);
+      /* A fan from its first corner, wound to face the sky, so one side is enough. */
+      for (let k = 1; k < corners - 1; k += 1) index.push(first, first + k + 1, first + k);
     }
   }
   const geometry = new BufferGeometry();

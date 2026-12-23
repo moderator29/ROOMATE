@@ -27,9 +27,11 @@ import {
   Quaternion,
   Vector3,
   Vector4,
+  type Camera,
   type Material,
   type Texture,
 } from 'three';
+import { InViewInstances } from '../../render/inViewInstances.ts';
 import {
   STREET_CARS_SERVED,
   VEHICLE_FINISH,
@@ -173,6 +175,8 @@ export class VehicleFleet {
   private readonly marks: VehicleMarks;
   /** The light the lamps throw on the road, one instanced quad pair a vehicle. */
   private readonly glow: VehicleGlow;
+  /** The small things of every vehicle, drawn only for the ones in the frame. */
+  private readonly inView: readonly InViewInstances[];
   private readonly kinds = new Map<VehicleKindId, KindIds>();
   private readonly waiting = new Set<VehicleKindId>();
   private readonly wheelIds: Readonly<Record<WheelDetail | 'spoked' | 'spokedFar', number>>;
@@ -232,11 +236,11 @@ export class VehicleFleet {
       });
       this.hide(slot);
     }
+    this.inView = [this.marks.mesh, this.glow.mesh, this.riders.heads, this.riders.torsos].map(
+      (all) => new InViewInstances(all),
+    );
     this.object.add(
-      this.marks.mesh,
-      this.glow.mesh,
-      this.riders.heads,
-      this.riders.torsos,
+      ...this.inView.map(({ mesh }) => mesh),
       this.shadows,
       this.body.mesh,
       this.wheels.mesh,
@@ -266,6 +270,11 @@ export class VehicleFleet {
         material.needsUpdate = true;
       }
     }
+  }
+
+  /** Once a frame: the plates, lamp light and riders the camera can see. */
+  look(camera: Camera): void {
+    for (const view of this.inView) view.look(camera);
   }
 
   /** Build one waiting kind. Call once a frame. Returns whether anything was built. */
@@ -571,6 +580,7 @@ export class VehicleFleet {
     this.lamps.mesh.dispose();
     this.wheels.mesh.dispose();
     this.shadows.dispose();
+    for (const view of this.inView) view.dispose();
     this.riders.dispose();
     this.marks.dispose();
     this.glow.dispose();

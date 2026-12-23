@@ -345,16 +345,16 @@ const WALK: FilmShot = {
     seconds: 3,
     stage: {
       cast: (['boss', 'billpayer', 'gymbro', 'freeloader'] as const).map((id, i) =>
-        actor(id, -13.7 + i * 1.15, 18.45, 270, { y: PAVE, face: 'sleepy' }),
+        actor(id, -14.9 + i * 1.05, 18.45, 270, { y: PAVE, face: 'sleepy' }),
       ),
     },
     walks: {
-      boss: [-16.9, 18.45],
-      billpayer: [-15.7, 18.5],
-      gymbro: [-14.6, 18.4],
-      freeloader: [-13.1, 18.45],
+      boss: [-17.9, 18.45],
+      billpayer: [-16.8, 18.5],
+      gymbro: [-15.8, 18.4],
+      freeloader: [-14.6, 18.45],
     },
-    cuts: [{ t: 0, from: lens([-20.5, 5.4, 29.5], [-14.9, 1.2, 17.8], 28) }],
+    cuts: [{ t: 0, from: lens([-20.5, 5.4, 29.5], [-15.7, 1.1, 18.0], 23) }],
   }),
 };
 

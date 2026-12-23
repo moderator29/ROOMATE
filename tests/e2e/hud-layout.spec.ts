@@ -228,6 +228,19 @@ const EDGE_PARTS: readonly string[] = [
 const MOST_COVER = { short: 0.1, tall: 0.1 } as const;
 
 /**
+ * While the objective stands unfolded as news (23 December): a new player is
+ * told what to do first, so for those four seconds the HUD may cover more.
+ * It is never in the middle of the room, and it folds by itself on time.
+ */
+const NEWS = {
+  cover: 0.14,
+  /** `NEWS_MS` in `hud/useNewsOpen.ts`. */
+  ms: 4000,
+  /** What a machine that draws slowly may be late by. */
+  lateMs: 1500,
+} as const;
+
+/**
  * The same ruling once the online row is on screen, which the 9 December
  * measurements above never counted.
  *
@@ -659,6 +672,62 @@ test.describe('HUD layout', () => {
 
     expect(small, small.join('\n')).toEqual([]);
   });
+  /* Six rows in one stack stood on the clock, the coins and the phone at 780x360. */
+  for (const side of ['left', 'right'] as const) {
+    test(`the open Do menu stands on no other key, stick on the ${side}`, async ({
+      page,
+    }, info) => {
+      await openFlat(page, side);
+      await page.getByTestId('radial-centre').dispatchEvent('click');
+      const rows = page.locator(
+        'button[data-testid^="radial-"]:not([data-testid="radial-centre"])',
+      );
+      await expect(rows.first()).toBeVisible({ timeout: 20_000 });
+      /* In one look: a machine that draws slowly answers one question a frame. */
+      const look = () =>
+        page.evaluate(() => {
+          const boxOf = (key: Element) => {
+            const { x, y, width, height } = key.getBoundingClientRect();
+            return { id: key.getAttribute('data-testid') ?? '', x, y, width, height };
+          };
+          const all = [...document.querySelectorAll('[data-testid]')].filter((key) =>
+            key.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+          );
+          const ids =
+            /^(hud-clock|phone-key|pause-button|greet-button|action-button|go-slot|joystick-pad)$/;
+          return {
+            menu: all.filter((key) => key.matches('button[data-testid^="radial-"]')).map(boxOf),
+            keys: all.filter((key) => ids.test(key.getAttribute('data-testid') ?? '')).map(boxOf),
+            wide: window.innerWidth,
+          };
+        });
+      await expect(async () => {
+        const { menu, keys, wide } = await look();
+        const said = menu.filter((row) => row.id !== 'radial-centre');
+        expect(said.length).toBeGreaterThanOrEqual(5);
+        expect(keys.map((key) => key.id)).toEqual(
+          expect.arrayContaining(['hud-clock', 'phone-key', 'pause-button', 'joystick-pad']),
+        );
+        const hits = said.flatMap((row, at) =>
+          [...said.slice(at + 1), ...keys]
+            .filter((other) => overlap(row, other) !== null)
+            .map((other) => `${row.id} at ${say(row)} on ${other.id} at ${say(other)}`),
+        );
+        expect(hits).toEqual([]);
+        for (const row of said) {
+          expect(row.height, row.id).toBeGreaterThanOrEqual(43.5);
+          expect(row.x, row.id).toBeGreaterThanOrEqual(0);
+          expect(row.x + row.width, row.id).toBeLessThanOrEqual(wide);
+        }
+      }).toPass({ timeout: 40_000 });
+      await page.screenshot({
+        path: info.outputPath(`menu-${side}.jpg`),
+        type: 'jpeg',
+        quality: 80,
+      });
+    });
+  }
+
   /*
    * The founder's ruling, measured: the HUD lives in the corners and the
    * room is the game. Two numbers. Nothing the HUD draws may reach into the
@@ -675,7 +744,67 @@ test.describe('HUD layout', () => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
     await openFlat(page, 'left');
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
+  });
+
+  test('the objective as news covers a little more, for four seconds, never the middle', async ({
+    page,
+  }, info) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    /* When it unfolds and when it folds, by the page's own clock. */
+    await page.addInitScript(() => {
+      const times: { open: boolean; at: number }[] = [];
+      Object.assign(window, { __objective: times });
+      new MutationObserver(() => {
+        const line = document.querySelector('[data-testid="quest-toggle"]');
+        if (line === null) return;
+        const open = line.getAttribute('aria-expanded') === 'true';
+        if (times.at(-1)?.open !== open) times.push({ open, at: performance.now() });
+      }).observe(document, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['aria-expanded'],
+      });
+    });
+    await openFlat(page, 'left');
+    await objectiveFolded(page);
+    const stood = await page.evaluate(() => {
+      const times = (window as unknown as { __objective: { open: boolean; at: number }[] })
+        .__objective;
+      const first = times.findIndex((one) => one.open);
+      return (times[first + 1]?.at ?? Infinity) - (times[first]?.at ?? 0);
+    });
+    expect(stood, 'milliseconds it stood unfolded as news').toBeLessThan(NEWS.ms + NEWS.lateMs);
+    expect(stood, 'long enough to be read').toBeGreaterThan(NEWS.ms - 500);
+
+    /* The same card, opened by hand: it stands still to be measured. */
+    const line = page.getByTestId('quest-toggle');
+    await line.dispatchEvent('click');
+    await expect(line).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
+    await page.waitForTimeout(700);
+    const boxes = await readBoxes(page);
+    await page.screenshot({ path: info.outputPath('open.jpg'), type: 'jpeg', quality: 80 });
+    const card = boxes['hud-cards'];
+    if (card === undefined) throw new Error('No objective on the screen.');
+    expect(card.height, 'unfolded as it is measured').toBeGreaterThan(60);
+    const middle = {
+      x: viewport.width / 4,
+      y: viewport.height / 4,
+      width: viewport.width / 2,
+      height: viewport.height / 2,
+    };
+    expect(overlap(card, middle), say(card)).toBeNull();
+    const drawn = Object.entries(boxes).filter(([id]) => HUD_PARTS.includes(id));
+    const share = shareOf(
+      drawn.map(([, box]) => box),
+      viewport,
+    );
+    expect(share, drawn.map(([id, box]) => `${id} ${say(box)}`).join(', ')).toBeLessThanOrEqual(
+      NEWS.cover,
+    );
   });
 
   /**
@@ -708,9 +837,42 @@ test.describe('HUD layout', () => {
       );
     test.skip(!connected, 'Needs the game server: none answered on the client’s own port.');
     await expect(page.getByTestId('play-net-keys')).toBeVisible();
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
   });
 });
+
+/**
+ * The 10% is the standing HUD's. The objective unfolds for a few seconds when
+ * it is news, and `NEWS` holds that moment in a test of its own.
+ */
+async function objectiveFolded(page: Page): Promise<void> {
+  await expect(page.getByTestId('quest-toggle')).toHaveAttribute('aria-expanded', 'false', {
+    timeout: 30_000,
+  });
+  await expect
+    .poll(async () => (await readBoxes(page))['hud-cards']?.height, { timeout: 20_000 })
+    .toBeLessThan(45);
+}
+
+/** How much of the screen these cover together, sampled on a 4px grid. */
+function shareOf(
+  drawn: readonly Box[],
+  { width, height }: { readonly width: number; readonly height: number },
+): number {
+  const STEP = 4;
+  let covered = 0;
+  let cells = 0;
+  for (let y = STEP / 2; y < height; y += STEP) {
+    for (let x = STEP / 2; x < width; x += STEP) {
+      cells += 1;
+      if (drawn.some((b) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)) {
+        covered += 1;
+      }
+    }
+  }
+  return covered / cells;
+}
 
 /** The founder's ruling as numbers, measured against whatever is on screen. */
 async function cornerRuling(
@@ -734,20 +896,10 @@ async function cornerRuling(
           `the middle ${say(middle)}`,
       );
 
-    const STEP = 4;
-    let covered = 0;
-    let cells = 0;
-    for (let y = STEP / 2; y < height; y += STEP) {
-      for (let x = STEP / 2; x < width; x += STEP) {
-        cells += 1;
-        if (
-          drawn.some(([, b]) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)
-        ) {
-          covered += 1;
-        }
-      }
-    }
-    const share = covered / cells;
+    const share = shareOf(
+      drawn.map(([, box]) => box),
+      viewport,
+    );
     /*
      * Is the online row on screen?
      *

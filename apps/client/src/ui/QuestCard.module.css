@@ -187,6 +187,17 @@
   }
 }
 
+/* Open there, it ends above the middle of the room. */
+@media (orientation: landscape) and (max-height: 379px) {
+  .brief {
+    row-gap: 0;
+  }
+
+  .brief::after {
+    height: var(--s-1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .count {
     animation: none;

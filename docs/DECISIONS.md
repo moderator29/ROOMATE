@@ -4632,3 +4632,4 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 ## 23 December 2026: snow is not a lamp
 
 - **Out of doors the glow starts above the brightest white the sun can make at that hour,** 1.45 times it (`glowsFrom.ts`, `bloomOverSunlitWhite`), and comes down with the sun to 0.92 at night, where the lamps are the bright things. At 0.92 all day, sunlit snow (measured 1.6) glowed over the whole picture like a white veil. Rooms keep 0.92. The beach, the ride and the park have no glow at all.
+- **A ground as wide as a district comes in squares of 32 metres** (`wideGround.ts`). As one sheet it came out in front of the road two centimetres above it at 46 of 259 spots of the lens, and the tarmac went white. Pushing it back in depth still failed at 12 spots, five centimetres lower at 3; in squares, or ten centimetres lower, at none. Squares move nothing.

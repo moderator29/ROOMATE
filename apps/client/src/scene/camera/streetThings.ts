@@ -69,6 +69,12 @@ export interface StreetAside {
   /** How far the drawn lens trails the place it is asked to be. */
   trailX: number;
   trailZ: number;
+  /** The way he went last, level and a metre long: it stays when he stops. */
+  wayX: number;
+  wayZ: number;
+  /** The post it is going by, and the side it took. */
+  post: SolidBox | null;
+  side: number;
   fresh: boolean;
   /** The answer: the way from the point it follows to the lens. */
   readonly offset: { x: number; y: number; z: number };
@@ -86,6 +92,10 @@ export function newAside(): StreetAside {
     z: 0,
     trailX: 0,
     trailZ: 0,
+    wayX: 0,
+    wayZ: 0,
+    post: null,
+    side: 1,
     fresh: true,
     offset: { x: 0, y: 0, z: 0 },
   };
@@ -203,6 +213,43 @@ export function outOfWalls(
   }
 }
 
+/**
+ * A hand's breadth off every post the lens itself goes by, where the plan came
+ * nearer than it meant to: it steps aside before it, and back after. The step
+ * grows and goes with how far off the post is, so there is nothing to jump,
+ * and the side it takes it keeps until it is past.
+ */
+export function offPosts(state: StreetAside, eye: { x: number; y: number; z: number }): void {
+  const { wayX, wayZ, post } = state;
+  if (wayX === 0 && wayZ === 0) return;
+  let held: SolidBox | null = null;
+  for (let i = 0; i < near.length; i += 1) {
+    const box = near[i];
+    if (box === undefined || Math.max(box.halfWidth, box.halfDepth) > T.post.widest) continue;
+    if (eye.y > box.top + T.post.clear || eye.y < box.base - T.post.clear) continue;
+    const dx = eye.x - box.x;
+    const dz = eye.z - box.z;
+    const c = Math.abs(box.cos * wayX - box.sin * wayZ);
+    const s = Math.abs(box.sin * wayX + box.cos * wayZ);
+    const along = Math.abs(dx * wayX + dz * wayZ) - c * box.halfWidth - s * box.halfDepth;
+    if (along >= T.post.over) continue;
+    const across = dx * wayZ - dz * wayX;
+    const share = 1 - Math.max(0, along) / T.post.over;
+    const needs =
+      (s * box.halfWidth + c * box.halfDepth + T.post.clear) * share * share * (3 - 2 * share);
+    /* A pole and what hangs on it are one thing to go by. */
+    const same = post !== null && Math.abs(post.x - box.x) < 0.5 && Math.abs(post.z - box.z) < 0.5;
+    const side = same ? state.side : across < 0 ? -1 : 1;
+    if (across * side >= needs) continue;
+    held = box;
+    state.side = side;
+    const by = needs * side - across;
+    eye.x += wayZ * by;
+    eye.z -= wayX * by;
+  }
+  state.post = held;
+}
+
 /** What it costs to stand at a spot with him at another. */
 function costOf(
   hx: number,
@@ -213,7 +260,11 @@ function costOf(
   ez: number,
   halfWide: number,
   halfTall: number,
+  /* Half the way he goes in one step. */
+  goX: number,
+  goZ: number,
 ): number {
+  const go = Math.max(1e-6, goX * goX + goZ * goZ);
   const far = Math.max(0.5, Math.hypot(ex - hx, ez - hz));
   /* Out from him to the lens, and to its side. */
   const ux = (ex - hx) / far;
@@ -229,8 +280,10 @@ function costOf(
     const along = rx * ux + rz * uz;
     const spread = box.halfWidth + box.halfDepth;
     if (ey < box.top + T.touch && ey > box.base - T.touch) {
-      const lx = ex - box.x;
-      const lz = ez - box.z;
+      /* As near as it comes on the whole of this step, not only at the end of it. */
+      const past = Math.max(-1, Math.min(1, ((ex - box.x) * goX + (ez - box.z) * goZ) / go));
+      const lx = ex - box.x - goX * past;
+      const lz = ez - box.z - goZ * past;
       const gap = Math.max(
         Math.abs(lx * box.cos - lz * box.sin) - box.halfWidth,
         Math.abs(lx * box.sin + lz * box.cos) - box.halfDepth,
@@ -301,6 +354,8 @@ function plan(state: StreetAside, ask: StreetAsk, steps: number, base: number): 
   const { x, y, z, lookX, lookY, lookZ, offsetX, offsetY, offsetZ, halfWide, halfTall } = ask;
   const eyeY = lookY + offsetY;
   const { cost } = T;
+  const goX = (state.paceX * T.stepS) / 2;
+  const goZ = (state.paceZ * T.stepS) / 2;
   later.fill(0);
   let best = state.goes;
   for (let step = steps; step >= 0; step -= 1) {
@@ -328,7 +383,7 @@ function plan(state: StreetAside, ask: StreetAsk, steps: number, base: number): 
       }
       sooner[i] =
         (step === steps ? 0 : next) +
-        costOf(hx, y, hz, ex, eyeY, ez, halfWide, halfTall) +
+        costOf(hx, y, hz, ex, eyeY, ez, halfWide, halfTall, goX, goZ) +
         cost.aside * (round / T.widest) ** 2 +
         (i >= SIDES ? cost.closer : 0);
     }
@@ -368,6 +423,8 @@ function standsWell(state: StreetAside, ask: StreetAsk): boolean {
     lookZ + offset.z,
     halfWide,
     halfTall,
+    0,
+    0,
   );
   return seen < T.stands.cost;
 }
@@ -389,10 +446,18 @@ export function stepAside(
     state.trailZ = 0;
     state.goes = MIDDLE;
     state.since = 0;
+    state.wayX = 0;
+    state.wayZ = 0;
+    state.post = null;
   } else if (seconds > 0) {
     const keep = Math.exp(-seconds / 0.2);
     state.paceX = state.paceX * keep + ((x - state.x) / seconds) * (1 - keep);
     state.paceZ = state.paceZ * keep + ((z - state.z) / seconds) * (1 - keep);
+    const pace = Math.hypot(state.paceX, state.paceZ);
+    if (pace > T.stands.pace) {
+      state.wayX = state.paceX / pace;
+      state.wayZ = state.paceZ / pace;
+    }
     /* What the eases behind this one leave the lens short of, as it was last drawn. */
     state.trailX = state.trailX * keep + (ask.eyeX - lookX - state.offset.x) * (1 - keep);
     state.trailZ = state.trailZ * keep + (ask.eyeZ - lookZ - state.offset.z) * (1 - keep);

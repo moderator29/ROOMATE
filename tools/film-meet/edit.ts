@@ -62,7 +62,7 @@ export const CUTS: readonly Cut[] = [
     titles: [name('billpayer', 'The Bill-Payer', 'Keeps a log', 1.2, 3.8)],
   },
   {
-    shot: 'number-14',
+    shot: 'junction',
     ...told(['M-07', 0.15]),
     titles: [place('Number 14, Market Row', 'Flat 3B. Third floor', 0.3, 3.6)],
   },

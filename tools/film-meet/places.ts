@@ -311,10 +311,10 @@ export const STREETS: readonly FilmShot[] = [
     'junction',
     'index',
     `${ROW}&hour=8.7`,
-    3.6,
+    4.2,
     keys(
       { t: 0, pos: [-10.5, 2.1, 17.4], look: [8, 0.8, 30], fov: 50 },
-      { t: 3.6, pos: [-9.6, 1.7, 16.8], look: [6, 0.9, 32], fov: 46 },
+      { t: 4.2, pos: [-9.6, 1.7, 16.8], look: [6, 0.9, 32], fov: 46 },
     ),
     [bed('tone-street', -8), { t: 0.6, file: 'car-pass', gain: -8 }],
     6,

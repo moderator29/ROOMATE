@@ -49,13 +49,13 @@ const MOUNT = {
 } as const;
 
 /**
- * Where a new session stands him: on the rug between the sofa and the
- * coffee table, at the table's east end. The camera opens behind him
+ * Where a new session stands him: on the rug at the sofa's east end, just past
+ * the coffee table, with a hand's breadth free every way. The camera opens behind him
  * (`CAMERA_FOLLOW`), so he faces east: the hall is clear at his back, and
  * ahead of him are the dining table, the window and the kitchen. Radians, 0
  * facing +Z.
  */
-export const FLAT_START = { x: 4.75, z: 3, facing: Math.PI / 2 } as const;
+export const FLAT_START = { x: 5.3, z: 3.02, facing: Math.PI / 2 } as const;
 
 export const FLAT_3B: ApartmentDef = {
   id: 'flat-3b',

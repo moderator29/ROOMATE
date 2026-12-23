@@ -282,10 +282,26 @@ export function boardFlight(
 }
 
 /** Whether this ticket's gate shut without its holder: the flight is missed, gone or not. */
-export function missedFlight(ticket: Ticket | null, now: number): ticket is Ticket {
-  return (
-    ticket !== null && !ticket.boarded && ticket.departsAt - now <= FLIGHTS.gateClosesSimMinutes
-  );
+export function missedFlight(ticket: Pick<Ticket, 'boarded' | 'departsAt'>, now: number): boolean {
+  return !ticket.boarded && ticket.departsAt - now <= FLIGHTS.gateClosesSimMinutes;
+}
+
+/**
+ * Whether this ticket is for a day the desk could not have sold it on: more
+ * than two days ahead, when it sells today and tomorrow. That happens only
+ * when the clock itself started over, so it is nobody's fault and moves free.
+ */
+export function strandedTicket(
+  ticket: Pick<Ticket, 'boarded' | 'departsAt'>,
+  now: number,
+): boolean {
+  return !ticket.boarded && ticket.departsAt - now > 2 * MINUTES_PER_DAY;
+}
+
+/** What moving this ticket costs now, or null when there is nothing to move. */
+export function moveFee(ticket: Pick<Ticket, 'boarded' | 'departsAt'>, now: number): number | null {
+  if (strandedTicket(ticket, now)) return 0;
+  return missedFlight(ticket, now) ? FLIGHTS.changeFeeMinor : null;
 }
 
 /**
@@ -333,10 +349,10 @@ export function moveTicket(input: {
   | { readonly ok: false; readonly reason: MoveRefusal } {
   const { ticket, now, seed } = input;
   if (ticket === null) return { ok: false, reason: 'no-ticket' };
-  if (!missedFlight(ticket, now)) return { ok: false, reason: 'not-missed' };
+  const fee = moveFee(ticket, now);
+  if (fee === null) return { ok: false, reason: 'not-missed' };
   const next = nextFlightFor(ticket, now, seed);
   if (next === null) return { ok: false, reason: 'no-next' };
-  const fee = FLIGHTS.changeFeeMinor;
   if (fee > input.purseMinor) return { ok: false, reason: 'cannot-afford' };
 
   const printed = printCode(input.rng);
@@ -365,7 +381,9 @@ export function moveTicket(input: {
       departsAt: next.departsAt,
       lines: [
         ...ticket.lines.filter((line) => line.id !== 'change'),
-        { id: 'change', amountMinor: feesBefore + fee },
+        ...(feesBefore + fee === 0
+          ? []
+          : [{ id: 'change' as const, amountMinor: feesBefore + fee }]),
       ],
       paidMinor: ticket.paidMinor + fee,
       cleared: false,

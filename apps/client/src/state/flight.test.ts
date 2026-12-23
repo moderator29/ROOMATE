@@ -144,3 +144,36 @@ describe('moving a missed flight at the desk', () => {
     expect(useProfile.getState().coinsMinor).toBe(FLIGHTS.changeFeeMinor - 1);
   });
 });
+
+describe('a ticket saved before the desk could move one', () => {
+  const old = {
+    code: 'ABC234',
+    flightId: 'x',
+    label: 'ROOMATE 502',
+    toName: 'Saltmere',
+    cabin: 'economy',
+    seat: '8F',
+    gate: '1',
+    group: 4,
+    departsAt: 918,
+    boardsAt: 883,
+    holdBag: true,
+    lines: [
+      { id: 'fare', amountMinor: 14300 },
+      { id: 'walk-up', amountMinor: 3500 },
+      { id: 'hold-bag', amountMinor: 3000 },
+    ],
+    paidMinor: 20800,
+    cleared: true,
+    bagDropped: true,
+    boarded: false,
+  };
+
+  it('still loads, with its own old boarding time put aside, boarded or not', () => {
+    for (const boarded of [false, true]) {
+      const { ticket } = parseFlight({ ticket: { ...old, boarded }, rng: { seed: 5 } });
+      const { boardsAt: _put, ...kept } = old;
+      expect(ticket).toEqual({ ...kept, boarded });
+    }
+  });
+});

@@ -53,7 +53,8 @@ const move = (
   ticket: Ticket | null,
   now: number,
   purseMinor = PURSE,
-): ReturnType<typeof moveTicket> => moveTicket({ ticket, now, purseMinor, rng: createRng(12), seed: SEED });
+): ReturnType<typeof moveTicket> =>
+  moveTicket({ ticket, now, purseMinor, rng: createRng(12), seed: SEED });
 
 describe('moving a missed flight', () => {
   it('starts when the gate shuts, not a minute before, and not for whoever is on board', () => {
@@ -129,5 +130,14 @@ describe('moving a missed flight', () => {
       const fees = ticket.lines.filter((line) => line.id === 'change');
       expect(fees).toEqual([{ id: 'change', amountMinor: times * FLIGHTS.changeFeeMinor }]);
     }
+  });
+
+  it('moves a pass for a day that is far off again, free, when the clock itself started over', () => {
+    const ticket = { ...held(first()), departsAt: 9 * 1440 + 600 };
+    const done = move(ticket, 12 * 60, 0);
+    if (!done.ok) throw new Error(done.reason);
+    expect(done.chargeMinor).toBe(0);
+    expect(done.ticket.departsAt - 12 * 60).toBeLessThan(2 * 1440);
+    expect(done.ticket.paidMinor).toBe(ticket.paidMinor);
   });
 });

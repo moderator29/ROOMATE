@@ -5,7 +5,7 @@
  */
 
 import { AIRPORT_FLIGHT_COPY, FLIGHTS, clockLabel, formatCoinsFull } from '@roomate/content';
-import type { FlightDeparture, Ticket } from '@roomate/sim';
+import { moveFee, strandedTicket, type FlightDeparture, type Ticket } from '@roomate/sim';
 import { Button } from '../../../ui/index.ts';
 import styles from './booking.module.css';
 
@@ -40,12 +40,12 @@ export function MissedFlight({
   said,
   onMove,
 }: MissedFlightProps): React.JSX.Element {
-  const fee = FLIGHTS.changeFeeMinor;
+  const fee = moveFee(ticket, now) ?? FLIGHTS.changeFeeMinor;
   const short = coinsMinor < fee;
   return (
     <section className={styles.missed} data-testid="air-missed" aria-label={M.title}>
       <p className={styles.heading}>
-        {M.title}: {ticket.label}
+        {strandedTicket(ticket, now) ? M.otherDay : M.title}: {ticket.label}
       </p>
       {next === null ? (
         <p className={styles.line} data-testid="air-missed-none">

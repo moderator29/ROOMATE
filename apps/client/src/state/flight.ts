@@ -157,8 +157,10 @@ export const useFlight = create<FlightStore>((set, get) => {
       });
       if (!done.ok) return { ok: false, line: COPY.moveRefusal[done.reason] };
       /* The new ticket takes the old one's place only once the Jar has taken the fee. */
-      const spent = spendThroughJar(done.chargeMinor, `${COPY.change} ${done.ticket.label}`, at);
-      if (!spent.ok) return { ok: false, line: spent.reason };
+      if (done.chargeMinor > 0) {
+        const spent = spendThroughJar(done.chargeMinor, `${COPY.change} ${done.ticket.label}`, at);
+        if (!spent.ok) return { ok: false, line: spent.reason };
+      }
       keep({ ticket: done.ticket, rng: done.rng });
       return { ok: true, line: COPY.moved };
     },

@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from '../../ui/icons/index.ts';
 import { AIRPORT_FLIGHT_COPY, AIRPORT_GATES, clockLabel } from '@roomate/content';
-import { groupCalledAt, missedFlight, simMinute, type SimClock, type Ticket } from '@roomate/sim';
+import { groupCalledAt, moveFee, simMinute, type SimClock, type Ticket } from '@roomate/sim';
 import { Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useFlight } from '../../state/flight.ts';
@@ -60,7 +60,7 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
   const live = ticket !== null && !ticket.boarded && ticket.departsAt > now ? ticket : null;
 
   /* Missed is missed until the desk moves it or he buys another. */
-  const missed = missedFlight(ticket, now) ? ticket : null;
+  const missed = ticket !== null && moveFee(ticket, now) !== null ? ticket : null;
 
   const step = (
     answer: { readonly ok: boolean; readonly line: string },

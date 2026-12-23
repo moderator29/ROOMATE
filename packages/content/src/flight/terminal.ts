@@ -1100,6 +1100,8 @@ export const AIRPORT_FLIGHT_COPY = {
   change: 'Flight change',
   missed: {
     title: 'You missed it',
+    /* The clock started over under his feet: free to move. */
+    otherDay: 'Your pass is for another day',
     /* The chip along the top, from the gate shutting until he moves it. */
     chip: 'Gate closed. The desk can move you.',
     next: 'The next one goes at',

@@ -147,7 +147,7 @@ export function CounterPanel({
            */}
           <span className={styles.face}>
             {open ? (
-              <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
+              <KeeperFace keeper={venue.keeper} />
             ) : (
               <Lock size={20} strokeWidth={2.5} aria-hidden />
             )}
@@ -281,7 +281,7 @@ export function CounterPanel({
                             </button>
                           </div>
                           <Button
-                            variant="primary"
+                            variant="gold"
                             size="m"
                             disabled={!afford}
                             icon={<ShoppingBasket size={18} strokeWidth={2.6} aria-hidden />}

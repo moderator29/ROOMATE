@@ -7,7 +7,7 @@
  * read, not chosen, so nothing here is a button.
  */
 
-import { UserRound } from '../../ui/icons/index.ts';
+import { PawPrint } from '../../ui/icons/index.ts';
 import { AT_WORK_COPY } from '@roomate/content';
 import type { OnDuty } from '@roomate/sim';
 import styles from './onDuty.module.css';
@@ -26,7 +26,7 @@ export function OnDutyList({
       <ul className={styles.list}>
         {lines.map((line) => (
           <li key={`${line.postId}/${line.name}`} className={styles.row}>
-            <UserRound size={18} strokeWidth={2.2} aria-hidden className={styles.icon} />
+            <PawPrint size={18} strokeWidth={2.2} aria-hidden className={styles.icon} />
             <span className={styles.name}>{line.name}</span>
             <span className={styles.post}>{line.postLabel}</span>
             <span className={styles.until}>

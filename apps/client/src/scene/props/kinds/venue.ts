@@ -28,6 +28,7 @@ import {
   type Part,
   type Vec3,
 } from '../shapes.tsx';
+import { seatTop } from '../seatTop.ts';
 import { glowOf } from '../warmth.ts';
 
 /** A tapered leg, the same one the flat's own furniture stands on. */
@@ -106,19 +107,20 @@ export function barCounter(o: InteriorObjectDef): Part[] {
  */
 export function banquette(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const seat = h * 0.46;
+  const seat = seatTop(o, h * 0.46 + 0.125) - 0.125;
   const bays = Math.max(2, Math.round(w / 0.8));
+  const thick = d * 0.275;
   const parts: Part[] = [
     box(PALETTE.woodWarm, [0, 0.07, 0], [w - 0.1, 0.14, d - 0.1]),
     round(PROPS.rugStripe, [0, seat, 0], [w, 0.2, d]),
-    round(PROPS.rugStripe, [0, (seat + h) / 2 + 0.06, -d / 2 + 0.11], [w, h - seat, 0.22]),
+    round(PROPS.rugStripe, [0, (seat + h) / 2 + 0.06, -d / 2 + thick / 2], [w, h - seat, thick]),
   ];
   for (let i = 0; i < bays; i += 1) {
     const x = -w / 2 + ((i + 0.5) * w) / bays;
     parts.push(
       box(
         PALETTE.plant,
-        [x, (seat + h) / 2 + 0.06, -d / 2 + 0.22],
+        [x, (seat + h) / 2 + 0.06, -d / 2 + thick],
         [w / bays - 0.07, h - seat - 0.1, 0.03],
       ),
       box(PALETTE.plant, [x, seat + 0.11, 0], [w / bays - 0.07, 0.03, d - 0.08]),
@@ -500,11 +502,12 @@ export function displayCase(o: InteriorObjectDef): Part[] {
  */
 export function beanbag(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
+  const full = h / (w * 0.7);
   return [
     ball(PALETTE.accent, [0, h * 0.44, 0], w * 0.5, { scale: [1, (h * 0.9) / w, 1] }),
-    ball(PALETTE.accent, [0, h * 0.78, -w * 0.12], w * 0.34, { scale: [1, 0.72, 0.8] }),
+    ball(PALETTE.accent, [0, h * 0.78, -w * 0.12], w * 0.34, { scale: [1, 0.72 * full, 0.8] }),
     ball(PROPS.applianceShade, [0, h * 0.82, w * 0.08], w * 0.3, {
-      scale: [1, 0.3, 0.9],
+      scale: [1, 0.3 * full, 0.9],
       opacity: 0.55,
     }),
   ];

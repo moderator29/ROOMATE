@@ -236,13 +236,14 @@ export async function loadBody(url: string): Promise<LoadedBody> {
           ahead: hip.z,
           aside: hip.x,
           thigh: at(legs[0]?.thigh).distanceTo(at(legs[0]?.shin)),
+          shin: at(legs[0]?.shin).distanceTo(at(legs[0]?.foot)) + ankleOver,
           back: seatOfBack(who),
         };
         const origin = seatOrigin(frame, drawn);
         root.position.set(origin.x, origin.y, origin.z);
         root.rotation.y = frame.facing;
         root.updateMatrixWorld(true);
-        const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
+        const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : (frame.feetM ?? 0);
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
         const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1, tableEdge(frame));
         const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);

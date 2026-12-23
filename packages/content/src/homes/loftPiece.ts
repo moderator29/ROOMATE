@@ -7,19 +7,21 @@ const { cut } = REST.seat;
 const { cutFor } = REST;
 
 /**
- * The raccoon cut by the names this home uses, in metres: every figure is
- * the shared table's (`REST`), but the two a body only leans or lands on.
+ * The raccoon cut by the names this home uses, in metres. Its seats and
+ * tables are drawn piece by piece at the sizes of 22 December, before
+ * everybody was made smaller, and the home is behind its flag: whoever turns
+ * it on recuts them to `REST`.
  */
 export const LOFT_CUT = {
-  seat: cut.cushionM,
+  seat: 0.3,
   seatDepth: cut.depthM,
   perSitter: cut.widthM,
-  armrest: cut.armrestM,
+  armrest: 0.48,
   sofaBack: 0.68,
   pouf: 0.28,
-  coffeeTable: cutFor.coffeeTableM,
-  sideTable: cutFor.sideTableM,
-  table: cutFor.tableM,
+  coffeeTable: 0.28,
+  sideTable: 0.4,
+  table: 0.56,
   worktop: cutFor.worktopM,
   islandStool: cutFor.stoolM,
 } as const;

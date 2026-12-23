@@ -34,6 +34,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { ball, box, cylinder, disc, lightPool, round, tube, type Part } from '../shapes.tsx';
+import { seatTop } from '../seatTop.ts';
 
 export const DEVICE_NODE = {
   blades: 'blades',
@@ -242,7 +243,7 @@ export function desktopComputer(o: InteriorObjectDef): Part[] {
 /** An office chair: five-star base, gas lift, seat and a mesh back. */
 export function officeChair(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
-  const seat = 0.46;
+  const seat = seatTop(o, 0.49) - 0.03;
   const parts: Part[] = [
     cylinder(PROPS.steel, [0, seat / 2, 0], [0.025, 0.03, seat - 0.06]),
     round(HOME_PROPS.chairMesh, [0, seat, 0.02], [w * 0.9, 0.07, d * 0.82]),

@@ -16,6 +16,7 @@
  * - anything hung on a wall or stood on a surface is not solid.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import type { InteriorDef, InteriorFinish, InteriorRoomDef, WallDef } from '../apartment/types.js';
 import { assemble, shellWalls, streetDoor, type Piece, type ShellSpec } from '../city/shopfit.js';
 import { STYLE_FINISH } from './styles.js';
@@ -121,7 +122,7 @@ function floorOf(
     cellSize: 0.25,
     rooms: spec.rooms,
     walls,
-    objects: [...assemble(spec.id, front, spec.pieces), ...doors],
+    objects: cutHome([...assemble(spec.id, front, spec.pieces), ...doors]),
     spawnPoints: [spec.spawn],
     surfaces,
   };

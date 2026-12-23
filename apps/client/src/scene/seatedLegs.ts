@@ -78,7 +78,7 @@ export function tipToeM(reachM: number): number {
  * is the drop from his hip that would put the sole flat on it, `toesM` what
  * his toes make up. A floor out of reach of both leaves the leg hanging.
  */
-function thighDropFor(needM: number, thighM: number, toesM: number): number {
+export function thighDropFor(needM: number, thighM: number, toesM: number): number {
   const { most, letGoM } = REST.seat.feet.reach;
   const mostM = Math.sin(most) * thighM;
   if (needM <= mostM)

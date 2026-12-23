@@ -20,6 +20,7 @@
  * south and east walls cut to a lip.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
@@ -175,7 +176,7 @@ export const DUPLEX_GROUND: InteriorDef = {
     },
   ],
 
-  objects: [
+  objects: cutHome([
     // The hall: the door, the stair up, coats and shoes.
     piece(
       'door-front',
@@ -325,7 +326,7 @@ export const DUPLEX_GROUND: InteriorDef = {
     piece('floor-lamp', 'floor-lamp', 'living', [2.95, 2.75], [0.4, 0.4, 1.5]),
     onTop('towel-wc', 'towel', 'wc', [2.48, 1.2], [0.4, 0.05, 0.45], 1.0, 270),
     ...ceilingLights(GROUND_ROOMS),
-  ],
+  ]),
 
   spawnPoints: [
     { x: DUPLEX_DOOR.x, z: DUPLEX_DOOR.z },
@@ -413,7 +414,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     },
   ],
 
-  objects: [
+  objects: cutHome([
     // The landing: the stair down, a runner, a picture, a plant.
     stair('stair-down', 'landing', [1.85, 4.4]),
     piece('runner', 'rug', 'landing', [1.6, 7.4], [1.0, 2.2, 0.01], 0, { solid: false }),
@@ -523,7 +524,7 @@ export const DUPLEX_UPPER: InteriorDef = {
     onTop('cable-study', 'cable', 'study', [9.5, 8.45], [0.45, 0.05, 0.01], MOUNT.desk),
     onTop('towel-bath', 'towel', 'bathroom', [2.48, 1.3], [0.45, 0.05, 0.5], 1.0, 270),
     ...ceilingLights(UPPER_ROOMS),
-  ],
+  ]),
 
   spawnPoints: [{ x: 1.85, z: 4.4 }],
 };

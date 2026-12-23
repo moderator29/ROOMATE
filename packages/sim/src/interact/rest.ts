@@ -194,6 +194,8 @@ export interface RestFrame {
   readonly backTop?: number | undefined;
   /** Sitting, how high his hip bone rides over the cushion, where it is not `REST.sitHipOverSeatM`. */
   readonly hipOver?: number | undefined;
+  /** Sitting, how high the rail his feet go on is, where that is not the floor. */
+  readonly feetM?: number | undefined;
   /** Sitting, the table he is sat up to: its top over the floor, and how far ahead of the anchor it begins. */
   readonly table?: { readonly topY: number; readonly nearM: number } | undefined;
 }
@@ -249,6 +251,9 @@ export function restFrameFor(
       backSlope: measure.backSlope,
       backTop: measure.backTopM,
       hipOver: REST.seat.soft.includes(object.kind) ? REST.seat.hipOverSoftM : undefined,
+      feetM: REST.seat.footrestOn.includes(object.kind)
+        ? Math.max(0, anchor.surfaceY - REST.seat.cut.cushionM)
+        : undefined,
     };
   }
   const [left, right] = [toEdge(object, anchor, 90), toEdge(object, anchor, -90)];

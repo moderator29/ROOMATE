@@ -9,7 +9,7 @@
  */
 
 import { BufferAttribute, BufferGeometry, Color } from 'three';
-import type { InteriorObjectDef } from '@roomate/content';
+import { REST, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cylinder, lathe, soft, tube, type Part, type Vec3 } from '../../shapes.tsx';
 import { cloth } from '../../softForms.ts';
 import { bead, C, CLOTH, GLOSS, leaf, made, stock, TIMBER } from './kit.ts';
@@ -827,11 +827,11 @@ export function island(o: InteriorObjectDef): Part[] {
   return parts;
 }
 
-/** An island stool: a dished oak seat at 0.45 and a brass ring for the feet at 0.28. */
+/** An island stool: a dished oak seat, and a brass ring for the feet a chair's height under it. */
 export function islandStool(o: InteriorObjectDef): Part[] {
   const h = o.height;
   const r = o.width / 2;
-  const foot = 0.28;
+  const foot = h - REST.seat.cut.cushionM;
   const spread = (y: number): number => r * (0.92 - 0.3 * (y / h));
   return [
     lathe(

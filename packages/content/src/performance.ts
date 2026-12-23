@@ -11,8 +11,13 @@
 export const RENDER_QUALITY = {
   /** The pixel ratios the renderer may use on `auto`, best first. */
   ladder: [2, 1.5, 1],
-  /** The same on a phone or tablet. Never under 1: below it faces and signs turn to mush. */
-  handheldLadder: [1.5, 1.25, 1],
+  /**
+   * The same on a phone or tablet, which starts on the second rung: 2 is for
+   * one with room to spare. Never under 1: below it faces and signs turn to mush.
+   */
+  handheldLadder: [2, 1.5, 1.25, 1],
+  /** The rung each starts on. */
+  startStep: { desk: 0, handheld: 1 },
   /**
    * What the Settings screen's graphics choice pins the pixel ratio to.
    * `auto` walks the ladder; the other three take the decision off the game
@@ -20,18 +25,25 @@ export const RENDER_QUALITY = {
    */
   pinned: { low: 1, medium: 1.5, high: 2 },
   /**
-   * Below this for a whole sample the renderer steps down the ladder; above
-   * it, back up. The gap between them is deliberate: a single threshold
-   * makes a device sitting near it flicker between two pixel ratios.
+   * Really slow, below the 30 frames the game is held to, for this many
+   * samples together: the renderer steps down. One hitch costs nothing.
    */
-  dropBelowFps: 35,
+  dropBelowFps: 28,
+  dropAfterSamples: 2,
+  /** A step back up to where it started: this fast, without a break, for this long. */
   raiseAboveFps: 50,
+  raiseAfterMs: 8000,
+  /** And above where it started: nothing short of full speed, for longer. */
+  sharpenAboveFps: 57,
+  sharpenAfterMs: 20000,
+  /** A step up that turns slow within this was one too many, and is not tried again this visit. */
+  provenAfterMs: 30000,
   /** How long a sample is, and how long to wait before moving again. */
   sampleMs: 1000,
   holdMs: 4000,
   /**
-   * The bottom of the ladder has to be this many times faster than the top
-   * was, or pixels were not the trouble and the sharp picture comes back.
+   * The bottom of the ladder has to be this many times faster than where the
+   * steps down began, or pixels were not the trouble and the sharp picture comes back.
    */
   pixelsHelpedBy: 1.15,
   /** Below this the phone is under the 30 frames the game is held to, less a little for the clock. */

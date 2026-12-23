@@ -20,11 +20,8 @@ export const CHANGED = `
     return '';
   };`;
 
-/**
- * Counts draws and triangles by the component that owns each mesh, until
- * \`window.__owned.stop()\`. Needs \`window.__fiberRoots\`.
- */
-export const OWNERS = `(() => {
+/** `owner`: which component each object of the scene belongs to; `state`: the canvas it is drawn on. Needs `window.__fiberRoots`. */
+export const OWNER_OF = `
   const owner = new WeakMap(); let state = null;
   const nameOf = (t) => t && (t.displayName || t.name || (t.type && nameOf(t.type)) || (t.render && nameOf(t.render)));
   for (const root of window.__fiberRoots) {
@@ -38,7 +35,14 @@ export const OWNERS = `(() => {
       if (o && o.isObject3D && o.__r3f) { owner.set(o, here.join(' > ')); state ??= o.__r3f.root; }
       stack.push([f.child, here]);
     }
-  }
+  }`;
+
+/**
+ * Counts draws and triangles by the component that owns each mesh, until
+ * \`window.__owned.stop()\`. Needs \`window.__fiberRoots\`.
+ */
+export const OWNERS = `(() => {
+${OWNER_OF}
   if (!state) return false;
   const gl = state.getState().gl; const real = gl.renderBufferDirect; const seen = {};
   /* The dearest frame, kept apart. */

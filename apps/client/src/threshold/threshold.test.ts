@@ -2,8 +2,12 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   AIRPORT,
+  GROUND_FLOOR,
+  HOME_BUILDING,
   HOME_FLOOR,
   HOME_UNIT,
+  HOSPITAL,
+  PORTALS,
   SECOND_CITY,
   SEED_DISTRICT,
   THRESHOLD_PICTURE,
@@ -57,12 +61,25 @@ describe('the doors a wait stands behind', () => {
 
   it('knows home and the street, and says so when a place has none', () => {
     expect(thresholdOf(HOME_UNIT)).toBe('home');
-    expect(thresholdOf(SEED_DISTRICT)).toBe('street');
+    expect(thresholdOf(SEED_DISTRICT, GROUND_FLOOR)).toBe('street');
     expect(thresholdOf(AIRPORT)).toBe('airport');
     expect(thresholdOf(SECOND_CITY)).toBe('coast');
     /* Inside the Row's address, but a landing, not the street. */
     expect(thresholdOf(HOME_FLOOR)).toBe('hall');
     expect(thresholdOf('nowhere/at/all')).toBe('hall');
+  });
+
+  it('shows Number 14 on the way to the street only when he comes out of Number 14', () => {
+    for (const { from, to } of PORTALS) {
+      if (to !== SEED_DISTRICT) continue;
+      const own = from.startsWith(HOME_BUILDING);
+      expect(thresholdOf(to, from), from).toBe(own ? 'street' : 'hall');
+    }
+    expect(thresholdOf(SEED_DISTRICT, HOME_UNIT)).toBe('street');
+    /* By Go, a cab, or a page loaded again on the street. */
+    expect(thresholdOf(SEED_DISTRICT, HOSPITAL)).toBe('hall');
+    expect(thresholdOf(SEED_DISTRICT, AIRPORT)).toBe('hall');
+    expect(thresholdOf(SEED_DISTRICT)).toBe('hall');
   });
 
   it('is asked for in index.html by the name the first screen uses', () => {

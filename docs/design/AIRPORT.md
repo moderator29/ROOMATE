@@ -601,7 +601,7 @@ export const FLIGHTS = {
   demandNextDayBp: 11_000,
   checkInOpensSimMinutes: 180,
   checkInClosesSimMinutes: 40,
-  gateClosesSimMinutes: 10,
+  gateClosesSimMinutes: 5,
   holdBagMaxKg: 23,
   overweightFeeMinor: coins(20),
   seatChoiceMinor: coins(10),

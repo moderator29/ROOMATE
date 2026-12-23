@@ -10,6 +10,8 @@
  * for a phone held upright.
  */
 
+import { SEED_DISTRICT } from './city/places.js';
+
 export interface ThresholdScene {
   /** What the leaves fill: shares of the whole picture, from its top left. */
   readonly opening: {
@@ -88,7 +90,6 @@ export type ThresholdId = keyof typeof THRESHOLDS;
  */
 export const THRESHOLD_OF_PLACE: Readonly<Record<string, ThresholdId>> = {
   'flat-3b': 'home',
-  'market-row': 'street',
   galleria: 'galleria',
   'riverside-central': 'station',
   'riverside-international': 'airport',
@@ -98,8 +99,19 @@ export const THRESHOLD_OF_PLACE: Readonly<Record<string, ThresholdId>> = {
   saltmere: 'coast',
 };
 
-/** The door a place is entered by. */
-export function thresholdOf(place: string): ThresholdId {
+/** Number 14, by the part of an address every floor and flat of it shares. */
+const OWN_HOUSE = 'number-14';
+
+/**
+ * The door a place is entered by, coming from `from`: null when he was
+ * nowhere yet. The street's picture is Number 14's own street door from
+ * inside, his number over it and his flatmates in the glass, so it is only
+ * there when he comes out of Number 14.
+ */
+export function thresholdOf(place: string, from: string | null = null): ThresholdId {
+  if (place === SEED_DISTRICT) {
+    return from?.split('/').includes(OWN_HOUSE) === true ? 'street' : 'hall';
+  }
   return THRESHOLD_OF_PLACE[place.split('/').at(-1) ?? ''] ?? 'hall';
 }
 

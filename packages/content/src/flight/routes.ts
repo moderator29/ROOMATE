@@ -165,9 +165,14 @@ export const FLIGHTS = {
   walkUpBp: 12_500,
   checkInOpensSimMinutes: 180,
   checkInClosesSimMinutes: 40,
-  /** Boarding starts this long before departure. */
-  boardingOpensSimMinutes: 35,
-  gateClosesSimMinutes: 10,
+  /**
+   * Boarding starts this long before departure, and the gate shuts this long
+   * before it. A sim minute is a second and a half: the last group called has
+   * forty of them, a real minute, where 35 and 10 left it fifteen seconds
+   * (`DECISIONS.md`, 23 December 2026).
+   */
+  boardingOpensSimMinutes: 60,
+  gateClosesSimMinutes: 5,
   /** Groups are called this many sim minutes apart, group 1 first. */
   groupCallSimMinutes: 5,
   holdBagMaxKg: 23,

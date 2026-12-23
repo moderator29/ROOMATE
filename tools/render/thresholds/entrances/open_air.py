@@ -506,9 +506,9 @@ def the_green():
 
 
 def fern_close():
-    """A lane in the leaves: a five-bar gate, its name cut in the stone beside it, gables behind."""
+    """A lane in the leaves: a five-bar gate, its name painted along the top rail, gables behind."""
     look(13.0, -1.5, 10.0)
-    opening(2.05, 1.18, 1, "swing", -0.62)
+    opening(2.7, 1.62, 1, "swing")
     wood = mat("wood", "#c9ab7d", 0.75, noise=26, bump=0.35)
     iron = mat("iron", "#2c3233", 0.4, 0.4)
     stone = mat("stone", "#d9cfbd", 0.85, noise=16, bump=0.45)
@@ -522,34 +522,30 @@ def fern_close():
     dark = mat("frames", "#2a2f33", 0.4)
     panes = mat("panes", "#ffe4b8", 0.3, emit=("#ffdca6", 0.55))
     box((0, 40, -0.08), (120, 100, 0.1), grass, 0)
-    box((-0.62, 20, -0.03), (2.9, 54, 0.04), lane, 0)
+    box((0, 20, -0.03), (3.3, 54, 0.04), lane, 0)
     for q in (-1, 1):
-        box((-0.62 + q * 1.52, 20, -0.01), (0.14, 54, 0.08), stone, 0.02)
-    lawn(-8, -2.2, -6.5, 0.0)
-    lawn(0.95, 8, -6.5, 0.0)
+        box((q * 1.72, 20, -0.01), (0.14, 54, 0.08), stone, 0.02)
+    lawn(-8, -1.8, -6.5, 0.0)
+    lawn(1.8, 8, -6.5, 0.0)
     # the gate and its posts
-    for x in (-1.78, 0.54):
-        box((x, 0, 0.75), (0.24, 0.24, 1.5), wood, 0.03)
-        lathe([(0.17, 0), (0.0, 0.13)], (x, 0, 1.5), wood, 4, (0, 0, math.pi / 4))
-    width, height, _, _, at = view.door
-    for z in (0.16, 0.38, 0.6, 0.83, 1.09):
-        box((at, 0, z), (width - 0.03, 0.05, 0.1), wood, 0.01)
-    for x in (at - width / 2 + 0.06, at + width / 2 - 0.06, at):
-        box((x, -0.012, height / 2 + 0.02), (0.1, 0.07, height - 0.05), wood, 0.012)
-    long = math.hypot(width / 2 - 0.1, 0.9)
+    for x in (-1.5, 1.5):
+        box((x, 0, 0.95), (0.26, 0.26, 1.9), wood, 0.03)
+        lathe([(0.19, 0), (0.0, 0.15)], (x, 0, 1.9), wood, 4, (0, 0, math.pi / 4))
+    width, height, *_ = view.door
+    for z in (0.14, 0.38, 0.62, 0.86):
+        box((0, 0, z), (width - 0.03, 0.05, 0.1), wood, 0.01)
+    for x in (-width / 2 + 0.07, 0, width / 2 - 0.07):
+        box((x, -0.012, 0.56), (0.11, 0.07, 1.08), wood, 0.012)
+    long = math.hypot(width / 2 - 0.1, 0.76)
     for q in (-1, 1):
-        box((at + q * width / 4, 0.02, 0.62), (long, 0.04, 0.085), wood, 0.008, (0, q * 0.75, 0))
-    box((at + width / 2 - 0.12, -0.06, 1.09), (0.18, 0.03, 0.05), iron, 0.01)
-    # the street's plate, painted, low on its two posts
-    paint = mat("plate", "#fbf8ef", 0.35, coat=0.5)
-    green = mat("plate green", "#24503a", 0.4)
-    for x in (0.78, 1.62):
-        box((x, -0.42, 0.55), (0.08, 0.08, 1.1), green, 0.01)
-    box((1.2, -0.48, 0.86), (1.14, 0.035, 0.6), green, 0.03)
-    box((1.2, -0.5, 0.86), (1.08, 0.02, 0.54), paint, 0.02)
-    lettering("FERN", (1.2, -0.512, 0.99), 0.72, green, font="enamel", depth=0.003)
-    lettering("CLOSE", (1.2, -0.512, 0.73), 0.78, green, font="enamel", depth=0.003)
-    for x0, x1, seed in ((-7.4, -1.95, 1), (1.85, 7.4, 2)):
+        box((q * width / 4, 0.02, 0.5), (long, 0.04, 0.085), wood, 0.008, (0, q * 0.52, 0))
+    # the top rail is the street's own plate, painted
+    paint, green = mat("plate", "#fbf8ef", 0.4, coat=0.4), mat("plate green", "#24503a", 0.4)
+    box((0, 0, 1.32), (width - 0.02, 0.07, 0.56), green, 0.02)
+    box((0, -0.03, 1.32), (width - 0.12, 0.03, 0.46), paint, 0.015)
+    lettering("FERN CLOSE", (0, -0.047, 1.32), 2.3, green, font="fine", depth=0.004).data.offset = 0.012
+    box((width / 2 - 0.1, -0.06, 0.93), (0.16, 0.03, 0.05), iron, 0.01)
+    for x0, x1, seed in ((-7.4, -1.75, 1), (1.75, 7.4, 2)):
         leaves(((x0 + x1) / 2, 0.45, 0), (x1 - x0, 0.95, 1.5), deep, seed=seed)
     fern = mat("fern", "#6fa04a", 0.55)
     pick = random.Random(6)
@@ -572,7 +568,7 @@ def fern_close():
     for x, y, tall, seed in trees:
         tree(x, y, tall, leaf if seed % 2 else deep, seed)
     prop("ph-street-lamp-01", (1.25, 7.0, 0), 0, 3.4)
-    prop("hero-car", (1.9, 13.5, 0), 6)
-    person("student", "walk", (-0.9, 6.0), 8)
-    person("influencer", "walk", (-0.2, 12.0), 170)
+    prop("hero-car", (2.3, 13.5, 0), 6)
+    person("student", "walk", (-0.6, 5.0), 8)
+    person("influencer", "walk", (0.5, 9.0), 170)
     day(0.95, 4.2, (-0.7, -0.75, 0.8), warm="#ffe3b6")

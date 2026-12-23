@@ -955,4 +955,6 @@ export const CAMERA_SPEAKER = {
   settleMs: 420,
   /** Quiet for this long, in milliseconds, and the lens goes back. */
   holdMs: 1200,
+  /** The player turned the lens himself: it is his for at least this long, in milliseconds, and to the end of the talk. */
+  yieldMs: 6000,
 } as const;

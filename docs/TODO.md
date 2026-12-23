@@ -10,6 +10,8 @@ Lane `t23-lead` (23 December): players will see these, so they come first.
 - [ ] The thumb and the lens turn together at 3B's corridor corner and the held direction stays the old one: wrong room from start -0.15 (`HeldBasis`, `useInput.ts`)
 - [ ] Belongings beside bed A in 3B: three floor spots went when gaps too narrow for him were shut (90372de66). Things smaller than he is (`dressingSlots`, `MakeWay`) should ask `solid`, not `boxes`
 - [ ] The first view at 3B's front door comes to rest at -95, -30, 63 or 145 degrees from one start to the next. It should be the same every time
+- [x] The main key stood empty and dark for a moment when a thing came in reach: plate and word change together now (`t23-key-ink` 0cc042b03, waits to be joined)
+- [ ] The main key's word changes two to three times a second while he runs through 3B (about 50 times on one walk). Let it settle: hold an offer until he slows or the next one lasts, and never offer what he can no longer do
 - [ ] The door rule for the lens (`t23-door-lens-2`): measured on the corner cure, then filmed
 
 Lane `t22-world` (23 December): the homes and the public rooms.

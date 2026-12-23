@@ -54,7 +54,18 @@ export interface BedPlan {
   readonly pillowM: number;
 }
 
-export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan {
+/** Whether two frames are the same place to lie: a stage makes his anew every frame. */
+export function sameBed(a: RestFrame, b: RestFrame): boolean {
+  return a.head.x === b.head.x && a.head.z === b.head.z && a.facing === b.facing;
+}
+
+/** How he gets into it from where he stands: on the side he came to, or the one he has `kept`. */
+export function bedPlan(
+  frame: RestFrame,
+  from: Spot,
+  heightM: number,
+  kept?: BedPlan['side'],
+): BedPlan {
   const ahead = { x: Math.sin(frame.facing), z: Math.cos(frame.facing) };
   const reach = heightM * REST.lieHeadShare;
   const mattressY = frame.origin.y - REST.lieLift;
@@ -66,7 +77,8 @@ export function bedPlan(frame: RestFrame, from: Spot, heightM: number): BedPlan 
   const came = (from.x - frame.head.x) * ahead.x + (from.z - frame.head.z) * ahead.z;
   const along = Math.min(Math.max(came, hips - REST.bed.sitSlackM), hips + REST.bed.sitSlackM);
   const middle = { x: frame.head.x + ahead.x * along, z: frame.head.z + ahead.z * along };
-  const side = (from.x - middle.x) * ahead.z - (from.z - middle.z) * ahead.x >= 0 ? 1 : -1;
+  const near = (from.x - middle.x) * ahead.z - (from.z - middle.z) * ahead.x >= 0 ? 1 : -1;
+  const side = kept ?? near;
   const out = { x: ahead.z * side, z: -ahead.x * side };
   const half = frame.across === undefined ? REST.bed.halfAcrossM : frame.across / 2;
   const stand = half + REST.bed.standOffM;

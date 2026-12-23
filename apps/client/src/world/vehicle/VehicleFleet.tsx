@@ -104,8 +104,9 @@ export function VehicleFleetMesh({
     );
   }, [fleet, gl, scene, sky]);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     fleet.tick();
+    fleet.look(camera);
   });
 
   return <primitive object={fleet.object} />;

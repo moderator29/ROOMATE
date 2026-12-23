@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { INTERIORS } from '@roomate/content';
+import { FLAT_3B, INTERIORS } from '@roomate/content';
+import { stepMovement } from '../core/movement.js';
+import { buildObstacles, gapsTooNarrow } from './obstacles.js';
 import { stopsOf } from './straightSteer.testkit.js';
 
 /**
@@ -29,5 +31,34 @@ describe('steering straight from any door to the next is never stopped dead', ()
     expect([...pieces].sort(), JSON.stringify(stops)).toEqual(STILL_STOPS[id] ?? []);
     const byWall = stops.filter(({ against }) => against.every((by) => by === 'wall'));
     expect(byWall, 'stopped by a wall alone').toEqual([]);
+  });
+});
+
+describe('a gap a little too narrow for him', () => {
+  it('does not catch him in its mouth: from the corridor door past the sofa to the front door', () => {
+    const obstacles = buildObstacles(FLAT_3B);
+    const to = { x: 0.9, z: 2.7 };
+    const caught: string[] = [];
+    for (let fromX = 5.6; fromX <= 6.2; fromX += 0.05)
+      for (let fromZ = 4.4; fromZ <= 4.9; fromZ += 0.1) {
+        let him = { x: fromX, z: fromZ, facing: -2, speed: 0 };
+        for (let i = 0; i < 400 && Math.hypot(to.x - him.x, to.z - him.z) > 0.3; i += 1) {
+          const way = Math.atan2(to.x - him.x, to.z - him.z);
+          const push = { x: Math.sin(way), z: Math.cos(way), run: true };
+          him = stepMovement(him, push, 1 / 30, obstacles);
+        }
+        if (Math.hypot(to.x - him.x, to.z - him.z) > 0.3)
+          caught.push(`${him.x.toFixed(2)}, ${him.z.toFixed(2)}`);
+      }
+    expect(caught).toEqual([]);
+  });
+
+  it('is shut, and one he fits through or cannot sink into is left alone', () => {
+    const wall = { minX: 0, maxX: 4, minZ: 0, maxZ: 0.1 };
+    const sofa = (gap: number) => ({ minX: 1, maxX: 3, minZ: 0.1 + gap, maxZ: 1 + gap });
+    expect(gapsTooNarrow([wall, sofa(0.59)])).toEqual([
+      { minX: 1, maxX: 3, minZ: 0.1, maxZ: expect.closeTo(0.69) as number },
+    ]);
+    for (const gap of [0, 0.2, 0.61, 2]) expect(gapsTooNarrow([wall, sofa(gap)])).toEqual([]);
   });
 });

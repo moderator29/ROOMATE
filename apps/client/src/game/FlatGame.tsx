@@ -61,6 +61,7 @@ import {
   type VenueDef,
   venueById,
   SUNBURN_TINT,
+  streetDoorsAt,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -120,6 +121,9 @@ import { useAheadOfHim } from './aheadOfHim.ts';
 import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
+import { useStreetDoors } from '../world/place/useStreetDoors.ts';
+import { useTravel } from '../map/travelStore.ts';
+import { useOnFoot, walkFrom } from '../hud/go/onFoot.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
@@ -545,6 +549,7 @@ export function FlatGame({
   );
 
   const liftRiding = useLiftRide((s) => s.ride !== null);
+  const onHisWay = useTravel((s) => s.journey !== null);
   const portals = usePortals({ place, at: motion, enabled: crossing === null && !liftRiding });
 
   useAheadOfHim(portals.flatMap(({ portal }) => (portal.to === null ? [] : [portal.to])));
@@ -724,6 +729,13 @@ export function FlatGame({
         take(portal, performance.now());
         return false;
       }
+      /* Out of a front door with no street to it: the long walk home, by Go's own numbers. */
+      if (streetDoorsAt(portal.from).some(({ id }) => id === portal.id)) {
+        const walk = walkFrom(portal.from);
+        if (walk === null) return false;
+        useOnFoot.getState().setOff(walk);
+        return true;
+      }
       const cross = (): void => {
         take(portal, performance.now(), landingFor(portal));
       };
@@ -755,6 +767,15 @@ export function FlatGame({
     },
     [take, refuse, inMend, pushToast, interior, characterId],
   );
+
+  const outOfDoors = useStreetDoors({
+    place,
+    interior,
+    room: walkable,
+    at: motion,
+    enabled: crossing === null && !onHisWay && !driving && !carried,
+    onThrough: onTake,
+  });
 
   /** A refusal is read and then gone; it does not sit on screen. */
   useEffect(() => {
@@ -851,7 +872,7 @@ export function FlatGame({
                       characterId={characterId}
                       start={start}
                       arrivals={arrivals}
-                      obstacles={walkable}
+                      obstacles={outOfDoors}
                       input={driver}
                       onMove={onMove}
                       action={playerAction}

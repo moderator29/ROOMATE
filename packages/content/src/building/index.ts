@@ -67,6 +67,7 @@ import { KEYHOLE_PLACE, LANDLORD_HOME_PLACE, LANDLORD_PORTALS } from '../landlor
 
 export * from './types.js';
 export * from './timing.js';
+export * from './streetDoors.js';
 export * from './lift.js';
 export * from './neighbours.js';
 export * from './block.js';

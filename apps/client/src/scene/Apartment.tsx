@@ -55,6 +55,7 @@ import { WallArt } from './WallArt.tsx';
 import { inHisSight } from './inHisSight.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
+import { SlidingDoors } from './SlidingDoors.tsx';
 import { HomeInterior } from './home/HomeInterior.tsx';
 import { wallRuns, windowHoles, type WallHeights, type WallRun } from './wallRuns.ts';
 
@@ -964,13 +965,16 @@ const WholeInterior = memo(function WholeInterior({
       <WallArt objects={objects} />
       <DevHide />
       {focusRef === undefined ? null : (
-        <AutoDoors
-          walls={walls}
-          cut={cutIds}
-          objects={apartment.objects}
-          doorHead={heights.doorHead}
-          focusRef={focusRef}
-        />
+        <>
+          <AutoDoors
+            walls={walls}
+            cut={cutIds}
+            objects={apartment.objects}
+            doorHead={heights.doorHead}
+            focusRef={focusRef}
+          />
+          <SlidingDoors objects={apartment.objects} focusRef={focusRef} />
+        </>
       )}
     </>
   );

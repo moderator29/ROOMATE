@@ -55,6 +55,7 @@ import { StoryChip, useStoryRun } from '../story/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useToasts } from '../state/toasts.ts';
 import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
+import { useOnFoot } from './go/onFoot.ts';
 import { mapMinute } from '../map/format.ts';
 import { playerPoint } from '../map/registry.ts';
 import { useJarClock } from '../state/jar.ts';
@@ -249,6 +250,14 @@ export function WayOut({
         .begin({ fromName: TRAIN_RIDE.fromStation, toName: to.name, label: to.way.label });
     }
   };
+
+  /* He has walked out of a front door: the journey is begun here, like every other. */
+  const onFoot = useOnFoot((s) => s.leaving);
+  useEffect(() => {
+    if (onFoot === null) return;
+    useOnFoot.getState().away();
+    travel(onFoot);
+  });
 
   return (
     <>

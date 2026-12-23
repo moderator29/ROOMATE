@@ -58,4 +58,6 @@ Changed on this machine:
 
 ## Checks
 
-At 06:58 on this commit: `npx vitest run tools/film4 tools/voiceover` 55 passed, the type check of `tools` clean, eslint clean on `tools/film`, `tools/film4` and `tools/voiceover`. The full suite was not run.
+The finished film, 23 December, 11:53 UTC: 310.9 s at 1920x1080, 66 pieces, -14.1 LUFS, peak -1.6 dBTP, no line over another, no fault found in the picture by `verdict.ts`. It was looked through at two frames a second; nobody has listened to it here. `npx vitest run tools/film4 tools/film tools/voiceover apps/client/src/scene/wheelPaws.test.ts` passes. The full suite, the type check and the lint of the whole repository were not run.
+
+Three guards fail on this branch: `goodsLoadLate` (`stills/food/FoodStage.tsx`), `loftShut` (`film4/ChairProp.tsx`) and `shaderKeyNames` (`stills/faceLight.ts`). All three are film-only stage files: let them through or move them before a merge.

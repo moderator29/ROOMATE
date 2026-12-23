@@ -48,6 +48,8 @@ export const MULTIPLAYER = {
    * district is the biggest place there is; nothing is further than this.
    */
   placeHalfExtentMetres: 400,
+  /** A server that takes the call and has said nothing for this long did not answer, in seconds. */
+  answerSeconds: 15,
   /** Retry waits after the server could not be reached, in seconds. */
   retrySeconds: [3, 8, 20, 45] as readonly number[],
 } as const;

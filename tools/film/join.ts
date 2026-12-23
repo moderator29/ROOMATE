@@ -255,6 +255,8 @@ try {
       const captions = piece.cut.mute === true ? [] : (piece.shot.captions ?? []);
       for (const p of onFilm(piece, captions)) over.push({ ...p, fade: CAPTION_FADE });
       const start = piece.at / FPS;
+      for (const what of piece.cut.told ?? [])
+        over.push({ t: start + what.t, until: start + what.until, what, fade: CAPTION_FADE });
       for (const what of piece.cut.titles ?? [])
         over.push({ t: start + what.t, until: start + what.until, what, fade: TITLE_FADE });
     }

@@ -5,6 +5,7 @@
  */
 
 import { DOOR_KNOCK_RAPS, MEET_SHOTS } from '../../packages/content/src/index.ts';
+import { worldShot } from '../../packages/content/src/film/worldTour.ts';
 import type { FilmShot, SoundCue } from '../film/shot.ts';
 
 const VOICES = 'assets/library/voiceover';
@@ -41,6 +42,30 @@ const SOUNDS: Readonly<Record<string, readonly SoundCue[]>> = {
     { t: 1.5, file: 'clock-tick', gain: -8 },
   ],
   freeloader: [room('tone-room')],
+  /* The hum, a creak, his munching; then somebody is behind the lens. */
+  thief: [
+    room('fridge-hum', -12),
+    { t: 0.1, file: 'fridge-open', gain: -6 },
+    { t: 0.9, file: voice('freeloader-munch'), gain: -4 },
+    { t: 2.2, file: voice('freeloader-munch'), gain: -6 },
+    { t: 2.9, file: voice('freeloader-gasp'), gain: -4 },
+  ],
+  alarm: [room('tone-room'), { t: 0, file: 'alarm', gain: -12 }],
+  bathroom: [room('tone-bathroom', -14), { t: 0.05, file: 'water-run', gain: -20 }],
+  queue: [room('tone-room'), { t: 1, file: 'clock-tick', gain: -12 }],
+  laundry: [
+    room('tone-room'),
+    { t: 2.4, file: 'cloth', gain: -8 },
+    { t: 5.6, file: 'clatter', gain: -3 },
+  ],
+  hide: [room('tone-room'), ...steps(1.2, 5, 0.17, -6), { t: 2.35, file: 'cloth', gain: -6 }],
+  'landlord-knocks': [
+    room('tone-next-door', -20),
+    { t: 0.04 + DOOR_KNOCK_RAPS.soundAt, file: 'knock', gain: -1 },
+  ],
+  post: [room('tone-room')],
+  lamps: [room('tone-room'), { t: 0, file: 'door-close', gain: -12 }],
+  bills: [room('tone-room'), { t: 0.1, file: 'page-turn', gain: -6 }],
   knock: [
     room('tone-next-door', -20),
     { t: 0.05 + DOOR_KNOCK_RAPS.soundAt, file: 'knock', gain: -3 },
@@ -137,7 +162,139 @@ const PLAYED: readonly FilmShot[] = [
   },
 ];
 
-/** Shot by shot as the cut runs, the played ones where they fall. */
-export const SHOTS: readonly FilmShot[] = STAGED.flatMap((shot) =>
-  shot.id === 'freeloader' ? [shot, ...PLAYED] : [shot],
-);
+/** Old film 1 sets that still stand on today's game, their words left to the join. */
+const LINEUP_AT = 10.4;
+const RIDE_AT = 250.6;
+const MALL_AT = 317.2;
+const SELECT_AT = 53.2;
+const said = (
+  file: string,
+  who: string,
+  t: number,
+  seconds: number,
+  text: string,
+): Pick<FilmShot, 'captions'> & { readonly voice: SoundCue } => ({
+  captions: [{ t, until: t + seconds, who, text }],
+  voice: { t, file: voice(file), voice: true },
+});
+const set = (
+  name: string,
+  from: number,
+  seconds: number,
+  lines: readonly ReturnType<typeof said>[],
+  sounds: readonly SoundCue[],
+  more: Partial<FilmShot> = {},
+): FilmShot => ({
+  id: name,
+  stage: 'set',
+  page: 'film1.html',
+  query: 'film=one&bare',
+  from,
+  seconds,
+  lead: 0.5,
+  captions: lines.flatMap(({ captions }) => captions ?? []),
+  sounds: [...lines.map(({ voice: cue }) => cue), ...sounds],
+  ...more,
+});
+/** The stands behind the tunnel. */
+const CROWD: readonly SoundCue[] = [room('walla-in-packed', -16)];
+const walkOut = (from: number): SoundCue[] => steps(from, 4, 0.33, -8);
+const OLD_SETS: readonly FilmShot[] = [
+  set(
+    'star-owl',
+    LINEUP_AT + 6.8 + 0.3,
+    5.6,
+    [said('F1-04', 'nightowl', 2.7, 2.5, 'Night Owl. Ask me anything after midnight.')],
+    [...CROWD, ...walkOut(0.1)],
+  ),
+  set(
+    'star-gym',
+    LINEUP_AT + 13.2 + 1.5,
+    5.2,
+    [said('F1-02', 'gymbro', 1.5, 3.4, 'Gym Bro. I lift things. Mostly the fridge.')],
+    [...CROWD, ...walkOut(0)],
+  ),
+  set(
+    'star-free',
+    LINEUP_AT + 20.4 + 1.5,
+    4.5,
+    [said('F1-05', 'freeloader', 1.5, 2.7, 'Freeloader. I bring the vibes.')],
+    [...CROWD, ...walkOut(0)],
+  ),
+  set(
+    'star-boss',
+    LINEUP_AT + 26.8 + 0.3,
+    9.5,
+    [said('F1-01', 'boss', 3.9, 5.4, 'Captain of the flat. Chores, rent, morale. Mostly morale.')],
+    [...CROWD, ...walkOut(0).slice(0, 3), { t: 1.35, file: 'clatter', gain: -6 }],
+  ),
+  set('roster', LINEUP_AT + 36.8, 5.8, [], [...CROWD, { t: 3.8, file: 'applause', gain: -8 }]),
+  set('select', SELECT_AT, 5.4, [], [{ t: 0.5, file: voice('F1-06'), voice: true }], {
+    html: true,
+    across: 960,
+  }),
+  set('number-14', 60.4, 4.2, [], [room('tone-row-night', -16), room('wind-light', -14)]),
+  set(
+    'ride',
+    RIDE_AT,
+    5.9,
+    [
+      said('F1-32', 'boss', 0.3, 3.1, 'Everyone in! The mall waits for nobody.'),
+      said('F1-33', 'gymbro', 3.5, 2.4, 'Shotgun! Last one in walks.'),
+    ],
+    [room('tone-street', -12), { t: 0.2, file: 'car-door-open', gain: -8 }],
+  ),
+  set('mall-in', MALL_AT, 3.4, [], [room('tone-atrium', -12), room('walla-in-busy', -16)]),
+  set(
+    'mall-lamp',
+    MALL_AT + 7,
+    3.2,
+    [said('F1-20', 'billpayer', 0, 3, 'We came for one lamp. One.')],
+    [room('tone-atrium', -16)],
+  ),
+  set(
+    'mall-card',
+    MALL_AT + 10.2,
+    2.6,
+    [said('F1-21', 'boss', 0.2, 2.4, 'Card, please. I have got this.')],
+    [room('tone-atrium', -16)],
+  ),
+  set(
+    'mall-declined',
+    MALL_AT + 14.4,
+    4.0,
+    [said('F1-23', 'freeloader', 0, 4, 'Declined? Rude. Try it again, but nicer.')],
+    [room('tone-atrium', -16), { t: 0, file: 'error', gain: -10 }],
+  ),
+];
+
+/** The city, from The World's own tested views. */
+const city = (name: string, id: string, seconds: number, sounds: readonly SoundCue[]): FilmShot => {
+  const world = worldShot(id);
+  if (world === undefined) throw new Error(`The World has no shot ${id}`);
+  return {
+    id: name,
+    stage: 'empty',
+    page: world.page,
+    query: world.query,
+    move: world.move,
+    seconds,
+    sounds,
+  };
+};
+const CITY: readonly FilmShot[] = [
+  city('city-skyline', 'skyline', 3, [room('tone-night-city', -12)]),
+  city('city-row', 'market-row', 3, [room('tone-street', -12)]),
+  city('city-river', 'river', 3, [room('tone-river', -10)]),
+  city('city-square', 'square', 3, [room('tone-fountain', -12)]),
+  city('city-train', 'train', 3, [room('train-run', -8)]),
+  city('city-beach', 'beach', 3, [room('tone-waves', -8), { t: 0.3, file: 'gulls', gain: -8 }]),
+  city('city-boats', 'speedboat', 3, [room('engine-small', -10), room('tone-waves', -12)]),
+  city('city-harbour', 'harbour', 3, [room('tone-lapping', -8), room('gulls', -14)]),
+  city('city-club', 'club', 3, [room('club-deep-drums', -6), room('club-deep-bass', -6)]),
+  city('city-food', 'food-court', 3, [room('walla-in-busy', -8)]),
+  city('city-lampside', 'lampside', 3, [room('tone-lampside-night', -8)]),
+];
+
+/** Shot by shot as the cut runs, then the played ones, the old sets and the city. */
+export const SHOTS: readonly FilmShot[] = [...STAGED, ...PLAYED, ...OLD_SETS, ...CITY];

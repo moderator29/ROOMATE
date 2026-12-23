@@ -183,7 +183,7 @@ const STANDS: PlanPoint = [12.9, 5.4];
 export const THE_BOSS_LADY = shot('bosslady', {
   light: 'morning',
   scene: {
-    seconds: L + 3,
+    seconds: L + 4.7,
     hour: 9.5,
     struck: ['chair-study'],
     cast: [
@@ -207,7 +207,7 @@ export const THE_BOSS_LADY = shot('bosslady', {
       { t: 0, target: [12.95, 0.78, 5.9], azimuth: 188, pitch: 6, distance: 2.3, fov: 38 },
       /* Waist up before she puts the clipboard away. */
       { t: L + 1.4, target: [12.95, 0.99, 5.58], azimuth: 189, pitch: 5, distance: 1.5, fov: 38 },
-      { t: L + 3, target: [12.95, 0.96, 5.4], azimuth: 190, pitch: 4, distance: 1.35, fov: 38 },
+      { t: L + 4.7, target: [12.95, 0.96, 5.4], azimuth: 190, pitch: 4, distance: 1.35, fov: 38 },
     ],
   },
 });

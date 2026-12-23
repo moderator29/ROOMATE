@@ -66,7 +66,8 @@ export const SUPPER_LIGHT: HomeLightLook = {
 /** The dead of night with a fridge open: its cold light on whoever stands there, the hob's warm strip behind. */
 export const THIEF_LIGHT: HomeLightLook = {
   ...DEAD_OF_NIGHT_HOME,
-  key: { colour: '#dbe9ff', intensity: 1.5, from: [-2.5, 3.5, 5], softness: 2 },
+  fillScale: 0.5,
+  key: { colour: '#dbe9ff', intensity: 3.6, from: [-1, 2.6, 6], softness: 2 },
   lamps: [
     ...DEAD_OF_NIGHT_HOME.lamps,
     { ...lit('fridge', 1.35, 4.5, 3.4, true), colour: '#e4efff' },

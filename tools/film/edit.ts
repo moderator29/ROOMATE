@@ -7,7 +7,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FPS, type FilmShot, type SoundCue } from './shot.ts';
+import { FPS, type Caption, type FilmShot, type SoundCue } from './shot.ts';
 
 /** Words over the picture, besides the captions. Seconds into the piece they sit on. */
 export interface Title {
@@ -42,6 +42,8 @@ export interface Cut {
   readonly titles?: readonly Title[];
   /** Sounds of this piece only, seconds into the piece; the shot's own come along by themselves. */
   readonly sounds?: readonly SoundCue[];
+  /** The teller's words, seconds into the piece; they may run on over the next join, as his voice does. */
+  readonly told?: readonly Caption[];
   /** Leaves the shot's own captions and sounds out of this piece. */
   readonly mute?: boolean;
 }

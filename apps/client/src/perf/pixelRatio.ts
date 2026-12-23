@@ -12,11 +12,18 @@ import { RENDER_QUALITY } from '@roomate/content';
 import { useProfile, type GraphicsQuality } from '../state/profile.ts';
 import { useRelief } from './relief.ts';
 
+function handheld(): boolean {
+  return window.matchMedia('(pointer: coarse)').matches;
+}
+
 /** The ratios this device may step through on `auto`, best first. */
 export function ratioLadder(): readonly number[] {
-  return window.matchMedia('(pointer: coarse)').matches
-    ? RENDER_QUALITY.handheldLadder
-    : RENDER_QUALITY.ladder;
+  return handheld() ? RENDER_QUALITY.handheldLadder : RENDER_QUALITY.ladder;
+}
+
+/** The rung this device starts on. */
+export function homeStep(): number {
+  return RENDER_QUALITY.startStep[handheld() ? 'handheld' : 'desk'];
 }
 
 export function ratioAt(quality: GraphicsQuality, step: number): number {
@@ -26,5 +33,8 @@ export function ratioAt(quality: GraphicsQuality, step: number): number {
 
 /** What a canvas should be drawing at now. */
 export function drawnRatio(): number {
-  return ratioAt(useProfile.getState().settings.quality, useRelief.getState().rung.step);
+  return ratioAt(
+    useProfile.getState().settings.quality,
+    useRelief.getState().rung?.step ?? homeStep(),
+  );
 }

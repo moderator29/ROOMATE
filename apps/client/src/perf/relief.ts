@@ -5,6 +5,7 @@
  */
 
 import { create } from 'zustand';
+import type { QualityState } from './qualitySteps.ts';
 
 interface Relief {
   /** Thin what can be thinned while the scene runs: the near crowd. */
@@ -13,15 +14,15 @@ interface Relief {
   readonly tierDown: boolean;
   /** Fewer pixels were tried and made nothing faster: keep the sharp picture. */
   readonly keepSharp: boolean;
-  /** The rung of the pixel ladder the last scene was left on, and the frame rate that cost it the top one. */
-  readonly rung: { readonly step: number; readonly fpsAtTop: number };
+  /** Where the last scene left the pixel ladder; null until a scene has moved it. */
+  readonly rung: Pick<QualityState, 'step' | 'best' | 'fpsAtHome'> | null;
 }
 
 export const useRelief = create<Relief>(() => ({
   strained: false,
   tierDown: false,
   keepSharp: false,
-  rung: { step: 0, fpsAtTop: 0 },
+  rung: null,
 }));
 
 /**

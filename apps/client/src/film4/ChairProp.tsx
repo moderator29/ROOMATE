@@ -8,11 +8,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Bone, Euler, type Group, Matrix4, Object3D, Quaternion, Vector3 } from 'three';
-import { LOFT_3B } from '@roomate/content';
 import { oddChair } from '../scene/props/kinds/loft/corners.ts';
 import { materialFor } from '../scene/props/materials.ts';
 import { composeMatrix, mergeParts, placeParts } from '../scene/props/shapes.tsx';
 import type { StageChair } from '../stills/stillStage.ts';
+import { SCHOOL_CHAIR } from './schoolChair.ts';
 
 /** The seat and back as painted for the film; the iron legs keep their own colour. */
 const FILM_RED = '#d63a24';
@@ -111,9 +111,7 @@ function ChairLamp({
 
 export function ChairProp({ chair }: { readonly chair: StageChair }): React.JSX.Element | null {
   const meshes = useMemo(() => {
-    const piece = LOFT_3B.objects.find((one) => one.kit === 'loft/chair-school');
-    if (piece === undefined) throw new Error('the loft has lost its school chair');
-    const parts = oddChair(piece).map((part) =>
+    const parts = oddChair(SCHOOL_CHAIR).map((part) =>
       part.colour === AS_IN_THE_LOFT ? { ...part, colour: FILM_RED } : part,
     );
     return mergeParts(placeParts(parts, composeMatrix([0, 0, 0], [0, 0, 0])));

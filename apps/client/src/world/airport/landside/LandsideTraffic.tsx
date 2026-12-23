@@ -31,6 +31,7 @@ import { Structure } from '../buildings/structure.ts';
 import { structureMaterials } from '../buildings/structureMaterials.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
 import { LANES, MONORAIL, TRAIN, landsideTraffic, type TrafficKind } from './landsideTraffic.ts';
+import { drawFront } from '../../../render/sendUsed.ts';
 
 const KINDS: readonly TrafficKind[] = ['car', 'taxi', 'bus', 'monorail', 'train'];
 
@@ -242,11 +243,7 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
     near.current?.write(drawn, 0, ROAD_VEHICLES);
     for (const { kind, meshes } of fleets) {
       const n = s.counts.get(kind) ?? 0;
-      for (const mesh of meshes) {
-        mesh.count = n;
-        mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
-      }
+      for (const mesh of meshes) drawFront(mesh, n);
     }
   });
 

@@ -69,6 +69,7 @@ const AskScreen = menu('AskScreen');
 const CastScreen = menu('CastScreen');
 const CharacterTestScreen = menu('CharacterTestScreen');
 const CityMap = menu('CityMap');
+const ChooseRaccoonScreen = menu('ChooseRaccoonScreen');
 const CreateCharacterScreen = menu('CreateCharacterScreen');
 const DenScreen = menu('DenScreen');
 const EventsScreen = menu('EventsScreen');
@@ -146,6 +147,8 @@ function Page({ route }: { readonly route: Route }): React.JSX.Element {
       return <HomeScreen />;
     case 'create':
       return <CreateCharacterScreen />;
+    case 'choose':
+      return <ChooseRaccoonScreen />;
     case 'settings':
       return <SettingsScreen />;
     case 'leaderboard':

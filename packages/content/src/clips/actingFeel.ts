@@ -1,3 +1,5 @@
+import type { CharacterClip } from './authored.js';
+
 /**
  * How a raccoon acts with the others in a scene, as numbers: looking at
  * whoever speaks, nodding on a punchline, the ripple of heads turning when
@@ -13,6 +15,25 @@ export const LOOK_AT = {
   eyes: 0.2,
   /** The most the neck and head turn, radians either way: past it the body should turn. */
   maxYaw: 1.1,
+  /**
+   * The furthest a face is ever turned from its own chest, radians, by
+   * everything together: the clip, the look and the feeling. Each was inside
+   * its own limit and the sum went right round (the Freeloader, 22 December).
+   */
+  mostYaw: 1.13,
+  /**
+   * The furthest his chin is ever up, radians over level: past it a lens at
+   * his own height sees the underside of his jaw. A drink may tip it further.
+   */
+  mostUp: 0.35,
+  /** And the furthest it is down: past it he is the top of a head with no face (the Bill-Payer reading, 22 December). */
+  mostDown: 0.6,
+  /**
+   * What is further round than the head goes, his shoulders turn towards: this
+   * share of the rest, no more than `most` radians, and after the head has
+   * (a slower damping rate). Only on his feet and standing still.
+   */
+  shoulders: { share: 0.5, most: 0.4, rate: 3.5 },
   /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
   sippingShare: 0.1,
   /** The same for the feeling's own lean of his back. */
@@ -25,6 +46,22 @@ export const LOOK_AT = {
   /** His eyes, as a share of his height above his feet. */
   eyeShareOfHeight: 0.86,
 } as const;
+
+/**
+ * Clips whose head turn is the act itself. In any other, a look he is given
+ * replaces the clip's own turn of the head: added to it, his eye line slid
+ * off whoever he was looking at as the clip went round (22 December).
+ */
+export const HEAD_ACTS: readonly CharacterClip[] = [
+  'double-take',
+  'eye-roll',
+  'look-around',
+  'sneak',
+  'hide-behind-back',
+  'caught-freeze',
+  'facepalm',
+  'react-jump',
+];
 
 /** A nod on the punchline (`Motion.nod`): down, and back up. */
 export const NOD = {

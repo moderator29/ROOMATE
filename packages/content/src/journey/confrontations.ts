@@ -77,6 +77,8 @@ export interface ConfrontationDef {
   readonly speaker: CharacterId;
   /** Over the line, as on the board: `Landlord`, `Sneaky Roommate`. */
   readonly speakerName: string;
+  /** Heard while they wait for the player to be free: theirs across the room, or his thought at the knock. */
+  readonly coming: string;
   /** What they say. One line, in their own voice. */
   readonly line: string;
   /** The paper in their hand, when they have one. */
@@ -115,6 +117,7 @@ export const DOOR_KNOCK = {
  */
 export const EVICTION_NOTICE: ConfrontationDef = {
   id: 'landlord-eviction',
+  coming: 'Three knocks. That is a rent knock.',
   speaker: 'landlord',
   speakerName: 'Landlord',
   line: 'Rent is late. This is the paperwork.',
@@ -169,6 +172,7 @@ export const EVICTION_NOTICE: ConfrontationDef = {
  */
 export const PIZZA_CONFRONTATION: ConfrontationDef = {
   id: 'roommate-pizza',
+  coming: 'Is somebody eating my pizza?',
   speaker: 'freeloader',
   speakerName: 'Sneaky Roommate',
   line: 'Yo! This pizza was mine!',

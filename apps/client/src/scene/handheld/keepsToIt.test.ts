@@ -37,6 +37,7 @@ describe('a feeling, with something at his lips', () => {
   it.each(['smug', 'proud', 'sleepy'])('%s barely moves his head off it', (expression) => {
     const free = headTurn(expression, 0);
     expect(free).toBeGreaterThan(15);
-    expect(headTurn(expression, 1)).toBeLessThan(free * 0.35);
+    /* Degrees, not a share of the free turn: that one is held to where his neck stops (`LOOK_AT.mostUp`). */
+    expect(headTurn(expression, 1)).toBeLessThan(9);
   });
 });

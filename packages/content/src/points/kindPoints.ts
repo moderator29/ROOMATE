@@ -157,7 +157,7 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   ],
   banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
   'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],
-  'park-bench': [seatRow(PARK_BENCH_Y, 0.62, 0.08)],
+  'park-bench': [seatRow(PARK_BENCH_Y, 0.72, 0.08)],
   /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
   'gate-seats': [seatRow(0.46, 0.6, 0)],
   'picnic-table': [

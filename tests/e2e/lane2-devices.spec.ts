@@ -47,6 +47,7 @@ test('the fan and the AC in Flat 3B work', async ({ page }) => {
   await walkLeg(page, { x: 1.8, z: 2.9 });
   await walkLeg(page, { x: 2.0, z: 2.3 });
   await walkLeg(page, { x: 3.4, z: 2.3 });
+  await walkLeg(page, { x: 3.7, z: 1.4 });
   const panel = page.getByTestId('device-panel');
   await expect(panel).toHaveAttribute('data-room', 'living', { timeout: 10_000 });
   // One chip until it is asked for: the rows open on a tap.

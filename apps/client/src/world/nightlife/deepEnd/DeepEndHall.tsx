@@ -81,8 +81,8 @@ function hallMaterials(): Readonly<Record<HallSlot, Material>> {
   };
 }
 
-function Room({ open }: { readonly open: boolean }): React.JSX.Element {
-  const parts = useMemo(() => [...buildHall(open)], [open]);
+function Room(): React.JSX.Element {
+  const parts = useMemo(() => [...buildHall()], []);
   const materials = useMemo(() => hallMaterials(), []);
   useEffect(
     () => () => {
@@ -356,10 +356,6 @@ function Person({ person }: { readonly person: ClubPerson }): React.JSX.Element 
   );
 }
 
-/**
- * The club. `open` is how play draws it (the near walls at the dado, no
- * vault, so the follow camera sees in); the film's wide shots keep it closed.
- */
 /** How deep the doorway's box reaches either side of the west wall, metres. */
 const DOOR_DEPTH = 0.6;
 /** The speaker stacks stand either side of the tower; the music is heard from between them. */
@@ -403,7 +399,8 @@ function ClubMusic(): React.JSX.Element {
   );
 }
 
-export function DeepEndHall({ open = false }: { readonly open?: boolean }): React.JSX.Element {
+/** The club. `music` is on in play; a film brings its own. */
+export function DeepEndHall({ music = false }: { readonly music?: boolean }): React.JSX.Element {
   const l = H.light;
   return (
     <group name="deep-end">
@@ -421,8 +418,8 @@ export function DeepEndHall({ open = false }: { readonly open?: boolean }): Reac
           decay={1.6}
         />
       ))}
-      <Room open={open} />
-      {open ? <ClubMusic /> : null}
+      <Room />
+      {music ? <ClubMusic /> : null}
       <Bottles />
       <Beams />
       <MirrorBall />

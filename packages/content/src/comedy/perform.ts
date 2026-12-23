@@ -128,6 +128,7 @@ export const CLIP_FALLBACK: Readonly<Record<StageClip, readonly StageClip[]>> = 
   talk: ['idle'],
   listen: ['idle'],
   hug: ['carry', 'reach'],
+  'hug-held': ['hug'],
   'high-five': ['wave', 'reach'],
   'high-five-left': ['wave', 'reach'],
   'hand-over': ['carry', 'reach'],

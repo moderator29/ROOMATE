@@ -125,6 +125,7 @@ export const AUTHORED_CLIPS = [
   'listen',
   /* With somebody else. */
   'hug',
+  'hug-held',
   'high-five',
   'high-five-left',
   'hand-over',

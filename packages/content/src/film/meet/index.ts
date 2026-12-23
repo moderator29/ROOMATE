@@ -19,7 +19,6 @@ import { IN_THE_POST, THE_LANDLORD } from './landlord.js';
 import { ALREADY_LAUGHING, HELD_HUG, HOME_WITH_IT, QUICK_HUG, WARM_HUG } from './evening.js';
 
 export { BREAKFAST_LIGHT, SUPPER_LIGHT, THIEF_LIGHT, VISIT_LIGHT } from './light.js';
-export { sceneSecond } from './shot.js';
 export type { MeetLight, MeetShot, ChairLight, WallPanel } from './shot.js';
 
 export const MEET_SHOTS: readonly MeetShot[] = [

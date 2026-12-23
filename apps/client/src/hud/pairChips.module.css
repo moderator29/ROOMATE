@@ -21,7 +21,8 @@
 
 .dock {
   position: absolute;
-  right: calc(var(--safe-right) + var(--s-3));
+  /* Beside the eye key (`hud.module.css`), never on it: it is the only way out of his eyes. */
+  right: calc(var(--safe-right) + var(--s-3) + var(--touch-min) + var(--s-2));
   bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-4));
   display: flex;
   flex-direction: column;
@@ -190,11 +191,26 @@
   }
 }
 
-/* Held upright it stands over the action arc (`hud.module.css`). */
+/* The eye key stands further in where there is room for it. */
+@media (orientation: landscape) and (min-height: 560px) {
+  .dock {
+    right: calc(var(--safe-right) + var(--s-6) + var(--touch-min) + var(--s-2));
+  }
+}
+
+/* Held upright it stands over the action arc (`hud.module.css`), and over the eye key. */
 @media (orientation: portrait) {
   .dock {
-    bottom: calc(
+    --over-arc: calc(
       var(--safe-bottom) + var(--arc-c) + var(--arc-r) + var(--bar-key) / 2 + var(--s-4)
     );
+
+    right: calc(var(--safe-right) + var(--s-3));
+    bottom: calc(var(--over-arc) + var(--touch-min) + var(--s-2));
+  }
+
+  /* With the stick on the right it is on the other side, alone. */
+  :global(html[data-stick='right']) .dock {
+    bottom: var(--over-arc);
   }
 }

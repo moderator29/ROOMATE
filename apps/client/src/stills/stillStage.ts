@@ -5,7 +5,7 @@
  * clips and faces.
  */
 
-import type { WaterRing } from '../film4/WaterRings.tsx';
+import type { WaterRing } from '../film4/waterRings.ts';
 import type { WorldStage } from '../perf/worldLoad.ts';
 import type { FaceLight } from './faceLight.ts';
 import type { StillFood } from './food/stillFood.ts';

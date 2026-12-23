@@ -35,7 +35,7 @@ import { STATION_CLOCK } from './stationClock.ts';
 import type { Motion } from '../scene/motion.ts';
 import { FoodStage } from './food/FoodStage.tsx';
 import { ContactShade } from '../film4/ContactShade.tsx';
-import { WaterRings } from '../film4/WaterRings.tsx';
+import { WaterRings } from '../film4/waterRings.ts';
 import { RoomLight } from '../film4/RoomLight.tsx';
 import { ChairProp } from '../film4/ChairProp.tsx';
 import { SnowBank } from './SnowBank.tsx';

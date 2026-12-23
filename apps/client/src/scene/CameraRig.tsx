@@ -58,6 +58,7 @@ import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { IndoorRig } from './camera/indoorRig.ts';
+import type { SolidBox } from './camera/clearance.ts';
 import type { LensRoom } from './camera/lensRoom.ts';
 import { RideStage } from './camera/rideLens.ts';
 import {
@@ -74,6 +75,8 @@ import {
   type OutdoorWays,
   type StreetHeading,
 } from './camera/streetHeading.ts';
+import { holdLens, newLeash } from './camera/streetLeash.ts';
+import { newAside, outOfWalls, stepAside } from './camera/streetThings.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { roomInSight, useWorldLoad } from '../perf/worldLoad.ts';
@@ -269,6 +272,12 @@ interface CameraRigProps {
    */
   readonly ways?: OutdoorWays | undefined;
   /**
+   * Outdoors, everything standing on the street that could cover him: the
+   * lens looks ahead and goes round it (`camera/streetThings.ts`). Left out,
+   * it minds the buildings alone.
+   */
+  readonly things?: readonly SolidBox[] | undefined;
+  /**
    * Indoors, the rooms of the place: the aim slides back from an outside
    * wall so the frame is the room he is in, not the facade past it
    * (`roomFrame.ts`).
@@ -288,6 +297,7 @@ export function CameraRig({
   indoors = false,
   blockers,
   ways,
+  things,
   rooms,
   solid,
 }: CameraRigProps): React.JSX.Element {
@@ -525,6 +535,8 @@ export function CameraRig({
   const lastView = useRef<CameraViewId | null>(null);
   /** Out of doors: which way the view looks and why, the turn on its way there, and how much of the picture is a square's. */
   const street = useRef<StreetHeading | null>(null);
+  const aside = useRef(newAside());
+  const leash = useRef(newLeash());
   const streetTurn = useRef<Turning>({ at: CAMERA.yaw, speed: 0 });
   const squareShare = useRef<Turning>({ at: 0, speed: 0 });
   /** How far the aim leads him across the picture, in metres. */
@@ -1007,7 +1019,39 @@ export function CameraRig({
      * snapped in at a corner would read as a cut. At a shop front it swings
      * out first, clear of the signs.
      */
-    if (blockers !== undefined && blockers.length > 0) {
+    const goesRound =
+      things !== undefined &&
+      blockers !== undefined &&
+      outdoors &&
+      !riding &&
+      shot === null &&
+      easedPosition.current <= STREET_REST + 0.3;
+    if (goesRound) {
+      const halfTall = Math.tan((fov * Math.PI) / 360);
+      stepAside(aside.current, things, blockers, {
+        x: t[0],
+        y: t[1] - CAMERA_STREET.watched,
+        z: t[2],
+        offsetX: offset.x,
+        offsetY: offset.y,
+        offsetZ: offset.z,
+        lookX: look.current.x,
+        lookY: look.current.y,
+        lookZ: look.current.z,
+        eyeX: camera.position.x,
+        eyeZ: camera.position.z,
+        halfWide: halfTall * aspect,
+        halfTall,
+        /* What he turned himself stays as he left it until it has eased back. */
+        his: orbit.current.held === true || Math.abs(orbit.current.yaw) > 3,
+        seconds: delta,
+        placed: placed || cutNow,
+      });
+      const to = aside.current.offset;
+      offset.set(to.x, to.y, to.z);
+      easedClear.current = 1;
+    } else if (blockers !== undefined && blockers.length > 0) {
+      aside.current.fresh = true;
       if (outdoors) offset.copy(outFromWall(blockers, look.current, offset));
       const wantedClear = clearCameraFraction(
         blockers,
@@ -1032,7 +1076,12 @@ export function CameraRig({
      * building: where it is, it is pulled back along its own line to the
      * last clear point, this frame.
      */
-    if (blockers !== undefined && blockers.length > 0) {
+    if (goesRound) {
+      outOfWalls(blockers, t[0], look.current.y, t[2], camera.position);
+      const { held: his = false, yaw } = orbit.current;
+      const free = placed || cutNow || his || Math.abs(yaw) > 3;
+      holdLens(leash.current, camera.position, t[0], t[2], delta, free);
+    } else if (blockers !== undefined && blockers.length > 0) {
       held.subVectors(camera.position, look.current);
       const clearNow = clearCameraFraction(
         blockers,
@@ -1041,6 +1090,7 @@ export function CameraRig({
       );
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
+    if (!goesRound) leash.current.fresh = true;
     if (follows && solid !== undefined && shot === null) {
       const { eye, look: at } = inside.lens;
       desired.current.copy(look.current).add(offset);

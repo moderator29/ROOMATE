@@ -661,6 +661,43 @@ export const CAMERA_STREET = {
   slack: 0.1,
   /** How far the aim leads him when he walks across the picture, in metres. */
   lead: 0.45,
+  /**
+   * What stands on the street between the lens and him: posts, signs, trunks,
+   * cars (`scene/camera/streetThings.ts`). The lens looks ahead along the way
+   * he goes and is already to one side when he passes one.
+   */
+  things: {
+    /** How far to either side the lens may stand, in degrees, and the step between two places it weighs. */
+    widest: 40,
+    step: 5,
+    /** How long one step takes, in seconds, and how many it looks ahead: the turn is never faster than a step a step. */
+    stepS: 0.12,
+    steps: 18,
+    /** How near it comes when no side is clear, as a share of its reach. */
+    closer: 0.8,
+    /** The furthest it trails him at a run, in metres along the ground: further, and he is under a sixth of the picture. */
+    furthest: 4.9,
+    /** How long the lens takes to settle where it is going, in milliseconds. */
+    settleMs: 400,
+    /** What it keeps between itself and a shop's front (past the awnings), and the least it stands off any wall, in metres. */
+    front: 1.9,
+    wall: 0.7,
+    /** Nearer to the lens itself than this, in metres, a post is as good as in it. */
+    touch: 0.3,
+    /** Slower than this he stands, in metres a second, and the lens with him, unless where it is costs more than this. */
+    stands: { pace: 0.6, cost: 1.8 },
+    /** What each thing costs, weighed against the others: him covered, the picture covered, a front too near, a post at the lens, standing aside, moving, coming closer. */
+    cost: {
+      him: 10,
+      picture: 0.8,
+      front: 1.5,
+      wall: 40,
+      touch: 3,
+      aside: 0.12,
+      move: 0.05,
+      closer: 0.12,
+    },
+  },
 } as const;
 
 /**
@@ -870,6 +907,25 @@ export const CAMERA_FOLLOW = {
   fastest: 11,
   /** Lost behind a corner for this long, with no way round, it cuts to where it belongs. Milliseconds. */
   blindMs: 200,
+  /**
+   * Over all the rules, how fast the lens itself may go: metres a second
+   * against him where all of him is in sight, and where something hides him;
+   * how quickly it gets up to that, and how it settles; and degrees a second
+   * it may turn, and may where he is more than `late` degrees off the middle.
+   * Only put down somewhere new is it there at once.
+   */
+  cap: {
+    calm: 4.5,
+    hidden: 8,
+    gathers: 40,
+    easesMs: 70,
+    turns: 180,
+    turnsLate: 270,
+    turnGathers: 1800,
+    late: 14,
+    /** This much further off the middle, it holds back in the way it looks, and comes round as it turns. */
+    round: 8,
+  },
 
   /**
    * Held in close it does not climb: it stays behind his shoulder and looks
@@ -889,6 +945,12 @@ export const CAMERA_FOLLOW = {
   /** It stands this clear of a plant or a chair, and steps out of one this much at a time, in metres. */
   soft: { clear: 0.14, step: 0.04 },
   beside: 0.6,
+  /** And at least this, where there is such a place at hand. */
+  besideBest: 1.2,
+  /** With only his fur behind a corner it slides there no faster than this, in metres a second. */
+  slideFastest: 14,
+  /** It looks this far ahead of him, in seconds of his pace: he runs with his head out in front. */
+  leads: 0.06,
 
   /** Coming round behind him. A room is one place seen from one side: it turns seldom, and once. */
   turn: {

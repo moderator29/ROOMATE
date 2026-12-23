@@ -4,7 +4,7 @@
  * `GlbRig` loads one of the three generated models, seats it through
  * `normaliseCharacter` (the files do not honour the contract on their own)
  * and blends idle, walk and run from the raccoon's own speed. While a model
- * loads only his soft shadow is on the floor (`ArrivingShadow`), and a
+ * loads nothing stands in for him (`StillComing`), and a
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
@@ -133,7 +133,7 @@ import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
-import { ArrivingShadow } from './ArrivingShadow.tsx';
+import { StillComing } from './StillComing.tsx';
 import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
@@ -2501,8 +2501,8 @@ export function CharacterRig({
       <group ref={buildGroup} scale={scale}>
         <ModelBoundary
           name={model}
-          fallback={<ArrivingShadow drawn={!unseen} />}
-          broken={<ArrivingShadow drawn={!unseen} />}
+          fallback={<StillComing />}
+          broken={<StillComing />}
           fade="once open"
           late={late}
           unseen={unseen}

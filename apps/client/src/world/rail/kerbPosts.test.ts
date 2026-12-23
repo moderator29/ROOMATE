@@ -20,7 +20,7 @@ describe('the stops’ posts', () => {
   it('are read from both sides of the panel, one shape for the two', () => {
     const facing = panelFaces().getAttribute('normal');
     const sides = new Set(
-      Array.from({ length: facing.count }, (_, i) => Math.round(facing.getX(i))),
+      Array.from({ length: facing.count }, (_, i) => Math.round(facing.getZ(i))),
     );
     expect([...sides].sort()).toEqual([-1, 1]);
   });

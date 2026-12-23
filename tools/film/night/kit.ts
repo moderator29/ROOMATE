@@ -163,6 +163,19 @@ function walked(
   };
 }
 
+/**
+ * Clips of their own files that make these two half as tall again (found by
+ * `check`, 23 December): refused here until the game reads them right.
+ */
+const GROWS: readonly string[] = ['look-around', 'phone', 'dance', 'wave', 'carry', 'push', 'jump'];
+const GROWERS: readonly string[] = ['freeloader', 'billpayer'];
+
+function sized(one: StillActor): StillActor {
+  if (GROWERS.includes(one.id) && GROWS.includes(one.clip ?? ''))
+    throw new Error(`${one.id} grows in ${String(one.clip)}: another clip, please`);
+  return one;
+}
+
 /** An acted shot's `at`, and the captions and voices that go with its lines. */
 export function staged({
   seconds,
@@ -197,7 +210,7 @@ export function staged({
           ? {}
           : {
               cast: spec.cast.map((one) => ({
-                ...walked(one, walks[one.id], seconds, t),
+                ...walked(sized(one), walks[one.id], seconds, t),
                 ...(one.id === talking ? { look: besideLens(cam) } : {}),
                 talk: mouth(one.id, said, t),
               })),

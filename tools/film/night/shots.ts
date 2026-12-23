@@ -310,7 +310,7 @@ const ROPE: FilmShot = {
         }),
         actor('freeloader', -86.45, ROPE_Z + 0.25, 285, {
           y: PAVE,
-          clip: 'look-around',
+          clip: 'cheer',
           face: 'happy',
         }),
       ],

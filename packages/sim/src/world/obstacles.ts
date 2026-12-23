@@ -59,6 +59,7 @@ export function buildObstacles(apartment: InteriorDef): Obstacles {
   return {
     boxes: [...boxes, ...gapsTooNarrow(boxes)],
     solid: boxes,
+    walls: apartment.walls.flatMap(wallBounds),
     arena: { minX: 0, maxX: apartment.width, minZ: 0, maxZ: apartment.depth },
   };
 }

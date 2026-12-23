@@ -37,6 +37,25 @@ export const STICK = {
 } as const;
 
 /**
+ * When a thumb that stays on the glass is read against the picture again
+ * (`input/heldThumb.ts`): how many degrees round it has to go, and how far on
+ * the glass that has to be. Near the middle a tremble of a few pixels swings
+ * it a long way round, so there the pixels are what counts.
+ */
+export const STICK_HOLD = {
+  /** This far from where it was last read, it points somewhere new. */
+  anew: { degrees: 36, px: 30 },
+  /** And this far from where it has rested, for longer than `stays` seconds. */
+  clear: { degrees: 16, px: 15 },
+  stays: 0.04,
+  /** Just read, nobody knows yet where it rests: until `young` seconds it takes more. */
+  young: 0.5,
+  clearYoung: { degrees: 24, px: 15 },
+  /** Where it rests is the mean of this many seconds. */
+  rests: 0.9,
+} as const;
+
+/**
  * How the stick stands on the glass. Move: under the thumb, and it follows.
  * Fixed: in its corner. Off: never drawn, and works as Move does.
  */

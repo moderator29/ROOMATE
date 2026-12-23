@@ -13,6 +13,8 @@ import {
   PORTALS,
   type InteriorObjectDef,
   type WallDef,
+  hostAtDoor,
+  type CharacterId,
 } from '@roomate/content';
 import { enters, solidBox, type SolidBox } from './camera/clearance.ts';
 import { hangsOnWall } from './props/wallMounts.ts';
@@ -233,11 +235,19 @@ const ENTERED = new Set(
 /**
  * Whether a door object opens to whoever walks up. A neighbour's, a locked
  * store's and a hotel room's before the key card stay shut: they used to
- * swing wide for anybody on the landing and then say they were locked.
+ * swing wide for anybody on the landing and then say they were locked. So
+ * does a friend's, unless `who` is playing the friend who lives there: he is
+ * let in after the knock (`callOn`), or he is not.
  */
-export function opensOnApproach(door: InteriorObjectDef): boolean {
-  return door.kind === 'door' && ENTERED.has(door.id);
+export function opensOnApproach(door: InteriorObjectDef, who: CharacterId | null): boolean {
+  if (door.kind !== 'door' || !ENTERED.has(door.id)) return false;
+  const host = hostAtDoor(door.id);
+  return host === null || host.who === who;
 }
+
+/** A friend's front door: it opens when he has come to it (`doorAnswered`), away from whoever knocked. */
+export const waitsForAnswer = (door: InteriorObjectDef, who: CharacterId | null): boolean =>
+  door.kind === 'door' && hostAtDoor(door.id) !== null && !opensOnApproach(door, who);
 
 /** When a door object starts to open and when it is done, as metres from its middle. */
 export function inwardReach(door: InteriorObjectDef): {
@@ -319,7 +329,8 @@ export function advance(
   z: number,
   people: readonly FloorSpot[],
   step: number,
-  { reach, openBy }: { readonly reach: number; readonly openBy: number },
+  /** `openBy` null: by its clock alone, for a door he already stands at. */
+  { reach, openBy }: { readonly reach: number; readonly openBy: number | null },
 ): FloorSpot | null {
   let nearest: FloorSpot | null = null;
   let best = reach;
@@ -333,7 +344,7 @@ export function advance(
   if (nearest !== null) {
     swing.hold = AUTO_DOOR.holdSeconds;
     swing.open = Math.max(
-      openAtLeast(best, reach, openBy),
+      openBy === null ? 0 : openAtLeast(best, reach, openBy),
       Math.min(1, swing.open + step / AUTO_DOOR.openSeconds),
     );
   } else if (swing.hold > 0) {

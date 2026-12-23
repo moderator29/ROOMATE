@@ -116,16 +116,66 @@ const BAYS = (['kitchen', 'home', 'plants', 'tools'] as const).map((name, i) =>
 );
 
 const CRATES = [
-  ['1', 1.2, 2.6, 0.9],
-  ['2', 1.9, 2.6, 0.6],
-  ['3', 8.4, 0.8, 1.2],
-  ['4', 15.6, 0.8, 0.9],
+  ['1', 0.6, 0.4, 0.9],
+  ['2', 1.25, 0.4, 0.6],
+  ['3', 7.85, 0.8, 1.2],
+  ['4', 16.15, 0.8, 0.9],
   ['5', 22.6, 1.0, 1.2],
   ['6', 21.9, 1.0, 0.6],
   ['7', 2.7, 6.2, 0.9],
   ['8', 2.7, 9.4, 0.6],
   ['9', 2.7, 9.85, 0.9],
 ] as const;
+
+/** A gap traders keep: its middle, how long it is, and how deep. */
+interface Behind {
+  readonly name: string;
+  readonly x: number;
+  readonly z: number;
+  readonly long: number;
+  readonly deep: number;
+}
+
+/** Behind every counter: between the two of an island, and between one and the back wall. */
+export const BEHIND_COUNTERS: readonly Behind[] = [
+  ...ISLANDS.map(({ id, x, z }) => ({
+    name: id,
+    x,
+    z,
+    long: ISLAND_WIDTH,
+    deep: STALL.keeperM,
+  })),
+  ...MARKET_STALLS.filter(({ z }) => z < STALL.keeperM * 2).map(({ id, x, z, width, depth }) => ({
+    name: id,
+    x,
+    z: (z - depth / 2) / 2,
+    long: width,
+    deep: z - depth / 2,
+  })),
+  /* And the hall's own, where Pell stands (`marketHall.ts`). */
+  { name: 'counter', x: 12, z: 0.45, long: 4.4, deep: 0.9 },
+];
+
+const CRATE = { across: 0.6, deep: 0.42, height: 0.6 } as const;
+
+/**
+ * The traders' own floor. A mat lies all along it and it is nobody else's to
+ * walk on; crates stand in both ends, low enough to see the trader over. A
+ * player once ran along behind the counters, with a trader between him and
+ * the lens the whole way.
+ */
+const TRADERS_FLOOR = BEHIND_COUNTERS.flatMap(({ name, x, z, long, deep }) => [
+  thing(`mat-${name}`, 'rug', [x, z], [long, deep, 0.01]),
+  ...[-1, 1].map((end) =>
+    thing(
+      `shut-${name}-${end < 0 ? 'west' : 'east'}`,
+      'crate-stack',
+      [x + end * (long / 2 - CRATE.deep / 2), z],
+      [CRATE.across, CRATE.deep, CRATE.height],
+      { rotation: 90 },
+    ),
+  ),
+]);
 
 export const marketHallDressing = (): readonly InteriorObjectDef[] => [
   ...MARKET_STALLS.map((stall) =>
@@ -137,6 +187,7 @@ export const marketHallDressing = (): readonly InteriorObjectDef[] => [
       { rotation: stall.facing },
     ),
   ),
+  ...TRADERS_FLOOR,
   ...BAYS,
   ...tableForTwo('cafe-1', 22.3, 5),
   ...tableForTwo('cafe-2', 22.3, 8.6),

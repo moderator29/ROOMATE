@@ -28,7 +28,10 @@ describe('the player knocking', () => {
     startKnock(
       spot,
       () => heard.push('rap'),
-      () => heard.push('answer'),
+      () => {
+        heard.push('answer');
+        return null;
+      },
     );
     let body: MoverState = { x: from.x, z: from.z, facing: spot.facing + 2, speed: 0 };
     let knocked: MoverState | null = null;
@@ -62,7 +65,7 @@ describe('the player knocking', () => {
     startKnock(
       { x: 0, z: 0, facing: 0 },
       () => undefined,
-      () => undefined,
+      () => null,
     );
     expect(ask(STILL)).toMatchObject({ driver: 'approach', dropApproach: false });
     expect(ask(STILL).input.x).toBeLessThan(0);

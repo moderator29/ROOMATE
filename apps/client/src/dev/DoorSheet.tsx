@@ -107,7 +107,7 @@ export function DoorSheet({ query }: { readonly query: URLSearchParams }): React
       startKnock(
         spot,
         () => undefined,
-        () => undefined,
+        () => null,
       );
     }
   }, [interior, id, who, knock]);

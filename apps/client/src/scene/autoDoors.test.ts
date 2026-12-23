@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   FLAT_3B,
   GLASSHOUSE,
+  INTERIORS,
+  OVERNIGHT_KEYED_DOORS,
+  PORTALS,
   TERN_HOUSE_12A,
   TERN_LANDING_12,
+  hostAtDoor,
   type InteriorObjectDef,
   type WallDef,
 } from '@roomate/content';
@@ -13,6 +17,7 @@ import {
   doorways,
   easeSwing,
   inwardSide,
+  opensOnApproach,
   sideOf,
 } from './autoDoors.ts';
 
@@ -125,5 +130,22 @@ describe('a door object opens into the room', () => {
 
   it("swings Flat 3B's front door into the hall, east of the wall", () => {
     expect(freeEdge(door(FLAT_3B, 'door-front'))[0]).toBeGreaterThan(0.5);
+  });
+});
+
+describe('a door that says no', () => {
+  it('stays shut as he walks up, in every place, and one that takes him opens', () => {
+    const refused = new Set(
+      PORTALS.filter(
+        ({ id, to, objectId }) =>
+          to === null || id in OVERNIGHT_KEYED_DOORS || hostAtDoor(objectId) !== null,
+      ).map(({ objectId }) => objectId),
+    );
+    const doors = Object.values(INTERIORS).flatMap(({ objects }) =>
+      objects.filter(({ id, kind }) => kind === 'door' && PORTALS.some((p) => p.objectId === id)),
+    );
+    expect(refused.size).toBeGreaterThan(5);
+    for (const door of doors)
+      expect(opensOnApproach(door, null), door.id).toBe(!refused.has(door.id));
   });
 });

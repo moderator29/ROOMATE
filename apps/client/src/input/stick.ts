@@ -129,6 +129,12 @@ export class StickMachine {
     return this.middle;
   }
 
+  /** How far the thumb is from the stick's centre, in pixels. */
+  get outPx(): number {
+    if (this.holder === null) return 0;
+    return Math.hypot(this.holder.x - this.middle.x, this.holder.y - this.middle.y);
+  }
+
   /** Where the knob is drawn, in pixels from the pad's centre. */
   get knob(): Spot {
     if (this.holder === null) return { x: 0, y: 0 };

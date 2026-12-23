@@ -262,7 +262,7 @@ export const HOME_PORTALS: readonly PortalDef[] = [
   {
     id: 'tern-lobby-out',
     from: TERN_HOUSE_PLACE,
-    objectId: 'door-street',
+    objectId: 'tern-door-street',
     kind: 'door',
     to: null,
     label: 'Out to the quay',

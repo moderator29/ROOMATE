@@ -57,7 +57,12 @@ export interface HomeHostDef {
   readonly home: string;
   readonly who: CharacterId;
   /** The door a visitor knocks at: the place it is reached from and the door object there. */
-  readonly door: { readonly place: string; readonly objectId: string };
+  readonly door: {
+    readonly place: string;
+    readonly objectId: string;
+    /** Part of the house's own model, with no hinge: nobody waits to see it open. */
+    readonly fixed?: boolean;
+  };
   /** When he is in, for somebody with no timetable of his own. */
   readonly atHome?: readonly HourRange[];
   /** Hours he is in and does not come to the door. */
@@ -111,7 +116,7 @@ export const HOME_HOSTS: readonly HomeHostDef[] = [
   {
     home: GLASSHOUSE_PLACE,
     who: 'techbro',
-    door: { place: LARKHILL_CLOSE, objectId: FERN_CLOSE_DOORS.glasshouse },
+    door: { place: LARKHILL_CLOSE, objectId: FERN_CLOSE_DOORS.glasshouse, fixed: true },
     /* Up half the night with the app, and out by half past eight. */
     asleep: [[3, 7]],
     welcomeAt: { x: 2, z: 6.9, facing: -57 },
@@ -179,7 +184,7 @@ export const HOME_HOSTS: readonly HomeHostDef[] = [
   {
     home: NUMBER_4_GROUND,
     who: 'shopkeeper',
-    door: { place: LARKHILL_CLOSE, objectId: FERN_CLOSE_DOORS.number4 },
+    door: { place: LARKHILL_CLOSE, objectId: FERN_CLOSE_DOORS.number4, fixed: true },
     asleep: [[1, 6.5]],
     welcomeAt: { x: 1.95, z: 7.2, facing: -56 },
     doorway: DUPLEX_DOOR,

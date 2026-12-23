@@ -3,8 +3,11 @@ import * as content from '@roomate/content';
 import {
   AIRPORT_CROWD,
   FLAT_3B,
+  GREEN_CRATE_CROWD,
   HOME_UNIT,
   LANDLORD_HOME,
+  LONG_NIGHT_CROWD,
+  MARKET_HALL_CROWD,
   bustleBusyAt,
   type PlaceCrowdDef,
 } from '@roomate/content';
@@ -14,7 +17,13 @@ import { insideObject } from './crowdPlan.ts';
 import { createPlaceBustle, type PlaceBustle } from './placeBustle.ts';
 
 /** Every place with a passing crowd. A new one goes here. */
-const BUSTLING: readonly [string, PlaceCrowdDef][] = [['airport', AIRPORT_CROWD]];
+/** With an hour it is full at. */
+const BUSTLING: readonly [string, PlaceCrowdDef, number][] = [
+  ['airport', AIRPORT_CROWD, 8],
+  ['market hall', MARKET_HALL_CROWD, 8],
+  ['Green Crate', GREEN_CRATE_CROWD, 12],
+  ['Long Night', LONG_NIGHT_CROWD, 21],
+];
 
 const STEP = 0.25;
 
@@ -33,7 +42,7 @@ function run(
   return bustle;
 }
 
-describe.each(BUSTLING)('the passing crowd at the %s', (_, crowd) => {
+describe.each(BUSTLING)('the passing crowd at the %s', (_, crowd, full) => {
   const def = crowd.bustle;
   if (def === undefined) throw new Error('no bustle');
   const grid = navGridFor(crowd.interior);
@@ -67,9 +76,9 @@ describe.each(BUSTLING)('the passing crowd at the %s', (_, crowd) => {
       });
       return total / frames;
     };
-    const day = counted(8);
-    const night = counted(3);
-    expect(day).toBeGreaterThan(def.people * bustleBusyAt(def, 8) * 0.45);
+    const day = counted(full);
+    const night = counted(4);
+    expect(day).toBeGreaterThan(def.people * bustleBusyAt(def, full) * 0.45);
     expect(night).toBeGreaterThan(0.5);
     expect(night).toBeLessThan(day / 3);
   });

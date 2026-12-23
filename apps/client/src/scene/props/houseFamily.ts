@@ -29,7 +29,7 @@ function plain(red: number, green: number, blue: number): Texture {
 }
 
 /** One dot each: white, which multiplies by one, and a surface with no bumps. */
-const WHITE = plain(255, 255, 255);
+export const WHITE = plain(255, 255, 255);
 const FLAT = plain(128, 128, 255);
 
 /** A leaf is there or not: blended, it was sorted wrongly against its neighbours and drawn twice. */

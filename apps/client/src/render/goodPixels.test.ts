@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ShaderChunk, ShaderLib } from 'three';
+import { ShaderChunk, ShaderLib, type ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
-import { keepPixelsGood } from './goodPixels.ts';
+import { BloomEffect } from 'postprocessing';
+import { keepPixelsGood, readGoodPixels } from './goodPixels.ts';
 
 const SRC = join(import.meta.dirname, '..');
 
@@ -29,9 +30,24 @@ describe('no bad pixel leaves a surface', () => {
   it('whatever draws in the game brings it along', () => {
     for (const file of ['render/PostStack.tsx', 'scene/HouseScene.tsx', 'world/StreetScene.tsx']) {
       expect(readFileSync(join(SRC, file), 'utf8'), file).toMatch(
-        /import '[./]*(render\/)?goodPixels\.ts'/,
+        /(import|from) '[./]*(render\/)?goodPixels\.ts'/,
       );
     }
+  });
+
+  it('the glow asks again before its first blur, for shaders that never pass the chunk', () => {
+    const { fullscreenMaterial } = new BloomEffect({ mipmapBlur: true }).luminancePass;
+    readGoodPixels(fullscreenMaterial as ShaderMaterial);
+    const shader = (fullscreenMaterial as ShaderMaterial).fragmentShader;
+    expect(shader.indexOf('floatBitsToUint( texel )')).toBeGreaterThan(
+      shader.indexOf('texture2D('),
+    );
+    expect(shader.indexOf('floatBitsToUint( texel )')).toBeLessThan(
+      shader.indexOf('luminance(texel'),
+    );
+    expect(() => {
+      readGoodPixels({ fragmentShader: 'something else' });
+    }).toThrow();
   });
 
   it('no shader raises an unguarded "one less a dot product" to a power', () => {

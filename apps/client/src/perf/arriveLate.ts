@@ -1,17 +1,18 @@
 /**
  * What is not needed to start playing arrives after the player is in.
  *
- * The first load is what a new player downloads before they can move
- * (CLAUDE.md §9, 8 MB). The Boss Lady's model and the flat's dressing
- * (plants, lamps, the fan, art, the kit's small things) are not: they are
- * asked for only once the player's raccoon has loaded, the page has had an
- * idle moment and a few more seconds have passed, and they fade up when
- * they land. Only the game holds the dressing back (`DressLate`): a film,
- * a still or a harness has nobody arriving and gets everything at once.
+ * The door of a place waits for what he can see from where he comes in and
+ * for nothing else (the founder, 23 December). What he cannot see, the rooms
+ * behind a shut door, the cat, a roommate who is not beside him, is asked for
+ * once his raccoon has loaded, the door is open and the page has had an idle
+ * moment. It also keeps the first load, what a new player downloads before
+ * they can move, small (CLAUDE.md §9). A film, a still or a harness has
+ * nobody arriving and gets everything at once.
  */
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { usePlayerIn } from './playerFirst.ts';
+import { useWorldLoad } from './worldLoad.ts';
 
 /**
  * Whether this tree is the game, where a player is arriving. Only the game
@@ -29,9 +30,10 @@ export function useArriveLate(late: boolean, afterSeconds: number): boolean {
   /* In the game a player is always coming, so the wait lasts until their model is in. */
   const inGame = useContext(DressLate);
   const playerIn = usePlayerIn(late && inGame);
+  const open = useWorldLoad(({ stage }) => stage === 'ready') || !inGame;
   const [here, setHere] = useState(!late);
   useEffect(() => {
-    if (here || !playerIn) return;
+    if (here || !playerIn || !open) return;
     let timer = 0;
     const wait = (): void => {
       timer = window.setTimeout(() => setHere(true), afterSeconds * 1000);
@@ -46,6 +48,6 @@ export function useArriveLate(late: boolean, afterSeconds: number): boolean {
       else window.clearTimeout(ask);
       window.clearTimeout(timer);
     };
-  }, [here, playerIn, afterSeconds]);
+  }, [here, playerIn, open, afterSeconds]);
   return here;
 }

@@ -92,7 +92,7 @@ const POOL_TOP = OVERNIGHT_POOL.z - OVERNIGHT_POOL.depth / 2;
  * so every cap is low and a place reads as used, never packed.
  */
 export const OVERNIGHT_AREAS: readonly AreaDef[] = [
-  { id: 'lobby', place: OVERNIGHT_LOBBY, cap: 3, from: 6, to: 24, peak: 15, spread: 5 },
+  { id: 'lobby', place: OVERNIGHT_LOBBY, cap: 4, from: 6, to: 24, peak: 15, spread: 7 },
   { id: 'lounge', place: OVERNIGHT_LOBBY, cap: 2, from: 7, to: 23, peak: 18, spread: 5 },
   { id: 'corridor', place: OVERNIGHT_FLOOR_9, cap: 1, from: 8, to: 23, peak: 12, spread: 6 },
   { id: 'pool', place: OVERNIGHT_ROOF, cap: 3, from: 7, to: 22, peak: 14, spread: 4 },
@@ -128,6 +128,19 @@ export const OVERNIGHT_STAFF: readonly StaffDef[] = [
     busy: false,
     from: 7,
     to: 23,
+  },
+  {
+    id: 'overnight-doorkeeper',
+    place: OVERNIGHT_LOBBY,
+    name: 'Moss',
+    role: 'Door',
+    model: 'rider',
+    x: 5.6,
+    z: 9,
+    facing: 60,
+    busy: false,
+    from: 6,
+    to: 24,
   },
   {
     id: 'overnight-concierge',
@@ -208,18 +221,24 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
     spot: { kind: 'seat', objectId: 'overnight-armchair-b', seat: 0 },
   },
   {
-    /* Waiting for a lift, on the phone: standing, never on the ottoman. */
-    id: 'g-lobby-lift-wait',
-    area: 'lobby',
-    model: 'musician',
-    spot: { kind: 'stand', x: 14.9, z: 2.5, facing: 180 },
-  },
-  {
     id: 'g-lobby-sofa-1',
     area: 'lobby',
     model: 'student',
     build: { height: 0.82, girth: 0.9 },
     spot: { kind: 'seat', objectId: 'overnight-sofa', seat: 1 },
+  },
+  {
+    id: 'g-lobby-armchair-a',
+    area: 'lobby',
+    model: 'cook',
+    spot: { kind: 'seat', objectId: 'overnight-armchair-a', seat: 0 },
+  },
+  {
+    /* Waiting for a lift, on the phone: standing, never on the ottoman. */
+    id: 'g-lobby-lift-wait',
+    area: 'lobby',
+    model: 'musician',
+    spot: { kind: 'stand', x: 14.9, z: 2.5, facing: 180 },
   },
   {
     id: 'g-lobby-queue',

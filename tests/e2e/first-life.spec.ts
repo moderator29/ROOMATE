@@ -58,6 +58,8 @@ const TO_BED: readonly Where[] = [
   { x: 2.6, z: 5.4 },
   { x: 2.4, z: 7.2 },
 ];
+/** His bed, in the flat's own metres (`apartment/flat-3b.ts`, `bed-a`). */
+const BED = { x: 1.2, z: 7.5, width: 1.2, depth: 2 };
 
 interface Life {
   readonly day: number;
@@ -84,6 +86,29 @@ async function life(page: Page): Promise<Life> {
       energy: save.needs?.energy ?? 0,
     };
   });
+}
+
+/** Minutes on his clock from one look to a later one. */
+function minutesBetween(from: Life, to: Life): number {
+  return (to.day - from.day) * 1440 + to.minute - from.minute;
+}
+
+/** How far his body is drawn from where he stands, in metres: a bed's height and width while he lies in it. */
+async function offHisFeet(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const at = window.__roomatePerf as
+      { x: number; z: number; bodyX?: number; bodyY?: number; bodyZ?: number } | undefined;
+    if (at?.bodyX === undefined || at.bodyY === undefined || at.bodyZ === undefined) return 99;
+    return Math.hypot(at.bodyX - at.x, at.bodyY, at.bodyZ - at.z);
+  });
+}
+
+/** How far from the edge of his bed a spot is, in metres: 0 on it. */
+function fromBed(at: Where): number {
+  return Math.hypot(
+    Math.max(0, Math.abs(at.x - BED.x) - BED.width / 2),
+    Math.max(0, Math.abs(at.z - BED.z) - BED.depth / 2),
+  );
 }
 
 async function purse(page: Page): Promise<number> {
@@ -354,20 +379,54 @@ test('he eats, and is less hungry', async ({ page }, info) => {
   expect(errors).toEqual([]);
 });
 
-test('he sleeps, and wakes rested', async ({ page }, info) => {
+test('he sleeps, and is up when he is told', async ({ page }, info) => {
   const errors = listen(page);
   await comeBack(page, info);
   await walk(page, TO_BED);
   const before = await life(page);
-  await doIt(page, 'Sleep', async () => (await life(page)).energy > before.energy + 5);
-  await still(page, info, '8-in-bed');
+  await doIt(page, 'Sleep', () => Promise.resolve(false));
+  const sleeping = page.getByTestId('action-running');
+  await expect(sleeping).toContainText('Sleep', { timeout: 90_000 });
+  /* In the bed: his body is up on it and off the spot he stood on. */
   await expect
-    .poll(async () => (await life(page)).energy, { timeout: 400_000 })
-    .toBeGreaterThan(before.energy + 5);
-  const after = await life(page);
-  const slept = (after.day - before.day) * 1440 + after.minute - before.minute;
-  expect(slept, 'minutes on his clock').toBeGreaterThan(300);
+    .poll(async () => offHisFeet(page), { message: 'metres off his feet', timeout: 60_000 })
+    .toBeGreaterThan(0.4);
+
+  /* An hour of it, by his clock. The whole night is stepped in the unit tests. */
+  const from = await life(page);
+  const since = Date.now();
+  let now = from;
+  await expect
+    .poll(
+      async () => {
+        now = await life(page);
+        return minutesBetween(from, now);
+      },
+      { message: 'minutes slept', timeout: 120_000, intervals: [2_000] },
+    )
+    .toBeGreaterThanOrEqual(60);
+  const seconds = (Date.now() - since) / 1000;
+  expect(minutesBetween(from, now) / seconds, 'minutes a second, 0.67 awake').toBeGreaterThan(1);
+  expect(now.energy, 'energy by the hour').toBeGreaterThan(from.energy + 5);
+  await still(page, info, '8-in-bed');
+
+  /* Told to stop, he is out of it: on his feet, and the stick walks him off. */
+  await page.getByTestId('action-cancel').click();
+  await expect(sleeping).toHaveCount(0);
+  await expect.poll(async () => offHisFeet(page), { timeout: 30_000 }).toBeLessThan(0.2);
   await still(page, info, '9-awake');
+  const up = await where(page);
+  expect(fromBed(up), 'metres from the edge of the bed').toBeGreaterThan(0.1);
+  expect(fromBed(up), 'metres from the edge of the bed').toBeLessThan(1);
+  await expect(async () => {
+    /* A bit that waited for him to wake has its question up first. */
+    await answerAnybody(page);
+    const gone = await walkLeg(page, { x: up.x, z: up.z - 1 }, 4, 0.4);
+    expect(Math.hypot(gone.x - up.x, gone.z - up.z), 'metres walked from bed').toBeGreaterThan(0.3);
+  }).toPass({ timeout: 60_000 });
+  await expect
+    .poll(async () => (await life(page)).energy, { message: 'he keeps the rest he had' })
+    .toBeGreaterThan(before.energy + 5);
   await leave(page, info);
   expect(errors).toEqual([]);
 });

@@ -47,13 +47,18 @@ function StandingCard({ title, label, aside, testId, children }: MoveCardProps):
     const element = card.current;
     if (element === null) return;
     const root = document.documentElement;
+    /*
+     * Both read before either is written: a write between them had the page
+     * laid out twice. The first is told by the browser itself, before the
+     * card is painted, with no layout asked for on the way.
+     */
     const measure = (): void => {
       const taken = window.innerWidth - element.getBoundingClientRect().left;
+      const height = element.offsetHeight;
       root.style.setProperty('--comedy-sheet', `${String(Math.round(taken))}px`);
-      root.style.setProperty('--comedy-sheet-height', `${String(element.offsetHeight)}px`);
+      root.style.setProperty('--comedy-sheet-height', `${String(height)}px`);
     };
     root.dataset['comedySheet'] = '';
-    measure();
     const watch = new ResizeObserver(measure);
     watch.observe(element);
     return () => {

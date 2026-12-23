@@ -14,7 +14,7 @@
  * on drawing that person, so nobody blinks out while a file loads.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { use, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
@@ -66,6 +66,7 @@ import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 import { useCharacterLods } from '../../perf/characterLod.ts';
+import { bodyReady } from '../../scene/bodyReady.ts';
 import { FurDriver, installFur, type FurUniforms } from '../../scene/furLife.ts';
 import { installFace, type FaceSlots } from '../../scene/face/faceMesh.ts';
 import { FaceDriver } from '../../scene/face/faceDriver.ts';
@@ -77,6 +78,8 @@ export interface NearSlot {
   model: CrowdModelId;
   x: number;
   y: number;
+  /** What is under his feet: `y` is lower than it when he sits on something low. */
+  floorY: number;
   z: number;
   facing: number;
   speed: number;
@@ -164,6 +167,9 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const faceSeconds = useRef(0);
   const laughs = useRef(0);
   const lastTalk = useRef<NearSlot['talk']>(null);
+
+  /* Their skin is got ready between frames, not on the one they step up in. */
+  use(bodyReady(gltf.scene, 'passerby'));
 
   useEffect(() => {
     scene.traverse((child) => {
@@ -305,7 +311,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     if (legs.length > 0 && sat.current > 0.001) {
       group.updateMatrixWorld(true);
       group.getWorldQuaternion(seatTurn);
-      bendLegs(legs, seatAhead.set(0, 0, 1).applyQuaternion(seatTurn), sat.current);
+      const floor = group.getWorldPosition(chest).y - slot.y + slot.floorY;
+      bendLegs(
+        legs,
+        seatAhead.set(0, 0, 1).applyQuaternion(seatTurn),
+        sat.current,
+        floor + measure.ankle * slot.height,
+      );
     }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */
     const beat = life.current.elapsed;

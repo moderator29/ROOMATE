@@ -4600,3 +4600,21 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The rule** (the founder's words are in `docs/refs/chat-prompts/2026-12-22-raccoons-are-the-heart.md`): every character in ROOMATE, in every part of it, is a raccoon. Outfits, accessories, coats and builds differ; the species never does. Animals that are not characters (the flat's cat, pigeons, gulls) stay animals.
 - **Done now:** the four human models of 10 December, out of every crowd since the 16th but still on disk and in the tables, are deleted with everything that named them. A test fails if a human body is ever shipped again (`crowdCasting.test.ts`).
 - **Smaller:** he said "make it more small", so at rest the raccoon is 18 hundredths of the screen indoors and on the street, from 20, and 17 in a square, from 19. The model keeps its size; it is the camera, as before. The ceiling stops the indoor lens from standing further back than 16 hundredths.
+
+## 23 December 2026: nobody sits on the ground (lane `t23-seats`)
+
+- **His words:** "no one should sit on the ground either on the couch on the dining table". A sitting or lying body always rests on something drawn: a seat, a bed, a towel on the beach, the rug on The Green.
+- **A seated job finds a seat first** (`packages/sim/src/interact/seating.ts`): a chair at the table it is done at, then a sofa or an armchair, then any seat in the room; a TV only from one that faces it. The seat is reserved with the job. With none free it is done standing and the button says so.
+- **The player reserves too.** Seat 0 is never a fallback, and the bed of whoever he replaces is kept for him.
+- **Gone:** naps on rugs, perching on a coffee table, and "Read" on the hood, the dumbbell and the handbags.
+- **One guard:** `CharacterRig` reads its motion through `poseGuard.ts`. A sit with no seat, or with a seat not on the screen yet, is drawn standing. A cabin or a carriage says `aboard`.
+- **A seat's height is what is drawn** (`seatMeasure.test.ts` measures every one). Wall benches had him 21 cm in the air.
+
+## 23 December 2026: nothing comes into a room he is already in
+
+- **Why:** the founder's recordings of 23 December: "that's when the furnitures etc start coming itself wtf is that". On a phone's line 21 pieces of the flat came into the picture 5.6 to 8.2 seconds after the door had opened (`pnpm perf:late`).
+- **The rule:** the door waits for every piece he can see from where he comes in, within 7.5 metres and wherever round him the lens is (`seenFrom`; a shut door hides, an open way does not), and for whoever stands within 4 metres of him. It replaces "dressing six seconds later" of 15 December.
+- **What he cannot see comes after the door,** two pieces at a time, the nearest and the way he is heading first, and each shows itself only while it is out of his picture (`ModelBoundary`, `unseen`). So do the cat, who also changes her spot only then, a roommate further off, the Boss Lady, and hosts, staff and visitors whose model is late.
+- **The door waits ten seconds for files at the most,** and opens sooner without a file when nothing at all has arrived for four. It used to open four seconds after his own model on whatever was there.
+- **Exceptions, still to be cured:** a shop's goods and the street's crowd are each one large thing that is always partly in the picture, so if the door had to open without them they fade in.
+- **The first load is 7.26 MB** (`pnpm perf:first-load`). The Boss Lady beside the door would make it 7.60, against the 7.2 aimed at, so she comes later, her body made ready in slices (`bodyReady.ts`).

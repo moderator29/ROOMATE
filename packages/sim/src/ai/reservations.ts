@@ -120,6 +120,17 @@ export function reserve(
   return reservations;
 }
 
+/** Claims one seat of an object by its number. The caller has seen that it is free. */
+export function reserveSeat(
+  reservations: Reservations,
+  objectId: string,
+  seat: number,
+  claimantId: string,
+  capacity: number,
+): Reservations {
+  return { ...reservations, [seatSlot(objectId, seat, capacity)]: claimantId };
+}
+
 /** Gives back everything this claimant holds. */
 export function releaseAll(reservations: Reservations, claimantId: string): Reservations {
   const next: Record<string, string> = {};

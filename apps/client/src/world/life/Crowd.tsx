@@ -118,15 +118,13 @@ interface CrowdProps {
   readonly ride?: RideLink | undefined;
 }
 
-/** The longest a place's door is kept shut for the people beside it, milliseconds. */
-const DOOR_MS = 4_000;
-
 /**
  * Keeps a place that is being got ready (`perf/WorldWarmUp.tsx`) waiting for
  * the full models of the people beside the lens, as one more file still on
  * its way: they are then there when the door opens, and nobody is seen to
  * arrive. It holds from the moment the crowd mounts, before a file of it has
- * been asked for. Calling what it returns says they are in.
+ * been asked for. Calling what it returns says they are in; if they
+ * never are, the door goes by its own rule for a file that does not come.
  */
 function useDoorHeld(): { current: (() => void) | null } {
   const settled = useRef<(() => void) | null>(null);
@@ -136,10 +134,8 @@ function useDoorHeld(): { current: (() => void) | null } {
     const done = (): void => {
       if (settled.current !== done) return;
       settled.current = null;
-      window.clearTimeout(timer);
       DefaultLoadingManager.itemEnd(item);
     };
-    const timer = window.setTimeout(done, DOOR_MS);
     settled.current = done;
     return done;
   }, []);
@@ -152,7 +148,7 @@ export function Crowd(props: CrowdProps): React.JSX.Element | null {
   const settled = useDoorHeld();
   if (!go) return null;
   return (
-    <ModelBoundary name="crowd">
+    <ModelBoundary name="crowd" fade="once open">
       <CrowdDrawn {...props} settled={settled} />
     </ModelBoundary>
   );
@@ -572,7 +568,17 @@ function CrowdDrawn({
       const height = FIGURE_HEIGHT_M * person.look.height;
       const seat = bake.seat[m] ?? 0.4;
       const ground = person.floorY ?? 0;
-      const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
+      /* With no seat of his own he is drawn on his feet: nobody sits on the pavement (`scene/poseGuard.ts`). */
+      const sits = person.activity === 'sitting' && person.seatY !== null;
+      /*
+       * The spot a sitter is given is the seat, and his hips go on it: as high
+       * as its top, and back by as much as the pose brings them forward. On
+       * something low his legs go out along the ground in front (`CrowdNear`).
+       */
+      const y = ground + (sits ? person.seatY - seat * height : 0);
+      const back = sits ? (bake.ahead[m] ?? 0) * height : 0;
+      const x = info.at.x - Math.sin(info.facing) * back;
+      const z = info.at.z - Math.cos(info.facing) * back;
       s.coat.set(person.look.coat);
       s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
 
@@ -588,6 +594,7 @@ function CrowdDrawn({
           model: info.model,
           x: 0,
           y: 0,
+          floorY: 0,
           z: 0,
           facing: 0,
           speed: 0,
@@ -601,12 +608,14 @@ function CrowdDrawn({
         };
         slot.id = person.id;
         slot.model = info.model;
-        slot.x = info.at.x;
+        slot.x = x;
         slot.y = y;
-        slot.z = info.at.z;
+        /* What his feet come down to: the floor, or the lounger he has them up on. */
+        slot.floorY = sits && person.legsAlong === true ? ground + person.seatY : ground;
+        slot.z = z;
         slot.facing = info.facing;
         slot.speed = person.speed;
-        slot.activity = person.activity;
+        slot.activity = person.activity === 'sitting' && !sits ? 'standing' : person.activity;
         slot.height = height;
         slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
@@ -639,7 +648,7 @@ function CrowdDrawn({
         let a: number = FRAME.idle;
         let b: number = FRAME.idle;
         let blend = 0;
-        if (person.activity === 'sitting') {
+        if (sits) {
           a = FRAME.sit;
           b = FRAME.sit;
         } else if (person.speed > 0.02) {
@@ -662,7 +671,7 @@ function CrowdDrawn({
         const sway = Math.sin(t * 0.9) * 0.05 * idle;
         const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
         s.rotation.setFromAxisAngle(s.up, info.facing + sway);
-        s.position.set(info.at.x, y, info.at.z);
+        s.position.set(x, y, z);
         s.scale.set(height, height * breath, height);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const w = packed(blend, info.solid);
@@ -701,7 +710,7 @@ function CrowdDrawn({
       if (pastime !== null) {
         placeProp(
           pastime,
-          { x: info.at.x, y, z: info.at.z, facing: info.facing },
+          { x, y, z, facing: info.facing },
           height / FIGURE_HEIGHT_M,
           drawnNear,
           state.clock.elapsedTime + hashUnit(person.id) * 3,

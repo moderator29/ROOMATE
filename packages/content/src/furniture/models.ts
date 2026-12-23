@@ -185,57 +185,18 @@ export function furnitureModelUrl(asset: string, level: 0 | 1 | 2 = 0): string {
 /**
  * When a home's modelled furniture is asked for.
  *
- * What the player needs to start (the things they sit and sleep on, the
- * fridge and the hob, the runs of units) loads with the home. The dressing
- * (plants, lamps, the fan, art, books, the kit's small things) is asked for
- * after the player is in and the page has idled, and fades up as it lands,
- * so it stays out of the first load (CLAUDE.md §9).
+ * What he can see from where he stands as his door opens (`seenFrom`) comes
+ * with the home, down to the clock on the wall: nothing appears in a room he
+ * is already in. On his first visit of the day the rooms behind a shut door
+ * come a moment after, which keeps them out of the first load (CLAUDE.md §9).
  */
 export const LATE_DRESSING = {
-  /** Seconds after the player is in and the page has idled. */
-  afterSeconds: 6,
-  /** Seconds a late piece takes to fade up. */
+  /**
+   * Seconds after the player is in and the page has idled: past the second in
+   * which a request still counts as first load (`FIRST_PLAYABLE_SETTLE_MS`),
+   * and well before he has walked to a door.
+   */
+  afterSeconds: 1.2,
+  /** Seconds a late piece takes to fade up, if he got there first. */
   fadeSeconds: 0.8,
 } as const;
-
-/** Kinds that are always there from the first frame: you sit, sleep or cook on them. */
-const FIRST_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
-  'sofa',
-  'armchair',
-  'chair',
-  'stool',
-  'bed',
-  'table',
-  'fridge',
-  'cooker',
-  'sink',
-  'counter',
-  'washer',
-  'wardrobe',
-  'tv-stand',
-]);
-
-/** Rooms whose every piece is dressing. */
-const OUTDOOR_ROOMS: ReadonlySet<string> = new Set(['terrace', 'balcony']);
-
-/** Kinds that are dressing even without a kit piece. */
-const LATE_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
-  'plant',
-  'potted-tree',
-  'ceiling-fan',
-  'pendant-lamp',
-  'ceiling-light',
-  'lamp',
-  'floor-lamp',
-  'bookcase',
-  'sideboard',
-  'side-table',
-]);
-
-/** Whether this object's model waits until after the player is in. */
-export function arrivesLate(object: InteriorObjectDef): boolean {
-  /* Outdoor seating is out of sight from the door: the terrace dresses late. */
-  if (OUTDOOR_ROOMS.has(object.room)) return true;
-  if (FIRST_KINDS.has(object.kind)) return false;
-  return object.kit !== undefined || LATE_KINDS.has(object.kind);
-}

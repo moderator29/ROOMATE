@@ -27,13 +27,13 @@ export function weightOf(texture: Texture): number {
   return width * height * 4;
 }
 
-/** Whether this frame may still send. `current` is the renderer's own frame number. */
-function roomToSend(current: number): boolean {
+/** Whether this frame may still send so much; one too big for any frame has a frame of its own. */
+function roomToSend(current: number, bytes: number): boolean {
   if (current !== frame) {
     frame = current;
     sent = 0;
   }
-  return sent < FRAME_BYTES;
+  return sent === 0 || sent + bytes <= FRAME_BYTES;
 }
 
 /** Every texture the materials under `root` hold themselves: not one only their shader code knows. Hidden parts are left out. */
@@ -67,12 +67,14 @@ export function sendSome(
   hurry: boolean,
 ): boolean {
   while (queue.length > 0) {
-    if (!hurry && !roomToSend(gl.info.render.frame)) return false;
-    const next = queue.pop();
+    const next = queue.at(-1);
     if (next !== undefined && next.image !== null && next.version > 0 && !onCard(gl, next)) {
+      const bytes = weightOf(next);
+      if (!hurry && !roomToSend(gl.info.render.frame, bytes)) return false;
       gl.initTexture(next);
-      sent += weightOf(next);
+      sent += bytes;
     }
+    queue.pop();
     if (performance.now() - now > BUDGET_MS) return queue.length === 0;
   }
   return true;

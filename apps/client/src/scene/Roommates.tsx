@@ -12,25 +12,37 @@
  * being moved there outright: the same rule the networked players follow.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { LATE_HOME, type CharacterId } from '@roomate/content';
+import type { Camera } from 'three';
+import { FLAT_3B, OUT_WHEN_HE_COMES, type CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
+import { useArriveLate } from '../perf/arriveLate.ts';
+import { gamePlayerIn } from '../perf/playerFirst.ts';
+import { usePlace } from '../world/place/placeStore.ts';
+import { bodyAt, inHisSight } from './inHisSight.ts';
+import { CastShaders } from './CastShaders.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useArriveLate } from '../perf/arriveLate.ts';
 
 function Roommate({
   characterId,
 }: {
   readonly characterId: CharacterId;
 }): React.JSX.Element | null {
-  const home = useArriveLate(LATE_HOME.ids.includes(characterId), LATE_HOME.afterSeconds);
   // Seeded from the agent's first published position, so he is never born at
   // the origin and slid across the floor into the room on his first frame.
   const seed = useGameStore.getState().agents.find((agent) => agent.id === characterId);
+  /* On the first load only who is beside him is waited for at the door: a body is half a megabyte. */
+  const [late] = useState(() => {
+    if (gamePlayerIn() || seed === undefined) return false;
+    const { x, z } = usePlace.getState().landing;
+    const { who, besideM } = OUT_WHEN_HE_COMES;
+    return who.includes(characterId) || Math.hypot(seed.x - x, seed.z - z) > besideM;
+  });
+  const home = useArriveLate(late, OUT_WHEN_HE_COMES.afterSeconds);
   const motion = useRef<Motion>({
     x: seed?.x ?? 0,
     z: seed?.z ?? 0,
@@ -75,8 +87,21 @@ function Roommate({
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
+  const inSight = useCallback(
+    (camera: Camera) => inHisSight(FLAT_3B, bodyAt(motion.current), camera),
+    [],
+  );
   if (!seed || !home) return null;
-  return <CharacterRig characterId={characterId} motion={motion} makesWay />;
+  return (
+    <CharacterRig
+      characterId={characterId}
+      motion={motion}
+      makesWay
+      unseen
+      late={late}
+      inSight={inSight}
+    />
+  );
 }
 
 /**
@@ -94,6 +119,7 @@ export function Roommates(): React.JSX.Element {
       {cast.map((id) => (
         <Roommate key={id} characterId={id} />
       ))}
+      <CastShaders />
     </>
   );
 }

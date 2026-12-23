@@ -199,7 +199,7 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
     .setMeshoptDecoder(MeshoptDecoder)
     .setKTX2Loader(ktx2LoaderFor(gl));
   const promise = loader.loadAsync(url).then(async ({ scene }) => {
-    await bodyReady(scene);
+    await bodyReady(scene, 'far');
     return scene;
   });
   fetched.set(url, promise);

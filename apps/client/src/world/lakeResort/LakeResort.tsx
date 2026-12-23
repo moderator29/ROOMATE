@@ -121,9 +121,11 @@ function deckSpots(): PersonSpot[] {
         out.push({
           x,
           z: row.z,
-          facing: row.z < R.pool.z ? 0 : Math.PI,
+          /* Away from the raised end, which is the pool's side (`lounger` in `Resort.tsx`). */
+          facing: row.z < R.pool.z ? Math.PI : 0,
           activity: 'sitting',
           seatY: 0.3,
+          legsAlong: true,
         });
       }
     }
@@ -158,9 +160,10 @@ function terraceSpots(): PersonSpot[] {
       out.push({
         x: x - 1.6,
         z: LO.front + LO.wing / 2 + 0.3,
-        facing: 0,
+        facing: Math.PI,
         activity: 'sitting',
         seatY: 0.3,
+        legsAlong: true,
       });
     }
     if (hash2(x, 11) > 0.6) {

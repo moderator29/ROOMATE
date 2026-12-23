@@ -83,17 +83,19 @@ export function keepClearZones(
       });
     }
     /* A door is cleared on whichever kerb it is nearest, where it meets the footway. */
+    const edges = seg.centre.flatMap((p, i) =>
+      (['left', 'right'] as const).map((side) => {
+        const across = (side === 'left' ? -1 : 1) * seg.halfWidth;
+        const at = add(p, scale(rightOf(seg.dirs[i] ?? p2(1, 0)), across));
+        return { at, side, along: seg.s[i] ?? 0 };
+      }),
+    );
     for (const door of doors) {
       let best = { along: 0, side: 'left' as 'left' | 'right', d: Infinity };
-      seg.centre.forEach((p, i) => {
-        const dir = seg.dirs[i] ?? p2(1, 0);
-        for (const side of ['left', 'right'] as const) {
-          const sign = side === 'left' ? -1 : 1;
-          const edge = add(p, scale(rightOf(dir), sign * seg.halfWidth));
-          const dd = distance(edge, door);
-          if (dd < best.d) best = { along: seg.s[i] ?? 0, side, d: dd };
-        }
-      });
+      for (const { at, side, along } of edges) {
+        const d = distance(at, door);
+        if (d < best.d) best = { along, side, d };
+      }
       const reach = KERB.width + seg.cls.verge + seg.cls.pavement + 4;
       if (best.d < reach) {
         out.push({
@@ -120,11 +122,27 @@ const blocked = (
       z.segmentId === seg && (z.side === 'both' || z.side === side) && at >= z.from && at <= z.to,
   );
 
-/** Every slot on the furniture line, lamps marked, keep-clear zones left empty. */
+/** The slots of each layout, by the doors they were cleared for. */
+const known = new WeakMap<RoadLayout, Map<string, readonly FurnitureSlot[]>>();
+
+/**
+ * Every slot on the furniture line, lamps marked, keep-clear zones left
+ * empty. Worked out once for a street and its doors: the lamps, the benches,
+ * the banners and what a raccoon walks into all ask for the same line.
+ */
 export function furnitureSlots(
   layout: RoadLayout,
   doors: readonly P2[] = [],
 ): readonly FurnitureSlot[] {
+  const mine = known.get(layout) ?? new Map<string, readonly FurnitureSlot[]>();
+  known.set(layout, mine);
+  const key = doors.map(({ x, z }) => `${String(x)},${String(z)}`).join(' ');
+  const slots = mine.get(key) ?? slotsOf(layout, doors);
+  mine.set(key, slots);
+  return slots;
+}
+
+function slotsOf(layout: RoadLayout, doors: readonly P2[]): readonly FurnitureSlot[] {
   const zones = keepClearZones(layout, doors);
   const out: FurnitureSlot[] = [];
   const lampsOnly = new Set(

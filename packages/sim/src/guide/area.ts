@@ -53,9 +53,11 @@ export interface GuideArea {
 
 /** Everything a body must keep out of, in one set. */
 export function guideSolids(area: GuideArea): Obstacles {
+  const noGo = area.noGo.map((shut) => shut.bounds);
   return {
     arena: area.solid.arena,
-    boxes: [...area.solid.boxes, ...area.noGo.map((shut) => shut.bounds)],
+    boxes: [...area.solid.boxes, ...noGo],
+    solid: [...(area.solid.solid ?? area.solid.boxes), ...noGo],
   };
 }
 

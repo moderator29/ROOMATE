@@ -10,7 +10,7 @@
  */
 
 import { MINI_MAP, blocksWalking, interiorAt, standSpots, MOVEMENT } from '@roomate/content';
-import { cityPointOf, guideSolids } from '@roomate/sim';
+import { cityPointOf } from '@roomate/sim';
 import { cityDrawing } from '../map/draw/city.ts';
 import type { MapPalette } from '../map/draw/colours.ts';
 import { paintGround } from '../map/draw/paintGround.ts';
@@ -18,6 +18,7 @@ import { paintSolids } from '../map/draw/paintSolids.ts';
 import { plainFrame, projectorOf } from '../map/draw/projection.ts';
 import { REGISTRY } from '../map/registry.ts';
 import { GUIDED_AREAS, guideArea } from './areas.ts';
+import { wallsDrawn } from './indoors.ts';
 
 export interface GroundSheet {
   readonly picture: HTMLCanvasElement;
@@ -103,15 +104,12 @@ export function paintSheet(
   ctx.scale(pxPerM, pxPerM);
   ctx.translate(-box.minX, -box.minZ);
   paintRoom(ctx, place, palette);
-  /* The walls last, from the boxes he is stopped by: furniture is under them. */
+  /* The walls last: furniture is under them. */
   const walls = interiorAt(place)?.walls.length ?? 0;
   if (walls > 0) {
     ctx.fillStyle = palette.tokens.label;
-    for (const solid of guideSolids(area).boxes) {
-      const thin = Math.min(solid.maxX - solid.minX, solid.maxZ - solid.minZ);
-      if (thin > 0.26) continue;
-      ctx.fillRect(solid.minX, solid.minZ, solid.maxX - solid.minX, solid.maxZ - solid.minZ);
-    }
+    for (const { minX, maxX, minZ, maxZ } of wallsDrawn(area))
+      ctx.fillRect(minX, minZ, maxX - minX, maxZ - minZ);
   }
   return sheet;
 }

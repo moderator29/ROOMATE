@@ -48,6 +48,8 @@ export function circleHitsBounds(x: number, z: number, radius: number, b: Bounds
 
 export interface Obstacles {
   readonly boxes: readonly Bounds[];
+  /** Of those, what is really there: `boxes` also shuts the gaps nobody fits through (`gapsTooNarrow`). */
+  readonly solid?: readonly Bounds[];
   /** The flat's outer limits; the raccoon never leaves them. */
   readonly arena: Bounds;
 }

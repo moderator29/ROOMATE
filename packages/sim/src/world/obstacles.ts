@@ -55,10 +55,38 @@ function wallBounds(wall: WallDef): Bounds[] {
  * bug to live.
  */
 export function buildObstacles(apartment: InteriorDef): Obstacles {
+  const boxes = solidBoxes(apartment);
   return {
-    boxes: solidBoxes(apartment),
+    boxes: [...boxes, ...gapsTooNarrow(boxes)],
+    solid: boxes,
     arena: { minX: 0, maxX: apartment.width, minZ: 0, maxZ: apartment.depth },
   };
+}
+
+/** Narrower than this he sinks into a gap by no more than a few centimetres. */
+const SINKS_FROM_M = 0.35;
+
+/**
+ * The gaps between two things that are wide enough to sink into and too narrow
+ * to pass: between a sofa's back and the wall behind it he wedged himself in
+ * its mouth, a corner at each shoulder, and stood there with the stick held.
+ * Nobody can be in one, so each is a side like any other, to slide along.
+ */
+export function gapsTooNarrow(boxes: readonly Bounds[]): readonly Bounds[] {
+  const gaps: Bounds[] = [];
+  const tooNarrow = (gap: number): boolean => gap > SINKS_FROM_M && gap < 2 * MOVEMENT.radius;
+  boxes.forEach((a, i) => {
+    for (const b of boxes.slice(i + 1)) {
+      const minX = Math.max(a.minX, b.minX);
+      const maxX = Math.min(a.maxX, b.maxX);
+      const minZ = Math.max(a.minZ, b.minZ);
+      const maxZ = Math.min(a.maxZ, b.maxZ);
+      if (maxX > minX && tooNarrow(minZ - maxZ)) gaps.push({ minX, maxX, minZ: maxZ, maxZ: minZ });
+      else if (maxZ > minZ && tooNarrow(minX - maxX))
+        gaps.push({ minX: maxX, maxX: minX, minZ, maxZ });
+    }
+  });
+  return gaps;
 }
 
 type Built = Pick<InteriorDef, 'walls' | 'objects'>;

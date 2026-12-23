@@ -27,9 +27,9 @@ import {
 import { pickWeighted, type RngState } from '../core/rng.js';
 import type { SimClock } from '../clock/clock.js';
 import { daysUntilRent } from '../economy/household.js';
-import { interactionsForKind } from '../interact/catalogue.js';
 import { gateRefusal, interactSpot, type HouseholdState } from '../interact/interact.js';
 import { restCapacity } from '../interact/rest.js';
+import { interactionsOf, seatingFor, type SeatRef } from '../interact/seating.js';
 import { scheduleBias } from './schedule.js';
 import { hasElbowRoom } from './elbowRoom.js';
 import { isFreeFor, type Reservations } from './reservations.js';
@@ -43,6 +43,11 @@ export interface AiWorld {
   readonly household: HouseholdState;
   /** Washing up and other jobs somebody left behind. */
   readonly messes: readonly Mess[];
+  /**
+   * The bed the player sleeps in. A bed holds one, so a roommate who turned in
+   * there first would leave him nowhere to lie down.
+   */
+  readonly playersBeds?: readonly string[];
   /** Everyone else in the flat: the other agents and the player. */
   readonly occupants: readonly { readonly id: string; readonly x: number; readonly z: number }[];
 }
@@ -51,6 +56,8 @@ export interface GoalChoice {
   readonly goal: GoalId;
   readonly objectId: string;
   readonly verb: InteractionVerb;
+  /** The seat it is done in, or null on his feet. */
+  readonly on: SeatRef | null;
 }
 
 export interface ScoredGoal extends GoalChoice {
@@ -130,7 +137,8 @@ export function targetFor(
 
   for (const object of world.apartment.objects) {
     if (isBlocked(agent.blocked, object.id, nowMinute)) continue;
-    for (const def of interactionsForKind(object.kind)) {
+    if (goal === 'sleep' && world.playersBeds?.includes(object.id) === true) continue;
+    for (const def of interactionsOf(object)) {
       if (!wanted.includes(def.verb)) continue;
       /*
        * Room for this raccoon depends on what it means to do: a sofa seats
@@ -139,7 +147,9 @@ export function targetFor(
        * by the first raccoon to sit on it, so the flat never sat together.
        */
       if (!isFreeFor(reservations, object.id, agent.id, restCapacity(object, def.anim))) continue;
-      if (!hasElbowRoom(world.apartment, reservations, agent.id, object, def.anim)) continue;
+      const seating = seatingFor(world.apartment, object, def, reservations, agent.id);
+      if (seating === null) continue;
+      if (!hasElbowRoom(world.apartment, reservations, agent.id, object, seating)) continue;
       if (gateRefusal(def, agent.needs) !== undefined) continue;
       if (def.moneyDelta < 0 && world.household.balance + def.moneyDelta < 0) continue;
 
@@ -165,7 +175,7 @@ export function targetFor(
       if (goal === 'tidy' && world.messes.some((m) => m.objectId === object.id)) cost -= 12;
       if (cost < bestCost) {
         bestCost = cost;
-        best = { goal, objectId: object.id, verb: def.verb };
+        best = { goal, objectId: object.id, verb: def.verb, on: seating.on };
       }
     }
   }

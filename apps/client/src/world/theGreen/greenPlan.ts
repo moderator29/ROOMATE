@@ -602,9 +602,6 @@ export const DECK_TABLES: readonly P[] = [
   { x: 4.5, z: 2.9 },
 ];
 
-/** The crowd's sitting pose carries the hips ahead of the spot it is given: how far back that spot goes, metres. */
-const SIT_BACK = 0.17;
-
 /** Who is in the cafe: the keeper, someone being served, the bench by the stove, and the taken stools. */
 export function cafePeople(): GreenPerson[] {
   const h = house();
@@ -624,7 +621,7 @@ export function cafePeople(): GreenPerson[] {
       if (table.taken[i] !== true) return;
       const { at, look } = cafeSeat(table, side);
       out.push({
-        ...h.world(at[0] - Math.sin(look) * SIT_BACK, at[1] - Math.cos(look) * SIT_BACK),
+        ...h.world(at[0], at[1]),
         facing: h.turn + look,
         activity: 'sitting',
         seatY: GREEN_SEAT.top,
@@ -666,18 +663,16 @@ export function greenPeople(winter = false): GreenPerson[] {
       });
     }
   });
-  for (const [dx, dz, look] of winter
-    ? []
-    : ([
-        [-0.45, 0.1, 1.2],
-        [0.5, -0.1, -1.4],
-      ] as const)) {
+  /* On the rug, either side of the pie, facing over it. */
+  for (const side of winter ? [] : [-1, 1]) {
+    const [across, along] = [side * 0.76, 0.2];
+    const [sin, cos] = [Math.sin(RUG.turn), Math.cos(RUG.turn)];
     out.push({
-      x: RUG.x + dx,
-      z: RUG.z + dz,
-      facing: look,
+      x: RUG.x + across * cos + along * sin,
+      z: RUG.z - across * sin + along * cos,
+      facing: RUG.turn - (side * Math.PI) / 2,
       activity: 'sitting',
-      seatY: 0.06,
+      seatY: 0.05,
       floorY: groundAt(RUG.x, RUG.z),
     });
   }

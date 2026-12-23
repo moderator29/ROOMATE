@@ -4600,3 +4600,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The rule** (the founder's words are in `docs/refs/chat-prompts/2026-12-22-raccoons-are-the-heart.md`): every character in ROOMATE, in every part of it, is a raccoon. Outfits, accessories, coats and builds differ; the species never does. Animals that are not characters (the flat's cat, pigeons, gulls) stay animals.
 - **Done now:** the four human models of 10 December, out of every crowd since the 16th but still on disk and in the tables, are deleted with everything that named them. A test fails if a human body is ever shipped again (`crowdCasting.test.ts`).
 - **Smaller:** he said "make it more small", so at rest the raccoon is 18 hundredths of the screen indoors and on the street, from 20, and 17 in a square, from 19. The model keeps its size; it is the camera, as before. The ceiling stops the indoor lens from standing further back than 16 hundredths.
+
+## 23 December 2026: nobody sits on the ground (lane `t23-seats`)
+
+- **His words:** "no one should sit on the ground either on the couch on the dining table". A sitting or lying body always rests on something drawn: a seat, a bed, a towel on the beach, the rug on The Green.
+- **A seated job finds a seat first** (`packages/sim/src/interact/seating.ts`): a chair at the table it is done at, then a sofa or an armchair, then any seat in the room; a TV only from one that faces it. The seat is reserved with the job. With none free it is done standing and the button says so.
+- **The player reserves too.** Seat 0 is never a fallback, and the bed of whoever he replaces is kept for him.
+- **Gone:** naps on rugs, perching on a coffee table, and "Read" on the hood, the dumbbell and the handbags.
+- **One guard:** `CharacterRig` reads its motion through `poseGuard.ts`. A sit with no seat, or with a seat not on the screen yet, is drawn standing. A cabin or a carriage says `aboard`.
+- **A seat's height is what is drawn** (`seatMeasure.test.ts` measures every one). Wall benches had him 21 cm in the air.

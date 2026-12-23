@@ -11,7 +11,7 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { memo, useContext, useEffect, useMemo, useState } from 'react';
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
@@ -54,6 +54,7 @@ import { HouseShaders } from './HouseShaders.tsx';
 import { DressLate, useDressingHere } from '../../perf/arriveLate.ts';
 import { shareLeft } from '../../perf/arrivalShare.ts';
 import { perfStats } from '../../perf/stats.ts';
+import { expectPieces, pieceShown } from '../seatDrawn.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 
 const DEG = Math.PI / 180;
@@ -343,6 +344,9 @@ export function Scenery({
     [waiting, standing, among, plain],
   );
 
+  /* Nobody sits on one of these until it can be seen. */
+  useLayoutEffect(() => expectPieces(modelled.map(({ object }) => object.id)), [modelled]);
+
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
 
@@ -371,7 +375,7 @@ export function Scenery({
       {modelled
         .filter(({ object }) => !arrivesLate(object))
         .map(({ object, model, on }) => (
-          <ModelBoundary key={object.id} name={object.id}>
+          <ModelBoundary key={object.id} name={object.id} onShown={() => pieceShown(object.id)}>
             <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
           </ModelBoundary>
         ))}
@@ -563,7 +567,14 @@ const LatePiece = memo(function LatePiece({
   on,
 }: Modelled & { readonly level: 0 | 1 }): React.JSX.Element {
   return (
-    <ModelBoundary name={object.id} late onShown={landed}>
+    <ModelBoundary
+      name={object.id}
+      late
+      onShown={() => {
+        landed();
+        pieceShown(object.id);
+      }}
+    >
       <FurnitureModelView object={object} model={model} level={level} on={on} />
     </ModelBoundary>
   );

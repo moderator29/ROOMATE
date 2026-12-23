@@ -79,9 +79,11 @@ export interface Agent {
   readonly targetObjectId: string | null;
   readonly verb: InteractionVerb | null;
   /**
-   * Which seat of the target this raccoon has claimed. Only a sofa has more
-   * than one; everything else is seat 0 and always was.
+   * The seat he has claimed: which piece it is on, the target itself or a
+   * chair drawn up to it (`interact/seating.ts`), and which place on it.
+   * Null for a job done on his feet.
    */
+  readonly seatOn: string | null;
   readonly seat: number;
   readonly activity: AgentActivity;
   /** Sim minutes left of the interaction in hand. */

@@ -764,7 +764,7 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
       powered: true,
       verbs: ['use'],
-      interactAt: { x: 5.3, z: 1.9, facing: 200 },
+      interactAt: { x: 5.65, z: 1.95, facing: 243 },
     },
     {
       id: 'sideboard',

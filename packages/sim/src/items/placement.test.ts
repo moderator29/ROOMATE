@@ -33,8 +33,8 @@ function context(placed: readonly Placement[] = []): PlaceContext {
   return { apartment: FLAT_3B, obstacles: OBSTACLES, placed };
 }
 
-/** The middle of the living room's open floor, clear of the sofa and the rug. */
-const OPEN_LIVING = { x: 5.5, z: 2.5 };
+/** The middle of the living room's open floor, clear of the pouf and the dining table. */
+const OPEN_LIVING = { x: 5.9, z: 1.75 };
 
 const LAMP = 'desk-lamp';
 

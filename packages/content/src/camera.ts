@@ -800,9 +800,9 @@ export const CAMERA_FOLLOW = {
    * is 36 of width, and he filled every room. So the lens is wide there.
    */
   profiles: {
-    small: { share: 0.29, wideShare: 0.32, upright: 84, wide: 58, tilt: 14 },
-    room: { share: 0.25, wideShare: 0.27, upright: 82, wide: 60, tilt: 14 },
-    hall: { share: 0.21, wideShare: 0.23, upright: 74, wide: 56, tilt: 12 },
+    small: { share: 0.28, wideShare: 0.32, upright: 84, wide: 58, tilt: 14 },
+    room: { share: 0.225, wideShare: 0.24, upright: 82, wide: 60, tilt: 14 },
+    hall: { share: 0.185, wideShare: 0.2, upright: 74, wide: 56, tilt: 12 },
   } satisfies Record<FollowKind, FollowProfile>,
   /** Rooms up to this big are small, and from this big are halls, in square metres. */
   smallUpTo: 18,
@@ -841,7 +841,8 @@ export const CAMERA_FOLLOW = {
     /** Once he has stood still for `stillMs` it goes as far as this for a clear view of him. */
     mostStill: 110,
     stillMs: 250,
-    settleMs: 300,
+    settleMs: 700,
+    fastest: 80,
   },
 
   /** How far off a wall or a tall piece the lens stays, in metres, and never nearer than the second. */

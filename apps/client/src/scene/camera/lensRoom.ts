@@ -111,7 +111,8 @@ export function pieceBox(object: InteriorObjectDef): SolidBox | null {
   const top = base + object.height;
   if (top <= LOOKED_OVER || SMALL.has(object.kind)) return null;
   if (Math.max(object.width, object.depth) < SEEN_BESIDE) return null;
-  if (Math.min(object.width, object.depth) > WALKED_UNDER && top > 2) return null;
+  if (object.solid === false && Math.min(object.width, object.depth) > WALKED_UNDER && top > 2)
+    return null;
   return solidBox(
     object.x,
     object.z,

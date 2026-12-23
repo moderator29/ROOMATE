@@ -48,7 +48,7 @@ describe.each([
       const start = walk.frames.length;
       walk.to(to[0], to[1], true, PEOPLE);
       const stop = walk.frames.length;
-      walk.stand(0.8, PEOPLE);
+      walk.stand(1.5, PEOPLE);
       const settled = walk.frames.length;
       walk.stand(0.4, PEOPLE);
       walking.push(...walk.frames.slice(start, stop));

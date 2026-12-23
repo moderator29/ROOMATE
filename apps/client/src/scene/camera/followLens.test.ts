@@ -9,6 +9,7 @@ import {
   type InteriorDef,
 } from '@roomate/content';
 import { insideAny } from './clearance.ts';
+import { pieceBox } from './lensRoom.ts';
 import { middles, roomOf, UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
 
 /** Every room of every place there is, but the ones under the sky. */
@@ -101,5 +102,33 @@ describe('the view is calm', () => {
     for (let i = 0; i < 120; i += 1) walk.frame({ x: 0, z: 0, run: false }, { his: true });
     expect(((walk.lens.yaw - before + 540) % 360) - 180).toBeCloseTo(70, 5);
     walk.done();
+  });
+});
+
+describe('what is solid to him is solid to the lens', () => {
+  /** Posts and people: he is seen past them, and the lens keeps off them another way. */
+  const THIN = new Set([
+    'staff',
+    'plant',
+    'lamp',
+    'chair',
+    'stool',
+    'coat-stand',
+    'standing-fan',
+    'door',
+  ]);
+  it.each(PLACES.map((place) => [place.id, place] as const))('%s', (_, place) => {
+    const missing = place.objects
+      .filter(
+        ({ solid, kind, height, elevation = 0, width, depth }) =>
+          solid !== false &&
+          !THIN.has(kind) &&
+          elevation < 0.5 &&
+          height > 1.2 &&
+          Math.max(width, depth) >= 0.5,
+      )
+      .filter((object) => pieceBox(object) === null)
+      .map(({ id }) => id);
+    expect(missing).toEqual([]);
   });
 });

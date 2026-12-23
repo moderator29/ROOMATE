@@ -78,6 +78,7 @@ export interface FollowState {
   still: number;
   /** How far round somebody else it has gone, in degrees. */
   round: number;
+  roundSpeed: number;
   /** The way he goes, averaged by metres walked. */
   goingX: number;
   goingZ: number;
@@ -120,6 +121,7 @@ export function newFollow(yaw = 0): FollowState {
     blind: 0,
     still: 0,
     round: 0,
+    roundSpeed: 0,
     goingX: 0,
     goingZ: 0,
     crumbs: new Float32Array(CRUMBS * 2),
@@ -555,7 +557,7 @@ const TOUCH = CAMERA_FOLLOW.others.touch;
  * off them too: it neither stands in anybody nor brushes past a face.
  */
 function goRound(state: FollowState, ask: FollowAsk, wanted: number, placed: boolean): void {
-  const { least, most, mostStill, stillMs, settleMs } = CAMERA_FOLLOW.others;
+  const { least, most, mostStill, stillMs, settleMs, fastest } = CAMERA_FOLLOW.others;
   let turn = 0;
   if (!ask.his) {
     const yaw = state.yaw + ask.extraTurn;
@@ -576,8 +578,21 @@ function goRound(state: FollowState, ask: FollowAsk, wanted: number, placed: boo
         }
     }
   }
-  const ease = placed ? 1 : 1 - Math.exp((-ask.seconds * 1000) / (settleMs / 2));
-  state.round += (turn - state.round) * ease;
+  if (placed) {
+    state.round = turn;
+    state.roundSpeed = 0;
+    return;
+  }
+  /* As soft as any other turn. */
+  const rate = 4.7 / (settleMs / 1000);
+  const steps = Math.max(1, Math.ceil(ask.seconds / 0.02));
+  const dt = ask.seconds / steps;
+  for (let i = 0; i < steps; i += 1) {
+    const speed =
+      state.roundSpeed + (rate * rate * (turn - state.round) - 2 * rate * state.roundSpeed) * dt;
+    state.roundSpeed = Math.max(-fastest, Math.min(fastest, speed));
+    state.round += state.roundSpeed * dt;
+  }
 }
 
 /** Everybody and everything thin that may not stand across him this frame, gathered once. */
@@ -605,6 +620,9 @@ function offLine(along: number, arm: number): number {
   return along > arm - TOUCH ? Math.max(across, TOUCH) : across;
 }
 
+/** The lens this near the middle of somebody is in them, in metres. */
+const INSIDE = 0.45;
+
 /** With somebody still in the way it comes in past them, to stand on his side of them. */
 function inPast(state: FollowState, yaw: number, room: number): number {
   const { beside, half, least } = CAMERA_FOLLOW.others;
@@ -616,6 +634,8 @@ function inPast(state: FollowState, yaw: number, room: number): number {
     const across = Math.abs((body.x - state.x) * dz - (body.z - state.z) * dx);
     if (along < beside || along > reach + TOUCH || across > half) continue;
     if (along - TOUCH >= least) reach = Math.min(reach, along - TOUCH);
+    /* No room between them: at least not in their fur. */
+    else if (Math.abs(reach - along) < INSIDE) reach = Math.max(along - INSIDE, INSIDE);
   }
   return reach;
 }
@@ -691,6 +711,7 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
     /* He goes on from the view he had: it does not swing back first. */
     state.yaw = wrap(state.yaw + state.round);
     state.round = 0;
+    state.roundSpeed = 0;
   }
   state.still = walks ? 0 : state.still + ask.seconds;
   between.length = 0;

@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { LATE_HOME, type CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
+import { CastShaders } from './CastShaders.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
@@ -94,6 +95,7 @@ export function Roommates(): React.JSX.Element {
       {cast.map((id) => (
         <Roommate key={id} characterId={id} />
       ))}
+      {cast.some((id) => LATE_HOME.ids.includes(id)) && <CastShaders />}
     </>
   );
 }

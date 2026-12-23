@@ -7,7 +7,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { FLAT_LAMPS_DRAWN, type HomeLight, type InteriorDef } from '@roomate/content';
-import { BodyShades } from './BodyShades.tsx';
+import { useFeetShade } from '../feetShade.ts';
 import { HomeLamps } from './HomeLamps.tsx';
 import { ObjectShades } from './ObjectShades.tsx';
 
@@ -25,6 +25,7 @@ export function LitHome({
   readonly focusRef: { readonly current: readonly [number, number, number] };
   readonly hour: number;
 }): React.JSX.Element | null {
+  useFeetShade(SHADE_DARK);
   const [room, setRoom] = useState(home.rooms[0]);
   const now = useRef(room);
   const lit = useMemo(() => ({ light }), [light]);
@@ -42,7 +43,6 @@ export function LitHome({
         <HomeLamps shell={lit} room={room} hour={hour} drawn={FLAT_LAMPS_DRAWN} />
       )}
       <ObjectShades objects={home.objects} dark={SHADE_DARK} />
-      <BodyShades dark={SHADE_DARK} />
     </>
   );
 }

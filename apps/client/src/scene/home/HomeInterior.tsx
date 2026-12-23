@@ -29,7 +29,7 @@ import type { PlacedPart } from '../props/shapes.tsx';
 import { interiorSwap } from '../props/swap.ts';
 import { WallArt } from '../WallArt.tsx';
 import { wallFadeUniforms } from '../camera/wallFade.ts';
-import { BodyShades } from './BodyShades.tsx';
+import { useFeetShade } from '../feetShade.ts';
 import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
 import { lightHour } from '../../world/winter/light.ts';
@@ -47,6 +47,9 @@ import { roomsInView } from './roomsInView.ts';
 
 const NOTHING: readonly PlacedPart[] = [];
 const NO_CUT: ReadonlySet<string> = new Set();
+/** How dark it is under his feet on the loft's boards. */
+const FEET_SHADE = 0.7;
+
 /** The view is worked out again every this many frames: a room is due before it is seen. */
 const EVERY = 4;
 /**
@@ -140,6 +143,8 @@ export function HomeInterior({
       soft.value = before;
     };
   }, []);
+  /* Lamps cast no shadows here, each one would draw the room again: this is what holds him to the boards. */
+  useFeetShade(FEET_SHADE);
   const { inView, here } = useRooms(home, focusRef);
   const built = useRef(new Set<string>());
   for (const id of inView) built.current.add(id);
@@ -148,7 +153,6 @@ export function HomeInterior({
     <>
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}
       <StreetOutlook hour={hour} />
-      <BodyShades />
       {shell.cat === undefined ? null : (
         <Suspense fallback={null}>
           <CatAndWool at={shell.cat.at} facing={shell.cat.facing} />

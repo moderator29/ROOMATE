@@ -499,10 +499,12 @@ export const REST = {
         acrossM: 0.52,
         longM: 0.4,
         aheadM: 0.05,
+        /** Over a rug's pile. */
         overM: 0.028,
         opacity: 0.4,
+        colour: '#1a100a',
         /** On his feet they are further apart, and one goes ahead of the other. */
-        stood: { acrossM: 0.72, longM: 0.66 },
+        stood: { acrossM: 0.86, longM: 0.8 },
       },
       swing: { everySeconds: 11, forSeconds: 3.6, beats: 2, degrees: 11 },
     },

@@ -29,6 +29,7 @@ import {
   type AnimationAction,
   type Camera,
   type WebGLRenderer,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   type Group,
   type Object3D,
@@ -141,7 +142,8 @@ import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts'
 import { FaceDriver } from './face/faceDriver.ts';
 import { findFeet, settleFeet, shinsFollow } from './seatedFeet.ts';
 import { bendLegs, findLegs, type Sole } from './seatedLegs.ts';
-import { softDisc } from './softDisc.ts';
+import { feetShade } from './feetShade.ts';
+import { shadeMap } from './home/featherMap.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
@@ -1780,15 +1782,19 @@ export function CharacterRig({
    * them (its bias), and without this he looked lifted off the ground.
    */
   const hung = useRef<Mesh>(null);
-  const hungMap = useMemo(softDisc, []);
+  const hungMap = useMemo(shadeMap, []);
   const lipAt = useMemo(() => new Vector3(), []);
   const tableAt = useMemo(() => new Vector3(), []);
+  const darken = ({ material }: Mesh): void => {
+    if (material instanceof MeshBasicMaterial) material.opacity = feetShade.dark;
+  };
   const shadeFeet = (bones: BedBoneSet, body: Object3D): void => {
     const shadow = hung.current;
     const [left, right] = bones.ankles;
     if (shadow === null || !left || !right) return;
     const { shadow: how } = REST.seat.feet;
     shadow.visible = true;
+    darken(shadow);
     shadow.scale.set(how.acrossM, how.longM, 1);
     body.updateMatrixWorld(true);
     left.getWorldPosition(spotAt).lerp(right.getWorldPosition(spotTo), 0.5);
@@ -1802,6 +1808,7 @@ export function CharacterRig({
     if (shadow === null) return;
     const { shadow: how } = REST.seat.feet;
     shadow.visible = drawn.current !== null;
+    darken(shadow);
     shadow.scale.set(how.stood.acrossM, how.stood.longM, 1);
     shadow.position.set(0, how.overM, how.aheadM);
   };
@@ -2493,7 +2500,8 @@ export function CharacterRig({
       <mesh ref={hung} name="feet-shadow" visible={false} rotation-x={-Math.PI / 2} renderOrder={2}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial
-          map={hungMap}
+          color={REST.seat.feet.shadow.colour}
+          alphaMap={hungMap}
           transparent
           opacity={REST.seat.feet.shadow.opacity}
           depthWrite={false}

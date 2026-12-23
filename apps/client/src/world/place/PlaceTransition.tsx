@@ -52,6 +52,7 @@ export function PlaceTransition(): React.JSX.Element | null {
   const place = usePlace((s) => s.place);
   const settle = usePlace((s) => s.settle);
   const from = usePlace((s) => s.from);
+  const sought = usePlace((s) => s.sought);
   const aboard = usePlace((s) => s.aboard);
   const goBack = usePlace((s) => s.goBack);
   /* Every arrival, and every fresh try at one, is a wait of its own. */
@@ -117,7 +118,7 @@ export function PlaceTransition(): React.JSX.Element | null {
   useEffect(() => {
     const target = heading === null ? null : targetFor(heading);
     if (target !== null)
-      fetchDoorPictures([thresholdOf(target.place, place), THRESHOLD_OF_RIDE.train]);
+      fetchDoorPictures([thresholdOf(target.place, place, heading), THRESHOLD_OF_RIDE.train]);
   }, [heading, place]);
 
   if (crossing === null && !placing) return null;
@@ -158,7 +159,9 @@ export function PlaceTransition(): React.JSX.Element | null {
       {/* What is really done fills the line, not a clock: files here and shaders built. */}
       <Threshold
         door={
-          aboard === null ? thresholdOf(place, from?.place ?? null) : THRESHOLD_OF_RIDE[aboard.kind]
+          aboard === null
+            ? thresholdOf(place, from?.place ?? null, sought)
+            : THRESHOLD_OF_RIDE[aboard.kind]
         }
         open={leaving}
         fraction={fraction}

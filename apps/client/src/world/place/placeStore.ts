@@ -67,6 +67,8 @@ export interface PlaceState {
   readonly placing: boolean;
   /** Where the player was before this place, for a door that turns out to be stuck. */
   readonly from: { readonly place: string; readonly landing: Landing } | null;
+  /** What he picked, while he is on his way to it: a shop he is put down in front of. */
+  readonly sought: string | null;
   readonly aboard: Aboard | null;
   /** Bumped to build the same place again from nothing. */
   readonly tries: number;
@@ -83,7 +85,7 @@ export interface PlaceState {
   readonly refuse: (line: string) => void;
   readonly clearRefusal: () => void;
   /** Put the player somewhere outright. The shell uses it to start at home. */
-  readonly placeAt: (place: string, landing: Landing) => void;
+  readonly placeAt: (place: string, landing: Landing, sought?: string) => void;
   /**
    * The game is being left for another screen: it opens again where he stands
    * now. No arrival, so nobody is moved by it. Between two places he stands
@@ -148,6 +150,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   crossing: null,
   placing: false,
   from: null,
+  sought: null,
   aboard: null,
   tries: 0,
   refused: null,
@@ -162,6 +165,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
     beginWorld('code');
     set({
       from: { place: get().place, landing: get().landing },
+      sought: null,
       place: portal.to,
       landing: landing ?? landingFor(portal),
       arrivals: get().arrivals + 1,
@@ -184,7 +188,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   },
 
   settle: () => {
-    set({ crossing: null, placing: false });
+    set({ crossing: null, placing: false, sought: null });
   },
 
   retry: () => {
@@ -206,11 +210,12 @@ export const usePlace = create<PlaceState>((set, get) => ({
     set({ refused: null });
   },
 
-  placeAt: (place, landing) => {
+  placeAt: (place, landing, sought) => {
     const placing = place !== get().place;
     if (placing) beginWorld('code');
     set({
       from: placing ? { place: get().place, landing: get().landing } : get().from,
+      sought: sought ?? null,
       place,
       landing,
       arrivals: get().arrivals + 1,
@@ -234,6 +239,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
       crossing: null,
       placing: false,
       from: null,
+      sought: null,
       refused: null,
     });
   },

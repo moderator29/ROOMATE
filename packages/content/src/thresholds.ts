@@ -132,8 +132,17 @@ function borrowed(place: string): ThresholdId {
  * The door a place is entered by, coming from `from`: null when he was
  * nowhere yet. Coming out of Number 14 the street is seen through that
  * house's own street door, his number over it.
+ *
+ * `sought` is what he picked in Go or on the map. A shop with no inside puts
+ * him down on the street before it, and he still sees the front he chose.
  */
-export function thresholdOf(place: string, from: string | null = null): ThresholdId {
+export function thresholdOf(
+  place: string,
+  from: string | null = null,
+  sought: string | null = null,
+): ThresholdId {
+  const chosen = place === SEED_DISTRICT && sought !== null ? entranceAt(sought) : undefined;
+  if (chosen !== undefined) return chosen;
   if (place === SEED_DISTRICT && from?.split('/').includes(OWN_HOUSE) === true) return 'street';
   return entranceAt(place) ?? FIRST_DOORS[place.split('/').at(-1) ?? ''] ?? borrowed(place);
 }

@@ -605,9 +605,9 @@
   }
 }
 
+/* Never from nothing: the key would stand empty for as long as a frame takes. */
 @keyframes offerIn {
   from {
-    opacity: 0;
     transform: translateY(6px);
   }
 }

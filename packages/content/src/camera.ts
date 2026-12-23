@@ -873,8 +873,8 @@ export const CAMERA_FOREGROUND = {
   bodyHalfWidth: 0.3,
   /** Over this share of his outline hidden, a piece goes. */
   coverGone: 0.1,
-  /** A seat with a friend on it stays whole until it hides more of him than this: his shins, not his chest. */
-  coverSatOn: 0.35,
+  /** A cupboard or a counter he is using stays until it hides more of him than this: his shins, not his chest. */
+  coverInUse: 0.35,
   /** A piece that is away is judged this much bigger all round, in metres, so it comes back only once he is clear of it. */
   coverBack: 0.12,
   /** Nothing drawn from a model stands within this of the lens, in metres. */
@@ -885,14 +885,6 @@ export const CAMERA_FOREGROUND = {
   nearBack: 0.35,
   /** Nothing whose top is under this is ever cleared, in metres: a rug, a mat, a floor mark. */
   flat: 0.12,
-  /**
-   * The piece he is using is never taken away, but if it stands over him on
-   * the lens's side it lets him show through: a sofa seen from behind, with
-   * him on it.
-   */
-  inUse: 0.42,
-  /** Only if it stands this far over where his body is, in metres: a sofa's back does, a mattress does not. */
-  inUseRise: 0.15,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 200,
 } as const;
@@ -969,4 +961,6 @@ export const CAMERA_SPEAKER = {
   settleMs: 420,
   /** Quiet for this long, in milliseconds, and the lens goes back. */
   holdMs: 1200,
+  /** The player turned the lens himself: it is his for at least this long, in milliseconds, and to the end of the talk. */
+  yieldMs: 6000,
 } as const;

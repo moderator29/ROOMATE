@@ -87,7 +87,7 @@ const WALLS: readonly WallDef[] = [
   { id: 'edge-south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.3 },
   { id: 'edge-west', from: [0, 0], to: [0, DEPTH], kind: 'low', thickness: 0.3 },
   { id: 'edge-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.3 },
-  /* Number 4: its front wall either side of the doors, and the hedges along the pavement. */
+  /* Number 4: its front wall either side of its door, the upper flat's shut one in it, and the hedges along the pavement. */
   wall(
     'number4-front-west',
     [number4.house.x[0], number4.house.front],
@@ -95,7 +95,7 @@ const WALLS: readonly WallDef[] = [
   ),
   wall(
     'number4-front-east',
-    [number4.door.x + 2.3, number4.house.front],
+    [number4.door.x + 0.7, number4.house.front],
     [number4.house.x[1], number4.house.front],
   ),
   wall('number4-side-west', [number4.house.x[0], -17], [number4.house.x[0], number4.house.front]),

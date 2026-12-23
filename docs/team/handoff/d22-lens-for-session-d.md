@@ -57,4 +57,4 @@ What the kit does not draw, the kit does not know. The box is the object in the 
 
 ## At their limit
 
-Turned round inside the room, upright, some views pass 300,000 triangles: The Mend up to 309,808, The Green Crate 312,632, Market Hall 314,368. From the door they are under it. Open: the next piece of work there takes something away first. The next thing put there must do so too.
+Turned round inside the room, upright, some views pass 300,000 triangles: The Mend up to 316,420, The Green Crate 312,628, Market Hall 314,111, Forkyard 401,675 with 212 calls. From the door they are under it. Open: the next piece of work there takes something away first. The next thing put there must do so too.

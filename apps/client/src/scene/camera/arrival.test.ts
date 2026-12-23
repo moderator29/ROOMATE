@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA_ARRIVAL } from '@roomate/content';
-import { type ArrivalClock, arrivalShare, arrivalTurn, stepArrival } from './arrival.ts';
+import { CAMERA_ARRIVAL, FLAT_3B, HOME_GROUNDS, interiorSetting } from '@roomate/content';
+import {
+  type ArrivalClock,
+  arrivalShare,
+  arrivalTurn,
+  stepArrival,
+  takesFirstLook,
+} from './arrival.ts';
 
 const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
 
 describe('the first look at him', () => {
+  it('is for rooms: on a street, facing a front door, it stood the lens in the house', () => {
+    const openAir = (id: string): boolean => interiorSetting(id).openAir === true;
+    expect(takesFirstLook(true, openAir(FLAT_3B.id), false)).toBe(true);
+    for (const { id } of Object.values(HOME_GROUNDS)) {
+      expect(takesFirstLook(true, openAir(id), false), id).toBe(false);
+    }
+    expect(takesFirstLook(true, false, true)).toBe(false);
+  });
+
   it('is no turn at all when the lens already stands a quarter to his front', () => {
     expect(arrivalTurn(45 + Q, 45)).toBeCloseTo(0, 6);
     expect(arrivalTurn(45 - Q, 45)).toBeCloseTo(0, 6);

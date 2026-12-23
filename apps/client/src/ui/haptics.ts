@@ -34,7 +34,9 @@ export type HapticKind =
   | 'open'
   | 'close'
   /** Time passing: the hour turning over. Lighter than a tap. */
-  | 'tick';
+  | 'tick'
+  /** The stick crossing into a run: one touch, barely there. */
+  | 'edge';
 
 /** The one table. Tuning numbers live here, never at a call site. */
 const PATTERN: Readonly<Record<HapticKind, readonly number[]>> = {
@@ -49,6 +51,7 @@ const PATTERN: Readonly<Record<HapticKind, readonly number[]>> = {
   open: [8],
   close: [6],
   tick: [8, 40, 8],
+  edge: [7],
 };
 
 const STORAGE_KEY = 'roomate.haptics';

@@ -19,7 +19,7 @@ const SHADE = { across: 0.92, y: 0.024, dark: 0.7, colour: '#1a100a' } as const;
 
 const place = new Matrix4();
 
-export function BodyShades(): React.JSX.Element {
+export function BodyShades({ dark = SHADE.dark }: { readonly dark?: number }): React.JSX.Element {
   const mesh = useRef<InstancedMesh>(null);
   const geometry = useMemo(() => {
     const plane = new PlaneGeometry(SHADE.across, SHADE.across);
@@ -32,10 +32,10 @@ export function BodyShades(): React.JSX.Element {
         color: SHADE.colour,
         alphaMap: shadeMap(),
         transparent: true,
-        opacity: SHADE.dark,
+        opacity: dark,
         depthWrite: false,
       }),
-    [],
+    [dark],
   );
   useEffect(
     () => () => {
@@ -51,7 +51,8 @@ export function BodyShades(): React.JSX.Element {
     for (const body of bodiesHere()) {
       if (count >= MOST) break;
       if (body.resting) continue;
-      place.makeTranslation(body.x, SHADE.y, body.z);
+      /* Where he is drawn, a step aside included, not where his walk has him. */
+      place.makeTranslation(body.x + body.aside.x, SHADE.y, body.z + body.aside.z);
       drawn.setMatrixAt(count, place);
       count += 1;
     }

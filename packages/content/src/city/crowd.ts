@@ -483,7 +483,7 @@ export const CROWD = {
      */
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
-    settlePasses: 8,
+    settlePasses: 12,
     /**
      * A gap this close to whole is whole. Without it a pair pushed exactly to
      * its gap came out a rounding error short and was pushed again, so every
@@ -914,8 +914,8 @@ export const GROUND_SHADOW = {
    * pavement, a mall's floor. The ground's own height is the caller's.
    */
   heightMetres: 0.015,
-  /** Sides on the fan. Sixteen is round at the distance it is seen from. */
-  sides: 16,
+  /** Sides on the fan: round at the distance it is seen from, and its edge is faded away. */
+  sides: 10,
   /**
    * How much of the disc is solid before the fade starts, as a fraction of
    * the radius. All fade and it reads as a smudge; none and it reads as a
@@ -1198,9 +1198,9 @@ export interface CrowdCasting {
  *
  * The trades wear the trade: whoever works the stalls is a caretaker, a
  * server or a cook (`KEEPERS_ONLY` says why not a shopkeeper), the early and night rounds are riders and meter readers, the odd
- * jobs are the caretaker. The desk crowd is spread across the three flat
- * raccoons at a low weight each, so the cast a player picks is seen on the
- * street without one of them being everywhere.
+ * jobs are the caretaker. Nobody is ever drawn as one of the player's
+ * flatmates (`isFlatmate`): a stranger with the Freeloader's face is him, in
+ * two places at once.
  *
  * A role is a job; the weights are read within it.
  */
@@ -1217,15 +1217,15 @@ export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCastin
   ],
   'desk-hours': [
     { model: 'server', weight: 2 },
-    { model: 'billpayer', weight: 2 },
-    { model: 'freeloader', weight: 2 },
-    { model: 'boss', weight: 1 },
+    { model: 'banker', weight: 2 },
+    { model: 'techbro', weight: 2 },
+    { model: 'influencer', weight: 1 },
     { model: 'meterreader', weight: 1 },
   ],
   'odd-jobs': [
     { model: 'caretaker', weight: 3 },
     { model: 'rider', weight: 2 },
-    { model: 'freeloader', weight: 1 },
+    { model: 'student', weight: 1 },
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
@@ -1259,9 +1259,9 @@ const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
   musician: 2.5,
   techbro: 3,
   banker: 2.5,
-  billpayer: 2,
-  freeloader: 2,
-  boss: 1.5,
+  billpayer: 0,
+  freeloader: 0,
+  boss: 0,
   rider: 2,
   server: 1.5,
   meterreader: 1,
@@ -1278,7 +1278,7 @@ export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map
 /**
  * Who stands behind each counter. A keeper is a named regular, so they are
  * always the same raccoon: the coffee stall is the cook, the hardware and
- * house stalls the caretaker, the dealer the boss.
+ * house stalls the caretaker, the dealer the banker.
  */
 export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
   pell: 'shopkeeper',
@@ -1289,8 +1289,8 @@ export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
   orla: 'cook',
   tam: 'server',
   bruno: 'caretaker',
-  noor: 'billpayer',
-  dace: 'boss',
+  noor: 'influencer',
+  dace: 'banker',
 };
 
 /**
@@ -1370,6 +1370,30 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * Elbow room on the pavement near the player (`world/life/elbowRoom.ts`):
+ * however people come to be there, no two bodies stand in one place.
+ */
+export const ELBOW_ROOM = {
+  /** Centre to centre, and round the player himself, who never gives way. */
+  apartM: 0.56,
+  playerM: 0.64,
+  /** Only this near him: further off nobody can tell. */
+  withinM: 14,
+  /** Seconds ahead a walker sees who is coming, and steps off their line. */
+  foreseeS: 1.1,
+  /** The furthest anybody is moved off their own way, and how fast, metres a second. */
+  mostM: 0.95,
+  stepMps: 1.5,
+  /** Somebody standing shuffles over slower than a walker steps. */
+  shuffleMps: 0.5,
+  /** With nobody near they drift back to their own way, by this time constant, and are on it within `homeM`. */
+  backS: 1.4,
+  homeM: 0.004,
+  /** Slower than this is not a step: the feet stay down. */
+  stillMps: 0.12,
+} as const;
+
+/**
  * How wide a walker goes round the camera (`world/life/sidestep.ts`): this
  * far to one side of it, eased out from `fromM` in front of it to `fullM`, held
  * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres;
@@ -1422,14 +1446,11 @@ export const PASSER_CROSSING = {
   hurry: 1.4,
   /**
    * Where the groups waiting at one kerb stand: on the right of the way over,
-   * so the ones coming the other way pass, and the second behind the first.
-   * With both taken a group walks on: they all used to wait on the one spot,
-   * seven of them inside each other at the corner by Number 14. Metres.
+   * so the ones coming the other way pass. One group at a time, for a second
+   * behind the first would stand in the clear lane (`PAVEMENT_ROOM`): with the
+   * place taken a group walks on. Metres.
    */
-  waits: [
-    { right: 0.75, back: 0 },
-    { right: 0.75, back: 1.35 },
-  ],
+  waits: [{ right: 0.75, back: 0 }],
 } as const;
 
 /**
@@ -1457,18 +1478,15 @@ export const TERRACE_SITTERS = {
  * the counter, so the player's own place in front of it stays free. Metres.
  */
 export const COUNTER_QUEUE = {
-  most: 3,
-  /** Along the front from the middle of the counter to the one being served. */
-  firstM: 0.75,
+  most: 2,
   /**
-   * The two behind stand past the counter's end, tucked in by the glass: in
-   * line with the first they filled the footway from the wall to the walkers.
+   * How far from the player's own place at the counter the first of them
+   * waits, metres: room to be served in, and out of the way of the lens,
+   * which looks past them at him.
    */
-  nextM: 1.8,
-  tuckM: 0.75,
-  spacingM: 0.7,
-  /** Nobody queues in a ruler-straight line. */
-  staggerM: 0.1,
+  fromM: 1.6,
+  /** One behind the other along the wall. */
+  spacingM: 0.8,
   drawWithinM: 60,
 } as const;
 
@@ -1559,9 +1577,9 @@ export const NUDGE_REACTION = {
 } as const;
 
 /**
- * The busy city's people furthest off, drawn as the welded far figure
- * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
- * hundred, where a figure is a dozen pixels. The coast has done this since
+ * The busy city's people furthest off, drawn as the thinned far figure
+ * (`crowdBake.ts`, `FarLite`): two hundred triangles instead of eleven
+ * hundred, where a figure is thirty pixels and less. The coast has done this since
  * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
  * the airport do it since they got busy (16 December), so more than twice
  * the people cost about the triangles the quiet street did.
@@ -1569,7 +1587,11 @@ export const NUDGE_REACTION = {
  * `fromMetres` is the distance on the high tier; a phone's tiers bring it
  * closer (`GRAPHICS_TIERS.crowdLiteM`).
  */
-export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
+export const CITY_CROWD_LITE = {
+  fromMetres: 30,
+  /** On the street, past this from the lens nobody is drawn: a dozen pixels, behind forty others. */
+  untilMetres: 48,
+} as const;
 
 /**
  * What the crowd costs, and where it stops paying full price.
@@ -1605,6 +1627,10 @@ export const CROWD_LOD = {
   nearFetchMetres: 12,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
+  /** And of the figure furthest off, over the far copy's own points (`FarLite`). */
+  liteTriangles: 240,
+  /** Somebody drawn as that one comes this much nearer before he is the far copy again, metres. */
+  liteBackM: 1.5,
   farTexturePx: 256,
   /**
    * How near the lens the far copy may be drawn, metres: it starts to go at

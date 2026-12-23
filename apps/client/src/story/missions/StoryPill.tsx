@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { StoryWay } from './StoryWay.tsx';
 import { StoryCard } from './StoryCard.tsx';
 import { StorySheet } from './StorySheet.tsx';
 
@@ -16,6 +17,7 @@ export function StoryPill(): React.JSX.Element {
           setOpen(true);
         }}
       />
+      {open ? null : <StoryWay />}
       <StorySheet
         open={open}
         onClose={() => {

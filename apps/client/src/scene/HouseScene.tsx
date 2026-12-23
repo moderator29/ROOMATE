@@ -27,14 +27,18 @@ import {
   LIGHTING,
   SURROUND,
   homeLightAt,
+  interiorSetting,
   type CameraZoom,
   type HomeLightLook,
   type InteriorDef,
   type InteriorObjectDef,
   type InteriorSetting,
 } from '@roomate/content';
-import { Apartment } from './Apartment.tsx';
+import { AIM_HEIGHT, Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
+import { useGameStore } from '../game/store.ts';
+import { LitHome } from './home/LitHome.tsx';
+import { lightStep } from './home/lightStep.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { lightHour } from '../world/winter/light.ts';
@@ -102,12 +106,12 @@ interface HouseSceneProps {
    * than the interior's own setting (`?view=villas&storey=12`).
    */
   readonly outsideSetting?: Partial<Pick<InteriorSetting, 'view' | 'storey'>> | undefined;
+  /** True for the player's own home: its light goes by the game's clock. */
+  readonly byClock?: boolean;
 }
 
 /** Where the camera stands, read every frame by the life-sim cutaway. */
 const LOOKING = new Vector3();
-/** Head height of a raccoon, metres: the height the director's aim is taken at. */
-const AIM_HEIGHT = 0.9;
 
 function CameraEye({
   eye,
@@ -205,10 +209,13 @@ export function HouseScene({
   homeLight,
   outside = 'street',
   outsideSetting,
+  byClock = false,
 }: HouseSceneProps): React.JSX.Element {
   const eye = useRef<readonly [number, number, number]>([0, 0, 0]);
   const lookAt = useRef<readonly [number, number]>([0, 0]);
-  const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
+  /* At home the light goes by the game's own clock, in steps too small to see. */
+  const told = useGameStore((s) => (byClock ? lightStep(s.clock.minuteOfDay / 60) : null));
+  const hour = hours ?? devNumber('hours') ?? told ?? DEFAULT_HOUR;
   const fallback =
     interior.id === FLAT_3B.id
       ? DEFAULT_FOCUS
@@ -251,10 +258,12 @@ export function HouseScene({
 
   const { settings } = useGraphicsTier();
   /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
+  const lit =
+    interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light });
+  /* The sky over a lit home is the street's own: night comes early in winter, inside and out. */
+  const skyHour = interior.light === undefined ? hour : lightHour(hour);
   const ownLight =
-    interior.shell === undefined
-      ? {}
-      : { fillScale: homeLightAt(interior.shell, lightHour(hour)).fill, sunScale: 0 };
+    lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
@@ -298,7 +307,7 @@ export function HouseScene({
           December: a room alone in grey is "another planet". */}
       {outside === 'own' ? null : (
         <SunRig
-          hours={hour}
+          hours={skyHour}
           centre={centre}
           haze={SURROUND.haze}
           voidProbe={devVoidProbe()}
@@ -310,6 +319,16 @@ export function HouseScene({
       {homeLight === undefined ? null : (
         <HomeLights look={homeLight} objects={interior.objects} centre={centre} />
       )}
+      {homeLight !== undefined ||
+      interior.light === undefined ||
+      interior.shell !== undefined ? null : (
+        <LitHome
+          home={interior}
+          light={interior.light}
+          focusRef={focusRef ?? stillFocus}
+          hour={lightHour(hour)}
+        />
+      )}
       {director ? <CameraEye eye={eye} aim={lookAt} /> : null}
       {director ? null : (
         <CameraRig
@@ -320,6 +339,7 @@ export function HouseScene({
           plan={plan}
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
+          openAir={interiorSetting(interior.id).openAir === true}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
         />
@@ -334,7 +354,7 @@ export function HouseScene({
       <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
       {outside === 'own' ? null : (
         <ModelBoundary name="interior light" fade={false}>
-          <InteriorRender hour={hour} focus={aim} />
+          <InteriorRender hour={skyHour} focus={aim} />
         </ModelBoundary>
       )}
       <PropEnvironment />
@@ -346,7 +366,7 @@ export function HouseScene({
             cityWindows={homeLight?.cityWindows ?? 1}
           />
         ) : (
-          <Surround interior={interior} hour={hour} override={outsideSetting} />
+          <Surround interior={interior} hour={lightHour(hour)} override={outsideSetting} />
         )}
         {outside === 'own' ? null : (
           <Apartment

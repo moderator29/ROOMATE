@@ -16,11 +16,12 @@ import {
   homeLightAt,
   lampAt,
   ROOM_LAMPS_DRAWN,
-  type HomeShell,
+  type HomeLight,
   type InteriorRoomDef,
 } from '@roomate/content';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useStillShadows } from '../../render/useStillShadows.ts';
+import { setWallLight } from '../lighting/placeLight.ts';
 import { setPoolsPainted } from '../props/materials.ts';
 
 /** Metres the key's shadow is drawn either side of the room's middle. */
@@ -32,10 +33,13 @@ export function HomeLamps({
   shell,
   room,
   hour,
+  drawn = ROOM_LAMPS_DRAWN,
 }: {
-  readonly shell: HomeShell;
+  readonly shell: { readonly light: HomeLight };
   readonly room: InteriorRoomDef;
   readonly hour: number;
+  /** How many lamps this home has room for: one number for all of its rooms. */
+  readonly drawn?: number;
 }): React.JSX.Element {
   useEffect(() => {
     setPoolsPainted(false);
@@ -50,7 +54,11 @@ export function HomeLamps({
     };
   }, [scene]);
   const { homeShadowMapSize } = useGraphicsTier().settings;
-  const { key, reflection } = homeLightAt(shell, hour);
+  const { key, reflection, onBodies } = homeLightAt(shell, hour);
+  useEffect(() => {
+    setWallLight(scene, onBodies ?? null);
+    return () => setWallLight(scene, null);
+  }, [scene, onBodies]);
   const [x, z] = shell.light.covers?.[room.id]?.at ?? [
     (room.x[0] + room.x[1]) / 2,
     (room.z[0] + room.z[1]) / 2,
@@ -70,8 +78,8 @@ export function HomeLamps({
   }, [across, below, above]);
 
   const wanted = useMemo(
-    () => shell.light.lamps.filter((lamp) => lamp.room === room.id).slice(0, ROOM_LAMPS_DRAWN),
-    [shell, room.id],
+    () => shell.light.lamps.filter((lamp) => lamp.room === room.id).slice(0, drawn),
+    [shell, room.id, drawn],
   );
   const lit = useRef(wanted);
   const bulbs = useRef<(PointLight | null)[]>([]);
@@ -134,7 +142,7 @@ export function HomeLamps({
         shadow-normalBias={0.025}
         shadow-radius={1.4}
       />
-      {Array.from({ length: ROOM_LAMPS_DRAWN }, (_, i) => (
+      {Array.from({ length: drawn }, (_, i) => (
         <pointLight
           key={i}
           ref={(bulb) => {

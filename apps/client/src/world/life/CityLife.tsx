@@ -47,7 +47,10 @@ import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
 import { createArrivalRoom } from './arrivalRoom.ts';
+import { createElbowRoom } from './elbowRoom.ts';
 import { createCounterQueue } from './counterQueue.ts';
+import { createClearLane } from './clearLane.ts';
+import { streetWallPlaces } from './streetWallPlaces.ts';
 import { createRoundLens } from './sidestep.ts';
 import { createNudges } from './nudge.ts';
 import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
@@ -100,6 +103,8 @@ interface CityLifeProps {
   readonly signalClockRef?: { current: number };
   /** Raccoons on bikes, drawn by the crowd (`rideLink.ts`). */
   readonly ride?: RideLink;
+  /** What shops have put out on the pavement, district metres: nobody stands in it. */
+  readonly putOut?: readonly Bounds[];
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -124,6 +129,8 @@ function asCrowdVehicles(boxes: readonly Bounds[], out: CrowdVehicle[]): CrowdVe
   return out;
 }
 
+const NOTHING_OUT: readonly Bounds[] = [];
+
 function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
   return new Map(state.citizens.map((citizen) => [citizen.id, citizen.role.id]));
 }
@@ -141,6 +148,7 @@ export function CityLife({
   ride,
   breathe = false,
   snowCrew = false,
+  putOut = NOTHING_OUT,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const lite = useCrowdLite();
@@ -194,7 +202,12 @@ export function CityLife({
     [layout, ground],
   );
   const queueNear = useRef<CrowdPerson[]>([]);
+  const lane = useMemo(
+    () => createClearLane(streetWallPlaces(layout, ground, crossings, putOut)),
+    [layout, ground, crossings, putOut],
+  );
   const room = useMemo(() => createArrivalRoom(), []);
+  const elbows = useMemo(() => createElbowRoom(ground), [ground]);
   const roundLens = useMemo(() => createRoundLens(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
@@ -287,8 +300,12 @@ export function CityLife({
     for (const person of crewNear.current) all.push(person);
     for (const person of sittersNear.current) all.push(person);
     for (const person of queueNear.current) all.push(person);
+    /* Whoever has stopped stands by the wall, and two can always walk past. */
+    lane.step(all, dt);
     /* Nobody on the spot he lands on. */
     room.step(all, viewerRef.current, LOOK, dt, useWorldLoad.getState().stage === 'ready');
+    /* Nor two of them in one place. */
+    elbows.step(all, viewerRef.current, givenRoom(cast.current), frozen ? 0 : dt);
     /* And nobody walks through the camera. */
     roundLens.step(all, camera.position, LOOK, dt);
     reportCharacters(presence, all);

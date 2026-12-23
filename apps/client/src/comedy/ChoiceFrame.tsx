@@ -9,10 +9,13 @@
  * they move, and gives the whole picture back when he has answered.
  */
 
-import { useRef, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
-import { useGameStore } from '../game/store.ts';
+import { SPEECH_TIMING } from '@roomate/content';
+import { useGameStore, type AgentView } from '../game/store.ts';
+import { playerBody } from '../scene/cameraView.ts';
+import { speaking } from '../scene/camera/speakerTurn.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
 import { WHOLE, sceneRoom, shotOf, type Rect, type Shot } from './choiceShot.ts';
 import { cardOwed } from './cardOwed.ts';
@@ -25,6 +28,8 @@ const BODY = { feet: 0, chin: 1, crown: 1.7, half: 0.4 } as const;
 /** How fast the shot arrives and leaves: most of the way in a third of a second. */
 const EASE = 7;
 const SETTLED = 0.5;
+/** Slower than this, in metres a second, he has stopped. */
+const STANDING = 0.1;
 
 const point = new Vector3();
 
@@ -69,6 +74,26 @@ function noteWhereHeIs(card: Element | null, him: Rect | null): void {
   card.dataset['playerBox'] = [him.left, him.top, him.right, him.bottom].map(Math.round).join(' ');
 }
 
+/**
+ * Who the picture is to have in it beside the player: the last of the others
+ * to have spoken in a scene, whoever is answering him, or the one he has
+ * stopped beside and is offered a word with.
+ */
+function lastToSpeak(): AgentView | undefined {
+  const id = useComedyView
+    .getState()
+    .bubbles.filter((one) => !isSelf(one.actorId))
+    .at(-1)?.actorId;
+  const { agents, spokeTo, pair, action } = useGameStore.getState();
+  const answering =
+    spokeTo !== null && performance.now() - spokeTo.at < SPEECH_TIMING.holdSeconds * 1000
+      ? spokeTo.id
+      : undefined;
+  const beside = playerBody.speed < STANDING && action === null ? pair?.id : undefined;
+  const who = id ?? answering ?? beside;
+  return who === undefined ? undefined : agents.find((one) => one.id === who);
+}
+
 export function ChoiceFrame({
   focusRef,
 }: {
@@ -78,7 +103,21 @@ export function ChoiceFrame({
   const size = useThree((s) => s.size);
   const shot = useRef<Shot>(WHOLE);
 
+  useEffect(
+    () => () => {
+      speaking.id = null;
+    },
+    [],
+  );
+
   useFrame(({ camera }, delta) => {
+    /* The lens turns to him (`scene/camera/speakerTurn.ts`). */
+    const agent = lastToSpeak();
+    speaking.id = agent?.id ?? null;
+    if (agent !== undefined) {
+      speaking.x = agent.x;
+      speaking.z = agent.z;
+    }
     if (!(camera instanceof PerspectiveCamera)) return;
     /* The first morning has a shot of its own for the question. */
     const directed = useShowcase.getState().run?.play.kind === 'breakfast';
@@ -90,11 +129,6 @@ export function ChoiceFrame({
     if (owed) {
       const [x, , z] = focusRef.current;
       const his = onScreen(camera, size, x, z, BODY.feet);
-      const other = useComedyView
-        .getState()
-        .bubbles.filter((one) => !isSelf(one.actorId))
-        .at(-1)?.actorId;
-      const agent = useGameStore.getState().agents.find((one) => one.id === other);
       const theirs =
         agent === undefined ? null : onScreen(camera, size, agent.x, agent.z, BODY.chin);
       if (his !== null) {

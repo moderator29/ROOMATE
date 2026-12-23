@@ -34,7 +34,7 @@ export function bitById(id: string): BitDef | undefined {
 export * from './perform.js';
 export * from './script.js';
 export { GATE_SCENE } from './gateScene.js';
-export { STREET_SCENE, type StreetSceneDef } from './streetScene.js';
+export { STREET_SCENE, streetScenePassing, type StreetSceneDef } from './streetScene.js';
 export * from './soundCues.js';
 export * from './voices.js';
 export * from './voiceover.js';

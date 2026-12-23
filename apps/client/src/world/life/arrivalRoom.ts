@@ -2,7 +2,9 @@
  * Room to arrive in. When the player is put down on a street, whoever the
  * crowd already had on that spot, or between him and the lens behind him, is
  * not drawn until he has walked off and left them well behind; everybody else
- * carries on, and steps round him as they pass (`roundPlayer`).
+ * carries on, and steps round him as they pass (`roundPlayer`). A shop's
+ * keeper and whoever is in its queue stay: he lands at a counter to be
+ * served, and a shop with nobody in it looks shut.
  */
 
 import type { CrowdPerson } from '@roomate/sim';
@@ -14,6 +16,8 @@ import type { CrowdPerson } from '@roomate/sim';
  * nobody comes up from behind the lens either, so the first picture is his.
  */
 export const ARRIVAL_ROOM = { clearM: 7, spotM: 1.6, holdS: 8, returnM: 16, jumpM: 6 } as const;
+
+const atTheCounter = ({ id }: CrowdPerson): boolean => /^(keeper-|queue:)/.test(id);
 
 export interface ArrivalRoom {
   /** Takes the kept-back out of `people`, in place. */
@@ -45,6 +49,7 @@ export function createArrivalRoom(): ArrivalRoom {
         kept.clear();
         since = 0;
         for (const person of people) {
+          if (atTheCounter(person)) continue;
           const ahead = (person.x - viewer.x) * look.x + (person.z - viewer.z) * look.z > 0;
           /* Somebody a few steps in front of him is the welcome, not in the way. */
           if (far(person) < (ahead ? ARRIVAL_ROOM.spotM : ARRIVAL_ROOM.clearM)) kept.add(person.id);

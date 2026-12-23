@@ -33,6 +33,8 @@ const P = STREET_MOTION.birds;
 /* The bird is modelled 0.32 m long and scaled to `sizeM`. */
 const SCALE = P.sizeM / 0.32;
 const WING_M = 0.27;
+/** Past this a bird is under five pixels on a phone, and the flock is not drawn, metres. */
+const SEEN_M = 40;
 
 /**
  * Marks every vertex of `geometry` with its wing weight and a shade (the
@@ -222,12 +224,17 @@ export function Pigeons({
     };
   }, [mesh]);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (mesh === null) return;
     time.value += Math.min(delta, 0.1);
     stepFlocks(flocks, [viewerRef.current], time.value, delta);
     const flight = mesh.geometry.getAttribute('instanceFlight');
     if (!(flight instanceof InstancedBufferAttribute)) return;
+    const { x, z } = camera.position;
+    mesh.visible = flocks.some(({ birds }) =>
+      birds.some((bird) => Math.hypot(bird.x - x, bird.z - z) < SEEN_M),
+    );
+    if (!mesh.visible) return;
     let i = 0;
     for (const flock of flocks) {
       for (const bird of flock.birds) {

@@ -21,11 +21,11 @@ export function useFirstMinute(): void {
   const staging = useShowcase((s) => s.run !== null);
   const inSight = useRoomInSight();
   const seen = inSight && !staging;
-  /* Sent somewhere already: what it is, and the way out, are his at once. */
-  const sent = useStorySave((s) => s.story.active !== null);
   const [seconds, setSeconds] = useState(0);
+  /* An errand he has been sent on is never kept from him. */
+  const sent = useStorySave((s) => s.story.active !== null);
   const toCome = partsToCome(step, seconds)
-    .filter((part) => !(sent && part === 'errand'))
+    .filter((part) => part !== 'errand' || !sent)
     .join(' ');
   const resting = useResting();
   const waiting = toCome !== '' && seen && !resting;

@@ -133,6 +133,9 @@ import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
+import { lampsOn } from '../world/visits/lampsOn.ts';
+import { callOn } from '../world/visits/callOn.ts';
+import { HostAtHome } from '../world/visits/HostAtHome.tsx';
 import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
 import { DeskKiosks } from '../world/activity/DeskKiosks.tsx';
 import {
@@ -285,7 +288,6 @@ export function FlatGame({
   const playerIn = usePlayerIn(true);
   useEffect(() => (playerIn ? warmStreet() : undefined), [playerIn]);
   // Which thumb steers, from the player's own settings.
-  const stickSide = useProfile((s) => s.settings.stickSide);
 
   const place = usePlace((s) => s.place);
   const landing = usePlace((s) => s.landing);
@@ -769,6 +771,17 @@ export function FlatGame({
         take(portal, performance.now());
         return;
       }
+      const cross = (): void => {
+        take(portal, performance.now(), landingFor(portal));
+      };
+      /* A friend's front door is knocked at, and opened by whoever lives there. */
+      const caller = {
+        who: characterId,
+        clock: () => useGameStore.getState().clock,
+        refuse,
+        enter: cross,
+      };
+      if (callOn(portal, interior, caller)) return;
       // The crossing itself is heard in `PlaceTransition`: a door, a stair, a lift.
       /*
        * Where a crossing lands is `landingFor`'s business, street or not.
@@ -784,7 +797,7 @@ export function FlatGame({
        * only when its doors open on the chosen floor (`OvernightLiftRide`).
        */
       if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
-      take(portal, performance.now(), landingFor(portal));
+      cross();
     },
     [take, refuse, inMend, pushToast, interior, characterId],
   );
@@ -870,6 +883,7 @@ export function FlatGame({
               interior={interior}
               extras={scenery}
               director={showcaseOn}
+              byClock={inFlat}
               underCeiling={showing !== 'kitchen-3am'}
               {...(showcaseOn && showing === 'kitchen-3am'
                 ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME }
@@ -880,6 +894,7 @@ export function FlatGame({
                     : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
+              {...lampsOn(place, interior, sceneHour)}
             >
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
@@ -1007,6 +1022,7 @@ export function FlatGame({
                   ) : null}
                   <DeskKiosks place={place} />
                   <LandlordPeople place={place} />
+                  <HostAtHome key={arrivals} place={place} visitor={motion} />
                   <RoomTone motion={motion} />
                 </>
               )}
@@ -1163,7 +1179,7 @@ export function FlatGame({
           )}
         </Live>
         {/* On a train or a flight there is nowhere to walk. */}
-        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} side={stickSide} />}
+        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} />}
         {inFlat ? <ShowcaseOverlay room={interior} /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />

@@ -36,6 +36,11 @@ const WearGrid = lazy(async () => {
   return { default: module.WearGrid };
 });
 
+const GarmentSheet = lazy(async () => {
+  const module = await import('./GarmentSheet.tsx');
+  return { default: module.GarmentSheet };
+});
+
 const FaceSheet = lazy(async () => {
   const module = await import('./FaceSheet.tsx');
   return { default: module.FaceSheet };
@@ -116,6 +121,14 @@ export function DevRoutes({
           from={query.get('from') ?? 'front'}
           only={query.get('only') ?? ''}
         />
+      </Suspense>
+    );
+  }
+
+  if (query.has('garments')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <GarmentSheet query={query} />
       </Suspense>
     );
   }

@@ -1,10 +1,12 @@
 import { cx } from './cx.ts';
-import { feedback } from './feedback.ts';
 import { Button } from './Button.tsx';
 import styles from './CoachMark.module.css';
 
 /** Where the card sits, and which way its pointer leans. */
 export type CoachAnchor = 'joystick' | 'actions' | 'needs' | 'quest' | 'pause' | 'centre';
+
+/** The anchors whose card stands under the top bar. */
+const UNDER_THE_BAR: readonly CoachAnchor[] = ['needs', 'quest', 'pause'];
 
 export interface CoachMarkProps {
   readonly title: string;
@@ -45,28 +47,31 @@ export function CoachMark({
       data-world-rest=""
       data-leaving={leaving ? '' : undefined}
     >
-      <div className={styles.card} role="status">
+      {/* One hanging from the top bar is a part of it, to the bubbles under it. */}
+      <div
+        className={styles.card}
+        role="status"
+        data-top-strip={UNDER_THE_BAR.includes(anchor) ? '' : undefined}
+      >
         <span className={styles.pointer} aria-hidden />
         <p className={styles.heading}>{title}</p>
         <p className={styles.line}>{line}</p>
         <div className={styles.foot}>
           {skipLabel === undefined || onSkip === undefined ? null : (
-            <button
-              type="button"
-              className={styles.skip}
-              /* Backing out of the tour is still an answer. */
-              onClick={() => {
-                feedback('cancel');
-                onSkip();
-              }}
-              data-testid="coach-skip"
+            /* Backing out of the tour is still an answer. */
+            <Button
+              size="l"
+              variant="secondary"
+              feedback="cancel"
+              onClick={onSkip}
+              testId="coach-skip"
             >
               {skipLabel}
-            </button>
+            </Button>
           )}
           {actionLabel === undefined || onAction === undefined ? null : (
             /* Ink, not gold: the gold on the screen is the thing to do in the room. */
-            <Button size="s" variant="secondary" onClick={onAction} testId="coach-action">
+            <Button size="l" variant="secondary" onClick={onAction} testId="coach-action">
               {actionLabel}
             </Button>
           )}

@@ -8,7 +8,7 @@
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
@@ -64,6 +64,7 @@ import {
   REST,
   LOOK_SCALE,
   STRIDES,
+  HEAD_ACTS,
   GAIT_FEEL,
   CARRY_WEIGHT,
   GAIT_MANNER,
@@ -84,6 +85,7 @@ import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnviro
 import { CharacterSunburn } from './lighting/characterEnv.ts';
 import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { speaking } from './camera/speakerTurn.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
@@ -110,28 +112,22 @@ import {
   isAuthoredClip,
   type MoodPosture,
 } from '@roomate/content';
-import { authoredClips } from './clips/authorClips.ts';
+import { authoredClips, workOutAhead } from './clips/authorClips.ts';
 import { onTheMark } from './clips/onTheMark.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
-import { CarriedThing } from './CarriedThing.tsx';
+import { CarriedThing, type Load } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
 import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
+import { bodyReady } from './bodyReady.ts';
 import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import {
-  applyFade,
-  cornerFade,
-  occlusionFade,
-  ownMaterials,
-  playCameraLive,
-  solidity,
-} from './nearFade.ts';
+import { applyFade, occlusionFade, ownMaterials, playCameraLive, solidity } from './nearFade.ts';
 import { playerBody } from './cameraView.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
@@ -139,7 +135,7 @@ import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
-import { keepForegroundAt } from './camera/foregroundFade.ts';
+import { keepForegroundAt, keepSeatOf } from './camera/foregroundFade.ts';
 import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
@@ -201,7 +197,6 @@ import { createFoot, reachFoot, stepFoot, type FootAim, type StepWindow } from '
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
 const playerChest = new Vector3();
-const onScreen = new Vector3();
 
 /**
  * Getting into bed or down onto a seat, as the outer rig stages it
@@ -235,7 +230,10 @@ function GlbRig({
   framed = false,
   sit = null,
   aside,
+  load,
 }: {
+  /** Where his paws go round what he carries in both arms (`CarriedThing.tsx`), in his own space. */
+  readonly load?: Load | undefined;
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
   /** Never faded either, but not the player: a film's actors, framed on purpose. */
@@ -260,6 +258,8 @@ function GlbRig({
   const camera = useThree((state) => state.camera);
   const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
+  /* His skin is got ready between frames, not on the one he comes in on. */
+  use(bodyReady(gltf.scene));
   const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
@@ -274,6 +274,9 @@ function GlbRig({
     ],
     [characterId, gltf.animations, gltf.scene],
   );
+  useEffect(() => {
+    if (player) workOutAhead(clips);
+  }, [player, clips]);
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
   /** The clip he stands at rest in, his own (`clips/standing.ts`). */
@@ -381,6 +384,7 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  const armsRound = useRef<readonly [Vector3, Vector3]>([new Vector3(), new Vector3()]);
   /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
   const handheld = useMemo(
     () => (arms.length === 2 ? new HandheldDriver(arms, buildProp, FACE_RIGS[characterId]) : null),
@@ -508,11 +512,11 @@ function GlbRig({
     applyYoung(youngRig, young ? 1 : 0);
 
     /*
-     * A ghost while he stands between the camera and the player, solid
-     * otherwise (`nearFade.ts`). The chest is the measuring point, the same
+     * Not drawn while his back is across the lens, whole otherwise
+     * (`nearFade.ts`). The chest is the measuring point, the same
      * height the cutaway tube aims at. The player is where that tube points,
      * or, out of doors where there is none, where his body was last drawn:
-     * without that nobody on a street ever faded, and a passer-by stood
+     * without that nobody on a street ever went, and a passer-by stood
      * across the whole picture.
      */
     group.getWorldPosition(nearPoint);
@@ -526,20 +530,15 @@ function GlbRig({
           ? playerChest.set(playerBody.x, playerBody.y + CUTAWAY.eye, playerBody.z)
           : null;
     /*
-     * Only someone standing in the way fades. The player never does, and
+     * Only someone standing in the way goes. The player never does, and
      * nobody in bed or on his way in or out of one does: a sleeper is below
      * every line of sight, and going to bed is the thing being watched.
      */
     const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
-    /* And nobody near the lens stands behind a thumb (`cornerFade`). */
-    onScreen.copy(nearPoint).project(camera);
     const playCamera = playCameraLive();
-    const wantedSolid = solidity(
-      !player && !framed && !inBed,
-      playCamera,
-      fromCamera,
-      () => occlusionFade(camera.position, nearPoint, focus),
-      () => cornerFade(onScreen, fromCamera, document.documentElement.dataset.hud !== 'hidden'),
+    const mayGo = !player && !framed && !inBed && speaking.framed !== characterId;
+    const wantedSolid = solidity(mayGo, playCamera, fromCamera, () =>
+      occlusionFade(camera.position, nearPoint, focus, solid.current < 0.5),
     );
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
     solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;
@@ -549,6 +548,7 @@ function GlbRig({
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
+      if (!player) perfStats.others[characterId] = { x: nearPoint.x, z: nearPoint.z };
     }
 
     /* On the first frame his clip has posed, and again if he grows up (`firstPlaced.ts`). */
@@ -715,6 +715,8 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
+      headActs: (HEAD_ACTS as readonly string[]).includes(current.current),
+      standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
       acting: (motion.current.talk ?? 0) > 0.05 || gesture.current !== null,
       posture: easePosture(
@@ -836,7 +838,7 @@ function GlbRig({
       const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
       if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
     }
-    const grip = motion.current.grip ?? null;
+    const grip = motion.current.grip ?? pawsRound(load, lean.current, armsRound.current);
     gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
     if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
       lean.current?.updateMatrixWorld(true);
@@ -1460,6 +1462,32 @@ const spotAt = new Vector3();
 const spotTo = new Vector3();
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
 
+/** Where in the world his paws go round what he carries, written into `out`; null with his arms empty. */
+function pawsRound(
+  load: Load | undefined,
+  lean: Group | null,
+  out: readonly [Vector3, Vector3],
+): readonly [Vector3, Vector3] | null {
+  const at = load?.current ?? null;
+  const him = lean?.parent ?? null;
+  if (at === null || him === null) return null;
+  him.updateWorldMatrix(true, false);
+  out[0].copy(at[0]).applyMatrix4(him.matrixWorld);
+  out[1].copy(at[1]).applyMatrix4(him.matrixWorld);
+  return out;
+}
+
+/** Only standing there, with nothing in his arms or under them: his shoulders may follow a look. */
+function onlyStanding(clip: string, motion: Motion): boolean {
+  const { rest, grip, action } = motion;
+  return (
+    (clip === 'idle' || isStandClip(clip)) &&
+    (rest ?? null) === null &&
+    (grip ?? null) === null &&
+    action === null
+  );
+}
+
 /** A seat he steps up to and sits down on: not a car's, and not one his legs lie out along. */
 function staysOnFeet(seat: RestFrame): boolean {
   return seat.pose === 'sit' && seat.exact !== true && seat.front !== 'along';
@@ -1564,6 +1592,7 @@ export function CharacterRig({
   const playerShown = usePlayerShown(player);
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
+  const load: Load = useRef(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
   const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0, tail: 0 });
   const moment = useMemo(createBedMoment, []);
@@ -1874,6 +1903,7 @@ export function CharacterRig({
     [characterId, makesWay, motion],
   );
   useEffect(() => bodyHere(spot), [spot]);
+  useEffect(() => () => keepSeatOf(spot, null), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
   /** Up on the pavement or down on the road (`walk/ground.ts`). */
@@ -1940,6 +1970,9 @@ export function CharacterRig({
     }
     const k = settled.current;
     const tipper = buildGroup.current;
+
+    /* What he sits on is not cleared from in front of the lens with him on it. */
+    if (!player) keepSeatOf(spot, seat === null || k <= 0.001 ? null : seat.origin);
 
     if (seat === null || k <= 0.001) {
       anchor.current = null;
@@ -2420,13 +2453,14 @@ export function CharacterRig({
             framed={framed}
             sit={sit}
             aside={spot.aside}
+            load={load}
           />
           {/*
             What is in his paws waits for the paws: inside the boundary, so a
             can or a jar never hangs in the air while the body is loading.
           */}
           {carrying === undefined || carrying.length === 0 || !mounted ? null : (
-            <CarriedThing root={buildGroup.current} lines={carrying} />
+            <CarriedThing root={buildGroup.current} lines={carrying} load={load} />
           )}
           {/*
             What he wears comes with him, never before him: outside the

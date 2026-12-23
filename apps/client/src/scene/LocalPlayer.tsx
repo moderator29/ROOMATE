@@ -16,6 +16,7 @@ import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
+import { brakedSinceLift, stillSteered } from '../input/lift.ts';
 import type { InputSource } from '../input/useInput.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { playerBody, playerFacing } from './cameraView.ts';
@@ -123,6 +124,8 @@ const VEHICLE_NEAR_M = 3;
 /** A player in a seat is not standing anywhere a vehicle could hit. */
 const NOBODY: readonly never[] = [];
 
+const AT_REST = { x: 0, z: 0, run: false } as const;
+
 export function LocalPlayer({
   characterId,
   start,
@@ -215,11 +218,14 @@ export function LocalPlayer({
      * put at the door he will step out of, standing still, and the rig is
      * given the seat to settle onto.
      */
+    const intent = ride === null ? input.read() : null;
+    const resting = intent !== null && intent.x === 0 && intent.z === 0;
+    if (!resting) stillSteered();
     const walked = ride
       ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
       : stepMovement(
-          state.current,
-          input.read(),
+          resting ? brakedSinceLift(state.current, performance.now(), dt) : state.current,
+          intent ?? AT_REST,
           dt,
           /* Vehicles are solid too: nobody walks through a car or a van. */
           withVehicles(

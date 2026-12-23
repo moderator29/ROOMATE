@@ -17,7 +17,17 @@
  */
 
 import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
-import { ball, box, cone, cylinder, lightPool, round, type Part, type Vec3 } from '../shapes.tsx';
+import {
+  ball,
+  box,
+  cone,
+  cylinder,
+  lathe,
+  lightPool,
+  round,
+  type Part,
+  type Vec3,
+} from '../shapes.tsx';
 import { glowOf } from '../warmth.ts';
 
 /** A tapered leg, the same one the flat's own furniture stands on. */
@@ -500,40 +510,88 @@ export function beanbag(o: InteriorObjectDef): Part[] {
   ];
 }
 
+/** Tongues of fire: where across the mouth, how far in, how tall and how wide (metres), and the colour. */
+const TONGUES = [
+  [-0.16, 0.02, 0.17, 0.042, '#f2701d'],
+  [-0.08, -0.02, 0.25, 0.05, '#f6851f'],
+  [0.0, 0.01, 0.3, 0.055, '#f79a2a'],
+  [0.09, -0.02, 0.23, 0.048, '#f6851f'],
+  [0.16, 0.02, 0.15, 0.04, '#f2701d'],
+  [-0.05, 0.05, 0.15, 0.03, '#ffd98a'],
+  [0.04, 0.05, 0.18, 0.032, '#ffe6a8'],
+] as const;
+
+/** One tongue: full at the waist, drawn to a point, its foot held still while the tip licks (`burning`). */
+function tongue(at: Vec3, tall: number, wide: number, colour: string): Part {
+  return lathe(
+    colour,
+    at,
+    [
+      [0.004, 0],
+      [wide * 0.8, tall * 0.12],
+      [wide, tall * 0.3],
+      [wide * 0.62, tall * 0.6],
+      [wide * 0.22, tall * 0.85],
+      [0.001, tall],
+    ],
+    { sides: 9, surface: 'flame' },
+  );
+}
+
 /**
- * Venue sheet cell 16 — the fireplace.
+ * Venue sheet cell 16: the fireplace.
  *
- * A brick surround with a pale mantel, a hood and a chimney, and a fire in
- * the opening. The fire is painted light like everything else that burns in
- * this game: three warm masses and the pool they throw on the floor.
+ * A surround with a pale mantel, a hood and a chimney, and a real opening
+ * with a fire laid in it: a grate, three logs, embers, and flames that move
+ * with the room's own clock.
  */
 export function fireplace(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const mantel = h * 0.52;
   const mouth = w * 0.44;
+  const jamb = (w - mouth) / 2;
+  const sill = 0.14;
+  const lintel = mantel * 0.8;
+  const back = -d / 2 + 0.05;
+  const fire = d * 0.16;
+  /* The fire keeps its shape in a small opening: it is laid for one 0.45 m high. */
+  const size = Math.min(1, (lintel - sill) / 0.42);
   return [
-    box(PROPS.pot, [0, mantel / 2, 0], [w, mantel, d]),
-    box(PALETTE.trimWhite, [0, 0.07, 0], [w + 0.08, 0.14, d + 0.06]),
+    ...[-1, 1].map((side) =>
+      box(PROPS.pot, [side * (mouth / 2 + jamb / 2), mantel / 2, 0], [jamb, mantel, d]),
+    ),
+    box(PROPS.pot, [0, (lintel + mantel) / 2, 0], [mouth, mantel - lintel, d]),
+    box(PROPS.charcoal, [0, mantel / 2, back], [mouth, mantel, 0.1]),
+    box(PALETTE.trimWhite, [0, 0.07, 0], [w + 0.08, sill, d + 0.06]),
     box(PALETTE.trimWhite, [0, mantel + 0.05, 0], [w + 0.1, 0.1, d + 0.08]),
     // The hood and the chimney over it, stepping back as they rise.
     box(PROPS.pot, [0, mantel + h * 0.18, -d * 0.06], [w * 0.72, h * 0.22, d * 0.86]),
     box(PROPS.charcoal, [0, h - 0.06, -d * 0.1], [w * 0.4, 0.12, d * 0.7]),
     box(PROPS.charcoal, [0, h * 0.86, -d * 0.1], [w * 0.34, h * 0.14, d * 0.6]),
-    // The opening, and the fire in it.
-    box(PALETTE.shadow, [0, mantel * 0.44, d / 2 - 0.04], [mouth, mantel * 0.6, 0.1]),
-    box(PROPS.charcoal, [0, mantel * 0.18, d / 2 - 0.02], [mouth - 0.04, 0.06, 0.1]),
-    ball(PALETTE.accent, [0, mantel * 0.34, d / 2 - 0.04], mouth * 0.3, {
-      surface: 'glow',
-      scale: [1, 1.3, 0.5],
-    }),
-    ball(PROPS.glowWarm, [-mouth * 0.2, mantel * 0.3, d / 2 - 0.04], mouth * 0.17, {
-      surface: 'glow',
-      scale: [1, 1.2, 0.5],
-    }),
-    ball(PROPS.glowWarm, [mouth * 0.22, mantel * 0.31, d / 2 - 0.04], mouth * 0.15, {
-      surface: 'glow',
-      scale: [1, 1.2, 0.5],
-    }),
+    // The grate, the logs on it, and the embers under them.
+    box(PROPS.charcoal, [0, sill + 0.015, fire], [mouth - 0.08, 0.03, d * 0.46]),
+    ...(
+      [
+        [-0.05, 0.045, -0.05, 0.14],
+        [0.06, 0.045, 0.05, -0.16],
+        [0.01, 0.11, 0, 0.05],
+      ] as const
+    ).map(([x, y, z, turn]) =>
+      cylinder('#5a4030', [x, sill + 0.03 + y * size, fire + z], [0.04, 0.045, 0.42], {
+        turn: [0, turn, Math.PI / 2],
+      }),
+    ),
+    ...Array.from({ length: 9 }, (_, i) =>
+      ball(
+        i % 2 === 0 ? '#ff7a2e' : '#d8401a',
+        [-0.2 + i * 0.05, sill + 0.04, fire + ((i % 3) - 1) * 0.05],
+        0.026,
+        { surface: 'flame', scale: [1, 0.6, 1] },
+      ),
+    ),
+    ...TONGUES.map(([x, z, tall, wide, colour]) =>
+      tongue([x, sill + 0.06, fire + z], tall * size, wide, colour),
+    ),
     ...lightPool(glowOf(o), [0, -(o.elevation ?? 0) + 0.015, d * 0.8], w * 1.1),
   ];
 }

@@ -587,8 +587,10 @@ export function createPassers(
       waiting && group.size > 1 ? { id: ids[0] ?? '', members: [...ids].sort() } : undefined;
     for (let m = 0; m < group.size; m += 1) {
       const id = ids[m] ?? '';
-      const side = group.size === 1 ? 0 : m === 2 ? 0 : m === 0 ? -0.5 : 0.5;
-      const back = m === 2 ? P.behindM : 0;
+      /* Three abreast at the kerb, and the third behind once they are over it: the footway goes by. */
+      const row = waiting && group.size === 3;
+      const side = group.size === 1 || m === 2 ? 0 : (m === 0 ? -0.5 : 0.5) * (row ? 2 : 1);
+      const back = m === 2 && !row ? P.behindM : 0;
       const lateral = side * P.besideM;
       const person = placed(
         id,

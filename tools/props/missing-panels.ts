@@ -84,14 +84,18 @@ function halfPanels(triangles: readonly (readonly [P, P, P])[]): string[] {
       if (side === '') continue;
       /* The corner across the longest edge from the triangle: is anything drawn just inside it? */
       const p2 = t.map((p) => [p[u], p[v]] as const);
-      const square = p2.findIndex((q, i) => {
+      /* The squarest: on a long thin half, a sharp corner is nearly square too. */
+      const cosines = p2.map((q, i) => {
         const [r, s] = p2.filter((_, j) => j !== i);
-        if (r === undefined || s === undefined) return false;
+        if (r === undefined || s === undefined) return 1;
         const dot = (r[0] - q[0]) * (s[0] - q[0]) + (r[1] - q[1]) * (s[1] - q[1]);
-        const cos =
-          dot / (Math.hypot(r[0] - q[0], r[1] - q[1]) * Math.hypot(s[0] - q[0], s[1] - q[1]));
-        return Math.abs(cos) < 0.12;
+        return Math.abs(
+          dot / (Math.hypot(r[0] - q[0], r[1] - q[1]) * Math.hypot(s[0] - q[0], s[1] - q[1])),
+        );
       });
+      const least = Math.min(...cosines);
+      if (least > 0.12) continue;
+      const square = cosines.indexOf(least);
       const corner = p2[square];
       const [r, s] = p2.filter((_, j) => j !== square);
       if (corner === undefined || r === undefined || s === undefined) continue;

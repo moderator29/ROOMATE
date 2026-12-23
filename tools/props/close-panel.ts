@@ -38,6 +38,7 @@ for (const level of ['', '.lod1', '.lod2']) {
   /* The biggest triangle lying flat on that side, facing out. */
   let half: readonly [corner: number, one: number, other: number] | null = null;
   let biggest = 0;
+  let squarest = 1;
   const reach = Math.max(...old.map((v) => (at(v)[axis] ?? 0) * sign));
   for (let t = 0; t < old.length; t += 3) {
     const three = old.slice(t, t + 3);
@@ -51,8 +52,11 @@ for (const level of ['', '.lod1', '.lod2']) {
         e.reduce((sum, v, i) => sum + v * (f[i] ?? 0), 0) / (Math.hypot(...e) * Math.hypot(...f));
       const [i, j] = [(axis + 1) % 3, (axis + 2) % 3];
       const out = ((e[i] ?? 0) * (f[j] ?? 0) - (e[j] ?? 0) * (f[i] ?? 0)) * sign;
-      if (Math.abs(dot) > 0.12 || out <= biggest) continue;
+      /* Of one triangle's corners the squarest: a long thin half has a sharp one nearly square. */
+      if (Math.abs(dot) > 0.12 || out < biggest * 0.999) continue;
+      if (out < biggest * 1.001 && Math.abs(dot) >= squarest) continue;
       biggest = out;
+      squarest = Math.abs(dot);
       half = [a, b, c];
     }
   }

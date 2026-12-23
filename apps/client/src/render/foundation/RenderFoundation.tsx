@@ -34,6 +34,12 @@ interface RenderFoundationProps {
   readonly focusRef: { readonly current: Vec3 };
   /** How much cloud is over the sun, 0 to 1; out of doors only. */
   readonly cloud?: number;
+  /**
+   * How much of its lamps' and windows' light the ground gives back at night
+   * (`STREET_GLOW`), 0 to 1: a lit street under snow gives all of it. Left
+   * out, the place has no lit street and gives none.
+   */
+  readonly lampsGivenBack?: number;
   /** Which parts to draw. All on by default; a scene with its own sun turns `sun` off. */
   readonly parts?: {
     readonly sky?: boolean;
@@ -54,6 +60,7 @@ export function RenderFoundation({
   hour,
   focusRef,
   cloud = 0,
+  lampsGivenBack = 0,
   parts = {},
 }: RenderFoundationProps): React.JSX.Element {
   const look = useLook(district, hour);
@@ -61,7 +68,7 @@ export function RenderFoundation({
   const roofed = district === 'interior' || district === 'mall';
   const sun = roofed ? roomSun(hour) : outdoorSun(hour, cloud);
   /* The sky's own light from above; from below its return off the ground, and the lamps' off a street. */
-  const glow = district === 'downtown' ? streetGlow(hour) : 0;
+  const glow = lampsGivenBack * streetGlow(hour);
   const fill = useMemo(
     () => ({
       sky: new Color(SKY_FILL.sky).multiplyScalar(sun.fill),

@@ -49,6 +49,7 @@ import {
 } from 'postprocessing';
 import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
+import { CrispEffect } from './crispEffect.ts';
 import { perfStats } from '../perf/stats.ts';
 import { readGoodPixels } from './goodPixels.ts';
 import { FreshEffectPass, keepNoDepth, ScenePass } from './tilePasses.ts';
@@ -115,6 +116,7 @@ export function PostStack({
   const Occlusion = useOcclusion(ambientOcclusion);
   const composer = useRef<EffectComposer | null>(null);
   const glowing = useRef<BloomEffect | null>(null);
+  const crisping = useRef<CrispEffect | null>(null);
   const get = useThree((state) => state.get);
 
   /*
@@ -150,8 +152,10 @@ export function PostStack({
         })
       : null;
     if (glow !== null) readGoodPixels(glow.luminancePass.fullscreenMaterial as ShaderMaterial);
+    /* First, on the scene as it was drawn. Under a physical sky its neighbours have no sky yet. */
+    const crisp = sky === undefined ? new CrispEffect() : null;
     const effects = [
-      ...(sky ?? []),
+      ...(crisp === null ? (sky ?? []) : [crisp]),
       ...(glow === null ? [] : [glow]),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
       ...(lut === undefined
@@ -176,6 +180,7 @@ export function PostStack({
     made.setSize(width, height);
     composer.current = made;
     glowing.current = glow;
+    crisping.current = crisp;
 
     /* Said as it is built, not when it first draws: a model that lands behind
        the loading card has its shaders built for where they will be drawn. */
@@ -186,6 +191,7 @@ export function PostStack({
     return () => {
       composer.current = null;
       glowing.current = null;
+      crisping.current = null;
       gl.toneMapping = before === NoToneMapping ? AgXToneMapping : before;
       gl.info.autoReset = true;
       perfStats.postPasses = 0;
@@ -210,6 +216,7 @@ export function PostStack({
     const stack = composer.current;
     if (stack === null || drawingHeld()) return;
     fitToCanvas(stack, gl);
+    crisping.current?.setFor(gl.getPixelRatio(), window.devicePixelRatio || 1);
     gl.info.autoReset = false;
     gl.info.reset();
     stack.render(delta);

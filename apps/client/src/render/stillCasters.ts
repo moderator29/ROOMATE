@@ -8,7 +8,7 @@
  * its shadow would stay where it was.
  */
 
-import type { InstancedMesh, Mesh, Object3D } from 'three';
+import type { BatchedMesh, InstancedMesh, Material, Mesh, Object3D, SkinnedMesh } from 'three';
 
 const casters = new Set<Mesh>();
 let version = 0;
@@ -60,4 +60,30 @@ export function casterSignature(meshes: readonly Mesh[]): number {
     hash = Math.imul(hash ^ (copies * 2 + (shownIn(mesh) ? 1 : 0)), 16777619);
   }
   return hash;
+}
+
+/** What makes a shadow's shader another one: what is cut out of it, and how its points are moved. */
+function shadowKind(mesh: Mesh): string {
+  const worn = mesh.material;
+  const material = (Array.isArray(worn) ? worn[0] : worn) as
+    (Material & { readonly map?: unknown; readonly alphaMap?: unknown }) | undefined;
+  const own = mesh.customDepthMaterial?.uuid;
+  const cut = [Boolean(material?.map), Boolean(material?.alphaMap), (material?.alphaTest ?? 0) > 0];
+  return [
+    own ?? cut.join(),
+    own === undefined ? material?.side : '',
+    (mesh as InstancedMesh).isInstancedMesh,
+    (mesh as BatchedMesh).isBatchedMesh,
+    (mesh as SkinnedMesh).isSkinnedMesh,
+  ].join(' ');
+}
+
+/** One that can be seen of every kind whose shadow has a shader of its own. */
+export function oneOfEachShadow(meshes: readonly Mesh[]): readonly Mesh[] {
+  const kinds = new Map<string, Mesh>();
+  for (const mesh of meshes) {
+    const kind = shadowKind(mesh);
+    if (!kinds.has(kind) && shownIn(mesh)) kinds.set(kind, mesh);
+  }
+  return [...kinds.values()];
 }

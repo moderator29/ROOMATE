@@ -27,7 +27,7 @@ import {
   type Light,
   type WebGLRenderer,
 } from 'three';
-import { casterSignature, casterVersion, castersIn } from './stillCasters.ts';
+import { casterSignature, casterVersion, castersIn, oneOfEachShadow } from './stillCasters.ts';
 
 /** Layers nothing else in the game uses: the stamp's, and the bake's empty picture. */
 const STAMP_LAYER = 28;
@@ -48,6 +48,8 @@ export class StillShadows {
   private kept: WebGLRenderTarget | null = null;
   private casters: readonly Mesh[] = [];
   private seen = { version: -1, signature: 0, light: '' };
+  /** How many lamps the last bake had: a shadow's shader is built for a number of them. */
+  private lamps = 0;
 
   constructor(gl: WebGLRenderer, scene: Scene, light: DirectionalLight) {
     this.gl = gl;
@@ -74,8 +76,12 @@ export class StillShadows {
     this.bakeScene.matrixWorldAutoUpdate = false;
   }
 
-  /** Before the frame is drawn, with the sun where this frame has it. */
-  update(): void {
+  /**
+   * Before the frame is drawn, with the sun where this frame has it.
+   * `behindDoor`: nobody sees this place yet, so whatever it will need is
+   * made now: a shadow's shader built in the middle of a walk is a stop.
+   */
+  update(behindDoor: boolean): void {
     if (this.seen.version !== casterVersion()) {
       for (const mesh of this.casters) mesh.castShadow = true;
       this.casters = castersIn(this.scene);
@@ -84,7 +90,9 @@ export class StillShadows {
     const signature = casterSignature(this.casters);
     const light = this.lightKey();
     const { seen } = this;
+    const lampsSame = !behindDoor || this.otherLights().length === this.lamps;
     if (
+      lampsSame &&
       this.kept !== null &&
       seen.version === casterVersion() &&
       seen.signature === signature &&
@@ -92,7 +100,7 @@ export class StillShadows {
     )
       return;
     this.seen = { version: casterVersion(), signature, light };
-    this.bake();
+    this.bake(behindDoor);
   }
 
   dispose(): void {
@@ -124,7 +132,7 @@ export class StillShadows {
     ].join(' ');
   }
 
-  private bake(): void {
+  private bake(behindDoor: boolean): void {
     const { gl, light, scene, bakeScene } = this;
     const { shadow } = light;
     /* The casters' own places, which a mesh mounted this frame does not have yet. */
@@ -139,6 +147,7 @@ export class StillShadows {
     shadow.map = this.kept;
     /* Borrowed, not added: `add` would take them out of the real scene. */
     const lamps = this.otherLights();
+    this.lamps = lamps.length;
     for (const lamp of lamps) lamp.layers.enable(BAKE_LAYER);
     /*
      * A shadow's shader does not care how many lights there are, and three
@@ -149,9 +158,15 @@ export class StillShadows {
     gl.compile(bakeScene, this.bakeCamera);
     bakeScene.children = [light, ...lamps, ...this.casters];
     for (const mesh of this.casters) mesh.castShadow = true;
+    /* Too far off for this map, a tree is not drawn into it, and its shader waits until he walks up. */
+    const farOff = (behindDoor ? oneOfEachShadow(this.casters) : []).filter(
+      (mesh) => mesh.frustumCulled,
+    );
+    for (const mesh of farOff) mesh.frustumCulled = false;
     gl.setRenderTarget(this.bakeTarget);
     gl.render(bakeScene, this.bakeCamera);
     gl.setRenderTarget(target);
+    for (const mesh of farOff) mesh.frustumCulled = true;
     for (const mesh of this.casters) mesh.castShadow = false;
     for (const lamp of lamps) lamp.layers.disable(BAKE_LAYER);
     bakeScene.children = [];

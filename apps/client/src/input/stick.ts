@@ -6,12 +6,14 @@
  * `reset`: a lift, a cancel, lost capture, the window losing focus, a sheet
  * opening, the stick leaving the screen. Nothing else writes the vector.
  *
- * The centre is where the thumb landed, always. The pad is drawn where it
- * fits (`padCentre`), which near an edge is not the same place; when the
- * two were the same, landing near an edge was a full push away from it.
+ * A stick that follows is centred where the thumb landed, so a press is
+ * never a push. When the thumb goes past the rim the centre is towed along
+ * behind it, exactly one travel away: turning back is felt from the first
+ * pixel instead of after the whole way home. A fixed stick is told its
+ * centre at the press and never moves it.
  */
 
-import { MOVEMENT, STICK } from '@roomate/content';
+import { MOVEMENT, STICK, STICK_SHAPES } from '@roomate/content';
 
 export interface StickVector {
   /** Screen space: x to the right, z down the screen, length 0 to 1. */
@@ -36,16 +38,33 @@ export interface StickShape {
  * harder to start than a cardinal, and the travel left outside it is
  * rescaled to the whole range: the first step out of it is a crawl, not a
  * jump to the dead zone's own share.
+ *
+ * `running` is whether he runs already: a run starts at one tilt and ends at
+ * a lower one, so a thumb held on the edge does not flick between the two.
  */
-export function shapePush(rawX: number, rawZ: number, shape: StickShape = STICK): StickVector {
+export function shapePush(
+  rawX: number,
+  rawZ: number,
+  shape: StickShape = STICK_SHAPES.even,
+  running = false,
+): StickVector {
   const length = Math.hypot(rawX, rawZ);
   if (!Number.isFinite(length) || length <= shape.deadZone) return STICK_REST;
   const span = Math.max(shape.fullAt - shape.deadZone, 1e-6);
   const tilt = Math.min((length - shape.deadZone) / span, 1) ** shape.curve;
-  return { x: (rawX / length) * tilt, z: (rawZ / length) * tilt, run: tilt > MOVEMENT.runTilt };
+  return {
+    x: (rawX / length) * tilt,
+    z: (rawZ / length) * tilt,
+    run: tilt > (running ? STICK.runKeepTilt : MOVEMENT.runTilt),
+  };
 }
 
 export type PointerKind = 'touch' | 'mouse' | 'pen';
+
+export interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
 
 export interface StickPress {
   readonly id: number;
@@ -58,14 +77,32 @@ export interface StickPress {
    * delivered, so the new thumb takes the stick rather than being refused.
    */
   readonly primary: boolean;
+  /** A fixed stick's own centre. Left out, the stick is centred on the thumb. */
+  readonly centre?: Spot | undefined;
+  /** Pixels from the thumb to the nearest edge of the glass, for a stick centred on it. */
+  readonly room?: number | undefined;
+}
+
+export interface StickTuning {
+  /** Travel for full tilt, in pixels. */
+  readonly radius?: number | undefined;
+  readonly shape?: StickShape | undefined;
 }
 
 export class StickMachine {
   private holder: { id: number; kind: PointerKind; x: number; y: number } | null = null;
-  private offset = { x: 0, y: 0 };
+  private fixed = false;
+  private middle: Spot = { x: 0, y: 0 };
+  private travel: number;
   private current: StickVector = STICK_REST;
+  private readonly radius: number;
+  private readonly shape: StickShape;
 
-  constructor(private readonly radius: number = STICK.radiusPx) {}
+  constructor({ radius = STICK.radiusPx, shape = STICK_SHAPES.even }: StickTuning = {}) {
+    this.radius = radius;
+    this.shape = shape;
+    this.travel = radius;
+  }
 
   get held(): boolean {
     return this.holder !== null;
@@ -80,19 +117,33 @@ export class StickMachine {
     return this.current;
   }
 
+  /** Where the stick's centre is on the glass now. Means nothing at rest. */
+  get centre(): Spot {
+    return this.middle;
+  }
+
   /** Where the knob is drawn, in pixels from the pad's centre. */
-  get knob(): { readonly x: number; readonly y: number } {
-    const length = Math.hypot(this.offset.x, this.offset.y);
-    if (length <= this.radius) return this.offset;
-    return { x: (this.offset.x / length) * this.radius, y: (this.offset.y / length) * this.radius };
+  get knob(): Spot {
+    if (this.holder === null) return { x: 0, y: 0 };
+    const x = this.holder.x - this.middle.x;
+    const y = this.holder.y - this.middle.y;
+    const length = Math.hypot(x, y);
+    if (length <= this.travel) return { x, y };
+    return { x: (x / length) * this.travel, y: (y / length) * this.travel };
   }
 
   /** A pointer landing in the zone. False when another live pointer has the stick. */
   press(press: StickPress): boolean {
     if (this.holder !== null && !(press.primary && press.kind === this.holder.kind)) return false;
     this.holder = { id: press.id, kind: press.kind, x: press.x, y: press.y };
-    this.offset = { x: 0, y: 0 };
+    this.fixed = press.centre !== undefined;
+    this.middle = press.centre ?? { x: press.x, y: press.y };
+    this.travel =
+      this.fixed || press.room === undefined
+        ? this.radius
+        : Math.min(this.radius, Math.max(press.room, STICK.edgeRadiusPx));
     this.current = STICK_REST;
+    this.read();
     return true;
   }
 
@@ -100,8 +151,9 @@ export class StickMachine {
   move(id: number, x: number, y: number): boolean {
     const holder = this.holder;
     if (holder === null || holder.id !== id) return false;
-    this.offset = { x: x - holder.x, y: y - holder.y };
-    this.current = shapePush(this.offset.x / this.radius, this.offset.y / this.radius);
+    holder.x = x;
+    holder.y = y;
+    this.read();
     return true;
   }
 
@@ -115,15 +167,48 @@ export class StickMachine {
   reset(): boolean {
     const was = this.holder !== null;
     this.holder = null;
-    this.offset = { x: 0, y: 0 };
     this.current = STICK_REST;
     return was;
   }
+
+  private read(): void {
+    const holder = this.holder;
+    if (holder === null) return;
+    if (!this.fixed) this.tow(holder);
+    const { travel, shape } = this;
+    this.current = shapePush(
+      (holder.x - this.middle.x) / travel,
+      (holder.y - this.middle.y) / travel,
+      { ...shape, deadZone: Math.max(shape.deadZone, STICK.deadPx / travel) },
+      this.current.run,
+    );
+  }
+
+  /** Past the rim the centre comes along, one travel behind the thumb. */
+  private tow(thumb: Spot): void {
+    const x = thumb.x - this.middle.x;
+    const y = thumb.y - this.middle.y;
+    const length = Math.hypot(x, y);
+    if (!(length > this.travel)) return;
+    const pull = 1 - this.travel / length;
+    this.middle = { x: this.middle.x + x * pull, y: this.middle.y + y * pull };
+  }
 }
 
-/** Where the pad is drawn for a thumb landing at `at`, kept wholly inside a zone `size` across. */
-export function padCentre(at: number, size: number, pad: number): number {
-  const half = pad / 2;
-  if (size <= pad) return size / 2;
-  return Math.min(Math.max(at, half), size - half);
+/** A box on the glass, as `getBoundingClientRect` gives it. */
+export interface Edges {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** Whether a press at `x`, `y` is on one of these boxes or within `clear` pixels of it. */
+export function nearAny(x: number, y: number, boxes: readonly Edges[], clear: number): boolean {
+  return boxes.some((box) => {
+    if (box.right <= box.left || box.bottom <= box.top) return false;
+    const dx = Math.max(box.left - x, 0, x - box.right);
+    const dy = Math.max(box.top - y, 0, y - box.bottom);
+    return Math.hypot(dx, dy) <= clear;
+  });
 }

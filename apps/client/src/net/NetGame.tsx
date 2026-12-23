@@ -31,6 +31,7 @@ import { ConnectionOverlay } from './ConnectionOverlay.tsx';
 import { NetHud } from './NetHud.tsx';
 import { useNetStore } from './store.ts';
 import { TagProjector } from '../game/TagProjector.tsx';
+import { StickFlag } from '../hud/HudFlags.tsx';
 import { ChatButton } from '../hud/chat/ChatButton.tsx';
 import { ChatSheet } from '../hud/chat/ChatSheet.tsx';
 import { NetSpeechLayer } from '../hud/chat/NetSpeechLayer.tsx';
@@ -134,6 +135,7 @@ function Inside({ characterId }: { readonly characterId: CharacterId }): React.J
       <LiveRings selfAt={focus} />
       <NetSpeechLayer selfAt={focus} />
       <Joystick onChange={input.setStick} />
+      <StickFlag />
 
       <div className={chatOpen ? 'net-actions net-actions--under' : 'net-actions'}>
         <ChatButton />

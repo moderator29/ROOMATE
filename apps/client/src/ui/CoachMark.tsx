@@ -1,5 +1,4 @@
 import { cx } from './cx.ts';
-import { feedback } from './feedback.ts';
 import { Button } from './Button.tsx';
 import styles from './CoachMark.module.css';
 
@@ -51,22 +50,20 @@ export function CoachMark({
         <p className={styles.line}>{line}</p>
         <div className={styles.foot}>
           {skipLabel === undefined || onSkip === undefined ? null : (
-            <button
-              type="button"
-              className={styles.skip}
-              /* Backing out of the tour is still an answer. */
-              onClick={() => {
-                feedback('cancel');
-                onSkip();
-              }}
-              data-testid="coach-skip"
+            /* Backing out of the tour is still an answer. */
+            <Button
+              size="l"
+              variant="secondary"
+              feedback="cancel"
+              onClick={onSkip}
+              testId="coach-skip"
             >
               {skipLabel}
-            </button>
+            </Button>
           )}
           {actionLabel === undefined || onAction === undefined ? null : (
             /* Ink, not gold: the gold on the screen is the thing to do in the room. */
-            <Button size="s" variant="secondary" onClick={onAction} testId="coach-action">
+            <Button size="l" variant="secondary" onClick={onAction} testId="coach-action">
               {actionLabel}
             </Button>
           )}

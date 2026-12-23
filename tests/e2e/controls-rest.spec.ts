@@ -142,6 +142,8 @@ async function openFlat(page: Page): Promise<string[]> {
   await page.goto('/?debug=1#play');
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
+  /* Behind the shut door there is nothing to steer: a press lands on the door. */
+  await expect(page.getByTestId('scene-loading')).toHaveCount(0, { timeout: 120_000 });
   await page.waitForFunction(() => (window.__roomatePerf?.x ?? 0) !== 0, undefined, {
     timeout: 120_000,
   });
@@ -214,7 +216,7 @@ test('a resting thumb and an edge landing do not move him', async ({ page }, tes
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
-test('the raccoon stops when the game is covered or left', async ({ page }, testInfo) => {
+test('the raccoon stops when the game is left', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
   test.setTimeout(400_000);
   const errors = await openFlat(page);
@@ -246,6 +248,19 @@ test('the raccoon stops when the game is covered or left', async ({ page }, test
     await page.mouse.up();
     await advance(page, 4);
   });
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+/* On its own, so that each of the two fits one turn on the shared machine. */
+test('the raccoon stops when a sheet opens over the game', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone-upright', 'One size is enough for a rule test.');
+  test.setTimeout(400_000);
+  const errors = await openFlat(page);
+
+  const zone = await stickZone(page);
+  const cx = zone.x + zone.width / 2;
+  const cy = zone.y + zone.height / 2;
 
   await test.step('7. a sheet opening with the stick held stops him', async () => {
     await page.mouse.move(cx, cy);

@@ -48,7 +48,6 @@ import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
 import { marketRowObstacles, marketRowRoads } from '../world/marketRowSolid.ts';
 import type { RoadLayout } from '../world/road/layout.ts';
 import { pedCrossings } from '../world/road/pedCrossings.ts';
-import { KIT_COUNTER } from '../world/kit/kitCounter.ts';
 import { streetCounters } from '../world/venue/stands.ts';
 
 function nameOver(record: DestinationRecord): string {
@@ -86,9 +85,8 @@ function namesOf(district: string, roads: RoadNetwork): ReadonlyMap<string, stri
  * on, less a strip along the front where he leans over.
  */
 export function counterFeet(leanM = 0): readonly Bounds[] {
-  return streetCounters(MARKET_ROW_LAYOUT).map(({ venue, x, z, out }) => {
-    const width = venue.kind === 'market' ? 4.4 : 2.8;
-    const deep = KIT_COUNTER.depth - leanM;
+  return streetCounters(MARKET_ROW_LAYOUT).map(({ width, depth, x, z, out }) => {
+    const deep = depth - leanM;
     const at = { x: x - (out.x * leanM) / 2, z: z - (out.z * leanM) / 2 };
     const halfX = (width * Math.abs(out.z) + deep * Math.abs(out.x)) / 2;
     const halfZ = (width * Math.abs(out.x) + deep * Math.abs(out.z)) / 2;

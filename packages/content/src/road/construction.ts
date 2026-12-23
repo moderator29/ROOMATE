@@ -302,6 +302,9 @@ export const STREET_KIT = {
   bollard: { radius: 0.09, height: 0.9, band: 0.06 },
   /** Bollards stand this far past each end of a dropped kerb's ramp. */
   bollardPastRamp: 0.35,
+  /** How far in from the kerbstone a bollard and a crossing's bin stand, metres: out of the clear lane. */
+  bollardInM: 0.12,
+  crossingBinInM: 0.25,
   cabinet: { width: 0.9, depth: 0.35, height: 1.25 },
   hydrant: { radius: 0.12, height: 0.75 },
   hoops: { count: 3, gap: 0.8, radius: 0.4, tube: 0.025 },

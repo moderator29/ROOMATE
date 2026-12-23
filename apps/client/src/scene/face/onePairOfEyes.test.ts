@@ -53,5 +53,10 @@ describe('the eyes he is drawn with', () => {
 
   it('are drawn by that rule', () => {
     expect(FACE_FRAGMENT_BODY).toContain(BEHIND_LENS);
+    /* The eye painted on the skin is covered on the lens and behind it alike. */
+    expect(FACE_FRAGMENT_BODY).toMatch(
+      /col = mix\(col, mix\(under, roomateFaceLid, behindLens\), cover \* mask/,
+    );
+    expect(FACE_FRAGMENT_BODY).toMatch(/shown \* eyeMask/);
   });
 });

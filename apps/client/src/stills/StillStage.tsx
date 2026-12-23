@@ -210,7 +210,13 @@ function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
   }, [actor, motion]);
   return (
     <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
-      <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
+      <CharacterRig
+        carrying={actor.carrying}
+        characterId={actor.id}
+        motion={motion}
+        framed
+        worn={actor.worn}
+      />
     </group>
   );
 }

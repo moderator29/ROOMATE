@@ -221,6 +221,8 @@ export const FINISHES = {
   'paint-white': { family: 'paint', tint: '#e9e9e4' },
   'paint-yellow': { family: 'paint', tint: '#d9b545' },
   lamp: { family: 'lamp', tint: '#fff1d6' },
+  /* The way out, over a fire door. */
+  'exit-green': { family: 'lamp', tint: '#12a150' },
   /* Nightlife light bands: lit cornices and storeys of light (Lane 13). */
   'neon-amber': { family: 'lamp', tint: '#ffb35a' },
   'neon-violet': { family: 'lamp', tint: '#b97cff' },

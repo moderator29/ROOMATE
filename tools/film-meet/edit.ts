@@ -111,7 +111,6 @@ export const CUTS: readonly Cut[] = [
     titles: [name('landlord', 'The Landlord', 'Rent day', 0.4, 3.6)],
   },
   { shot: 'post', to: 5.1, ...told(['M-16', 2.55]) },
-  { shot: 'lamps', titles: [place('Next door', 'Flat 3C')] },
   /* Out: the captain at the wheel, one lamp at the mall. */
   { shot: 'map', from: 0.4, to: 3.8, ...told(['M-17', 0.1]) },
   { shot: 'ride', to: 5.6, titles: [place('Market Row', 'Outside Number 14')] },

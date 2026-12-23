@@ -279,8 +279,10 @@ export function judgeLevel(
   measured: Measured,
   budget: AssetLevelBudget,
   bytes: number,
+  /** What `brokenVertices` found in it: any at all refuses it. */
+  broken: readonly string[] = [],
 ): LevelResult {
-  const problems: string[] = [];
+  const problems = broken.map((fault) => `no direction or no place: ${fault}`);
   if (measured.triangles > budget.triangles) {
     problems.push(`${measured.triangles} triangles, budget ${budget.triangles}`);
   }

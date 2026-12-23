@@ -10,13 +10,22 @@ import { join } from 'node:path';
 /* Vite belongs to the client's own package, and the tools borrow it from there. */
 import { build, preview } from '../../apps/client/node_modules/vite/dist/node/index.js';
 
-const CLIENT = join(import.meta.dirname, '../../apps/client');
+/* `TRIP_CLIENT` builds another checkout's client, to put two versions side by side with one tool. */
+const CLIENT = process.env['TRIP_CLIENT'] ?? join(import.meta.dirname, '../../apps/client');
 
 const WAY_IN = `
-import { SEED_DISTRICT as tripStreet, SEED_PLACES as tripPlaces } from '@roomate/content';
+import { FLAT_3B as tripFlat, SEED_DISTRICT as tripStreet, SEED_PLACES as tripPlaces } from '@roomate/content';
+import { findPath as tripPath, navGridFor as tripGrid } from '@roomate/sim';
 import { useWorldLoad as tripLoad } from '../../perf/worldLoad.ts';
-window.__trip = { usePlace, load: tripLoad, street: tripStreet,
+import { cameraView as tripView, playerBody as tripBody } from '../../scene/cameraView.ts';
+import { Raycaster as TripRay, Vector2 as TripVec2, WebGLRenderTarget as TripTarget } from 'three';
+window.__trip = { usePlace, load: tripLoad, street: tripStreet, view: tripView, body: tripBody,
+  route: (from, to) => tripPath(tripGrid(tripFlat), from, to),
+  three: { Raycaster: TripRay, Vector2: TripVec2, WebGLRenderTarget: TripTarget },
   arrival: (id) => tripPlaces.find((one) => one.id === id)?.arrival ?? { x: 0, z: 0, facing: 0 } };`;
+
+/** Where the running canvas hands out its renderer and scene, behind `?debug=1` as the probe is. */
+const CANVAS = /window\.__roomateBudget = \{ sample \};/;
 
 export interface Served {
   readonly url: string;
@@ -40,7 +49,11 @@ export async function tripBuild(kept: string | undefined, onlyBuild: boolean): P
           name: 'trip-way-in',
           enforce: 'pre',
           transform: (code: string, id: string) =>
-            id.endsWith('/world/place/placeStore.ts') ? `${code}\n${WAY_IN}` : null,
+            id.endsWith('/world/place/placeStore.ts')
+              ? `${code}\n${WAY_IN}`
+              : id.endsWith('/perf/useBudgetProbe.ts')
+                ? code.replace(CANVAS, `$&\nwindow.__canvas = { gl, scene };`)
+                : null,
         },
       ],
     });

@@ -155,6 +155,7 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
     if (piece !== undefined) return model(piece.gallery);
   }
+  if (object.kind === 'floor-lamp') return FLOOR_LAMP;
   if (object.kind === 'lamp') {
     const onFloor = (object.elevation ?? 0) < 0.05 && object.height >= 1.1;
     return onFloor ? FLOOR_LAMP : FURNITURE_MODELS['table-lamp'];
@@ -225,6 +226,7 @@ const LATE_KINDS: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'pendant-lamp',
   'ceiling-light',
   'lamp',
+  'floor-lamp',
   'bookcase',
   'sideboard',
   'side-table',

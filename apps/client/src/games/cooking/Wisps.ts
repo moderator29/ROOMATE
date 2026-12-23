@@ -41,7 +41,7 @@ void main() {
   float t = vAt.y;
   /* Thicker and thinner along it, moving up. */
   float strands = 0.65 + 0.35 * sin(t * 19.0 - time * 5.0);
-  float alpha = smoothstep(0.0, 0.7, across) * smoothstep(0.0, 0.08, t) * pow(1.0 - t, 1.3);
+  float alpha = smoothstep(0.0, 0.7, across) * smoothstep(0.0, 0.08, t) * pow(max(1.0 - t, 0.0), 1.3);
   gl_FragColor = vec4(vec3(0.72, 0.7, 0.72), alpha * strands * 0.62 * left);
 }`;
 

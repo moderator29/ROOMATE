@@ -1,6 +1,6 @@
 /**
  * The figure on the pedestrian lights: a raccoon, as everybody on the street
- * is. He stands on red and strides on green, ears up and tail behind him,
+ * is. He stands on red and strides on the white walk light, ears up and tail behind him,
  * white on black so the lens's own colour lights him.
  */
 

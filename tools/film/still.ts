@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
+import { DARK, facesIn } from './faces.ts';
 import { gradeFilter } from './grade.ts';
 import { FPS, placeOf, shotsFrom } from './shot.ts';
 import { plain, Studio } from './studio.ts';
@@ -71,7 +72,7 @@ try {
         { width, height },
         frames,
         'jpeg',
-        (frame, picture) => {
+        async (frame, picture) => {
           const file = join(
             out,
             `${shot.id}${upright ? '-upright' : ''}-${(frame / FPS).toFixed(2).padStart(5, '0')}s.jpg`,
@@ -86,7 +87,10 @@ try {
             ]);
             rmSync(plate);
           }
-          console.log(file);
+          const faces = facesIn(file, await studio.faces())
+            .map(({ id, light }) => `${id} ${String(light)}${light < DARK ? ' DARK' : ''}`)
+            .join(', ');
+          console.log(faces === '' ? file : `${file}  faces: ${faces}`);
         },
       );
       const { load, lead, frames: each, capture } = studio.times;

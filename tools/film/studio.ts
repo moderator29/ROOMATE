@@ -46,6 +46,14 @@ export function plain(shot: FilmShot, upright: boolean): PlainShot {
   };
 }
 
+/** A staged face in shares of the frame; `r` is a share of its height. */
+export interface Face {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+}
+
 type Stage = typeof globalThis & {
   __filmStep?: (ms: number) => void;
   __filmBlind?: boolean;
@@ -65,6 +73,7 @@ type Stage = typeof globalThis & {
     set: (spec: StillSpec) => void;
     world: () => string;
     tally: () => { readonly cast: number };
+    faces?: () => Face[];
   };
 };
 
@@ -168,6 +177,15 @@ export class Studio {
     await this.browser?.close().catch(() => undefined);
     this.browser = null;
     this.place = null;
+  }
+
+  /** Where the staged faces are in the frame just drawn. */
+  async faces(): Promise<readonly Face[]> {
+    return (
+      (await this.place?.page.evaluate(
+        () => (globalThis as Stage).roomateStill?.faces?.() ?? [],
+      )) ?? []
+    );
   }
 
   /** What went wrong in the page, for the log. */

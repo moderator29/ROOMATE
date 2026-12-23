@@ -84,7 +84,6 @@ export const PIECES: readonly Cut[] = [
   { shot: 'lampside', titles: place('Lampside', '21:30') },
   { shot: 'club', titles: place('The Deep End', '23:10') },
   { shot: 'dance-floor' },
-  { shot: 'long-night' },
   { shot: 'late', melt: 0.5 },
   { shot: 'row-night', melt: 0.5 },
   { shot: 'hush', titles: place('Flat 3B', '00:05') },

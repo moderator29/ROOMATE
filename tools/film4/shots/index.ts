@@ -119,7 +119,6 @@ const ORDER = [
   'lampside',
   'club',
   'dance-floor',
-  'long-night',
   'late',
   'row-night',
   'hush',

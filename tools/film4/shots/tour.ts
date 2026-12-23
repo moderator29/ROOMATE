@@ -85,14 +85,15 @@ export const TOUR: readonly FilmShot[] = [
     from: 42,
     lead: 2,
   },
-  /* The back seat of a cab, from film 1's own set: his order, then the road ahead. */
+  /* A cab: his order from the middle of the back seat, and the chair beside him. */
   {
     id: 'cab',
     stage: 'set',
-    page: 'film1.html',
-    query: '',
+    page: 'film3.html',
+    query: 'cab-fare',
     seconds: 4.8,
-    from: 269.9,
+    from: 42,
+    lead: 2,
   },
   empty('mall-entrance', 'mall', 'view=entrance&panel=off', 4.4, push(6)),
   empty('mall-atrium', 'mall', 'view=atrium&panel=off', 3.2, crane(5, 2, 25)),

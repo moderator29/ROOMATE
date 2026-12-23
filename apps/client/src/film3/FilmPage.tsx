@@ -31,7 +31,9 @@ const LOADERS: Readonly<Partial<Record<TakeOffSetId, () => SetModule>>> = {
   drive: () =>
     query().has('ring-road')
       ? import('./sets/RingRoadSet.tsx').then((m) => ({ default: m.RingRoadSet }))
-      : import('./sets/DriveSet.tsx').then((m) => ({ default: m.DriveSet })),
+      : query().has('cab-fare')
+        ? import('./sets/CabFareSet.tsx').then((m) => ({ default: m.CabFareSet }))
+        : import('./sets/DriveSet.tsx').then((m) => ({ default: m.DriveSet })),
   airfield: () => import('./sets/AirfieldSet.tsx').then((m) => ({ default: m.AirfieldSet })),
   terminal: () => import('./sets/TerminalSet.tsx').then((m) => ({ default: m.TerminalSet })),
   boarding: () => import('./sets/BoardingSet.tsx').then((m) => ({ default: m.BoardingSet })),

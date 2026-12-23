@@ -12,9 +12,10 @@ import { Vector3, type Group, type Object3D } from 'three';
 import type { HeroDoor } from '@roomate/content';
 import { HeroCar } from '../../world/vehicles/hero/HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from '../../world/vehicles/hero/heroCar.ts';
-import { STEERING_RIM_M } from '../../world/vehicles/hero/cabin.ts';
+import { STEERING_MOUNT, STEERING_RIM_M } from '../../world/vehicles/hero/cabin.ts';
 import type { PassengerPose } from '../../world/vehicles/hero/ride.ts';
 import type { Motion } from '../../scene/motion.ts';
+import { wristsOnWheel } from '../../scene/wheelPaws.ts';
 import { filmSeconds } from '../clock.ts';
 
 /** The car on the road at a moment: world metres, heading (0 is +z), metres rolled. */
@@ -110,12 +111,26 @@ export function wheelSway(t: number): number {
   return 0.12 * Math.sin(t * 0.9) * Math.sin(t * 0.37 + 1);
 }
 
-/** Closes a driver's paws on the rim either side of the wheel, where the wheel is this frame. */
+/**
+ * The column drawn out to a short driver, and his seat run up to it, metres:
+ * the Boss's arm is 0.23 m from shoulder to wrist, and a wheel he cannot
+ * reach is a wheel he does not hold.
+ */
+const COLUMN_OUT = { y: -0.11, z: -0.19 } as const;
+const SEAT_UP_M = 0.19;
+
+/** Sits a driver up to the wheel and closes both his paws round it, where it is this frame. */
 export function holdWheel(rig: HeroCarRig | null, driver: Motion): void {
   if (rig === null) return;
-  const [left, right] = driver.grip ?? [new Vector3(), new Vector3()];
-  rig.steering.updateWorldMatrix(true, false);
-  rig.steering.localToWorld(left.set(STEERING_RIM_M, 0, -0.02));
-  rig.steering.localToWorld(right.set(-STEERING_RIM_M, 0, -0.02));
-  driver.grip = [left, right];
+  const { rest } = driver;
+  if (rest) {
+    const { origin } = rest;
+    driver.rest = { ...rest, origin: { ...origin, z: origin.z + SEAT_UP_M } };
+  }
+  const [, y, z] = STEERING_MOUNT.at;
+  rig.steering.parent?.position.set(STEERING_MOUNT.at[0], y + COLUMN_OUT.y, z + COLUMN_OUT.z);
+  const wrists = driver.grip ?? ([new Vector3(), new Vector3()] as const);
+  wristsOnWheel(rig.steering, STEERING_RIM_M, wrists);
+  driver.grip = wrists;
+  driver.wheel = rig.steering;
 }

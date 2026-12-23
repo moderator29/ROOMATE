@@ -148,6 +148,7 @@ import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
 import { findArms, gripPaws, type Arm } from './pawGrip.ts';
+import { closeOnWheel } from './wheelPaws.ts';
 import { layPaws, pawsRest, sitsOver } from './seatedPaws.ts';
 import { createSpots, leaveSeat, pressSeat } from './seatDent.ts';
 import { createStand, stepStand, useGround } from './walk/ground.ts';
@@ -854,6 +855,8 @@ function GlbRig({
       if (player) for (const sound of handheld.due) playSound(sound);
     }
     if (lean.current) ledPaws?.update(motion.current.led ?? null, delta, lean.current);
+    const wheel = motion.current.wheel ?? null;
+    if (wheel !== null) closeOnWheel(arms, wheel, gripWeight.current);
     /* Last, over everything: each foot held where it was put down. */
     if (walkRig.current) {
       walkRig.current.plant(

@@ -108,7 +108,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
     [bed('tone-cafe'), bed('kettle', -20), at(0.9, 'glass', -14)],
     say(0.2, 'F4-15', -1),
   ),
-  cab: heard([bed('car-drive', -12), bed('tone-street', -20)], say(1, 'F1-55')),
+  cab: heard([bed('car-drive', -12), bed('tone-street', -20)], say(0.5, 'F1-55')),
   towers: heard([bed('wind-light', -14), bed('tone-street', -18)], say(0.3, 'F4-17')),
   studio: heard(
     [bed('tone-room', -18), bed('tone-river', -22), at(0.3, 'door-open', -18)],

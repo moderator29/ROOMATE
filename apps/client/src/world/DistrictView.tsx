@@ -33,7 +33,9 @@ import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
 import { trianglesOfBatch, type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
 import { DISTRICT_LOD, DISTRICT_TILE_M, DISTRICT_WHOLE_UNDER } from './lodTuning.ts';
+import { wideGround } from '../render/wideGround.ts';
 import { batchOfTileKey, tiledGroups } from '../perf/tiles.ts';
+import { useReleased } from './landscape/useReleased.ts';
 import { districtRoads } from './road/districtRoads.ts';
 import { fixtureParts } from './road/RoadFixtures.tsx';
 import { RoadKit, useRoadLights, type RoadLight } from './road/RoadKit.tsx';
@@ -204,14 +206,14 @@ export function DistrictView({
     const depth = layout.bounds.maxZ - layout.bounds.minZ + margin;
     const across = Math.max(width, depth);
     return {
-      width,
-      depth,
+      shape: wideGround(width, depth),
       colour: new Color(layout.def.palette.ground).multiplyScalar(DISTRICT_SURROUND.shade),
       map: tiledDetailMap(
         Math.min(DISTRICT_SURROUND.maxTiles, across * SURFACE_DETAIL.tilesPerMetre),
       ),
     };
   }, [layout]);
+  useReleased(ground.shape, (gone) => gone.dispose());
 
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
     [...groups.entries()].map(([key, instances]) => (
@@ -226,8 +228,12 @@ export function DistrictView({
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[ground.width, ground.depth]} />
+      <mesh
+        geometry={ground.shape}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.02, 0]}
+        receiveShadow
+      >
         <meshStandardMaterial color={ground.colour} map={ground.map} roughness={0.95} />
       </mesh>
       <RoadKit layout={roads} wetness={wetness} />

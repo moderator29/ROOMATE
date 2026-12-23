@@ -17,8 +17,9 @@ export interface WaterRing {
 }
 
 const MOST = 4;
-/** Where the sea has made up its mind about its foam: the ring is added just before. */
-const FOAM_LINE = 'vec3 foamLight =';
+const BRIGHT = '2.4';
+/** Where the sea lays its foam on: the ring goes on straight after, brighter, or dusk swallows it. */
+const FOAM_LINE = 'colour = mix(colour, uFoam * foamLight, foam * 0.92);';
 const RINGS_GLSL = /* glsl */ `
   uniform vec3 uFilmRings[${String(MOST)}];
   float filmRings(vec2 p, float lace) {
@@ -30,8 +31,11 @@ const RINGS_GLSL = /* glsl */ `
       float turn = atan(off.y, off.x);
       float edge = ring.z * (1.0 + 0.09 * sin(turn * 3.0 + uTime * 1.4) + 0.05 * sin(turn * 7.0 - uTime * 2.1));
       float d = length(off) - edge;
-      float lip = smoothstep(-0.07, 0.0, d) * (1.0 - smoothstep(0.0, 0.09, d));
-      foam = max(foam, lip * (0.35 + 0.65 * lace));
+      float lip = smoothstep(-0.1, 0.0, d) * (1.0 - smoothstep(0.0, 0.14, d));
+      /* And the ripple it sends out, fainter. */
+      float out2 = abs(d - 0.24 - 0.05 * sin(uTime * 1.7));
+      lip = max(lip * (0.45 + 0.55 * lace), 0.35 * (1.0 - smoothstep(0.0, 0.05, out2)));
+      foam = max(foam, lip);
     }
     return foam;
   }
@@ -64,7 +68,10 @@ export function WaterRings({ rings }: { readonly rings: readonly WaterRing[] }):
       material.uniforms.uFilmRings = { value: at.current };
       material.fragmentShader = material.fragmentShader
         .replace('void main() {', RINGS_GLSL)
-        .replace(FOAM_LINE, `foam = max(foam, filmRings(wp.xz, fine)); ${FOAM_LINE}`);
+        .replace(
+          FOAM_LINE,
+          `${FOAM_LINE}\n    colour = mix(colour, uFoam * foamLight * ${BRIGHT}, filmRings(wp.xz, fine) * 0.9);`,
+        );
       material.needsUpdate = true;
     });
   });

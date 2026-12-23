@@ -22,6 +22,26 @@ const END = { x: 46.9, z: 44.95, y: 2.9, turn: -135 } as const;
 
 export const LAKE: readonly ActedShot[] = [
   {
+    /* Over the ice to the Damp Biscuit, and the bathtubs out sailing round it. */
+    id: 'green-above',
+    stage: 'acted',
+    page: 'districts.html',
+    query: 'district=green&panel=off&hour=15&minute=20',
+    seconds: 4.8,
+    lead: 4,
+    at: (t) => ({
+      outdoor: true,
+      cam: glide(
+        { pos: [37, 9.5, 46], look: [7, 1, 0], fov: 46 },
+        { pos: [27, 5.6, 36.5], look: [7, 1.2, 1], fov: 44 },
+        t,
+        -0.6,
+        5.4,
+      ),
+      cast: [],
+    }),
+  },
+  {
     id: 'tub',
     stage: 'acted',
     ...PAGE,

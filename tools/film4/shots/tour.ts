@@ -40,7 +40,7 @@ const empty = (
   seconds: number,
   move: WorldMove,
 ): FilmShot => ({ id, stage: 'empty', page: `${page}.html`, query, seconds, move });
-/** A moment of last winter's holiday, from film 3's own sets. */
+/** A moment from film 3's own sets: the drive, and last winter's holiday. */
 const winter = (id: string, from: number, seconds: number): FilmShot => ({
   id,
   stage: 'set',
@@ -76,7 +76,7 @@ export const TOUR: readonly FilmShot[] = [
     lead: 6,
   },
   /* On the Ring Road with the Boss at the wheel, and half of the traffic in his car. */
-  empty('junction', 'car', 'lens=dash&beat=away&play=1', 4.6, HOLD),
+  winter('junction', 49.5, 4.6),
   empty(
     'square',
     'index',
@@ -95,13 +95,6 @@ export const TOUR: readonly FilmShot[] = [
     walk(0.6, -45, 1.5, 1.6, 20),
   ),
   empty('ward', 'index', 'play&at=the-mend-ward&debug=1&hour=11', 3, walk(1.6, 10)),
-  empty(
-    'green-above',
-    'districts',
-    'district=green&view=above&panel=off&hour=14',
-    4.8,
-    push(34, -14, 6),
-  ),
   /* The back seat of a cab, from film 1's own set: his order, then the road ahead. */
   {
     id: 'cab',

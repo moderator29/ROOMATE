@@ -28,7 +28,10 @@ const LOADERS: Readonly<Partial<Record<TakeOffSetId, () => SetModule>>> = {
   motto: () => import('./sets/FlatSet.tsx').then((m) => ({ default: m.FlatSet })),
   flat: () => import('./sets/FlatSet.tsx').then((m) => ({ default: m.FlatSet })),
   kerb: () => import('./sets/KerbSet.tsx').then((m) => ({ default: m.KerbSet })),
-  drive: () => import('./sets/DriveSet.tsx').then((m) => ({ default: m.DriveSet })),
+  drive: () =>
+    query().has('ring-road')
+      ? import('./sets/RingRoadSet.tsx').then((m) => ({ default: m.RingRoadSet }))
+      : import('./sets/DriveSet.tsx').then((m) => ({ default: m.DriveSet })),
   airfield: () => import('./sets/AirfieldSet.tsx').then((m) => ({ default: m.AirfieldSet })),
   terminal: () => import('./sets/TerminalSet.tsx').then((m) => ({ default: m.TerminalSet })),
   boarding: () => import('./sets/BoardingSet.tsx').then((m) => ({ default: m.BoardingSet })),

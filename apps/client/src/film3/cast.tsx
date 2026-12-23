@@ -246,6 +246,8 @@ interface ActorsProps<K extends string> extends Blocked<K> {
   readonly hidden?: readonly K[];
   /** How far above the set's floor an actor stands, metres (sand, a tram floor). */
   readonly lift?: (k: K, t: number) => number;
+  /** How open an actor's mouth is at film second `t`, where it is not this film's own script. */
+  readonly talk?: (k: K, t: number) => number;
   /** Each actor's sunburn, 0 to 1, at film second `t`. */
   readonly burn?: (k: K, t: number) => number;
 }
@@ -259,6 +261,7 @@ export function Actors<K extends string>({
   present,
   floor,
   lift,
+  talk,
   burn,
 }: ActorsProps<K>): React.JSX.Element {
   const groups = useMemo(() => new Map<K, Group>(), []);
@@ -279,7 +282,7 @@ export function Actors<K extends string>({
     const t = filmSeconds();
     place(t);
     for (const k of Object.keys(cast) as K[]) {
-      cast[k].talk = voiceLevel(who[k], t);
+      cast[k].talk = talk?.(k, t) ?? voiceLevel(who[k], t);
       const g = groups.get(k);
       if (g !== undefined && present !== undefined) g.visible = present(k, t);
       if (g !== undefined && lift !== undefined) g.position.y = lift(k, t);

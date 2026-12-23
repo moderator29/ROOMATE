@@ -75,8 +75,16 @@ export const TOUR: readonly FilmShot[] = [
     ),
     lead: 6,
   },
-  /* On the Ring Road with the Boss at the wheel, and half of the traffic in his car. */
-  winter('junction', 49.5, 4.6),
+  /* On the Ring Road: the Boss at the wheel, both paws on it, and three who would rather be asked. */
+  {
+    id: 'junction',
+    stage: 'set',
+    page: 'film3.html',
+    query: 'ring-road',
+    seconds: 14.2,
+    from: 42,
+    lead: 2,
+  },
   /* The back seat of a cab, from film 1's own set: his order, then the road ahead. */
   {
     id: 'cab',

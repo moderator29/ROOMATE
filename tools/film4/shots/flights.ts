@@ -72,21 +72,29 @@ const BREAKFAST = [
   mugAt(7.22, 3.0, 'mug-2'),
 ] as const;
 
-/** Frames of the flight before its first seen one, and where its far snow lies at last. */
-const HELD_FROM = 86;
-export const SNOW_LIES = 152 / 24;
+/**
+ * Where the flight is near enough for snow to lie on every far lot, and
+ * where the film takes it up at its own pace. In between it is played as
+ * `descent-hold`, eased up from nearly still.
+ */
+const SNOW_LIES = 152 / 24;
+export const AT_PACE = 215 / 24;
+const HOLD_S = 110 / 24;
 
 export const FLIGHTS: readonly ActedShot[] = [
   {
-    /* The flight's first three seconds again, long after the street was loaded: every lot is white. */
+    /* The city held, then let go: made from the flight's own frames, the slow ones by motion between them. */
     id: 'descent-hold',
     stage: 'acted',
     page: 'index.html',
     query: STREET(7.4),
-    seconds: 3,
-    lead: 24,
+    seconds: HOLD_S,
     grade: DAWN,
-    at: (t) => ({ outdoor: true, cam: flight(DOWN, t + HELD_FROM / 24), cast: [] }),
+    at: (t) => ({
+      outdoor: true,
+      cam: flight(DOWN, SNOW_LIES + 0.15 * t + (0.85 * t * t) / (2 * HOLD_S)),
+      cast: [],
+    }),
   },
   {
     id: 'descent',

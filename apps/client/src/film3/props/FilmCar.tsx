@@ -8,10 +8,11 @@
 
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { Group, Object3D } from 'three';
+import { Vector3, type Group, type Object3D } from 'three';
 import type { HeroDoor } from '@roomate/content';
 import { HeroCar } from '../../world/vehicles/hero/HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from '../../world/vehicles/hero/heroCar.ts';
+import { STEERING_RIM_M } from '../../world/vehicles/hero/cabin.ts';
 import type { PassengerPose } from '../../world/vehicles/hero/ride.ts';
 import type { Motion } from '../../scene/motion.ts';
 import { filmSeconds } from '../clock.ts';
@@ -102,4 +103,19 @@ export function ridePose(m: Motion, p: PassengerPose): void {
   m.rest = p.rest;
   m.clip = p.clip;
   m.expression = p.expression;
+}
+
+/** A driver's small corrections: the wheel never sits dead still under his paws. */
+export function wheelSway(t: number): number {
+  return 0.12 * Math.sin(t * 0.9) * Math.sin(t * 0.37 + 1);
+}
+
+/** Closes a driver's paws on the rim either side of the wheel, where the wheel is this frame. */
+export function holdWheel(rig: HeroCarRig | null, driver: Motion): void {
+  if (rig === null) return;
+  const [left, right] = driver.grip ?? [new Vector3(), new Vector3()];
+  rig.steering.updateWorldMatrix(true, false);
+  rig.steering.localToWorld(left.set(STEERING_RIM_M, 0, -0.02));
+  rig.steering.localToWorld(right.set(-STEERING_RIM_M, 0, -0.02));
+  driver.grip = [left, right];
 }

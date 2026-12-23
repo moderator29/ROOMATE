@@ -17,7 +17,14 @@ import { Actors, motionAt, type Cast } from '../cast.tsx';
 import { filmSeconds } from '../clock.ts';
 import { FilmStage } from '../FilmStage.tsx';
 import type { Shot } from '../ShotCamera.tsx';
-import { FilmCar, ridePose, useCarAnchor, type CarPose } from '../props/FilmCar.tsx';
+import {
+  FilmCar,
+  holdWheel,
+  ridePose,
+  useCarAnchor,
+  wheelSway,
+  type CarPose,
+} from '../props/FilmCar.tsx';
 import { CREW_LIST, KERB_CAR, PULL_AWAY, TRIP } from './KerbSet.tsx';
 import { WinterRow } from './WinterRow.tsx';
 
@@ -64,6 +71,7 @@ function pose(t: number): CarPose {
     rolled: along(t) + x,
     bounce,
     pitch: Math.sin(t * 2.3) * 0.002,
+    steer: wheelSway(t),
     dash: 1,
   };
 }
@@ -174,6 +182,7 @@ export function DriveSet(): React.JSX.Element {
     });
     /* In the car only the faces act: the trip's own clips keep the legs in the footwell. */
     const { boss, gymbro, billpayer, nightowl, freeloader } = cast;
+    holdWheel(rig.current, boss);
     boss.expression = t >= 49.8 && t < 53.2 ? 'smug' : 'happy';
     nightowl.expression = t >= 45.4 ? 'happy' : 'neutral';
     billpayer.expression = t >= 53 ? 'frustrated' : 'neutral';

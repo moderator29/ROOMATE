@@ -26,15 +26,15 @@ const heard = (sounds: readonly SoundCue[], ...said: readonly Said[]): Cues => (
 });
 
 export const CUES: Readonly<Record<string, Cues>> = {
-  'descent-hold': heard([bed('wind-light', -14), bed('tone-night-city', -20)], say(0.7, 'F4-01')),
-  /* The motto began before the melt, and its words stay up; this take's own clock is 3.6 seconds on. */
+  'descent-hold': heard([bed('wind-light', -14), bed('tone-night-city', -20)], say(0.4, 'F4-01')),
+  /* The motto began in the hold, and its words stay up; this take's own clock is 9 seconds on. */
   descent: {
-    captions: [{ ...say(4.283, 'F4-01').caption, t: 0 }, say(12.68, 'F4-48').caption],
+    captions: [{ ...say(4.775, 'F4-01').caption, t: 0 }, say(12.875, 'F4-48').caption],
     sounds: [
       bed('wind-light', -14),
       bed('tone-night-city', -20),
-      at(14.6, 'wind-gust', -20),
-      say(12.68, 'F4-48').sound,
+      at(14.8, 'wind-gust', -20),
+      say(12.875, 'F4-48').sound,
     ],
   },
   'flat-in': heard(
@@ -60,9 +60,13 @@ export const CUES: Readonly<Record<string, Cues>> = {
     at(1.6, 'bike-pass', -12),
     at(3.4, 'bike-freewheel', -16),
   ]),
+  /* The same seconds as the mouths in `film3/sets/RingRoadSet.tsx`. */
   junction: heard(
-    [bed('tone-ring-road', -10), at(0.4, 'car-pass', -14), at(3, 'horn-car', -20)],
-    say(0.45, 'F4-16'),
+    [bed('tone-ring-road', -12), at(0.4, 'car-pass', -16), at(7.4, 'horn-car', -20)],
+    say(0.3, 'F4-16'),
+    say(5.5, 'F4-49'),
+    say(8.35, 'F4-50'),
+    say(10.55, 'F4-51'),
   ),
   'market-hall': heard(
     [bed('walla-in-busy', -16), bed('tone-market', -18), at(2.8, 'crate', -18)],

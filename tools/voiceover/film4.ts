@@ -188,4 +188,7 @@ export const FILM4_LINES: readonly VoiceJob[] = [
   line('F4-46', 'freeloader', '[whispers]', 'Nearly there.', 1.6),
   line('F4-47', 'boss', '[warmly]', 'Your flat. Your roommates. Your problem.', 4.6),
   line('F4-48', 'nightowl', '[in awe]', 'One coast, one city, and rent everywhere.', 3.6),
+  line('F4-49', 'billpayer', '[deadpan]', 'We have passed this bakery four times.', 2.8),
+  line('F4-50', 'boss', '[proudly]', 'It is called the scenic route.', 2.4),
+  line('F4-51', 'gymbro', '[laughing]', 'I could carry this car. We would be there by now.', 3.4),
 ];

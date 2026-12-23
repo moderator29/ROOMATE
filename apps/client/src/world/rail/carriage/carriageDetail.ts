@@ -47,6 +47,8 @@ export function carsInBand(
   eye: Point3,
   inView: readonly boolean[],
   reach: DetailReach,
+  /** The cars drawn whole at any distance. With it, the rest keep plain seats: no car changes as it comes. */
+  whole?: readonly number[],
 ): Readonly<Record<CarriageBand, readonly number[]>> {
   const outside: number[] = [];
   const inside: number[] = [];
@@ -55,6 +57,11 @@ export function carsInBand(
   centres.forEach((centre, car) => {
     if (inView[car] !== true) return;
     outside.push(car);
+    if (whole !== undefined) {
+      inside.push(car);
+      (whole.includes(car) ? near : far).push(car);
+      return;
+    }
     const distance = distanceToCar(centre, eye);
     if (distance > reach.coarseM) return;
     inside.push(car);

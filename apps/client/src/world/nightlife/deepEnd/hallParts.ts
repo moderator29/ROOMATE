@@ -8,7 +8,7 @@
  * the tile pictures lay at their real size.
  */
 
-import { TorusGeometry, type BufferGeometry } from 'three';
+import { CylinderGeometry, TorusGeometry, type BufferGeometry } from 'three';
 import { DEEP_END_HALL } from '@roomate/content';
 import { Structure } from '../../airport/buildings/structure.ts';
 
@@ -43,6 +43,8 @@ export type HallSlot =
 const H = DEEP_END_HALL;
 const L = H.halfLength;
 const W = H.halfWidth;
+/** The street door's opening, metres high. */
+const DOOR_H = 2.7;
 const P = H.pool;
 
 function deckAndPool(s: Structure<HallSlot>): void {
@@ -112,7 +114,7 @@ function walls(s: Structure<HallSlot>): void {
   /* The end walls: the door in the west one. */
   const door = H.door;
   const side = (W * 2 - door.width) / 2;
-  const doorH = 2.7;
+  const doorH = DOOR_H;
   for (const sign of [-1, 1]) {
     const z = sign * (door.width / 2 + side / 2);
     s.box('wallTile', [-L - t / 2, dado / 2, z], [t, dado, side]);
@@ -326,6 +328,26 @@ function doorway(s: Structure<HallSlot>): void {
   const x = -L + 0.08;
   s.box('exit', [x + 0.04, 2.75, d.z], [0.04, 0.24, 0.62]);
   s.box('black', [x + 0.02, 2.75, d.z], [0.04, 0.3, 0.7]);
+  /* Two leaves, shut on the night: velvet over a kick plate, a round window and a long brass pull each. */
+  const leaf = d.width / 2;
+  const face = -L - 0.06;
+  for (const side of [-1, 1]) {
+    const z = d.z + side * (d.width / 4);
+    s.box('black', [face - 0.03, DOOR_H / 2, z], [0.06, DOOR_H, leaf]);
+    s.box('velvet', [face + 0.01, DOOR_H * 0.54, z], [0.04, DOOR_H * 0.72, leaf - 0.22]);
+    s.box('brass', [face + 0.012, 0.2, z], [0.03, 0.3, leaf - 0.14]);
+    for (const [slot, radius, out] of [
+      ['brass', 0.21, 0.03],
+      ['window', 0.17, 0.045],
+    ] as const)
+      s.add(
+        slot,
+        new CylinderGeometry(radius, radius, 0.03, 20)
+          .rotateZ(Math.PI / 2)
+          .translate(face + out, 1.72, z),
+      );
+    s.cylinder('brass', [face + 0.09, 0.8, d.z + side * 0.13], 0.02, 0.02, 0.62, 8);
+  }
   /* The coat check: a counter, a rail of coats behind it and a lit band over the hatch. */
   const cz = d.z + d.width / 2 + 1.9;
   s.box('barFront', [x + 1.2, 0.55, cz], [0.6, 1.1, 2.2]);

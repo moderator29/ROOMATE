@@ -19,9 +19,8 @@ describe('the Deep End', () => {
           Math.cos(yaw) * Math.cos(pitch),
         );
         const [first] = new Raycaster(from, way).intersectObjects(hall, false);
-        /* The doorway is the one way out, and only straight through it. */
-        const throughTheDoor = Math.abs(turn - 270) <= 15 && up === 10;
-        if (!throughTheDoor) expect(first, `${String(turn)}, ${String(up)} up`).toBeDefined();
+        /* The street door as well: it is shut on the night. */
+        expect(first, `${String(turn)}, ${String(up)} up`).toBeDefined();
         if (first !== undefined) expect(first.distance).toBeLessThan(H.halfLength * 2 + 1);
       }
     for (const { geometry } of hall) geometry.dispose();

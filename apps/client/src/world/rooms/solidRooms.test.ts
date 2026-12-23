@@ -196,7 +196,7 @@ describe('a public room that stays', () => {
     for (const room of ROOMS) {
       const life = ROOM_LIFE[room.id];
       if (life === undefined) continue;
-      const { solid, glow } = dressGeometry(life.dress, room);
+      const { solid, glow } = dressGeometry(life.dress, room, '#ffffff');
       for (const part of [solid, glow]) {
         const at = part?.getAttribute('position');
         for (let i = 0; i < (at?.count ?? 0); i += 1) {

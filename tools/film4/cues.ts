@@ -85,7 +85,10 @@ export const CUES: Readonly<Record<string, Cues>> = {
   },
   belted: {
     captions: [him(0.4, 3.2, 'The armrest is mine. I sat on it first.')],
-    sounds: [bed('train-cabin', -18), { t: 0.4, file: `${VOICE}/F3-25.mp3`, gain: -5, voice: true }],
+    sounds: [
+      bed('train-cabin', -18),
+      { t: 0.4, file: `${VOICE}/F3-25.mp3`, gain: -5, voice: true },
+    ],
   },
   sunset: {
     captions: [boss(1.2, 2.8, 'WHERE ARE YOU?'), him(3.5, 5, NEARLY)],

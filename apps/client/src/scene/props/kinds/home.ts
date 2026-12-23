@@ -583,7 +583,8 @@ export function throwBlanket(o: InteriorObjectDef): Part[] {
 
 /**
  * A modern floor lamp: a heavy black disc, a slim stem and a linen drum
- * shade lit from inside, with its pool on the floor.
+ * shade, with its pool on the floor. Homes stand the linen lamp's model here
+ * (`furniture/models.ts`), whose shade is lit by the hour (`litShades.ts`).
  */
 export function floorLamp(o: InteriorObjectDef): Part[] {
   const h = o.height;
@@ -592,7 +593,7 @@ export function floorLamp(o: InteriorObjectDef): Part[] {
   return [
     cylinder(C.metal, [0, 0.012, 0], [r * 0.7, r * 0.75, 0.024]),
     cylinder(C.metal, [0, (h - shade) / 2, 0], [0.012, 0.012, h - shade]),
-    cylinder(C.litShade, [0, h - shade / 2, 0], [r, r, shade], { surface: 'glow' }),
+    cylinder(C.curtain, [0, h - shade / 2, 0], [r, r, shade]),
     disc(C.bulb, [0, h - shade + 0.004, 0], r * 0.85, { surface: 'glow', turn: [Math.PI, 0, 0] }),
     ...lightPool(C.bulb, [0, 0.013, 0], 1.3),
   ];

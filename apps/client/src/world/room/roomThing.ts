@@ -26,6 +26,7 @@ import {
   type RoomThing,
 } from '@roomate/sim';
 import type { ClaimResult } from '@roomate/shared';
+import { keepForegroundAt } from '../../scene/camera/foregroundFade.ts';
 import { seatDesk, type SeatLine } from '../../net/seatDesk.ts';
 
 /** A line stays over his head for this long, in milliseconds. */
@@ -103,6 +104,7 @@ export function leaveRoomThing(): void {
   if (doing === null) return;
   if (doing.thing.does === 'sit' && doing.line !== null && doing.line !== 'none')
     doing.line.release();
+  if (doing.sitting) keepForegroundAt(null);
   doing = null;
   intent = STILL;
   useRoomKey.setState({ rest: null, busy: false });
@@ -159,6 +161,8 @@ async function arrived(job: Doing): Promise<void> {
     }
   }
   job.sitting = true;
+  /* The chair under him is never cleared for the lens. */
+  keepForegroundAt(thing.at);
   useRoomKey.setState({ rest: seatFrameIn(room, thing.object.id, thing.seat), busy: false });
 }
 

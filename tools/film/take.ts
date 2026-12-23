@@ -9,10 +9,12 @@
  * again and compared with the one on disk; if they differ, the take starts
  * over, so a join inside a take is never seen.
  *
- * One build a film: the first take writes down which frozen build it came
- * from (`REVISION`), and a take from another is refused. A final build has
- * nothing uncommitted in it. `--draft` is for judging: any build, and its
- * takes live in a folder of their own.
+ * Every take has a slip beside it (`<shot>.json`): the frozen build it came
+ * from (`REVISION`), and a mark of the shot as it was written. A fix in the
+ * game that touches none of a shot leaves its take good; a shot written anew
+ * since its take is named, and filmed again only with `--again`. A final is
+ * never filmed on a build with uncommitted game code. `--draft` is for
+ * judging: any build, and its takes live in a folder of their own.
  *
  * Takes its own turns on the machine's render lock: no `flock` round it.
  */
@@ -32,9 +34,10 @@ import {
 import { join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
 import { FPS, shotsFrom, type FilmShot } from './shot.ts';
+import { readSlip, slipOf, writeSlip } from './slip.ts';
 import { plain, Studio, type PlainShot, type Size } from './studio.ts';
 import { Turns } from './turns.ts';
-import { FFMPEG, takeFaults } from './verdict.ts';
+import { faults, FFMPEG, jumps, looksOf } from './verdict.ts';
 
 const LOCK = '/tmp/roomate-render.lock';
 const SHARED = 'http://127.0.0.1:5301';
@@ -48,6 +51,7 @@ interface Film {
   readonly name: string;
   readonly url: string;
   readonly folder: string;
+  readonly build: string;
   readonly shots: FilmShot[];
 }
 
@@ -55,20 +59,14 @@ function every(name: string): string[] {
   return process.argv.flatMap((a, i) => (a === `--${name}` ? [process.argv[i + 1] ?? ''] : []));
 }
 
-/** Refuses a second build in one film's folder. */
-async function onBuild(url: string, folder: string, draft: boolean): Promise<void> {
+/** The build an address serves; refused for a final when game code was frozen uncommitted. */
+async function buildAt(url: string, draft: boolean): Promise<string> {
   const answer = await fetch(`${url}/REVISION`);
   if (!answer.ok) throw new Error(`${url} is not a frozen build: no REVISION`);
-  const revision = (await answer.text()).trim();
-  const file = join(folder, 'BUILD');
-  const changed = revision.split('\n').slice(1);
+  const [commit = '', ...changed] = (await answer.text()).trim().split('\n');
   if (!draft && changed.some((line) => /\s(apps|packages)\//.test(line)))
     throw new Error(`${url} was frozen with uncommitted game code:\n${changed.join('\n')}`);
-  if (!existsSync(file)) writeFileSync(file, revision);
-  else if (!draft && readFileSync(file, 'utf8') !== revision)
-    throw new Error(
-      `${folder} was filmed on ${readFileSync(file, 'utf8').slice(0, 9)}, ${url} serves ${revision.slice(0, 9)}. One film, one build: use a new --work.`,
-    );
+  return commit;
 }
 
 /** The likeness of two pictures, in decibels; Infinity when they are the same. */
@@ -97,19 +95,24 @@ function encode(frames: string, out: string): void {
 
 const name = (frame: number): string => `${String(frame).padStart(5, '0')}.png`;
 
+const markOf = (shot: PlainShot, size: Size): string =>
+  createHash('sha256')
+    .update(JSON.stringify([shot, size]))
+    .digest('hex');
+
 async function film(
   studio: Studio,
   shot: PlainShot,
   size: Size,
+  build: string,
   frames: string,
   out: string,
 ): Promise<void> {
-  const mark = createHash('sha256')
-    .update(JSON.stringify([shot, size]))
-    .digest('hex');
+  const slip = slipOf(shot.id, build, markOf(shot, size));
+  /* Half a take from another build, or of the shot before it was changed, is not gone on with. */
+  const mark = JSON.stringify(slip);
   const markFile = join(frames, 'SHOT');
   if (existsSync(frames) && (!existsSync(markFile) || readFileSync(markFile, 'utf8') !== mark))
-    /* The shot was changed since: nothing of the old one is mixed in. */
     rmSync(frames, { recursive: true });
   mkdirSync(frames, { recursive: true });
   writeFileSync(markFile, mark);
@@ -156,12 +159,15 @@ async function film(
     );
   }
   encode(frames, out);
-  const wrong = takeFaults(out, total, shot.held);
+  const seen = looksOf(out);
+  for (const jump of jumps(seen)) console.log(`  ${shot.id} LOOK: ${jump}`);
+  const wrong = faults(seen, total, shot.held);
   if (wrong.length > 0) {
     renameSync(out, out.replace(/\.mp4$/, '.faulty.mp4'));
     rmSync(frames, { recursive: true });
     throw new Error(`the take is no good: ${wrong.join('; ')}`);
   }
+  writeSlip(out, slip);
   rmSync(frames, { recursive: true });
 }
 
@@ -180,19 +186,24 @@ for (const asked of every('film')) {
   if (called === undefined || list === undefined) throw new Error(`--film ${asked}?`);
   const folder = join(work, called, `${draft ? 'draft' : 'takes'}${upright ? '-upright' : ''}`);
   mkdirSync(folder, { recursive: true });
-  await onBuild(url, folder, draft);
+  const build = await buildAt(url, draft);
   const shots = (await shotsFrom(list)).filter((s) => only === undefined || only.includes(s.id));
-  films.push({ name: called, url, folder, shots: [...shots] });
+  films.push({ name: called, url, folder, build, shots: [...shots] });
 }
 
 const turns = new Turns({ lock: LOCK, seconds: 140, hardSeconds: 290, rest: 5 });
 const bad: string[] = [];
 for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
-  for (const { name: called, url, folder, shots } of films) {
+  for (const { name: called, url, folder, build, shots } of films) {
     const shot = shots[round];
     if (shot === undefined) continue;
     const out = join(folder, `${shot.id}.mp4`);
-    if (existsSync(out) && !has('again')) continue;
+    if (existsSync(out) && !has('again')) {
+      const slip = readSlip(out);
+      if (slip !== null && slip.shot !== markOf(plain(shot, upright), { width, height }))
+        console.log(`${called}/${shot.id} was written anew since its take: --again films it`);
+      continue;
+    }
     const disk = statfsSync(folder);
     if (disk.bavail * disk.bsize < ROOM) throw new Error('Under 3 GB of disk left: stopped.');
     console.log(`${new Date().toISOString().slice(11, 19)} ${called}/${shot.id}`);
@@ -201,7 +212,7 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
       try {
         await turns.take();
         const frames = join(folder, `${shot.id}.frames`);
-        await film(studio, plain(shot, upright), { width, height }, frames, out);
+        await film(studio, plain(shot, upright), { width, height }, build, frames, out);
         break;
       } catch (error) {
         const why = error instanceof Error ? (error.message.split('\n')[0] ?? '') : String(error);

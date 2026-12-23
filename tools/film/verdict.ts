@@ -17,12 +17,20 @@ const FLAT = 4;
 const STILL = 6;
 /** A frame this much lighter or darker than both its neighbours is a flash. */
 const FLASH = 18;
+/** The light jumps when the mean steps this far at once... */
+const JUMP = 6;
+/** ...this many times further than on the frames around it... */
+const ABRUPT = 3;
+/** ...and the picture is otherwise the same one: a cut is not a jump. */
+const SAME = 0.9;
 
 export interface Look {
   readonly mean: number;
   readonly spread: number;
   /** The largest change of any sample since the frame before. */
   readonly change: number;
+  /** How alike its shapes are to the frame before, brightness aside: 1 the same, 0 another picture. */
+  readonly like: number;
 }
 
 /** Each frame, small and grey, turned into three numbers. */
@@ -38,8 +46,21 @@ export function looks(raw: Buffer, size = W * H): Look[] {
     }
     const mean = sum / size;
     let off = 0;
-    for (let i = at; i < at + size; i += 1) off += ((raw[i] ?? 0) - mean) ** 2;
-    out.push({ mean, spread: Math.sqrt(off / size), change: at > 0 ? change : 255 });
+    let together = 0;
+    const before = out.at(-1);
+    for (let i = at; i < at + size; i += 1) {
+      const from = (raw[i] ?? 0) - mean;
+      off += from ** 2;
+      if (before !== undefined) together += from * ((raw[i - size] ?? 0) - before.mean);
+    }
+    const spread = Math.sqrt(off / size);
+    const both = before === undefined ? 0 : spread * before.spread * size;
+    out.push({
+      mean,
+      spread,
+      change: at > 0 ? change : 255,
+      like: both === 0 ? 0 : together / both,
+    });
   }
   return out;
 }
@@ -68,7 +89,23 @@ export function faults(frames: readonly Look[], wanted: number, held = false): s
   return said;
 }
 
-export function takeFaults(file: string, wanted: number, held = false): string[] {
+/**
+ * Where the light of the whole picture steps from one frame to the next while
+ * the picture stays the same. Not a fault by itself, a switch may have been
+ * thrown, and filming it again would give the same: somebody has to look.
+ */
+export function jumps(frames: readonly Look[]): string[] {
+  const step = (i: number): number =>
+    Math.abs((frames[i]?.mean ?? 0) - (frames[i - 1]?.mean ?? frames[i]?.mean ?? 0));
+  return frames.flatMap((f, i) => {
+    if (i === 0 || f.like < SAME || step(i) < JUMP) return [];
+    const around = Math.max(i > 1 ? step(i - 1) : 0, i + 1 < frames.length ? step(i + 1) : 0);
+    return step(i) > ABRUPT * around ? [`the light jumps at ${second(i)}`] : [];
+  });
+}
+
+/** A take on disk, frame by frame. */
+export function looksOf(file: string): Look[] {
   const raw = execFileSync(
     FFMPEG,
     [
@@ -84,7 +121,7 @@ export function takeFaults(file: string, wanted: number, held = false): string[]
     ],
     { maxBuffer: 1 << 28 },
   );
-  return faults(looks(raw), wanted, held);
+  return looks(raw);
 }
 
 /** The frames a film really has, counted, not read off its header. */

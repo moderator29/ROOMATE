@@ -46,8 +46,10 @@ Keep faces and anything that must be read between 16% and 72% of the height: a p
 
 ## What is checked without being asked
 
-- One build a film: `take.ts` writes the build into the folder and refuses another, or one frozen with uncommitted game code.
+- Every take has a slip beside it, `<shot>.json`: the frozen build it was filmed on and a mark of the shot as written. A game fix that touches none of a shot leaves its take good. The join lists which build drew which shots. No final is filmed on a build frozen with uncommitted game code.
+- A shot changed since its take is named in the log and left alone; `--again` films it again.
 - A take with a blank frame, a flash of one frame, a picture that stands still, or a missing frame is thrown away and filmed again, three times at most. A shot that stands still on purpose says `held: true`.
+- `LOOK: the light jumps at 2.79 s` in the log: the whole picture went lighter or darker in one frame while nothing else changed. The take is kept, because a lamp may have been switched on there. Look at that frame; if nobody touched a lamp, it is a fault of the page and no final is drawn.
 - A take cut short goes on at its first missing frame. The frame before is drawn again and compared (50 dB); if it differs, the take starts over.
 - The finished film has exactly the frames it was planned with, -14 LUFS within half a unit and no peak over -1 dBTP, both measured on the finished file.
 - `join.ts` writes three contact sheets: a still a second, both sides of every cut, and the middle of every caption.
@@ -59,6 +61,6 @@ Shots do not depend on each other, so a list can be split. Whole shots only: nev
 1. Pack the frozen build and send it: `tar czf game.tgz -C <parent> <build folder>`. It holds its own `REVISION`; nothing is built again on the other side.
 2. On the other machine: this repository at that revision, `pnpm install --frozen-lockfile`, Chromium for Playwright, `ffmpeg`. Then `npx tsx tools/film/serve.ts <build folder> 5301`.
 3. Give it its share: `npx tsx tools/film/take.ts --film world=<list.ts> --work <folder> --only shot-a,shot-b`.
-4. Bring back `<folder>/world/takes/*.mp4` with its `BUILD` file, and put the takes beside the others. `cmp` the two `BUILD` files first: they must be the same to the byte.
+4. Bring back `<folder>/world/takes/*.mp4` with their `.json` slips, and put them beside the others.
 
 A machine with a graphics card draws edges and shadows a shade differently from the software renderer. Give it all shots of one scene, look at both sides of the first join on the joins sheet, and if the difference shows, let one kind of machine draw the whole film.

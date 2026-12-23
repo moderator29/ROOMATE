@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AIRPORT_COPY, FLIGHTS } from '@roomate/content';
-import { flightsFrom } from '@roomate/sim';
+import { AIRPORT_COPY, FLIGHTS, clockLabel } from '@roomate/content';
+import { flightsFrom, gateBoard } from '@roomate/sim';
 import {
   ARRIVAL_COLUMNS,
   BOARD_ROWS,
@@ -81,5 +81,16 @@ describe('the gate screen', () => {
     expect(screen.flight).not.toBe('');
     const row = departureRows(noon).find((r) => r.cells[3] === '1');
     expect(gateScreen('1', noon, row?.key ?? null).mine).toBe(true);
+  });
+
+  it('keeps a late flight on its late time once it boards', () => {
+    let late = 0;
+    for (let now = 1440; now < 4 * 1440; now += 5) {
+      const row = gateBoard('1', now, FLIGHTS.scheduleSeed);
+      if (row === null) continue;
+      expect(gateScreen('1', now).time).toBe(clockLabel(row.expectedAt));
+      if (row.status === 'boarding' && row.expectedAt !== row.scheduledAt) late += 1;
+    }
+    expect(late).toBeGreaterThan(0);
   });
 });

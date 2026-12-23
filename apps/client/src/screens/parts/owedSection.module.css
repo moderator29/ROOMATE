@@ -1,0 +1,10 @@
+/* The rows of what he owes, one under the other. */
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

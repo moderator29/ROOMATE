@@ -19,6 +19,7 @@ import { useFlight } from '../../state/flight.ts';
 import { playSound } from '../../audio/bus.ts';
 import { PromptPill } from '../venue/PromptPill.tsx';
 import { flightSpotAt, gateOf, type FlightSpot } from './flightSpots.ts';
+import { passLine } from './passLine.ts';
 import { BookingBody } from './desk/BookingBody.tsx';
 import styles from './airport.module.css';
 
@@ -164,20 +165,13 @@ function PassChip({
   readonly ticket: Ticket;
   readonly now: number;
 }): React.JSX.Element {
-  const state = ticket.boarded
-    ? COPY.boarded
-    : !ticket.cleared
-      ? `${COPY.gate} ${ticket.gate}, ${COPY.boards} ${clockLabel(ticket.boardsAt)}`
-      : now < groupCalledAt(ticket)
-        ? `${COPY.group} ${ticket.group} at ${clockLabel(groupCalledAt(ticket))}`
-        : `${COPY.group} ${ticket.group} called`;
   return (
     <div className={styles.chip} data-testid="air-pass" role="status">
       <span className={styles.chipHead}>
         {ticket.label} to {ticket.toName}
       </span>
       <span className={styles.chipLine}>
-        {COPY.seat} {ticket.seat}. {state}
+        {COPY.seat} {ticket.seat}. {passLine(ticket, now)}
       </span>
     </div>
   );

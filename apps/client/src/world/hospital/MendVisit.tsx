@@ -17,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BedDouble, HeartPulse, Receipt } from '../../ui/icons/index.ts';
 import {
   AT_WORK,
+  HOSPITAL,
   MEND,
   MEND_BED_ID,
   MEND_COPY,
@@ -30,8 +31,10 @@ import {
 import {
   clockAtRotaMinute,
   hudMeters,
+  openBill,
   quoteStay,
   simMinute,
+  splitBill,
   stayBillTotal,
   stayMinutesLeft,
   stayProgress,
@@ -45,13 +48,18 @@ import {
   type StayStage,
 } from '@roomate/sim';
 import { Button, CoinChip, Sheet } from '../../ui/index.ts';
+import { useGameStore } from '../../game/store.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useMend } from '../../state/mend.ts';
+import { useNotices } from '../../state/notices.ts';
+import { useTrainRide } from '../../state/trainRide.ts';
+import { usePlace } from '../place/placeStore.ts';
 import { playSound } from '../../audio/bus.ts';
 import { Portrait } from '../../kit/Portrait.tsx';
 import type { GameApi } from '../../game/types.ts';
 import { PromptPill } from '../venue/PromptPill.tsx';
 import styles from './mend.module.css';
+import { paidLine } from './paidLine.ts';
 import { OnDutyList } from '../people/OnDutyList.tsx';
 
 /** How close to the desk or the bed's foot a raccoon has to be, in metres. */
@@ -139,6 +147,8 @@ export function MendVisit({
   const lastMinute = useRef<number | null>(started ? now : null);
   useEffect(() => {
     if (!started) return;
+    /* The minutes in the bed are the stay's as it was: the tick may be the one that ends it. */
+    const lay = useMend.getState().stay;
     const lapsed = tick(now);
     if (lapsed !== null) toast(MEND_COPY.lostBed, 'warning');
     const current = useMend.getState().stay;
@@ -153,15 +163,29 @@ export function MendVisit({
       lastStage.current = next;
     }
     if (
-      current !== null &&
-      current.bedAt !== null &&
+      lay !== null &&
+      lay.bedAt !== null &&
       lastMinute.current !== null &&
       now > lastMinute.current
     ) {
-      game.mendTreat(current, lastMinute.current, now);
+      game.mendTreat(lay, lastMinute.current, now);
     }
     lastMinute.current = now;
   }, [now, started, tick, toast, game]);
+
+  /*
+   * Out with the bill open, by the door, by Go or by train: the phone keeps
+   * a line saying where it is. Only a real leaving counts, not a redraw.
+   */
+  useEffect(
+    () => () => {
+      const gone =
+        usePlace.getState().place !== HOSPITAL || useTrainRide.getState().riding !== null;
+      const owes = openBill(useMend.getState().stay, simMinute(useGameStore.getState().clock)) > 0;
+      if (gone && owes) useNotices.getState().add('message', MEND_COPY.billWaits, Date.now());
+    },
+    [],
+  );
 
   return (
     <>
@@ -224,8 +248,9 @@ export function MendVisit({
               /* Only now, with the wallet's answer in hand, does the till ring. */
               if (done.paidMinor > 0) playSound('till');
               if (done.medicine !== null) game.mendDose(done.medicine.id);
-              setSaid(MEND_COPY.paidUp);
-              toast(MEND_COPY.paidUp, 'success');
+              const line = paidLine(done.paidMinor, done.coveredMinor);
+              setSaid(line);
+              toast(line, 'success');
             } else {
               setSaid(done.line);
             }
@@ -336,7 +361,11 @@ function DeskBody({
       </p>
 
       {openStay && stay !== null ? (
-        <Bill stay={stay} title={stage === 'discharged' ? MEND_COPY.bill.title : MEND_COPY.quote} />
+        <Bill
+          stay={stay}
+          title={stage === 'discharged' ? MEND_COPY.bill.title : MEND_COPY.quote}
+          coinsMinor={stage === 'discharged' ? coinsMinor : null}
+        />
       ) : null}
 
       {openStay && stage === 'discharged' ? (
@@ -348,7 +377,9 @@ function DeskBody({
           onClick={onPay}
           testId="mend-pay"
         >
-          {`${MEND_COPY.payBill}: ${formatCoinsFull(stay === null ? 0 : stayBillTotal(stay.bill))}`}
+          {`${MEND_COPY.payBill}: ${formatCoinsFull(
+            stay === null ? 0 : splitBill(stayBillTotal(stay.bill), coinsMinor).paidMinor,
+          )}`}
         </Button>
       ) : null}
 
@@ -417,10 +448,15 @@ function DeskBody({
 function Bill({
   stay,
   title,
+  coinsMinor,
 }: {
   readonly stay: MendStay;
   readonly title: string;
+  /** His purse when it is time to pay, so a short one shows who pays what. */
+  readonly coinsMinor: number | null;
 }): React.JSX.Element {
+  const total = stayBillTotal(stay.bill);
+  const split = splitBill(total, coinsMinor ?? total);
   return (
     <div className={styles.bill} data-testid="mend-bill">
       <p className={styles.billTitle}>{title}</p>
@@ -433,13 +469,27 @@ function Bill({
         ))}
         <li className={styles.total}>
           <span>{MEND_COPY.bill.total}</span>
-          <span data-testid="mend-bill-total">{formatCoinsFull(stayBillTotal(stay.bill))}</span>
+          <span data-testid="mend-bill-total">{formatCoinsFull(total)}</span>
         </li>
+        {split.coveredMinor === 0 ? null : (
+          <>
+            <li className={styles.line} data-testid="mend-bill-yours">
+              <span>{MEND_COPY.bill.paid}</span>
+              <span>{formatCoinsFull(split.paidMinor)}</span>
+            </li>
+            <li className={styles.line} data-testid="mend-bill-flat">
+              <span>{MEND_COPY.bill.covered}</span>
+              <span>{formatCoinsFull(split.coveredMinor)}</span>
+            </li>
+          </>
+        )}
       </ul>
       {/* Whose money, before the player confirms (Lane 9's R-19). */}
-      <p className={styles.payer} data-testid="mend-bill-payer">
-        {t('money.paidFrom.yours')}
-      </p>
+      {split.coveredMinor > 0 ? null : (
+        <p className={styles.payer} data-testid="mend-bill-payer">
+          {t('money.paidFrom.yours')}
+        </p>
+      )}
     </div>
   );
 }

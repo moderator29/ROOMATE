@@ -21,15 +21,19 @@ import {
   expiringSoon,
   lapsed,
   nearestGoal,
+  openBill,
   requestsAwaiting,
   requestsToPay,
+  simMinute,
 } from '@roomate/sim';
 import { Button, Meter, cx } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
+import { useMend } from '../state/mend.ts';
 import { useRouter, type Route } from '../state/router.ts';
 import { canSendCoin, openRoute } from '../state/sendCoin.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
+import { OwedSection } from './parts/OwedSection.tsx';
 import { RequestRow } from './parts/RequestRow.tsx';
 import { Figure } from './lifekit/Figure.tsx';
 import { LifeLayout } from './lifekit/LifeLayout.tsx';
@@ -106,6 +110,10 @@ export function JarScreen(): React.JSX.Element {
   const runway = daysOfRunway(wallet.balanceMinor, burn);
   const goal = nearestGoal(goals, potMinor);
   const owed = requestsToPay(requests, wallet.username);
+  const mendMinor = openBill(
+    useMend((s) => s.stay),
+    simMinute(at),
+  );
   const waiting = requestsAwaiting(requests, wallet.username);
   const soon = expiringSoon(papers, at.day);
   const gone = lapsed(papers, at.day);
@@ -222,32 +230,17 @@ export function JarScreen(): React.JSX.Element {
           )}
         </LifeSection>
 
+        <OwedSection
+          requests={canSendCoin() ? owed : null}
+          mendMinor={mendMinor}
+          busyId={busyId}
+          refusals={refusals}
+          onPay={settle}
+          onDecline={decline}
+        />
+
         {canSendCoin() ? (
           <>
-            <LifeSection title={t('jar.owe.heading')} count={owed.length} urgent testId="jar-owed">
-              {owed.length === 0 ? (
-                <LifeQuiet>{t('jar.owe.none')}</LifeQuiet>
-              ) : (
-                <ul className={styles.rows}>
-                  {owed.map((request) => (
-                    <RequestRow
-                      key={request.id}
-                      request={request}
-                      side="owed"
-                      busy={busyId === request.id}
-                      refusal={refusals[request.id] ?? null}
-                      onPay={() => {
-                        settle(request.id);
-                      }}
-                      onDecline={() => {
-                        decline(request.id);
-                      }}
-                    />
-                  ))}
-                </ul>
-              )}
-            </LifeSection>
-
             <LifeSection
               title={t('jar.waiting.heading')}
               count={waiting.length}

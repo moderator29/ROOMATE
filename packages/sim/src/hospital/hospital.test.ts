@@ -16,7 +16,9 @@ import {
   stayProgress,
   stayStage,
   treatmentGain,
+  dischargeStay,
   leaveMend,
+  openBill,
   type MendStay,
 } from './care.js';
 import { dispense, pharmacyOpen, takenToday } from './pharmacy.js';
@@ -156,6 +158,7 @@ describe('a stay, over sim time', () => {
       { id: 'medicine', label: 'Medicine', amountMinor: medicine?.priceMinor ?? 0 },
     ],
     paid: false,
+    treated: false,
   };
 
   it('keeps its place when the clock starts over', () => {
@@ -228,13 +231,48 @@ describe('a stay, over sim time', () => {
     expect(paid.chargeMinor).toBeLessThanOrEqual(coins(50));
   });
 
-  it('holds the door on an unpaid bill and not on a place in the queue', () => {
+  it('lets him out with the bill open, and holds him only in the bed', () => {
     expect(leaveMend(null, 1000)).toBe('free');
     expect(leaveMend(stay, 1000)).toBe('gives-up-place');
     const lying = { ...stay, bedAt: 1012 };
     expect(leaveMend(lying, 1013)).toBe('in-bed');
-    expect(leaveMend(lying, 1012 + MEND.treatment.minutes)).toBe('bill-unpaid');
+    expect(leaveMend(lying, 1012 + MEND.treatment.minutes)).toBe('bill-open');
     expect(leaveMend({ ...lying, paid: true }, 1012 + MEND.treatment.minutes)).toBe('free');
+    const free = { ...lying, bill: [{ id: 'bed' as const, label: 'Bed', amountMinor: 0 }] };
+    expect(leaveMend(free, 1012 + MEND.treatment.minutes)).toBe('free');
+  });
+
+  it('owes the same bill whatever the clock does after it is over', () => {
+    const over = 1012 + MEND.treatment.minutes;
+    const lying = { ...stay, bedAt: 1012 };
+    const total = stayBillTotal(stay.bill);
+    expect(openBill(lying, over - 1)).toBe(0);
+    const done = dischargeStay(lying, over);
+    if (done === null) throw new Error('should be discharged');
+    expect(dischargeStay(done, over)).toBeNull();
+    /* Days later, and a clock that started over after a reload. */
+    for (const now of [over, over + 9 * 1440, 1013, 5]) {
+      expect(openBill(done, now)).toBe(total);
+      expect(rebaseStay(done, now)).toBeNull();
+      expect(treatmentGain(done, now, now + 60)).toEqual({});
+    }
+    const paid = settleStay(done, 5, coins(500));
+    if (!paid.ok) throw new Error('should settle');
+    expect(openBill(paid.stay, 5)).toBe(0);
+  });
+
+  it('will not take his name again until the last bill is paid, and says so', () => {
+    const asked = {
+      tierId: 'seen-now',
+      now: { day: 4, minuteOfDay: 0 },
+      needs: RUN_DOWN,
+      purseMinor: coins(500),
+      rng: RNG,
+    };
+    expect(admit({ ...asked, current: { ...stay, bedAt: 1012 } })).toEqual({
+      ok: false,
+      reason: 'bill-open',
+    });
   });
 });
 

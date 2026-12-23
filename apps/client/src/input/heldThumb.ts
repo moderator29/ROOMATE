@@ -78,6 +78,7 @@ export class HeldThumb {
     this.#turn = handTurn;
 
     const off = this.#points - this.#rest;
+    (window as any).__held = { points: Math.round(this.#points), rest: Math.round(this.#rest), read: Math.round(this.#read), off: Math.round(off), out: Math.round(outPx), age: +this.#age.toFixed(2), clear: +this.#clear.toFixed(3), basis: Math.round(this.#basis), yaw: Math.round(yaw) };
     const { anew, young, clearYoung, clear, stays, rests } = STICK_HOLD;
     this.#clear = past(off, this.#age < young ? clearYoung : clear, outPx)
       ? this.#clear + seconds

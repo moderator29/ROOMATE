@@ -228,6 +228,19 @@ const EDGE_PARTS: readonly string[] = [
 const MOST_COVER = { short: 0.1, tall: 0.1 } as const;
 
 /**
+ * While the objective stands unfolded as news (23 December): a new player is
+ * told what to do first, so for those four seconds the HUD may cover more.
+ * It is never in the middle of the room, and it folds by itself on time.
+ */
+const NEWS = {
+  cover: 0.14,
+  /** `NEWS_MS` in `hud/useNewsOpen.ts`. */
+  ms: 4000,
+  /** What a machine that draws slowly may be late by. */
+  lateMs: 1500,
+} as const;
+
+/**
  * The same ruling once the online row is on screen, which the 9 December
  * measurements above never counted.
  *
@@ -731,20 +744,52 @@ test.describe('HUD layout', () => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
     await openFlat(page, 'left');
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
   });
 
-  test('the objective, read open, stays out of the middle too', async ({ page }, info) => {
+  test('the objective as news covers a little more, for four seconds, never the middle', async ({
+    page,
+  }, info) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    /* When it unfolds and when it folds, by the page's own clock. */
+    await page.addInitScript(() => {
+      const times: { open: boolean; at: number }[] = [];
+      Object.assign(window, { __objective: times });
+      new MutationObserver(() => {
+        const line = document.querySelector('[data-testid="quest-toggle"]');
+        if (line === null) return;
+        const open = line.getAttribute('aria-expanded') === 'true';
+        if (times.at(-1)?.open !== open) times.push({ open, at: performance.now() });
+      }).observe(document, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['aria-expanded'],
+      });
+    });
     await openFlat(page, 'left');
+    await objectiveFolded(page);
+    const stood = await page.evaluate(() => {
+      const times = (window as unknown as { __objective: { open: boolean; at: number }[] })
+        .__objective;
+      const first = times.findIndex((one) => one.open);
+      return (times[first + 1]?.at ?? Infinity) - (times[first]?.at ?? 0);
+    });
+    expect(stood, 'milliseconds it stood unfolded as news').toBeLessThan(NEWS.ms + NEWS.lateMs);
+    expect(stood, 'long enough to be read').toBeGreaterThan(NEWS.ms - 500);
+
+    /* The same card, opened by hand: it stands still to be measured. */
     const line = page.getByTestId('quest-toggle');
-    if ((await line.getAttribute('aria-expanded')) !== 'true') await line.dispatchEvent('click');
+    await line.dispatchEvent('click');
     await expect(line).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
-    /* Unfolded, and before it folds itself again. */
     await page.waitForTimeout(700);
-    const card = (await readBoxes(page))['hud-cards'];
+    const boxes = await readBoxes(page);
+    await page.screenshot({ path: info.outputPath('open.jpg'), type: 'jpeg', quality: 80 });
+    const card = boxes['hud-cards'];
     if (card === undefined) throw new Error('No objective on the screen.');
+    expect(card.height, 'unfolded as it is measured').toBeGreaterThan(60);
     const middle = {
       x: viewport.width / 4,
       y: viewport.height / 4,
@@ -752,8 +797,14 @@ test.describe('HUD layout', () => {
       height: viewport.height / 2,
     };
     expect(overlap(card, middle), say(card)).toBeNull();
-    await expect(page.getByTestId('quest-condition')).toBeVisible();
-    await page.screenshot({ path: info.outputPath('open.jpg'), type: 'jpeg', quality: 80 });
+    const drawn = Object.entries(boxes).filter(([id]) => HUD_PARTS.includes(id));
+    const share = shareOf(
+      drawn.map(([, box]) => box),
+      viewport,
+    );
+    expect(share, drawn.map(([id, box]) => `${id} ${say(box)}`).join(', ')).toBeLessThanOrEqual(
+      NEWS.cover,
+    );
   });
 
   /**
@@ -786,9 +837,42 @@ test.describe('HUD layout', () => {
       );
     test.skip(!connected, 'Needs the game server: none answered on the client’s own port.');
     await expect(page.getByTestId('play-net-keys')).toBeVisible();
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
   });
 });
+
+/**
+ * The 10% is the standing HUD's. The objective unfolds for a few seconds when
+ * it is news, and `NEWS` holds that moment in a test of its own.
+ */
+async function objectiveFolded(page: Page): Promise<void> {
+  await expect(page.getByTestId('quest-toggle')).toHaveAttribute('aria-expanded', 'false', {
+    timeout: 30_000,
+  });
+  await expect
+    .poll(async () => (await readBoxes(page))['hud-cards']?.height, { timeout: 20_000 })
+    .toBeLessThan(45);
+}
+
+/** How much of the screen these cover together, sampled on a 4px grid. */
+function shareOf(
+  drawn: readonly Box[],
+  { width, height }: { readonly width: number; readonly height: number },
+): number {
+  const STEP = 4;
+  let covered = 0;
+  let cells = 0;
+  for (let y = STEP / 2; y < height; y += STEP) {
+    for (let x = STEP / 2; x < width; x += STEP) {
+      cells += 1;
+      if (drawn.some((b) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)) {
+        covered += 1;
+      }
+    }
+  }
+  return covered / cells;
+}
 
 /** The founder's ruling as numbers, measured against whatever is on screen. */
 async function cornerRuling(
@@ -812,20 +896,10 @@ async function cornerRuling(
           `the middle ${say(middle)}`,
       );
 
-    const STEP = 4;
-    let covered = 0;
-    let cells = 0;
-    for (let y = STEP / 2; y < height; y += STEP) {
-      for (let x = STEP / 2; x < width; x += STEP) {
-        cells += 1;
-        if (
-          drawn.some(([, b]) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)
-        ) {
-          covered += 1;
-        }
-      }
-    }
-    const share = covered / cells;
+    const share = shareOf(
+      drawn.map(([, box]) => box),
+      viewport,
+    );
     /*
      * Is the online row on screen?
      *

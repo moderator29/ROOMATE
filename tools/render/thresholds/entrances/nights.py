@@ -82,7 +82,7 @@ def courses(x0, x1, z0, z1, y, stone, joint, tall=0.55, long=1.25, gap=0.014, de
             x += long
 
 
-def tower(x, y, wide, floors, wall, panes, ledge, each=3.3, bay=2.2, deep=10, seed=1, odds=0.5):
+def lit_block(x, y, wide, floors, wall, panes, ledge, each=3.3, bay=2.2, deep=10, seed=1, odds=0.5):
     """A tall building a street or two away; `panes` is (lit, dark)."""
     pick = random.Random(seed)
     high = floors * each
@@ -97,42 +97,35 @@ def tower(x, y, wide, floors, wall, panes, ledge, each=3.3, bay=2.2, deep=10, se
             box((c, y - 0.05, r * each + each * 0.52), (bay * 0.62, 0.2, each * 0.62), m, 0)
 
 
-def together(parts, x, y, turn=0, z=0.0):
-    """Many pieces moved and turned as one thing."""
-    whole = link(bpy.data.objects.new("whole", None))
-    for p in parts:
-        p.parent = whole
-    whole.location, whole.rotation_euler = (x, y, z), (0, 0, math.radians(turn))
-    return whole
-
-
 # ---------------------------------------------------------------- The Overnight
 
 
 def suitcase(x, y, z, size, m, metal, turn=0):
     """A hard case standing up: ribs and a handle."""
     w, d, h = size
-    parts = [box((0, 0, h / 2), (w, d, h), m, 0.035)]
-    parts += [box((k * w / 5, -d / 2, h / 2), (0.018, 0.012, h * 0.86), m, 0.004) for k in (-2, -1, 0, 1, 2)]
-    parts += [box((0, 0, h + 0.05), (w * 0.34, 0.025, 0.02), metal, 0.006)]
-    parts += [box((q * w * 0.16, 0, h + 0.022), (0.018, 0.02, 0.06), metal, 0.004) for q in (-1, 1)]
-    together(parts, x, y, turn, z)
+    with placed((x, y, z), turn):
+        box((0, 0, h / 2), (w, d, h), m, 0.035)
+        for k in (-2, -1, 0, 1, 2):
+            box((k * w / 5, -d / 2, h / 2), (0.018, 0.012, h * 0.86), m, 0.004)
+        box((0, 0, h + 0.05), (w * 0.34, 0.025, 0.02), metal, 0.006)
+        for q in (-1, 1):
+            box((q * w * 0.16, 0, h + 0.022), (0.018, 0.02, 0.06), metal, 0.004)
 
 
 def trolley(x, y, brass, red, turn=0):
     """A bell cart: brass hoops over a red deck."""
     tyre = mat("tyre", "#23211f", 0.8)
-    parts = [box((0, 0, 0.2), (1.05, 0.55, 0.05), red, 0.02), box((0, 0, 0.17), (1.09, 0.59, 0.035), brass, 0.01)]
-    for d in (-0.24, 0.24):
-        hoop = [(-0.5, d, 0.2)]
-        for k in range(17):
-            t = math.pi - math.pi * k / 16
-            hoop.append((0.5 * math.cos(t), d, 1.25 + 0.42 * math.sin(t)))
-        parts.append(rod([*hoop, (0.5, d, 0.2)], 0.017, brass))
-        for q in (-1, 1):
-            parts.append(lathe([(0, -0.03), (0.075, -0.03), (0.075, 0.03), (0, 0.03)], (q * 0.4, d, 0.078), tyre, 24, (math.pi / 2, 0, 0)))
-    parts.append(rod([(0, -0.24, 1.67), (0, 0.24, 1.67)], 0.017, brass))
-    together(parts, x, y, turn)
+    with placed((x, y, 0), turn):
+        box((0, 0, 0.2), (1.05, 0.55, 0.05), red, 0.02)
+        box((0, 0, 0.17), (1.09, 0.59, 0.035), brass, 0.01)
+        for d in (-0.24, 0.24):
+            bend = [math.pi - math.pi * k / 16 for k in range(17)]
+            hoop = [(0.5 * math.cos(t), d, 1.25 + 0.42 * math.sin(t)) for t in bend]
+            rod([(-0.5, d, 0.2), *hoop, (0.5, d, 0.2)], 0.017, brass)
+            for q in (-1, 1):
+                wheel = [(0, -0.03), (0.075, -0.03), (0.075, 0.03), (0, 0.03)]
+                lathe(wheel, (q * 0.4, d, 0.078), tyre, 24, (math.pi / 2, 0, 0))
+        rod([(0, -0.24, 1.67), (0, 0.24, 1.67)], 0.017, brass)
 
 
 def overnight():
@@ -313,11 +306,11 @@ def overnight():
     # the hotel's own tower and its neighbours
     shell, ledge = mat("far stone", "#a99fa6", 0.9), mat("far ledge", "#c9bdb8", 0.9)
     panes = (mat("far lit", "#ffd9a0", 0.6, emit=("#ffc878", 1.7)), mat("far dark", "#3b4668", 0.15, coat=1))
-    tower(0, 60, 15.4, 11, shell, panes, ledge, 3.05, deep=12, seed=4, odds=0.7)
-    tower(0, 62, 8.8, 12, shell, panes, ledge, 3.08, deep=8, seed=6, odds=0.75)
+    lit_block(0, 60, 15.4, 11, shell, panes, ledge, 3.05, deep=12, seed=4, odds=0.7)
+    lit_block(0, 62, 8.8, 12, shell, panes, ledge, 3.08, deep=8, seed=6, odds=0.75)
     dusky = [mat(f"block {k}", c, 0.95) for k, c in enumerate(("#6b6480", "#7b6a7c", "#5b5c7c"))]
     for k, (x, w, n) in enumerate(((-22, 13, 8), (-38, 15, 9), (21, 12, 7), (36, 16, 10), (-54, 14, 8), (54, 14, 8))):
-        tower(x, 66 + k, w, n, dusky[k % 3], panes, dusky[(k + 1) % 3], bay=2.3, seed=20 + k, odds=0.35)
+        lit_block(x, 66 + k, w, n, dusky[k % 3], panes, dusky[(k + 1) % 3], bay=2.3, seed=20 + k, odds=0.35)
 
     heaven("#1f3f8c", "#f2b49a", 0.8, 0.0, 0.5, "#d9a0b4", 0.12)
     sheen(((-4, 1.2), (3.0, 0.8), (8, 1.6)), "#b9c6ff", 0.35)
@@ -452,7 +445,7 @@ def long_night():
     opening(2.0, 2.36, 2, "swing")
     tones = ("#c86f52", "#b9634a", "#d27d5e", "#a95a45")
     tones = [mat(f"brick{k}", c, 0.85, noise=120, bump=0.25) for k, c in enumerate(tones)]
-    mortar = mat("mortar", "#8d5f4e", 0.95)
+    mortar, coursed = mat("mortar", "#8d5f4e", 0.95), brickwork("#c86f52", "#b05d46", "#8d5f4e")
     brass, gold = mat("brass", "#dfc878", 0.24, 1), mat("gold", "#d9b25c", 0.3, 1)
     black = mat("black", "#17141a", 0.3, coat=0.6)
     slate, stone = mat("slate", "#4e6470", 0.6), mat("stone", "#cbb9a4", 0.75, noise=50, bump=0.12)
@@ -463,7 +456,7 @@ def long_night():
     oak = mat("oak", "#a86f42", tex="oak-boards", tile=1.6, bump=0.2)
     marble = mat("marble", "#ffffff", tex="marble-dark", tile=1.5, bump=0.05)
 
-    # pavement, damp from the evening, and the house's own carpet out to the rope
+    # pavement, damp from the evening, the house's plum light lying on it
     ground(mat("paving", "#6d6870", 0.3, noise=26, bump=0.12), -4.2, oak, 13)
     seam = mat("seam", "#3f3b44", 0.8)
     for k in range(-10, 11):
@@ -471,9 +464,7 @@ def long_night():
     for k in range(1, 5):
         box((0, -0.9 * k, 0.0), (40, 0.014, 0.0044), seam, 0)
     kerb(-4.2, mat("kerb", "#9a939a", 0.6, noise=60, bump=0.1), mat("road", "#25242c", 0.35, noise=160, bump=0.35))
-    carpet = mat("carpet", "#59284a", 0.95, sheen=0.4, noise=500, bump=0.3)
-    box((0, -1.62, 0.008), (1.98, 3.1, 0.016), mat("border", "#e3d2a8", 0.9), 0.004)
-    box((0, -1.62, 0.011), (1.72, 2.84, 0.016), carpet, 0.004)
+    glow((0, -0.5, 2.9), (0, -2.3, 0), 1.6, 420, "#a82fa8", 0.6)
 
     # the front: brick piers, tall arched windows, a stone cornice
     top, wide = 4.55, 17.4
@@ -489,7 +480,7 @@ def long_night():
                 rim = [(c + side * half, 0.95), (c + side * 1.1, 0.95), (c + side * 1.1, 3.75), (c, 3.75)]
                 bend = [math.pi / 2 * k / 16 for k in range(17)]
                 rim += [(c + side * half * math.sin(t), spring + half * math.cos(t)) for t in bend]
-                slab(rim, 0.0, 0.22, tones[1])
+                slab(rim, 0.0, 0.22, coursed)
             arch = [math.pi * k / 24 for k in range(25)]
             arch = [(c + half * math.cos(t), -0.03, spring + half * math.sin(t)) for t in arch]
             rod([(c + half, -0.03, 0.95), *arch, (c - half, -0.03, 0.95)], 0.05, stone)
@@ -545,10 +536,12 @@ def long_night():
     for q in (-1, 1):
         box((q * half, out - 0.03, low + 0.86), (0.07, 0.12, 1.72), gold, 0.015)
         # a lower wing, turned back to the wall
-        parts = [box((q * 0.95, 0, 0.55), (1.9, 0.16, 1.1), black, 0.02)]
-        parts += [box((q * 0.95, -0.07, z), (1.94, 0.1, 0.06), gold, 0.015) for z in (0.02, 1.08)]
-        parts += [studs(along((q * 0.12, -0.13, z), (q * 1.84, -0.13, z), 0.17), 0.042, small) for z in (0.16, 0.94)]
-        together(parts, q * half, out + 0.12, q * 38, low)
+        with placed((q * half, out + 0.12, low), q * 38):
+            box((q * 0.95, 0, 0.55), (1.9, 0.16, 1.1), black, 0.02)
+            for z in (0.02, 1.08):
+                box((q * 0.95, -0.07, z), (1.94, 0.1, 0.06), gold, 0.015)
+            for z in (0.16, 0.94):
+                studs(along((q * 0.12, -0.13, z), (q * 1.84, -0.13, z), 0.17), 0.042, small)
     me = bpy.data.meshes.new("under")
     corners = [(-half, out + 0.1), (half, out + 0.1), (half + 1.5, 0), (-half - 1.5, 0)]
     me.from_pydata([(x, y, low - 0.005) for x, y in corners], [], [(0, 1, 2, 3)])
@@ -564,8 +557,10 @@ def long_night():
     frame += [p for x in (-b, b) for p in along((x, edge, z0), (x, edge, z1), 0.17)[1:-1]]
     studs(frame, 0.042, small)
     face = mat("name", "#fff0cd", 0.4, emit=("#ffe2a4", 2.6))
-    lettering("THE LONG", (0, out - 0.05, low + 1.18), 2.42, face, None, "deco")
-    lettering("NIGHT", (0, out - 0.05, low + 0.6), 2.42, face, None, "deco")
+    for words, z in (("THE LONG", 1.16), ("NIGHT", 0.57)):
+        o = lettering(words, (0, out - 0.05, low + z), 9, face, None, "enamel", most=0.72)
+        o.data.offset = 0.008
+        o.scale.x = 2.42 / width_of(o)
 
     # the tin moon on top of it, with its own lamps
     foot = low + 1.74
@@ -628,12 +623,12 @@ def long_night():
     leaf = mat("bay", "#3f6a43", 0.55)
     for q in (-1, 1):
         box((q * 4.2, -0.42, 0.26), (1.9, 0.44, 0.5), black, 0.02)
-        leaves((q * 4.2, -0.42, 0.44), (1.84, 0.4, 0.5), leaf, 1100, 0.055, 5 + q)
+        leaves((q * 4.2, -0.42, 0.44), (1.84, 0.4, 0.5), leaf, seed=5 + q)
 
     panes = (mat("far lit", "#ffd9a0", 0.6, emit=("#ffc878", 1.3)), mat("far dark", "#1d2440", 0.2, coat=1))
     dark = [mat(f"block {k}", c, 0.95) for k, c in enumerate(("#3c3a5c", "#4a4060", "#33375a"))]
     for k, (x, w, n) in enumerate(((-3, 12, 8), (11, 11, 9), (-17, 13, 9), (26, 14, 8), (-33, 14, 7), (41, 14, 9))):
-        tower(x, 58 + k, w, n, dark[k % 3], panes, dark[(k + 1) % 3], bay=2.3, seed=40 + k, odds=0.3)
+        lit_block(x, 58 + k, w, n, dark[k % 3], panes, dark[(k + 1) % 3], bay=2.3, seed=40 + k, odds=0.3)
     heaven("#0f1a4a", "#6a4a86", 0.55, 0.0, 0.55, "#54488a", 0.2)
     sheen(((-4, 1.2), (3.0, 0.8), (8, 1.6)), "#9fb0ff", 0.25)
 
@@ -809,32 +804,32 @@ def deep_end():
 
     # inside: the tiled hall, coloured washes, the mirror ball, everybody
     checks(-9, 9, 0.2, 14, mat("deck", "#b9b2a6", 0.3), mat("deck red", "#8a5a46", 0.35), 0.45, -0.005)
-    bricks(-9, 9, 0, 3.0, 11, white, grout, (0.4, 0.2), 0.012, 4)
-    box((0, 11.1, 4.6), (18, 0.2, 3.2), mat("upper", "#2a3566", 0.9), 0)
+    box((0, 11.1, 3.1), (18, 0.2, 6.2), mat("far wall", "#1c2a78", 0.7, emit=("#1a2f9a", 0.25)), 0)
     box((0, 6, 6.1), (18, 12, 0.1), mat("ceiling", "#1a1f3c", 0.9), 0)
     for q in (-1, 1):
         box((q * 4.4, 5.6, 3), (0.2, 11, 6.2), mat("side", "#38407c", 0.8), 0)
     for z in (3.02, 5.2):
         box((0, 10.9, z), (18, 0.05, 0.06), cyan, 0)
-    for k in range(5):
-        c = (k - 2) * 1.7
-        box((c, 10.85, 1.2), (1.1, 0.1, 2.2), mat("booth", "#7c2350", 0.6, emit=("#ff3d99", 0.5)), 0.01)
+    pick = random.Random(4)
+    for name, colour in (("white", "#eaf2ff"), ("blue", "#5fd8ff"), ("rose", "#ff6fb4")):
+        spots = [(pick.uniform(-3.6, 3.6), 10.95, pick.uniform(0.3, 5.6)) for _ in range(46)]
+        studs(spots, 0.075, mat(f"speck {name}", colour, 0.4, emit=(colour, 2.2)))
     globe = ball((0.0, 4.4, 3.82), 0.4, mat("mirror", "#f4f7ff", 0.06, 1))
     for m in (("#ffffff", 3.0), ("#7be9ff", 1.8), ("#ff7dbd", 1.8), ("#9aa4d8", 0.4)):
         globe.data.materials.append(mat("speck", m[0], 0.3, emit=m))
-    pick = random.Random(4)
     for p in globe.data.polygons:
         p.use_smooth, p.material_index = False, pick.choice((0, 0, 1, 2, 3, 4, 4))
     rod([(0, 4.4, 4.2), (0, 4.4, 6)], 0.012, chrome)
     glow((-2.6, 2.0, 4.6), (0, 4.4, 3.4), 0.3, 60, "#ffffff")
-    glow((-3, 5.5, 4.6), (1.5, 9, 0.8), 0.6, 330, "#ff3fa0")
-    glow((3, 5.5, 4.6), (-1.5, 9, 0.8), 0.6, 330, "#2fd4ff")
-    glow((0, 1.0, 3.6), (0, 5, 0.6), 1.0, 90, "#d8a4ff")
+    glow((-3, 5.5, 4.6), (1.5, 9, 0.8), 0.6, 90, "#ff3fa0")
+    glow((3, 5.5, 4.6), (-1.5, 9, 0.8), 0.6, 90, "#2f7dff")
+    glow((-1.4, 1.0, 3.4), (0, 4, 0.8), 0.8, 120, "#ff9bd0")
+    glow((1.6, 1.0, 3.4), (0, 4, 0.8), 0.8, 90, "#cfe4ff")
     for who, x, y, turn, frame in (("gymbro", -0.42, 3.4, 10, 18), ("freeloader", 0.42, 3.9, -30, 30), ("nightowl", 0.02, 6.0, 0, 8), ("billpayer", -0.95, 5.8, 40, 40), ("landlord", 1.0, 6.4, -20, 22)):
         person(who, "dance", (x, y, 0.2), turn, frame)
 
     # who is outside, as they stand in the game: two on the door, the queue along the wall
-    person("caretaker", "idle", (-1.36, -1.95, street), 12)
+    person("caretaker", "idle", (1.36, -1.95, street), -12)
     person("nurse", "idle", (3.0, -1.2, street), -60)
     velvet, brass = mat("velvet", "#8a1f33", 0.75, sheen=0.7), mat("brass", "#dfc878", 0.24, 1)
     with_street = set(bpy.data.objects)
@@ -850,5 +845,34 @@ def deep_end():
     panes = (mat("far lit", "#ffd9a0", 0.6, emit=("#ffc878", 1.3)), mat("far dark", "#1d2440", 0.2, coat=1))
     dark = [mat(f"block {k}", c, 0.95) for k, c in enumerate(("#38406a", "#46406a", "#2f3a62"))]
     for k, (x, w, n) in enumerate(((-9, 11, 12), (10, 12, 11), (-24, 13, 11), (27, 14, 12), (-41, 14, 12), (43, 14, 11))):
-        tower(x, 60 + k, w, n, dark[k % 3], panes, dark[(k + 1) % 3], bay=2.3, seed=60 + k, odds=0.3)
+        lit_block(x, 60 + k, w, n, dark[k % 3], panes, dark[(k + 1) % 3], bay=2.3, seed=60 + k, odds=0.3)
     heaven("#15235e", "#4a4f9a", 0.6, 0.0, 0.55, "#4b4f8f", 0.25)
+
+
+# ---------------------------------------------------------------- the showrooms
+
+
+def car(kind, at, turn=0, paint=None):
+    """One of the game's own cars, `hero` or a body from `street-cars`; `turn` 0 has its nose to the street."""
+    before = set(bpy.data.objects)
+    file = "hero-car" if kind == "hero" else "street-cars"
+    bpy.ops.import_scene.gltf(filepath=f"{WORK}/props/{file}.glb")
+    parts = []
+    for o in [o for o in bpy.data.objects if o not in before]:
+        if o.type != "MESH" or (kind != "hero" and (not o.name.startswith(kind) or ".far." in o.name)):
+            bpy.data.objects.remove(o)
+        else:
+            parts.append(o)
+    bpy.context.view_layer.update()
+    points = [o.matrix_world @ v.co for o in parts for v in o.data.vertices]
+    middle = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in range(2)]
+    middle.append(min(p.z for p in points))
+    whole = link(bpy.data.objects.new(kind, None))
+    for o in parts:
+        o.location = [o.location[i] - middle[i] for i in range(3)]
+        o.parent = whole
+        for slot in o.material_slots:
+            if paint and slot.material and slot.material.name.split(".")[0] == "paint":
+                slot.material = paint
+    whole.location, whole.rotation_euler = at, (0, 0, math.radians(turn))
+    return whole

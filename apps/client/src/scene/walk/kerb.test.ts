@@ -18,6 +18,10 @@ import { createWalker, heldAt, type WalkFrame } from './walkHarness.testkit.ts';
 const EDGE = 5;
 const up: GroundHeight = (_x, z) => (z >= EDGE ? KERB.height : 0);
 const down: GroundHeight = (_x, z) => (z >= EDGE ? 0 : KERB.height);
+/** A toe up against the stone's face is not in the stone: this near the edge the lower ground counts. */
+const AT_FACE_M = 0.012;
+const under = (ground: GroundHeight, x: number, z: number): number =>
+  Math.min(ground(x, z - AT_FACE_M), ground(x, z), ground(x, z + AT_FACE_M));
 const IDS = ['boss', 'server', 'gymbro', 'rider'] as const;
 const SPEEDS = [0.8, MOVEMENT.walkSpeed, MOVEMENT.runSpeed];
 
@@ -113,7 +117,7 @@ describe('his feet over a kerb', () => {
           let deepest = 0;
           for (const frame of frames)
             for (const ball of frame.balls)
-              deepest = Math.max(deepest, floorY + ground(ball.x, ball.z) - ball.y);
+              deepest = Math.max(deepest, floorY + under(ground, ball.x, ball.z) - ball.y);
           expect(deepest, `${id} at ${String(speed)}`).toBeLessThan(0.03);
         }
   });

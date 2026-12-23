@@ -35,6 +35,8 @@ import { backDepth, backReach, lapOutline } from './seatMeasure.testkit.ts';
 
 /** How far a measurement may stray, metres. */
 const SNUG_M = 0.015;
+/** The seats are cut for longer legs than the shortest have since 23 December: how far those may hang. */
+const HANG_M = 0.042;
 /** How far a knee joint may stand past a cushion's front edge: the edge rolls under it. */
 const KNEE_OVER_EDGE_M = 0.03;
 /** Fur gives: how far it may press into an armrest or a backrest. */
@@ -86,11 +88,12 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
     }
   });
 
-  it('has both soles on the floor he stands on', () => {
+  it('has both soles on the floor he stands on, or short legs a finger or two over it', () => {
     const standing = bodies.get(id)?.pose('idle', 0).toes ?? [];
     const floor = Math.min(...standing.map((t) => t.y));
     for (const toe of sat(id).toes) {
-      expect(Math.abs(toe.y - floor), 'toe over the floor').toBeLessThan(SNUG_M);
+      expect(toe.y - floor, 'toe over the floor').toBeLessThan(HANG_M);
+      expect(toe.y - floor, 'toe in the floor').toBeGreaterThan(-SNUG_M);
     }
   });
 

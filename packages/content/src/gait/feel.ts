@@ -18,7 +18,7 @@ export const GAIT_FEEL = {
    * December: full stick is honestly a trot and should look like one).
    */
   strollBelow: 2.5,
-  runAbove: 3.4,
+  runAbove: 3.2,
   /**
    * The steps he is aiming for, as speed in metres a second against cycles a
    * second (one cycle is a left and a right step). The stride is stretched or

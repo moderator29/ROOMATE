@@ -1,7 +1,7 @@
 /** What a still can only show late: a lens in somebody's fur, two bodies in one place, a cut to a shot that is not there. */
 
 import { describe, expect, it } from 'vitest';
-import { DEEP_END_PEOPLE } from '@roomate/content';
+import { DEEP_END_PEOPLE } from '../../packages/content/src/nightlife/deepEndHall.ts';
 import type { StillActor, StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 import { EDIT } from './edit.ts';
 import { EDIT as SHORT } from './editShort.ts';

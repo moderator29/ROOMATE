@@ -217,7 +217,7 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
     if (disk.bavail * disk.bsize < ROOM) throw new Error('Under 3 GB of disk left: stopped.');
     console.log(`${new Date().toISOString().slice(11, 19)} ${called}/${shot.id}`);
     for (let attempt = 1; ; attempt += 1) {
-      const studio = new Studio(url, () => turns.breathe());
+      const studio = new Studio(url, (long) => (long === true ? turns.renew(90) : turns.breathe()));
       try {
         await turns.take();
         const frames = join(folder, `${shot.id}.frames`);

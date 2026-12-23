@@ -115,6 +115,13 @@ export class Turns {
     );
   }
 
+  /** Before one piece of work that may take half a minute: a turn older than this many seconds is handed on first. */
+  async renew(seconds: number): Promise<void> {
+    if (this.holder === null || Date.now() - this.since < seconds * 1000) return;
+    await this.give();
+    await this.take();
+  }
+
   /** Between two pieces of work: if the turn is spent, rest and take another. */
   async breathe(): Promise<void> {
     if (this.holder === null) return;

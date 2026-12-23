@@ -184,10 +184,13 @@ export class Studio {
   private place: Place | null = null;
   times: Times = { load: 0, lead: 0, frames: [], capture: [] };
   private readonly url: string;
-  private readonly breathe: () => Promise<void>;
+  private readonly breathe: (long?: boolean) => Promise<void>;
 
-  /** `breathe` is called between frames, so a turn on the render lock can be handed on. */
-  constructor(url: string, breathe: () => Promise<void> = () => Promise.resolve()) {
+  /**
+   * `breathe` is called between frames, so a turn on the render lock can be
+   * handed on; with `true` before a piece of work that may be long.
+   */
+  constructor(url: string, breathe: (long?: boolean) => Promise<void> = () => Promise.resolve()) {
     this.url = url;
     this.breathe = breathe;
   }
@@ -486,6 +489,8 @@ export class Studio {
       await this.breathe();
     }
     if (shot.meet !== undefined) await this.meet(place, shot, shot.meet);
+    /* The first frame at full size builds its shaders, in one go. */
+    await this.breathe(true);
     await grow();
     await this.breathe();
     const run = async (steps: number, frames: number, blind: boolean): Promise<void> => {

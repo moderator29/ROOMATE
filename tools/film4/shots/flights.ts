@@ -84,7 +84,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     page: 'index.html',
     query: STREET(7.4),
     seconds: 3,
-    lead: 40,
+    lead: 24,
     grade: DAWN,
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t + HELD_FROM / 24), cast: [] }),
   },

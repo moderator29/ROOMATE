@@ -84,6 +84,12 @@ const danced = (shot: FilmShot): FilmShot => {
 /** Shots of the first cut that he tells over now: whose take, which line, when. */
 const TOLD: Readonly<Record<string, (shot: FilmShot) => FilmShot>> = {
   'dance-off': (shot) => ({ ...danced(shot), id: 'dance-long' }),
+  /* So near to them the phone's lamp burnt out the last to speak. */
+  photo: (shot) => {
+    const { at } = shot;
+    if (at === undefined) return shot;
+    return { ...shot, at: (t) => (t < 4.9 ? at(t) : { ...at(t), light: { fill: 11 } }) };
+  },
   drop: (shot) => told(shot, 'F2-27', 0.35),
   'last-train': (shot) => told(shot, 'N-18', 5.75),
   map: (shot) => told(shot, 'N-19', 6.95, [10.6, 12.4]),
@@ -405,7 +411,6 @@ const MARKET: FilmShot = {
 
 /** Out of the picture: past the end of the hall. */
 const GONE_X = 400;
-const SQ = { x: -82, z: -9 } as const;
 const RUN_S = 0.3 + lasts('F2-10');
 /** The lit pavement on the square's north side: the square itself has a bandstand in the way. */
 const N = { x: -77.5, z: -32.65 } as const;
@@ -918,10 +923,14 @@ const UP_LATE = [2.75, 1.5, 2.3] as const;
 const SMALL_HOURS: readonly FilmShot[] = [
   {
     ...split(
-      place('ward', 'index.html', 'play&at=the-mend-ward&debug=1&hour=3', UP_LATE[0], {
+      /* From the street: the ward itself has no ceiling, and noon at its windows. */
+      place('ward', 'index.html', `${STREET}&at=the-mend-front&hour=3`, UP_LATE[0], {
         kind: 'walk',
-        metres: 1.6,
+        metres: 1.5,
         pan: 10,
+        eye: 2.2,
+        back: 9,
+        turn: -35,
       }),
       'Three in the morning. The ward is up.',
     ),
@@ -971,11 +980,12 @@ const PLACES: readonly FilmShot[] = [
   place(
     'square-walk',
     'index.html',
-    `${STREET}&at=square&hour=18.4`,
+    /* Its lit north side, where everybody is: the middle of it is snow and one green bin. */
+    `${STREET}&at=deep-end-front&hour=18.4`,
     lasts('N-11') + 0.35,
     keys(
-      { t: 0, pos: [SQ.x - 12, 2.4, SQ.z + 14], look: [SQ.x, 2.2, SQ.z] },
-      { t: 4.6, pos: [SQ.x - 5, 1.7, SQ.z + 6.5], look: [SQ.x + 1, 1.8, SQ.z] },
+      { t: 0, pos: [-63, 4.2, -26.6], look: [-90, 5.2, -34], fov: 48 },
+      { t: 4.4, pos: [-70, 2.1, -27.6], look: [-90, 3.4, -33.6], fov: 46 },
     ),
     'N-11',
   ),

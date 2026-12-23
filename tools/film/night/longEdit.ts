@@ -228,7 +228,7 @@ const CUTS: readonly Cut[] = [
   { shot: 'airport-night', sounds: [bed('tone-runway', -9), at(0.2, 'radio/ATC-03', -16)] },
   {
     shot: 'ward',
-    sounds: [bed('tone-ward', -9), at(0.6, 'monitor-beep', -14), at(1.8, 'monitor-beep', -14)],
+    sounds: [bed('tone-night-city', -10), at(0.2, 'siren-far', -14), at(1.8, 'monitor-beep', -18)],
   },
   {
     shot: 'harbour',

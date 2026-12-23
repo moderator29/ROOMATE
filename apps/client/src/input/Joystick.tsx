@@ -39,7 +39,8 @@ import styles from './joystick.module.css';
 export type JoystickSide = 'left' | 'right';
 
 interface JoystickProps {
-  readonly onChange: (x: number, z: number, run: boolean) => void;
+  /** What the stick says, and how many pixels the thumb is from its middle. */
+  readonly onChange: (x: number, z: number, run: boolean, outPx: number) => void;
   /** Which thumb drives. Left out, it is the side chosen in Settings. */
   readonly side?: JoystickSide | undefined;
   /** To try in Settings: the zone is the whole of the box it is put in. */
@@ -79,7 +80,7 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
   /** Tell the game what the stick says now, and draw it. */
   const publish = useCallback((): void => {
     const { x, z, run } = machine.vector;
-    changed.current(x, z, run);
+    changed.current(x, z, run, machine.outPx);
     if (!trial) heldToWalk('stick', machine.held && !inputSuspended());
 
     const ground = zone.current;

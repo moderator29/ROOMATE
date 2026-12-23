@@ -36,21 +36,22 @@ export const STICK = {
   clearOfKeysPx: 12,
 } as const;
 
-/** When a thumb that stays on the glass is read against the picture again (`input/heldThumb.ts`), in degrees and seconds. */
+/**
+ * When a thumb that stays on the glass is read against the picture again
+ * (`input/heldThumb.ts`): how many degrees round it has to go, and how far on
+ * the glass that has to be. Near the middle a tremble of a few pixels swings
+ * it a long way round, so there the pixels are what counts.
+ */
 export const STICK_HOLD = {
-  /** Swung this far from where it was last read, it points somewhere new. */
-  anew: 36,
-  /**
-   * And this far from where it has rested, for longer than `stays`. A tremble
-   * of six pixels at the rim swings eleven degrees; at 13 two trembles in 384
-   * had him curl, at 16 none.
-   */
-  clear: 16,
+  /** This far from where it was last read, it points somewhere new. */
+  anew: { degrees: 36, px: 30 },
+  /** And this far from where it has rested, for longer than `stays` seconds. */
+  clear: { degrees: 16, px: 15 },
   stays: 0.04,
-  /** Just read, nobody knows yet where it rests: until `young` it takes more. */
+  /** Just read, nobody knows yet where it rests: until `young` seconds it takes more. */
   young: 0.5,
-  clearYoung: 24,
-  /** Where it rests is the mean of this long. */
+  clearYoung: { degrees: 24, px: 15 },
+  /** Where it rests is the mean of this many seconds. */
   rests: 0.9,
 } as const;
 

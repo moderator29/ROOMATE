@@ -16,7 +16,9 @@
  * A trembling thumb must never have a new reading: each one lets in what the
  * camera has done, and they add up until he curls. A tremble swings about
  * where the thumb rests, so the push is measured from there, never from the
- * frame before, and `clear` is wider than a tremble of six pixels.
+ * frame before. And it is so many pixels on the glass whatever the push, so
+ * near the stick's middle it is a far wider angle than at the rim: a swing
+ * has to be wide in both.
  *
  * A turn the player makes with his own hand is the exception: he is looking
  * at the screen as he drags it, and "up" has to stay up the screen. The
@@ -27,6 +29,14 @@ import { STICK_HOLD } from '@roomate/content';
 
 const DEG = Math.PI / 180;
 const wrap = (degrees: number): number => ((((degrees + 180) % 360) + 360) % 360) - 180;
+
+/** How far a thumb `outPx` from the middle moves on the glass when it goes `off` degrees round. */
+const onGlass = (off: number, outPx: number): number =>
+  outPx * Math.sin(Math.min(Math.abs(off), 90) * DEG);
+
+/** Whether a push gone `off` degrees round is that far on the glass too. */
+const past = (off: number, by: { degrees: number; px: number }, outPx: number): boolean =>
+  Math.abs(off) > by.degrees && onGlass(off, outPx) > by.px;
 
 export class HeldThumb {
   /** The bearing it is read against, in degrees; null with nothing held. */
@@ -44,8 +54,18 @@ export class HeldThumb {
     this.#basis = null;
   }
 
-  /** The bearing to read a push of (`x`, `z`) against: the picture is taken from `yaw`, `seconds` after the last. */
-  basisFor(x: number, z: number, yaw: number, handTurn: number, seconds: number): number {
+  /**
+   * The bearing to read a push of (`x`, `z`) against, the thumb `outPx` from
+   * the stick's middle: the picture is taken from `yaw`, `seconds` after the last.
+   */
+  basisFor(
+    x: number,
+    z: number,
+    yaw: number,
+    handTurn: number,
+    seconds: number,
+    outPx: number,
+  ): number {
     const points = Math.atan2(x, z) / DEG;
     if (this.#basis === null) {
       this.#turn = handTurn;
@@ -59,9 +79,10 @@ export class HeldThumb {
 
     const off = this.#points - this.#rest;
     const { anew, young, clearYoung, clear, stays, rests } = STICK_HOLD;
-    this.#clear =
-      Math.abs(off) > (this.#age < young ? clearYoung : clear) ? this.#clear + seconds : 0;
-    if (Math.abs(this.#points - this.#read) > anew || this.#clear > stays)
+    this.#clear = past(off, this.#age < young ? clearYoung : clear, outPx)
+      ? this.#clear + seconds
+      : 0;
+    if (past(this.#points - this.#read, anew, outPx) || this.#clear > stays)
       return this.#take(this.#points, yaw);
     /* The mean of where it has been since the reading, over `rests` at most. */
     this.#rest += (off * seconds) / Math.max(seconds, Math.min(this.#age, rests));

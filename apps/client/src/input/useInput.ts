@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { cameraView } from '../scene/cameraView.ts';
+import { STICK } from '@roomate/content';
 import type { MoveInput } from '@roomate/sim';
 import { isTyping } from './typing.ts';
 import { HeldThumb } from './heldThumb.ts';
@@ -83,13 +84,14 @@ export class HeldBasis {
     private readonly handTurn: () => number = () => playerTurn.degrees,
   ) {}
 
-  /** `seconds` is the time since the last reading; only a thumb is listened to over time. */
+  /** `seconds` is the time since the last reading; only a thumb is listened to over time, and by how far out it is. */
   worldOf(
     x: number,
     z: number,
     run: boolean,
     device: InputDevice = 'stick',
     seconds = 1 / 60,
+    outPx: number = STICK.radiusPx,
   ): MoveInput {
     if (x === 0 && z === 0) {
       this.yaw = null;
@@ -98,7 +100,7 @@ export class HeldBasis {
     }
     if (device === 'stick') {
       this.yaw = null;
-      const basis = this.#thumb.basisFor(x, z, this.cameraYaw(), this.handTurn(), seconds);
+      const basis = this.#thumb.basisFor(x, z, this.cameraYaw(), this.handTurn(), seconds, outPx);
       return { ...toWorld(x, z, basis), run };
     }
     this.#thumb.release();
@@ -121,7 +123,7 @@ export interface InputSource {
   /** Reads the current intent. Called once a frame, `seconds` after the last; never triggers a render. */
   readonly read: (seconds?: number) => MoveInput;
   /** The joystick calls this; tilt beyond MOVEMENT.runTilt is a run. */
-  readonly setStick: (x: number, z: number, run: boolean) => void;
+  readonly setStick: (x: number, z: number, run: boolean, outPx?: number) => void;
 }
 
 /**
@@ -146,6 +148,8 @@ export function useInput(): InputSource {
   const pad = useMemo(() => new PadMachine(), []);
   /* Screen space, as the thumb pushed it; turned into the world on read. */
   const stick = useRef<StickVector>(STICK_REST);
+  /** How far out on the glass that thumb is, in pixels. */
+  const outPx = useRef<number | undefined>(undefined);
   const basis = useRef(new HeldBasis());
 
   useEffect(() => {
@@ -189,7 +193,8 @@ export function useInput(): InputSource {
     };
   }, [keys, pad]);
 
-  const setStick = useCallback((x: number, z: number, run: boolean): void => {
+  const setStick = useCallback((x: number, z: number, run: boolean, px?: number): void => {
+    outPx.current = px;
     stick.current = x === 0 && z === 0 ? STICK_REST : { x, z, run };
     perfStats.stickPush = Math.hypot(x, z);
   }, []);
@@ -203,7 +208,7 @@ export function useInput(): InputSource {
       if (suspended) pad.reset();
       const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
       driveNow.device = device;
-      return basis.current.worldOf(vector.x, vector.z, vector.run, device, seconds);
+      return basis.current.worldOf(vector.x, vector.z, vector.run, device, seconds, outPx.current);
     },
     [keys, pad],
   );

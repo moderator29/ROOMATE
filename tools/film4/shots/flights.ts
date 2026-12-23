@@ -77,23 +77,24 @@ export const FLIGHTS: readonly ActedShot[] = [
     query: STREET(7.4),
     seconds: 14.6 + ROLL,
     cut: [ROLL, 14.6 + ROLL],
+    warm: true,
     grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.28 },
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
   },
   {
-    /* Out in the road beside whoever is riding down the Row, at his own pace. */
+    /* Down the cycle lane ahead of whoever is riding home, at his own pace. */
     id: 'bikes',
     stage: 'acted',
     page: 'index.html',
-    query: STREET(12),
-    seconds: 4.4,
-    meet: { x: [50, 58], z: [21.9, 22.9] },
-    grade: DAY,
+    query: STREET(16.8),
+    seconds: 5.4,
+    cut: [1, 5.4],
+    meet: { x: [-4, 4], z: [21.9, 22.9] },
     at: (t) => {
-      const x = 51 - 4.17 * t;
+      const x = -2.5 - 4.17 * t;
       return {
         outdoor: true,
-        cam: { pos: [x - 3.2, 1.15, 26], look: [x + 0.4, 0.85, 22.4], fov: 40 },
+        cam: { pos: [x - 10, 2, 22.7], look: [x + 3, 1, 22.5], fov: 32 },
         cast: [],
       };
     },
@@ -104,6 +105,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     page: 'index.html',
     query: STREET(13),
     seconds: 4,
+    warm: true,
     grade: DAY,
     at: (t) => ({ outdoor: true, cam: flight(OUT, t), cast: [] }),
   },

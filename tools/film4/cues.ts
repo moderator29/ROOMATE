@@ -52,8 +52,8 @@ export const CUES: Readonly<Record<string, Cues>> = {
   ]),
   bikes: heard([
     bed('tone-street', -14),
-    at(0.6, 'bike-pass', -12),
-    at(2.4, 'bike-freewheel', -16),
+    at(1.6, 'bike-pass', -12),
+    at(3.4, 'bike-freewheel', -16),
   ]),
   junction: heard(
     [bed('tone-ring-road', -10), at(0.2, 'car-pass', -14), at(3, 'horn-car', -20)],

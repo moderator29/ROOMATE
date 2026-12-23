@@ -120,6 +120,9 @@ const SIGHTED = 3;
 const SETTLED = 8;
 /** Steps a shot waits for its cyclist: two minutes of the street. */
 const LONGEST_MEET = 1440;
+/** A warm start: the same frame drawn this often, this many real milliseconds apart. */
+const WARM_DRAWS = 40;
+const WARM_MS = 1000;
 const JPEG = 95;
 /** A body drawn less solid than this has been faded for standing near the lens. */
 const WHOLE = 0.99;
@@ -471,6 +474,12 @@ export class Studio {
     if (shot.stage === 'acted')
       for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
     for (let i = 0; i < sighted; i += 1) await this.step(place, shot, 0, 1, false);
+    if (shot.warm === true)
+      for (let i = 0; i < WARM_DRAWS; i += 1) {
+        await pause(WARM_MS);
+        await this.step(place, shot, 0, 0, false);
+        await this.breathe();
+      }
     await place.page.evaluate(() => {
       const g = globalThis as Stage;
       g.roomateWorldStart?.(0);

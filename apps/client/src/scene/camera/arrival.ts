@@ -1,7 +1,8 @@
 /**
- * The first look: on arriving somewhere the lens stands a quarter to the
- * front of him, so the player sees his own face once before he sees his
- * back; then it eases round to where the rig would have it.
+ * The first look: on coming home the lens stands a quarter to the front of
+ * him, so the player sees his own face once before he sees his back; on
+ * coming into any other place it stands behind him, and the place is seen
+ * first. Then it eases round to where the rig would have it.
  *
  * It is an extra turn on top of the rig's own bearing, held for a moment
  * and then eased to nothing. It ends early the moment he walks, and it
@@ -20,13 +21,30 @@ function turnBetween(from: number, to: number): number {
   return ((((to - from + 540) % 360) + 360) % 360) - 180;
 }
 
-/** Whether he is shown his own face first at all: in a room, and nowhere under the sky. */
+/** Whether an arrival turns the lens at all: in a room, and nowhere under the sky. */
 export function takesFirstLook(
   indoors: boolean,
   openAir: boolean,
   reducedMotion: boolean,
 ): boolean {
   return indoors && !openAir && !reducedMotion;
+}
+
+/**
+ * The first look's turn. At home it is his own face. Anywhere else the first
+ * thing to see is the place, past his back: he comes in facing it, so a lens
+ * turned to his face looks back at the door. The market hall was an empty
+ * corner and a window, with every stall behind the lens.
+ */
+export function firstTurn(home: boolean, facing: number, bearing: number, range: number): number {
+  return home ? arrivalTurn(facing, bearing, range) : behindTurn(facing, bearing, range);
+}
+
+/** The least turn that brings the lens round behind him, held as `arrivalTurn` holds it. */
+function behindTurn(facing: number, bearing: number, range: number): number {
+  const off = turnBetween(bearing, facing + 180);
+  const past = Math.max(0, Math.abs(off) - CAMERA_ARRIVAL.behindDegrees);
+  return Math.sign(off) * Math.min(range, past);
 }
 
 /**

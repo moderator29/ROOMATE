@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA_ARRIVAL, FLAT_3B, HOME_GROUNDS, interiorSetting } from '@roomate/content';
+import {
+  CAMERA,
+  CAMERA_ARRIVAL,
+  CAMERA_ORBIT,
+  DUPLEX_GROUND,
+  DUPLEX_UPPER,
+  FLAT_3B,
+  GLASSHOUSE,
+  HOME_GROUNDS,
+  INTERIORS,
+  SEED_PLACES,
+  TERN_HOUSE_12A,
+  type InteriorDef,
+  interiorSetting,
+  isHomeInterior,
+} from '@roomate/content';
 import {
   type ArrivalClock,
   arrivalShare,
   arrivalTurn,
+  firstTurn,
   stepArrival,
   takesFirstLook,
 } from './arrival.ts';
@@ -18,6 +34,16 @@ describe('the first look at him', () => {
       expect(takesFirstLook(true, openAir(id), false), id).toBe(false);
     }
     expect(takesFirstLook(true, false, true)).toBe(false);
+  });
+
+  it('shows him his face in every home, and on the floor up its stairs', () => {
+    for (const { id } of [FLAT_3B, TERN_HOUSE_12A, GLASSHOUSE, DUPLEX_GROUND, DUPLEX_UPPER]) {
+      expect(isHomeInterior(id), id).toBe(true);
+      expect(firstTurn(true, 180, CAMERA.yaw, CAMERA_ORBIT.indoorRange)).toBe(
+        arrivalTurn(180, CAMERA.yaw, CAMERA_ORBIT.indoorRange),
+      );
+    }
+    for (const { id } of Object.values(HOME_GROUNDS)) expect(isHomeInterior(id), id).toBe(false);
   });
 
   it('is no turn at all when the lens already stands a quarter to his front', () => {
@@ -112,5 +138,54 @@ describe('the clock of the first look', () => {
       left = stepArrival(clock, 50, true, false);
     }
     expect(left).toBe(0);
+  });
+});
+
+/** How much floor lies before the lens and how much behind it, metres, along the way it looks past him. */
+function floorSeen(
+  { width, depth }: InteriorDef,
+  at: { readonly x: number; readonly z: number },
+  bearing: number,
+): { readonly ahead: number; readonly behind: number } {
+  const to = (degrees: number): number => {
+    const [dx, dz] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
+    const along = (from: number, way: number, size: number): number =>
+      Math.abs(way) < 1e-9 ? Infinity : ((way > 0 ? size : 0) - from) / way;
+    return Math.min(along(at.x, dx, width), along(at.z, dz, depth));
+  };
+  return { ahead: to(bearing + 180), behind: to(bearing) };
+}
+
+describe('the first picture of a place', () => {
+  const arrivals = SEED_PLACES.flatMap(({ id, arrival }) => {
+    const interior = INTERIORS[id];
+    return interior === undefined ||
+      isHomeInterior(interior.id) ||
+      interiorSetting(interior.id).openAir === true
+      ? []
+      : [{ interior, arrival }];
+  });
+  /** Let in at the wall this camera looks at: no turn it may take shows the room. The list only shrinks. */
+  const BACKWARDS = ['overnight-roof', 'tern-house-12'];
+  const seen = ({ interior, arrival }: (typeof arrivals)[number], home: boolean) => {
+    const facing = (arrival.facing * 180) / Math.PI;
+    const turn = firstTurn(home, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange);
+    return floorSeen(interior, arrival, CAMERA.yaw + turn);
+  };
+
+  it('looks into it, and not at the door or the wall behind him', () => {
+    const wrong = arrivals.filter((one) => {
+      const { ahead, behind } = seen(one, false);
+      return ahead < behind - 0.01;
+    });
+    expect(wrong.map(({ interior }) => interior.id).sort()).toEqual(BACKWARDS);
+  });
+
+  it('looked back at the door in most of them while it showed him his face there too', () => {
+    const wrong = arrivals.filter((one) => {
+      const { ahead, behind } = seen(one, true);
+      return ahead < behind;
+    });
+    expect(wrong.length).toBeGreaterThan(12);
   });
 });

@@ -41,6 +41,7 @@ import {
   toKtx2,
   type LevelResult,
 } from './pipeline.ts';
+import { brokenVertices, mendNormals } from './vertices.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
@@ -154,12 +155,19 @@ async function main(): Promise<void> {
       continue;
     }
     await merge(simplified, level);
+    mendNormals(simplified);
     await resizeTextures(simplified, levelBudget.textureSize, ktx2 ? 'png' : 'webp');
     const measured = measure(simplified);
     if (ktx2) await toKtx2(simplified, colour);
     await compress(simplified);
     const data = await io.writeBinary(simplified);
-    results.push({ ...judgeLevel(level, measured, levelBudget, data.byteLength), file, data });
+    /* Read back: packing rounds, and what ships is what the file says. */
+    const broken = brokenVertices(await io.readBinary(data));
+    results.push({
+      ...judgeLevel(level, measured, levelBudget, data.byteLength, broken),
+      file,
+      data,
+    });
   }
 
   if (results.length === 0) fail('No level to write: check --levels.');

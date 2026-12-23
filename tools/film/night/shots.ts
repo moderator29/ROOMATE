@@ -240,13 +240,13 @@ const PHOTO: FilmShot = {
       { t: 2.2, cast: { billpayer: { face: 'sleepy' }, gymbro: { clip: 'dance-party' } } },
       { t: 2.6, cast: { boss: { face: 'suspicious', facing: 300 }, gymbro: { clip: null } } },
       { t: 2.7, cast: { billpayer: { face: 'deadpan' } } },
-      { t: 4.8, cast: { gymbro: { face: 'sad' } } },
+      { t: 4.8, cast: { gymbro: { face: 'deadpan' } } },
     ],
     cuts: [
       { t: 0, from: PHONE_LENS },
       { t: 2.7, from: lens([-11.3, 1.0, -0.6], [-9.2, 0.85, -0.15], 34) },
       /* In between the other two, so that he alone answers. */
-      { t: 4.9, from: lens([-10.05, 1.02, -0.6], [-8.95, 0.92, -0.9], 40) },
+      { t: 4.9, from: lens([-10.7, 1.02, -0.6], [-8.95, 0.92, -0.86], 28) },
     ],
   }),
 };
@@ -402,8 +402,8 @@ const ROW: FilmShot = {
 };
 
 /**
- * The way out: past their own front door and into the last sun, with the
- * Row's own people behind them and nobody between them and us.
+ * The way out, the last sun full in their faces: along the kerb, with the
+ * Row's own people going by on the inside, and the lens going with them.
  */
 const OUT: FilmShot = {
   id: 'row-out',
@@ -414,23 +414,23 @@ const OUT: FilmShot = {
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -20.4, 18.75, 90, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -20.9, 19.1, 90, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -21.9, 18.6, 90, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -22.6, 19.05, 90, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -11.2, 19.0, 270, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -10.3, 18.9, 270, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -9.4, 19.05, 270, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -8.4, 18.9, 270, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-16.2, 18.8],
-      gymbro: [-16.6, 19.1],
-      freeloader: [-17.8, 18.6],
-      billpayer: [-18.5, 19.0],
+      boss: [-15.3, 19.0],
+      gymbro: [-14.4, 18.9],
+      freeloader: [-13.5, 19.05],
+      billpayer: [-12.5, 18.9],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-14.6, 0.9, 21.4], [-19.6, 0.85, 18.8], 40),
-        to: lens([-12.6, 0.9, 21.2], [-17.2, 0.85, 18.8], 36),
+        from: lens([-13.9, 0.95, 21.9], [-10.3, 0.82, 18.95], 36),
+        to: lens([-18.0, 0.95, 21.9], [-14.4, 0.82, 18.95], 36),
       },
     ],
   }),

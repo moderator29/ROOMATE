@@ -20,7 +20,7 @@ import { parkedVehiclesOf } from '../../world/transit/parked.ts';
 import { seesPast, type SolidBox } from './clearance.ts';
 import { arriveHeading, stepHeading } from './streetHeading.ts';
 import { holdLens, newLeash } from './streetLeash.ts';
-import { newAside, outOfWalls, stepAside } from './streetThings.ts';
+import { newAside, offPosts, outOfWalls, stepAside } from './streetThings.ts';
 
 export const STREET_THINGS: readonly SolidBox[] = [
   ...marketRowStanding(),
@@ -40,6 +40,8 @@ export interface StreetFrame {
   /** The lens is inside a thing, or a wall. */
   readonly inside: boolean;
   readonly walled: boolean;
+  /** How far the lens is from the nearest post, sign or trunk at its height, in metres, up to one. */
+  readonly gap: number;
 }
 
 const FRAME_S = 1 / 60;
@@ -62,6 +64,23 @@ function coveredBy(near: readonly SolidBox[], x: number, z: number, eye: Vector3
     }
   }
   return hidden / all;
+}
+
+/** Awnings are left out: a lens may be near a cloth over the pavement, and a post it passes is a flash of dark. */
+function gapTo(near: readonly SolidBox[], eye: Vector3): number {
+  let gap = 1;
+  for (const b of near) {
+    if (b.halfWidth > 1 || eye.y > b.top || eye.y < b.base) continue;
+    const [x, z] = [eye.x - b.x, eye.z - b.z];
+    gap = Math.min(
+      gap,
+      Math.max(
+        Math.abs(x * b.cos - z * b.sin) - b.halfWidth,
+        Math.abs(x * b.sin + z * b.cos) - b.halfDepth,
+      ),
+    );
+  }
+  return gap;
 }
 
 /** Runs him along a line of points and films it; `aside` is whether the street rule is on, and he stands `standsS` seconds at the end. */
@@ -173,6 +192,7 @@ export function filmStreet(
     if (placed) eye.copy(desired);
     else eye.lerp(desired, ease);
     if (aside) {
+      offPosts(state, eye);
       outOfWalls(blockers, x, look.y, z, eye);
       holdLens(leash, eye, x, z, FRAME_S, placed);
     } else {
@@ -198,6 +218,7 @@ export function filmStreet(
           Math.abs((eye.x - b.x) * b.cos - (eye.z - b.z) * b.sin) < b.halfWidth &&
           Math.abs((eye.x - b.x) * b.sin + (eye.z - b.z) * b.cos) < b.halfDepth,
       ),
+      gap: gapTo(near, eye),
       walled: blockers.some(
         (b) =>
           eye.y < b.top &&

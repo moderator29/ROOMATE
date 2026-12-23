@@ -132,7 +132,6 @@ const CUTS: readonly Cut[] = [
     ],
   },
   { shot: 'train-seat', sounds: [bed('train-cabin', -10), at(0.1, 'train-door-chime', -12)] },
-  { shot: 'tower-quay', sounds: [bed('tone-tower-quay-night', -8), bed('wind-light', -14)] },
   {
     shot: 'rink',
     titles: [{ t: 0.2, until: 2.2, kind: 'place', text: '20:40', under: 'The Green' }],

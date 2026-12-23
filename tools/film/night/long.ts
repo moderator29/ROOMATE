@@ -5,6 +5,7 @@
  */
 
 import type { WorldKey, WorldMove } from '../../../packages/content/src/film/worldTour.ts';
+import type { Grade } from '../grade.ts';
 import type { FilmShot } from '../shot.ts';
 import { actor, lasts, lens, staged, type Said } from './kit.ts';
 import {
@@ -747,8 +748,6 @@ const HIS_HOURS_LONG: FilmShot = {
 
 /* ------------------------------------------------- the night, further out */
 
-const TOWN = 'mainland/riverside';
-
 /** The Green's rink: the lake is frozen, and he shows them how it is done. */
 const ICE = { x: 11.5, y: -0.32, z: 24.6 } as const;
 const RINK: FilmShot = {
@@ -813,7 +812,7 @@ const LET_IN: FilmShot = {
     said: [{ id: 'N-36', t: 0.75 }],
     beats: [
       { t: 0.25, cast: { gymbro: { x: -0.45 } } },
-      { t: 0.7, cast: { freeloader: { clip: 'cheer' } } },
+      { t: 0.7, cast: { freeloader: { clip: 'talk' } } },
       { t: 0.75 + lasts('N-36'), cast: { gymbro: { clip: 'eye-roll' } } },
     ],
     cuts: [
@@ -944,6 +943,9 @@ const SMALL_HOURS: readonly FilmShot[] = [
   ),
 ];
 
+/** The hall's lamps are down for the night; the sleepers are to be seen all the same. */
+const LAMPS_UP: Grade = { curve: '0/0 0.2/0.3 0.6/0.74 1/1', saturation: 1 };
+
 const PLACES: readonly FilmShot[] = [
   /* Down the Row from the east at blue dusk. */
   place(
@@ -1001,22 +1003,10 @@ const PLACES: readonly FilmShot[] = [
     'N-15',
   ),
   ...SMALL_HOURS,
-  /* Twelve floors up is his own window. */
-  place(
-    'tower-quay',
-    'index.html',
-    `play&debug=1&season=winter&at=place:${TOWN}/tower-quay&hour=20.6`,
-    lasts('N-30') + 0.5,
-    keys(
-      { t: 0, pos: [-40, 5, 44], look: [-13, 16, 0], fov: 50 },
-      { t: 4.6, pos: [-30, 9, 34], look: [-13, 34, -4], fov: 46 },
-    ),
-    'N-30',
-  ),
   place(
     'airport-night',
     'airport.html',
-    'view=hall&panel=off&people=1&hour=22',
+    'view=hall&panel=off&people=1&hour=2.6',
     lasts('N-31') + 0.4,
     push(5, 0.3, -6),
     'N-31',
@@ -1063,5 +1053,5 @@ export const SHOTS: readonly FilmShot[] = [
   LET_IN,
   QUIET,
   ROW_LONG,
-  ...PLACES,
+  ...PLACES.map((shot) => (shot.id === 'airport-night' ? { ...shot, grade: LAMPS_UP } : shot)),
 ];

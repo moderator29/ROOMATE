@@ -38,7 +38,6 @@ The film is now 3:50 to 3:55. New stops, each told by the Owl over a journey:
 | After | About s | Place                                           | Spoken                                                                                                                                                       |
 | ----- | ------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 8     | 4       | The Row's crossroads: bicycles, scooters, cars  | VO: "Half the city is on wheels. Nobody is on time."                                                                                                         |
-| 10    | 4       | Tower Quay, the towers lit, one window dark     | VO: "I live up there. Twelfth floor. The dark window."                                                                                                       |
 | 10    | 4       | The Green, the frozen lake, Gym Bro on the ice  | VO: "The lake freezes, and dignity goes with it."                                                                                                            |
 | 15    | 4       | The Glasshouse's own door, opened by a friend   | Freeloader: "Come in! Your bag is already here."                                                                                                             |
 | 16    | 6       | Riverside International by night                | VO: "Somebody is always leaving. Somebody always packed the toaster."                                                                                        |
@@ -46,3 +45,5 @@ The film is now 3:50 to 3:55. New stops, each told by the Owl over a journey:
 | 19    | 3       | The window above, the Owl awake                 | VO: "I was behind the door. I heard that part."                                                                                                              |
 
 Out: the second rope joke ("I am the plus-one"), and the market from the air.
+
+Tower Quay ("I live up there. Twelfth floor.") was planned and is out: the film's stage does not reach that district, only the flat behind it. The line, N-30, is in the library.

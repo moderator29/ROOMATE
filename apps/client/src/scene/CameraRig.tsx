@@ -297,6 +297,8 @@ interface CameraRigProps {
   readonly rooms?: readonly RoomSpan[] | undefined;
   /** Indoors, everything solid in the place, as the lens meets it (`camera/lensRoom.ts`). */
   readonly solid?: LensRoom | undefined;
+  /** Indoors, which place this is. */
+  readonly place?: string | undefined;
 }
 
 export function CameraRig({
@@ -312,6 +314,7 @@ export function CameraRig({
   things,
   rooms,
   solid,
+  place = '',
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
@@ -971,6 +974,7 @@ export function CameraRig({
       const { lens } = inside;
       inside.step({
         room: solid,
+        place,
         x: t[0],
         z: t[2],
         facing: playerFacing.radians,

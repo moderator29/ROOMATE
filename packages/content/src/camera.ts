@@ -913,7 +913,7 @@ export const CAMERA_FOLLOW = {
    * Over all the rules, how fast the lens itself may go: metres a second
    * against him where all of him is in sight, and where something hides him;
    * how quickly it gets up to that, and how it settles; and degrees a second
-   * it may turn, and may where he is more than `late` degrees off the middle.
+   * it may turn, and may where he is out of the picture or about to leave it.
    * Only put down somewhere new is it there at once.
    */
   cap: {
@@ -923,10 +923,53 @@ export const CAMERA_FOLLOW = {
     easesMs: 70,
     turns: 180,
     turnsLate: 270,
+    /** With him wholly out of the picture, further off than this many times the way to its edge. */
+    turnsLost: 450,
+    lost: 1.4,
     turnGathers: 1800,
-    late: 14,
-    /** This much further off the middle, it holds back in the way it looks, and comes round as it turns. */
-    round: 8,
+    /** He is about to leave the picture from this share of the way to its edge. */
+    leaves: 0.4,
+    /** From this share it holds back in the way it looks, and comes round as it turns: wholly so, this many degrees on. */
+    holds: 0.4,
+    round: 4,
+  },
+
+  /**
+   * What a spot for the lens costs, in seconds of a bad picture: every metre
+   * it is nearer him than `metres`, being hidden from him, every degree the
+   * view must turn past what is in the picture anyway, a wall on the way to
+   * it, a metre off where the rules would have it, and a metre of changing
+   * its mind. The rules' own spot has `own` in its favour.
+   */
+  ahead: {
+    metres: 1.6,
+    near: 1,
+    hidden: 2,
+    turn: 1 / 180,
+    visible: 18,
+    /** No way to it at all but through him, who is this broad to the lens, in metres from his middle. */
+    route: 0.8,
+    broad: 0.6,
+    leaves: 0.5,
+    legs: 0.4,
+    /** Somebody within `wide` metres of the line to him. */
+    person: 0.25,
+    wide: 0.32,
+    stray: 0.05,
+    change: 0.15,
+    own: 0.15,
+    /** Once he stands the rules' own spot has this much more every second, to `restsMost`: the lens goes back to its distance. */
+    rests: 6,
+    restsMost: 4,
+    /** But it does not pass him by for that: further round him than this, in degrees, the rules go on from where it stands, after so many seconds. */
+    restsWithin: 90,
+    restsAfter: 0.12,
+    /** And they do where their own spot is this much nearer him, in metres: it does not come in to go out again. */
+    restsNearer: 0.4,
+    /** From there it goes round him as far as this for the room to stand back, in degrees. */
+    restsRound: 130,
+    /** And never closer past him on the way than this, in metres. */
+    restsPast: 1.4,
   },
 
   /**

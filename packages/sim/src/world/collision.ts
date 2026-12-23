@@ -50,6 +50,8 @@ export interface Obstacles {
   readonly boxes: readonly Bounds[];
   /** Of those, what is really there: `boxes` also shuts the gaps nobody fits through (`gapsTooNarrow`). */
   readonly solid?: readonly Bounds[];
+  /** Of those, the walls. Where it is not said, anything may be one (`outOfThings`). */
+  readonly walls?: readonly Bounds[];
   /** The flat's outer limits; the raccoon never leaves them. */
   readonly arena: Bounds;
 }
@@ -195,6 +197,50 @@ function stepAmongNear(
   const round = roundCorner(from, dx, dz, radius, arena, won);
   if (round !== null) return round;
   return x === from.x && z === from.z ? from : { x, z };
+}
+
+/** How far off free floor is looked for, and in what steps, in metres. */
+const OUT_OF_THINGS = { step: 0.01, reach: 3 } as const;
+
+/** The ways out that are tried, straight ones first. Rounded, so every machine has the same ones. */
+const WAYS_OUT: readonly Position[] = [0, 8, 16, 24]
+  .concat(Array.from({ length: 32 }, (_, i) => i).filter((i) => i % 8 !== 0))
+  .map((i) => {
+    const angle = (i * Math.PI) / 16;
+    return {
+      x: Math.round(Math.sin(angle) * 1e4) / 1e4,
+      z: Math.round(Math.cos(angle) * 1e4) / 1e4,
+    };
+  });
+
+/**
+ * Where he is stood when a thing is where he is: put down against a sofa, a
+ * chair pushed onto him, a place he left before the room was changed. From
+ * inside, every step along the thing is refused, and he stood there with the
+ * stick held. He is on the nearest free floor instead, and at once, so the
+ * client and the server agree whatever their time steps are.
+ *
+ * His middle never goes through a wall he is not standing in, so he is not put
+ * into the next room. Whoever stands free is left alone:
+ * the very same object comes back. So is he who has no way out within reach.
+ */
+export function outOfThings(from: Position, radius: number, obstacles: Obstacles): Position {
+  if (!blocked(from.x, from.z, radius, obstacles)) return from;
+  findNear(from, radius + OUT_OF_THINGS.reach, obstacles.boxes);
+  const about = { boxes: near, arena: obstacles.arena };
+  const across = (obstacles.walls ?? near).filter(
+    (box) => from.x < box.minX || from.x > box.maxX || from.z < box.minZ || from.z > box.maxZ,
+  );
+  const steps = Math.round(OUT_OF_THINGS.reach / OUT_OF_THINGS.step);
+  for (let i = 1; i <= steps; i += 1)
+    for (const way of WAYS_OUT) {
+      const far = i * OUT_OF_THINGS.step;
+      const to = { x: from.x + way.x * far, z: from.z + way.z * far };
+      if (blocked(to.x, to.z, radius, about)) continue;
+      if (across.some((box) => crossesBounds(from, to, box))) continue;
+      return to;
+    }
+  return from;
 }
 
 /** Metres from this spot to the nearest thing it would bump into. */

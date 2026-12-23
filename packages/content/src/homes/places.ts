@@ -224,6 +224,7 @@ export const HOME_PORTALS: readonly PortalDef[] = [
     objectId,
     kind: 'lift',
     to: TERN_HOUSE_PLACE,
+    lands: { turned: 30 },
     label: 'Lift to the lobby',
     note: 'Ground floor',
     seconds: LIFT_SECONDS,

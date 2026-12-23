@@ -37,7 +37,8 @@ export interface LiftPanelProps {
   readonly busy?: boolean;
   /** The building's plate, top floor first. Number 14's when omitted; any kit tower's via `shaftPlate`. */
   readonly stops?: readonly LiftStopDef[];
-  readonly onTake: (portal: PortalDef) => void;
+  /** False when it was refused; `WayOut` then says why. */
+  readonly onTake: (portal: PortalDef) => boolean;
 }
 
 /**

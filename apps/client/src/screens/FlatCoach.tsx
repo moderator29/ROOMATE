@@ -61,6 +61,7 @@ export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null 
   const complete = useProfile((s) => s.completeWelcomeStep);
   const skipWelcome = useProfile((s) => s.skipWelcome);
   const push = useToasts((s) => s.push);
+  const stickSide = useProfile((s) => s.settings.stickSide);
 
   useEffect(() => {
     const control = card === null ? undefined : CONTROLS[card];
@@ -87,7 +88,7 @@ export function FlatCoach({ paused }: FlatCoachProps): React.JSX.Element | null 
   return (
     <CoachMark
       title={t(step.title)}
-      line={t(step.line)}
+      line={t(step.id === 'move' && stickSide === 'right' ? 'welcome.move.line.right' : step.line)}
       anchor={ANCHORS[step.id]}
       {...(step.action === null ? {} : { actionLabel: t(step.action) })}
       {...(onAction === undefined ? {} : { onAction })}

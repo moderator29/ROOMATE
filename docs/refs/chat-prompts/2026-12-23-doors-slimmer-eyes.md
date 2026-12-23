@@ -21,3 +21,7 @@ What the recording shows, to learn from and never copy: eye height, a wide calm 
 ## 23 December 2026, about 21:27 UTC, while the full test ran before the push
 
 > Bro still look into the laggy and slow stuffs in the game too and push to main with the one not in this pish
+
+## 23 December 2026, about 21:53 UTC, with a picture from a driver's seat (`docs/refs/founder-2026-12-23/inside-the-car.jpg`)
+
+> This is the inside car view of the game you see the steering view of the game I want make it high clean lovely and next gen!! Clean and make it possible clean to drive car etc make it work clean in game

@@ -129,10 +129,13 @@ const ORDER = [
 
 /** A little more light and colour, evenly: rooms and views come off the page a shade flat. */
 const ROOM = { curve: '0/0 0.1/0.1 0.4/0.46 0.75/0.86 1/1', saturation: 1.18 } as const;
+/** Inside a car on a grey winter street: their faces come up out of the shade. */
+const CAR = { curve: '0/0 0.08/0.12 0.25/0.4 0.6/0.77 0.85/0.94 1/1', saturation: 1.16 } as const;
 const OWN: Readonly<Record<string, Grade>> = {
   'market-row': DAY,
   walkers: DAY,
-  junction: DAY,
+  junction: CAR,
+  cab: CAR,
   bikes: { curve: '0/0 0.15/0.1 0.45/0.5 0.8/0.88 1/1', saturation: 1.2 },
   sits: { curve: '0/0 0.1/0.12 0.4/0.5 0.75/0.86 1/1', saturation: 1.12 },
 };

@@ -48,12 +48,13 @@ export const ROOM_NOTICES: Readonly<Record<string, readonly RoomNotice[]>> = {
     look('landlord-picture', 'A photograph of a building. It is framed twice.'),
   ],
   'green-crate': [
-    look('shelf-north-low', 'Everything here is fresh except the shopper.'),
+    look('shelf-north-0', 'Everything here is fresh except the shopper.'),
+    read('grocer-prices', 'Prices in chalk. They knew they would be back.'),
     look('grocer-plant', 'The only leaf in here not for sale. I asked.'),
   ],
   'market-hall': [
     look('market-stall-cheese', 'It is looking back.'),
-    look('market-stall-fish', 'They were told it was a swimming trip.'),
+    look('market-stall-west-back-south', 'They were told it was a swimming trip.'),
   ],
   'the-long-night': [
     read('venue-jukebox-32', 'Forty songs. Thirty-nine are the same one.'),

@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FORKYARD_CROWD,
   GLASSWHARF_CROWD,
+  INTERIORS,
   MEND_CROWD,
   OVERNIGHT_AREAS,
   OVERNIGHT_GUESTS,
@@ -23,8 +24,16 @@ import {
   isHomeInterior,
   type PlaceCrowdDef,
 } from '@roomate/content';
-import { fillPlace } from '@roomate/sim';
+import {
+  buildObstacles,
+  fillPlace,
+  roomThings,
+  seatsOf,
+  stepMovement,
+  type MoverState,
+} from '@roomate/sim';
 import { placeVisitors } from '../people/crowdPlan.ts';
+import { forgetRoom, goTo, roomWalk, stepRoomWalk, useRoomKey } from '../room/roomThing.ts';
 import { landingFor } from '../place/arrive.ts';
 
 interface Spot {
@@ -108,6 +117,55 @@ const ROOMS = [
     }),
   ),
 ];
+
+/** Somebody this near a seat is in it, as the gold key has it (`RoomKey`). */
+const IN_SEAT_M = 0.45;
+
+describe('the gold key in a public room', () => {
+  const ours = Object.values(INTERIORS).filter(({ id }) => id in ROOM_LIFE);
+
+  it.each(ours.map((room) => [room.id, room] as const))(
+    'gives him every seat drawn in %s, two things to look at, and leaves him seats',
+    (id, room) => {
+      const things = roomThings(room, buildObstacles(room));
+      const seats = room.objects.flatMap(seatsOf).map((seat) => seat.id);
+      const sit = things.filter(({ does }) => does === 'sit');
+      expect(sit.map((one) => one.id)).toEqual(seats);
+      expect(things.length - sit.length).toBeGreaterThanOrEqual(2);
+      const free = sit.filter(
+        ({ at }) =>
+          !(PEOPLE.get(id) ?? []).some(({ x, z }) => Math.hypot(x - at.x, z - at.z) < IN_SEAT_M),
+      );
+      expect(
+        free.length,
+        `${id}: ${String(free.length)} of ${String(sit.length)} free`,
+      ).toBeGreaterThanOrEqual(Math.min(2, sit.length));
+    },
+  );
+
+  it.each(ours.map((room) => [room.id, room] as const))(
+    'walks him from the way in to every seat of %s, and he is sitting in it',
+    async (_id, room) => {
+      const obstacles = buildObstacles(room);
+      const from = room.spawnPoints[0] ?? { x: room.width / 2, z: room.depth / 2 };
+      for (const thing of roomThings(room, obstacles).filter(({ does }) => does === 'sit')) {
+        forgetRoom();
+        const body: { current: MoverState } = { current: { ...from, facing: 0, speed: 0 } };
+        await goTo(thing, { room, obstacles, line: null }, body);
+        for (let i = 0; i < 2400 && useRoomKey.getState().busy; i += 1) {
+          const push = roomWalk() ?? { x: 0, z: 0, run: false };
+          body.current = stepMovement(body.current, push, 1 / 30, obstacles);
+          stepRoomWalk(body.current, 1 / 30);
+          await Promise.resolve();
+        }
+        const { rest } = useRoomKey.getState();
+        expect(rest?.head.x, thing.id).toBeCloseTo(thing.at.x, 3);
+        expect(rest?.head.z, thing.id).toBeCloseTo(thing.at.z, 3);
+      }
+      forgetRoom();
+    },
+  );
+});
 
 describe('the people of a public room', () => {
   it('are in every one of them, but for those still open', () => {

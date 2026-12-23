@@ -362,10 +362,10 @@ const LOBBY_PIECES: readonly Piece[] = [
     id: 'overnight-coffee-table',
     kind: 'coffee-table',
     room: 'lobby-hall',
-    x: 2.3,
+    /* Its long side to the sofa, with room to get between the two. */
+    x: 2.45,
     z: 7.2,
     size: [1.0, 1.4, 0.4],
-    rotation: 90,
     solid: true,
   },
   seat({

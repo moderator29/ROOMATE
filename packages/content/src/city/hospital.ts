@@ -1550,7 +1550,7 @@ const PIECES: readonly Piece[] = [
     id: 'mend-ticket-machine',
     kind: 'ticket-machine',
     room: 'mend-front',
-    x: 6.2,
+    x: 6.5,
     z: 4.45,
     width: 0.46,
     depth: 0.4,

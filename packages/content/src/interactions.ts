@@ -410,6 +410,8 @@ export const REST = {
      * hip and ahead of it. `bend` is how far the wrist lies along what it is on.
      */
     paws: {
+      /** Sat with nothing to do with them: in any other clip his paws are the act. */
+      clips: ['seated', 'seated-listen'] as readonly string[],
       farThigh: 0.66,
       nearThigh: 0.4,
       clearM: 0.03,

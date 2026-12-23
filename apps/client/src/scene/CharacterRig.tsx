@@ -820,7 +820,7 @@ function GlbRig({
     const idleLap =
       sit !== null &&
       (motion.current.grip ?? motion.current.led ?? null) === null &&
-      current.current === 'seated';
+      REST.seat.paws.clips.includes(current.current);
     const lapGoal = idleLap ? sit.current.weight : 0;
     lapWeight.current =
       current.current === 'seat-in'

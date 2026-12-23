@@ -287,7 +287,7 @@ export const WARM_HUG = shot(
           id: 'freeloader',
           blocking: [
             /* Out of the picture until he has been told he may. */
-            { from: 0, to: CLOSE, at: [5.6, 2.5], look: 'billpayer', expression: 'happy' },
+            { from: 0, to: CLOSE, at: [5.6, 3.3], look: 'billpayer', expression: 'happy' },
             {
               from: CLOSE,
               to: 20,

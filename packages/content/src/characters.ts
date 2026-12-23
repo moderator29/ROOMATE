@@ -128,13 +128,6 @@ export interface CharacterDef {
  */
 export const STAND_IN_MODEL = '/assets/raccoon/billpayer.glb';
 
-/** The soft shadow on the floor while a raccoon's model loads (`ArrivingShadow`). */
-export const CHARACTER_ARRIVING = {
-  /** Metres: about the width of a standing raccoon's feet and tail. */
-  radius: 0.42,
-  opacity: 0.3,
-} as const;
-
 /**
  * The soft dark under a staged raccoon's feet (`DirectedStage`). At 3am no
  * lamp in the flat casts a shadow, and without one a raccoon planted on the

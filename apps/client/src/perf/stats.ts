@@ -86,8 +86,8 @@ export interface PerfStats {
   /** How hard the thumb stick is pushed as the input holds it, 0 to 1. Written when it changes, not when it is read. */
   stickPush: number;
   /**
-   * Raccoons whose model is still loading, so only their soft shadow is on
-   * the floor (`scene/ArrivingShadow.tsx`). The no-capsule e2e reads it.
+   * Raccoons whose model is still loading, so nothing is where they stand
+   * (`scene/StillComing.tsx`). The no-capsule e2e reads it.
    */
   raccoonsArriving: number;
   /**

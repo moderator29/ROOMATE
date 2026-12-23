@@ -59,7 +59,14 @@ const PLAN: FilmShot = {
       /* He came from outside, early: his things are where he stepped out of them. */
       food: [OWL_SHOES, HIS_PHONE],
       /* The standing lamp in the shot, on the one who speaks by the dark front door. */
-      light: { face: { from: [3.1, 1.35, 1.35], color: '#ffd9a8', strength: 0.5, who: ['boss'] } },
+      light: {
+        face: {
+          from: [3.1, 1.35, 1.35],
+          color: '#ffd9a8',
+          strength: 1.1,
+          who: ['boss', 'nightowl'],
+        },
+      },
     },
     said: [
       { id: 'F2-42', t: 0.45 },
@@ -121,7 +128,16 @@ const UNREAD: FilmShot = {
     const spec = UNREAD_STAGE.at(t);
     const shiver = buzzing(t) ? (Math.floor(t * 24) % 2 === 0 ? 2 : -2) : 0;
     const phone = { ...HIS_PHONE, z: HIS_PHONE.z - crept(t), turn: HIS_PHONE.turn + shiver };
-    return { ...spec, food: [...(spec.food ?? []), phone] };
+    /* Its screen lights his face with every buzz, and dims again. */
+    const since = Math.min(...BUZZES.filter((from) => t >= from).map((from) => t - from));
+    const glow = Number.isFinite(since) ? 1.2 * Math.max(0.25, 1 - since / 0.7) : 0;
+    const screen = {
+      from: [phone.x, phone.y + 0.1, phone.z] as const,
+      color: '#cfe0ff',
+      strength: glow,
+      who: ['nightowl'],
+    };
+    return { ...spec, food: [...(spec.food ?? []), phone], light: { face: screen } };
   },
 };
 
@@ -569,6 +585,8 @@ const SAMPLE: FilmShot = {
         actor('billpayer', AISLE.x + 0.6, AISLE.z + 0.3, 315, { y: L2, face: 'deadpan' }),
       ],
       food: [{ id: 'noodle-bowl', held: 'freeloader' }],
+      /* The paper lanterns hang on this side of the room too, over the lens. */
+      light: { face: { from: [18.4, L2 + 2.4, -13.6], color: '#ffd9a0', strength: 1 } },
     },
     said: [
       { id: 'F2-40', t: 0.5 },

@@ -731,6 +731,7 @@ test.describe('HUD layout', () => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
     await openFlat(page, 'left');
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
   });
 
@@ -786,9 +787,23 @@ test.describe('HUD layout', () => {
       );
     test.skip(!connected, 'Needs the game server: none answered on the client’s own port.');
     await expect(page.getByTestId('play-net-keys')).toBeVisible();
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
   });
 });
+
+/**
+ * The share is the standing HUD's. The objective unfolds for a few seconds
+ * when it is news, and is held out of the middle by a test of its own.
+ */
+async function objectiveFolded(page: Page): Promise<void> {
+  await expect(page.getByTestId('quest-toggle')).toHaveAttribute('aria-expanded', 'false', {
+    timeout: 30_000,
+  });
+  await expect
+    .poll(async () => (await readBoxes(page))['hud-cards']?.height, { timeout: 20_000 })
+    .toBeLessThan(45);
+}
 
 /** The founder's ruling as numbers, measured against whatever is on screen. */
 async function cornerRuling(

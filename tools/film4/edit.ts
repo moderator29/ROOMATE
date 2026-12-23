@@ -21,7 +21,7 @@ export const PIECES: readonly Cut[] = [
   { shot: 'walkers' },
   { shot: 'market-hall', titles: place('Market hall', '10:40') },
   { shot: 'corner-shop' },
-  { shot: 'bikes' },
+  { shot: 'bikes', from: 1.35 },
   { shot: 'square', titles: place('Fairlight Square', '11:30') },
   { shot: 'reception' },
   { shot: 'ward' },

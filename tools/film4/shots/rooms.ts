@@ -275,8 +275,8 @@ export const ROOMS: readonly ActedShot[] = [
         contact: true,
         light: { fill: 0.9 },
         cam: glide(
-          { pos: [1.7, 1.55, 6.9], look: [4.9, 0.85, 4.1], fov: 48 },
-          { pos: [2.6, 1.35, 6.1], look: [4.9, 0.88, 4.5], fov: 42 },
+          { pos: [5.7, 1.5, 7.6], look: [3.9, 0.85, 4.1], fov: 46 },
+          { pos: [5.5, 1.3, 7], look: [4.2, 0.86, 4.4], fov: 42 },
           t,
           0,
           5.6,
@@ -286,10 +286,10 @@ export const ROOMS: readonly ActedShot[] = [
             id: 'landlord',
             x: 4.75,
             z: 4.95,
-            facing: 165 - up * 210,
+            facing: 170 - up * 150,
             clip: t < 4 ? 'desk-type' : 'hands-hips',
             face: t < 4.2 ? 'deadpan' : 'suspicious',
-            look: t < 4 ? [4.8, 0.75, 4.1] : [2.6, 1.3, 6.1],
+            look: t < 4 ? [4.8, 0.75, 4.1] : [5.5, 1.3, 7],
           },
         ],
       };

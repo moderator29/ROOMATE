@@ -75,19 +75,8 @@ export const TOUR: readonly FilmShot[] = [
     ),
     lead: 6,
   },
-  {
-    ...empty(
-      'junction',
-      'index',
-      `${CITY}&hour=8.7`,
-      4.6,
-      keys(
-        { t: 0, pos: [-10.5, 2.1, 17.4], look: [8, 0.8, 30], fov: 50 },
-        { t: 4.6, pos: [-9.6, 1.7, 16.8], look: [6, 0.9, 32], fov: 46 },
-      ),
-    ),
-    lead: 6,
-  },
+  /* On the Ring Road with the Boss at the wheel, and half of the traffic in his car. */
+  empty('junction', 'car', 'lens=dash&beat=away&play=1', 4.6, HOLD),
   empty(
     'square',
     'index',
@@ -113,7 +102,15 @@ export const TOUR: readonly FilmShot[] = [
     4.8,
     push(34, -14, 6),
   ),
-  empty('cab', 'car', 'lens=follow&beat=away&play=1', 4.8, HOLD),
+  /* The back seat of a cab, from film 1's own set: his order, then the road ahead. */
+  {
+    id: 'cab',
+    stage: 'set',
+    page: 'film1.html',
+    query: '',
+    seconds: 4.8,
+    from: 269.9,
+  },
   empty('towers', 'architecture', 'view=tower&panel=off&hour=15', 5, crane(16, -3, 60)),
   empty('mall-entrance', 'mall', 'view=entrance&panel=off', 4.4, push(6)),
   empty('mall-atrium', 'mall', 'view=atrium&panel=off', 3.2, crane(5, 2, 25)),

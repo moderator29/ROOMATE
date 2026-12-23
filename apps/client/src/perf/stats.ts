@@ -99,6 +99,8 @@ export interface PerfStats {
    */
   nearestRaccoonM: number;
   nearFadeMin: number;
+  /** Where every cyclist is, x and z: a film's lens waits for one to come. */
+  cyclists: readonly { readonly x: number; readonly z: number }[];
   /**
    * The stop on the zoom ladder the camera counts itself at: character,
    * room, building, and the two above them once there is a world to see
@@ -208,6 +210,7 @@ export const perfStats: PerfStats = {
   raccoonsArriving: 0,
   nearestRaccoonM: Infinity,
   nearFadeMin: 1,
+  cyclists: [],
   cameraLevel: 'room',
   roomShare: -1,
   doorsHung: 0,

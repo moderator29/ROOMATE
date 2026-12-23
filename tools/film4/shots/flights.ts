@@ -42,6 +42,9 @@ const OUT: readonly Waypoint[] = [
   { t: 4, pos: [-150, 52, 24.4], look: [26, 13, 4], fov: 50 },
 ];
 
+/** The street's winter air is milky by day: real darks, and its colours back. */
+export const DAY = { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.25 } as const;
+
 const STREET = (hour: number): string =>
   `play&at=home-kerb&debug=1&hour=${String(hour)}&weather=bright`;
 const FLAT =
@@ -77,6 +80,24 @@ export const FLIGHTS: readonly ActedShot[] = [
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
   },
   {
+    /* Out in the road beside whoever is riding down the Row, at his own pace. */
+    id: 'bikes',
+    stage: 'acted',
+    page: 'index.html',
+    query: STREET(12),
+    seconds: 4.4,
+    meet: { x: [50, 58], z: [21.9, 22.9] },
+    grade: DAY,
+    at: (t) => {
+      const x = 51 - 4.17 * t;
+      return {
+        outdoor: true,
+        cam: { pos: [x - 3.2, 1.15, 26], look: [x + 0.4, 0.85, 22.4], fov: 40 },
+        cast: [],
+      };
+    },
+  },
+  {
     id: 'up-row',
     stage: 'acted',
     page: 'index.html',
@@ -84,7 +105,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     seconds: 4,
     lead: 6,
     warm: true,
-    grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.25 },
+    grade: DAY,
     at: (t) => ({ outdoor: true, cam: flight(OUT, t), cast: [] }),
   },
   {

@@ -99,6 +99,8 @@ export interface FilmShot {
   readonly lead?: number;
   /** The lead runs at the picture's own size: far ground takes its snow a few seconds after the canvas grows. */
   readonly warm?: boolean;
+  /** The lead runs on until a cyclist rides into this piece of street: metres east and south, from and to. */
+  readonly meet?: { readonly x: readonly [number, number]; readonly z: readonly [number, number] };
   /** The page's own HTML in the picture. Left out: only in `play`. */
   readonly html?: boolean;
   /**

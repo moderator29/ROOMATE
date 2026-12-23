@@ -5,21 +5,18 @@
  * PMREM and kept, so every physically based surface lights and reflects from
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session and prefiltered once per canvas. Until it arrives, and if it
- * never does, the place is lit by a stand-in of the same colours (`standInSky.ts`). A sky that
+ * never does, a place is lit by a stand-in of the same colours (`standInSky.ts`). A sky that
  * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
  */
 
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useThree } from '@react-three/fiber';
-import {
-  EquirectangularReflectionMapping,
-  PMREMGenerator,
-  type Texture,
-  type WebGLRenderer,
-} from 'three';
+import { EquirectangularReflectionMapping, type Texture, type WebGLRenderer } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
-import { hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
+import { LATE_DRESSING, hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
+import { DressLate, useArriveLate } from '../../perf/arriveLate.ts';
+import { prefilter } from './prefilter.ts';
 import { standInSky } from './standInSky.ts';
 
 interface Sky {
@@ -63,10 +60,7 @@ export function loadSky(gl: WebGLRenderer, id: HdriId, size: HdriSize = '1k'): P
   const known = mine.get(key);
   if (known !== undefined) return known;
   const made = loadImage(id, size).then((image) => {
-    const pmrem = new PMREMGenerator(gl);
-    const light = pmrem.fromEquirectangular(image).texture;
-    pmrem.dispose();
-    return { light, image };
+    return { light: prefilter(gl, image), image };
   });
   made.catch(() => mine.delete(key));
   mine.set(key, made);
@@ -79,18 +73,27 @@ interface HdriEnvironmentProps {
   readonly intensity: number;
   /** Also show the sky as the backdrop. Off for interiors and for scenes with their own sky. */
   readonly background?: boolean;
+  /**
+   * Asked for after the player is in, like the home's dressing: the sky's
+   * 350 KB stays out of the first load, and the stand-in lights until then.
+   */
+  readonly late?: boolean;
 }
 
 export function HdriEnvironment({
   hdri,
   intensity,
   background = false,
+  late = false,
 }: HdriEnvironmentProps): null {
+  const dressLate = useContext(DressLate);
+  const wanted = useArriveLate(late && dressLate, LATE_DRESSING.afterSeconds);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const [sky, setSky] = useState<Sky | null>(null);
 
   useEffect(() => {
+    if (!wanted) return;
     let live = true;
     /*
      * Light is a blur by the time it reaches a surface, so it comes from the
@@ -108,11 +111,12 @@ export function HdriEnvironment({
     return () => {
       live = false;
     };
-  }, [gl, hdri, background]);
+  }, [gl, hdri, background, wanted]);
 
   /*
-   * There is always a sky to reflect, from before the shaders
-   * are built. One layout effect for both, so no frame is drawn between the
+   * There is always a sky to reflect, from before the shaders are built: a
+   * home that gained one after the door opened had them built again as he
+   * walked. One layout effect for both, so no frame is drawn between the
    * stand-in going and the file's own light arriving.
    */
   useLayoutEffect(() => {

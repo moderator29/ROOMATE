@@ -85,6 +85,7 @@ export function RenderFoundation({
           hdri={look.hdri}
           intensity={look.environment}
           background={parts.backdrop ?? false}
+          late={district === 'interior'}
         />
       )}
       {parts.fog === false ? null : <Atmosphere colour={look.fog} density={look.fogDensity} />}

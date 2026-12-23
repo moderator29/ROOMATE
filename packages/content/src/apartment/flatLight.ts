@@ -68,7 +68,7 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('bedroom-a', 'bedside', [1.12, 1, 6.5], 1.7, 4.2, SHADE, 0.3),
   lamp('bedroom-a', 'near', [3.2, UNDER_CEILING, 8.4], 2.8, 4.8, WARM, 1),
 
-  lamp('bedroom-b', 'bedside', [6.8, 1, 6.5], 1.7, 4.2, SHADE, 0.3),
+  lamp('bedroom-b', 'bedside', [6.8, 1, 6.78], 1.7, 4.2, SHADE, 0.3),
   lamp('bedroom-b', 'near', [6.6, UNDER_CEILING, 8.2], 3.2, 4.6, WARM, 1),
 
   lamp('balcony', 'wall', [8.25, 2, 6.4], 4, 4, SHADE),

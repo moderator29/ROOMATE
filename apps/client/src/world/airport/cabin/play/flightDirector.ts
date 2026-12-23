@@ -7,8 +7,8 @@
 import {
   AIRLINER_CABIN as C,
   CABIN_ENTRY,
-  CABIN_FORWARD_Z,
   FLIGHT_RIDE_LENS as L,
+  cabinClassOf,
   cabinRowZ,
   cabinSeatX,
   flightSeatPlaces,
@@ -17,10 +17,33 @@ import {
 import { flightRideBeats, type FlightRideFrame } from '@roomate/sim';
 import { wallX } from '../cabinKit.ts';
 
+type Vec = readonly [number, number, number];
+
 export interface FlightLens {
   readonly eye: readonly [number, number, number];
   readonly at: readonly [number, number, number];
   readonly fov: number;
+}
+
+/** A phone held upright, wide over high: what a framing is cut for unless it is told. */
+const UPRIGHT = 390 / 844;
+
+type Place = 'window' | 'middle' | 'aisle';
+
+function placeOf(seat: number): Place {
+  if (isAisleSeat(seat)) return 'aisle';
+  return seat === 1 || seat === 4 ? 'middle' : 'window';
+}
+
+/** Where the window of his row is looked out of, or null where only the wall would be seen. */
+function windowView(
+  row: number,
+  seat: number,
+  aspect: number,
+): { x: number; y: number; ahead: number; towardsHim: number; fov: number } | null {
+  const down = C.blindPattern[(row * 3 + (seat < 3 ? 0 : 5)) % C.blindPattern.length] ?? 0;
+  if (down > L.window.mostBlind || (C.exitRows as readonly number[]).includes(row)) return null;
+  return (aspect > 1 ? L.window.wide : L.window.upright)[placeOf(seat)];
 }
 
 /** The framing for this moment of the ride. */
@@ -29,36 +52,36 @@ export function flightShot(
   seconds: number,
   row: number,
   seat: number,
+  aspect: number = UPRIGHT,
 ): FlightRideShotId {
   const b = flightRideBeats(row, seat);
   const t = seconds;
+  const out: FlightRideShotId = windowView(row, seat, aspect) === null ? 'face' : 'window';
   switch (frame.phase) {
     case 'boarding':
       return t < b.inAisle ? 'bridge' : 'aisle';
     case 'sitting':
       return 'seat';
     case 'belting':
-      return 'belt';
-    case 'taxi':
-      return t < b.signOn + 2.2 ? 'sign' : 'seat';
-    case 'takeoff':
-      return 'seat';
-    case 'climb':
-      return t < b.signOff - 1.6 ? 'window' : 'sign';
-    case 'cruise': {
-      const into = t - b.signOff;
-      if (into < 1.6) return 'sign';
-      const turn = Math.floor((into - 1.6) / L.cruiseHold) % 3;
-      return turn === 0 ? 'cabin' : turn === 1 ? 'seat' : 'window';
-    }
-    case 'descent':
-      return t < b.descent + 2.2 ? 'sign' : 'seat';
-    case 'landing':
-      return t < b.touchdown + 1.6 ? 'window' : 'seat';
-    case 'taxi-in':
-      return t >= b.gate - 0.2 ? 'sign' : 'seat';
     case 'unbelting':
       return 'belt';
+    case 'taxi':
+      return 'seat';
+    case 'takeoff':
+      return 'face';
+    case 'climb':
+      return t < b.liftOff + L.windowSeconds ? out : 'seat';
+    case 'cruise': {
+      const into = t - b.service;
+      if (into < 0) return 'seat';
+      if (into < L.cabinSeconds) return aspect > 1 ? 'face' : 'cabin';
+      return Math.floor((into - L.cabinSeconds) / L.cruiseHold) % 2 === 0 ? 'face' : 'seat';
+    }
+    case 'descent':
+      return t < b.flare ? 'seat' : 'face';
+    case 'landing':
+      return t < b.touchdown + L.landingSeconds ? out : 'face';
+    case 'taxi-in':
     case 'rising':
       return 'seat';
     case 'leaving':
@@ -72,12 +95,37 @@ export function isAisleSeat(seat: number): boolean {
   return seat === 2 || seat === 3;
 }
 
+/** Whether a wall stands where the seat ahead would: the bulkhead, or a class's first row. */
+function behindWall(row: number): boolean {
+  return row === 0 || cabinClassOf(row) !== cabinClassOf(row - 1);
+}
+
+/**
+ * Down at his face over the seat ahead (`FLIGHT_RIDE_LENS.over`), opened as
+ * far as the screen needs: a narrow one more, so his cheeks are both in it.
+ */
+function overLens(shot: 'seat' | 'face', row: number, seat: number, aspect: number): FlightLens {
+  const O = L.over;
+  const by = placeOf(seat);
+  const side = seat < 3 ? 1 : -1;
+  const x = cabinSeatX(seat);
+  const z = cabinRowZ(row) + C.sitForward;
+  const near = aspect > 1 && by === 'window' && shot === 'seat';
+  const across = near ? O.wideByWindow : O.across[shot][by];
+  const eye: Vec = [x - side * across, O.y, z + (behindWall(row) ? O.shortOf : O.ahead)];
+  const at: Vec = [x, O.aimY, z + O.aimAhead];
+  const far = Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]);
+  const open = (O.frameM / 2 / far) * Math.max(1.15, 1 / Math.max(aspect, 0.6));
+  return { eye, at, fov: Math.min(O.maxFov, (2 * Math.atan(open) * 180) / Math.PI) };
+}
+
 /** Where a framing stands for this moment, in the cabin's frame. */
 export function flightLens(
   shot: FlightRideShotId,
   frame: FlightRideFrame,
   row: number,
   seat: number,
+  aspect: number = UPRIGHT,
 ): FlightLens {
   const p = frame.player;
   const x = cabinSeatX(seat);
@@ -111,22 +159,8 @@ export function flightLens(
       };
     }
     case 'seat':
-      if (isAisleSeat(seat)) {
-        return {
-          eye: [
-            -side * (C.aisle / 2) * L.seatAisle.across,
-            L.seatAisle.y,
-            Math.min(z + L.seatAisle.ahead, frontZ),
-          ],
-          at: [x, L.seatAisle.aimY, z],
-          fov: L.seatAisle.fov,
-        };
-      }
-      return {
-        eye: [x * L.seat.towardSeat, L.seat.y, Math.min(z + L.seat.ahead, frontZ)],
-        at: [x, L.seat.aimY, z],
-        fov: L.seat.fov,
-      };
+    case 'face':
+      return overLens(shot, row, seat, aspect);
     case 'belt': {
       /*
        * In the aisle: on his side of it for a seat further in, further ahead
@@ -148,30 +182,48 @@ export function flightLens(
         z + L.belt.aimAhead,
       ];
       const far = Math.hypot(eye[0] - at[0], eye[1] - at[1], eye[2] - at[2]);
-      const fov = (2 * Math.atan(L.belt.frameM / 2 / far) * 180) / Math.PI;
+      const fov = (2 * Math.atan((aspect > 1 ? L.belt.wideFrameM : L.belt.frameM) / 2 / far) * 180) / Math.PI;
       return { eye, at, fov: Math.min(L.belt.fov, Math.max(L.belt.minFov, fov)) };
     }
-    case 'sign': {
-      /* From his seat, up at the sign over the row ahead. */
-      const at: readonly [number, number, number] =
-        row === 0 ? [0, 2.04, CABIN_FORWARD_Z] : [side * 1.28, 1.6, cabinRowZ(row - 1) + 0.3];
-      return { eye: [x * 0.8, L.sign.y, z + L.sign.ahead], at, fov: L.sign.fov };
-    }
     case 'window': {
-      const wx = side * (wallX(C.windowY) - 0.05);
+      const view = windowView(row, seat, aspect);
+      if (view === null) return overLens('face', row, seat, aspect);
+      const pane: Vec = [side * wallX(C.windowY), C.windowY, cabinRowZ(row) + 0.3];
+      const him: Vec = [x, L.over.aimY, z];
+      const between = (k: 0 | 1 | 2): number => pane[k] + (him[k] - pane[k]) * view.towardsHim;
       return {
-        eye: [x - side * L.window.inward, L.window.y, z + L.window.ahead],
-        at: [wx, C.windowY, cabinRowZ(row) + 0.3],
-        fov: L.window.fov,
+        eye: [side * view.x, view.y, cabinRowZ(row) + view.ahead],
+        at: [between(0), between(1), between(2)],
+        fov: view.fov,
       };
     }
     case 'cabin': {
       const trolleyZ = cabinRowZ(C.trolleyRow);
       return {
-        eye: [-0.12, L.cabin.y, trolleyZ - L.cabin.rowsBehind],
-        at: [0, L.cabin.aimY, trolleyZ + 2],
+        eye: [-0.12, L.cabin.y, trolleyZ - L.cabin.behind],
+        at: [0, L.cabin.aimY, trolleyZ + L.cabin.ahead],
         fov: L.cabin.fov,
       };
     }
   }
+}
+
+/** Where he looks: up at the sign as it changes, out of the window, or towards the aisle. */
+export function flightLook(
+  shot: FlightRideShotId,
+  seconds: number,
+  row: number,
+  seat: number,
+): { readonly x: number; readonly y: number; readonly z: number } | null {
+  if (shot !== 'seat' && shot !== 'face' && shot !== 'window') return null;
+  const b = flightRideBeats(row, seat);
+  const side = seat < 3 ? 1 : -1;
+  const x = cabinSeatX(seat);
+  const z = cabinRowZ(row) + C.sitForward;
+  const changed = [b.signOn, b.signOff, b.descent, b.gate];
+  if (changed.some((at) => seconds >= at && seconds < at + L.signGlance))
+    return { x: x - side * L.look.up[0], y: L.look.up[1], z: z + L.look.up[2] };
+  if (shot === 'window') return { x: side * wallX(C.windowY), y: C.windowY, z: z + 0.2 };
+  const across = shot === 'seat' ? L.look.aisle[0] : -L.look.aisle[0] * L.look.otherShare;
+  return { x: x - side * across, y: L.look.aisle[1], z: z + L.look.aisle[2] };
 }

@@ -112,7 +112,7 @@ export function FlightHarness(): React.JSX.Element {
       <Canvas
         dpr={[1, 2]}
         gl={{ antialias: true, toneMapping: AgXToneMapping, toneMappingExposure: 1.1 }}
-        camera={{ fov: FLIGHT_RIDE_LENS.seat.fov, near: 0.05, far: 80 }}
+        camera={{ fov: FLIGHT_RIDE_LENS.aisle.fov, near: 0.05, far: 80 }}
         scene={{ background: new Color('#cdd9df') }}
       >
         <Clock

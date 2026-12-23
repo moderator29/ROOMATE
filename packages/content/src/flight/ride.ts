@@ -203,8 +203,8 @@ export const FLIGHT_RIDE_SHOTS = [
   'bridge',
   'aisle',
   'seat',
+  'face',
   'belt',
-  'sign',
   'window',
   'cabin',
   'leave',
@@ -217,14 +217,31 @@ export const FLIGHT_RIDE_LENS = {
   bridge: { x: -0.95, y: 1.5, dz: -0.45, aimY: 1.0, fov: 58 },
   /** Down the aisle behind him (boarding) or ahead of him (leaving), turned to his face. */
   aisle: { y: 1.55, back: 2.1, aimY: 1.05, fov: 54 },
-  /** In the aisle a row ahead, looking back at him in his seat. */
-  seat: { ahead: 1.3, y: 1.45, towardSeat: 0.6, aimY: 0.66, fov: 50 },
   /**
-   * From an aisle seat the row-ahead lens looked through a crowd of seat
-   * backs and heads. Instead: in the aisle beside the row ahead, on its far
-   * side, turned back across to him. `across` is a share of the aisle's half.
+   * Over the seat back ahead, down at his face. The backs stand higher than
+   * a seated raccoon's head and a hand off his nose, so from anywhere further
+   * ahead he is behind one: the lens is over the back ahead, or just short of
+   * the wall where a class begins (`shortOf`), under the bins and low enough
+   * to see in under the peak of a cap. `seat` stands to the aisle's side
+   * of him, `face` nearer the middle or to the other side: `across` is metres
+   * towards the aisle for the window, middle and aisle seat. It opens until
+   * `frameM` of him across fits, up to `maxFov`.
    */
-  seatAisle: { ahead: 0.85, across: 0.9, y: 1.4, aimY: 0.62, fov: 58 },
+  over: {
+    ahead: 0.5,
+    shortOf: 0.35,
+    y: 1.35,
+    across: {
+      seat: { window: 0.8, middle: 0.8, aisle: 0.8 },
+      face: { window: 0.3, middle: -0.4, aisle: 0.3 },
+    },
+    /** By the window on a wide screen: nearer in front of him, or the wall fills it. */
+    wideByWindow: 0.4,
+    aimY: 0.86,
+    aimAhead: 0.05,
+    frameM: 0.95,
+    maxFov: 80,
+  },
   /**
    * From the aisle beside his row, over the seat backs, down at him doing
    * up the belt: his face and the buckle both in shot. `aisleX` is metres
@@ -253,16 +270,46 @@ export const FLIGHT_RIDE_LENS = {
     aimAhead: 0.12,
     fov: 60,
     frameM: 1.35,
+    wideFrameM: 0.98,
     minFov: 24,
   },
-  /** From his seat, up at the sign over the row ahead. */
-  sign: { y: 0.98, ahead: 0.1, fov: 50 },
-  /** Over his shoulder, out of his window. */
-  window: { inward: 0.5, y: 1.16, ahead: 0.34, fov: 50 },
+  /**
+   * Out of the window of his row, whole and full of sky, past him where he
+   * sits by it: `x` metres out from the middle of the cabin, `ahead` of the
+   * row's seat backs, aimed `towardsHim` of the way from the pane to him. A
+   * screen wider than it is high has places of its own; beside the aisle it
+   * has none (the wall fills it). With more of the pane under its blind than
+   * `mostBlind` there is nothing to look out at.
+   */
+  window: {
+    upright: {
+      window: { x: 1.9, y: 1.5, ahead: 0.7, towardsHim: 0, fov: 42 },
+      middle: { x: 1, y: 1.35, ahead: 0.4, towardsHim: 0.5, fov: 34 },
+      aisle: { x: 1.6, y: 1.15, ahead: 0.3, towardsHim: 0, fov: 34 },
+    },
+    wide: {
+      window: { x: 2.2, y: 1.35, ahead: 0, towardsHim: 0.5, fov: 46 },
+      middle: { x: 2, y: 1.45, ahead: 0.8, towardsHim: 0.5, fov: 60 },
+      aisle: null,
+    },
+    mostBlind: 0.3,
+  },
   /** From aft of the trolley, the whole cabin at work. */
-  cabin: { rowsBehind: 3.2, y: 1.6, aimY: 1.1, fov: 60 },
-  /** Seconds each cruise framing is held before the next. */
-  cruiseHold: 5,
+  cabin: { behind: 1.3, y: 1.6, ahead: 0.6, aimY: 0.7, fov: 44 },
+  /** Seconds the window and the trolley are looked at, away from him: never long. */
+  windowSeconds: 2.4,
+  landingSeconds: 1.8,
+  cabinSeconds: 2.4,
+  /** Seconds a framing of him is held in the cruise before the other one. */
+  cruiseHold: 4.5,
+  /** The sign comes on or goes off and he looks up at it for this long, seconds. */
+  signGlance: 1.4,
+  /**
+   * Where he looks from his seat, metres from his middle, towards the aisle,
+   * up from the floor and ahead: at the sign, and round at the cabin; the
+   * other way he looks round by `otherShare` of it.
+   */
+  look: { up: [0.25, 1.75, 0.9], aisle: [0.75, 1.05, 1.3], otherShare: 0.4 },
   /** How much of the pitch the lens takes: less than the cabin, so the floor is seen to tilt. */
   pitchShare: 0.7,
   /** Metres of shake at full rumble. */

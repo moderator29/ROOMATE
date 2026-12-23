@@ -30,7 +30,7 @@ import { shopSigns, type SignQuad } from './city/signPlan.ts';
 import { planTowerSignage } from './city/towerSignage.ts';
 import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
 import { planBanners, type BannerPlan } from './city/bannerPlan.ts';
-import { districtDoors } from './road/doors.ts';
+import { furnitureDoors } from './road/doors.ts';
 import { streetlightSpots } from './road/streetlights.ts';
 import { MARKET_ROW_REBUILT, marketRowKitPlan } from './kit/marketRowKit.ts';
 
@@ -120,7 +120,7 @@ export const MARKET_ROW_FACADE_SIGNS: readonly FacadeSign[] = facadeSigns(MARKET
 
 /** The Row's banners, adverts and billboards (`STREET_BANNERS`). */
 export const MARKET_ROW_BANNERS: BannerPlan = planBanners({
-  lamps: streetlightSpots(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT)),
+  lamps: streetlightSpots(marketRowRoads(), furnitureDoors(MARKET_ROW_LAYOUT)),
   fascias: MARKET_ROW_WALL.fascias,
   buildings: MARKET_ROW_LAYOUT.buildings,
   wall: MARKET_ROW_WALL.boxes,

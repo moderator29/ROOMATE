@@ -115,7 +115,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'bathroom' },
   { shot: 'queue', to: 7.1 },
   /* On the crash, straight to his face: the basket is not seen to go. */
-  { shot: 'laundry', to: 2.7 },
+  { shot: 'laundry', to: 2.62 },
   { shot: 'laundry', from: 3.42 },
   /* Rent day. */
   { shot: 'hide' },
@@ -128,7 +128,7 @@ export const CUTS: readonly Cut[] = [
   /* Out: the captain at the wheel, one lamp at the mall. */
   { shot: 'map', to: 3.2, ...told(['M-17', 0.05]) },
   { shot: 'ride', to: 4.35, titles: [place('Market Row', 'Outside Number 14')] },
-  { shot: 'drive', from: 0.125 },
+  { shot: 'drive', from: 0.125, to: 3.5 },
   { shot: 'mall-lamp', titles: [place('Quay Galleria', 'Glasswharf', 0.1, 2.6)] },
   { shot: 'mall-card' },
   { shot: 'mall-declined' },

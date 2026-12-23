@@ -144,3 +144,45 @@ export function sitting(
     chair: { at: [spot.x, spot.y, spot.z], turn: spot.turn },
   };
 }
+
+/** Where a flying lens is at a moment, and what it looks at. */
+export interface Waypoint extends StillLens {
+  readonly t: number;
+}
+
+/** One number through its moments: at rest at both ends, never a corner between them. */
+function through(points: readonly (readonly [number, number])[], t: number): number {
+  const next = points.findIndex(([when]) => when > t);
+  if (next === 0) return points[0]?.[1] ?? 0;
+  if (next === -1) return points[points.length - 1]?.[1] ?? 0;
+  const slope = (i: number): number => {
+    const [before, after] = [points[i - 1], points[i + 1]];
+    return before === undefined || after === undefined
+      ? 0
+      : (after[1] - before[1]) / (after[0] - before[0]);
+  };
+  const [from, a] = points[next - 1] ?? [0, 0];
+  const [to, b] = points[next] ?? [1, 0];
+  const long = to - from;
+  const u = (t - from) / long;
+  return (
+    a * (2 * u ** 3 - 3 * u ** 2 + 1) +
+    b * (3 * u ** 2 - 2 * u ** 3) +
+    long * (slope(next - 1) * (u ** 3 - 2 * u ** 2 + u) + slope(next) * (u ** 3 - u ** 2))
+  );
+}
+
+/** One unbroken flight through every waypoint at its own moment. */
+export function flight(way: readonly Waypoint[], t: number): StillLens {
+  const at = (of: (lens: StillLens) => number): number =>
+    through(
+      way.map((point) => [point.t, of(point)]),
+      t,
+    );
+  const along = (of: 'pos' | 'look'): Vec3 => [
+    at((lens) => lens[of][0]),
+    at((lens) => lens[of][1]),
+    at((lens) => lens[of][2]),
+  ];
+  return { pos: along('pos'), look: along('look'), fov: at((lens) => lens.fov) };
+}

@@ -24,6 +24,7 @@ import {
 import { AIRPORT_JOBS } from './airport.ts';
 import { FILM2_LINES } from './film2.ts';
 import { FILM1_LINES } from './film1.ts';
+import { FILM4_LINES } from './film4.ts';
 import { FILM3_EXTRAS, FILM3_LINES } from './film3.ts';
 import { EXTRAS, LINES, takeOf } from './script.ts';
 
@@ -213,6 +214,7 @@ async function takes(out: string, only: readonly string[]): Promise<void> {
     ...FILM1_LINES,
     ...FILM3_LINES,
     ...FILM3_EXTRAS,
+    ...FILM4_LINES,
     ...AIRPORT_JOBS,
   ].filter((job) => only.length === 0 || only.includes(job.id));
   for (const job of jobs) {

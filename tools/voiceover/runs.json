@@ -1692,6 +1692,244 @@
       "charactersBefore": 14995,
       "charactersAfter": 14995,
       "note": "takes 1: 23 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:34:35.781Z",
+      "what": "takes F4-01",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 88 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:34:40.077Z",
+      "what": "takes F4-02",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 63 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:34:43.848Z",
+      "what": "takes F4-03",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 33 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:34:47.223Z",
+      "what": "takes F4-04",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 24 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:34:51.203Z",
+      "what": "takes F4-05",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 65 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:34:55.144Z",
+      "what": "takes F4-06",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 73 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:35:05.180Z",
+      "what": "takes F4-07",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 81 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:35:14.108Z",
+      "what": "takes F4-08",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 75 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:35:27.930Z",
+      "what": "takes F4-09",
+      "charactersBefore": 15122,
+      "charactersAfter": 15122,
+      "note": "takes 1: 52 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:35:41.357Z",
+      "what": "takes F4-10",
+      "charactersBefore": 15343,
+      "charactersAfter": 15343,
+      "note": "takes 1: 22 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:35:55.532Z",
+      "what": "takes F4-11",
+      "charactersBefore": 15343,
+      "charactersAfter": 15343,
+      "note": "takes 1: 71 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:36:19.653Z",
+      "what": "takes F4-12",
+      "charactersBefore": 15343,
+      "charactersAfter": 15343,
+      "note": "takes 1: 46 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:37:34.462Z",
+      "what": "takes F4-13",
+      "charactersBefore": 15469,
+      "charactersAfter": 15697,
+      "note": "takes 1: 48 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:39:40.371Z",
+      "what": "takes F4-14",
+      "charactersBefore": 16371,
+      "charactersAfter": 16589,
+      "note": "takes 1: 71 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:42:57.105Z",
+      "what": "takes F4-15",
+      "charactersBefore": 17285,
+      "charactersAfter": 17285,
+      "note": "takes 1: 59 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:43:47.065Z",
+      "what": "takes F4-17",
+      "charactersBefore": 17459,
+      "charactersAfter": 17459,
+      "note": "takes 1: 73 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:43:57.155Z",
+      "what": "takes F4-18",
+      "charactersBefore": 17459,
+      "charactersAfter": 17459,
+      "note": "takes 1: 68 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:44:11.971Z",
+      "what": "takes F4-19",
+      "charactersBefore": 17459,
+      "charactersAfter": 17459,
+      "note": "takes 1: 65 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:44:21.281Z",
+      "what": "takes F4-20",
+      "charactersBefore": 17459,
+      "charactersAfter": 17459,
+      "note": "takes 1: 48 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:44:35.215Z",
+      "what": "takes F4-21",
+      "charactersBefore": 17459,
+      "charactersAfter": 17589,
+      "note": "takes 1: 46 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:44:44.957Z",
+      "what": "takes F4-22",
+      "charactersBefore": 17589,
+      "charactersAfter": 17589,
+      "note": "takes 1: 67 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:44:59.214Z",
+      "what": "takes F4-23",
+      "charactersBefore": 17589,
+      "charactersAfter": 17589,
+      "note": "takes 1: 49 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:45:11.487Z",
+      "what": "takes F4-24",
+      "charactersBefore": 17589,
+      "charactersAfter": 17589,
+      "note": "takes 1: 56 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:45:21.063Z",
+      "what": "takes F4-25",
+      "charactersBefore": 17589,
+      "charactersAfter": 17589,
+      "note": "takes 1: 63 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:45:35.164Z",
+      "what": "takes F4-26",
+      "charactersBefore": 17589,
+      "charactersAfter": 17701,
+      "note": "takes 1: 44 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:45:44.392Z",
+      "what": "takes F4-27",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 33 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:45:58.254Z",
+      "what": "takes F4-28",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 24 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:46:07.931Z",
+      "what": "takes F4-29",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 58 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:46:22.117Z",
+      "what": "takes F4-30",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 48 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:46:31.864Z",
+      "what": "takes F4-31",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 70 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:46:47.417Z",
+      "what": "takes F4-32",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 65 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:46:56.817Z",
+      "what": "takes F4-33",
+      "charactersBefore": 17701,
+      "charactersAfter": 17701,
+      "note": "takes 1: 61 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:47:11.777Z",
+      "what": "takes F4-34",
+      "charactersBefore": 17846,
+      "charactersAfter": 17846,
+      "note": "takes 1: 57 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:47:20.540Z",
+      "what": "takes F4-35",
+      "charactersBefore": 17846,
+      "charactersAfter": 17846,
+      "note": "takes 1: 25 characters of text"
     }
   ],
   "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."

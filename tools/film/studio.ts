@@ -33,7 +33,8 @@ export interface PlainShot extends Omit<FilmShot, 'at' | 'upright'> {
 
 /** Turns a shot into plain data for one framing. */
 export function plain(shot: FilmShot, upright: boolean): PlainShot {
-  const { at, upright: other, ...rest } = shot;
+  /* What is said and heard over it is laid on at the join: the picture is the same without. */
+  const { at, upright: other, captions: _, sounds: __, ...rest } = shot;
   const lens = upright ? (other?.move ?? rest.move) : rest.move;
   const stand = upright ? (other?.at ?? at) : at;
   const frames = Math.round(shot.seconds * FPS);

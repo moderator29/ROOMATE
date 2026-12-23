@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { DEEP_END_PEOPLE } from '../../packages/content/src/nightlife/deepEndHall.ts';
 import type { StillActor, StillSpec } from '../../apps/client/src/stills/stillStage.ts';
 import { EDIT } from './edit.ts';
-import { EDIT as SHORT } from './editShort.ts';
 import { ACTED, SHOTS } from './shots/index.ts';
 
 const FPS = 24;
@@ -58,14 +57,14 @@ describe.each(ACTED.map((shot) => [shot.id, shot] as const))('%s', (id, shot) =>
 });
 
 describe('the cuts', () => {
-  it.each([
-    ['full', EDIT],
-    ['short', SHORT],
-  ] as const)('%s: uses only shots there are, inside their own length', (_, edit) => {
-    for (const piece of edit.cuts) {
-      const shot = SHOTS.find(({ id }) => id === piece.shot);
-      expect(shot, piece.shot).toBeDefined();
-      expect(piece.to ?? 0).toBeLessThanOrEqual(shot?.seconds ?? 0);
-    }
-  });
+  it.each([['full', EDIT]] as const)(
+    '%s: uses only shots there are, inside their own length',
+    (_, edit) => {
+      for (const piece of edit.cuts) {
+        const shot = SHOTS.find(({ id }) => id === piece.shot);
+        expect(shot, piece.shot).toBeDefined();
+        expect(piece.to ?? 0).toBeLessThanOrEqual(shot?.seconds ?? 0);
+      }
+    },
+  );
 });

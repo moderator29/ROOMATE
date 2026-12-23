@@ -25,6 +25,8 @@ const CEILING_SET = false;
 
 /** How much deeper is deeper, and not a rounding: centimetres. */
 const SLACK_CM = 1;
+/** As far as an arm laid on him presses into his fur, metres. */
+const ON_FUR_M = 0.08;
 
 const FAMILIES: Readonly<Record<string, RegExp>> = {
   bed: /^(bed|sleep)/,
@@ -71,6 +73,22 @@ describe('arms clear of his own body', () => {
       .filter((fault) => isBuried(fault) && !isMeant(fault))
       .filter(({ what }) => what.endsWith('in head') || what.startsWith('pointing'));
     expect(inFace).toEqual([]);
+  }, 180_000);
+
+  /* On a sofa there is no cover over it: his top arm lay a hand's length inside his side (23 December). */
+  it('sleeps with his top arm over his side, not in it', () => {
+    const inside = bodies.flatMap((body) =>
+      (['right', 'left'] as const).flatMap((top) =>
+        body
+          .sweep(top === 'right' ? 'bed-sleep' : 'bed-sleep-right')
+          .filter(
+            ({ what }) => what === `${top} forearm in torso` || what === `${top} hand in torso`,
+          )
+          .filter((fault) => isBuried(fault) || fault.depth > ON_FUR_M)
+          .map(({ who, what, depth }) => `${who} ${what} ${depth.toFixed(3)}`),
+      ),
+    );
+    expect(inside).toEqual([]);
   }, 180_000);
 
   it.runIf(CEILING_SET).each([...Object.keys(FAMILIES), 'other'])(

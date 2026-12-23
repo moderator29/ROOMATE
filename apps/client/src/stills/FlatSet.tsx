@@ -11,12 +11,11 @@ import {
   DEAD_OF_NIGHT_HOME,
   FLAT_3B,
   GLASSHOUSE,
-  GLASSHOUSE_PLACE,
   NIGHT_HOME,
+  eveningHome,
 } from '@roomate/content';
 import { setDoorOpen } from '../game/doorSwing.ts';
 import { HouseScene } from '../scene/HouseScene.tsx';
-import { lampsOn } from '../world/visits/lampsOn.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 
 const STOCK = ['yoghurt-pot', 'fresh-milk', 'eggs-dozen', 'block-cheese', 'orange-fizz'];
@@ -35,9 +34,8 @@ export function FlatSet({ query }: { readonly query: URLSearchParams }): React.J
   }, [open]);
   const night = hour < 6 || hour >= 18;
   const flat = hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME;
-  /* A friend's home has its own lamps, the same ones the game lights. */
-  const look =
-    asked === GLASSHOUSE ? (lampsOn(GLASSHOUSE_PLACE, asked, hour).homeLight ?? DAY_HOME) : flat;
+  /* A friend's home has its own lamps, every one on: a still sees more rooms than the player's one. */
+  const look = asked === GLASSHOUSE && night ? eveningHome(asked.objects) : flat;
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
       <HouseScene

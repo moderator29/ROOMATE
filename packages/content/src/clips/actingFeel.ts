@@ -49,6 +49,8 @@ export const LOOK_AT = {
   eyeReach: 0.4,
   /** How quickly the head gets there: a damping rate, per second. The eyes lead it. */
   rate: 7,
+  /** And how quickly it lets go of a look that is over: slower, or it springs back. */
+  release: 3,
   /** His eyes, as a share of his height above his feet. */
   eyeShareOfHeight: 0.86,
 } as const;
@@ -68,6 +70,19 @@ export const HEAD_ACTS: readonly CharacterClip[] = [
   'facepalm',
   'react-jump',
 ];
+
+/**
+ * Sat or stood with nobody to look at, his face stays this near to straight
+ * ahead, degrees either way: the clip that listens looked 59 degrees off, past
+ * whoever was talking (23 December). Clips whose head is the act are left
+ * alone, and so are these: a driver has mirrors, a dozer's chin is down.
+ */
+export const HEAD_AHEAD = {
+  degrees: 30,
+  /** How quickly it takes over from a look, and gives way to one: a damping rate, per second. */
+  rate: 3,
+  except: ['drive', 'seated-doze'] as readonly CharacterClip[],
+} as const;
 
 /** A nod on the punchline (`Motion.nod`): down, and back up. */
 export const NOD = {
@@ -89,6 +104,20 @@ export const RIPPLE = {
   bodyAfterSeconds: 0.35,
   /** A bystander nearer than this, metres, turns the whole body; further, only the head. */
   bodyWithinMetres: 6,
+} as const;
+
+/**
+ * Two who talk look at each other. Who listens looks at who speaks (`RIPPLE`);
+ * who speaks looks at whoever he last listened to, or else the nearest he can
+ * see without turning round. Neither stares: now and then he glances aside.
+ */
+export const TALK_EYES = {
+  /** Seconds a line he heard makes the next thing he says an answer to it. */
+  answerSeconds: 10,
+  /** How far round somebody may be and still be told something, radians from the way he faces. */
+  withinYaw: 1.9,
+  /** Seconds from one glance to the next, how long it is, and how far off, radians. */
+  glance: { everySeconds: 3.8, seconds: 0.7, yaw: 0.35 },
 } as const;
 
 /**

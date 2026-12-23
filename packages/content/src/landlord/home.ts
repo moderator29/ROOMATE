@@ -14,6 +14,7 @@ import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import type { Piece } from '../city/shopfit.js';
 import { groundFloor, room } from '../homes/build.js';
 import { ceilingLights } from '../homes/fittings.js';
+import { litHome } from '../homes/homeEvening.js';
 
 const WIDTH = 10;
 const DEPTH = 8;
@@ -372,10 +373,12 @@ const FLOOR = groundFloor({
   },
 });
 
-export const LANDLORD_HOME: InteriorDef = {
+export const LANDLORD_HOME: InteriorDef = litHome({
   ...FLOOR,
+  /* Walnut, brass and brick-red curtains: bought once, with somebody's deposit. */
+  style: 'hotel',
   objects: [...FLOOR.objects, ...ceilingLights(ROOMS)],
-};
+});
 
 /** Just inside the front door, looking into the living room. */
 export const LANDLORD_HOME_DOOR = { x: 1.4, z: DEPTH - 1.3 } as const;

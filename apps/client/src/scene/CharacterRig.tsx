@@ -65,6 +65,7 @@ import {
   LOOK_SCALE,
   STRIDES,
   HEAD_ACTS,
+  HEAD_AHEAD,
   GAIT_FEEL,
   CARRY_WEIGHT,
   GAIT_MANNER,
@@ -718,6 +719,7 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
+      facesAhead: facesAhead(current.current),
       headActs: (HEAD_ACTS as readonly string[]).includes(current.current),
       standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
@@ -1521,6 +1523,19 @@ function onlyStanding(clip: string, motion: Motion): boolean {
   );
 }
 
+/** A clip of standing or sitting there, in which his head has nothing of its own to do. */
+function facesAhead(clip: string): boolean {
+  if ((HEAD_ACTS as readonly string[]).includes(clip)) return false;
+  if ((HEAD_AHEAD.except as readonly string[]).includes(clip)) return false;
+  return (
+    clip === 'idle' ||
+    isStandClip(clip) ||
+    clip === 'talk' ||
+    clip === 'listen' ||
+    (isAuthoredClip(clip) && AUTHORED_CLIP_DEFS[clip].seat === true)
+  );
+}
+
 /** A seat he steps up to and sits down on: not a car's, and not one his legs lie out along. */
 function staysOnFeet(seat: RestFrame): boolean {
   return seat.pose === 'sit' && seat.exact !== true && seat.front !== 'along';
@@ -2202,18 +2217,21 @@ export function CharacterRig({
         }
       }
       /*
-       * Asleep: a slow breath lifts his side. The body is scaled front to
-       * back about its own middle, and the cover rises and falls with it.
+       * Asleep: a slow breath lifts his side, and the cover rises and falls
+       * with it. His head is kept its own size.
        */
       asleepFor.current += delta;
       const flat = MathUtils.smoothstep(k, BED_BEATS.over, 1);
       const breath =
-        1 +
-        REST.breathDepth *
-          flat *
-          0.5 *
-          (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
-      if (tipper) tipper.scale.set(scale[0], scale[1], scale[2] * breath);
+        flat * 0.5 * (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
+      const wide = 1 + REST.breathRise * breath;
+      const deep = 1 + REST.breathDepth * breath;
+      if (tipper) tipper.scale.set(scale[0] * wide, scale[1], scale[2] * deep);
+      /* `applyYoung` has set it afresh this frame. */
+      if (bedBones.current !== null) {
+        bedBones.current.head.scale.x /= wide;
+        bedBones.current.head.scale.z /= deep;
+      }
       /*
        * The duvet is the bed's own. Made, it is the bed's (`BED_NODE`). As he
        * backs up to the bed it is turned back to the foot, and from then on it
@@ -2344,7 +2362,7 @@ export function CharacterRig({
             : draped.current === 'left'
               ? REST.cover.left.rumple
               : 1;
-        sheet.scale.set(1, breath * rise, 1);
+        sheet.scale.set(1, wide * rise, 1);
         if (laid === null && fold.current) fold.current.visible = false;
         if (laid !== null) {
           /* Rows run from the foot: so many of them are up. */

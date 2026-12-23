@@ -108,7 +108,7 @@ interface HouseSceneProps {
    * than the interior's own setting (`?view=villas&storey=12`).
    */
   readonly outsideSetting?: Partial<Pick<InteriorSetting, 'view' | 'storey'>> | undefined;
-  /** True for the player's own home: its light goes by the game's clock. */
+  /** True for a home, his own or a friend's: its light goes by the game's clock. */
   readonly byClock?: boolean;
 }
 

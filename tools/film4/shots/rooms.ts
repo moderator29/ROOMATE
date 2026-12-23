@@ -1,0 +1,317 @@
+/**
+ * Rooms of the map with somebody in them: the market hall, the hotel, a
+ * tower studio, the showroom, and two homes on Fern Close. Everybody stands
+ * by the room's own plan (`interiorAt`), in its own metres.
+ */
+
+import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
+import { ease, glide, sitting, walk, type ActedShot } from '../shot.ts';
+
+const ROW = 'mainland/riverside/market-row';
+const CLOSE = 'mainland/riverside/larkhill/fern-close';
+
+const room = (place: string, hour: number): Pick<ActedShot, 'stage' | 'page' | 'query'> => ({
+  stage: 'acted',
+  page: 'index.html',
+  query: `play&at=place:${place}&debug=1&hour=${String(hour)}`,
+});
+
+export const ROOMS: readonly ActedShot[] = [
+  {
+    /* Fish in front, bread behind it, and everybody with a bag of their own. */
+    id: 'market-hall',
+    ...room(`${ROW}/block-b/market-hall`, 10.5),
+    seconds: 4.6,
+    at: (t) => {
+      const late = walk(
+        [
+          [9.6, 9.9],
+          [7.3, 10.2],
+        ],
+        0.95,
+        t,
+        -0.4,
+      );
+      const passer: StillActor = {
+        id: 'musician',
+        x: late.x,
+        z: late.z,
+        facing: late.facing,
+        speed: late.speed,
+        face: 'hungry',
+      };
+      return {
+        contact: true,
+        light: { fill: 0.9 },
+        cam: glide(
+          { pos: [9.3, 1.5, 11.7], look: [5.1, 0.95, 7.7], fov: 44 },
+          { pos: [8.3, 1.35, 11.3], look: [5.0, 0.88, 7.9], fov: 42 },
+          t,
+          0,
+          4.6,
+        ),
+        cast: [
+          {
+            id: 'server',
+            x: 5.7,
+            z: 7.05,
+            facing: 15,
+            clip: 'talk',
+            face: 'cheeky',
+            look: [5, 1, 9.4],
+          },
+          {
+            id: 'nurse',
+            x: 4.3,
+            z: 9.55,
+            facing: 75,
+            clip: 'talk',
+            face: 'happy',
+            look: [5.5, 1, 9.7],
+          },
+          {
+            id: 'caretaker',
+            x: 5.45,
+            z: 9.75,
+            facing: -60,
+            clip: 'listen',
+            face: 'suspicious',
+            look: [4.3, 1, 9.5],
+          },
+          {
+            id: 'influencer',
+            x: 7.75,
+            z: 8.5,
+            facing: 20,
+            clip: 'phone',
+            face: 'smug',
+          },
+          {
+            id: 'meterreader',
+            x: 3,
+            z: 7.6,
+            facing: 60,
+            clip: 'hands-hips',
+            face: 'hungry',
+            look: [5.5, 0.9, 8.2],
+          },
+          passer,
+        ],
+      };
+    },
+  },
+  {
+    /* The desk, the bell nobody rings twice, and two who have just come in. */
+    id: 'hotel-lobby',
+    ...room(`${ROW}/block-j/the-overnight/f0`, 12),
+    seconds: 4.6,
+    at: (t) => ({
+      contact: true,
+      light: { fill: 0.9 },
+      cam: glide(
+        { pos: [8.4, 1.55, 6.4], look: [3.6, 0.9, 1.6], fov: 46 },
+        { pos: [7.4, 1.4, 5.4], look: [3.7, 0.85, 1.7], fov: 44 },
+        t,
+        0,
+        4.6,
+      ),
+      cast: [
+        {
+          id: 'banker',
+          x: 4.75,
+          z: 2.75,
+          facing: 160,
+          clip: 'talk',
+          face: 'proud',
+          look: [4.4, 0.9, 1],
+        },
+        {
+          id: 'influencer',
+          x: 5.95,
+          z: 3.35,
+          facing: 40,
+          clip: 'phone',
+          face: 'happy',
+        },
+        {
+          id: 'student',
+          x: 2.5,
+          z: 3.3,
+          facing: 75,
+          clip: 'look-around',
+          face: 'surprised',
+        },
+      ],
+    }),
+  },
+  {
+    /* He, the minibar, and the bill for the two of them. */
+    id: 'hotel-room',
+    ...room(`${ROW}/block-j/the-overnight/f9/room-904`, 12.5),
+    seconds: 4,
+    at: (t) => {
+      const { actor, chair } = sitting(
+        { x: 4.15, y: 0, z: 1.75, turn: 62 },
+        {
+          id: 'freeloader',
+          clip: t < 2.4 ? 'seated-sip' : 'seated-listen',
+          face: t < 2.4 ? 'happy' : 'guilty',
+          look: t < 2.4 ? [6.2, 0.9, 2.6] : [5.7, 1.05, 2],
+        },
+      );
+      return {
+        contact: true,
+        light: { fill: 1 },
+        cam: glide(
+          { pos: [7.7, 1.4, 4.3], look: [4.6, 0.72, 1.5], fov: 46 },
+          { pos: [7.2, 1.25, 3.9], look: [4.7, 0.72, 1.6], fov: 42 },
+          t,
+          0,
+          4,
+        ),
+        chair,
+        food: [
+          { id: 'cold-pizza', x: 4.95, y: 0.01, z: 2.45, turn: 30 },
+          { id: 'noodle-bowl', x: 4.6, y: 0.01, z: 2.75 },
+          { id: 'bread-loaf', x: 5.2, y: 0.57, z: 0.45, turn: 80 },
+        ],
+        cast: [
+          actor,
+          {
+            id: 'server',
+            x: 5.75,
+            z: 1.65,
+            facing: -78,
+            clip: t < 1.6 ? 'hands-hips' : 'argue-point',
+            face: 'frustrated',
+            look: [4.2, 0.85, 1.8],
+          },
+        ],
+      };
+    },
+  },
+  {
+    /* The Night Owl at a friend's, twelve floors up: a sofa, a laptop, and the river past the glass. */
+    id: 'studio',
+    ...room('mainland/riverside/tower-quay/block-a/tern-house/f12/12a', 15.4),
+    seconds: 6,
+    at: (t) => ({
+      contact: true,
+      light: { fill: 0.9 },
+      cam: glide(
+        { pos: [4.7, 1.55, 6.1], look: [2.5, 0.95, 1.8], fov: 58 },
+        { pos: [3.5, 1.45, 5.95], look: [2.5, 0.85, 1.9], fov: 52 },
+        t,
+        0,
+        6,
+      ),
+      cast: [
+        {
+          id: 'techbro',
+          x: 3.95,
+          z: 1.35,
+          facing: -30,
+          clip: 'sip-mug',
+          face: 'happy',
+        },
+        {
+          id: 'nightowl',
+          x: 2.45,
+          z: 3.35,
+          facing: 25,
+          clip: t < 3.4 ? 'talk' : 'cheer',
+          face: 'happy',
+          look: [3.6, 1.2, 5.6],
+        },
+      ],
+    }),
+  },
+  {
+    /* He sat in one while it turned. He would like the room to stop as well. */
+    id: 'dealer',
+    ...room('mainland/riverside/glasswharf/motor-row/keyturn-motors', 15.8),
+    seconds: 4.6,
+    at: (t) => ({
+      contact: true,
+      light: { fill: 0.7 },
+      cam: glide(
+        { pos: [14.6, 1.5, 12.2], look: [10.4, 0.95, 7.6], fov: 46 },
+        { pos: [13.6, 1.3, 11.2], look: [10.6, 0.85, 7.4], fov: 42 },
+        t,
+        0,
+        4.6,
+      ),
+      cast: [
+        {
+          id: 'gymbro',
+          x: 12,
+          z: 8.55,
+          facing: 40 + Math.sin(t * 2.4) * 9,
+          clip: 'facepalm',
+          face: 'nervous',
+        },
+      ],
+    }),
+  },
+  {
+    /* The Landlord looks up from his ledger. */
+    id: 'number-nine',
+    ...room(`${CLOSE}/number-9`, 18.6),
+    seconds: 6.4,
+    at: (t) => {
+      const up = ease(t, 4, 4.5);
+      return {
+        alone: true,
+        contact: true,
+        light: { fill: 0.9 },
+        cam: glide(
+          { pos: [1.7, 1.55, 6.9], look: [4.9, 0.85, 4.1], fov: 48 },
+          { pos: [2.6, 1.35, 6.1], look: [4.9, 0.88, 4.5], fov: 42 },
+          t,
+          0,
+          5.6,
+        ),
+        cast: [
+          {
+            id: 'landlord',
+            x: 4.75,
+            z: 4.95,
+            facing: 165 - up * 210,
+            clip: t < 4 ? 'desk-type' : 'hands-hips',
+            face: t < 4.2 ? 'deadpan' : 'suspicious',
+            look: t < 4 ? [4.8, 0.75, 4.1] : [2.6, 1.3, 6.1],
+          },
+        ],
+      };
+    },
+  },
+  {
+    /* Six chairs, all the same, and somebody who is very proud of it. */
+    id: 'number-four',
+    ...room(`${CLOSE}/number-4/f0`, 18.8),
+    seconds: 4,
+    at: (t) => ({
+      alone: true,
+      contact: true,
+      light: { fill: 0.9 },
+      cam: glide(
+        { pos: [3, 1.6, 5], look: [5.1, 0.55, 7], fov: 54 },
+        { pos: [3.3, 1.45, 5.2], look: [5.4, 0.62, 7], fov: 48 },
+        t,
+        0,
+        4,
+      ),
+      cast: [
+        {
+          id: 'shopkeeper',
+          x: 6.3,
+          z: 6.85,
+          facing: -90,
+          clip: t < 2 ? 'wipe-counter' : 'hands-hips',
+          face: 'proud',
+          look: t < 2 ? [5.4, 0.8, 6.8] : [3.3, 1.2, 5.6],
+        },
+      ],
+    }),
+  },
+];

@@ -16,6 +16,7 @@ import { LAKE } from './lake.ts';
 import { MALL } from './mall.ts';
 import { MAPS } from './maps.ts';
 import { RAIL } from './rail.ts';
+import { ROOMS } from './rooms.ts';
 import { ROW } from './row.ts';
 import { TOUR } from './tour.ts';
 
@@ -32,6 +33,7 @@ export const ACTED: readonly ActedShot[] = [
   ...CLUB,
   ...FLAT,
   ...FLIGHTS,
+  ...ROOMS,
 ];
 
 /** Who says which take to our faces, and when his mouth opens: the same second as in `cues.ts`. */

@@ -9,8 +9,6 @@ import type { FilmShot } from '../../film/shot.ts';
 
 const CITY = 'play&at=home-kerb&debug=1&weather=bright';
 const COAST = 'district=coast&panel=off';
-const ROW = 'mainland/riverside/market-row';
-const CLOSE = 'mainland/riverside/larkhill/fern-close';
 
 const push = (metres: number, rise = 0, pan = 0): WorldMove => ({
   kind: 'push',
@@ -42,15 +40,6 @@ const empty = (
   seconds: number,
   move: WorldMove,
 ): FilmShot => ({ id, stage: 'empty', page: `${page}.html`, query, seconds, move });
-/** An open place of the map, from where a raccoon arrives in it. */
-const inside = (
-  id: string,
-  place: string,
-  hour: number,
-  seconds: number,
-  move: WorldMove,
-): FilmShot =>
-  empty(id, 'index', `play&at=place:${place}&debug=1&hour=${String(hour)}`, seconds, move);
 /** A moment of last winter's holiday, from film 3's own sets. */
 const winter = (id: string, from: number, seconds: number): FilmShot => ({
   id,
@@ -99,7 +88,6 @@ export const TOUR: readonly FilmShot[] = [
     ),
     lead: 6,
   },
-  inside('market-hall', `${ROW}/block-b/market-hall`, 10.5, 4.6, walk(2, 10)),
   empty(
     'square',
     'index',
@@ -118,8 +106,6 @@ export const TOUR: readonly FilmShot[] = [
     walk(0.6, -45, 1.5, 1.6, 20),
   ),
   empty('ward', 'index', 'play&at=the-mend-ward&debug=1&hour=11', 3, walk(1.6, 10)),
-  inside('hotel-lobby', `${ROW}/block-j/the-overnight/f0`, 12, 4.6, walk(2.2, 10)),
-  inside('hotel-room', `${ROW}/block-j/the-overnight/f9/room-904`, 12.5, 4, walk(0.8, 14)),
   empty(
     'green-above',
     'districts',
@@ -129,26 +115,12 @@ export const TOUR: readonly FilmShot[] = [
   ),
   empty('cab', 'car', 'lens=follow&beat=away&play=1', 4.8, HOLD),
   empty('towers', 'architecture', 'view=tower&panel=off&hour=15', 5, crane(16, -3, 60)),
-  inside(
-    'studio',
-    'mainland/riverside/tower-quay/block-a/tern-house/f12/12a',
-    15.4,
-    6,
-    walk(1.4, 16),
-  ),
   empty('mall-entrance', 'mall', 'view=entrance&panel=off', 4.4, push(6)),
   empty('mall-atrium', 'mall', 'view=atrium&panel=off', 3.2, crane(5, 2, 25)),
   empty('fashion', 'mall', 'view=fashion&panel=off', 3.8, push(3)),
   empty('supermarket', 'mall', 'view=supermarket&panel=off', 3.4, push(3)),
   empty('forkyard', 'index', 'play&at=forkyard&debug=1&hour=15.6', 4.8, walk(2.5, 8)),
   empty('ninth-course', 'mall', 'view=r-ninth-course&panel=off', 4, push(1.8)),
-  inside(
-    'dealer',
-    'mainland/riverside/glasswharf/motor-row/keyturn-motors',
-    15.8,
-    4.6,
-    walk(2, 12),
-  ),
   empty('station-above', 'districts', 'district=station&view=above&panel=off', 3, push(18, -6)),
   empty('concourse', 'rail', 'view=concourse&panel=off', 4.6, push(4, 0.2, -6)),
   empty('rail-aerial', 'rail', 'view=aerial&panel=off', 3, push(26, -7)),
@@ -187,8 +159,6 @@ export const TOUR: readonly FilmShot[] = [
     3.8,
     push(30, -10, 4),
   ),
-  inside('number-nine', `${CLOSE}/number-9`, 18.6, 6.4, walk(1.6, 14)),
-  inside('number-four', `${CLOSE}/number-4/f0`, 18.8, 4, walk(1.8, 12)),
   empty(
     'club-street',
     'index',

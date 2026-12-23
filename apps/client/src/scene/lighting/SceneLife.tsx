@@ -22,8 +22,12 @@ import {
   TubeGeometry,
   Vector3,
 } from 'three';
-import { IDLE, MUG, PROPS } from '@roomate/content';
+import { IDLE, MUG, PROPS, type InteriorObjectDef } from '@roomate/content';
 import { swayTime } from '../props/materials.ts';
+
+/** How far into the room the dust hangs, and the nearest to the lens any of it is drawn, metres. */
+const MOTES_IN_M = 0.9;
+const NEAREST_M = 2;
 
 export interface SceneLifeProps {
   /** The lip of a mug that should steam, in world metres. */
@@ -49,6 +53,43 @@ function wispGeometry(tall: number): TubeGeometry {
     new Vector3(0.003, tall, 0),
   ]);
   return new TubeGeometry(path, 12, MUG.steam.thickM, 5);
+}
+
+/** Dust hangs in the light on the room's side of the window, whichever wall it is in. */
+export function beforeWindow({
+  x,
+  z,
+  rotation,
+  elevation = 0,
+}: Pick<InteriorObjectDef, 'x' | 'z' | 'rotation' | 'elevation'>): readonly [
+  number,
+  number,
+  number,
+] {
+  const into = (rotation * Math.PI) / 180;
+  return [x + Math.sin(into) * MOTES_IN_M, elevation - 0.2, z + Math.cos(into) * MOTES_IN_M];
+}
+
+/**
+ * Dust is round and soft, and gone before it reaches the lens: a bare point
+ * is a square, and a near one is a big square.
+ */
+function softMotes(shader: { vertexShader: string; fragmentShader: string }): void {
+  shader.vertexShader = shader.vertexShader
+    .replace('void main() {', 'varying float vFar;\nvoid main() {')
+    .replace(
+      '#include <fog_vertex>',
+      `#include <fog_vertex>
+      vFar = smoothstep( ${NEAREST_M.toFixed(1)}, ${(NEAREST_M * 1.6).toFixed(1)}, -mvPosition.z );
+      if ( vFar <= 0.0 ) gl_PointSize = 0.0;`,
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace('void main() {', 'varying float vFar;\nvoid main() {')
+    .replace(
+      '#include <map_particle_fragment>',
+      `#include <map_particle_fragment>
+      diffuseColor.a *= vFar * smoothstep( 0.5, 0.1, length( gl_PointCoord - 0.5 ) );`,
+    );
 }
 
 export function SceneLife({ steamAt, motesAt }: SceneLifeProps): React.JSX.Element {
@@ -151,6 +192,7 @@ export function SceneLife({ steamAt, motesAt }: SceneLifeProps): React.JSX.Eleme
             depthWrite={false}
             blending={AdditiveBlending}
             toneMapped={false}
+            onBeforeCompile={softMotes}
           />
         </points>
       )}

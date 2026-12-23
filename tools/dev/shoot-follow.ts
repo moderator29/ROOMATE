@@ -74,6 +74,9 @@ interface Perf {
   readonly x: number;
   readonly z: number;
   readonly facing: number;
+  /** Where he is drawn. */
+  readonly bodyX: number;
+  readonly bodyZ: number;
   readonly cameraYaw: number;
   readonly cameraArm: number;
   readonly cameraAt: { x: number; y: number; z: number };
@@ -127,19 +130,8 @@ await page.waitForTimeout(Number(process.env['FOLLOW_SETTLE'] ?? 1500));
 
 const read = (): Promise<Perf> =>
   page.evaluate(() => {
-    const { x, z, facing, cameraYaw, cameraArm, cameraAt, raccoonsArriving, playerBox } = (
-      window as unknown as Host
-    ).__roomatePerf;
-    return {
-      x,
-      z,
-      facing,
-      cameraYaw,
-      cameraArm,
-      cameraAt: { ...cameraAt },
-      raccoonsArriving,
-      playerBox: { ...playerBox },
-    };
+    const now = (window as unknown as Host).__roomatePerf;
+    return { ...now, cameraAt: { ...now.cameraAt }, playerBox: { ...now.playerBox } };
   });
 const step = (frames: number): Promise<void> =>
   page.evaluate((n) => (window as unknown as Host).__roomateStep?.(n, 1 / 60), frames);
@@ -156,7 +148,8 @@ const picture = async (): Promise<void> => {
     type: 'jpeg',
     quality: 70,
   });
-  kept.push({ shot, ...now });
+  const { x, z, facing, cameraYaw, cameraArm, cameraAt, playerBox } = now;
+  kept.push({ shot, x, z, facing, cameraYaw, cameraArm, cameraAt, playerBox });
   shot += 1;
 };
 if (asked[0]?.length === 3) {
@@ -209,7 +202,7 @@ for (const [index, leg] of legs.entries()) {
       break;
     }
     trace.push(
-      `${String(shot)} ${[now.x, now.z, now.cameraAt.x, now.cameraAt.z, now.cameraAt.y, now.cameraArm].map((n) => n.toFixed(2)).join(' ')}`,
+      `${String(shot)} ${[now.x, now.z, now.cameraAt.x, now.cameraAt.z, now.cameraAt.y, now.cameraArm, now.bodyX, now.bodyZ, now.facing].map((n) => n.toFixed(2)).join(' ')}`,
     );
     const to = aheadOn(leg, now, LOOK_AHEAD);
     const wanted = (Math.atan2(to.x - now.x, to.z - now.z) * 180) / Math.PI;

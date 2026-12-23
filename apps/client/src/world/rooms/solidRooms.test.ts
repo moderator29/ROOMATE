@@ -196,7 +196,7 @@ describe('a public room that stays', () => {
     for (const room of ROOMS) {
       const life = ROOM_LIFE[room.id];
       if (life === undefined) continue;
-      const { solid, glow } = dressGeometry(life.dress, room);
+      const { solid, glow } = dressGeometry(life.dress, room, '#ffffff');
       for (const part of [solid, glow]) {
         const at = part?.getAttribute('position');
         for (let i = 0; i < (at?.count ?? 0); i += 1) {
@@ -272,15 +272,5 @@ const FROM_CEILING = [
   'air-con',
 ];
 /** Still to be mended, each by name. These lists only shrink. */
-const TIGHT: readonly string[] = [
-  /* Out of the lift there are 1.4 metres to its doors. */
-  'overnight-lobby by overnight-lift-9-g-0',
-  'overnight-lobby by overnight-lift-9-g-1',
-  'overnight-lobby by overnight-lift-r-g-0',
-  'overnight-lobby by overnight-lift-r-g-1',
-  /* Out of the revolving door, with the shop fronts behind him. */
-  'glasswharf-plaza by forkyard-down',
-  /* Off the escalator: 1.6 metres to the glass, with the stairs behind him. */
-  'forkyard by glasswharf-up',
-];
+const TIGHT: readonly string[] = [];
 const NARROW: readonly string[] = [];

@@ -59,7 +59,6 @@ import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
-import { HouseShaders } from './HouseShaders.tsx';
 import { DressLate, useDressingHere } from '../../perf/arriveLate.ts';
 import { shareLeft } from '../../perf/arrivalShare.ts';
 import { perfStats } from '../../perf/stats.ts';
@@ -406,7 +405,6 @@ export function Scenery({
         </ModelBoundary>
       )}
       <LateDressing modelled={late} level={closed ? 1 : 0} inSight={behindDoors?.inSight} />
-      {late.length > 0 && <HouseShaders />}
       {moving.map((object) => (
         <group
           key={object.objectId}

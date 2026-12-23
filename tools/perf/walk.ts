@@ -11,6 +11,8 @@
  * budget (`walkBudget.ts`) allows no new shader at all: on the founder's
  * phone the picture stood for up to 3.9 s while they were built (23 December).
  *
+ * `--sideways` holds the phone on its side.
+ *
  * Draws are counted and not made (`--drawn` makes them), so the script's time
  * is the game's own on this machine. No frame rate, and never a phone's time.
  */
@@ -48,6 +50,8 @@ const PLACES: Readonly<Record<string, string | null>> = {
   row: ROW,
   shop: `${ROW}/block-d/green-crate`,
   beach: 'beach',
+  '12a': 'mainland/riverside/tower-quay/block-a/tern-house/f12/12a',
+  'number-4': 'mainland/riverside/larkhill/fern-close/number-4/f0',
   lobby: `${ROW}/block-j/the-overnight/f0`,
   airport: 'mainland/riverside/airport-edge/terminal-block/riverside-international',
 };
@@ -140,7 +144,7 @@ async function main(): Promise<void> {
   const browser = await launch();
   try {
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 },
+      viewport: has('sideways') ? { width: 844, height: 390 } : { width: 390, height: 844 },
       hasTouch: true,
       isMobile: true,
       deviceScaleFactor: 1,

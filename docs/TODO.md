@@ -6,7 +6,7 @@ Every ask he made on 21 and 22 December, with its status and proof: `docs/founde
 
 Lane `t22-world` (23 December): the homes and the public rooms.
 
-- [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then.
+- [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.
 - [x] Two of 3B's doors were blocked by the bed and a plant; a test holds every door clear
 - [x] Every door of every home a metre clear past its frame and its open leaf (`DOORWAY_M`)
 - [ ] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa

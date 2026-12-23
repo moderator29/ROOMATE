@@ -72,7 +72,7 @@ export const ROOM_DRESS = {
         radius: 0.28,
         shade: '#2f5f38',
         light: WARM,
-        at: rows([4, 8.4], [2.6, 6.8]),
+        at: rows([7.6, 10], [2.6, 6.8]),
       },
     ],
     plants: [

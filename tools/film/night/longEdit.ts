@@ -234,7 +234,7 @@ const CUTS: readonly Cut[] = [
   },
   {
     shot: 'afters',
-    from: 1.6,
+    from: 1.3,
     sounds: [bed('tone-room', -15), noise(0.2, 'boss-laugh', -5)],
   },
   { shot: 'airport-night', sounds: [bed('tone-runway', -9), at(0.2, 'radio/ATC-03', -16)] },

@@ -114,7 +114,7 @@ const TOLD: Readonly<Record<string, (shot: FilmShot) => FilmShot>> = {
   'last-train': (shot) => told(shot, 'N-18', 5.75),
   map: (shot) => told(shot, 'N-19', 4.15, [6.4, 7.9]),
   'bag-has-a-chair': (shot) => told(shot, 'N-20', 0.1),
-  afters: (shot) => told(shot, 'N-21', 2.75),
+  afters: (shot) => told(shot, 'N-21', 3.0),
   'no-taxis': (shot) => told(shot, 'N-24', 6.7),
 };
 

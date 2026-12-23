@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { AIRPORT_CROWD, MEND_CROWD, PEOPLE_PLACEMENT, type PlaceCrowdDef } from '@roomate/content';
-import { castFor, insideObject, placeVisitors } from './crowdPlan.ts';
+import {
+  AIRPORT_CROWD,
+  CHARACTERS,
+  MEND_CROWD,
+  PEOPLE_PLACEMENT,
+  isFlatmate,
+  strangerFor,
+  type PlaceCrowdDef,
+} from '@roomate/content';
+import { insideObject, placeVisitors } from './crowdPlan.ts';
 
 const CROWDS: readonly [string, PlaceCrowdDef][] = [
   ['the Mend', MEND_CROWD],
@@ -82,10 +90,19 @@ describe('a seat before standing', () => {
 
 describe('nobody meets their twin', () => {
   it('keeps a crowd model that is not the player', () => {
-    expect(castFor('caretaker', 'boss')).toBe('caretaker');
+    expect(strangerFor('caretaker', 'boss')).toBe('caretaker');
   });
   it('stands someone else in for the player’s own raccoon', () => {
-    expect(castFor('boss', 'boss')).toBe('caretaker');
-    expect(castFor('caretaker', 'caretaker')).toBe('student');
+    expect(strangerFor('cook', 'cook')).toBe('caretaker');
+    expect(strangerFor('caretaker', 'caretaker')).toBe('student');
+  });
+  it('never gives a stranger the face of somebody he lives with, nor his own', () => {
+    for (const { id: model } of CHARACTERS) {
+      for (const { id: player } of CHARACTERS) {
+        const drawn = strangerFor(model, player);
+        expect(isFlatmate(drawn), `${model} drawn as ${drawn}`).toBe(false);
+        expect(drawn).not.toBe(player);
+      }
+    }
   });
 });

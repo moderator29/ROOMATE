@@ -26,6 +26,7 @@ import { useGameStore } from '../game/store.ts';
 import { cx } from '../ui/cx.ts';
 import { Nameplate, vars } from '../ui/index.ts';
 import styles from './hud.module.css';
+import { screenSize, sizeOf } from '../overlay/measured.ts';
 
 /** How far above a raccoon's feet his plate floats, in metres. */
 const PLATE_HEIGHT = 1.75;
@@ -85,8 +86,7 @@ export function Nameplates(): React.JSX.Element {
     let frame = 0;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = screenSize();
       const span = Math.min(width, height);
       const aimX = width / 2;
       const aimY = height / 2;
@@ -103,8 +103,7 @@ export function Nameplates(): React.JSX.Element {
         // places the element; this keeps them right if it has not.
         applyAnchorFit(element, fit.x, fit.y, width, height);
         /* The bars are glass: a plate behind one shows through it as a ghost. */
-        const plate = { width: element.offsetWidth, height: element.offsetHeight };
-        const under = underBar(fit.x + fit.shift, fit.y, plate, playArea().bands);
+        const under = underBar(fit.x + fit.shift, fit.y, sizeOf(element), playArea().bands);
         element.style.setProperty('--under', under ? '1' : '0');
         element.style.setProperty('--near', near.toFixed(2));
         element.style.setProperty('--thumb', inThumb);

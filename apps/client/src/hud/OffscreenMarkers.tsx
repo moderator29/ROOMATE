@@ -36,6 +36,7 @@ import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
 import { bearingOnScreen, nextTurn } from './wayTowards.ts';
 import styles from './hud.module.css';
+import { screenSize } from '../overlay/measured.ts';
 
 export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
@@ -57,8 +58,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
     let looked: { readonly id: CharacterId; readonly at: number } | null = null;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = screenSize();
       /** The unmet, out of shot: the first of them is the one pointed at. */
       let next: { id: CharacterId; element: HTMLDivElement } | null = null;
       let company = false;

@@ -14,10 +14,16 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
-import type { PlaceCrowdDef, QueueDef, RoundsDef, StanderDef } from '@roomate/content';
+import {
+  strangerFor,
+  type PlaceCrowdDef,
+  type QueueDef,
+  type RoundsDef,
+  type StanderDef,
+} from '@roomate/content';
 import { restFrame } from '@roomate/sim';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
-import { castFor, placeVisitors, type Placement } from './crowdPlan.ts';
+import { placeVisitors, type Placement } from './crowdPlan.ts';
 import { useProfile } from '../../state/profile.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
 import { escortStep, type EscortState } from './escort.ts';
@@ -45,7 +51,7 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
   );
   return (
     <CharacterRig
-      characterId={castFor(def.model, player)}
+      characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
       worn={def.worn}
@@ -82,7 +88,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
   }, [place]);
   return (
     <CharacterRig
-      characterId={castFor(place.visitor.model, player)}
+      characterId={strangerFor(place.visitor.model, player)}
       motion={motion}
       build={place.visitor.build}
     />
@@ -122,7 +128,7 @@ function Queuer({
   const who = def.people[index];
   if (who === undefined) return null;
   return (
-    <CharacterRig characterId={castFor(who.model, player)} motion={motion} build={who.build} />
+    <CharacterRig characterId={strangerFor(who.model, player)} motion={motion} build={who.build} />
   );
 }
 
@@ -192,7 +198,7 @@ function Walker({
 
   return (
     <CharacterRig
-      characterId={castFor(def.model, player)}
+      characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
       worn={def.worn}

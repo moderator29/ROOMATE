@@ -208,6 +208,10 @@ export function wallFacesCamera(
  * camera fills the bottom of the frame.
  */
 const BESIDE_CAMERA = 2;
+/** Head height of a raccoon, metres: the height the director's aim is taken at. */
+export const AIM_HEIGHT = 0.9;
+/** Looking down more steeply than this, in degrees; along a wall it is the shot's own background. */
+const STEEPLY_DOWN = 25;
 
 /** The shortest distance from a point on the plan to a wall's length. */
 export function distanceToWall(wall: WallDef, point: readonly [number, number]): number {
@@ -246,6 +250,32 @@ export function crossesSight(
 }
 
 /**
+ * The walls that go for a directed camera at `eye`, looking past `aim` at the
+ * height of a head: those between it and the middle of the home, those
+ * between it and what it looks at, and, looking steeply down, those right
+ * beside it.
+ */
+export function wallsCutFor(
+  walls: readonly WallDef[],
+  centre: readonly [number, number],
+  eye: readonly [number, number, number],
+  aim: readonly [number, number] | undefined,
+): readonly WallDef[] {
+  const [x, y, z] = eye;
+  const away = aim === undefined ? 0 : Math.hypot(aim[0] - x, aim[1] - z);
+  /* Looking level or up there is no such spot, and it is told as where the camera stands. */
+  const level = aim !== undefined && away < 1e-3;
+  const down = level ? 0 : (Math.atan2(y - AIM_HEIGHT, away) * 180) / Math.PI;
+  const overTheTop = down > STEEPLY_DOWN;
+  return walls.filter(
+    (wall) =>
+      wallFacesCamera(wall, centre, [x, z]) ||
+      (aim !== undefined && crossesSight(wall, aim, [x, z])) ||
+      (overTheTop && distanceToWall(wall, [x, z]) < BESIDE_CAMERA),
+  );
+}
+
+/**
  * The walls the orbiting camera looks over, as a set that changes only when
  * the camera crosses a wall's line: a handful of renders in a whole orbit.
  */
@@ -263,19 +293,10 @@ function useCameraSideCut(
       (bounds.minX + bounds.maxX) / 2,
       (bounds.minZ + bounds.maxZ) / 2,
     ];
-    const [x, , z] = cutFrom.current;
     // A wall goes if it stands between the camera and the middle of the
     // home, or between the camera and what it is looking at: a wall beside
     // a camera pushed in close is in the shot even when the middle is not.
-    const aim = cutAim?.current;
-    const ids = walls
-      .filter(
-        (wall) =>
-          wallFacesCamera(wall, centre, [x, z]) ||
-          (aim !== undefined && crossesSight(wall, aim, [x, z])) ||
-          distanceToWall(wall, [x, z]) < BESIDE_CAMERA,
-      )
-      .map((w) => w.id);
+    const ids = wallsCutFor(walls, centre, cutFrom.current, cutAim?.current).map((w) => w.id);
     const next = ids.join(',');
     if (next === key.current) return;
     key.current = next;
@@ -348,6 +369,10 @@ function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] 
   return parts;
 }
 
+/** How far past the walls the low camera may stand, in metres: its arm at the resting stop. */
+const LENS_OUT = 6;
+const BEYOND = '#7a6b5c';
+
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
 function roomCeiling(room: Footprint, top: number, colour: string, extra: PartExtra = {}): Part {
   const w = room.x[1] - room.x[0];
@@ -358,6 +383,15 @@ function roomCeiling(room: Footprint, top: number, colour: string, extra: PartEx
     [w, INTERIOR_KIT.ceilingSlab, d],
     extra,
   );
+}
+
+/** What is underfoot past the outer walls, for the low camera: plain, and a hair under the floors. */
+function groundBeyond(over: Footprint): Part {
+  const w = over.x[1] - over.x[0];
+  const d = over.z[1] - over.z[0];
+  return box(BEYOND, [over.x[0] + w / 2, -0.08, over.z[0] + d / 2], [w, 0.1, d], {
+    surface: 'floor',
+  });
 }
 
 /** Whether a room lies wholly in front of the room the player is in. */
@@ -741,6 +775,22 @@ const WholeInterior = memo(function WholeInterior({
       for (const room of visible) {
         flat.push(roomCeiling(room, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
       }
+      /*
+       * The lens stands south-east of him, and in a room on those two sides
+       * that is outside the wall. So the ceiling runs on over it, and plain
+       * ground under it, or the picture is topped by the sky and footed
+       * by the building's own face.
+       */
+      const { minX, maxX, minZ, maxZ } = bounds;
+      for (const over of [
+        { x: [minX, maxX + LENS_OUT], z: [maxZ, maxZ + LENS_OUT] },
+        { x: [maxX, maxX + LENS_OUT], z: [minZ, maxZ] },
+      ] as const) {
+        flat.push(
+          roomCeiling(over, heights.full, PROPS.applianceWhite, { surface: 'floor' }),
+          groundBeyond(over),
+        );
+      }
     } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the
       // building reads as storeys rather than open-topped boxes.
@@ -841,7 +891,13 @@ const WholeInterior = memo(function WholeInterior({
 
   return (
     <>
-      <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
+      <Scenery
+        objects={props}
+        structure={structure}
+        walls={wallPlaced}
+        swap={swap}
+        shaded={apartment.light !== undefined}
+      />
       {style === undefined ? null : (
         <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
       )}

@@ -774,14 +774,16 @@ export const CAMERA_INDOOR = {
  *
  * At home the lens looks down eighteen degrees, so the floor is a plan to
  * walk on. In a shop or a hall that made the lower half of a phone bare
- * floor, and the place itself a strip along the top. Here it stands just
- * over his ears and looks nearly straight in: the far side of the room fills
- * the picture down to his knees. His size on the glass is the same share.
+ * floor, and the place itself a strip along the top. Here it stands a
+ * head over his ears and looks into the room: what is near stands up in front
+ * of what is far, as it does to somebody walking in. Lower still, at four
+ * degrees, the bare floor only turned into bare ceiling. His size on the
+ * glass is the same share.
  */
 export const CAMERA_PUBLIC = {
-  pitch: 5,
-  aimHeight: 1.15,
-  upright: { pitch: 4, aimHeight: 1.35 },
+  pitch: 8,
+  aimHeight: 1.05,
+  upright: { pitch: 8, aimHeight: 1.25 },
 } as const;
 
 /**

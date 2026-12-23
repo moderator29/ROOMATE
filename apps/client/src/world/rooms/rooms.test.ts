@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { BOARD_SHAPE, INTERIORS, ROOM_LIFE } from '@roomate/content';
+import { BOARD_SHAPE, ROOM_LIFE } from '@roomate/content';
 import { boardsGeometry } from './boards.ts';
 import { LIVELY_ROOMS } from './livelyRooms.ts';
 
 describe('the public rooms', () => {
-  it('are asked for by the same places that have people and boards', () => {
+  it('are asked for by the same rooms that have people and boards', () => {
     expect([...LIVELY_ROOMS].sort()).toEqual(Object.keys(ROOM_LIFE).sort());
-    for (const [place, { crowd }] of Object.entries(ROOM_LIFE))
-      expect(INTERIORS[place]?.id, place).toBe(crowd.interior.id);
+    for (const [id, { crowd }] of Object.entries(ROOM_LIFE)) expect(crowd.interior.id).toBe(id);
   });
 
   it('say something short on every board, and hang it clear of heads and of the ceiling', () => {

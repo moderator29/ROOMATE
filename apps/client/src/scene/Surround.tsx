@@ -34,6 +34,21 @@ const TOWN_GLOW = '#ffd29a';
  */
 const BAKED_VIEWS: ReadonlySet<string> = new Set(['duplex-row']);
 
+/** From this storey up a window looks among the towers, and below it across a crossing to them. */
+const HIGH_STOREY = 5;
+
+/**
+ * The picture on the horizon of this room, before its light: the home's own
+ * lane, or our own city by how high the room is. A room not yet on the
+ * interior kit has no ceiling, and its sky is still painted.
+ */
+export function horizonOf(interior: InteriorDef, setting: InteriorSetting): string | null {
+  if (setting.ownGrounds === true) return null;
+  if (setting.view !== undefined && BAKED_VIEWS.has(setting.view)) return setting.view;
+  if (interior.style === undefined) return null;
+  return setting.storey >= HIGH_STOREY ? 'city-high' : 'city-low';
+}
+
 /** How close to a side wall an opening counts as a window in that wall, in metres. */
 const WINDOW_AT_WALL = 0.4;
 
@@ -91,6 +106,7 @@ export function Surround({
     [interior, setting, phase],
   );
   if (setting.ownGrounds === true) return null;
+  const horizon = horizonOf(interior, setting);
   return (
     <>
       <Scenery
@@ -103,11 +119,7 @@ export function Surround({
         glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}
         high={setting.storey >= VIEW_LIFE.highStorey}
         bounds={planBounds(interior)}
-        baked={
-          setting.view !== undefined && BAKED_VIEWS.has(setting.view)
-            ? `/assets/backdrops/view-${setting.view}-${phase}.webp`
-            : undefined
-        }
+        baked={horizon === null ? undefined : `/assets/backdrops/view-${horizon}-${phase}.webp`}
       />
     </>
   );

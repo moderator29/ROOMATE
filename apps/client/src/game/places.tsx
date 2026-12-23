@@ -72,10 +72,6 @@ export const OvernightVisit = fetched(async () => (await overnight()).OvernightV
 export const CommercePlace = fetched(
   async () => (await loadChunk(() => import('../world/commerce/CommercePlace.tsx'))).CommercePlace,
 );
-/** Who is in a public room, and the boards over it. */
-export const RoomLife = fetched(
-  async () => (await loadChunk(() => import('../world/rooms/RoomLife.tsx'))).RoomLife,
-);
 export const MendVisit = fetched(
   async () => (await loadChunk(() => import('../world/hospital/MendVisit.tsx'))).MendVisit,
 );

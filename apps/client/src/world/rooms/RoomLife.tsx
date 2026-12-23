@@ -1,4 +1,4 @@
-/** The people of a public room and the boards over it (`ROOM_LIFE`), for whichever place it is. */
+/** The people of a public room and the boards over it (`ROOM_LIFE`), for whichever room it is. */
 
 import { useEffect, useMemo } from 'react';
 import { MeshStandardMaterial } from 'three';
@@ -31,8 +31,12 @@ function Boards({
   return <mesh name="room-boards" geometry={geometry} material={material} castShadow />;
 }
 
-export function RoomLife({ place }: { readonly place: string }): React.JSX.Element | null {
-  const life = ROOM_LIFE[place];
+export function RoomLife({
+  interiorId,
+}: {
+  readonly interiorId: string;
+}): React.JSX.Element | null {
+  const life = ROOM_LIFE[interiorId];
   if (life === undefined) return null;
   return (
     <>

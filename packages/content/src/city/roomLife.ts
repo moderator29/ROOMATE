@@ -1,13 +1,12 @@
 /**
  * What makes a public room a place and not a plan: who is in it, and the
- * boards that hang over it. By place, so a room gets both by being listed
- * here; the client draws them (`world/rooms/RoomLife.tsx`).
+ * boards that hang over it. By interior, so a room gets both by being listed
+ * here; the room's own scene draws them (`world/rooms/RoomLife.tsx`).
  */
 
-import { MARKET_HALL_CEILING } from './marketHall.js';
+import { MARKET_HALL_CEILING, MARKET_HALL_INTERIOR } from './marketHall.js';
 import { MARKET_HALL_CROWD } from './marketHallPeople.js';
 import { MARKET_STALLS, type MarketStall } from './marketHallDressing.js';
-import { MARKET_BUILDING } from './places.js';
 import type { PlaceCrowdDef } from './people.js';
 
 /** A painted board on two rods from the ceiling, the same on both faces. */
@@ -95,7 +94,7 @@ const overStall = (stall: MarketStall): readonly HangingBoard[] => {
 };
 
 export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
-  [MARKET_BUILDING]: {
+  [MARKET_HALL_INTERIOR.id]: {
     crowd: MARKET_HALL_CROWD,
     ceiling: MARKET_HALL_CEILING,
     boards: [

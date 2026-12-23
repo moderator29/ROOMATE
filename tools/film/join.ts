@@ -82,7 +82,9 @@ if (
 const takes = resolve(flag('takes') ?? '');
 const out = resolve(flag('out') ?? '');
 const upright = has('upright');
-const long = rough === null ? 1920 : 1280;
+/* `--half`: a quick film to judge by, from drafts, 960 across. */
+const half = has('half');
+const long = rough !== null ? 1280 : half ? 960 : 1920;
 const short = (long / 16) * 9;
 const size: Size = upright ? { width: short, height: long } : { width: long, height: short };
 const fit = `${String(size.width)}:${String(size.height)}`;
@@ -278,7 +280,16 @@ try {
   ffmpeg([
     ...['-f', 'concat', '-safe', '0', '-i', order, ...inputs],
     ...['-filter_complex', graph.join(';'), '-map', '[out]'],
-    ...['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '16'],
+    ...[
+      '-c:v',
+      'libx264',
+      '-profile:v',
+      'high',
+      '-preset',
+      half ? 'veryfast' : 'slow',
+      '-crf',
+      '16',
+    ],
     ...['-pix_fmt', 'yuv420p', '-g', '48', '-r', String(FPS), ...BT709],
     ...['-movflags', '+faststart', picture],
   ]);

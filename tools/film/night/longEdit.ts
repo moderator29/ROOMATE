@@ -260,9 +260,9 @@ const CUTS: readonly Cut[] = [
   {
     shot: 'the-key-who',
     to: 4.4,
-    sounds: [...goingOn(4.4, AT_THE_STEP), noise(3.6, 'billpayer-sigh', -5)],
+    sounds: goingOn(4.4, AT_THE_STEP),
   },
-  { shot: 'quiet', sounds: AT_THE_STEP },
+  { shot: 'quiet', sounds: [...AT_THE_STEP, noise(0.05, 'billpayer-sigh', -7)] },
   {
     shot: 'his-hours-long',
     sounds: [at(2.35, 'door-unlock', -2), at(2.85, 'door-open', -5), bed('tone-room', -16)],

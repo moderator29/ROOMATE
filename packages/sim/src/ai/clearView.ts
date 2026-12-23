@@ -173,6 +173,30 @@ function roundTheLine(
   return staysOff(player, lens, agent.mover, [...found.way, found.to]) ? found.way : null;
 }
 
+/** Him with the way round, where the way he has just planned is over the line. */
+function setOffRound(agent: Agent, player: Spot, lens: Spot, home: InteriorDef): Agent {
+  const straight = routeOf(agent, home);
+  if (straight === null) return agent;
+  if (staysOff(player, lens, agent.mover, [...agent.path, straight.to])) return agent;
+  const path = roundTheLine(agent, player, lens, home);
+  return path === null ? agent : { ...agent, path };
+}
+
+const DEG = Math.PI / 180;
+
+/** Him still turning to his way, on the spot he stood on; null once he may walk. */
+function turning(was: Agent, agent: Agent, dtSeconds: number): Agent | null {
+  const [next] = agent.path;
+  if (next === undefined || agent.activity !== 'walking' || was.mover.speed > 0) return null;
+  const { x, z, facing } = was.mover;
+  const off = Math.atan2(next.x - x, next.z - z) - facing;
+  const turn = Math.atan2(Math.sin(off), Math.cos(off));
+  if (Math.abs(turn) <= FIRST_LOOK.turnedWithinDeg * DEG) return null;
+  const most = FIRST_LOOK.turnDegPerSec * DEG * dtSeconds;
+  const by = Math.sign(turn) * Math.min(Math.abs(turn), most);
+  return { ...agent, mover: { ...agent.mover, x, z, speed: 0, facing: facing + by } };
+}
+
 /**
  * The household with nobody at a job done on the line: what `keepTheView` is
  * while the room cannot be seen. Walking across it hides nobody then, and
@@ -196,11 +220,12 @@ export function jobsOffTheLine(
   return { ...state, agents, reservations };
 }
 
-/** One step of the household, less whatever would put somebody on the line. `minute` is the sim's own. */
+/** One step of the household, less whatever would put somebody on the line. `minute` is the sim's own, and `dtSeconds` how long the step was. */
 export function keepTheView(
   before: AgentsState,
   after: AgentsState,
   minute: number,
+  dtSeconds: number,
   player: Spot,
   lens: Spot,
   seatedAt: SeatedAt,
@@ -211,7 +236,13 @@ export function keepTheView(
   let { reservations } = after;
   const agents = after.agents.map((agent) => {
     const was = before.agents.find(({ id }) => id === agent.id);
-    if (was === undefined || !hides(agent) || hides(was)) return agent;
+    if (was === undefined || hides(was)) return agent;
+    if (!hides(agent)) {
+      const still = turning(was, agent, dtSeconds);
+      if (still !== null) return still;
+      const leaves = agent.activity === 'walking' && was.targetObjectId !== agent.targetObjectId;
+      return leaves ? setOffRound(agent, player, lens, home) : agent;
+    }
     const { activity, mover, targetObjectId } = was;
     if (activity !== 'walking' || targetObjectId === null) {
       return { ...was, mover: { ...mover, speed: 0 } };

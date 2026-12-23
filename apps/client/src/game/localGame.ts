@@ -1990,7 +1990,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const keep = firstSteps() || hidden;
     const lens = lensStands.live ? lensStands : lensBehind(state);
     state.agents = keep
-      ? keepTheView(state.agents, flat.state, simMinute(), state, lens, seatedAt, home)
+      ? keepTheView(state.agents, flat.state, simMinute(), dtSeconds, state, lens, seatedAt, home)
       : flat.state;
     if (hidden || (keep && !viewKept)) {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);

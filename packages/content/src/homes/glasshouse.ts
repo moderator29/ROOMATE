@@ -527,7 +527,7 @@ export const GLASSHOUSE: InteriorDef = {
       width: 0.4,
       depth: 0.4,
       height: 0.68,
-      rotation: 0,
+      rotation: 180,
       solid: true,
     })),
     {

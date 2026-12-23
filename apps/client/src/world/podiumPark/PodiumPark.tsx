@@ -167,9 +167,12 @@ function groundSpots(): PersonSpot[] {
 
 function deckSpots(): PersonSpot[] {
   const out: PersonSpot[] = [];
-  for (let z = -22; z < 4; z += 3.2) {
-    if (hash2(z, 4) > 0.5)
-      out.push({ x: -16, z, facing: Math.PI / 2, activity: 'sitting', seatY: 0.25 });
+  for (const row of P.sunbeds) {
+    if (!('x' in row) || row.turn < 0) continue;
+    for (let z = row.zFrom; z <= row.zTo; z += row.every * 2) {
+      if (hash2(z, 4) > 0.5)
+        out.push({ x: row.x, z, facing: Math.PI / 2, activity: 'sitting', seatY: 0.29 });
+    }
   }
   for (const [x, z, f] of [
     [-6, 2, 0.4],

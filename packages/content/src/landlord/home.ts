@@ -46,7 +46,7 @@ const LIVING: readonly Piece[] = [
     z: 7.25,
     w: 2.0,
     d: 0.85,
-    h: 0.8,
+    h: 0.78,
     rot: 180,
     solid: true,
   },

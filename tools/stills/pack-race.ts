@@ -4,11 +4,13 @@
  * same on every picture so that he stands in the street's light; then cut,
  * laid in rows and saved. Prints the boxes that `site/race/raceArt.ts` holds.
  *
- *   npx tsx tools/stills/pack-race.ts <raw folder> <street.png> apps/client/public/media/landing/race
+ *   npx tsx tools/stills/pack-race.ts <raw folder> <street.png> apps/client/public/media/landing/race [walk,run,lady]
+ *
+ * A list of strips at the end packs those and touches nothing else.
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -19,17 +21,23 @@ const RAW_METRE = 360.2;
 const METRE = 300;
 /** His own spot on the floor, in a raw frame. */
 const FOOT = [380, 555] as const;
+/** The strips he moves in, and where the page's tests read what his feet did in them. */
+const MOVES = ['walk', 'run', 'lady'];
+const FEET = 'apps/client/src/site/race/raceFeet.json';
+
+const [raw = '', street = '', out = '', some] = process.argv.slice(2);
+const only = some?.split(',');
 
 const every = (from: number, to: number, by: number): number[] =>
   Array.from({ length: Math.ceil((to - from) / by) }, (_, i) => from + i * by);
 const STRIPS: Readonly<Record<string, readonly number[]>> = {
-  walk: every(10, 32, 2),
-  run: every(0, 22, 2),
+  walk: every(32, 48, 1),
+  run: every(35, 55, 1),
   stand: [1],
   steady: [0],
   fall: [1, 2, 3, 4, 5, 6, 8, 10],
   pick: [1, 3, 5, 8, 11, 13, 15],
-  lady: every(9, 31, 2),
+  lady: every(37, 53, 1),
   ladyStands: [0],
 };
 /** The shopping, from the bottom of the armful up, and how far each is laid over. */
@@ -54,7 +62,7 @@ interface Box {
 }
 
 /** What is drawn in a picture, down to the faintest edge worth keeping. */
-async function inked(picture: Buffer, below = Infinity): Promise<Box> {
+async function inked(picture: Buffer, below = Infinity, solid = 10): Promise<Box> {
   const { data, info } = await sharp(picture)
     .ensureAlpha()
     .raw()
@@ -62,7 +70,7 @@ async function inked(picture: Buffer, below = Infinity): Promise<Box> {
   const box = { left: info.width, top: info.height, right: 0, bottom: 0 };
   for (let y = 0; y < Math.min(info.height, below); y += 1)
     for (let x = 0; x < info.width; x += 1)
-      if ((data[(y * info.width + x) * 4 + 3] ?? 0) > 10) {
+      if ((data[(y * info.width + x) * 4 + 3] ?? 0) > solid) {
         box.left = Math.min(box.left, x);
         box.right = Math.max(box.right, x + 1);
         box.top = Math.min(box.top, y);
@@ -77,13 +85,28 @@ const fading = (w: number, h: number): Buffer =>
     `<svg width="${String(w)}" height="${String(h)}"><linearGradient id="f"><stop offset=".9"/><stop offset=".995" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`,
   );
 
+/** Down the frame, the middle of where his soles are while he stands on one: the near foot is lower in the picture than the far one. */
+async function standsOn(
+  pictures: readonly Buffer[],
+  frames: readonly number[],
+  name: string,
+): Promise<number> {
+  const feet = JSON.parse(readFileSync(join(raw, `${name}.json`), 'utf8')) as number[][];
+  const height = (i: number): number => Math.min(feet[i]?.[2] ?? 1, feet[i]?.[4] ?? 1);
+  const down = Math.min(...frames.map(height)) + 0.004;
+  const soles: number[] = [];
+  for (const [k, i] of frames.entries())
+    if (height(i) < down) soles.push((await inked(pictures[k] as Buffer, Infinity, 235)).bottom);
+  return (Math.min(...soles) + Math.max(...soles)) / 2;
+}
+
 const kb = (file: string): string => `${(statSync(file).size / 1024).toFixed(0)} KB`;
 
-const [raw = '', street = '', out = ''] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const scale = METRE / RAW_METRE;
 
 for (const [name, frames] of Object.entries(STRIPS)) {
+  if (only !== undefined && !only.includes(name)) continue;
   const pictures = frames.map((i) =>
     graded(join(raw, `${name}-${String(i).padStart(2, '0')}.png`)),
   );
@@ -113,11 +136,26 @@ for (const [name, frames] of Object.entries(STRIPS)) {
   /* AVIF is half the weight; the few browsers without it get the other. */
   await sharp(row).avif({ quality: 38, effort: 7 }).toFile(`${file}.avif`);
   await sharp(row).webp({ quality: 62, alphaQuality: 60, effort: 6 }).toFile(`${file}.webp`);
-  const foot = [Math.round((FOOT[0] - left) * scale), Math.round((FOOT[1] - top) * scale)];
+  /* How far his head is over its middle height in each frame, metres: what he carries goes up with him. */
+  const tops = boxes.map((box) => box.top);
+  const middle = (Math.min(...tops) + Math.max(...tops)) / 2;
+  if (MOVES.includes(name)) {
+    const feet = JSON.parse(readFileSync(join(raw, `${name}.json`), 'utf8')) as number[][];
+    const all = JSON.parse(readFileSync(FEET, 'utf8')) as Record<string, number[][]>;
+    all[name] = frames.map((i) => (feet[i] ?? []).map((value) => Number(value.toFixed(3))));
+    writeFileSync(FEET, `${JSON.stringify(all)}\n`);
+    console.log(
+      `${name} rises: ${tops.map((at) => ((middle - at) / RAW_METRE).toFixed(3)).join(', ')}`,
+    );
+  }
+  const line = MOVES.includes(name) ? await standsOn(pictures, frames, name) : FOOT[1];
+  const foot = [Math.round((FOOT[0] - left) * scale), Math.round((line - top) * scale)];
   console.log(
     `${name}: { frames: ${String(cells.length)}, box: [${String(w)}, ${String(h)}], foot: [${foot.join(', ')}] } ${kb(`${file}.avif`)}, ${kb(`${file}.webp`)}`,
   );
 }
+
+if (only !== undefined) process.exit(0);
 
 for (const [name, laid] of SHOPPING) {
   const whole = graded(join(raw, `item-${name}-00.png`));

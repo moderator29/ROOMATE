@@ -117,7 +117,7 @@ export function SeatedRaccoon({
 }): React.JSX.Element {
   const [x, z] = cabinSeatOrigin(row, seat, who);
   const motion = useMemo<MotionRef>(
-    () => ({ current: { x, z, facing: 0, speed: 0, action: null, clip } }),
+    () => ({ current: { x, z, facing: 0, speed: 0, action: null, clip, aboard: true } }),
     [x, z, clip],
   );
   return (

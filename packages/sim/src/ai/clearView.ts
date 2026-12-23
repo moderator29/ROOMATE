@@ -56,6 +56,7 @@ function standing(agent: Agent, at: Spot): Agent {
     goal: null,
     targetObjectId: null,
     verb: null,
+    seatOn: null,
     seat: 0,
     activity: 'idle',
     path: [],

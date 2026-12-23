@@ -11,7 +11,8 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { useEffect, useMemo } from 'react';
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { BufferAttribute, Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
@@ -49,8 +50,11 @@ import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
-import { useDressingHere } from '../../perf/arriveLate.ts';
+import { HouseShaders } from './HouseShaders.tsx';
+import { DressLate, useDressingHere } from '../../perf/arriveLate.ts';
+import { shareLeft } from '../../perf/arrivalShare.ts';
 import { perfStats } from '../../perf/stats.ts';
+import { expectPieces, pieceShown } from '../seatDrawn.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 
 const DEG = Math.PI / 180;
@@ -171,6 +175,8 @@ interface Modelled {
 
 export interface SceneryProps {
   readonly objects: readonly InteriorObjectDef[];
+  /** Everything in the room, when `objects` is only some of it: what they may be standing on. */
+  readonly among?: readonly InteriorObjectDef[];
   /** Parts already in world space: the floor slab and the ceilings. */
   readonly structure: readonly PlacedPart[];
   /**
@@ -215,8 +221,15 @@ function swapped(part: Part, swap: MaterialSwap): Part {
 
 const NO_WALLS: readonly PlacedPart[] = [];
 
+/** Whether a piece is drawn from a model that lands after the player is in. */
+const comesLate = (object: InteriorObjectDef): boolean =>
+  arrivesLate(object) &&
+  !isGoodsKind(object.kind) &&
+  modelInRoom(object, BUILDERS[object.kind](object)) !== undefined;
+
 export function Scenery({
   objects,
+  among = objects,
   structure,
   walls = NO_WALLS,
   swap = NO_SWAP,
@@ -239,7 +252,7 @@ export function Scenery({
      */
     const onWalls: PlacedPart[] = walls.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
-    const under = carriedBy(objects);
+    const under = carriedBy(among);
     /* The merged pieces, for the camera to clear whole when they stand in its way. */
     const pieces: BuiltPiece[] = [];
     const real: Modelled[] = [];
@@ -321,13 +334,18 @@ export function Scenery({
       modelled: real,
       standing: pieces,
     };
-  }, [objects, plain, structure, swap, walls, shaded]);
+  }, [objects, among, plain, structure, swap, walls, shaded]);
 
+  const late = useMemo(() => modelled.filter(({ object }) => arrivesLate(object)), [modelled]);
   const waiting = useWaiting();
-  useEffect(() => {
-    const late = modelled.filter(({ object }) => arrivesLate(object));
-    return waiting.stand(standing, new Set(late.map(({ object }) => object.id)));
-  }, [waiting, standing, modelled]);
+  useEffect(
+    () =>
+      waiting.stand(standing, new Set((plain ? [] : among.filter(comesLate)).map(({ id }) => id))),
+    [waiting, standing, among, plain],
+  );
+
+  /* Nobody sits on one of these until it can be seen. */
+  useLayoutEffect(() => expectPieces(modelled.map(({ object }) => object.id)), [modelled]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
@@ -357,7 +375,7 @@ export function Scenery({
       {modelled
         .filter(({ object }) => !arrivesLate(object))
         .map(({ object, model, on }) => (
-          <ModelBoundary key={object.id} name={object.id}>
+          <ModelBoundary key={object.id} name={object.id} onShown={() => pieceShown(object.id)}>
             <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
           </ModelBoundary>
         ))}
@@ -366,10 +384,8 @@ export function Scenery({
           <LateGoods objects={goods} swap={swap} still={still} />
         </ModelBoundary>
       )}
-      <LateDressing
-        modelled={modelled.filter(({ object }) => arrivesLate(object))}
-        level={closed ? 1 : 0}
-      />
+      <LateDressing modelled={late} level={closed ? 1 : 0} />
+      {late.length > 0 && <HouseShaders />}
       {moving.map((object) => (
         <group
           key={object.objectId}
@@ -498,9 +514,14 @@ const landed = (): void => {
   perfStats.dressingIn += 1;
 };
 
+/** How many pieces are begun together: a file each, unpacked and mounted. */
+const BEGUN_TOGETHER = 2;
+
 /**
  * The home's dressing, asked for only after the player is in
- * (`LATE_DRESSING`), each piece fading up as its file lands.
+ * (`LATE_DRESSING`), each piece fading up as its file lands. The nearest
+ * come first and a couple at a time: all seventy-eight mounted at once were
+ * half a second in which nothing moved.
  */
 function LateDressing({
   modelled,
@@ -510,19 +531,51 @@ function LateDressing({
   readonly modelled: readonly Modelled[];
 }): React.JSX.Element | null {
   const here = useDressingHere(LATE_DRESSING.afterSeconds);
+  const arriving = useContext(DressLate);
+  const camera = useThree((state) => state.camera);
   /* For the stills, which wait for the home to be dressed (`perf/stats.ts`). */
   useEffect(() => {
     perfStats.dressingDue = modelled.length;
     perfStats.dressingIn = 0;
   }, [modelled.length]);
-  if (!here) return null;
+  const [begun, setBegun] = useState(0);
+  /* Settled when the dressing comes: he may walk, and who is next must not change with him. */
+  const order = useMemo(() => {
+    const { x, z } = camera.position;
+    const far = ({ object }: Modelled): number => Math.hypot(object.x - x, object.z - z);
+    return here ? [...modelled].sort((a, b) => far(a) - far(b)) : [];
+  }, [here, modelled, camera]);
+  const waiting = arriving && begun < order.length;
+  useFrame(({ gl }) => {
+    if (!waiting || !shareLeft(gl.info.render.frame)) return;
+    setBegun((count) => count + BEGUN_TOGETHER);
+  });
   return (
     <>
-      {modelled.map(({ object, model, on }) => (
-        <ModelBoundary key={object.id} name={object.id} late onShown={landed}>
-          <FurnitureModelView object={object} model={model} level={level} on={on} />
-        </ModelBoundary>
+      {(arriving ? order.slice(0, begun) : order).map(({ object, model, on }) => (
+        <LatePiece key={object.id} object={object} model={model} level={level} on={on} />
       ))}
     </>
   );
 }
+
+/** Kept as it is while the pieces after it are begun. */
+const LatePiece = memo(function LatePiece({
+  object,
+  model,
+  level,
+  on,
+}: Modelled & { readonly level: 0 | 1 }): React.JSX.Element {
+  return (
+    <ModelBoundary
+      name={object.id}
+      late
+      onShown={() => {
+        landed();
+        pieceShown(object.id);
+      }}
+    >
+      <FurnitureModelView object={object} model={model} level={level} on={on} />
+    </ModelBoundary>
+  );
+});

@@ -90,6 +90,7 @@ function Passenger({
         speed: 0,
         action: null,
         clip: clipAt(p, 0),
+        aboard: placed.seated,
         expression: p.expression ?? null,
         lookAt,
       },

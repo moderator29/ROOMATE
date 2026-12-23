@@ -165,10 +165,10 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
   const end = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {
       if (!machine.release(e.pointerId)) return;
-      thumbLifted(e.timeStamp);
+      if (!trial) thumbLifted(e.timeStamp);
       publish();
     },
-    [machine, publish],
+    [machine, publish, trial],
   );
 
   const strength = STICK_STRENGTH[look];

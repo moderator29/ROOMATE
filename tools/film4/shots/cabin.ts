@@ -22,8 +22,8 @@ export const CABIN: readonly ActedShot[] = [
         sun: { from: [70, 22], at: [1, 0.6, ROW_Z], power: 2.2, color: '#ffd9a6', reach: 6 },
         /* From the aisle, a row ahead: the chair first, then him behind it. */
         cam: glide(
-          { pos: [-0.62, 1.3, ROW_Z + 0.72], look: [1.12, 0.68, SAT_Z - 0.06], fov: 58 },
-          { pos: [-0.5, 1.22, ROW_Z + 0.68], look: [1.18, 0.72, SAT_Z - 0.04], fov: 52 },
+          { pos: [-0.62, 1.3, ROW_Z + 0.62], look: [1.1, 0.68, SAT_Z - 0.34], fov: 56 },
+          { pos: [-0.52, 1.22, ROW_Z + 0.58], look: [1.16, 0.72, SAT_Z - 0.28], fov: 50 },
           t,
           0,
           3.5,

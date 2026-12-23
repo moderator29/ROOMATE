@@ -340,7 +340,7 @@ export const REST = {
     /** Anchor to front edge where nobody says: a dining chair's. */
     frontM: 0.23,
     /** Kinds whose box says nothing about where the seat ends. */
-    frontOf: { 'deck-steps': 0.6, wheelchair: 0.22, lounger: 'along' } as Readonly<
+    frontOf: { 'deck-steps': 0.635, wheelchair: 0.22, lounger: 'along' } as Readonly<
       Record<string, number | 'along'>
     >,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */

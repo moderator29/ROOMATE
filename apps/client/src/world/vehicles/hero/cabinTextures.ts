@@ -112,22 +112,31 @@ function paintCarpet(): Texture {
 }
 
 /**
- * The cluster's face, in pixels: where the two dials are, and the figures
- * between them (tens, units, gear). `cluster.ts` lays the needles by it.
+ * The cluster's face, in pixels, as his picture has it: two big dials side
+ * by side with a small one out at each end, and over them the speed in
+ * figures and the gear (tens, units, gear). `cluster.ts` lays the needles by it.
  */
 export const DIALS_FACE = {
   width: 1024,
-  height: 400,
-  radius: 176,
+  height: 440,
+  radius: 158,
   /** Revs, then speed. */
   dials: [
-    [200, 204],
-    [824, 204],
+    [348, 272],
+    [676, 272],
   ] as const,
+  /** Warmth and charge, out at the ends: painted, needles and all. */
+  small: {
+    radius: 74,
+    at: [
+      [112, 262],
+      [912, 262],
+    ] as const,
+  },
   figures: [
-    { x: 466, y: 150, tall: 150 },
-    { x: 558, y: 150, tall: 150 },
-    { x: 512, y: 318, tall: 84 },
+    { x: 462, y: 58, tall: 104 },
+    { x: 526, y: 58, tall: 104 },
+    { x: 706, y: 62, tall: 72 },
   ] as const,
 } as const;
 
@@ -196,11 +205,35 @@ function paintDials(): Texture {
   const [revs, speed] = DIALS_FACE.dials;
   dial(revs, 8, 2, 6.5, String);
   dial(speed, DRIVER_DIALS.kphMost, 20, Number.POSITIVE_INFINITY, String);
+  for (const [cx, cy] of DIALS_FACE.small.at) {
+    const s = DIALS_FACE.small.radius;
+    g.fillStyle = '#10161b';
+    g.strokeStyle = '#5b6066';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(cx, cy, s, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    for (let i = 0; i <= 4; i += 1) {
+      const a = Math.PI * (1.1 + 0.2 * i);
+      g.strokeStyle = i === 0 ? '#ee6a50' : '#f6efe0';
+      g.lineWidth = 5;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * s * 0.62, cy + Math.sin(a) * s * 0.62);
+      g.lineTo(cx + Math.cos(a) * s * 0.86, cy + Math.sin(a) * s * 0.86);
+      g.stroke();
+    }
+    g.strokeStyle = '#ff8a3c';
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(cx + Math.cos(Math.PI * 1.58) * s * 0.7, cy + Math.sin(Math.PI * 1.58) * s * 0.7);
+    g.stroke();
+  }
   g.fillStyle = '#b9b2a2';
-  g.font = '600 38px system-ui, sans-serif';
+  g.font = '600 34px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('km/h', w / 2, 248);
+  g.fillText('km/h', 616, 70);
   return finish(c, false);
 }
 

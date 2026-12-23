@@ -51,7 +51,8 @@ export const CABIN_COLOURS = {
   clothAccent: '#c9a46a',
   vinyl: '#d9c6a6',
   vinylDark: '#3a3530',
-  dashTop: '#2c2a29',
+  dashTop: '#26282b',
+  dashPad: '#34373a',
   dashLow: '#d6c7ad',
   plastic: '#4a4744',
   headliner: '#e9e2d4',
@@ -337,13 +338,13 @@ function dashboard(parts: CabinParts): void {
     [1.12, 0.9],
   ];
   const dash = sweptAcross(outline, -0.72, 0.72, 8);
-  /* Two tones: an anti-glare top and a warm lower face. */
+  /* Two charcoals: an anti-glare top and a softer lower face. */
   const position = dash.getAttribute('position');
   const colours = new Float32Array(position.count * 3);
   const top = new Vector3();
   const low = new Vector3();
-  top.set(0.052, 0.05, 0.049);
-  low.set(0.42, 0.345, 0.25);
+  top.set(0.02, 0.021, 0.023);
+  low.set(0.038, 0.04, 0.043);
   for (let i = 0; i < position.count; i += 1) {
     const isTop = position.getY(i) > 0.82;
     const v = isTop ? top : low;
@@ -352,8 +353,25 @@ function dashboard(parts: CabinParts): void {
   dash.setAttribute('color', new BufferAttribute(colours, 3));
   add(parts, 'plastic', dash);
 
-  /* The decor strip, in the brand's gold, running across under the vents. */
-  add(parts, 'metal', tint(put(softBox(1.5, 0.022, 0.03, 6), { at: [0, 0.935, 0.596] }), c.gold));
+  /* A soft pad along the passenger's side and a ledge under it, each a layer of its own. */
+  add(
+    parts,
+    'vinyl',
+    tint(put(softBox(0.86, 0.05, 0.24, 18, 6), { at: [-0.3, 1.079, 0.71] }), c.dashPad),
+    tint(put(softBox(1.42, 0.036, 0.05, 16, 6), { at: [0, 0.915, 0.594] }), c.dashPad),
+  );
+  /* Sewn along the pad's front edge and the hood's. */
+  const sewn = (from: number, to: number, y: number, z: number): BufferGeometry[] =>
+    Array.from({ length: Math.floor((to - from) / 0.017) }, (_, i) =>
+      tint(put(box(0.0095, 0.002, 0.002), { at: [from + i * 0.017, y, z] }), c.thread),
+    );
+  add(parts, 'plastic', ...sewn(-0.71, 0.11, 1.095, 0.596));
+  /* One thin line of dull metal across under the vents. */
+  add(
+    parts,
+    'metal',
+    tint(put(softBox(1.5, 0.01, 0.03, 6), { at: [0, 0.893, 0.594] }), c.metalDark),
+  );
 
   /* Cluster hood over the dials, in front of the driver. */
   const driverX = HERO_CAR.seats.driver.x;
@@ -361,10 +379,11 @@ function dashboard(parts: CabinParts): void {
     parts,
     'plastic',
     tint(
-      put(softBox(0.42, 0.05, 0.2, 18, 6), { at: [driverX, 1.088, 0.655], turn: [-0.1, 0, 0] }),
+      put(softBox(0.42, 0.05, 0.2, 18, 6), { at: [driverX, 1.09, 0.675], turn: [-0.1, 0, 0] }),
       c.dashTop,
     ),
   );
+  add(parts, 'plastic', ...sewn(driverX - 0.185, driverX + 0.19, 1.108, 0.586));
   /* Steering column shroud. */
   add(
     parts,
@@ -739,8 +758,8 @@ export const STEERING_MOUNT = {
 
 /** The instrument dials' face: centre, width and height, tilt. */
 export const DIALS_MOUNT = {
-  at: [HERO_CAR.seats.driver.x, 1.004, 0.579] as const,
-  size: [0.305, 0.119] as const,
+  at: [HERO_CAR.seats.driver.x, 0.994, 0.577] as const,
+  size: [0.292, 0.1255] as const,
   tilt: -0.16,
 };
 

@@ -67,7 +67,10 @@ export function toggleDriveView(): void {
 }
 
 /** Between the upright phone's number and the sideways one's, for this screen. */
-function byShape(aspect: number, of: 'fov' | 'down'): number {
+export function byShape(
+  aspect: number,
+  of: Exclude<keyof typeof DRIVER_EYE.tall, 'shape'>,
+): number {
   const { tall, wide } = DRIVER_EYE;
   const t = Math.min(1, Math.max(0, (aspect - tall.shape) / (wide.shape - tall.shape)));
   return tall[of] + (wide[of] - tall[of]) * t;

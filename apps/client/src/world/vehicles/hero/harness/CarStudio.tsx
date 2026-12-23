@@ -45,6 +45,7 @@ import { RenderFoundation } from '../../../../render/foundation/RenderFoundation
 import { roadMaterials } from '../../../road/roadMaterials.ts';
 import { CarBelt } from '../CarBelt.tsx';
 import { STEERING_RIM_M as RIM } from '../cabin.ts';
+import { useSeatView } from '../useSeatView.ts';
 import { DriverPaws } from '../DriverPaws.tsx';
 import { DriveLens, driverFov } from '../../../../scene/camera/driveLens.ts';
 import { CarLens } from '../CarLens.tsx';
@@ -187,6 +188,7 @@ const ASKED: Partial<HeroCarState> = {
 const WHO = CHARACTERS.find(({ id }) => id === params.get('who'))?.id ?? 'boss';
 const SEAT_CAR = { kindId: HERO_CAR.street.kind } as const;
 const always = (): boolean => true;
+const never = (): boolean => false;
 const look = new Vector3();
 
 function Scene(): React.JSX.Element {
@@ -202,6 +204,7 @@ function Scene(): React.JSX.Element {
   const [belted, setBelted] = useState<readonly boolean[]>(() => CREW.map(() => false));
   const car = useRef<Group>(null);
   const rig = useRef<HeroCarRig | null>(null);
+  useSeatView(rig, lens === 'seat' ? always : never);
   const state = useRef<HeroCarState>(PARKED);
   const focus = useRef<readonly [number, number, number]>([0, 0, 0]);
   const shown = useRef<CarLensId | FixedLens>('quarter');

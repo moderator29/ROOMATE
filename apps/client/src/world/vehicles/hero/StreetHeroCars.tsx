@@ -22,6 +22,7 @@ import { CarBelt } from './CarBelt.tsx';
 import { DriverPaws } from './DriverPaws.tsx';
 import { HeroCar } from './HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from './heroCar.ts';
+import { useSeatView } from './useSeatView.ts';
 
 /** How open the driver's door is, `seconds` into getting in or out: open, then shut. */
 export function doorSwing(seconds: number): number {
@@ -88,6 +89,7 @@ function DrivenHeroCar({
   const last = useRef<{ x: number; z: number; speed: number } | null>(null);
   const pitch = useRef(0);
   const roll = useRef(0);
+  useSeatView(rig, insideTheCar);
   const who = useProfile((s) => s.characterId);
   const still = useProfile((s) => s.settings.reducedMotion);
   useEffect(

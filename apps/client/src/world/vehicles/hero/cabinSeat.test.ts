@@ -37,17 +37,18 @@ describe('from the seat', () => {
     expect(dashLine()).toBeGreaterThan(11);
   });
 
-  it('keeps the edge of the road in the middle third of an upright phone', () => {
+  it('keeps the horizon near the middle of an upright phone and the dash in its bottom third', () => {
     const { fov, down } = DRIVER_EYE.tall;
     const share = (below: number): number =>
       0.5 + Math.tan(((below - down) * Math.PI) / 180) / Math.tan((fov * Math.PI) / 360) / 2;
-    expect(share(0)).toBeGreaterThan(0.3);
-    expect(share(dashLine())).toBeLessThan(0.6);
+    expect(share(0)).toBeGreaterThan(0.45);
+    expect(share(0)).toBeLessThan(0.6);
+    expect(share(dashLine())).toBeLessThan(0.68);
     /* The dials are under the road and over the thumbs. */
     const [, y, z] = DIALS_MOUNT.at;
     const dials = share((Math.atan2(ey - y, z - ez) * 180) / Math.PI);
     expect(dials).toBeGreaterThan(share(dashLine()));
-    expect(dials).toBeLessThan(0.75);
+    expect(dials).toBeLessThan(0.86);
   });
 });
 

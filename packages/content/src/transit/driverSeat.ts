@@ -20,11 +20,23 @@ export const DRIVER_EYE = {
   /**
    * The view up and down, in degrees, by the screen's shape (width over
    * height): wide on an upright phone, so the pillar and the whole wheel are
-   * in it, and narrow on a phone held sideways. `down` is how far below level
-   * he looks at rest: the road in the middle of the glass, the wheel under it.
+   * in it, and narrower on a phone held sideways. `down` is how far below
+   * level he looks at rest: a touch over it, so the horizon is a little under
+   * half way down, as in the founder's picture, and the dash has the bottom.
+   * `pillar`, `mirrorOut` and `mirrorUp` are where the pillar's foot and the
+   * mirror stand from straight ahead, in degrees, out to their own sides.
    */
-  tall: { shape: 0.46, fov: 76, down: 13.5 },
-  wide: { shape: 2.16, fov: 50, down: 7 },
+  tall: { shape: 0.46, fov: 76, down: -1.5, pillar: 16.5, mirrorOut: 9, mirrorUp: 30 },
+  wide: { shape: 2.16, fov: 62, down: -3, pillar: 41, mirrorOut: 16, mirrorUp: 23 },
+  /**
+   * From the seat the front of the car is not drawn over this height, ahead
+   * of here and inside of here (cabin frame): the roof, the visors and the
+   * posts, but not the door mirrors (`hero/seatView.ts`).
+   */
+  open: { above: 1.115, behind: -0.3, within: 0.86 },
+  /** The pillar drawn instead: how far out it leans, degrees, how far off, and half its width. */
+  pillar: { lean: 13, far: 0.86, thickM: 0.019 },
+  mirror: { far: 0.6, wideM: 0.12 },
   /** The nearest thing drawn, metres: nearer than his paws and the pillar. */
   nearM: 0.1,
   /** The way into the seat and out of it, milliseconds. */
@@ -84,7 +96,7 @@ export const DRIVER_PAWS = {
   /** The fingers closed round it, radians. */
   close: { knuckle: 1.0, finger: 1.25, fold: 0.6, swing: 0.1 },
   /** Where each forearm comes from, in the cabin frame, out from the wheel's middle line: below the picture. */
-  elbow: [0.27, 0.72, -0.02] as const,
+  elbow: [0.4, 0.7, -0.06] as const,
   /** They come up onto the wheel as the engine starts, from this far below, in this long. */
   riseM: 0.3,
   riseMs: 520,

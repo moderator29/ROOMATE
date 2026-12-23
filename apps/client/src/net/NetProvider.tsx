@@ -32,6 +32,7 @@ import { HouseConnection, openHouse, type NetPlayer, type OpenHouse } from './co
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
 import { useNetStore } from './store.ts';
+import { seatDesk, type SeatLine } from './seatDesk.ts';
 import { rememberRoomInUrl } from './config.ts';
 import { forgetChat, hearLine, hearVoice } from '../hud/chat/feed.ts';
 import { usePhoneBook } from '../state/phoneBook.ts';
@@ -77,6 +78,9 @@ export interface NetSender {
   readonly sendPose: (intent: PoseIntent) => void;
   /** Coin to the raccoon in front of you, through the server's purse. */
   readonly sendCoin: (intent: { requestId: string; to: string; amountMinor: number }) => void;
+  /** A seat in a public room, from the server that keeps them. */
+  readonly claim: SeatLine['claim'];
+  readonly release: SeatLine['release'];
 }
 
 export interface NetHandle {
@@ -265,6 +269,7 @@ export function NetProvider({
         const state = useNetStore.getState();
         state.setRoom(view.code, selfId);
         state.setFridgeOpen(view.fridge.open);
+        state.setHolds(view.holds);
         state.setRoommates(
           view.players.map((player: NetPlayer) => ({
             sessionId: player.sessionId,
@@ -317,6 +322,14 @@ export function NetProvider({
       onIceServers: (servers) => {
         if (live.current !== connection) return;
         liveSignals.setIceServers(servers);
+      },
+      onClaimResult: (result) => {
+        if (live.current !== connection) return;
+        seatDesk.answered(result);
+      },
+      onHoldEnded: (ended) => {
+        if (live.current !== connection) return;
+        seatDesk.ended(ended);
       },
       onCoinResult: (result) => {
         if (live.current !== connection) return;
@@ -495,6 +508,8 @@ export function NetProvider({
         sendRtcSignal: (signal) => live.current?.sendRtcSignal(signal),
         sendPose: (intent) => live.current?.sendPose(intent),
         sendCoin: (intent) => live.current?.sendCoin(intent),
+        claim: (intent) => live.current?.claim(intent),
+        release: () => live.current?.release(),
       },
       authoritative,
       pending,

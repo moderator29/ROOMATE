@@ -6,7 +6,7 @@
  */
 
 import { create } from 'zustand';
-import type { CoinReceived, CoinResult, Reach, SocialRefused } from '@roomate/shared';
+import type { CoinReceived, CoinResult, HoldView, Reach, SocialRefused } from '@roomate/shared';
 import type { ConnectionStatus, Failure, NetPlayer } from './connection.ts';
 
 /** One line in the Roommates panel. */
@@ -41,6 +41,8 @@ interface NetStore {
   code: string;
   selfId: string;
   roommates: readonly Roommate[];
+  /** Who has which seat here, or null while the server cannot give one. Replaced only when it changes. */
+  holds: readonly HoldView[] | null;
   /** Round trip in ms, eased so the number does not jitter. */
   ping: number;
   fridgeOpen: boolean;
@@ -58,6 +60,7 @@ interface NetStore {
   setStatus: (status: ConnectionStatus, failure?: Failure) => void;
   setRoom: (code: string, selfId: string) => void;
   setRoommates: (roommates: readonly Roommate[]) => void;
+  setHolds: (holds: readonly HoldView[] | null) => void;
   setFridgeOpen: (open: boolean) => void;
   reportPing: (ms: number) => void;
   pushToast: (text: string, tone?: Toast['tone']) => void;
@@ -84,6 +87,7 @@ export const useNetStore = create<NetStore>((set) => ({
   code: '',
   selfId: '',
   roommates: [],
+  holds: null,
   ping: 0,
   fridgeOpen: false,
   toasts: [],
@@ -92,6 +96,8 @@ export const useNetStore = create<NetStore>((set) => ({
   setStatus: (status, failure) => set({ status, failure: failure ?? null }),
   setRoom: (code, selfId) => set({ code, selfId }),
   setRoommates: (roommates) => set({ roommates }),
+  setHolds: (holds) =>
+    set((state) => (JSON.stringify(state.holds) === JSON.stringify(holds) ? state : { holds })),
   setFridgeOpen: (fridgeOpen) => set({ fridgeOpen }),
   reportPing: (ms) =>
     set((state) => ({

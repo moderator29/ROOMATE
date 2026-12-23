@@ -320,7 +320,7 @@ function fragmentShader(detailLayers: number, far: boolean): string {
     vec3 N = normalize(vNormal + vec3(ripple.x, 0.0, ripple.y));
 
     float NdotV = max(dot(N, V), 0.0);
-    float fresnel = 0.02 + 0.9 * pow(1.0 - NdotV, 5.0);
+    float fresnel = 0.02 + 0.9 * pow(max(1.0 - NdotV, 0.0), 5.0);
     vec3 R = reflect(-V, N);
     R.y = abs(R.y);
     vec3 reflected = roomateSkyBase(normalize(R));

@@ -56,6 +56,7 @@ import { Landings, Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
+import '../render/goodPixels.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
 

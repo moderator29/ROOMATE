@@ -49,6 +49,8 @@ const OUT: readonly Waypoint[] = [
 /** The street's winter air is milky by day: real darks, and its colours back. */
 export const DAY = { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.25 } as const;
 
+const DAWN = { ...DAY, saturation: 1.28 } as const;
+
 const STREET = (hour: number): string =>
   `play&at=home-kerb&debug=1&hour=${String(hour)}&weather=bright`;
 const FLAT =
@@ -70,15 +72,29 @@ const BREAKFAST = [
   mugAt(7.22, 3.0, 'mug-2'),
 ] as const;
 
+/** Frames of the flight before its first seen one, and where its far snow lies at last. */
+const HELD_FROM = 86;
+export const SNOW_LIES = 152 / 24;
+
 export const FLIGHTS: readonly ActedShot[] = [
+  {
+    /* The flight's first three seconds again, long after the street was loaded: every lot is white. */
+    id: 'descent-hold',
+    stage: 'acted',
+    page: 'index.html',
+    query: STREET(7.4),
+    seconds: 3,
+    lead: 40,
+    grade: DAWN,
+    at: (t) => ({ outdoor: true, cam: flight(DOWN, t + HELD_FROM / 24), cast: [] }),
+  },
   {
     id: 'descent',
     stage: 'acted',
     page: 'index.html',
     query: STREET(7.4),
     seconds: 14.6 + ROLL,
-    cut: [ROLL, 14.6 + ROLL],
-    grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.28 },
+    grade: DAWN,
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
   },
   {

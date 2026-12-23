@@ -5,6 +5,7 @@
 
 import type { Cut, FilmEdit, Title } from '../film/edit.ts';
 import { musicFor } from './music.ts';
+import { SNOW_LIES } from './shots/flights.ts';
 import { SHOTS } from './shots/index.ts';
 import { say } from './voices.ts';
 
@@ -14,7 +15,8 @@ const place = (text: string, under: string): readonly Title[] => [
 
 /** Every piece of the film by its shot: what is written over it, and how it follows the last. */
 export const PIECES: readonly Cut[] = [
-  { shot: 'descent' },
+  { shot: 'descent-hold' },
+  { shot: 'descent', from: SNOW_LIES, melt: 0.25 },
   { shot: 'flat-in', melt: 0.3 },
   { shot: 'ridge', to: 4.2 },
   { shot: 'market-row', to: 4.2 },

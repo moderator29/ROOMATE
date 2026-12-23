@@ -21,7 +21,7 @@ interface Cue {
 
 /** Every tune comes out about as loud as the next: they are not recorded so. */
 const CUES: readonly Cue[] = [
-  { file: 'story-cue-market-row', from: 'descent', upTo: 'market-row', gain: 2 },
+  { file: 'story-cue-market-row', from: 'descent-hold', upTo: 'market-row', gain: 2 },
   { file: 'story-cue-old-lanes', from: 'market-row', upTo: 'reception', gain: 2 },
   { file: 'music-title', from: 'reception', upTo: 'up-row', gain: 1 },
   { file: 'story-cue-market-row', from: 'up-row', upTo: 'green-above', gain: 2 },

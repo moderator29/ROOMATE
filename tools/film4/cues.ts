@@ -26,12 +26,17 @@ const heard = (sounds: readonly SoundCue[], ...said: readonly Said[]): Cues => (
 });
 
 export const CUES: Readonly<Record<string, Cues>> = {
-  descent: heard(
-    [bed('wind-light', -14), bed('tone-night-city', -20), at(14.6, 'wind-gust', -20)],
-    /* 3.6 seconds are rolled before the cut (`flights.ts`). */
-    say(4.3, 'F4-01'),
-    say(12.7, 'F4-48'),
-  ),
+  'descent-hold': heard([bed('wind-light', -14), bed('tone-night-city', -20)], say(0.7, 'F4-01')),
+  /* The motto began before the melt, and its words stay up; this take's own clock is 3.6 seconds on. */
+  descent: {
+    captions: [{ ...say(4.283, 'F4-01').caption, t: 0 }, say(12.68, 'F4-48').caption],
+    sounds: [
+      bed('wind-light', -14),
+      bed('tone-night-city', -20),
+      at(14.6, 'wind-gust', -20),
+      say(12.68, 'F4-48').sound,
+    ],
+  },
   'flat-in': heard(
     [bed('tone-room', -18), bed('kettle', -26), at(1.2, 'glass', -20)],
     say(0.5, 'F4-02'),

@@ -50,6 +50,7 @@ const SPOKEN: Readonly<Record<string, readonly [CharacterId, string, number]>> =
 
 /** The running order. A shot that is not here is not in the film. */
 const ORDER = [
+  'descent-hold',
   'descent',
   'flat-in',
   'ridge',

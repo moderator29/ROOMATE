@@ -91,12 +91,14 @@ import {
   leaveTheLine,
   NOBODY_LEAVING,
   stepAgents,
+  stepRest,
   type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
   payIntoRent,
   applyNeedDeltas,
   emptiesBin,
+  paidByTheHour,
   partialNeedDeltas,
   timeScaleFor,
   treatmentGain,
@@ -1542,6 +1544,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const inFlight = state.action;
     if (!inFlight) return;
     state.action = null;
+    if (paidByTheHour(inFlight.effects.verb)) return;
     const done = 1 - inFlight.remainingMinutes / Math.max(1, inFlight.totalMinutes);
     state.needs = applyNeedDeltas(
       state.needs,
@@ -1557,7 +1560,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     const effects = inFlight.effects;
     state.inHand = takenAlong(effects.interactionId);
-    state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
+    if (!paidByTheHour(effects.verb)) {
+      state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
+    }
     state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
     /* The plug is home, the fan is on: the device answers as the body finishes. */
     if (effects.setsDevice !== undefined) {
@@ -1914,6 +1919,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.needs = stepNeeds(previousNeeds, dtHours, {
       gainPerHour: { sanity: -grimySanityDrain(state.household) },
     });
+    if (state.action) {
+      const { effects, totalMinutes, remainingMinutes } = state.action;
+      state.needs = stepRest(
+        state.needs,
+        { verb: effects.verb, needDeltas: effects.needDeltas, totalMinutes, remainingMinutes },
+        dtHours * 60,
+      );
+    }
 
     // The flat lives whether or not anybody is watching: the three of them
     // keep their own hours, use the same objects the player does and say so.

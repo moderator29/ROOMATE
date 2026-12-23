@@ -887,7 +887,9 @@ export const CAMERA_FOLLOW = {
     /** Walking towards the lens, within this many degrees of straight at it, it keeps ahead of him... */
     towards: 40,
     /** ...until he has come this far that way, in metres. */
-    towardsMetres: 3,
+    towardsMetres: 2.4,
+    /** Or this far only, with no room to keep ahead of him and room behind him. */
+    facedMetres: 0.5,
     /** How long a turn takes to settle, in milliseconds, and the fastest it goes, in degrees a second. */
     settleMs: 1000,
     fastest: 60,

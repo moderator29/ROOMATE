@@ -217,7 +217,7 @@ function chooseBearing(state: FollowState, ask: FollowAsk, wanted: number, heigh
     state.newWay = 0;
     return;
   }
-  if (moved) comeRound(state, step);
+  if (moved) comeRound(state, step, wanted);
   /* Shut in where it is going to stand, or where he is going to be: back along the way he came. */
   const base = state.target ?? state.yaw;
   const needs = Math.min(TURN.needs, wanted);
@@ -409,7 +409,7 @@ function furthestSeen(state: FollowState, wanted: number, fromX: number, fromZ: 
 }
 
 /** Behind the way he walks, once he has walked it a while, or in line with the doorway he makes for. */
-function comeRound(state: FollowState, step: number): void {
+function comeRound(state: FollowState, step: number, wanted: number): void {
   const sure = Math.hypot(state.goingX, state.goingZ) > TURN.settled;
   let behind = Math.atan2(-state.goingX, -state.goingZ) / DEG;
   const door = sure ? doorAhead(state) : null;
@@ -432,7 +432,9 @@ function comeRound(state: FollowState, step: number): void {
   state.newWay += step;
   const after =
     off > 180 - TURN.towards
-      ? TURN.towardsMetres
+      ? state.reach < TURN.asideUnder && roomOn(state, behind, wanted) >= TURN.needs
+        ? TURN.facedMetres
+        : TURN.towardsMetres
       : door === null
         ? TURN.afterMetres
         : TURN.door.afterMetres;
@@ -662,7 +664,9 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   const straight =
     state.trailing && Math.abs(state.round) < 2 ? state.back : roomOn(state, yaw, wanted);
   const room = ask.his ? straight : inPast(state, ask, yaw, straight);
-  state.hurry = smooth(1 - room / Math.min(TURN.needs, wanted));
+  const short = smooth(1 - room / Math.min(TURN.needs, wanted));
+  /* With him coming at it there is no time to lose. */
+  state.hurry = short > 0 && comesAt(state) ? 1 : short;
   easeReach(state, room, placed, ask.seconds);
 
   /* The last word, from where he really is: nothing solid in the line, whatever the easings left. */

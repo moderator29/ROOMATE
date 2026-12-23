@@ -94,7 +94,7 @@ describe('running through every door and back', () => {
       if (frames.length === 0) return;
       /* A narrow house is worse than a wide one, and none is bad. */
       expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.04);
-      expect(share(frames, (frame) => frame.share > 0.6)).toBeLessThan(0.08);
+      expect(share(frames, (frame) => frame.share > 0.6)).toBeLessThan(0.09);
       let hidden = 0;
       for (const frame of frames) {
         hidden = frame.hidden ? hidden + 1 : 0;

@@ -66,11 +66,11 @@ export const CUTS: readonly Cut[] = [
     ...told(['M-07', 0.15]),
     titles: [place('Number 14, Market Row', 'Flat 3B. Third floor', 0.3, 3.6)],
   },
-  { shot: 'row', ...told(['M-08', 0]) },
+  { shot: 'row', to: 1.7, ...told(['M-08', 0]) },
   /* The suspects. */
   {
     shot: 'star-owl',
-    ...told(['M-09', 0.2]),
+    ...told(['M-09', 0.95]),
     titles: [name('nightowl', 'The Night Owl', 'Awake at four. Useless at ten.', 2.3, 5.4)],
   },
   {

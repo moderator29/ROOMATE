@@ -233,14 +233,6 @@ const FIFTH_BOWL: SceneProp = {
   turn: 20,
 };
 
-/** Theirs are licked clean. */
-const THEIR_BOWLS: readonly SceneProp[] = [
-  { id: 'bowl-1', kind: 'empty-bowl', at: [TABLE.x - 0.34, TABLE.top, TABLE.z - 0.28], turn: 40 },
-  { id: 'bowl-2', kind: 'empty-bowl', at: [TABLE.x + 0.36, TABLE.top, TABLE.z - 0.28], turn: 110 },
-  { id: 'bowl-3', kind: 'empty-bowl', at: [TABLE.x - 0.54, TABLE.top, TABLE.z + 0.04], turn: 200 },
-  { id: 'bowl-4', kind: 'empty-bowl', at: [TABLE.x + 0.54, TABLE.top, TABLE.z + 0.04], turn: 300 },
-];
-
 /** When the four of them stop laughing and look at it. */
 const THEY_LOOK = L + 3.6;
 const sits = (
@@ -253,67 +245,91 @@ const sits = (
   id,
   blocking: [
     { from: 0, to: THEY_LOOK, at: where, rest, look: laughsWith, expression },
-    { from: THEY_LOOK, to: 20, at: where, rest, look: at(0, 0.98), expression: 'happy' },
+    { from: THEY_LOOK, to: 20, at: where, rest, look: at(-1.05, 0), expression: 'happy' },
   ],
 });
 
-/** 17. Four of the five chairs are taken. The lens comes down behind the fifth. */
+/*
+ * For the five chairs the table is seen along its length from the living
+ * room: from its long side the lens would stand in the corridor, and the wall
+ * between comes and goes.
+ */
+const HEAD_CHAIR = { at: [TABLE.x - 1.05, 0, TABLE.z], turn: 90 } as const;
+const HEAD: PlanPoint = at(-1.05, 0);
+/** 17. Four of the five chairs are taken. The lens comes in behind the fifth. */
 export const FIVE_CHAIRS = shot('chairs', {
   light: 'evening',
-  redChair: FIFTH_CHAIR,
+  ceiling: true,
+  redChair: HEAD_CHAIR,
   /* They look, and half a second later so does the light. */
-  spot: {
-    at: [TABLE.x, TABLE.z + 0.98],
-    from: THEY_LOOK + 0.9,
-    to: THEY_LOOK + 2.1,
-    intensity: 26,
-  },
+  spot: { at: HEAD, from: THEY_LOOK + 0.9, to: THEY_LOOK + 2.1, intensity: 26 },
   scene: {
     seconds: L + 7.4,
     hour: 23.5,
-    struck: [
-      ...EVERY_CHAIR,
-      'dumbbell-living',
-      'mirror-dining',
-      'sconce-bed-b',
-      'aircon-bedroom-b',
-    ],
+    struck: [...EVERY_CHAIR, 'dumbbell-living', 'pouf-blue-living'],
     dressing: [
-      chair('seat-1', TABLE.x - 0.42, TABLE.z - 0.72, 0),
-      chair('seat-2', TABLE.x + 0.42, TABLE.z - 0.72, 0),
-      chair('seat-3', TABLE.x - 1.02, TABLE.z, 58),
-      chair('seat-4', TABLE.x + 1.02, TABLE.z, 302),
+      chair('seat-1', TABLE.x - 0.36, TABLE.z - 0.72, 0),
+      chair('seat-2', TABLE.x + 0.46, TABLE.z - 0.72, 0),
+      chair('seat-3', TABLE.x + 1.05, TABLE.z, 270),
+      chair('seat-4', TABLE.x + 0.1, TABLE.z + 0.72, 180),
     ],
-    props: [NEW_BOX, FIFTH_BOWL, ...THEIR_BOWLS],
+    props: [
+      { ...NEW_BOX, at: [TABLE.x - 0.4, TABLE.top, TABLE.z - 0.1], turn: -98 },
+      { ...FIFTH_BOWL, at: [TABLE.x - 0.46, TABLE.top, TABLE.z + 0.2] },
+      {
+        id: 'bowl-1',
+        kind: 'empty-bowl',
+        at: [TABLE.x - 0.1, TABLE.top, TABLE.z - 0.28],
+        turn: 40,
+      },
+      {
+        id: 'bowl-2',
+        kind: 'empty-bowl',
+        at: [TABLE.x + 0.42, TABLE.top, TABLE.z - 0.26],
+        turn: 110,
+      },
+      {
+        id: 'bowl-3',
+        kind: 'empty-bowl',
+        at: [TABLE.x + 0.54, TABLE.top, TABLE.z + 0.04],
+        turn: 200,
+      },
+      {
+        id: 'bowl-4',
+        kind: 'empty-bowl',
+        at: [TABLE.x + 0.14, TABLE.top, TABLE.z + 0.28],
+        turn: 300,
+      },
+    ],
     cast: [
-      sits('billpayer', 'seat-1', at(-0.42, -0.72), 'boss', 'happy'),
-      sits('bosslady', 'seat-2', at(0.42, -0.72), 'freeloader', 'giggle'),
-      sits('boss', 'seat-3', at(-1.02, 0), 'bosslady', 'laughing'),
-      sits('freeloader', 'seat-4', at(1.02, 0), 'billpayer', 'happy'),
+      sits('billpayer', 'seat-1', at(-0.36, -0.72), 'boss', 'happy'),
+      sits('bosslady', 'seat-2', at(0.46, -0.72), 'freeloader', 'giggle'),
+      sits('boss', 'seat-3', at(1.05, 0), 'bosslady', 'happy'),
+      sits('freeloader', 'seat-4', at(0.1, 0.72), 'billpayer', 'happy'),
     ],
     camera: [
       {
         t: 0,
-        target: [TABLE.x, 0.62, TABLE.z + 0.2],
-        azimuth: 26,
-        pitch: 24,
+        target: [TABLE.x - 0.05, 0.62, TABLE.z],
+        azimuth: -112,
+        pitch: 22,
         distance: 3.6,
         fov: 40,
       },
       {
         t: L + 1,
-        target: [TABLE.x, 0.62, TABLE.z + 0.2],
-        azimuth: 25,
-        pitch: 24,
+        target: [TABLE.x - 0.05, 0.62, TABLE.z],
+        azimuth: -111,
+        pitch: 22,
         distance: 3.55,
         fov: 40,
       },
       {
         t: L + 7.4,
-        target: [TABLE.x, 0.55, TABLE.z + 0.45],
-        azimuth: 6,
-        pitch: 20,
-        distance: 2.75,
+        target: [TABLE.x - 0.25, 0.6, TABLE.z],
+        azimuth: -98,
+        pitch: 18,
+        distance: 2.8,
         fov: 40,
       },
     ],

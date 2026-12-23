@@ -72,8 +72,8 @@ part of it, and real things inside.
 - **One sign, in its own lettering and material**: enamel, neon, carved, brass, painted on brick. The faces are below.
 - The name on it is the one he chose in Go or on the map, and the only one he sees: readable at 390 x 844.
 - He must recognise inside what he saw at the door: materials and colours come from the place as the game has drawn it.
-- Seen from outside, going in. Polished stylised realism. Nothing paid. No clutter, no floor jokes, no other words. One quiet
-  detail at most.
+- **No words but the sign.** Boards, menus, labels, prices and posters are light, colour and shape: nothing on them can be read.
+- Seen from outside, going in. Polished stylised realism. Nothing paid. No clutter, no floor jokes. One quiet detail at most.
 - People at their own size: `person` gives 1.09 m and the slimmer body the game draws. Leave `tall` alone.
 - Upright first. A phone sees the middle 0.277 of the width: the way in and the name lie inside it. The kit stops a doorway
   that does not.

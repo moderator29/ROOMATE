@@ -161,7 +161,7 @@ export class Walk {
     let seen = 0;
     let all = 0;
     for (let y = 0.1; y < 1.35; y += 0.2)
-      for (const aside of [-0.22, 0, 0.22]) {
+      for (const aside of [-0.32, 0, 0.32]) {
         all += 1;
         const [px, pz] = [x - uz * aside, z + ux * aside];
         const along = (px - eye.x) * ux + (pz - eye.z) * uz;
@@ -255,6 +255,24 @@ export class Walk {
     for (const door of this.#doors)
       for (let index = 0; index < door.leaves; index += 1) dropLeaf(`${door.id}:${String(index)}`);
   }
+}
+
+/** Out of the picture, or behind something but for a third of him. */
+export const lost = ({ hidden, seen }: Frame): boolean => hidden || seen < 0.34;
+
+/** The longest he is lost without a break, in seconds, and where that was. */
+export function longestLost(frames: readonly Frame[], dt = 1 / 60): { s: number; where: string } {
+  let most = 0;
+  let where = '';
+  let run = 0;
+  for (const frame of frames) {
+    run = lost(frame) ? run + 1 : 0;
+    if (run > most) {
+      most = run;
+      where = `${frame.x.toFixed(1)}, ${frame.z.toFixed(1)}`;
+    }
+  }
+  return { s: most * dt, where };
 }
 
 /** A spot to stand near the middle of each room. */

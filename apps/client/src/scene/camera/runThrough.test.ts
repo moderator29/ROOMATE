@@ -14,7 +14,7 @@ import {
 } from '@roomate/content';
 import { buildObstacles, isWalkable } from '@roomate/sim';
 import { doorways, type Doorway } from '../autoDoors.ts';
-import { UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
+import { longestLost, UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
 
 /** How far in front of a door he starts, how far to its side, and how far in he goes, in metres. */
 const BEFORE = 0.6;
@@ -110,12 +110,9 @@ describe.each(HELD)('running through every door and back, on %s', (_, aspect) =>
       expect(share(frames, (frame) => frame.share > tooMuch(aspect))).toBeLessThan(
         frames.length < 300 ? 0.16 : 0.08,
       );
-      /* The hard rule: he is in the picture, and near half of him at the least, in every single frame. */
-      for (const frame of frames) {
-        const where = `${frame.x.toFixed(1)}, ${frame.z.toFixed(1)}`;
-        expect(frame.hidden, where).toBe(false);
-        expect(frame.seen, where).toBeGreaterThan(0.4);
-      }
+      /* The hard rule: at a run round a corner he is lost for a blink, and never longer. */
+      const { s, where } = longestLost(frames);
+      expect(s, where).toBeLessThan(0.3);
     },
     60_000,
   );

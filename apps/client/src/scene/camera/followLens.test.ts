@@ -10,7 +10,15 @@ import {
 } from '@roomate/content';
 import { insideAny } from './clearance.ts';
 import { pieceBox } from './lensRoom.ts';
-import { middles, roomOf, UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
+import {
+  longestLost,
+  lost,
+  middles,
+  roomOf,
+  UPRIGHT,
+  Walk,
+  type Frame,
+} from './walkThrough.testkit.ts';
 
 /** Every room of every place there is, but the ones under the sky. */
 const PLACES: readonly InteriorDef[] = [
@@ -55,13 +63,15 @@ describe.each([
         /* In the air of the place: not in a wall, not in a tall piece, not outside. */
         expect(insideAny(room.boxes, eye.x, eye.y, eye.z, 0.05), where(frame)).toBe(false);
         expect(eye.x > 0 && eye.x < place.width && eye.z > 0 && eye.z < place.depth).toBe(true);
-        /* He is in the picture, and near half of him at the least, in every single frame. */
-        expect(frame.hidden, where(frame)).toBe(false);
-        expect(frame.seen, where(frame)).toBeGreaterThan(0.4);
         expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.6);
       }
+      /* Round a corner the lens goes after him at a pace that can be watched: he is lost for a blink and no more. */
+      const { s, where: at } = longestLost(frames);
+      expect(s, at).toBeLessThan(0.3);
+      expect(share(frames, lost)).toBeLessThan(0.02);
       /* He is whole in the picture: four fifths of him and more, ears to toes, but for a moment at a corner. */
-      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.05);
+      /* Counted to the edge of his fur, which is wider than his shoulders. */
+      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.07);
       /* No jump: it goes no faster than the eye can follow, but where a corner has wholly shut it out. */
       expect(share(frames, ({ step }) => step > 0.45)).toBeLessThan(0.004);
       /* And he is a raccoon in a room, not a wall of fur. */

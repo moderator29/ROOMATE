@@ -24,7 +24,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
@@ -34,8 +34,9 @@ import { finish, lay } from './mix.ts';
 import { roughPiece, stillsOf } from './rough.ts';
 import { sheets } from './sheet.ts';
 import { FPS, type Caption, type FilmShot } from './shot.ts';
+import { builds, readSlip } from './slip.ts';
 import type { Size } from './studio.ts';
-import { FFMPEG, framesIn, takeFaults } from './verdict.ts';
+import { faults, FFMPEG, framesIn, looksOf } from './verdict.ts';
 import { Words } from './words.ts';
 
 /** Seconds a caption takes to come and go, and a title. */
@@ -78,14 +79,17 @@ const fit = `${String(size.width)}:${String(size.height)}`;
 const edit = await editFrom(asked);
 const { list, end } = pieces(edit);
 const notes = new Set<string>();
+const used = new Set<string>();
 
 /** The take a shot is cut from, and whether it was filmed in this framing. */
 function takeOf(shot: string, tall: boolean): { file: string; own: boolean } {
   const own = join(tall ? `${takes}-upright` : takes, `${shot}.mp4`);
-  if (existsSync(own)) return { file: own, own: true };
   const wide = join(takes, `${shot}.mp4`);
-  if (tall && existsSync(wide)) return { file: wide, own: false };
-  throw new Error(`No take of ${shot} in ${takes}${tall ? ' or its -upright' : ''}`);
+  const file = [own, ...(tall ? [wide] : [])].find((one) => existsSync(one));
+  if (file === undefined)
+    throw new Error(`No take of ${shot} in ${takes}${tall ? ' or its -upright' : ''}`);
+  used.add(file);
+  return { file, own: file === own };
 }
 
 function shotCalled(id: string): FilmShot | undefined {
@@ -164,12 +168,6 @@ function cutPiece(piece: Piece, file: string): void {
   if (got !== length)
     throw new Error(`${shot.id}: ${String(got)} frames where ${String(length)} were cut`);
 }
-
-const builds = [takes, `${takes}-upright`]
-  .map((folder) => join(folder, 'BUILD'))
-  .filter((file) => existsSync(file))
-  .map((file) => readFileSync(file, 'utf8'));
-if (new Set(builds).size > 1) throw new Error('The wide and the upright takes are of two builds.');
 
 const dir = mkdtempSync(join(tmpdir(), 'roomate-join-'));
 const words = await Words.open(size);
@@ -266,9 +264,10 @@ try {
     );
     if (!fine) process.exitCode = 1;
   }
+  for (const line of builds([...used].map(readSlip))) console.log(`BUILD ${line}`);
   for (const note of notes) console.log(`NOTE ${note}`);
   /* Prints and the end card hold still on purpose, so standing still is asked of the takes, not of the film. */
-  for (const fault of takeFaults(out, total, true)) console.log(`PICTURE ${fault}`);
+  for (const fault of faults(looksOf(out), total, true)) console.log(`PICTURE ${fault}`);
   const joins = [...list.slice(1).map((p) => p.at + p.melt), end];
   sheets(
     out,

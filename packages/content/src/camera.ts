@@ -947,6 +947,8 @@ export const CAMERA_FOLLOW = {
     visible: 18,
     /** No way to it at all but through him, who is this broad to the lens, in metres from his middle. */
     route: 0.8,
+    /** A wall between it and where the lens is: it would lose him on the way round. */
+    around: 0.6,
     broad: 0.6,
     leaves: 0.5,
     legs: 0.4,

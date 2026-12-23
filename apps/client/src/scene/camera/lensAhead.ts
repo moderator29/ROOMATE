@@ -87,6 +87,7 @@ export function lookAhead(
     turn,
     visible,
     route,
+    around,
     person,
     stray,
     change,
@@ -94,6 +95,8 @@ export function lookAhead(
     metres,
   } = CAMERA_FOLLOW.ahead;
   let flooded = false;
+  /** It has him now. */
+  const has = seesPast(boxes, him.x, him.y, him.z, eye.x, eye.y, eye.z);
   /* What is cheap to know first: a spot that is no better by that is not looked at further. */
   const cost = (x: number, z: number, best: number): number => {
     /* By the time it is there he has gone on: how near he is now counts less. */
@@ -115,6 +118,9 @@ export function lookAhead(
     /* Behind a counter or a parapet it has his head and no more. */
     if (!seesPast(boxes, soon.x, soon.y - LEGS, soon.z, x, eye.y, z)) sum += legs;
     if (sum >= best || sum <= own) return sum;
+    /* A wall between here and there: while it goes round, by another door, it would lose him. */
+    if (has && !seesPast(boxes, eye.x, eye.y, eye.z, x, eye.y, z)) sum += around;
+    if (sum >= best) return sum;
     if (!flooded) floodFrom(boxes, eye, him, soon, 0.06, broad);
     flooded = true;
     /* Not through him: past him in a doorway there is no way. */

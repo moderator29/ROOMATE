@@ -14,11 +14,15 @@
 
 import { FACE_DRAW } from '@roomate/content';
 import { LASH_COLOUR, LID_COLOUR, LID_COVER } from './lidRule.ts';
+import { BEHIND_LENS } from './lensDepth.ts';
 
 /** Uniforms the shader reads. Values are written each frame by `faceDriver.ts`. */
 export const FACE_UNIFORM_NAMES = [
   'roomateFaceEye',
   'roomateFaceLens',
+  'roomateFaceDeepA',
+  'roomateFaceDeepB',
+  'roomateFaceRim',
   'roomateFaceBrow',
   'roomateFaceMouth',
   'roomateFaceStyle',
@@ -55,6 +59,9 @@ varying vec3 vRoomateFace;
 varying float vRoomateMask;
 uniform vec4 roomateFaceEye;      // x, y, rx, ry
 uniform vec4 roomateFaceLens;     // x, y, rx, ry
+uniform vec4 roomateFaceDeepA;    // the plane of the lens at +x, how far behind it is bare (lensDepth)
+uniform vec4 roomateFaceDeepB;    // the same at -x
+uniform vec4 roomateFaceRim;      // over these heights the eye is on the fur: +x, -x
 uniform vec4 roomateFaceBrow;     // x, y, length, thickness
 uniform vec4 roomateFaceMouth;    // y, halfWidth, nose y, nose ry
 uniform vec4 roomateFaceStyle;    // eye style (0 open, 1 tinted, 2 hidden), lens show, on (2 with lashes), nose rx
@@ -311,6 +318,8 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float tinted = min(roomateFaceStyle.x, 1.0);
     float hidden = step(1.5, roomateFaceStyle.x);
     float overFrame = step(0.01, peer) * smoothstep(lensTop - 0.003, lensTop + 0.003, p.y);
+    // On the lens and on the fur behind it, he had two pairs of eyes from above: the lens keeps them.${BEHIND_LENS}
+    float eyeMask = mask * (1.0 - behindLens * (1.0 - overFrame));
     // Cover the painted eye: the mask fur, or the lens; over the frame it is always fur.
     // The lift is a blink's: it goes as the lid closes, so a lid held shut is the mask's own
     // colour. Lifted, a shut lid filled a round lens with a pale disc that read as an open eye.
@@ -321,7 +330,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     // there drew a pale ring round a peering eye on a dark mask (the Freeloader, 15 December).
     vec2 painted = vec2(q.x, q.y + rise);
     float cover = roomateCover(roomateEllipse(painted, er * vec2(1.32, 1.5)) + fur * 0.004, px, er.y * 0.2);
-    col = mix(col, under, cover * mask * (1.0 - overFrame));
+    col = mix(col, under, cover * eyeMask * (1.0 - overFrame));
     float wide = max(lid, 1.0);
     float ry = er.y * wide;
     float rx = er.x * (1.0 + (wide - 1.0) * 0.35);
@@ -352,9 +361,9 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     glint *= shown * iris;
     float show = mix(mix(1.0, roomateFaceStyle.y, tinted) * (1.0 - hidden), 1.0, overFrame);
     vec3 drawn = mix(under, eye, show);
-    col = mix(col, drawn, shown * mask);
-    rough = mix(rough, 0.14, shown);
-    roomateGlint += vec3(glint * (0.55 + 0.3 * sparkle) * show * mask);
+    col = mix(col, drawn, shown * eyeMask);
+    rough = mix(rough, 0.14, shown * eyeMask);
+    roomateGlint += vec3(glint * (0.55 + 0.3 * sparkle) * show * eyeMask);
     // Tears (G.x): a wet line along the lower lid, then a drop running down the cheek.
     float tears = roomateFaceG.x * show;
     if (tears > 0.01) {
@@ -364,9 +373,9 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
       float trail = max(abs(dq.x) - rx * 0.06 * tears, max(dq.y, -dq.y - ry * 1.8 * fall * tears));
       float bead = length(dq * vec2(1.0, 0.8)) - rx * 0.16 * (0.6 + 0.4 * tears);
       float tearA = max(wet * smoothstep(0.0, 0.4, tears), roomateCover(min(bead, trail), px, 0.0006) * smoothstep(0.25, 0.7, tears));
-      col = mix(col, mix(col, vec3(0.7, 0.88, 1.0), 0.75), tearA * mask);
+      col = mix(col, mix(col, vec3(0.7, 0.88, 1.0), 0.75), tearA * eyeMask);
       rough = mix(rough, 0.06, tearA);
-      roomateGlint += vec3(tearA * mask * 0.12);
+      roomateGlint += vec3(tearA * eyeMask * 0.12);
     }
     // The lash line along the upper lid, flicked out at the outer corner.
     float lash = max(abs(q.y - upper) - ry * 0.12, abs(q.x) - rx * 1.04);
@@ -375,7 +384,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     float lashShow = mix(mix(1.0, roomateFaceStyle.y + 0.2, tinted) * (1.0 - hidden), 1.0, overFrame);
     // A shade off the lid it runs along: darker, or lighter where the mask is too dark to go darker.
     vec3 lashCol = ${LASH_COLOUR.glsl};
-    col = mix(col, mix(lashCol, under, 0.25 * tinted * (1.0 - overFrame)), lashA * mask * lashShow);
+    col = mix(col, mix(lashCol, under, 0.25 * tinted * (1.0 - overFrame)), lashA * eyeMask * lashShow);
     // Lashes (style.z 2): three strokes flicked up and out from the outer half of the lid.
     if (roomateFaceStyle.z > 1.5) {
       float lashes = 1e3;
@@ -390,7 +399,7 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
         float along = clamp(dot(rel, dir), 0.0, ry * (0.34 + 0.12 * t));
         lashes = min(lashes, length(rel - dir * along) - ry * (0.075 - 0.03 * along / ry));
       }
-      col = mix(col, vec3(0.05, 0.04, 0.04), roomateCover(lashes, px, 0.0006) * mask * lashShow);
+      col = mix(col, vec3(0.05, 0.04, 0.04), roomateCover(lashes, px, 0.0006) * eyeMask * lashShow);
     }
   }
 

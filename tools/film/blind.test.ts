@@ -15,6 +15,9 @@ class Fake {
   viewport(_x: number, _y: number, _w: number, _h: number): void {
     /* As above. */
   }
+  blitFramebuffer(..._box: number[]): void {
+    this.painted += 1;
+  }
   drawElements(): void {
     this.painted += 1;
   }
@@ -26,7 +29,7 @@ describe('frames nobody sees', () => {
   let gl: Fake;
   beforeEach(() => {
     class Context extends Fake {}
-    for (const name of ['bindFramebuffer', 'viewport', 'drawElements'] as const)
+    for (const name of ['bindFramebuffer', 'viewport', 'drawElements', 'blitFramebuffer'] as const)
       Object.defineProperty(Context.prototype, name, {
         value: (Fake.prototype as unknown as Record<string, unknown>)[name],
         writable: true,
@@ -53,6 +56,16 @@ describe('frames nobody sees', () => {
     expect(into({}, 2048, 2048)).toBe(1);
     expect(into({}, 256, 256)).toBe(1);
     expect(into({}, 48, 32)).toBe(1);
+  });
+  it('copy the kept shadows, not the smoothed picture', () => {
+    gl.bindFramebuffer(FRAMEBUFFER, {});
+    const copied = (width: number, height: number): number => {
+      const before = gl.painted;
+      gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height);
+      return gl.painted - before;
+    };
+    expect(copied(320, 180)).toBe(0);
+    expect(copied(2048, 2048)).toBe(1);
   });
   it('are not fooled by a buffer bound only to be read', () => {
     into({}, 2048, 2048);

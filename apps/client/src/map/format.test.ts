@@ -1,6 +1,7 @@
 /** The map's words only change when a door does, so that is all it is drawn again for. */
 import { describe, expect, it } from 'vitest';
-import { hoursStep, openingEdges, openingOf, openingWord } from './format.ts';
+import { CLOCK } from '@roomate/content';
+import { hoursStep, mapMinute, openingEdges, openingOf, openingWord } from './format.ts';
 import { openNow } from './live.ts';
 import { REGISTRY } from './registry.ts';
 
@@ -22,5 +23,16 @@ describe('opening hours, a step at a time', () => {
 
   it('has an answer where nothing ever shuts', () => {
     expect(hoursStep([], 700)).toBe(0);
+  });
+});
+
+describe('the minute the map is drawn at', () => {
+  const asleep = { day: CLOCK.startDay, minuteOfDay: 0 };
+  it('is the hour a day begins at until the game runs', () => {
+    expect(mapMinute(asleep, null)).toBe(CLOCK.startHour * 60);
+  });
+  it('is the hour a developer asks for, but never over a running clock', () => {
+    expect(mapMinute(asleep, 15.2)).toBe(912);
+    expect(mapMinute({ day: CLOCK.startDay, minuteOfDay: 600 }, 23)).toBe(600);
   });
 });

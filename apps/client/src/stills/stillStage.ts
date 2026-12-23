@@ -131,6 +131,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** Where each staged raccoon's face is in the frame, in shares of it: its middle, and how far it reaches up and down. */
+      faces: () => { id: string; x: number; y: number; r: number }[];
       /** How far along the game's own world is; `ready` once two real frames are drawn. */
       world: () => WorldStage;
       /** Shader programs the renderer has built, and how many of the cast have arrived. */

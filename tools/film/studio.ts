@@ -46,6 +46,14 @@ export function plain(shot: FilmShot, upright: boolean): PlainShot {
   };
 }
 
+/** A staged face in shares of the frame; `r` is a share of its height. */
+export interface Face {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+}
+
 type Stage = typeof globalThis & {
   __filmStep?: (ms: number) => void;
   __filmBlind?: boolean;
@@ -59,12 +67,13 @@ type Stage = typeof globalThis & {
   roomateWorldCovered?: () => boolean;
   roomateFilmStart?: (fromMs?: number) => void;
   /** The game's own count behind `debug=1`: how far along its world is. */
-  __roomatePerf?: { readonly worldStage?: string };
+  __roomatePerf?: { readonly worldStage?: string; readonly nearFadeMin?: number };
   roomateFilm?: { readonly fps?: number; go: (frame: number) => void; busy: () => boolean };
   roomateStill?: {
     set: (spec: StillSpec) => void;
     world: () => string;
     tally: () => { readonly cast: number };
+    faces?: () => Face[];
   };
 };
 
@@ -100,8 +109,13 @@ const ROUND_STILL_MS = 2_000;
 /** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
 const SIGHTED = 3;
 const JPEG = 95;
+/** A body drawn less solid than this has been faded for standing near the lens. */
+const WHOLE = 0.99;
 const HIDE_HTML =
   'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } html, body, body * { background-color: transparent !important; }';
+
+/* This machine has no game server: the chip that says nobody was found is about it, not about the game. */
+const NO_SERVER = '[data-testid="net-here"] { display: none !important; }';
 
 const CHROME = [
   '--no-sandbox',
@@ -163,6 +177,15 @@ export class Studio {
     await this.browser?.close().catch(() => undefined);
     this.browser = null;
     this.place = null;
+  }
+
+  /** Where the staged faces are in the frame just drawn. */
+  async faces(): Promise<readonly Face[]> {
+    return (
+      (await this.place?.page.evaluate(
+        () => (globalThis as Stage).roomateStill?.faces?.() ?? [],
+      )) ?? []
+    );
   }
 
   /** What went wrong in the page, for the log. */
@@ -233,6 +256,15 @@ export class Studio {
         throw new Error(
           `${shot.id}: a picture of ${String(got.width)}x${String(got.height)} where ${String(size.width)}x${String(size.height)} was asked`,
         );
+      const solid = await page.evaluate(
+        () => (globalThis as Stage).__roomatePerf?.nearFadeMin ?? 1,
+      );
+      if (solid < WHOLE) {
+        /* Nobody is ever half there on film: he stands elsewhere, or the lens does. */
+        const said = `${shot.id}: somebody is see-through (${solid.toFixed(2)}) at ${(wanted / FPS).toFixed(2)} s`;
+        if (exact) throw new Error(said);
+        console.log(`  GHOST ${said}`);
+      }
       next = wanted + 1;
       if (this.times.frames.length === 0) this.times.lead = (Date.now() - ready) / 1000;
       this.times.frames.push((Date.now() - from) / 1000);
@@ -361,6 +393,8 @@ export class Studio {
           });
         }
         if (first !== null) film?.go((first + at / 24) * (film.fps ?? 30));
+        /* Nothing is laid on the screen either; touches still land on what is there. */
+        document.documentElement.style.opacity = unseen ? '0' : '';
         g.__filmBlind = unseen;
         g.__filmStep?.(ms);
         g.__filmBlind = false;
@@ -453,9 +487,10 @@ export class Studio {
       hasTouch: touch,
       isMobile: touch,
     });
-    const hide = `document.addEventListener('DOMContentLoaded', () => {
+    const style = html ? NO_SERVER : HIDE_HTML;
+    const dress = `document.addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style');
-      style.textContent = ${JSON.stringify(HIDE_HTML)};
+      style.textContent = ${JSON.stringify(style)};
       document.head.appendChild(style);
     });`;
     const scripts = [
@@ -464,7 +499,7 @@ export class Studio {
       `(${takeClock.toString()})(); (${blindDraws.toString()})(); (${handScript.toString()})();`,
       playerScript(shot.player),
       `globalThis.__filmShot = ${JSON.stringify(lensOf(shot))};`,
-      ...(html ? [] : [hide]),
+      dress,
     ];
     for (const content of scripts) await context.addInitScript({ content });
     const page = await context.newPage();

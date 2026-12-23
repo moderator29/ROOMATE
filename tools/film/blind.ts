@@ -50,8 +50,10 @@ export function blindDraws(): void {
     /* Reading from one does not change where the paint goes. */
     if (target !== 0x8ca8) stateOf(context).buffer = buffer !== null && buffer !== undefined;
   });
-  const ofThePicture = (context: WebGL2RenderingContext): boolean => {
-    const { buffer, width, height } = stateOf(context);
+  const ofThePicture = (
+    context: WebGL2RenderingContext,
+    { buffer, width, height } = stateOf(context),
+  ): boolean => {
     if (!buffer) return true;
     for (let part = 1; part <= 64; part *= 2)
       if (
@@ -75,6 +77,25 @@ export function blindDraws(): void {
       return draw.apply(this, args);
     };
   }
+  const clear = gl['clear'];
+  if (clear !== undefined)
+    gl['clear'] = function (...args) {
+      if (page.__filmBlind === true && ofThePicture(this)) return undefined;
+      return clear.apply(this, args);
+    };
+  /* The smoothed picture is copied down once a frame; so are the kept shadows, and those stay. */
+  const copy = gl['blitFramebuffer'];
+  if (copy !== undefined)
+    gl['blitFramebuffer'] = function (...args) {
+      const [, , , , x0, y0, x1, y1] = args.map(Number);
+      const box = {
+        buffer: stateOf(this).buffer,
+        width: Math.abs((x1 ?? 0) - (x0 ?? 0)),
+        height: Math.abs((y1 ?? 0) - (y0 ?? 0)),
+      };
+      if (page.__filmBlind === true && ofThePicture(this, box)) return undefined;
+      return copy.apply(this, args);
+    };
 }
 
 /** Frames drawn before the first one kept, for film 1's own renderer. */

@@ -28,7 +28,7 @@ const BULBS: readonly (readonly [ObjectKind, Bulb])[] = [
 
 /** Every light is drawn on every surface, so a home burns no more than this many. */
 const MOST = 6;
-/** Two nearer than this light the same wall: the second stays off, metres. */
+/** Two lamps nearer than this light the same wall: the second stays off, metres. A fire is low and lights the floor, so it puts no lamp out. */
 const APART_M = 2.2;
 
 export function eveningHome(objects: readonly InteriorObjectDef[]): HomeLightLook {
@@ -36,7 +36,13 @@ export function eveningHome(objects: readonly InteriorObjectDef[]): HomeLightLoo
   for (const [kind, { up, ...bulb }] of BULBS) {
     for (const object of objects) {
       if (object.kind !== kind || lit.length >= MOST) continue;
-      if (lit.some(({ at }) => Math.hypot(at.x - object.x, at.z - object.z) < APART_M)) continue;
+      if (
+        lit.some(
+          ({ at }) =>
+            at.kind !== 'fireplace' && Math.hypot(at.x - object.x, at.z - object.z) < APART_M,
+        )
+      )
+        continue;
       const height = (object.elevation ?? 0) + object.height * up;
       /* One lamp throws the shadows: each that does costs a pass of the whole room. */
       const shadows = kind !== 'fireplace' && !lit.some(({ lamp }) => lamp.shadows);

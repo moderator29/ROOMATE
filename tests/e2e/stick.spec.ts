@@ -172,6 +172,12 @@ test('Move: it comes along with the thumb and answers a turn back at once', asyn
   await hand.up();
   expect(await push(page)).toBe(0);
   await expect(page.getByTestId('joystick')).not.toHaveAttribute('data-held');
+  expect(errors).toEqual([]);
+});
+
+test('Move: buttons and the camera keep their own thumbs', async ({ page }) => {
+  const errors = await openFlat(page, {});
+  const hand = await fingers(page);
 
   await test.step('a thumb just off a button is not the stick', async () => {
     await page.evaluate(() => {
@@ -208,6 +214,7 @@ test('Move: it comes along with the thumb and answers a turn back at once', asyn
   /* A roommate may have asked something while no thumb was down. */
   await answerAnyBeat(page);
   await test.step('a button works while the other thumb walks', async () => {
+    const from = { x: 90, y: 600 };
     await hand.down(from);
     await hand.to({ x: from.x, y: from.y - 30 });
     expect(await push(page)).toBeGreaterThan(0.5);
@@ -253,12 +260,14 @@ test('Fixed: it keeps its corner and is pushed from its own centre', async ({ pa
 test('the camera is his while a roommate talks', async ({ page }) => {
   const errors = await openFlat(page, { stickMode: 'fixed' });
   const hand = await fingers(page);
+  /* Whoever asked something on the way in may still have the lens: it goes back first. */
+  await page.waitForTimeout(4000);
   const before = await cameraYaw(page);
   /* Somebody off to the side who never stops talking, by the module the lens reads. */
   await page.evaluate(async (at) => {
     const { speaking } = (await import(at)) as { speaking: object };
     const here = window.__roomatePerf;
-    const fixed = { id: 'bosslady', x: (here?.x ?? 0) + 2.5, z: here?.z ?? 0 };
+    const fixed = { id: 'bosslady', x: here?.x ?? 0, z: (here?.z ?? 0) - 1.5 };
     for (const [key, value] of Object.entries(fixed))
       Object.defineProperty(speaking, key, { get: () => value, set: () => undefined });
   }, '/src/scene/camera/speakerTurn.ts');

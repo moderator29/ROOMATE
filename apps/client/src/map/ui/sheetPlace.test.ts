@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sheetPlace } from './sheetPlace.ts';
 
@@ -14,5 +15,12 @@ describe('where the map sheet opens', () => {
     place.scrolled('place flat-3b', 120);
     expect(place.opensAt('list')).toBe(340);
     expect(place.opensAt('place flat-3b')).toBe(0);
+  });
+});
+
+describe('the card of a place', () => {
+  it('is no wider than the sheet, however long the names in it are', () => {
+    const css = readFileSync(new URL('./CityMap.module.css', import.meta.url), 'utf8');
+    expect(/^\.card \{[^}]*\}/m.exec(css)?.[0]).toContain('grid-template-columns: minmax(0, 1fr)');
   });
 });

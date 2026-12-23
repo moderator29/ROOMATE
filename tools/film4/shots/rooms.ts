@@ -8,7 +8,6 @@ import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
 import { ease, glide, sitting, walk, type ActedShot } from '../shot.ts';
 
 const ROW = 'mainland/riverside/market-row';
-const CLOSE = 'mainland/riverside/larkhill/fern-close';
 
 const room = (place: string, hour: number): Pick<ActedShot, 'stage' | 'page' | 'query'> => ({
   stage: 'acted',
@@ -44,8 +43,8 @@ export const ROOMS: readonly ActedShot[] = [
         contact: true,
         light: { fill: 0.9 },
         cam: glide(
-          { pos: [9.3, 1.5, 11.7], look: [5.1, 0.95, 7.7], fov: 44 },
-          { pos: [8.3, 1.35, 11.3], look: [5.0, 0.88, 7.9], fov: 42 },
+          { pos: [9.3, 1.5, 12.2], look: [4.9, 0.95, 7.9], fov: 44 },
+          { pos: [8.3, 1.35, 12.1], look: [4.8, 0.85, 8.4], fov: 42 },
           t,
           0,
           4.6,
@@ -266,12 +265,13 @@ export const ROOMS: readonly ActedShot[] = [
   {
     /* The Landlord looks up from his ledger. */
     id: 'number-nine',
-    ...room(`${CLOSE}/number-9`, 18.6),
+    stage: 'acted',
+    page: 'stills.html',
+    query: 'set=flat&home=number-9&hour=18.6&outside=winter',
     seconds: 6.4,
     at: (t) => {
       const up = ease(t, 4, 4.5);
       return {
-        alone: true,
         contact: true,
         light: { fill: 0.9 },
         cam: glide(

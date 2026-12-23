@@ -14,6 +14,7 @@ import {
   GLASSHOUSE,
   GLASSHOUSE_PLACE,
   type InteriorDef,
+  LANDLORD_HOME,
   NIGHT_HOME,
   NUMBER_4_GROUND,
   TERN_12A,
@@ -34,6 +35,10 @@ interface FriendsHome {
 const HOMES: Readonly<Record<string, FriendsHome>> = {
   glasshouse: { place: GLASSHOUSE_PLACE, interior: GLASSHOUSE },
   'number-4': { place: NUMBER_4_GROUND, interior: DUPLEX_GROUND },
+  'number-9': {
+    place: 'mainland/riverside/larkhill/fern-close/number-9',
+    interior: LANDLORD_HOME,
+  },
   '12a': { place: TERN_12A, interior: TERN_HOUSE_12A },
 };
 

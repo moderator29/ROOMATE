@@ -24,3 +24,5 @@ Then (the contact address they gave is left out of the repository):
 > "It passed 15,188 automated checks on 23 December" wtf is this you making it sound like it's ai that build it remove everything that sounds the vibes or flow that ai did it or test run etc and also bro make it clean from the start it's just like I'm reading a landing page this is for business the first 5-6 pages should be about the main points the investments and the talks then other stuffs and mixed you get make it attention flow and that investors would understand asap and send it as a pdf okay or docs I can save to my phone directly from here in chat okay clean High and understand the flow and vibes
 
 > Hope no free in browser stuffs or related in this investment proposal..
+
+> And after fixing that send it as a save able pdf the updated one and after send the pdf push all work to main... and clean okay ?

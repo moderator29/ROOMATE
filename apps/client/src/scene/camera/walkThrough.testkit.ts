@@ -195,6 +195,7 @@ export class Walk {
       arm: mix(this.#kind.arm, wanted.arm),
       tilt: mix(this.#kind.tilt, wanted.tilt),
       fov: mix(this.#kind.fov, wanted.fov),
+      widest: wanted.widest,
     };
     stepFollow(this.lens, this.room, {
       x,

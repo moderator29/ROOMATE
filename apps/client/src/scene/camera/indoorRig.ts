@@ -57,6 +57,7 @@ export class IndoorRig {
     arm: 1,
     tilt: 0,
     fov: 60,
+    widest: 60,
     handTurn: 0,
     his: false,
     extraTurn: 0,
@@ -143,6 +144,7 @@ export class IndoorRig {
     this.#ask.arm = this.arm * zoomShare(now.zoom, now.rest, now.end) * now.armShare;
     this.#ask.tilt = Math.min(highest, Math.max(lowest, this.tilt + now.orbit.tilt));
     this.#ask.fov = this.#fov;
+    this.#ask.widest = wanted.widest;
   }
 }
 

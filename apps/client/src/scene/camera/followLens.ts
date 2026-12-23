@@ -37,6 +37,8 @@ export interface FollowAsk {
   arm: number;
   tilt: number;
   fov: number;
+  /** The lens when it is held right in. */
+  widest: number;
   /** Degrees the player's own hand has turned it since the last frame, and whether it is his now. */
   handTurn: number;
   his: boolean;
@@ -690,7 +692,7 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   state.tight = 1 - Math.min(1, state.reach / Math.max(wanted, 1e-3));
   glide(state, ask, x, y, z, placed);
   lookAt(state, ask.tilt);
-  state.fov = ask.fov + CAMERA_FOLLOW.widens * state.tight;
+  state.fov = ask.fov + (Math.max(ask.fov, ask.widest) - ask.fov) * state.tight;
   state.away = Math.hypot(state.eye.x - ask.x, state.eye.y - chestY, state.eye.z - ask.z);
 }
 
@@ -781,7 +783,8 @@ function easeReach(state: FollowState, room: number, placed: boolean, seconds: n
   }
   state.clearFor += seconds;
   const { outAfterMs, outMs, outTight } = CAMERA_FOLLOW;
-  const over = Math.max(0, 1 - state.reach / TURN.needs);
+  /* He comes at it: it goes back as he comes. */
+  const over = comesAt(state) ? 1 : Math.max(0, 1 - state.reach / TURN.needs);
   if (state.clearFor * 1000 < outAfterMs + (outTight.afterMs - outAfterMs) * over) return;
   const ms = outMs + (outTight.outMs - outMs) * over;
   state.reach += (room - state.reach) * (1 - Math.exp((-seconds * 1000) / ms));

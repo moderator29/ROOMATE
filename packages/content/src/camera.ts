@@ -852,7 +852,7 @@ export const CAMERA_FOLLOW = {
   outAfterMs: 500,
   outMs: 650,
   /** Held right in it does not wait like that: the moment there is room it goes back. */
-  outTight: { afterMs: 0, outMs: 160 },
+  outTight: { afterMs: 0, outMs: 120 },
   /** It is never anywhere at once: how long it takes to a new place, in milliseconds, and the fastest it moves against him, in metres a second. */
   glideMs: 60,
   fastest: 11,
@@ -866,7 +866,7 @@ export const CAMERA_FOLLOW = {
    * and it is never nearer his chest than `nearest`, whatever that takes.
    */
   squeezed: 24,
-  widens: 4,
+  widest: { upright: 88, wide: 78 },
   deadEnd: 1,
   steepest: 40,
   nearest: 0.95,

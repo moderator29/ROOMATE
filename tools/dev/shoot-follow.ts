@@ -160,11 +160,15 @@ const picture = async (): Promise<void> => {
   shot += 1;
 };
 if (asked[0]?.length === 3) {
-  await page.evaluate(
-    ([x, z, f]) =>
-      (window as unknown as Host).__roomatePlace?.(x ?? 0, z ?? 0, ((f ?? 0) * Math.PI) / 180),
-    [x0, z0, facing0],
-  );
+  /* By way of somewhere else, so the lens is set down behind him as at any arrival. */
+  for (const away of [4, 0]) {
+    await page.evaluate(
+      ([x, z, f]) =>
+        (window as unknown as Host).__roomatePlace?.(x ?? 0, z ?? 0, ((f ?? 0) * Math.PI) / 180),
+      [x0 + away, z0, facing0],
+    );
+    await step(1);
+  }
 }
 await step(30);
 await picture();

@@ -9,7 +9,7 @@ import {
   type InteriorDef,
 } from '@roomate/content';
 import { insideAny } from './clearance.ts';
-import { middles, roomOf, Walk, type Frame } from './walkThrough.testkit.ts';
+import { middles, roomOf, UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
 
 /** Every room of every place there is, but the ones under the sky. */
 const PLACES: readonly InteriorDef[] = [
@@ -23,11 +23,11 @@ const hall = (id: string): InteriorDef => {
 };
 
 /** All round a place and back again, by its own ways. */
-function tour(place: InteriorDef): readonly Frame[] {
+function tour(place: InteriorDef, aspect: number = UPRIGHT): readonly Frame[] {
   const spots = middles(place);
   const walked: Frame[] = [];
   for (const first of spots.slice(0, 2)) {
-    const walk = new Walk(place, { ...first, facing: 0 });
+    const walk = new Walk(place, { ...first, facing: 0 }, aspect);
     for (const { x, z } of [...spots, ...[...spots].reverse()]) walk.to(x, z);
     walk.done();
     walked.push(...walk.frames);
@@ -38,11 +38,14 @@ function tour(place: InteriorDef): readonly Frame[] {
 const share = (frames: readonly Frame[], which: (frame: Frame) => boolean): number =>
   frames.filter(which).length / Math.max(1, frames.length);
 
-describe('the lens follows him through every room and door', () => {
+describe.each([
+  ['upright', UPRIGHT],
+  ['sideways', 844 / 390],
+] as const)('the lens follows him through every room and door, %s', (_, aspect) => {
   it.each(PLACES.map((place) => [place.id, place] as const))(
     '%s',
     (_, place) => {
-      const frames = tour(place);
+      const frames = tour(place, aspect);
       expect(frames.length).toBeGreaterThan(0);
       const room = roomOf(place);
       const where = ({ x, z }: Frame): string => `${place.id} ${x.toFixed(1)}, ${z.toFixed(1)}`;
@@ -64,7 +67,7 @@ describe('the lens follows him through every room and door', () => {
       /* No jump: it goes no faster than the eye can follow, but where a corner has wholly shut it out. */
       expect(share(frames, ({ step }) => step > 0.45)).toBeLessThan(0.004);
       /* And he is a raccoon in a room, not a wall of fur. */
-      expect(share(frames, (frame) => frame.share > 0.65)).toBeLessThan(0.05);
+      expect(share(frames, (frame) => frame.share > (aspect < 1 ? 0.65 : 0.75))).toBeLessThan(0.05);
     },
     60_000,
   );

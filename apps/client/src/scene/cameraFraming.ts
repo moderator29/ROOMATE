@@ -113,10 +113,22 @@ export function followFrame(
   kind: FollowKind,
   aspect: number,
   share: number = CAMERA_FOLLOW.profiles[kind].share,
-): { readonly arm: number; readonly tilt: number; readonly fov: number } {
+): {
+  readonly arm: number;
+  readonly tilt: number;
+  readonly fov: number;
+  /** The lens held in as close as it goes: see `CAMERA_FOLLOW.widest`. */
+  readonly widest: number;
+} {
+  const { widest } = CAMERA_FOLLOW;
   const { upright, wide, tilt } = CAMERA_FOLLOW.profiles[kind];
   const fov = shaped(upright, wide, aspect);
-  return { arm: armForShare(share, tilt, fov), tilt, fov };
+  return {
+    arm: armForShare(share, tilt, fov),
+    tilt,
+    fov,
+    widest: shaped(widest.upright, widest.wide, aspect),
+  };
 }
 
 /** The camera out of doors: a lens and where it stands from the point the scene watches. */

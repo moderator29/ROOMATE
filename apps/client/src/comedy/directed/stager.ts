@@ -46,6 +46,7 @@ export interface ActorState {
   readonly sauce: number;
   readonly crumbs: number;
   readonly chews: boolean;
+  readonly eyes: NonNullable<Blocking['eyes']> | null;
 }
 
 /** Where another raccoon is standing at a time, for `look`. */
@@ -215,6 +216,7 @@ export function stateAt(blocking: readonly Blocking[], time: number, locate: Loc
     sauce: beat.sauce ?? 0,
     crumbs: beat.crumbs ?? 0,
     chews: beat.chews ?? false,
+    eyes: beat.eyes ?? null,
   };
 }
 

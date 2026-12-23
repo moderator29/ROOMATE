@@ -246,6 +246,8 @@ function Actor({
     m.expression = state.expression;
     m.sauce = state.sauce;
     m.crumbs = state.crumbs;
+    m.lookAt =
+      state.eyes === null ? null : { x: state.eyes[0], y: state.eyes[1], z: state.eyes[2] };
     m.talk = state.chews ? chewing(sceneClock.time) : 0;
     m.gesture =
       state.gesture === null

@@ -221,13 +221,15 @@ describe('the room when it is over', () => {
 });
 
 describe('the table it is played on', () => {
-  it('is cleared of what lives on it and of the chairs they stand in, and of nothing else', () => {
+  it('is cleared of what lives on it, the chairs they stand in and the wall that is not drawn, and of nothing else', () => {
     const cleared = clearedForBreakfast(FLAT_3B.objects);
     const gone = FLAT_3B.objects.filter((one) => !cleared.includes(one));
     expect(gone.length).toBeGreaterThan(2);
-    expect(gone.length).toBeLessThan(9);
+    expect(gone.length).toBeLessThan(10);
     for (const one of gone) {
-      expect(['laptop', 'mug', 'bowl', 'books', 'standing-fan', 'chair']).toContain(one.kind);
+      const hung = one.z > TABLE.z + 1.4 && (one.elevation ?? 0) > 1;
+      const kinds = ['laptop', 'mug', 'bowl', 'books', 'standing-fan', 'chair'];
+      expect(hung || kinds.includes(one.kind), one.id).toBe(true);
     }
     expect(cleared).toContain(TABLE);
   });
@@ -235,6 +237,16 @@ describe('the table it is played on', () => {
   it('is left alone in a home with none', () => {
     const bare = FLAT_3B.objects.filter((one) => one.kind !== 'table');
     expect(clearedForBreakfast(bare)).toBe(bare);
+  });
+
+  it('has a face for everybody at every moment: no head is left to its clip', () => {
+    for (const cast of FLATS.slice(0, 4)) {
+      const scenes = [breakfastPlay(cast, TABLE, null), breakfastHomePlay(cast, TABLE)];
+      for (const { scene } of scenes) {
+        for (const { blocking } of scene.cast)
+          expect(blocking.every(({ eyes }) => eyes !== undefined)).toBe(true);
+      }
+    }
   });
 
   it('has nobody standing in it', () => {

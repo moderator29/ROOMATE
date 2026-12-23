@@ -239,6 +239,9 @@ const MARKS: Readonly<Record<BreakfastPart, PlanPoint>> = {
   crumbs: [1, -0.08],
 };
 
+/** Where the accuser is while the lens is on the player: at her own mark she stands across his face. */
+const OUT_OF_HIS_LIGHT: PlanPoint = [0.12, -1.2];
+
 /**
  * Where each is found when the scene is over and the chairs are back: off the
  * table, and nobody between the player and the camera behind him.
@@ -294,9 +297,10 @@ const WAITING: Readonly<Record<BreakfastPart, readonly Waits[]>> = {
     { until: 4, on: 'bowl' },
     { until: BREAKFAST_HOLD_S, on: 'you' },
   ],
+  /* Never at him: from where the lens is, that is a nose in the player's ear. */
   clue: [
-    { until: 5, on: 'table' },
-    { until: BREAKFAST_HOLD_S, on: 'you' },
+    { until: 5, on: 'bowl' },
+    { until: BREAKFAST_HOLD_S, on: 'crumbs' },
   ],
   crumbs: [
     { until: 3, on: 'you' },
@@ -318,6 +322,27 @@ const BREATH_S = 0.3;
 const ALL_EYES_S = 1.2;
 /** The table again, at the very end. */
 const LAST_LOOK_S = 1;
+
+/** Another's face, and the box on the table, over the floor: what a head is turned to. */
+const FACE_M = 1.2;
+const BOX_M = 0.95;
+
+/** How much of a speaker's face is the lens's: the rest is for whoever he says it to. */
+const TO_THE_LENS = 0.55;
+
+type Eyes = NonNullable<Blocking['eyes']>;
+
+/** The one he speaks to and the lens he is filmed through, and his face between the two. */
+function openFace([x, z]: PlanPoint, to: PlanPoint, azimuth: number): Eyes {
+  const far = Math.hypot(to[0] - x, to[1] - z) || 1;
+  const lens = (azimuth * Math.PI) / 180;
+  const share = 1 - TO_THE_LENS;
+  return [
+    x + 2 * (((to[0] - x) / far) * share + Math.sin(lens) * TO_THE_LENS),
+    FACE_M,
+    z + 2 * (((to[1] - z) / far) * share + Math.cos(lens) * TO_THE_LENS),
+  ];
+}
 
 interface Shot {
   readonly azimuth: number;
@@ -368,6 +393,13 @@ export interface BreakfastPlay {
 
 /** Things a table has standing on it, which are put away while the scene is on it. */
 const ON_A_TABLE: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['laptop', 'mug', 'bowl', 'books']);
+/** Hung on the wall that is not drawn, between the table and the lens: with the wall gone it hangs on nothing. */
+const onTheOpenWall = (one: InteriorObjectDef, table: InteriorObjectDef): boolean =>
+  (one.elevation ?? 0) > 1 &&
+  (one.elevation ?? 0) < 2.5 &&
+  Math.abs(one.x - table.x) < 2 &&
+  one.z > table.z + 1.4;
+
 /** Things on the floor by it that somebody would have to stand behind. */
 const IN_THE_WAY: ReadonlySet<ObjectKind> = new Set<ObjectKind>(['standing-fan']);
 
@@ -390,6 +422,7 @@ export function clearedForBreakfast(
     (one) =>
       !(ON_A_TABLE.has(one.kind) && near(one, 1, 0.7)) &&
       !(IN_THE_WAY.has(one.kind) && near(one, 2, 2)) &&
+      !onTheOpenWall(one, table) &&
       !inTheScene(one, table),
   );
 }
@@ -418,8 +451,9 @@ export function breakfastPlay(
   const seconds = rest.length === 0 ? asksAt : (rest.at(-1)?.to_ ?? asksAt) + LAST_LOOK_S;
 
   const at = ([x, z]: PlanPoint): PlanPoint => [table.x + x, table.z + z];
+  const middle: PlanPoint = [table.x, table.z];
   const point = (part: BreakfastPart | 'table'): PlanPoint =>
-    part === 'table' ? [table.x, table.z] : at(MARKS[part]);
+    part === 'table' ? middle : at(MARKS[part]);
   const crumbed = wearsCrumbs(cast);
 
   /** Between the table and the camera: the two at its ends turn three quarters to it. */
@@ -431,19 +465,26 @@ export function breakfastPlay(
     const own = cast[part];
     const beats: Blocking[] = [];
     /* What he is at while somebody else talks. The Bill-Payer writes it all down. */
-    const busy: Partial<Blocking> =
-      part === 'you'
-        ? {}
-        : own === 'billpayer'
-          ? { clip: 'phone-type', held: 'log' }
-          : { clip: 'listen' };
+    const busy: Omit<Partial<Blocking>, 'look'> = part === 'you'
+      ? {}
+      : own === 'billpayer'
+        ? { clip: 'phone-type', held: 'log' }
+        : { clip: 'listen' };
+    /* Moved on the cut, where nobody sees it. */
+    const aside = part === 'accuser' ? { at: at(OUT_OF_HIS_LIGHT) } : {};
     let from = 0;
-    const stand = (to: number, beat: Partial<Blocking>): void => {
+    const stand = (
+      to: number,
+      beat: Omit<Partial<Blocking>, 'look'> & { readonly look: PlanPoint },
+    ): void => {
       if (to <= from) return;
+      const [x, z] = beat.look;
+      const low = beat.look === middle || beat.look === bowl;
       beats.push({
         from,
         to,
         at: point(part),
+        eyes: [x, low ? BOX_M : FACE_M, z],
         ...(own === crumbed ? { crumbs: 1 } : {}),
         ...beat,
       });
@@ -481,6 +522,8 @@ export function breakfastPlay(
       watching = speaks ? towards(line.to) : point(line.part);
       stand(line.to_, {
         look: watching,
+        ...(line.part === 'you' ? aside : {}),
+        ...(speaks ? { eyes: openFace(point(part), watching, ON[part].azimuth) } : {}),
         ...(speaks && (line.clip !== undefined || own !== 'billpayer')
           ? { clip: line.clip ?? 'talk', fallback: 'talk' }
           : part === 'you'
@@ -494,6 +537,7 @@ export function breakfastPlay(
     if (rest.length === 0) {
       for (const { until, on, gesture } of WAITING[part]) {
         stand(asksAt + until, {
+          ...aside,
           look: on === 'bowl' ? bowl : point(on),
           ...(part === 'accuser' ? { clip: 'hands-hips' } : busy),
           expression: part === 'you' ? 'surprised' : part === 'crumbs' ? 'neutral' : 'suspicious',
@@ -684,7 +728,11 @@ export function breakfastHomePlay(
       cast: parts.map((part) => {
         const crumbs = cast[part] === wearsCrumbs(cast) ? { crumbs: 1 } : {};
         const ends = part === 'you' || part === 'crumbs';
-        const stand = { at: at(part), look: ends ? front : middle, ...crumbs };
+        const look = ends ? front : middle;
+        const eyes: Eyes = [look[0], ends ? FACE_M : BOX_M, look[1]];
+        const stand = { at: at(part), look, eyes, ...crumbs };
+        const [sx, sz] = at(line.part);
+        const heard: Eyes = [sx, FACE_M, sz];
         return {
           id: cast[part],
           blocking:
@@ -696,6 +744,7 @@ export function breakfastHomePlay(
                     from: line.from,
                     to: line.to_,
                     look: at('you'),
+                    eyes: openFace(at(part), at('you'), round),
                     clip: line.clip ?? ('talk' as const),
                     fallback: 'talk' as const,
                     ...(line.face === undefined ? {} : { expression: line.face }),
@@ -709,6 +758,7 @@ export function breakfastHomePlay(
                     from: line.from,
                     to: line.to_ - 0.5,
                     look: at(line.part),
+                    eyes: heard,
                     expression: 'neutral' as const,
                   },
                   {
@@ -716,6 +766,7 @@ export function breakfastHomePlay(
                     from: line.to_ - 0.5,
                     to: seconds + 60,
                     look: at(line.part),
+                    eyes: heard,
                     expression: part === 'you' ? ('deadpan' as const) : ('suspicious' as const),
                   },
                 ],

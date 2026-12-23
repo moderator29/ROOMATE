@@ -21,8 +21,11 @@ import {
   type InteriorDef,
   type PlanPoint,
 } from '@roomate/content';
+import { cutaway } from '../../scene/props/materials.ts';
+import { wallFadeUniforms } from '../../scene/camera/wallFade.ts';
 import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { stageCast } from '../directed/stager.ts';
+import { markPlayerModelReady } from '../../perf/playerFirst.ts';
 import { placeComing, roomInSight } from '../../perf/worldLoad.ts';
 import { simHeldNow } from '../../state/pause.ts';
 import { useShowcase, type ShowcaseEnding, type ShowcaseRun } from './useShowcase.ts';
@@ -86,6 +89,12 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
     /* Only a new run starts the clock again: an ending plays on from the question. */
   }, [run]);
 
+  /* The play camera is gone, and so is what it was seeing through to the player: nothing would close it. */
+  useLayoutEffect(() => {
+    wallFadeUniforms.uFadeStrength.value = 0;
+    cutaway.uCutRadius.value = 0;
+  }, [run]);
+
   useFrame((_, delta) => {
     const now = useShowcase.getState();
     if (show === null || now.phase === 'handback') return;
@@ -141,7 +150,10 @@ function CastComing(): null {
     };
   }, []);
   useFrame(() => {
-    if (sceneClock.ready) here.current?.();
+    if (!sceneClock.ready) return;
+    here.current?.();
+    /* One of them is the player: he is in, and the home's dressing may be sent for. */
+    markPlayerModelReady();
   });
   return null;
 }

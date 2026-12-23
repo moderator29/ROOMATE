@@ -41,6 +41,11 @@ export interface Blocking {
   readonly facing?: number;
   /** Stand facing another raccoon (by id) or a point, in place of `facing`. */
   readonly look?: CharacterId | PlanPoint;
+  /**
+   * Where his face is, in metres, when it matters: his head goes there and
+   * stays there, whatever the clip does with it. Left out, it is the clip's.
+   */
+  readonly eyes?: readonly [x: number, y: number, z: number];
   readonly action?: AnimHint;
   /** A performance clip; a raccoon without it plays his action or idle. */
   readonly clip?: CharacterClip;

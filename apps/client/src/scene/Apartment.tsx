@@ -760,6 +760,11 @@ const WholeInterior = memo(function WholeInterior({
     [walls, bounds, style, focusRoom, low, facingCut],
   );
   const cutIds = useMemo(() => new Set(cutWalls.map((wall) => wall.id)), [cutWalls]);
+  /* A wall that is not drawn at all takes its doors with it. */
+  const hung = useMemo(
+    () => (underCeiling ? walls.filter((wall) => !cutIds.has(wall.id)) : walls),
+    [walls, cutIds, underCeiling],
+  );
 
   /** The windows cut through a wall, so the street shows through them. */
   const holes = useMemo(
@@ -925,7 +930,7 @@ const WholeInterior = memo(function WholeInterior({
       <DevHide />
       {focusRef === undefined ? null : (
         <AutoDoors
-          walls={walls}
+          walls={hung}
           cut={cutIds}
           objects={apartment.objects}
           doorHead={heights.doorHead}

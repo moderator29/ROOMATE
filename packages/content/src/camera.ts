@@ -884,6 +884,11 @@ export const CAMERA_FOLLOW = {
   deadEnd: 1,
   steepest: 40,
   nearest: 0.95,
+  /** Nearer than this on the floor plan it is over his head, and moves to at least the second, in metres. */
+  overhead: 0.35,
+  /** It stands this clear of a plant or a chair, and steps out of one this much at a time, in metres. */
+  soft: { clear: 0.14, step: 0.04 },
+  beside: 0.6,
 
   /** Coming round behind him. A room is one place seen from one side: it turns seldom, and once. */
   turn: {

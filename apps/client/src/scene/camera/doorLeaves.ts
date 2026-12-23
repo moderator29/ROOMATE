@@ -33,6 +33,8 @@ export function setLeaf(
   heading: number,
   length: number,
   top: number,
+  /** On its way round, it is no wall to the lens. */
+  swinging = false,
 ): void {
   box.x = x + (Math.sin(heading) * length) / 2;
   box.z = z + (Math.cos(heading) * length) / 2;
@@ -41,6 +43,7 @@ export function setLeaf(
   box.cos = Math.cos(heading);
   box.sin = Math.sin(heading);
   box.top = top;
+  box.off = swinging;
 }
 
 export function doorLeaves(): readonly SolidBox[] {

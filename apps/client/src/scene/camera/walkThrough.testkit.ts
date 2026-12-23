@@ -145,14 +145,7 @@ export class Walk {
         const drawn = this.#drawn.get(id) ?? solidBox(0, 0, 0, 0, 0, 0, 0);
         this.#drawn.set(id, drawn);
         setLeaf(drawn, leaf.x, leaf.z, heading, leaf.length, head);
-        setLeaf(
-          hangLeaf(id),
-          leaf.x,
-          leaf.z,
-          heading,
-          leaf.length,
-          solidToTheLens(swing) ? head : 0,
-        );
+        setLeaf(hangLeaf(id), leaf.x, leaf.z, heading, leaf.length, head, !solidToTheLens(swing));
       }
     }
   }

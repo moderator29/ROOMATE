@@ -20,6 +20,8 @@ const DEG = Math.PI / 180;
 
 export interface LensRoom {
   readonly boxes: readonly SolidBox[];
+  /** Everything the lens looks past or over, a plant, a chair, a table: it stands behind them and never in them. */
+  readonly soft: readonly SolidBox[];
   /** Thin things as tall as he is: a standing fan, a floor lamp. Nothing to stop the lens, and not to stand across him. */
   readonly posts: readonly SolidBox[];
   /** Lamps and fans hung from the ceiling: the lens goes under them. */
@@ -92,6 +94,15 @@ const POSTS: ReadonlySet<InteriorObjectDef['kind']> = new Set<InteriorObjectDef[
 const isPost = ({ kind, height, elevation = 0 }: InteriorObjectDef): boolean =>
   POSTS.has(kind) && elevation < 0.1 && height > LOOKED_OVER;
 
+/** Flat on the floor or on a wall, or high overhead, there is nothing to stand in. */
+const isSoft = (object: InteriorObjectDef): boolean => {
+  const { kind, height, width, depth, elevation = 0 } = object;
+  if (kind === 'door' || kind === 'staff' || HUNG.has(kind)) return false;
+  return (
+    height > 0.3 && Math.min(width, depth) > 0.12 && elevation < 2 && pieceBox(object) === null
+  );
+};
+
 function boxOf(object: InteriorObjectDef): SolidBox {
   const base = object.elevation ?? 0;
   return solidBox(
@@ -155,6 +166,7 @@ export function lensRoom(place: LensPlace): LensRoom {
   }
   return {
     boxes,
+    soft: place.objects.filter(isSoft).map(boxOf),
     posts: place.objects.filter(isPost).map(boxOf),
     hung: place.objects.filter(({ kind }) => HUNG.has(kind)).map(boxOf),
     rooms: place.rooms,

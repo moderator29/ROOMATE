@@ -123,7 +123,8 @@ export function AutoDoors({
           leaf.z,
           leaf.heading + angle,
           leaf.length,
-          solidToTheLens(swing) ? doorHead : 0,
+          doorHead,
+          !solidToTheLens(swing),
         );
       });
     }

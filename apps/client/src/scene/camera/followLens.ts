@@ -155,12 +155,19 @@ const near: SolidBox[] = [];
 const ways = new Float32Array(WAYS);
 const now = new Float32Array(WAYS);
 
-function gatherFrom(boxes: readonly SolidBox[], x: number, z: number, within: number): void {
+function gatherFrom(
+  boxes: readonly SolidBox[],
+  x: number,
+  z: number,
+  within: number,
+  swinging = false,
+): void {
   for (let i = 0; i < boxes.length; i += 1) {
     const box = boxes[i];
-    if (box === undefined || box.top <= 0) continue;
+    if (box === undefined || (box.off === true && !swinging)) continue;
     const reach = within + box.halfWidth + box.halfDepth;
-    if (Math.abs(box.x - x) < reach && Math.abs(box.z - z) < reach) near.push(box);
+    if (Math.abs(box.x - x) < reach && Math.abs(box.z - z) < reach)
+      near.push(box.off === true ? { ...box, off: false } : box);
   }
 }
 
@@ -561,7 +568,8 @@ function goRound(state: FollowState, ask: FollowAsk, wanted: number, placed: boo
   let turn = 0;
   if (!ask.his) {
     const yaw = state.yaw + ask.extraTurn;
-    const arm = state.trailing ? state.back : state.reach;
+    /* The arm there is room for, not the one it has: come in past somebody, it would swing back into them. */
+    const arm = state.trailing ? state.back : roomOn(state, yaw, wanted);
     /* In passing they may cross him; where he stops they may not. */
     const stands = state.still * 1000 > stillMs;
     const furthest = stands ? mostStill : most;
@@ -692,7 +700,8 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   const wanted = Math.cos(ask.tilt * DEG) * ask.arm;
   near.length = 0;
   gatherFrom(place.boxes, ask.x, ask.z, wanted + 1.5);
-  gatherFrom(doorLeaves(), ask.x, ask.z, wanted + 1.5);
+  /* Put down beside a door that is on its way open, it is not put behind the leaf. */
+  gatherFrom(doorLeaves(), ask.x, ask.z, wanted + 1.5, placed);
   const ceiling = ceilingAt(place.rooms, ask.x, ask.z, place.ceiling) - CAMERA_FOLLOW.underCeiling;
   const height = Math.min(ceiling, state.y + riseAt(wanted, wanted, ask.tilt));
 
@@ -761,6 +770,7 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   state.tight = 1 - Math.min(1, state.reach / Math.max(wanted, 1e-3));
   glide(state, ask, x, y, z, placed);
   if (!ask.his) keepInSight(state, x, z, wanted, ask.tilt);
+  stepOut(state, place.soft);
   lookAt(state, ask.tilt, ask.leans);
   state.away = Math.hypot(state.eye.x - ask.x, state.eye.y - chestY, state.eye.z - ask.z);
   /* Held in close it sees as much wider as he needs to leave some of the picture to the room. */
@@ -870,7 +880,9 @@ const LINING = 0.02;
  */
 function keepInSight(state: FollowState, x: number, z: number, wanted: number, tilt: number): void {
   const { eye } = state;
-  if (wholeFrom(state, eye.x, eye.y, eye.z)) return;
+  /* Right over his head is no place to see him from either. */
+  const over = Math.hypot(eye.x - state.x, eye.z - state.z) < CAMERA_FOLLOW.overhead;
+  if (!over && wholeFrom(state, eye.x, eye.y, eye.z)) return;
   const [fromX, fromZ] = [eye.x, eye.z];
   for (const straight of [true, false])
     for (let ring = 0.06; ring < 2.6; ring *= 1.35) {
@@ -880,7 +892,7 @@ function keepInSight(state: FollowState, x: number, z: number, wanted: number, t
         const cz = fromZ + Math.cos(i * STEP * DEG) * ring;
         const flat = Math.hypot(cx - state.x, cz - state.z);
         const far = Math.hypot(cx - x, cz - z);
-        if (flat < 0.7 || flat > wanted || far >= least) continue;
+        if (flat < CAMERA_FOLLOW.beside || flat > wanted || far >= least) continue;
         const cy = state.y + riseAt(flat, wanted, tilt);
         if (insideAny(near, cx, cy, cz, 0.07) || !wholeFrom(state, cx, cy, cz)) continue;
         if (straight && !seesPast(near, fromX, eye.y, fromZ, cx, cy, cz)) continue;
@@ -894,6 +906,27 @@ function keepInSight(state: FollowState, x: number, z: number, wanted: number, t
       }
     }
 }
+
+/** Out of a plant, a chair, whatever low or soft thing the lens has come to stand in: towards him, and over it where he is too near. */
+function stepOut({ eye, x, z }: FollowState, soft: readonly SolidBox[]): void {
+  const { clear, step } = CAMERA_FOLLOW.soft;
+  /* Out of one it may be in the next: round them all until it is in none. */
+  for (let k = 0; k < soft.length * 3; k += 1) {
+    const box = soft[k % soft.length];
+    if (box === undefined) continue;
+    one[0] = box;
+    if (!insideAny(one, eye.x, eye.y, eye.z, clear)) continue;
+    const flat = Math.hypot(x - eye.x, z - eye.z);
+    let went = 0;
+    while (flat - went > CAMERA_FOLLOW.beside && insideAny(one, eye.x, eye.y, eye.z, clear)) {
+      eye.x += ((x - eye.x) / (flat - went)) * step;
+      eye.z += ((z - eye.z) / (flat - went)) * step;
+      went += step;
+    }
+    if (insideAny(one, eye.x, eye.y, eye.z, clear)) eye.y = box.top + clear + 0.01;
+  }
+}
+const one: SolidBox[] = [];
 
 /** In quickly but eased; out only once there has been room for a while, and slowly. */
 function easeReach(state: FollowState, room: number, placed: boolean, seconds: number): void {

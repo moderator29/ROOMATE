@@ -341,7 +341,8 @@ if (vRoomateMask > 0.01 && roomateFaceStyle.z > 0.5) {
     // there drew a pale ring round a peering eye on a dark mask (the Freeloader, 15 December).
     vec2 painted = vec2(q.x, q.y + rise);
     float cover = roomateCover(roomateEllipse(painted, er * vec2(1.32, 1.5)) + fur * 0.004, px, er.y * 0.2);
-    col = mix(col, under, cover * eyeMask * (1.0 - overFrame));
+    // Behind the lens too: his skin came with an eye painted on it, which looked over his glasses once nothing was drawn there.
+    col = mix(col, mix(under, roomateFaceLid, behindLens), cover * mask * (1.0 - overFrame));
     float wide = max(lid, 1.0);
     float ry = er.y * wide;
     float rx = er.x * (1.0 + (wide - 1.0) * 0.35);

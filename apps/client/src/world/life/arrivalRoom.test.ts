@@ -34,6 +34,15 @@ describe('room to arrive in', () => {
     expect(seen(createArrivalRoom(), crowd, 0)).toEqual(['a few steps on']);
   });
 
+  it('never empties the shop he lands at: its keeper and its queue stay', () => {
+    const shop = [at('keeper-mirek', 1.2), at('queue:door-late-shelf:0', 0.8), ...crowd];
+    expect(seen(createArrivalRoom(), shop, 0)).toEqual([
+      'keeper-mirek',
+      'queue:door-late-shelf:0',
+      'a few steps on',
+    ]);
+  });
+
   it('lets them back once he is well away, not in front of him', () => {
     const room = createArrivalRoom();
     seen(room, crowd, 0);

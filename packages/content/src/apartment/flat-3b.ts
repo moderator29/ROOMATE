@@ -14,6 +14,7 @@
  */
 
 import { INTERIOR_KIT } from '../interior/kit.js';
+import { FLAT_LIGHT } from './flatLight.js';
 import type { ApartmentDef } from './types.js';
 import { SCALE } from '../world/scale.js';
 
@@ -62,6 +63,7 @@ export const FLAT_3B: ApartmentDef = {
   name: 'Flat 3B',
   /** The interior kit's home: warm plaster, oak, black-framed glass. */
   style: 'modern-home',
+  light: FLAT_LIGHT,
   /*
    * The bigger plan (founder brief 974a6992, 15 December): the east wing adds a
    * study with a library wall, a roof terrace under a pergola, the Boss

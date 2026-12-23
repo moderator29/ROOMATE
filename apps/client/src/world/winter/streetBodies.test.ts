@@ -87,7 +87,7 @@ async function mountedCrowd(): Promise<Object3D> {
         capacity: 4,
         viewerRef: { current: { x: 0, z: 0 } },
         rolesRef: { current: new Map() },
-        lite: { fromMetres: 20, cell: 0.1 },
+        lite: { fromMetres: 20 },
       }),
     );
     scene = store.getState().scene;

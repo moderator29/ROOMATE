@@ -101,7 +101,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 4,
     vehicleDetail: 0.35,
     towerReliefM: 120,
-    crowdLiteM: 24,
+    crowdLiteM: 20,
   },
   mid: {
     shadows: true,
@@ -119,7 +119,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 8,
     vehicleDetail: 0.55,
     towerReliefM: 200,
-    crowdLiteM: 30,
+    crowdLiteM: 20,
   },
   high: {
     shadows: true,
@@ -137,7 +137,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 16,
     vehicleDetail: 1,
     towerReliefM: Infinity,
-    crowdLiteM: 46,
+    crowdLiteM: 30,
   },
 };
 

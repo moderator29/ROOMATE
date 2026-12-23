@@ -35,7 +35,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
+import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor, type LodBands } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
 import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
@@ -199,7 +199,12 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
  * raccoon's materials are tuned and made his own, with a value that changes
  * when they are (the far meshes copy them).
  */
-export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): void {
+export function useCharacterLods(
+  scene: Object3D,
+  url: string,
+  tuned: unknown,
+  bands: LodBands = BANDS,
+): void {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
   const root = useThree((state) => state.scene);
@@ -240,7 +245,7 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
 
   useFrame(() => {
     scene.getWorldPosition(where);
-    const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, BANDS);
+    const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, bands);
     if (!asked.current && (wanted > 0 || (casts.current && takesShadowOnly(root)))) {
       asked.current = true;
       const [one, two] = characterLodUrls(url);

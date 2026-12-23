@@ -57,6 +57,8 @@ const FASTER = 4.1;
 
 /** On the mole at Gull Point, between two fishing boats, the town behind her. */
 const MOLE = { x: 91.4, y: 0.17, z: -94 } as const;
+/** An evening walk, metres a second. */
+const STROLL = 1.05;
 /** A gap on the floor of the Deep End. */
 const FLOOR = { x: -1.5, y: -1.15, z: -0.4 } as const;
 const MORNING = 0.8;
@@ -204,6 +206,10 @@ export const PLACES: readonly FilmShot[] = [
             clip: 'pose-arms-folded',
             face: t < 3.3 ? 'suspicious' : 'side-eye',
           },
+          /* An evening's walk behind her: two going home, one coming out. */
+          { id: 'cook', x: 87.6, y: 0.17, z: -91.5 + STROLL * t, facing: 2, speed: STROLL },
+          { id: 'nurse', x: 88.4, y: 0.17, z: -91.2 + STROLL * t, facing: -2, speed: STROLL },
+          { id: 'student', x: 89.9, y: 0.17, z: -82 - STROLL * t, facing: 180, speed: STROLL },
         ],
       };
     },

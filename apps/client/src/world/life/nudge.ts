@@ -29,36 +29,51 @@ interface Startle {
 
 type Live = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
 
-/** The patch of road just in front of a vehicle's bumper. */
-interface Bumper {
-  x: number;
-  z: number;
-  fx: number;
-  fz: number;
-  halfLength: number;
-  halfWidth: number;
-  /** Nobody further from the vehicle's middle than this, along x or z, can be in it. */
-  reach: number;
+/** How many numbers a vehicle takes in the flat list below. */
+const STRIDE = 7;
+
+/**
+ * The patch of road in front of each vehicle's bumper, as plain numbers one
+ * after another: middle x and z, the way it points as x and z, half its
+ * length and width, and how far from its middle, along x or z, anybody in
+ * the patch can be. Everybody is asked about every vehicle every frame, and
+ * numbers read off objects that often are litter to be swept up.
+ */
+function writeBumpers(
+  vehicles: readonly CrowdVehicle[],
+  into: Float64Array<ArrayBuffer>,
+): Float64Array<ArrayBuffer> {
+  const out =
+    into.length >= vehicles.length * STRIDE ? into : new Float64Array(vehicles.length * 2 * STRIDE);
+  vehicles.forEach((vehicle, i) => {
+    const halfLength = vehicle.length / 2;
+    const halfWidth = vehicle.width / 2;
+    out[i * STRIDE] = vehicle.x;
+    out[i * STRIDE + 1] = vehicle.z;
+    out[i * STRIDE + 2] = Math.sin(vehicle.facing);
+    out[i * STRIDE + 3] = Math.cos(vehicle.facing);
+    out[i * STRIDE + 4] = halfLength;
+    out[i * STRIDE + 5] = halfWidth;
+    out[i * STRIDE + 6] = halfLength + R.bumperM + halfWidth;
+  });
+  return out;
 }
 
-function setBumper(bumper: Bumper, vehicle: CrowdVehicle): void {
-  bumper.x = vehicle.x;
-  bumper.z = vehicle.z;
-  bumper.fx = Math.sin(vehicle.facing);
-  bumper.fz = Math.cos(vehicle.facing);
-  bumper.halfLength = vehicle.length / 2;
-  bumper.halfWidth = vehicle.width / 2;
-  bumper.reach = bumper.halfLength + R.bumperM + bumper.halfWidth;
-}
-
-/** Whether somebody stands in it. Asked of everybody for every vehicle, so most are answered by the first line. */
-function atBumper(person: CrowdPerson, bumper: Bumper): boolean {
-  const dx = person.x - bumper.x;
-  const dz = person.z - bumper.z;
-  if (Math.abs(dx) > bumper.reach || Math.abs(dz) > bumper.reach) return false;
-  const along = dx * bumper.fx + dz * bumper.fz - bumper.halfLength;
-  const across = Math.abs(dx * bumper.fz - dz * bumper.fx);
-  return along > -0.1 && along < R.bumperM && across < bumper.halfWidth;
+/** Which vehicle somebody standing here is just in front of, or -1. Most are passed over at once. */
+function bumperAt(bumpers: Float64Array, count: number, x: number, z: number): number {
+  for (let i = 0; i < count; i += 1) {
+    const at = i * STRIDE;
+    const dx = x - (bumpers[at] ?? 0);
+    const dz = z - (bumpers[at + 1] ?? 0);
+    const reach = bumpers[at + 6] ?? 0;
+    if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
+    const fx = bumpers[at + 2] ?? 0;
+    const fz = bumpers[at + 3] ?? 0;
+    const along = dx * fx + dz * fz - (bumpers[at + 4] ?? 0);
+    if (along <= -0.1 || along >= R.bumperM) continue;
+    if (Math.abs(dx * fz - dz * fx) < (bumpers[at + 5] ?? 0)) return i;
+  }
+  return -1;
 }
 
 export interface Nudges {
@@ -71,8 +86,7 @@ export function createNudges(): Nudges {
   /** Who has just been nudged, and until when they cannot be again (seconds of `clock`). */
   const rested = new Map<string, number>();
   const drawn = new Map<string, Live>();
-  /** One for each vehicle, used again every frame. */
-  const bumpers: Bumper[] = [];
+  let bumpers = new Float64Array(0);
   let clock = 0;
 
   return {
@@ -88,19 +102,7 @@ export function createNudges(): Nudges {
       }
       for (const [id, until] of rested) if (clock >= until) rested.delete(id);
 
-      bumpers.length = Math.min(bumpers.length, vehicles.length);
-      vehicles.forEach((vehicle, i) => {
-        const bumper = (bumpers[i] ??= {
-          x: 0,
-          z: 0,
-          fx: 0,
-          fz: 0,
-          halfLength: 0,
-          halfWidth: 0,
-          reach: 0,
-        });
-        setBumper(bumper, vehicle);
-      });
+      bumpers = writeBumpers(vehicles, bumpers);
 
       for (let i = 0; i < people.length; i += 1) {
         const person = people[i];
@@ -108,9 +110,10 @@ export function createNudges(): Nudges {
         let s = startled.get(person.id);
         if (s === undefined) {
           if (rested.has(person.id)) continue;
-          const car = bumpers.find((bumper) => atBumper(person, bumper));
-          if (car === undefined) continue;
-          const { fx: ax, fz: az } = car;
+          const car = bumperAt(bumpers, vehicles.length, person.x, person.z);
+          if (car < 0) continue;
+          const ax = bumpers[car * STRIDE + 2] ?? 0;
+          const az = bumpers[car * STRIDE + 3] ?? 0;
           s = { t: 0, ax, az, facing: Math.atan2(-ax, -az), x: person.x, z: person.z };
           startled.set(person.id, s);
         }

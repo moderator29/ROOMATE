@@ -29,6 +29,8 @@ import {
   NoToneMapping,
   type ShaderMaterial,
   type Texture,
+  Vector2,
+  type WebGLRenderer,
 } from 'three';
 import {
   BloomEffect,
@@ -75,6 +77,20 @@ function useOcclusion(wanted: boolean): typeof N8AOPostPass | null {
   return wanted ? pass : null;
 }
 
+const drawn = new Vector2();
+
+/**
+ * A new size or a new pixel ratio resizes the stack in the very frame it is
+ * first drawn at, never rebuilds it. The ratio alone used to pass it by: the
+ * canvas shrank for a slow phone, and the scene was still drawn as large.
+ */
+function fitToCanvas(stack: EffectComposer, gl: WebGLRenderer): void {
+  const { x, y } = gl.getDrawingBufferSize(drawn);
+  if (stack.inputBuffer.width === x && stack.inputBuffer.height === y) return;
+  const size = gl.getSize(drawn);
+  stack.setSize(size.x, size.y);
+}
+
 interface PostStackProps {
   readonly settings: TierSettings;
   /** The grade as a 3D lookup table; without one, the fixed gentle grade. */
@@ -94,7 +110,6 @@ export function PostStack({
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
-  const size = useThree((state) => state.size);
 
   const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
@@ -184,11 +199,6 @@ export function PostStack({
       (glowing.current.luminancePass.fullscreenMaterial as LuminanceMaterial).threshold = glowsFrom;
   });
 
-  /* A resize resizes the stack rather than rebuilding every pass. */
-  useEffect(() => {
-    composer.current?.setSize(size.width, size.height);
-  }, [size]);
-
   /*
    * The whole frame's cost, every pass of it. Three resets its counters on
    * each render call, so with a stack the last pass — one full-screen
@@ -199,6 +209,7 @@ export function PostStack({
     /* Still behind its loading card: `perf/WorldWarmUp.tsx` says when. */
     const stack = composer.current;
     if (stack === null || drawingHeld()) return;
+    fitToCanvas(stack, gl);
     gl.info.autoReset = false;
     gl.info.reset();
     stack.render(delta);

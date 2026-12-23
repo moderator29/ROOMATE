@@ -6,8 +6,18 @@ import { GRAPHICS_TIERS } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
 import { PostStack } from './PostStack.tsx';
 
+/** The canvas's own size in points, as its pixel ratio has it. */
+const canvas = vi.hoisted(() => ({ x: 390, y: 844 }));
+
 /* The library's one behaviour that matters here: a disposed composer has no passes left to draw. */
-const made = vi.hoisted((): { passes: unknown[]; disposed: boolean; rendered: number }[] => []);
+const made = vi.hoisted(
+  (): {
+    passes: unknown[];
+    disposed: boolean;
+    rendered: number;
+    inputBuffer: { width: number };
+  }[] => [],
+);
 vi.mock('postprocessing', () => {
   class Part {
     clearPass = { enabled: true };
@@ -21,7 +31,7 @@ vi.mock('postprocessing', () => {
     passes: unknown[] = [];
     disposed = false;
     rendered = 0;
-    inputBuffer = {};
+    inputBuffer = { width: 0, height: 0 };
     outputBuffer = {};
     constructor() {
       made.push(this);
@@ -30,7 +40,7 @@ vi.mock('postprocessing', () => {
       this.passes.push(pass);
     }
     setSize(): void {
-      /* Nothing to size without a canvas. */
+      this.inputBuffer = { width: canvas.x, height: canvas.y };
     }
     render(): void {
       this.rendered += this.passes.length;
@@ -42,6 +52,7 @@ vi.mock('postprocessing', () => {
   }
   return {
     EffectComposer,
+    Effect: Part,
     BloomEffect: Glow,
     BrightnessContrastEffect: Part,
     EffectPass: Part,
@@ -61,12 +72,16 @@ let root: ReturnType<typeof createRoot>;
 beforeEach(async () => {
   made.length = 0;
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('window', { devicePixelRatio: 1 });
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
   const gl = {
     render: () => undefined,
     setPixelRatio: () => undefined,
+    getPixelRatio: () => 1,
     setSize: () => undefined,
+    getDrawingBufferSize: () => canvas,
+    getSize: () => ({ x: 390, y: 844 }),
     capabilities: { maxSamples: 4 },
     info: { autoReset: true, reset: () => undefined, render: { calls: 0, triangles: 0 } },
     shadowMap: {},
@@ -125,4 +140,20 @@ it('lets go of its composer when it leaves', async () => {
   expect(made.length).toBeGreaterThan(0);
   expect(made.every((composer) => composer.disposed)).toBe(true);
   expect(perfStats.postPasses).toBe(0);
+});
+
+/* The canvas shrank for a slow phone, and the scene was still drawn as large: the saving never came. */
+it('is drawn as small as the canvas from the first frame at a new pixel ratio', async () => {
+  let store: ReturnType<typeof root.render> | undefined;
+  await act(async () => {
+    store = root.render(h(PostStack, { settings: GRAPHICS_TIERS.mid }));
+    await Promise.resolve();
+  });
+  const live = made.find((composer) => !composer.disposed);
+  store?.getState().advance(16);
+  expect(live?.inputBuffer.width).toBe(390);
+  canvas.x = 260;
+  store?.getState().advance(32);
+  expect(live?.inputBuffer.width).toBe(260);
+  canvas.x = 390;
 });

@@ -2,7 +2,7 @@
  * Cuts a finished film from its takes:
  *
  *   npx tsx tools/film/join.ts --edit <edit.ts> --takes <folder of takes> --out <film.mp4>
- *     [--upright] [--plain]
+ *     [--upright] [--plain] [--preset medium]
  *   npx tsx tools/film/join.ts --edit <edit.ts or shots.ts> --stills <folder,folder> --out <film.mp4>
  *
  * Every piece is cut on whole frames and passed on without loss, so a frame
@@ -81,6 +81,8 @@ if (
   throw new Error('--edit <edit.ts> --takes <folder> --out <film.mp4>');
 const takes = resolve(flag('takes') ?? '');
 const out = resolve(flag('out') ?? '');
+/** How hard the last squeeze works: `slow` for a final with time to spare, `medium` is twice as quick. */
+const preset = flag('preset') ?? 'slow';
 const upright = has('upright');
 const long = rough === null ? 1920 : 1280;
 const short = (long / 16) * 9;
@@ -278,7 +280,7 @@ try {
   ffmpeg([
     ...['-f', 'concat', '-safe', '0', '-i', order, ...inputs],
     ...['-filter_complex', graph.join(';'), '-map', '[out]'],
-    ...['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '16'],
+    ...['-c:v', 'libx264', '-profile:v', 'high', '-preset', preset, '-crf', '16'],
     ...['-pix_fmt', 'yuv420p', '-g', '48', '-r', String(FPS), ...BT709],
     ...['-movflags', '+faststart', picture],
   ]);

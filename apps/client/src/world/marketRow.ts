@@ -95,6 +95,7 @@ export const MARKET_ROW_CAMERA_BLOCKERS: readonly CameraBlocker[] = [
     minZ: box.minZ,
     maxZ: box.maxZ,
     top: box.top,
+    base: box.base,
   })),
 ];
 

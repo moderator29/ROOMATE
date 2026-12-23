@@ -17,6 +17,16 @@ interface Stop {
 
 const panelHeight = (): number => PANEL_WIDTH / boardAspect(KERB_BOARD_ROWS);
 
+/** A stop's post, flag and panel as sizes, for the lens to keep clear of. */
+export const KERB_POST = {
+  pole: 0.05,
+  poleHeight: POLE_HEIGHT,
+  panel: { width: PANEL_WIDTH + 0.08, height: panelHeight() + 0.08 },
+  panelY: PANEL_Y,
+  flag: 0.5,
+  flagY: POLE_HEIGHT - 0.22,
+} as const;
+
 function joined(parts: BufferGeometry[]): BufferGeometry {
   const whole = mergeGeometries(parts);
   for (const part of parts) part.dispose();

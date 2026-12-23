@@ -17,6 +17,7 @@ import {
   TRAIN_LINES_LOOP,
   TRAIN_PASSENGERS,
   trainSeatAt,
+  RIDER_LOD_BANDS,
   type CharacterClip,
   type TrainLine,
   type TrainPassenger,
@@ -116,6 +117,7 @@ function Passenger({
       <CharacterRig
         characterId={p.who}
         motion={motion}
+        bands={RIDER_LOD_BANDS}
         carrying={p.holding === undefined ? undefined : [p.holding]}
       />
       {line === null ? null : (

@@ -29,6 +29,12 @@ export const CHARACTER_LOD_BANDS: Readonly<Record<DeviceTier, LodBands>> = {
 };
 
 /**
+ * And for the riders of the train that stops for him: whole from as far off as
+ * a face can be told, so nobody changes behind the glass as it draws up.
+ */
+export const RIDER_LOD_BANDS: LodBands = { lod1M: 21, lod2M: 40, hysteresisM: 1.5 };
+
+/**
  * The same for passers-by, who are eight at a time and nobody's own raccoon:
  * only those at arm's length of the player are drawn in full. The street lens
  * is wide, so at 6 m somebody is about a seventh of an upright phone, and at

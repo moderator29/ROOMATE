@@ -348,6 +348,7 @@ export function TrainRideScene({
             materials={materials}
             tier={tier}
             drive={drive}
+            whole
           />
           <group ref={castGroup}>
             <RideCast secondsRef={secondsRef} insideRef={insideRef} />

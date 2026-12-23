@@ -99,6 +99,7 @@ import type {
   CharacterClip,
   StageClip,
   GestureKind,
+  LodBands,
   Outfit,
   SitClip,
 } from '@roomate/content';
@@ -235,7 +236,10 @@ function GlbRig({
   aside,
   load,
   drawn,
+  bands,
 }: {
+  /** From how far off he is drawn lighter; the usual distances when left out. */
+  readonly bands?: LodBands | undefined;
   /** Where he leaves how he is drawn for a frame: null while there is no body. */
   readonly drawn: { current: ((delta: number) => void) | null };
   /** Where his paws go round what he carries in both arms (`CarriedThing.tsx`), in his own space. */
@@ -482,7 +486,7 @@ function GlbRig({
    * of the materials made his own just above, fetched the first time he
    * stands far enough from the camera to want one.
    */
-  useCharacterLods(scene, url, `${characterId}:${sunburn}`);
+  useCharacterLods(scene, url, `${characterId}:${sunburn}`, bands);
 
   /**
    * One frame of whatever small motion the simulation has this raccoon
@@ -1620,6 +1624,10 @@ export interface CharacterRigProps {
   readonly unseen?: boolean;
   /** His model was asked for after the door had opened, by whoever draws him. */
   readonly late?: boolean;
+  /** From how far off he is drawn lighter; the usual distances when left out. */
+  readonly bands?: LodBands;
+  /** Called once he can be seen, for whoever draws him. */
+  readonly onShown?: () => void;
   /** Whether the player would see him come, where a wall can say so. Left out, whether he is in the picture. */
   readonly inSight?: (camera: Camera) => boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
@@ -1645,6 +1653,8 @@ export function CharacterRig({
   makesWay = false,
   unseen = false,
   late = false,
+  onShown,
+  bands,
   inSight,
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
@@ -2532,12 +2542,13 @@ export function CharacterRig({
           late={late}
           unseen={unseen}
           inSight={inSight}
-          onShown={playerShown}
+          onShown={onShown ?? playerShown}
         >
           <GlbRig
             url={model}
             motion={motion}
             characterId={characterId}
+            bands={bands}
             measured={body !== undefined}
             young={build?.young === true}
             lie={lie}

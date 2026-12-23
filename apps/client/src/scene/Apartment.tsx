@@ -9,7 +9,7 @@
  * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { type Camera, Matrix4 } from 'three';
 import {
@@ -33,7 +33,9 @@ import {
   CUT_SECTION,
   seenFrom,
 } from '@roomate/content';
+import { DressLate } from '../perf/arriveLate.ts';
 import { Scenery } from './props/Prop.tsx';
+import { HouseShaders } from './props/HouseShaders.tsx';
 import { interiorSwap } from './props/swap.ts';
 import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
@@ -651,18 +653,28 @@ export function Apartment({
   ...props
 }: ApartmentProps & { readonly hour?: number }): React.JSX.Element {
   const { apartment, extras, focusRef } = props;
-  if (apartment.shell !== undefined && focusRef !== undefined) {
-    return (
-      <HomeInterior
-        home={apartment}
-        shell={apartment.shell}
-        extras={extras}
-        focusRef={focusRef}
-        hour={hour}
-      />
-    );
-  }
-  return <WholeInterior {...props} />;
+  /*
+   * In play, always: a piece may land after the door in any home, whether it
+   * was left for later or its file was slow.
+   */
+  const arriving = useContext(DressLate);
+  const { shell } = apartment;
+  return (
+    <>
+      {arriving && <HouseShaders />}
+      {shell !== undefined && focusRef !== undefined ? (
+        <HomeInterior
+          home={apartment}
+          shell={shell}
+          extras={extras}
+          focusRef={focusRef}
+          hour={hour}
+        />
+      ) : (
+        <WholeInterior {...props} />
+      )}
+    </>
+  );
 }
 
 /** What hangs from a ceiling, and so goes when the ceilings do. */

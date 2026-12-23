@@ -19,6 +19,7 @@
 
 import type { Page } from '@playwright/test';
 import { flag, has, launch, seedScript } from './browser.ts';
+import { spreadOf } from './frameProfile.ts';
 import { COUNTER } from './glCounter.ts';
 import { tripBuild } from './tripBuild.ts';
 
@@ -85,7 +86,11 @@ const LOOK = `(() => {
 
 async function stand(page: Page, name: string, seconds: number): Promise<number> {
   const there = await page.evaluate<number>(LOOK);
+  await page.evaluate('window.__frameCost.log.length = 0; window.__frameCost.on = true');
   await page.waitForTimeout(seconds * 1000);
+  const drew = await page.evaluate<[number, number][]>(
+    'window.__frameCost.on = false, window.__frameCost.log',
+  );
   const came = await page.evaluate<Came[]>('window.__late.stop = true, window.__late.came');
   const byName = new Map<string, { at: number; away: number; shapes: number }>();
   for (const one of came) {
@@ -95,6 +100,11 @@ async function stand(page: Page, name: string, seconds: number): Promise<number>
   }
   console.log(
     `${name}: ${String(there)} shapes at the door, ${String(byName.size)} came into the picture after`,
+  );
+  const calls = spreadOf(drew.map(([one]) => one).filter((one) => one > 0));
+  const thousands = spreadOf(drew.map(([, one]) => one / 1000).filter((one) => one > 0));
+  console.log(
+    `  draws a frame ${String(calls.middle)}, the most ${String(calls.high)}; thousand triangles ${String(thousands.middle)}, the most ${String(thousands.high)}`,
   );
   const still = flag('stills');
   if (still !== undefined) {

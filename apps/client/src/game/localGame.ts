@@ -9,6 +9,7 @@
  */
 
 import {
+  AI,
   ACTION_COPY,
   type ChoiceKind,
   APPROACH,
@@ -79,6 +80,7 @@ import {
   buildObstacles,
   addMess,
   caughtOut,
+  allBusy,
   clearTheView,
   createAgents,
   firstLens,
@@ -128,7 +130,11 @@ import {
   relationshipWith,
   takePair,
   grimySanityDrain,
+  getOn,
   hoursBetween,
+  layFineGrid,
+  turnedBack,
+  type GettingOn,
   hudMeters,
   interactablesInRange,
   isKitchenItem,
@@ -433,6 +439,8 @@ export interface LocalGameOptions {
    * from its own objects, not the flat's.
    */
   readonly interior?: InteriorDef;
+  /** Whether the household gets on with its day behind the loading door, as it does in play. */
+  readonly getsOn?: boolean;
 }
 
 /** The clip a roommate should be blending to, read from the catalogue. */
@@ -594,6 +602,9 @@ declare global {
   }
 }
 
+/** Milliseconds of a frame behind the loading door spent on the household's day. */
+const GET_AHEAD_MS = 4;
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   /* The place being played: the flat unless the player is somewhere else. */
   const home: InteriorDef = options.interior ?? FLAT_3B;
@@ -666,6 +677,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
   lensStands.live = false;
   let viewKept = true;
+  /* The household living ahead of his clock until the door opens, or null once it need not. */
+  const floor = layFineGrid(home);
+  let ahead: GettingOn | null =
+    options.getsOn === true ? { agents: state.agents, clock: state.clock } : null;
   /* Who is stepping out of the line to him in ordinary play. */
   let leaving = NOBODY_LEAVING;
   let strangers = NO_STRANGERS;
@@ -2151,6 +2166,32 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return step.held;
   }
 
+  /** A little of the household's day behind the door, until everybody is at something and off his line. */
+  function getAhead(): void {
+    if (ahead === null) return;
+    const from = performance.now();
+    /* The floor they will walk on first, a row at a time. */
+    while (performance.now() - from < GET_AHEAD_MS) if (floor.next().done === true) break;
+    const lens = lensStands.live ? lensStands : firstLens(state);
+    const player = { id: 'local', x: state.x, z: state.z };
+    const { household } = state;
+    while (performance.now() - from < GET_AHEAD_MS) {
+      const was = ahead.agents;
+      const next = getOn(ahead, { household, obstacles, apartment: home, player });
+      const kept = keepTheView(was, next.agents, state, lens, seatedAt);
+      ahead = {
+        agents: clearTheView(kept, state, lens, home.spawnPoints, seatedAt),
+        clock: next.clock,
+      };
+      const lived = hoursBetween(state.clock, ahead.clock) * 60;
+      if (!allBusy(ahead.agents) && lived < AI.gettingOn.mostMinutes) continue;
+      state.agents = turnedBack(ahead, state.clock);
+      ahead = null;
+      push();
+      return;
+    }
+  }
+
   function loop(nowMs: number): void {
     if (!running) return;
     frame = requestAnimationFrame(loop);
@@ -2162,8 +2203,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* Under the loading card or the curtain it has not begun: he came home at two, not ten past. */
     if (worldCovered()) {
       leaveAlone();
+      getAhead();
       return;
     }
+    ahead = null;
 
     /* A walk to a job stops where it is while an answer is owed: he slows to a stand. */
     if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();

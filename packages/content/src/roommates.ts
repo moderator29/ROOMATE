@@ -188,6 +188,13 @@ export const GOAL_NEED: Readonly<
 
 /** How the household AI is paced and how strongly each term pulls. */
 export const AI = {
+  /**
+   * How the household gets on with its day behind the loading door
+   * (`packages/sim/src/ai/getOn.ts`): each step's length in seconds, how long
+   * a job must still last in sim minutes, and how far ahead they may live
+   * before he is let in whatever they are at.
+   */
+  gettingOn: { stepSeconds: 0.1, leftMinutes: 5, mostMinutes: 40 },
   /** A raccoon re-decides at least this often, in sim minutes. */
   decisionFloorMinutes: 20,
   /** Two bodies using two things are never nearer than this, in metres: a body is 0.3 round. */

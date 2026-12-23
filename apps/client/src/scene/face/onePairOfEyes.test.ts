@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FACE_RIGS, type CharacterId } from '@roomate/content';
+import { CHARACTERS, FACE_RIGS, LENS_PLANES, type CharacterId } from '@roomate/content';
 import { SkinnedMesh } from 'three';
 import { loadFile } from '../clips/posedBody.testkit.ts';
-import { BEHIND_LENS, behindLens, lensesOf, surfacesUnder } from './lensDepth.ts';
+import { BEHIND_LENS, behindLens, lensesOf } from './lensDepth.ts';
+import { measureLens, surfacesUnder } from './lensMeasure.testkit.ts';
 import { FACE_FRAGMENT_BODY } from './faceShader.ts';
 
 /** Everybody with glasses standing clear of the fur that an eye is drawn on. */
@@ -27,7 +28,7 @@ describe('the eyes he is drawn with', () => {
     scene.traverse((child) => {
       if (!(child instanceof SkinnedMesh)) return;
       const { geometry } = child as SkinnedMesh;
-      const [right, left] = lensesOf(geometry, rig);
+      const [right, left] = lensesOf(who);
       for (const [side, lens] of [
         [1, right],
         [-1, left],
@@ -50,6 +51,25 @@ describe('the eyes he is drawn with', () => {
     expect(on).toBeGreaterThan(30);
     expect(off).toBeGreaterThan(30);
   });
+
+  it('have their lenses where the models have them', async () => {
+    const row = (lens: ReturnType<typeof measureLens>): readonly number[] =>
+      [...lens.plane.toArray(), lens.rim].map((v) => Math.round(v * 1e4) / 1e4);
+    const measured: Record<string, readonly (readonly number[])[]> = {};
+    for (const { id, model } of CHARACTERS) {
+      const rig = FACE_RIGS[id];
+      if (model === null || rig === undefined) continue;
+      const { scene } = await loadFile(model);
+      scene.traverse((child) => {
+        if (!(child instanceof SkinnedMesh)) return;
+        const { geometry } = child as SkinnedMesh;
+        const both = [measureLens(geometry, rig, 1), measureLens(geometry, rig, -1)] as const;
+        if (both.some(({ plane }) => plane.w > 0)) measured[id] = both.map(row);
+      });
+    }
+    /* A new model or a moved eye: put what this prints into `LENS_PLANES`. */
+    expect(LENS_PLANES).toEqual(measured);
+  }, 60_000);
 
   it('are drawn by that rule', () => {
     expect(FACE_FRAGMENT_BODY).toContain(BEHIND_LENS);

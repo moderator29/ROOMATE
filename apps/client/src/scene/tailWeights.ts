@@ -32,6 +32,7 @@
  * shoulders, so cloth hands the head's and the neck's share to the chest.
  */
 
+import { closeHoles } from './closeHoles.ts';
 import {
   BufferAttribute,
   Matrix4,
@@ -551,6 +552,7 @@ function mendingOf(
   /* After the armpits, which are eased as they would be without it. */
   jobs.push(() => {
     if (of === 'body') freeRuff(mesh);
+    if (of === 'body') closeHoles(geometry);
     geometry.getAttribute('skinWeight').needsUpdate = true;
     geometry.getAttribute('skinIndex').needsUpdate = true;
   });

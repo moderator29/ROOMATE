@@ -26,6 +26,12 @@ describe('behind a front door', () => {
     }
   });
 
+  /* A film's set is a copy with things taken out: it had the open street behind its door (23 December). */
+  it('is there for a set made from the home too', () => {
+    const set = { ...FLAT_3B, objects: FLAT_3B.objects.filter(({ kind }) => kind !== 'mug') };
+    expect(doorsOut(set, planBounds(set))).toEqual(doorsOut(FLAT_3B, planBounds(FLAT_3B)));
+  });
+
   it('is never built in front of a room, where it would hide the player', () => {
     for (const interior of Object.values(INTERIORS)) {
       const bounds = planBounds(interior);

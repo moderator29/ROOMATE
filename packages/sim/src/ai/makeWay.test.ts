@@ -10,6 +10,7 @@ import { isWalkable } from '../world/collision.js';
 import { buildObstacles } from '../world/obstacles.js';
 import { createAgents, stepAgents } from './agents.js';
 import type { StagedBody } from './keepApart.js';
+import { findPath, navGridFor } from './navigate.js';
 import { NO_WAY, makeWay, type WayState } from './makeWay.js';
 import type { Agent } from './types.js';
 
@@ -169,6 +170,7 @@ describe('a day in the flat', () => {
       let way = NO_WAY;
       let player: MoverState = { x: 1.5, z: 5.5, facing: 0, speed: 0 };
       let leg = 0;
+      let path: ReturnType<typeof findPath> = [];
       let wait = 0;
       let [beforeS, afterS] = [0, 0];
       const steps = (18 * CLOCK.secondsPerSimHour) / DT;
@@ -176,11 +178,18 @@ describe('a day in the flat', () => {
         const previousClock = clock;
         clock = tickClock(clock, DT);
         const goal = ROUND[leg % ROUND.length] ?? ROUND[0];
-        const [dx, dz] = [goal[0] - player.x, goal[1] - player.z];
+        /* Round the furniture as a player goes, and a stand at the end of each way. */
+        const at = path[0] ?? { x: goal[0], z: goal[1] };
+        const [dx, dz] = [at.x - player.x, at.z - player.z];
         const far = Math.hypot(dx, dz);
         if (far < 0.15) {
-          wait += DT;
-          if (wait > 4) [leg, wait] = [leg + 1, 0];
+          if (path.length > 0) path = path.slice(1);
+          else wait += DT;
+          if (wait > 4) {
+            [leg, wait] = [leg + 1, 0];
+            const [x, z] = ROUND[leg % ROUND.length] ?? ROUND[0];
+            path = findPath(navGridFor(FLAT_3B), player, { x, z });
+          }
         }
         const push = far < 0.15 ? { x: 0, z: 0 } : { x: dx / far, z: dz / far };
         player = stepMovement(player, { ...push, run: false }, DT, OBSTACLES);

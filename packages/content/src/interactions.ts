@@ -98,8 +98,12 @@ export const REST = {
    * the body, so the client works it out from this (`restFit.ts`).
    */
   sitHipShare: 0.1935,
-  /** How far the hip bone stays above the cushion: the backside under it. */
-  sitHipOverSeatM: 0.14,
+  /**
+   * How far the hip bone stays above a firm seat: the backside under it, read
+   * off all twenty on 23 December (0.14 until they were made slimmer, and
+   * everybody was four centimetres off his chair).
+   */
+  sitHipOverSeatM: 0.1,
   /** A resting wrist over the thigh bone: the thigh's own thickness, and the paw's. */
   sitPawOverThighM: 0.12,
   /**
@@ -469,8 +473,7 @@ export const REST = {
     /**
      * His feet (`scene/seatedFeet.ts`). Toes point this share of the way out
      * they were built, and no further than `toesOutMost` degrees. Short legs
-     * hang: not under `fromM` of air, all the way at `fullM`, and toes that
-     * can touch the floor (`toeM` ahead of the ankle) only touch it. Short legs
+     * hang: all the way with `fullM` of air under toes pointed down (`toeM` ahead of the ankle). Short legs
      * have a round belly over them, so the knees part (`apart`) to either side
      * of it and the thighs are seen. Left then right, in degrees: how much higher that knee is, how far out its shin, its toes down, its sole
      * rolled in; and whether that heel goes back to the front of the seat.
@@ -478,9 +481,14 @@ export const REST = {
     feet: {
       toesOutShare: 0.55,
       toesOutMost: 14,
+      /**
+       * Legs a little short for the seat come down to the floor: the thighs
+       * slope to it, in radians, no further than `most`, then the toes, in
+       * degrees. Past both he hangs, eased back over `letGoM` of height.
+       */
+      reach: { most: 0.7, letGoM: 0.05, tipToes: 44 },
       hang: {
-        fromM: 0.03,
-        fullM: 0.07,
+        fullM: 0.04,
         toeM: 0.13,
         legs: [
           { knee: 8, apart: 26, shin: 9, toes: 34, roll: 7, heel: true },

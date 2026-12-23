@@ -8,6 +8,7 @@
  * set here from the way the model itself was built, flat on the ground:
  *
  * - a foot that reaches the floor has its sole flat on it, toes a little out;
+ * - one a little short of it stands on its toes;
  * - one that does not hangs from a loose ankle, toes down, no two alike: one
  *   heel back against the seat's front, the other leg a little out and up,
  *   and now and then that one swings.
@@ -15,7 +16,7 @@
 
 import { MathUtils, Quaternion, SkinnedMesh, Vector3, type Matrix4, type Object3D } from 'three';
 import { REST } from '@roomate/content';
-import { aim, type Leg, type Sole } from './seatedLegs.ts';
+import { aim, tipToeM, type Leg, type Sole } from './seatedLegs.ts';
 
 /** A foot as the model was built: stood flat, facing +z. */
 export interface BuiltFoot {
@@ -141,7 +142,7 @@ export function settleFeet(
   on: FeetOn,
 ): number {
   if (weight <= 0.001) return 0;
-  const { hang, toesOutShare, toesOutMost } = REST.seat.feet;
+  const { hang, reach, toesOutShare, toesOutMost } = REST.seat.feet;
   side.set(ahead.z, 0, -ahead.x);
   const facing = Math.atan2(ahead.x, ahead.z);
   let hanging = 0;
@@ -151,7 +152,8 @@ export function settleFeet(
     if (built === undefined || how === undefined) return;
     leg.foot.getWorldPosition(ankle);
     const floorY = on.ankleY + (on.soles?.[i]?.above ?? 0);
-    const air = MathUtils.smoothstep(ankle.y - floorY, hang.fromM, hang.fullM);
+    const toeM = on.soles?.[i]?.reach ?? hang.toeM * on.size;
+        const air = MathUtils.smoothstep(ankle.y - floorY - tipToeM(toeM), 0, hang.fullM);
     hanging = Math.max(hanging, air);
     const swing = i === hang.swings ? legSwing(on.seconds, on.share) * air : 0;
     leg.thigh.getWorldPosition(hip);
@@ -185,9 +187,9 @@ export function settleFeet(
     }
     leg.foot.getWorldPosition(ankle);
     /* No further down than the floor lets them. */
-    const toeM = on.soles?.[i]?.reach ?? hang.toeM * on.size;
     const room = Math.max(0, ankle.y - floorY) / Math.max(toeM, 1e-3);
-    const down = Math.min(how.toes * RAD, Math.asin(Math.min(1, room)));
+    const most = MathUtils.lerp(reach.tipToes, how.toes, air) * RAD;
+    const down = Math.min(most, Math.asin(Math.min(1, room)));
     const splay = (i === 0 ? 1 : -1) * how.apart * Math.max(0, on.follows) * RAD * air;
     const toes = MathUtils.clamp(built.out * toesOutShare, -toesOutMost * RAD, toesOutMost * RAD);
     /* The model's own flat foot, turned to the way he faces with its toes brought in, tipped at the ankle. */

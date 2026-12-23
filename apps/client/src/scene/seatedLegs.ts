@@ -12,6 +12,7 @@
  */
 
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
+import { REST } from '@roomate/content';
 
 export interface Leg {
   readonly thigh: Object3D;
@@ -42,7 +43,7 @@ export interface Sole {
 }
 
 /** The shoe goes on past the toe joint: ankle to tip, over ankle to joint. */
-const TIP_PAST_TOE = 1.9;
+const TIP_PAST_TOE = 1.45;
 
 /**
  * Both soles, read while he stands with them flat. `root` is what turns to
@@ -66,6 +67,25 @@ export function readSoles(legs: readonly Leg[], root: Object3D): Sole[] {
 /** How far below level the thigh rests, in radians, feet down and feet off the floor. */
 const THIGH_DROP = 0.05;
 const THIGH_HANG = 0.2;
+
+/** How far over the floor an ankle may be with the toes of a foot `reachM` long still on it. */
+export function tipToeM(reachM: number): number {
+  return reachM * Math.sin(REST.seat.feet.reach.tipToes * MathUtils.DEG2RAD);
+}
+
+/**
+ * How far below level a thigh goes for its foot to be on the floor. `needM`
+ * is the drop from his hip that would put the sole flat on it, `toesM` what
+ * his toes make up. A floor out of reach of both leaves the leg hanging.
+ */
+function thighDropFor(needM: number, thighM: number, toesM: number): number {
+  const { most, letGoM } = REST.seat.feet.reach;
+  const mostM = Math.sin(most) * thighM;
+  if (needM <= mostM)
+    return Math.max(THIGH_DROP, Math.asin(MathUtils.clamp(needM / Math.max(thighM, 1e-4), 0, 1)));
+  const past = MathUtils.smoothstep(needM, mostM + toesM, mostM + toesM + letGoM);
+  return MathUtils.lerp(most, THIGH_HANG, past);
+}
 
 /** Legs too short for the floor: the shin hangs a little ahead of plumb, left and right. */
 const SHIN_AHEAD = [0.1, 0.2] as const;
@@ -148,9 +168,12 @@ export function bendLegs(
     leg.shin.getWorldPosition(knee);
     leg.foot.getWorldPosition(b);
     const shinLength = knee.distanceTo(b);
+    const thighLength = a.distanceTo(knee);
+    const need = a.y - shinLength - downY;
+    const thighDrop = thighDropFor(need, thighLength, tipToeM(sole?.reach ?? 0));
     /* 0 with a foot on the floor, 1 with the whole ankle's drop under it. */
-    const air = MathUtils.clamp((a.y - shinLength - downY) / HANG_FULL_M, 0, 1);
-    const thighDrop = MathUtils.lerp(THIGH_DROP, THIGH_HANG, air);
+    const under = need - Math.sin(thighDrop) * thighLength;
+    const air = MathUtils.clamp((under - tipToeM(sole?.reach ?? 0)) / HANG_FULL_M, 0, 1);
     want
       .copy(ahead)
       .multiplyScalar(Math.cos(thighDrop))
@@ -169,8 +192,8 @@ export function bendLegs(
     let droop = TOES_DOWN[which] * air;
     if (sole !== undefined) {
       was.setFromAxisAngle(UP, Math.atan2(ahead.x, ahead.z)).multiply(sole.turn);
-      const under = Math.max(0, leg.foot.getWorldPosition(b).y - downY);
-      droop = Math.min(droop, Math.asin(Math.min(1, under / Math.max(sole.reach, 1e-4))));
+      const gap = Math.max(0, leg.foot.getWorldPosition(b).y - downY);
+      droop = Math.min(droop, Math.asin(Math.min(1, gap / Math.max(sole.reach, 1e-4))));
     }
     if (droop > 0) was.premultiply(turn.setFromAxisAngle(side, droop));
     turnTo(leg.foot, was, weight);

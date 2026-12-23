@@ -67,7 +67,11 @@ type Stage = typeof globalThis & {
   roomateWorldCovered?: () => boolean;
   roomateFilmStart?: (fromMs?: number) => void;
   /** The game's own count behind `debug=1`: how far along its world is. */
-  __roomatePerf?: { readonly worldStage?: string; readonly nearFadeMin?: number };
+  __roomatePerf?: {
+    readonly worldStage?: string;
+    readonly nearFadeMin?: number;
+    readonly cyclists?: readonly { readonly x: number; readonly z: number }[];
+  };
   roomateFilm?: { readonly fps?: number; go: (frame: number) => void; busy: () => boolean };
   roomateStill?: {
     set: (spec: StillSpec) => void;
@@ -113,6 +117,8 @@ const SIGHTED = 3;
  * far ones, eased over a few frames, and the picture's brightness settles.
  */
 const SETTLED = 8;
+/** Steps a shot waits for its cyclist: two minutes of the street. */
+const LONGEST_MEET = 1440;
 const JPEG = 95;
 /** A body drawn less solid than this has been faded for standing near the lens. */
 const WHOLE = 0.99;
@@ -458,6 +464,7 @@ export class Studio {
       await this.step(place, shot, 0, STRIDE, true);
       await this.breathe();
     }
+    if (shot.meet !== undefined) await this.meet(place, shot, shot.meet);
     await grow();
     /* A pose and a crossfade come to rest before the shutter opens. */
     if (shot.stage === 'acted')
@@ -468,6 +475,30 @@ export class Studio {
       g.roomateWorldStart?.(0);
       g.roomateFilmStart?.(0);
     });
+  }
+
+  /** Runs the street, unseen, until a cyclist who was not there rides into a piece of it. */
+  private async meet(
+    place: Place,
+    shot: PlainShot,
+    { x, z }: NonNullable<PlainShot['meet']>,
+  ): Promise<void> {
+    let last = Infinity;
+    for (let i = 0; i < LONGEST_MEET; i += 1) {
+      const there = await place.page.evaluate(
+        (box) =>
+          ((globalThis as Stage).__roomatePerf?.cyclists ?? []).filter(
+            (one) =>
+              one.x >= box.x[0] && one.x <= box.x[1] && one.z >= box.z[0] && one.z <= box.z[1],
+          ).length,
+        { x, z },
+      );
+      if (there > last) return;
+      last = there;
+      await this.step(place, shot, 0, STRIDE, true);
+      await this.breathe();
+    }
+    throw new Error(`${shot.id}: no cyclist came`);
   }
 
   /** The shot's place, loaded: the one already open when it is the same. */

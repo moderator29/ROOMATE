@@ -39,6 +39,7 @@ import {
   type TrafficState,
 } from '@roomate/sim';
 import { playAt } from '../../audio/engine/engine.ts';
+import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { RIDERS } from '../life/crowdBake.ts';
 import { kindBatch } from '../../render/kindBatch.ts';
@@ -372,6 +373,7 @@ export function Cyclists({
     }
     link.count = riders;
     reportCharacters(source, mine);
+    perfStats.cyclists = mine;
 
     parts.end();
 

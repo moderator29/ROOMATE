@@ -952,6 +952,35 @@ const SMALL_HOURS: readonly FilmShot[] = [
   ),
 ];
 
+/** Down the cycle lane ahead of whoever is riding home tonight, at his own pace. */
+const BIKES: FilmShot = told(
+  {
+    id: 'bikes',
+    stage: 'acted',
+    page: 'index.html',
+    query: `${CITY}&${away(60, 18.2)}&hour=18.7`,
+    seconds: lasts('N-37') + 1.6,
+    meet: { x: [-4, 4], z: [21.9, 22.9] },
+    at: (t) => {
+      const x = -2.5 - 4.17 * t;
+      return { cam: lens([x - 7.5, 1.7, 22.75], [x + 3, 0.95, 22.5], 34), cast: [] };
+    },
+  },
+  'N-37',
+  1.35,
+);
+
+/** The taxi out to Larkhill, on the road. */
+const TAXI: FilmShot = {
+  id: 'taxi',
+  stage: 'empty',
+  page: 'car.html',
+  query: 'lens=follow&beat=away&play=1&hour=0.8',
+  seconds: 3,
+  move: { kind: 'hold' },
+};
+const DASH: FilmShot = { ...TAXI, id: 'dash', query: 'lens=dash&beat=away&play=1&hour=0.8' };
+
 /** The hall's lamps are down for the night; the sleepers are to be seen all the same. */
 const LAMPS_UP: Grade = { curve: '0/0 0.2/0.3 0.6/0.74 1/1', saturation: 1 };
 
@@ -1063,5 +1092,8 @@ export const SHOTS: readonly FilmShot[] = [
   LET_IN,
   QUIET,
   ROW_LONG,
+  BIKES,
+  TAXI,
+  DASH,
   ...PLACES.map((shot) => (shot.id === 'airport-night' ? { ...shot, grade: LAMPS_UP } : shot)),
 ];

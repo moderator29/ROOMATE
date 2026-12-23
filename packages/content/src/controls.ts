@@ -32,8 +32,17 @@ export const STICK = {
 export const STICK_HOLD = {
   /** A swing of more than this is a new direction, in degrees. */
   anew: 36,
-  /** Less than this of the whole travel is a slip and no move: a little over two pixels. */
+  /** Less than this of the whole travel is a slip and no move, for a hand that is quiet: over two pixels. */
   slip: 0.06,
+  /**
+   * For a hand that trembles it is so many seconds of its own stirring more:
+   * the slowest it has been of late, `hears` seconds at a time, forgotten over
+   * `forgets` seconds. A new press is taken to stir at `unknown` travels a second.
+   */
+  stirred: 3,
+  hears: 0.05,
+  forgets: 10,
+  unknown: 0.4,
   /**
    * Moved while it points within this of where he goes on the screen, in
    * degrees, the thumb means where it points. In the flat, thumbs steered seven
@@ -41,8 +50,8 @@ export const STICK_HOLD = {
    * none of this, 192 at 30, and 205 at 60; past that it gains nothing.
    */
   meets: 60,
-  /** He comes to a new line by this many degrees a frame, so it is a turn and never a snap. */
-  turnsBy: 15,
+  /** He comes to a new line by this many degrees a second, so it is a turn and never a snap. */
+  turnsBy: 900,
 } as const;
 
 /**

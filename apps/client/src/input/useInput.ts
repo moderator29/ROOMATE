@@ -56,20 +56,26 @@ export class HeldBasis {
     private readonly handTurn: () => number = () => playerTurn.degrees,
   ) {}
 
-  worldOf(x: number, z: number, run: boolean, device: InputDevice = 'stick'): MoveInput {
+  worldOf(
+    x: number,
+    z: number,
+    run: boolean,
+    device: InputDevice = 'stick',
+    seconds = 1 / 60,
+  ): MoveInput {
     if (x === 0 && z === 0) {
       this.#thumb.release();
       return { x: 0, z: 0, run: false };
     }
     const at = device === 'keys' ? 'once' : 'eased';
-    const line = this.#thumb.lineOf(x, z, this.cameraYaw(), this.handTurn(), at);
+    const line = this.#thumb.lineOf(x, z, this.cameraYaw(), this.handTurn(), at, seconds);
     return { ...toWorld(0, Math.hypot(x, z), line), run };
   }
 }
 
 export interface InputSource {
-  /** Reads the current intent. Called once a frame, never triggers a render. */
-  readonly read: () => MoveInput;
+  /** Reads the current intent. Called once a frame, `seconds` after the last; never triggers a render. */
+  readonly read: (seconds?: number) => MoveInput;
   /** The joystick calls this; tilt beyond MOVEMENT.runTilt is a run. */
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
@@ -144,16 +150,19 @@ export function useInput(): InputSource {
     perfStats.stickPush = Math.hypot(x, z);
   }, []);
 
-  const read = useCallback((): MoveInput => {
-    const suspended = inputSuspended();
-    /* A pad is read every frame even when something else drives, so it
+  const read = useCallback(
+    (seconds?: number): MoveInput => {
+      const suspended = inputSuspended();
+      /* A pad is read every frame even when something else drives, so it
        notices its own stick coming back to rest. */
-    const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
-    if (suspended) pad.reset();
-    const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
-    driveNow.device = device;
-    return basis.current.worldOf(vector.x, vector.z, vector.run, device);
-  }, [keys, pad]);
+      const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
+      if (suspended) pad.reset();
+      const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
+      driveNow.device = device;
+      return basis.current.worldOf(vector.x, vector.z, vector.run, device, seconds);
+    },
+    [keys, pad],
+  );
 
   return { read, setStick };
 }

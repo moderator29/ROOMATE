@@ -1,0 +1,52 @@
+/** A thumb held still keeps his line, and so does one that trembles; moved, it goes the way it looks. */
+import { describe, it } from 'vitest';
+import { STICK_HOLD } from '@roomate/content';
+import { HeldThumb } from './heldThumb.ts';
+import { StickMachine } from './stick.ts';
+
+const DEG = Math.PI / 180;
+const FRAME = 1 / 60;
+const wrap = (degrees: number): number => ((((degrees + 180) % 360) + 360) % 360) - 180;
+const DIRECTIONS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+const ROUND = [-180, -135, -90, -45, 0, 45, 90, 135, 180] as const;
+
+/** The most he may be led off by a tremble, in degrees. */
+const LED_OFF = 10;
+/** Two ways a hand trembles, in shares of the furthest it goes; a second is thirty steps. */
+const TREMBLES = [
+  (n: number) => [Math.sin(n * 0.35), Math.sin(n * 0.23)] as const,
+  (n: number) => [Math.sin(n * 0.35 + 2), Math.sin(n * 0.23 + 4)] as const,
+] as const;
+/** How the picture turns: by so many degrees and no more, or after him to look over his shoulder. */
+const TURNS = [90, 180, -180, 'after him'] as const;
+
+/** The furthest the line of any two seconds of an eight second hold is, on average, from the way he was sent. */
+function ledOff(at: number, px: number, tremble: (typeof TREMBLES)[number], fps: number): number {
+  let worst = 0;
+  for (const turn of TURNS) {
+    const stick = new StickMachine();
+    stick.press({ id: 1, x: 100, y: 100, kind: 'touch', primary: true });
+    const thumb = new HeldThumb();
+    const lines: number[] = [];
+    let yaw = 0;
+    for (let i = 0; i < 8 * fps; i += 1) {
+      const [dx, dz] = tremble((i * 30) / fps);
+      stick.move(1, 100 + Math.sin(at * DEG) * 44 + dx * px, 100 + Math.cos(at * DEG) * 44 + dz * px);
+      const { x, z } = stick.vector;
+      const line = thumb.lineOf(x, z, yaw, 0, 'eased', 1 / fps);
+      lines.push(wrap(line - at));
+      const left = turn === 'after him' ? wrap(line + 180 - yaw) : turn - yaw;
+      yaw += Math.sign(left) * Math.min(Math.abs(left), 180 / fps);
+    }
+    const two = 2 * fps;
+    for (let i = two; i <= lines.length; i += 1) {
+      const some = lines.slice(i - two, i);
+      worst = Math.max(worst, Math.abs(some.reduce((sum, off) => sum + off, 0) / two));
+    }
+  }
+  return worst;
+}
+
+
+for (const p of (process.env['HOLD'] ?? '').split(',').filter(Boolean)) { const [k, v] = p.split('='); (STICK_HOLD as unknown as Record<string, number>)[k!] = Number(v); }
+it('m', () => { const o: string[] = []; for (const px of [4, 6]) for (const [i, t] of TREMBLES.entries()) { let w = 0; for (const at of DIRECTIONS) for (const fps of [30, 60]) w = Math.max(w, ledOff(at, px, t, fps)); o.push(`${px}px/${i}:${w.toFixed(0)}`); } console.log('MEAN ' + o.join(' ')); });

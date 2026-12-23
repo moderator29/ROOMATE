@@ -1,0 +1,59 @@
+import fs from 'node:fs';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { test } from 'vitest';
+import { FLAT_3B } from '@roomate/content';
+import { findPath, navGridFor } from '@roomate/sim';
+import { HeldBasis } from '../../input/useInput.ts';
+import { aheadOn } from './aheadOn.ts';
+import { drawnYaw } from './drawnYaw.ts';
+import { UPRIGHT, Walk } from './walkThrough.testkit.ts';
+const D = Math.PI / 180; const wrap = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 180;
+class Old { yaw: number | null = null; angle = 0; constructor(readonly cam: () => number) {} worldOf(x: number, z: number, run: boolean): { x: number; z: number; run: boolean } { if (!x && !z) { this.yaw = null; return { x: 0, z: 0, run: false }; } const a = Math.atan2(x, z); const sw = Math.abs(((a - this.angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); if (this.yaw === null || sw > Math.PI / 5) { this.yaw = this.cam(); this.angle = a; } const y = this.yaw * D; return { x: x * Math.cos(y) + z * Math.sin(y), z: -x * Math.sin(y) + z * Math.cos(y), run }; } }
+class Abs { line: number | null = null; lx = 0; lz = 0; constructor(readonly cam: () => number, readonly slip = 0.06) {} worldOf(x: number, z: number, run: boolean): { x: number; z: number; run: boolean } { if (this.line === null || Math.hypot(x - this.lx, z - this.lz) > this.slip) { this.line = Math.atan2(x, z) / D + this.cam(); this.lx = x; this.lz = z; } return { x: Math.sin(this.line * D), z: Math.cos(this.line * D), run }; } }
+const LEGS: Record<string, readonly (readonly [number, number])[]> = { 'door-bath': [[0.9, 2.5], [10.5, 7.4]], 'bath-door': [[10.5, 7.4], [1.3, 2.6]], 'door-kitchen': [[1.3, 2.6], [10, 2.4]], 'bedA-kitchen': [[2.35, 7.2], [10, 2.4]], 'kitchen-bedA': [[10, 2], [2.2, 7.4]], 'bedB-door': [[5.8, 6.9], [1.3, 2.6]], 'bath-bedC': [[10.5, 7.4], [13.6, 7.6]], 'hall-living': [[1.2, 2.6], [4.6, 2.9]], 'hall-living2': [[1.2, 3.6], [4.6, 2.9]], 'living-hall': [[4.6, 2.9], [1.2, 2.6]] };
+const DOOR = (process.env['DOOR'] ?? '2.4,4.9').split(',').map(Number);
+const SW: { back: number; fast: number; long: number; leg: string; most: number; at: string; total: number; cross: number; his: number; s: number; close: number }[] = [];
+import { CAMERA_FOLLOW as CF, STICK_HOLD as SH } from '@roomate/content';
+for (const p of (process.env['HOLD'] ?? '').split(',').filter(Boolean)) { const [k, v] = p.split('='); (SH as unknown as Record<string, number>)[k!] = Number(v); }
+test('t', () => {
+  const L: string[] = []; const scratch = new Vector3();
+  for (const style of (process.env['ST'] ?? 'points6').split(',') as string[]) for (const kind of (process.env['KINDS'] ?? 'old,new').split(',')) for (const [leg, [from, to]] of Object.entries(LEGS)) {
+    const out: string[] = [];
+    for (const [dx, dz] of [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.12], [0, -0.12]] as const) for (const react of [4, 8]) {
+      const w = new Walk(FLAT_3B, { x: from![0] + dx, z: from![1] + dz, facing: 0 }, UPRIGHT); w.stand(0.5);
+      const cam = new PerspectiveCamera(); const yaw = (): number => { const l = w.lens; cam.position.set(l.eye.x, l.eye.y, l.eye.z); cam.lookAt(l.look.x, l.look.y, l.look.z); cam.updateMatrixWorld(); return drawnYaw(cam, l.yaw, scratch); };
+      const hold = kind === 'old' ? new Old(yaw) : kind === 'abs' ? new Abs(yaw) : kind === 'every' ? new Abs(yaw, -1) : new HeldBasis(yaw, () => 0);
+      const path = [{ x: w.mover.x, z: w.mover.z }, ...findPath(navGridFor(FLAT_3B), w.mover, { x: to![0], z: to![1] }), { x: to![0], z: to![1] }];
+      const late = style.startsWith('late'); const seen: number[] = []; let swings = 0; let sideWas = 0;
+      const ahead = (): number => { if (process.env['FREE'] !== '1') return 0.7; const f = w.frames; const p = f[f.length - 31]; return p && f.length > 60 && Math.hypot(w.mover.x - p.x, w.mover.z - p.z) < 0.15 ? 0.25 : 0.7; };
+      let thumb: number | null = null; let aim = 0; let lift = 0; let i = 0; let far = 0; let went = 0;
+      for (; i < 1500 && Math.hypot(to![0] - w.mover.x, to![1] - w.mover.z) > 0.4; i += 1) {
+        if (i % react === 0) {
+          const p = aheadOn(path, w.mover, ahead()); const want = wrap(Math.atan2(p.x - w.mover.x, p.z - w.mover.z) / D - yaw());
+          if (thumb === null) { thumb = want; aim = want; }
+          else if (late) { const old = seen.at(-13) ?? want; const d = wrap(old - thumb); if (Math.abs(d) > 8) aim = old + Math.sign(d) * 10; } else if (style === 'nudge') { const v = w.mover; const b = w.frames.at(-2)!; const go = Math.hypot(v.x - b.x, v.z - b.z) > 0.01 ? wrap(Math.atan2(v.x - b.x, v.z - b.z) / D - yaw()) : want; const e = wrap(want - go); if (Math.abs(e) > 45) aim = want; else if (Math.abs(e) > 8) aim = Math.atan2(Math.sin(thumb * D) + Math.sin(want * D) - Math.sin(go * D), Math.cos(thumb * D) + Math.cos(want * D) - Math.cos(go * D)) / D; } else if (true) { if (Math.abs(wrap(want - thumb)) > (style === 'points30' ? 30 : style === 'points6' ? 5 : 10)) aim = want; }
+          else { const v = w.mover; const b = w.frames.at(-2)!; const go = Math.hypot(v.x - b.x, v.z - b.z) > 0.01 ? wrap(Math.atan2(v.x - b.x, v.z - b.z) / D - yaw()) : want; const e = wrap(want - go); if (Math.abs(e) > 45) aim = want; else if (Math.abs(e) > 8) { /* a push to the side he should go, on the screen */ const nx = Math.sin(thumb * D) + (Math.sin(want * D) - Math.sin(go * D)); const nz = Math.cos(thumb * D) + (Math.cos(want * D) - Math.cos(go * D)); aim = Math.atan2(nx, nz) / D; } }
+        }
+        { const p = aheadOn(path, w.mover, ahead()); seen.push(wrap(Math.atan2(p.x - w.mover.x, p.z - w.mover.z) / D - yaw())); const f = w.frames.at(-1)!; const g = w.frames.at(-2) ?? f; if (Math.hypot(f.x - g.x, f.z - g.z) > 0.02) { const e = wrap(Math.atan2(f.x - g.x, f.z - g.z) / D - Math.atan2(p.x - w.mover.x, p.z - w.mover.z) / D); if (Math.abs(e) > 12) { if (sideWas !== 0 && Math.sign(e) !== sideWas) swings += 1; sideWas = Math.sign(e); } } }
+        const d = wrap(aim - thumb!); thumb = thumb! + Math.sign(d) * Math.min(Math.abs(d), style === 'slow2' ? 2 : style === 'slow4' ? 4 : 12);
+        { const T = Number(process.env['TREM'] ?? 0) / 38; const vx = Math.sin(thumb * D) * 1.15 + T * Math.sin(i * 0.175), vz = Math.cos(thumb * D) * 1.15 + T * Math.sin(i * 0.115); const l = Math.max(1, Math.hypot(vx, vz)); w.frame(T ? hold.worldOf(vx / l, vz / l, true) : hold.worldOf(Math.sin(thumb * D), Math.cos(thumb * D), true)); }
+        const near = Math.min(...path.map((a, k) => { const b = path[k + 1] ?? a; const l = (b.x - a.x) ** 2 + (b.z - a.z) ** 2 || 1; const t = Math.min(1, Math.max(0, ((w.mover.x - a.x) * (b.x - a.x) + (w.mover.z - a.z) * (b.z - a.z)) / l)); return Math.hypot(a.x + (b.x - a.x) * t - w.mover.x, a.z + (b.z - a.z) * t - w.mover.z); })); far = Math.max(far, near); if (near > 0.7) went += 1;
+      }
+      if (process.env['DUMP'] === leg && dx === 0 && dz === 0) w.frames.forEach((g, q) => { if (q % 6 === 0) L.push(`D${react} ${(q / 60).toFixed(1)} ${g.x.toFixed(2)},${g.z.toFixed(2)} eye ${g.eye.x.toFixed(2)},${g.eye.z.toFixed(2)} looks ${g.looks.toFixed(0)} seen ${g.seen.toFixed(2)}`); });
+      { const f = w.frames; const run = [0]; for (let q = 1; q < f.length; q += 1) run.push(run[q - 1]! + wrap(f[q]!.looks - f[q - 1]!.looks));
+        let most = 0; let at = ''; for (let q = 0; q < run.length; q += 1) { let lo = 1e9, hi = -1e9; for (let k = Math.max(0, q - 96); k <= q; k += 1) { lo = Math.min(lo, run[k]!); hi = Math.max(hi, run[k]!); } if (hi - lo > most) { most = hi - lo; at = `${f[q]!.x.toFixed(1)},${f[q]!.z.toFixed(1)}`; } }
+        const total = run.reduce((n, r, q) => (q ? n + Math.abs(r - run[q - 1]!) : 0), 0);
+        const near = f.map((_, q) => q).filter((q) => Math.hypot(f[q]!.x - DOOR[0]!, f[q]!.z - DOOR[1]!) < 1.6);
+        const [a, b] = [near[0] ?? 0, near.at(-1) ?? 0]; const course = (q: number): number => { const [u, v] = [f[Math.max(0, q - 8)]!, f[Math.min(f.length - 1, q + 8)]!]; return Math.atan2(v.x - u.x, v.z - u.z) / D; };
+        let cross = 0; for (let q = a + 1; q <= b; q += 1) cross += Math.abs(run[q]! - run[q - 1]!);
+        const close = f.filter((g) => g.share > 0.5 || Math.hypot(g.eye.x - g.x, g.eye.z - g.z) < 0.95).length / f.length;
+        let back = 0; let dir = 0; let acc = 0; let fast = 0; for (let q = 1; q < run.length; q += 1) { const v = run[q]! - run[q - 1]!; if (Math.abs(v) * 60 > 150) fast += 1 / 60; if (Math.sign(v) !== 0 && Math.sign(v) !== Math.sign(acc)) { acc = v; } else acc += v; if (Math.abs(acc) > 15 && Math.sign(acc) !== dir) { if (dir !== 0) back += 1; dir = Math.sign(acc); } }
+        SW.push({ back, fast, long: f.length / 60, leg, most, at, total, cross, his: Math.abs(wrap(course(b) - course(a))), s: (b - a) / 60, close }); }
+      void lift; w.done(); if (i >= 1500 && process.env['TR']) { const g = w.frames.slice(-3)[0]!; const p = aheadOn(path, w.mover, 0.7); L.push(`stuck ${g.x.toFixed(2)},${g.z.toFixed(2)} looks ${g.looks.toFixed(0)} aims ${p.x.toFixed(2)},${p.z.toFixed(2)} thumb ${thumb!.toFixed(0)} step ${g.his.toFixed(4)} path ${path.map((q) => `${q.x.toFixed(2)},${q.z.toFixed(2)}`).join(' ')}`); }
+      out.push(i >= 1500 ? `NO(${w.mover.x.toFixed(1)},${w.mover.z.toFixed(1)} from ${(from![0] + dx).toFixed(2)},${(from![1] + dz).toFixed(2)})` : `${(i / 60).toFixed(1)}s/${far.toFixed(1)}/${(swings / (i / 60)).toFixed(1)}`);
+    }
+    L.push(`${style} ${kind} ${leg.padEnd(13)} arrives ${out.filter((o) => !o.startsWith('NO')).length}/10  ${out.filter((o) => o.startsWith('NO')).join(' ')} slowest ${Math.max(...out.filter((o) => !o.startsWith('NO')).map(parseFloat))} swings a second ${(out.filter((o) => !o.startsWith('NO')).reduce((n, o) => n + Number(o.split('/')[2]), 0) / Math.max(1, out.filter((o) => !o.startsWith('NO')).length)).toFixed(1)} furthest off ${Math.max(...out.filter((o) => !o.startsWith('NO')).map((o) => Number(o.split('/')[1])))}`);
+  }
+  for (const leg of Object.keys(LEGS)) { const o = SW.filter((r) => r.leg === leg); if (!o.length) continue; const av = (k: (r: (typeof o)[0]) => number): string => (o.reduce((n, r) => n + k(r), 0) / o.length).toFixed(0); const w = o.reduce((p, r) => (r.most > p.most ? r : p)); L.push(`   ${leg.padEnd(13)} whole ${av((r) => r.total)}  door: view ${av((r) => r.cross)} worst ${Math.max(...o.map((r) => r.cross)).toFixed(0)} his ${av((r) => r.his)}  most in 1.6s avg ${av((r) => r.most)} worst ${w.most.toFixed(0)} at ${w.at} close ${av((r) => r.close * 100)}% | secs avg ${(o.reduce((n, r) => n + r.long, 0) / o.length).toFixed(1)} worst ${Math.max(...o.map((r) => r.long)).toFixed(1)} view turns back avg ${(o.reduce((n, r) => n + r.back, 0) / o.length).toFixed(1)} worst ${Math.max(...o.map((r) => r.back))} over 150/s ${(o.reduce((n, r) => n + r.fast, 0) / o.length).toFixed(2)}s`); }
+  fs.writeFileSync('/tmp/hands.txt', L.join('\n') + '\n');
+}, 200000);

@@ -220,7 +220,7 @@ export function LocalPlayer({
      * put at the door he will step out of, standing still, and the rig is
      * given the seat to settle onto.
      */
-    const intent = ride === null ? input.read() : null;
+    const intent = ride === null ? input.read(dt) : null;
     const resting = intent !== null && intent.x === 0 && intent.z === 0;
     if (!resting) stillSteered();
     const walked = ride

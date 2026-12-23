@@ -1,15 +1,14 @@
 /**
- * The one thing that softens for the lens: a body right against it.
+ * Whether a body is drawn: always whole, unless the lens is inside it.
  *
- * The world is solid (23 December 2026). Nobody is taken out of the picture
- * for standing between the lens and the player: the follow camera stands
- * where it can see. A body the lens is nearly touching would be a wall of
- * fur, so within arm's reach it eases away, and that is all.
+ * The world is solid (23 December 2026). Nobody is faded or taken out of the
+ * picture for standing between the lens and the player: the follow camera
+ * goes round them (`camera/followLens.ts`).
  *
  * 16 December: a director's camera is placed on purpose, so with no play
  * camera running (`registerPlayCamera`), or with a film's camera over it
- * (`registerDirectorCamera`), every body is drawn solid until the lens is
- * inside it, and keeping a lens out of a body is the framer's job.
+ * (`registerDirectorCamera`), the distance is smaller still, and keeping a
+ * lens out of a body is the framer's job.
  */
 
 import { Mesh, MeshStandardMaterial, type Material, type Object3D } from 'three';
@@ -46,17 +45,10 @@ export function playCameraLive(): boolean {
   return cameras.play > 0 && cameras.director === 0;
 }
 
-/**
- * How solid a body is drawn, 1 whole to 0 gone, by how far his chest is from
- * the lens. `fadeable` is false for whoever is being looked at on purpose: a
- * film's actor, somebody going to bed.
- */
-export function solidity(fadeable: boolean, playCamera: boolean, fromCameraM: number): number {
-  if (!playCamera) return fromCameraM < NEAR_FADE.directorInsideM ? 0 : 1;
-  if (!fadeable) return 1;
-  const { softFromM, goneM } = NEAR_FADE;
-  const t = Math.min(1, Math.max(0, (fromCameraM - goneM) / (softFromM - goneM)));
-  return t * t * (3 - 2 * t);
+/** 1 for a body that is drawn and 0 for one the lens is inside, by how far his chest is from it. */
+export function solidity(playCamera: boolean, fromCameraM: number): 0 | 1 {
+  const { insideM, directorInsideM } = NEAR_FADE;
+  return fromCameraM < (playCamera ? insideM : directorInsideM) ? 0 : 1;
 }
 
 /**

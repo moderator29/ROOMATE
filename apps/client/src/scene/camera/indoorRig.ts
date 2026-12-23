@@ -28,6 +28,7 @@ export interface IndoorAsk {
   readonly armShare: number;
   /** A turn on top, in degrees, that is not kept: towards a talker. */
   readonly extraTurn: number;
+  readonly others: FollowAsk['others'];
   /** The player's hand on the view. Its turn is taken in here and set back to none. */
   readonly orbit: Orbit;
   readonly seconds: number;
@@ -59,6 +60,7 @@ export class IndoorRig {
     handTurn: 0,
     his: false,
     extraTurn: 0,
+    others: [],
     seconds: 0,
     placed: true,
   };
@@ -110,6 +112,7 @@ export class IndoorRig {
     orbit.yaw = 0;
     ask.his = this.#his;
     ask.extraTurn = now.extraTurn;
+    ask.others = now.others;
     ask.seconds = seconds;
     ask.placed = placed;
     stepFollow(this.lens, now.room, ask);
@@ -149,4 +152,3 @@ export function zoomShare(at: number, rest: number, end: number): number {
   if (at <= rest) return near + (1 - near) * Math.max(0, at / Math.max(rest, 1e-6));
   return 1 + (far - 1) * Math.min(1, (at - rest) / Math.max(end - rest, 1e-6));
 }
-

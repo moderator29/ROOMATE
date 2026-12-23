@@ -511,18 +511,13 @@ function GlbRig({
     mixer.update(delta);
     applyYoung(youngRig, young ? 1 : 0);
 
-    /* Whole, unless the lens is nearly touching him (`nearFade.ts`). */
+    /* Whole, unless the lens is inside him (`nearFade.ts`). */
     group.getWorldPosition(nearPoint);
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
-    const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
-    /* Nobody in bed or on his way in or out of one goes: it is the thing being watched. */
-    const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
     const playCamera = playCameraLive();
-    const mayGo = !framed && !inBed;
-    const wantedSolid = solidity(mayGo, playCamera, fromCamera);
-    /* A film cuts: easing across a cut would draw a few frames of ghost. */
-    solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;
+    const wantedSolid = solidity(playCamera, fromCamera);
+    solid.current = wantedSolid;
     applyFade(fading.current, solid.current);
     light.current?.wear(scene, place);
     group.visible = solid.current > 0.02;

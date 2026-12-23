@@ -50,11 +50,11 @@ const WALLS: readonly WallDef[] = [
     id: 'grocer-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: 5.2, width: 1.6 }],
   },
-  { id: 'grocer-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'grocer-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
 ];
 
 const ROOMS = [

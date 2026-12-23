@@ -60,7 +60,13 @@ import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { IndoorRig } from './camera/indoorRig.ts';
 import type { LensRoom } from './camera/lensRoom.ts';
 import { RideStage } from './camera/rideLens.ts';
-import { newWatch, NO_TURN, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
+import {
+  newWatch,
+  NO_TURN,
+  speaking,
+  watchSpeaker,
+  type SpeakerWatch,
+} from './camera/speakerTurn.ts';
 import {
   arriveHeading,
   followRide,
@@ -115,6 +121,7 @@ import {
 import { useCameraDirector } from './cameraDirector.ts';
 import { roomShare } from './roomShare.ts';
 import { PlayerLocator } from './PlayerLocator.tsx';
+import { bodiesHere } from './bodiesHere.ts';
 import { registerPlayCamera } from './nearFade.ts';
 import './worldMarks.css';
 
@@ -846,7 +853,17 @@ export function CameraRig({
       shownHere.current ||= inView();
       /* The one place the bearing out of doors is decided, on foot and at the wheel. */
       const settle = reducedMotion ? 1 : CAMERA_STREET.settleMs;
-      if (shownHere.current) turnTowards(streetTurn.current, way.heading + 180, settle, delta);
+      if (shownHere.current) {
+        const turn = streetTurn.current;
+        const from = turn.at;
+        turnTowards(turn, way.heading + 180, settle, delta);
+        const most = CAMERA_STREET.fastest * delta;
+        if (!reducedMotion && !riding && Math.abs(turn.at - from) > most) {
+          turn.at = from + Math.sign(turn.at - from) * most;
+          turn.speed =
+            Math.sign(turn.speed) * Math.min(Math.abs(turn.speed), CAMERA_STREET.fastest);
+        }
+      }
       easeTo(squareShare.current, way.kind === 'square' ? 1 : 0, settle, delta);
       wantedYaw = streetTurn.current.at;
       /* The turn has its own ease, and the player's drag on top of it has none. */
@@ -884,7 +901,8 @@ export function CameraRig({
         const listens =
           walkingMs.current === 0 &&
           !inside.lens.trailing &&
-          (speaking.id === null || (solid !== undefined && inside.hasInSight(solid, t[0], t[2], speaking)));
+          (speaking.id === null ||
+            (solid !== undefined && inside.hasInSight(solid, t[0], t[2], speaking)));
         const heard = watchSpeaker(
           speaker.current,
           {
@@ -926,6 +944,7 @@ export function CameraRig({
         end: CAMERA_INDOOR.wideEnd,
         armShare: easedPush.current * speakerArm.current.at * view.distanceScale,
         extraTurn: speakerYaw.current.at,
+        others: bodiesHere(),
         orbit: orbit.current,
         seconds: delta,
         seen: inView(),

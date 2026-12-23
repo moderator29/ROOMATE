@@ -118,11 +118,11 @@ const WALLS: readonly WallDef[] = [
     id: 'fy-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: ESCALATOR_AT, width: 4 }],
   },
-  { id: 'fy-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'fy-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
 ];
 
 const SEAT_Y = 0.49;

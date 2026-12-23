@@ -19,7 +19,16 @@ import {
   stepMovement,
   type MoverState,
 } from '@roomate/sim';
-import { advance, doorways, easeSwing, leafAt, shutToTheLens, sideOf, swingOf, type Swing } from '../autoDoors.ts';
+import {
+  advance,
+  doorways,
+  easeSwing,
+  leafAt,
+  solidToTheLens,
+  sideOf,
+  swingOf,
+  type Swing,
+} from '../autoDoors.ts';
 import { followFrame } from '../cameraFraming.ts';
 import { clearAngle } from '../leafClear.ts';
 import { dropLeaf, hangLeaf, setLeaf } from './doorLeaves.ts';
@@ -44,6 +53,8 @@ export interface Frame {
   readonly hidden: boolean;
   /** A door leaf as it is drawn stands across him. */
   readonly behindDoor: boolean;
+  /** The share of him, ears to toes, that is in the picture with nothing solid across it. */
+  readonly seen: number;
   /** Degrees between where the lens looks and his chest. */
   readonly off: number;
   /** The share of the picture's height he takes. */
@@ -133,9 +144,42 @@ export class Walk {
         const drawn = this.#drawn.get(id) ?? solidBox(0, 0, 0, 0, 0, 0, 0);
         this.#drawn.set(id, drawn);
         setLeaf(drawn, leaf.x, leaf.z, heading, leaf.length, head);
-        setLeaf(hangLeaf(id), leaf.x, leaf.z, heading, leaf.length, shutToTheLens(swing) ? head : 0);
+        setLeaf(
+          hangLeaf(id),
+          leaf.x,
+          leaf.z,
+          heading,
+          leaf.length,
+          solidToTheLens(swing) ? head : 0,
+        );
       }
     }
+  }
+
+  /** Points on him, from his toes to his ears and across, that reach the glass. */
+  #seen(x: number, z: number): number {
+    const { eye, look, fov } = this.lens;
+    const flat = Math.hypot(look.x - eye.x, look.z - eye.z) || 1e-6;
+    const [ux, uz] = [(look.x - eye.x) / flat, (look.z - eye.z) / flat];
+    const pitch = Math.atan2(eye.y - look.y, flat);
+    const tall = Math.tan((fov * DEG) / 2);
+    const boxes = [...this.room.boxes, ...this.#drawn.values()];
+    let seen = 0;
+    let all = 0;
+    for (let y = 0.1; y < 1.35; y += 0.2)
+      for (const aside of [-0.22, 0, 0.22]) {
+        all += 1;
+        const [px, pz] = [x - uz * aside, z + ux * aside];
+        const along = (px - eye.x) * ux + (pz - eye.z) * uz;
+        const across = (pz - eye.z) * ux - (px - eye.x) * uz;
+        const down = eye.y - y;
+        const depth = along * Math.cos(pitch) + down * Math.sin(pitch);
+        const up = along * Math.sin(pitch) - down * Math.cos(pitch);
+        if (depth <= 0.05 || Math.abs(up / depth) > tall) continue;
+        if (Math.abs(across / depth) > tall * this.aspect) continue;
+        if (seesPast(boxes, px, y, pz, eye.x, eye.y, eye.z)) seen += 1;
+      }
+    return seen / all;
   }
 
   frame(input: { x: number; z: number; run: boolean }, hand: Partial<FollowAsk> = {}): void {
@@ -160,6 +204,7 @@ export class Walk {
       handTurn: 0,
       his: false,
       extraTurn: 0,
+      others: [],
       seconds: this.dt,
       placed: this.#placed,
       ...hand,
@@ -177,6 +222,7 @@ export class Walk {
         seesPast(boxes, x, chest, z, eye.x, eye.y, eye.z),
       ),
       behindDoor: !seesPast([...this.#drawn.values()], x, chest, z, eye.x, eye.y, eye.z),
+      seen: this.#seen(x, z),
       off: offCentre(this.lens, x, chest, z),
       share: shareOf(this.lens, x, z),
       away: this.lens.away,

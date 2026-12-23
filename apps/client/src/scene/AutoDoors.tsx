@@ -38,7 +38,7 @@ import {
   leafAt,
   objectLeaf,
   opensOnApproach,
-  shutToTheLens,
+  solidToTheLens,
   sideOf,
   swingOf,
   advance,
@@ -120,7 +120,14 @@ export function AutoDoors({
         const want = easeSwing(swing.open) * swingOf(door, index, side);
         const angle = side * clearAngle(leaf, side, want, bodies);
         hinge.rotation.y = angle;
-        setLeaf(hangLeaf(leafId(door.id, index)), leaf.x, leaf.z, leaf.heading + angle, leaf.length, shutToTheLens(swing) ? doorHead : 0);
+        setLeaf(
+          hangLeaf(leafId(door.id, index)),
+          leaf.x,
+          leaf.z,
+          leaf.heading + angle,
+          leaf.length,
+          solidToTheLens(swing) ? doorHead : 0,
+        );
       });
     }
 
@@ -157,10 +164,18 @@ export function AutoDoors({
       if (leaf !== undefined) {
         const want = doorObjectAngle(object, swing.open);
         const side = inwardSide(object);
+        /* It opens into the room and stands there, so open or shut the lens goes round it. */
         const flat = objectLeaf(object, leaf.position);
         const angle = side * clearAngle(flat, side, Math.abs(want), bodies);
         leaf.rotation.y = angle;
-        setLeaf(hangLeaf(leafId(object.id, 0)), flat.x, flat.z, flat.heading + angle, flat.length, shutToTheLens(swing) ? object.height : 0);
+        setLeaf(
+          hangLeaf(leafId(object.id, 0)),
+          flat.x,
+          flat.z,
+          flat.heading + angle,
+          flat.length,
+          object.height,
+        );
       }
     }
 

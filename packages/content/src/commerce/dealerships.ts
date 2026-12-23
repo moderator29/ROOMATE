@@ -95,11 +95,17 @@ function walls(prefix: string): readonly WallDef[] {
       id: `${prefix}-south`,
       from: [0, DEPTH],
       to: [WIDTH, DEPTH],
-      kind: 'low',
+      kind: 'exterior',
       thickness: 0.2,
       openings: [{ at: DOOR_AT, width: 2.6 }],
     },
-    { id: `${prefix}-east`, from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+    {
+      id: `${prefix}-east`,
+      from: [WIDTH, 0],
+      to: [WIDTH, DEPTH],
+      kind: 'exterior',
+      thickness: 0.2,
+    },
   ];
 }
 

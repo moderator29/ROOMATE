@@ -47,11 +47,11 @@ const WALLS: readonly WallDef[] = [
     id: 'venue-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: 4.2, width: 1.8 }],
   },
-  { id: 'venue-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'venue-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
   /* The screen wall between the bar and the games end: low, so the camera
      sees over it and the room still reads as one room. */
   {

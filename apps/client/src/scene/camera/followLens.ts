@@ -42,6 +42,8 @@ export interface FollowAsk {
   his: boolean;
   /** An extra turn on top that is not kept: the first look, a talker. */
   extraTurn: number;
+  /** Everybody else on their feet or in a seat here, on the floor. */
+  others: Iterable<{ readonly x: number; readonly z: number }>;
   seconds: number;
   /** Put down here this frame: nothing eases from where it was. */
   placed: boolean;
@@ -66,6 +68,8 @@ export interface FollowState {
   tight: number;
   /** How soon it will be shut in where it stands, 0 to 1: it comes round faster for it. */
   hurry: number;
+  /** How far round somebody else it has gone, in degrees. */
+  round: number;
   /** The way he goes, averaged by metres walked. */
   goingX: number;
   goingZ: number;
@@ -105,6 +109,7 @@ export function newFollow(yaw = 0): FollowState {
     clearFor: 0,
     tight: 0,
     hurry: 0,
+    round: 0,
     goingX: 0,
     goingZ: 0,
     crumbs: new Float32Array(CRUMBS * 2),
@@ -215,13 +220,16 @@ function chooseBearing(state: FollowState, ask: FollowAsk, wanted: number, heigh
   const needs = Math.min(TURN.needs, wanted);
   if (!moved) return;
   measureSoon(state, wanted, height);
-  if (reachOn(base, wanted) >= needs + (state.trailing ? TURN.spare : 0)) {
+  if (roomOn(state, base, wanted) >= needs + (state.trailing ? TURN.spare : 0)) {
     state.trailing = false;
     return;
   }
-  const came = backAlong(state, wanted);
+  /* Walking at the lens the way he came is behind it, or in front of him: it steps aside for him. */
+  const came = backAlong(state, wanted) && !(comesAt(state) && back.far < TURN.asideUnder);
   state.trailing =
-    came && Math.abs(wrap(back.yaw - state.yaw)) <= TURN.across && glidesTo(state, back.yaw, back.far);
+    came &&
+    Math.abs(wrap(back.yaw - state.yaw)) <= TURN.across &&
+    glidesTo(state, back.yaw, back.far);
   if (state.trailing) {
     state.yaw = back.yaw;
     state.back = back.far;
@@ -232,6 +240,14 @@ function chooseBearing(state: FollowState, ask: FollowAsk, wanted: number, heigh
   }
   const open = came ? back.yaw : openSide(state, base, wanted, needs);
   if (Math.abs(wrap(open - state.yaw)) > 1) state.target = open;
+}
+
+/** Whether he walks at the lens. */
+function comesAt(state: FollowState): boolean {
+  const pace = Math.hypot(state.paceX, state.paceZ);
+  if (pace < 0.5) return false;
+  const yaw = state.yaw * DEG;
+  return state.paceX * Math.sin(yaw) + state.paceZ * Math.cos(yaw) > pace * 0.5;
 }
 
 /** Whether the lens can go straight from where it is to a place on that bearing without going through anything. */
@@ -264,12 +280,50 @@ function backAlong(state: FollowState, wanted: number): boolean {
   return (ahead && furthestSeen(state, wanted, soonX, soonZ)) || furthestSeen(state, wanted, x, z);
 }
 
-/** Whether a lens at a spot sees him with a hand's breadth to spare. */
+/** Whether a lens at a spot sees all of him, shoulder to shoulder, with a hand's breadth to spare. */
 function clearTo(x: number, y: number, z: number, toX: number, toZ: number): boolean {
   const far = Math.hypot(toX - x, toZ - z);
   if (far < 1e-3) return true;
-  const { leastSpare } = CAMERA_FOLLOW;
-  return clearReach(near, x, y, z, (toX - x) / far, (toZ - z) / far, y, far, leastSpare) >= far;
+  const { shoulder, leastSpare } = CAMERA_FOLLOW;
+  const dx = (toX - x) / far;
+  const dz = (toZ - z) / far;
+  if (clearReach(near, x, y, z, dx, dz, y, far, leastSpare) < far) return false;
+  return (
+    shoulderReach(x, y, z, dx, dz, far, shoulder) >= far &&
+    shoulderReach(x, y, z, dx, dz, far, -shoulder) >= far
+  );
+}
+
+/** How far out along his line to the lens it still sees the point of one shoulder. */
+function shoulderReach(
+  x: number,
+  y: number,
+  z: number,
+  dx: number,
+  dz: number,
+  far: number,
+  aside: number,
+): number {
+  const fromX = x + dz * aside;
+  const fromZ = z - dx * aside;
+  const toX = x + dx * far - fromX;
+  const toZ = z + dz * far - fromZ;
+  const long = Math.hypot(toX, toZ);
+  if (long < 1e-3) return far;
+  return (clearReach(near, fromX, y, fromZ, toX / long, toZ / long, y, long, 0) / long) * far;
+}
+
+/** The arm on a bearing with nothing across him: the room there is, and both his shoulders in sight. */
+function roomOn(state: FollowState, yaw: number, wanted: number): number {
+  const reach = reachOn(yaw, wanted);
+  const dx = Math.sin(yaw * DEG);
+  const dz = Math.cos(yaw * DEG);
+  const { x, y, z } = state;
+  const { shoulder } = CAMERA_FOLLOW;
+  return Math.min(
+    shoulderReach(x, y, z, dx, dz, reach, shoulder),
+    shoulderReach(x, y, z, dx, dz, reach, -shoulder),
+  );
 }
 
 /** The furthest crumb from him that he and somebody at (`fromX`, `fromZ`) both see. */
@@ -360,7 +414,12 @@ function measureSoon(state: FollowState, wanted: number, height: number): void {
   if (!seesPast(near, state.x, state.y, state.z, x, state.y, z)) return;
   now.set(ways);
   measure(x, state.y, z, height, wanted);
-  for (let i = 0; i < WAYS; i += 1) ways[i] = Math.min(ways[i] ?? 0, now[i] ?? 0);
+  /* The way he goes, he has that much further to go before it is as near as that. */
+  for (let i = 0; i < WAYS; i += 1) {
+    const way = i * STEP * DEG;
+    const nearer = Math.max(0, (x - state.x) * Math.sin(way) + (z - state.z) * Math.cos(way));
+    ways[i] = Math.min(now[i] ?? 0, (ways[i] ?? 0) + nearer);
+  }
 }
 
 /** The bearing with room enough that asks least of the eye: near where it stands, near where it was going. */
@@ -402,6 +461,44 @@ function turnTowards(state: FollowState, seconds: number): void {
     state.speed = Math.max(-fastest, Math.min(fastest, speed));
     state.yaw += state.speed * dt;
   }
+}
+
+/**
+ * Somebody between the lens and him is gone round: the least turn, either
+ * way, that has them clear of him, where there is room for it.
+ */
+function goRound(state: FollowState, ask: FollowAsk, wanted: number, placed: boolean): void {
+  const { clear, beside, most, settleMs } = CAMERA_FOLLOW.others;
+  let turn = 0;
+  if (!ask.his && !state.trailing) {
+    const yaw = state.yaw + ask.extraTurn;
+    let left = 0;
+    let right = 0;
+    for (const body of ask.others) {
+      const dx = body.x - state.x;
+      const dz = body.z - state.z;
+      const far = Math.hypot(dx, dz);
+      if (far < beside || far > state.reach) continue;
+      const off = wrap(Math.atan2(dx, dz) / DEG - yaw);
+      /* As wide as the two of them are, seen from the lens and not from him. */
+      const needs =
+        Math.asin(Math.min(1, (clear * (1 - far / (state.reach + 0.6))) / far + 0.12)) / DEG;
+      if (Math.abs(off) >= needs) continue;
+      left = Math.max(left, off + needs);
+      right = Math.max(right, needs - off);
+    }
+    if (left > 0 || right > 0) {
+      const leftRoom = left <= most ? roomOn(state, yaw + left, wanted) : 0;
+      const rightRoom = right <= most ? roomOn(state, yaw - right, wanted) : 0;
+      const enough = Math.min(TURN.needs, wanted) * 0.8;
+      /* The way it is already going counts for a little, or two people passing would have it dither. */
+      const costLeft = leftRoom < enough ? Infinity : left - (state.round > 0 ? 10 : 0);
+      const costRight = rightRoom < enough ? Infinity : right - (state.round < 0 ? 10 : 0);
+      if (costLeft < Infinity || costRight < Infinity) turn = costLeft <= costRight ? left : -right;
+    }
+  }
+  const ease = placed ? 1 : 1 - Math.exp((-ask.seconds * 1000) / (settleMs / 2));
+  state.round += (turn - state.round) * ease;
 }
 
 /** One frame. The answer is in `state.eye`, `state.look` and `state.fov`. */
@@ -456,14 +553,15 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   if (!placed) turnTowards(state, ask.seconds);
   state.yaw = wrap(state.yaw);
 
-  let yaw = wrap(state.yaw + ask.extraTurn);
+  goRound(state, ask, wanted, placed);
+  let yaw = wrap(state.yaw + ask.extraTurn + state.round);
   measureSoon(state, wanted, height);
   if (placed && !ask.his && reachOn(yaw, wanted) < wanted) {
     /* Put down with a wall at his back: it stands behind whichever shoulder has the room. */
     state.yaw = wrap(openSide(state, state.yaw, wanted, wanted, TURN.cone));
     yaw = wrap(state.yaw + ask.extraTurn);
   }
-  const room = state.trailing ? state.back : reachOn(yaw, wanted);
+  const room = state.trailing ? state.back : roomOn(state, yaw, wanted);
   state.hurry = smooth(1 - room / Math.min(TURN.needs, wanted));
   easeReach(state, room, placed, ask.seconds);
 
@@ -525,7 +623,17 @@ function glide(
   const flat = Math.hypot(dx, dz);
   if (flat < 1e-3) return;
   const { leastSpare } = CAMERA_FOLLOW;
-  const clear = clearReach(near, state.x, state.y, state.z, dx / flat, dz / flat, nextY, flat, leastSpare);
+  const clear = clearReach(
+    near,
+    state.x,
+    state.y,
+    state.z,
+    dx / flat,
+    dz / flat,
+    nextY,
+    flat,
+    leastSpare,
+  );
   const roundX = state.x + (dx / flat) * clear;
   const roundZ = state.z + (dz / flat) * clear;
   /* Not in one bound: it waits where it is, going along with him, till the way round is short. */

@@ -248,9 +248,9 @@ export function inwardReach(door: InteriorObjectDef): {
   return { reach: openBy + AUTO_DOOR.inward.runUp, openBy };
 }
 
-/** Open this far, a door is a way through and no more a wall to the lens. */
+/** Open this far, a door on its way round is a way through and no more a wall to the lens. Where it comes to rest it is one again. */
 const WAY_THROUGH = 0.3;
-export const shutToTheLens = (swing: Swing): boolean => swing.open < WAY_THROUGH;
+export const solidToTheLens = ({ open }: Swing): boolean => open < WAY_THROUGH || open >= 1;
 
 /** One of a doorway's leaves on the floor: the first hangs from the start jamb, the second mirrors it. */
 export function leafAt(door: Omit<Doorway, 'swings'>, index: number): Leaf {

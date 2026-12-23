@@ -262,15 +262,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     body.rotation.y = (STAGE_FACING[model] ?? 0) * still.current;
 
     group.position.set(slot.x, slot.y, slot.z);
-    /* Softened only right against the lens, like a flatmate (`scene/nearFade.ts`). */
+    /* Whole, unless the lens is inside him (`scene/nearFade.ts`). */
     chest.set(slot.x, slot.y + slot.height * CHEST, slot.z);
     const fromLens = camera.position.distanceTo(chest);
     const live = playCameraLive();
-    const wantedSolid = solidity(true, live, fromLens);
     const before = solid.current;
-    solid.current = live
-      ? before + (wantedSolid - before) * Math.min(1, (delta * 1000) / NEAR_FADE.easeMs)
-      : wantedSolid;
+    solid.current = solidity(live, fromLens);
     if (Math.abs(solid.current - before) > 0.002) applyFade(worn(scene), solid.current);
     group.rotation.y = slot.facing;
     group.scale.setScalar(slot.height);

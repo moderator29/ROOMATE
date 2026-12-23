@@ -32,11 +32,11 @@ const WALLS: readonly WallDef[] = [
     id: 'market-south',
     from: [0, D],
     to: [W, D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.25,
     openings: [{ at: DOOR_AT, width: DOOR_WIDTH }],
   },
-  { id: 'market-east', from: [W, 0], to: [W, D], kind: 'low', thickness: 0.25 },
+  { id: 'market-east', from: [W, 0], to: [W, D], kind: 'exterior', thickness: 0.25 },
 ];
 
 const FITTINGS: readonly InteriorObjectDef[] = [

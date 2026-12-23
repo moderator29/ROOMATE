@@ -628,6 +628,8 @@ export const CAMERA_STREET = {
    * (`--rm-scene`), eased in and out.
    */
   settleMs: 520,
+  /** However far round it has to come, it goes no faster than this, in degrees a second: turned back on his way, the street spun. */
+  fastest: 90,
   /** Which way the view looks (`scene/camera/streetHeading.ts`). Everything here is counted in metres walked, so nothing turns while he stands. */
   heading: {
     /** Metres over which the way he is going is averaged: a doorway's worth of side step is not a new way. */
@@ -796,8 +798,8 @@ export const CAMERA_FOLLOW = {
    * is 36 of width, and he filled every room. So the lens is wide there.
    */
   profiles: {
-    small: { share: 0.32, upright: 80, wide: 62, tilt: 14 },
-    room: { share: 0.26, upright: 80, wide: 60, tilt: 14 },
+    small: { share: 0.29, upright: 84, wide: 62, tilt: 14 },
+    room: { share: 0.25, upright: 82, wide: 60, tilt: 14 },
     hall: { share: 0.21, upright: 74, wide: 56, tilt: 12 },
   } satisfies Record<FollowKind, FollowProfile>,
   /** Rooms up to this big are small, and from this big are halls, in square metres. */
@@ -811,6 +813,15 @@ export const CAMERA_FOLLOW = {
   zoom: { near: 0.68, far: 1.35 },
   /** Keeps up with him, in milliseconds: enough to take the tremble out of a step. */
   followMs: 80,
+
+  /** Half his width as the lens has to see him, in metres: a door frame may not cut him. */
+  shoulder: 0.27,
+  /**
+   * Somebody else between the lens and him: nobody is ever faded, so the lens
+   * goes round them, to this many degrees, till this many metres are clear
+   * beside them. Nearer him than \`beside\` metres they stand with him.
+   */
+  others: { clear: 0.62, beside: 0.75, most: 38, settleMs: 420 },
 
   /** How far off a wall or a tall piece the lens stays, in metres, and never nearer than the second. */
   spare: 0.15,
@@ -841,7 +852,7 @@ export const CAMERA_FOLLOW = {
    * and it is never nearer his chest than `nearest`, whatever that takes.
    */
   squeezed: 24,
-  widens: 6,
+  widens: 4,
   deadEnd: 1,
   steepest: 40,
   nearest: 0.95,
@@ -873,8 +884,10 @@ export const CAMERA_FOLLOW = {
      * the other side of him, more than `across` degrees, it swings round him.
      * With no way behind him it takes the nearest side with room.
      */
-    needs: 1.5,
+    needs: 1.9,
     spare: 0.25,
+    /** Walking at the lens with less than this behind it, it steps aside for him instead. */
+    asideUnder: 1.5,
     trail: 3.6,
     across: 100,
     openWithin: 120,
@@ -915,7 +928,7 @@ export const CAMERA_ORBIT = {
   /** How long after his last touch the camera is still his, in milliseconds. Nothing turns it back before then. */
   heldForMs: 1200,
   /** After he has been walking this long, in milliseconds, the turn eases back behind him. */
-  returnAfterMs: 1600,
+  returnAfterMs: 2500,
   returnMs: 1200,
 } as const;
 

@@ -19,7 +19,7 @@ describe.each(HOME_HOSTS)('the first sight of $who at the door', (host) => {
     const { eye } = walk.lens;
     walk.done();
     const far = Math.hypot(eye.x - host.welcomeAt.x, eye.y - CHEST, eye.z - host.welcomeAt.z);
-    expect(far).toBeGreaterThan(NEAR_FADE.softFromM);
-    expect(solidity(true, true, far)).toBe(1);
+    expect(far).toBeGreaterThan(NEAR_FADE.insideM);
+    expect(solidity(true, far)).toBe(1);
   });
 });

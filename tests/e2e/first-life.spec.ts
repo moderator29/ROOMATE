@@ -159,7 +159,7 @@ async function answerAnybody(page: Page): Promise<void> {
 }
 
 /** Running, the way anybody crosses his own flat when it is empty of witnesses. */
-async function walk(page: Page, corners: readonly Where[], reach = 0.6): Promise<void> {
+async function walk(page: Page, corners: readonly Where[], reach = 0.35): Promise<void> {
   for (const corner of corners) {
     await answerAnybody(page);
     await page.keyboard.down('Shift');

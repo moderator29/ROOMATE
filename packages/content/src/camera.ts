@@ -641,6 +641,7 @@ export const CAMERA_STREET = {
     /** How straight down a crossing street, and how far from his own, for the view to take the corner. */
     corner: 0.85,
     leaves: 0.5,
+    legs: 0.4,
     /** In a square, the turn he has to make before the view follows, in degrees. */
     squareTurn: 30,
     /** What may be left of a turn once he has walked on from it, in degrees. */
@@ -948,6 +949,7 @@ export const CAMERA_FOLLOW = {
     route: 0.8,
     broad: 0.6,
     leaves: 0.5,
+    legs: 0.4,
     /** Somebody within `wide` metres of the line to him. */
     person: 0.25,
     wide: 0.32,

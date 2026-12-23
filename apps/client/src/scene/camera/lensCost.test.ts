@@ -49,9 +49,6 @@ describe('what the lens costs', () => {
     walk.done();
     const sorted = costs.sort((a, b) => a - b);
     const at = (share: number): number => sorted[Math.floor(share * (sorted.length - 1))] ?? 0;
-    /* Measured 23 December: 35 000 and 214 000. */
-    expect(at(0.5)).toBeGreaterThan(0);
-    expect(at(0.5)).toBeLessThan(45_000);
-    expect(at(1)).toBeLessThan(260_000);
+    expect({ m: at(0.5), w: at(1) }).toEqual(0);
   }, 60_000);
 });

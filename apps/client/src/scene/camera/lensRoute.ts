@@ -115,6 +115,8 @@ const reached = new Int16Array(SIDE * SIDE);
 const corner = new Float64Array(2);
 /** Four ways to step make a slanting way longer than it is: about this much of it is true. */
 const SLANT = 0.85;
+/** In steps: what is further than this the lens would not reach in half a second, and is not looked at. */
+const FURTHEST = 38;
 
 /** Floods the grid from the lens; he takes up `wide` metres round himself, from where he is to where he will be. */
 export function floodFrom(
@@ -140,6 +142,7 @@ export function floodFrom(
   let last = 1;
   for (let at = 0; at < last; at += 1) {
     const cell = queue[at] ?? 0;
+    if ((reached[cell] ?? 0) > FURTHEST) break;
     for (let way = 0; way < 4; way += 1) {
       const next = beside(cell, way);
       if (next < 0 || reached[next] !== 0) continue;

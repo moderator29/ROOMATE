@@ -26,6 +26,8 @@ const DEG = Math.PI / 180;
 const ROUND = 36;
 const FAR = [0.95, 1.25, 1.6, 2, 2.5] as const;
 const SPARE = 0.1;
+/** His knees, this far under his chest, in metres. */
+const LEGS = 0.65;
 
 /** How far apart two spots are, on the floor. */
 const apart = (ax: number, az: number, bx: number, bz: number): number =>
@@ -76,8 +78,22 @@ export function lookAhead(
   wanted: number,
   others: Iterable<{ x: number; z: number }>,
 ): void {
-  const { broad, leaves, near, hidden, turn, visible, route, person, stray, change, own, metres } =
-    CAMERA_FOLLOW.ahead;
+  const {
+    broad,
+    leaves,
+    legs,
+    near,
+    hidden,
+    turn,
+    visible,
+    route,
+    person,
+    stray,
+    change,
+    own,
+    metres,
+  } = CAMERA_FOLLOW.ahead;
+  let flooded = false;
   /* What is cheap to know first: a spot that is no better by that is not looked at further. */
   const cost = (x: number, z: number, best: number): number => {
     /* By the time it is there he has gone on: how near he is now counts less. */
@@ -87,17 +103,26 @@ export function lookAhead(
     let sum = near * Math.max(0, metres - least) + turn * Math.max(0, off - visible);
     sum += stray * apart(x, z, ideal.x, ideal.z);
     if (choice.held) sum += change * apart(x, z, choice.x, choice.z);
-    /* By the way there is, which is not through him: past him in a doorway there is none. */
-    const long = wayTo(x, z);
-    sum += long === Number.POSITIVE_INFINITY ? route : long / CAMERA_FOLLOW.cap.hidden;
+    /* At the least; the way there really is comes last, it costs the most to know. */
+    const straight = apart(x, z, eye.x, eye.z);
+    sum += straight / CAMERA_FOLLOW.cap.hidden;
     sum += person * crossed(others, soon, x, z);
     if (sum >= best || insideAny(boxes, x, eye.y, z, SPARE)) return Math.max(sum, best);
     if (!sees(boxes, him, x, eye.y, z)) sum += hidden;
     if (sum >= best) return sum;
     if (!sees(boxes, soon, x, eye.y, z)) sum += hidden;
-    return sum;
+    if (sum >= best) return sum;
+    /* Behind a counter or a parapet it has his head and no more. */
+    if (!seesPast(boxes, soon.x, soon.y - LEGS, soon.z, x, eye.y, z)) sum += legs;
+    if (sum >= best || sum <= own) return sum;
+    if (!flooded) floodFrom(boxes, eye, him, soon, 0.06, broad);
+    flooded = true;
+    /* Not through him: past him in a doorway there is no way. */
+    const long = wayTo(x, z);
+    return long === Number.POSITIVE_INFINITY
+      ? sum + route
+      : sum + (long - straight) / CAMERA_FOLLOW.cap.hidden;
   };
-  floodFrom(boxes, eye, him, soon, 0.06, broad);
   let [bestX, bestZ] = [ideal.x, ideal.z];
   let best = cost(bestX, bestZ, Number.POSITIVE_INFINITY) - own;
   if (best > 0)

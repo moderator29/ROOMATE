@@ -895,8 +895,10 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   let fromZ = eye.z + state.movedZ;
   const lost = !seesPast(near, state.x, state.y, state.z, eye.x, eye.y, eye.z);
   lookAhead(state.choice, near, state, soon, eye, ideal, state.looks, state.farthest, ask.others);
-  let toX = lost ? state.x : state.choice.x;
-  let toZ = lost ? state.z : state.choice.z;
+  /* Lost round a corner it goes straight for him, unless it has a place of its own to see him from. */
+  const chases = lost && !state.choice.held;
+  let toX = chases ? state.x : state.choice.x;
+  let toZ = chases ? state.z : state.choice.z;
   /* It turns only so fast: with him going out at the side, it comes round behind him no quicker than it turns. */
   const { holds, round: aside } = CAMERA_FOLLOW.cap;
   const out = (offMiddle(state) - holds * halfWide(state, ask)) / aside;

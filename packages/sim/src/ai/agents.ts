@@ -28,6 +28,7 @@ import {
 } from '@roomate/content';
 import { stepMovement, type MoverState } from '../core/movement.js';
 import { clearingStep } from '../world/collision.js';
+import { wallBetween } from '../world/wallBetween.js';
 import { comfortAt, comfortDrain } from '../world/comfort.js';
 import { createRng, nextInt, pickWeighted, type RngState } from '../core/rng.js';
 import type { Obstacles } from '../world/collision.js';
@@ -232,6 +233,16 @@ function goalSpot(
   const id = agent.seatOn ?? agent.targetObjectId;
   const object = id === null ? undefined : objectById(apartment, id);
   return object === undefined ? undefined : interactSpot(object);
+}
+
+/** Where what he is about is done from, and the way there from where he is; null when he is about nothing. */
+export function routeOf(
+  agent: Agent,
+  apartment: AiWorld['apartment'],
+): { readonly to: Point; readonly way: readonly Point[] } | null {
+  const to = goalSpot(agent, apartment);
+  if (to === undefined) return null;
+  return { to, way: trimRoute(agent.mover, routeBetween(apartment, agent.mover, to)) };
 }
 
 /** Drops a leading waypoint the raccoon is already past. */
@@ -491,7 +502,11 @@ function walk(
     if (path !== work.agent.path) work.agent = { ...work.agent, path };
 
     const atSpot = Math.hypot(spot.x - work.agent.mover.x, spot.z - work.agent.mover.z);
-    if (path.length === 0 && atSpot <= INTERACT.reachMetres) {
+    if (
+      path.length === 0 &&
+      atSpot <= INTERACT.reachMetres &&
+      !wallBetween(input.apartment, work.agent.mover, spot)
+    ) {
       const verb = work.agent.verb;
       const def = verb === null ? undefined : findInteraction(object.kind, verb);
       if (!def || gateRefusal(def, work.agent.needs) !== undefined) {

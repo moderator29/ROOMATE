@@ -24,6 +24,7 @@ import {
   checkInOpen,
   deskDepartures,
   departureStatus,
+  nextFlightFor,
   quoteWalkUp,
   type FlightDeparture,
   type Ticket,
@@ -38,6 +39,7 @@ import {
   tap,
 } from '../../../ui/index.ts';
 import { BoardingPass } from './BoardingPass.tsx';
+import { MissedFlight } from './MissedFlight.tsx';
 import { SeatMap } from './SeatMap.tsx';
 import styles from './booking.module.css';
 
@@ -53,7 +55,10 @@ export interface FlightAnswer {
 export interface BookingBodyProps {
   readonly now: number;
   readonly ticket: Ticket | null;
+  /** The ticket of a flight he missed, still good for a move to the next. */
+  readonly missed: Ticket | null;
   readonly coinsMinor: number;
+  readonly onMove: () => FlightAnswer;
   readonly onBuy: (
     departure: FlightDeparture,
     cabin: CabinId,
@@ -68,7 +73,9 @@ type Step = 'flights' | 'fare' | 'seat';
 export function BookingBody({
   now,
   ticket,
+  missed,
   coinsMinor,
+  onMove,
   onBuy,
   onDropBag,
 }: BookingBodyProps): React.JSX.Element {
@@ -78,6 +85,7 @@ export function BookingBody({
   const [holdBag, setHoldBag] = useState(true);
   const [seat, setSeat] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [moveSaid, setMoveSaid] = useState<string | null>(null);
 
   /* Today's board from here: what is checking in now, and when the next one opens. */
   /* Only flights that land somewhere he can be are on sale (`soldAtDesk`). */
@@ -108,10 +116,35 @@ export function BookingBody({
     </div>
   );
 
+  const missedCard =
+    missed === null ? null : (
+      <MissedFlight
+        ticket={missed}
+        next={nextFlightFor(missed, now, FLIGHTS.scheduleSeed)}
+        now={now}
+        coinsMinor={coinsMinor}
+        said={moveSaid}
+        onMove={() => {
+          const answer = onMove();
+          setMoveSaid(answer.ok ? null : answer.line);
+        }}
+      />
+    );
+
+  /* The gate has shut and the flight has not gone: nothing to sell him, only the move. */
+  if (missedCard !== null && ticket !== null) {
+    return (
+      <div className={styles.desk}>
+        {keeper}
+        {missedCard}
+      </div>
+    );
+  }
+
   if (ticket !== null) {
     return (
       <div className={styles.desk}>
-        <BoardingPass ticket={ticket} testId="air-ticket" />
+        <BoardingPass ticket={ticket} now={now} testId="air-ticket" />
         {ticket.holdBag && !ticket.bagDropped ? (
           <Button
             variant="primary"
@@ -169,6 +202,7 @@ export function BookingBody({
     return (
       <div className={styles.desk}>
         {keeper}
+        {missedCard}
         <EmptyState
           icon={<PlaneTakeoff size={40} strokeWidth={2} />}
           title={B.emptyTitle}
@@ -183,6 +217,7 @@ export function BookingBody({
     return (
       <div className={styles.desk}>
         {keeper}
+        {missedCard}
         <p className={styles.heading}>{B.pickFlight}</p>
         <ul className={styles.flights}>
           {open.map((departure) => {

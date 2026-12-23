@@ -12,6 +12,8 @@ export interface HotKeyProps {
   readonly disabled?: boolean;
   /** Already doing what it was asked: the glyph turns, and a second tap waits. */
   readonly busy?: boolean;
+  /** Something for it to do is right here: its edge lights. */
+  readonly lit?: boolean;
   readonly testId?: string;
 }
 
@@ -30,6 +32,7 @@ export function HotKey({
   onClick,
   disabled = false,
   busy = false,
+  lit = false,
   testId,
 }: HotKeyProps): React.JSX.Element {
   return (
@@ -38,6 +41,7 @@ export function HotKey({
       className={styles.key}
       disabled={disabled || busy}
       aria-busy={busy}
+      data-lit={lit ? '' : undefined}
       onClick={() => {
         feedback('tap');
         onClick();

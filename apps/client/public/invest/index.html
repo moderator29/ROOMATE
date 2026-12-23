@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/invest/" />
+    <script>
+      if (!/\/$|\.html$/.test(location.pathname))
+        location.replace(location.pathname + '/' + location.hash);
+    </script>
+    <title>ROOMATE: watch the gameplay demo</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      name="description"
+      content="Three films from ROOMATE: Life in the Trenches. One flat, too many raccoons."
+    />
+    <meta property="og:title" content="ROOMATE: watch the gameplay demo" />
+    <meta property="og:description" content="Three films. One flat, too many raccoons." />
+    <meta property="og:image" content="https://www.getroomate.app/invest/img/share.jpg" />
+    <meta property="og:url" content="https://www.getroomate.app/invest/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0d1730" />
+    <link rel="icon" href="img/icon.png" />
+    <style>
+      @font-face {
+        font-family: 'Mona Sans';
+        src: url(fonts/mona-sans-latin.woff2) format('woff2');
+        font-weight: 200 900;
+        font-stretch: 75% 125%;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        font-family: 'Mona Sans', system-ui, sans-serif;
+        font-size: 18px;
+        line-height: 1.5;
+        background: #0d1730;
+        color: #fff;
+        overflow-x: hidden;
+      }
+      h1,
+      h2 {
+        font-weight: 850;
+        font-stretch: 125%;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+        text-wrap: balance;
+      }
+      .in {
+        width: min(1120px, 100% - 40px);
+        margin-inline: auto;
+      }
+      header {
+        background: #1e3a7c;
+        padding: calc(env(safe-area-inset-top) + 28px) 0 0;
+        overflow: hidden;
+      }
+      header .in {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 24px;
+        align-items: end;
+      }
+      .words {
+        padding-bottom: 56px;
+        align-self: center;
+      }
+      .mark {
+        width: 190px;
+        height: auto;
+        display: block;
+        margin-bottom: 36px;
+      }
+      h1 {
+        font-size: clamp(42px, 6vw, 64px);
+      }
+      .words p {
+        margin-top: 18px;
+        font-size: clamp(18px, 2vw, 22px);
+        color: #d7e2f8;
+        max-width: 32ch;
+      }
+      .pals {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+      }
+      .pals img {
+        height: clamp(190px, 30vw, 370px);
+        width: auto;
+        margin-inline: -18px;
+      }
+      .film {
+        padding: 72px 0;
+      }
+      .day {
+        background: #c4def7;
+        color: #0d1730;
+      }
+      .night {
+        background: #0d1730;
+      }
+      .dusk {
+        background: #ffd2bd;
+        color: #0d1730;
+      }
+      .say {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 40px;
+        align-items: end;
+        margin-bottom: 26px;
+      }
+      .say h2 {
+        font-size: clamp(32px, 4.6vw, 56px);
+        grid-row: span 2;
+      }
+      .len {
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .screen {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #000;
+        aspect-ratio: 16/9;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: contain;
+      }
+      .go {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .go i {
+        width: clamp(76px, 9vw, 112px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #ffc22e;
+        display: grid;
+        place-items: center;
+        transition: transform 0.2s ease-out;
+      }
+      .go i:after {
+        content: '';
+        border-left: clamp(24px, 3vw, 36px) solid #0d1730;
+        border-block: clamp(15px, 1.9vw, 23px) solid transparent;
+        margin-left: 8px;
+      }
+      .go:hover i {
+        transform: scale(1.07);
+      }
+      .go:active i {
+        transform: scale(0.96);
+      }
+      .playing .go {
+        display: none;
+      }
+      .bits {
+        list-style: none;
+        padding: 0;
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      .bits button {
+        all: unset;
+        box-sizing: border-box;
+        width: 100%;
+        cursor: pointer;
+        display: block;
+      }
+      .bits img {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        display: block;
+        transition: opacity 0.2s;
+      }
+      .bits button:hover img {
+        opacity: 0.86;
+      }
+      .bits span {
+        display: block;
+        margin-top: 10px;
+        font-weight: 600;
+        font-size: 17px;
+        line-height: 1.35;
+      }
+      .bits time {
+        display: block;
+        font-weight: 800;
+        font-size: 15px;
+        opacity: 0.75;
+      }
+      footer {
+        background: #ffc22e;
+        color: #0d1730;
+        padding: 64px 0 calc(env(safe-area-inset-bottom) + 64px);
+      }
+      footer h2 {
+        font-size: clamp(34px, 5vw, 60px);
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 26px;
+        align-items: center;
+        margin-top: 26px;
+      }
+      .btn {
+        background: #0d1730;
+        color: #fff;
+        font-weight: 750;
+        font-size: 19px;
+        text-decoration: none;
+        padding: 17px 30px;
+        border-radius: 14px;
+        transition: background 0.2s;
+      }
+      .btn:hover {
+        background: #1e3a7c;
+      }
+      .btn:active {
+        background: #000;
+      }
+      .acts a:not(.btn) {
+        color: inherit;
+        font-weight: 700;
+        padding: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      :focus-visible {
+        outline: 3px solid #ff9b54;
+        outline-offset: 4px;
+      }
+      @media (max-width: 760px) {
+        header .in {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .words {
+          padding-bottom: 20px;
+        }
+        .mark {
+          width: 150px;
+          margin-bottom: 26px;
+        }
+        .film {
+          padding: 48px 0;
+        }
+        .say {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .say h2 {
+          grid-row: auto;
+        }
+        .screen {
+          border-radius: 0;
+          margin-inline: -20px;
+        }
+        .bits {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        .bits button {
+          display: grid;
+          grid-template-columns: 132px 1fr;
+          gap: 14px;
+          align-items: center;
+        }
+        .bits span {
+          margin: 0;
+        }
+      }
+      @media (max-height: 480px) and (orientation: landscape) {
+        .pals img {
+          height: 190px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="in">
+        <div class="words">
+          <img class="mark" src="img/wordmark.svg" alt="ROOMATE" />
+          <h1>Watch the gameplay demo.</h1>
+          <p>
+            Three films, made with the game's own characters and places. One flat, too many
+            raccoons.
+          </p>
+        </div>
+        <div class="pals" aria-hidden="true">
+          <img src="img/landlord.webp" alt="" /><img src="img/freeloader.webp" alt="" /><img
+            src="img/influencer.webp"
+            alt=""
+          />
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="film day" id="meet-the-roommates">
+        <div class="in">
+          <div class="say">
+            <h2>Meet the Roommates</h2>
+            <p>
+              One flat, one bathroom, one box of cereal. The Bill-Payer shows you around and
+              complains about everybody in it.
+            </p>
+            <p class="len">3:54, with subtitles</p>
+          </div>
+          <div class="screen">
+            <video
+              src="films/Meet-the-Roommates.mp4"
+              poster="img/f-home.webp"
+              preload="none"
+              playsinline
+              aria-label="Meet the Roommates"
+            ></video
+            ><button type="button" class="go" aria-label="Play Meet the Roommates"><i></i></button>
+          </div>
+          <ul class="bits" aria-label="Jump to a moment">
+            <li>
+              <button type="button" data-to="82">
+                <img src="img/a1.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>1:22</time>Seven in the morning. One bathroom.</span
+                >
+              </button>
+            </li>
+            <li>
+              <button type="button" data-to="105">
+                <img src="img/a2.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>1:45</time>The Landlord, on rent day.</span
+                >
+              </button>
+            </li>
+            <li>
+              <button type="button" data-to="222">
+                <img src="img/a3.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>3:42</time>It says do not touch. It does not say do not eat.</span
+                >
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="film night" id="the-city-never-sleeps">
+        <div class="in">
+          <div class="say">
+            <h2>The City Never Sleeps</h2>
+            <p>
+              A quiet night out, planned by nobody. The Night Owl tells it, since the Night Owl was
+              the only one awake.
+            </p>
+            <p class="len">3:49, with subtitles</p>
+          </div>
+          <div class="screen">
+            <video
+              src="films/The-City-Never-Sleeps.mp4"
+              poster="img/f-city.webp"
+              preload="none"
+              playsinline
+              aria-label="The City Never Sleeps"
+            ></video
+            ><button type="button" class="go" aria-label="Play The City Never Sleeps">
+              <i></i>
+            </button>
+          </div>
+          <ul class="bits" aria-label="Jump to a moment">
+            <li>
+              <button type="button" data-to="103">
+                <img src="img/b1.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>1:43</time>The lake freezes. Dignity goes with it.</span
+                >
+              </button>
+            </li>
+            <li>
+              <button type="button" data-to="172">
+                <img src="img/b2.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>2:52</time>Three in the morning, still walking.</span
+                >
+              </button>
+            </li>
+            <li>
+              <button type="button" data-to="191">
+                <img src="img/b3.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>3:11</time>They had a plan. They did not have a key.</span
+                >
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <section class="film dusk" id="the-world">
+        <div class="in">
+          <div class="say">
+            <h2>The World</h2>
+            <p>
+              Everything past the front door: the park, the cabs, the airport and a beach where
+              nobody does chores.
+            </p>
+            <p class="len">5:06, with subtitles</p>
+          </div>
+          <div class="screen">
+            <video
+              src="films/The-World.mp4"
+              poster="img/f-world.webp"
+              preload="none"
+              playsinline
+              aria-label="The World"
+            ></video
+            ><button type="button" class="go" aria-label="Play The World"><i></i></button>
+          </div>
+          <ul class="bits" aria-label="Jump to a moment">
+            <li>
+              <button type="button" data-to="76">
+                <img src="img/c1.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>1:16</time>The Green, with a lake and a bandstand.</span
+                >
+              </button>
+            </li>
+            <li>
+              <button type="button" data-to="107">
+                <img src="img/c2.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>1:47</time>Tower Quay, please. And step on it. Gently.</span
+                >
+              </button>
+            </li>
+            <li>
+              <button type="button" data-to="199">
+                <img src="img/c3.webp" alt="" width="720" height="405" loading="lazy" /><span
+                  ><time>3:19</time>Gull Point. Sand, sea and a bar.</span
+                >
+              </button>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="in">
+        <h2>Now try living there.</h2>
+        <div class="acts">
+          <a class="btn" href="https://www.getroomate.app/">Play ROOMATE</a
+          ><a href="mailto:babatolasam@gmail.com">babatolasam@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const films = [...document.querySelectorAll('.film')];
+      films.forEach((f) => {
+        const v = f.querySelector('video'),
+          s = f.querySelector('.screen');
+        const start = (t) => {
+          if (t != null) {
+            const seek = () => {
+              v.currentTime = t;
+            };
+            v.readyState > 0 ? seek() : v.addEventListener('loadedmetadata', seek, { once: true });
+          }
+          v.controls = true;
+          s.classList.add('playing');
+          v.play().catch(() => {});
+        };
+        f.querySelector('.go').addEventListener('click', () => start());
+        f.querySelectorAll('[data-to]').forEach((b) =>
+          b.addEventListener('click', () => {
+            start(+b.dataset.to);
+            s.scrollIntoView({ block: 'center' });
+          }),
+        );
+        v.addEventListener('play', () =>
+          films.forEach((o) => {
+            const w = o.querySelector('video');
+            if (w !== v) w.pause();
+          }),
+        );
+        v.addEventListener('ended', () => {
+          s.classList.remove('playing');
+          v.controls = false;
+          v.load();
+        });
+      });
+    </script>
+  </body>
+</html>

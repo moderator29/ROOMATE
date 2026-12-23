@@ -2864,3 +2864,11 @@ The five dearest things in the ride's dearest frame, 636 thousand triangles (`pn
 5. **The crowd on the platform, 9 thousand.** Leave it.
 
 And for the household: **the first jobs of the morning are few.** The laptop is the opening job a third of the time, so many mornings open alike. More things to be found doing, weighted by who it is and the hour. Small.
+
+And from the street that day: **other sheets as wide as a district** (the station's and Leafy Lane's 1,400 metres, the night quarter's 560, the airport's far ground) can cover what lies just above them as Market Row's did; `wideGround` is there for them. **The hard edge at the crossing** by -50, 24: the lane has wheel tracks and slush and the crossing none, and they meet in a straight line. Both small.
+
+## 23 December 2026, session D
+
+- **People on the benches of Market Row.** The road kit's benches stand empty all day; the only outdoor seats used there are the square's four stools. Give each bench a sitter with a coffee, a phone or a nap, by hour. Small: seats and rule exist (`legsAlong`, `seating.ts`).
+- **Other players seen sitting online.** The network sends no action, so a second player in the flat is always drawn standing. Send the action and the seat id. Medium.
+- **The game loads while the landing page is read.** Code only, when idle, never with data saving on: about 2.6 s sooner from tap to door on 12 Mbps. Small to medium, planned for the next round.

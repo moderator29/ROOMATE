@@ -236,8 +236,8 @@ const NEWS = {
   cover: 0.14,
   /** `NEWS_MS` in `hud/useNewsOpen.ts`. */
   ms: 4000,
-  /** What a machine that draws slowly may be late by. */
-  lateMs: 1500,
+  /** Late or early by this much on a page that never stalls. */
+  slackMs: 500,
 } as const;
 
 /**
@@ -753,10 +753,16 @@ test.describe('HUD layout', () => {
   }, info) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
-    /* When it unfolds and when it folds, by the page's own clock. */
+    /*
+     * When it unfolds and when it folds, by the page's own clock, and the
+     * longest the page stood still meanwhile: a timer cannot fire in a stall,
+     * so that, and nothing else, is what a slow machine is forgiven.
+     */
     await page.addInitScript(() => {
       const times: { open: boolean; at: number }[] = [];
-      Object.assign(window, { __objective: times });
+      const beats: number[] = [];
+      Object.assign(window, { __objective: times, __beats: beats });
+      setInterval(() => beats.push(performance.now()), 50);
       new MutationObserver(() => {
         const line = document.querySelector('[data-testid="quest-toggle"]');
         if (line === null) return;
@@ -771,14 +777,25 @@ test.describe('HUD layout', () => {
     });
     await openFlat(page, 'left');
     await objectiveFolded(page);
-    const stood = await page.evaluate(() => {
-      const times = (window as unknown as { __objective: { open: boolean; at: number }[] })
-        .__objective;
-      const first = times.findIndex((one) => one.open);
-      return (times[first + 1]?.at ?? Infinity) - (times[first]?.at ?? 0);
+    const { stood, stall } = await page.evaluate(() => {
+      const seen = window as unknown as {
+        __objective: { open: boolean; at: number }[];
+        __beats: number[];
+      };
+      const first = seen.__objective.findIndex((one) => one.open);
+      const from = seen.__objective[first]?.at ?? 0;
+      const to = seen.__objective[first + 1]?.at ?? Infinity;
+      const gaps = seen.__beats
+        .map((at, n) => ({ at, gap: at - (seen.__beats[n - 1] ?? at) }))
+        .filter(({ at, gap }) => at >= from && at - gap <= to)
+        .map(({ gap }) => gap);
+      return { stood: to - from, stall: Math.max(0, ...gaps) };
     });
-    expect(stood, 'milliseconds it stood unfolded as news').toBeLessThan(NEWS.ms + NEWS.lateMs);
-    expect(stood, 'long enough to be read').toBeGreaterThan(NEWS.ms - 500);
+    const times = `stood ${stood.toFixed(0)} ms, longest stall ${stall.toFixed(0)} ms`;
+    info.annotations.push({ type: 'news', description: times });
+    /* One stall may hold the timer back, and one more the drawing of it. */
+    expect(stood, times).toBeLessThan(NEWS.ms + NEWS.slackMs + 2 * stall);
+    expect(stood, times).toBeGreaterThan(NEWS.ms - NEWS.slackMs - stall);
 
     /* The same card, opened by hand: it stands still to be measured. */
     const line = page.getByTestId('quest-toggle');
@@ -786,7 +803,6 @@ test.describe('HUD layout', () => {
     await expect(line).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
     await page.waitForTimeout(700);
     const boxes = await readBoxes(page);
-    await page.screenshot({ path: info.outputPath('open.jpg'), type: 'jpeg', quality: 80 });
     const card = boxes['hud-cards'];
     if (card === undefined) throw new Error('No objective on the screen.');
     expect(card.height, 'unfolded as it is measured').toBeGreaterThan(60);
@@ -802,6 +818,7 @@ test.describe('HUD layout', () => {
       drawn.map(([, box]) => box),
       viewport,
     );
+    info.annotations.push({ type: 'cover', description: `${(share * 100).toFixed(1)}%` });
     expect(share, drawn.map(([id, box]) => `${id} ${say(box)}`).join(', ')).toBeLessThanOrEqual(
       NEWS.cover,
     );

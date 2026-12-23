@@ -13,10 +13,12 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import { AIRPORT_FLIGHT_COPY, FLIGHTS, type CabinId } from '@roomate/content';
 import {
+  TICKET_LINE_IDS,
   boardFlight,
   buyAtDesk,
   createRng,
   dropBag,
+  moveTicket,
   passSecurity,
   type FlightDeparture,
   type RngState,
@@ -38,16 +40,15 @@ const ticketSchema = z.object({
   gate: z.string().max(4),
   group: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   departsAt: z.number().int().min(0),
-  boardsAt: z.number().int().min(0),
   holdBag: z.boolean(),
   lines: z
     .array(
       z.object({
-        id: z.enum(['fare', 'walk-up', 'hold-bag', 'seat']),
+        id: z.enum(TICKET_LINE_IDS),
         amountMinor: z.number().int().min(0),
       }),
     )
-    .max(3),
+    .max(TICKET_LINE_IDS.length),
   paidMinor: z.number().int().min(0),
   cleared: z.boolean(),
   bagDropped: z.boolean(),
@@ -104,6 +105,8 @@ export interface FlightStore {
     nowMinute: number,
     at: WalletClock,
   ) => FlightAnswer;
+  /** Move a missed ticket to the next flight there, for the change fee, through the wallet. */
+  readonly move: (nowMinute: number, at: WalletClock) => FlightAnswer;
   /** Put the hold bag on the belt. */
   readonly dropBag: (nowMinute: number) => FlightAnswer;
   /** Scan the pass at the security gates. */
@@ -143,6 +146,24 @@ export const useFlight = create<FlightStore>((set, get) => {
       if (!spent.ok) return { ok: false, line: spent.reason };
       keep({ ticket: done.ticket, rng: done.rng });
       return { ok: true, line: COPY.sold };
+    },
+
+    move: (nowMinute, at) => {
+      const done = moveTicket({
+        ticket: get().ticket,
+        now: nowMinute,
+        purseMinor: useProfile.getState().coinsMinor,
+        rng: get().rng,
+        seed: FLIGHTS.scheduleSeed,
+      });
+      if (!done.ok) return { ok: false, line: COPY.moveRefusal[done.reason] };
+      /* The new ticket takes the old one's place only once the Jar has taken the fee. */
+      if (done.chargeMinor > 0) {
+        const spent = spendThroughJar(done.chargeMinor, `${COPY.change} ${done.ticket.label}`, at);
+        if (!spent.ok) return { ok: false, line: spent.reason };
+      }
+      keep({ ticket: done.ticket, rng: done.rng });
+      return { ok: true, line: COPY.moved };
     },
 
     dropBag: (nowMinute) => {

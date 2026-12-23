@@ -148,6 +148,20 @@ function backTouches(
 
 /** How finely the lean is looked for: a whole degree is 6 mm at his shoulders. */
 const LEAN_STEP_DEG = 0.25;
+/** A hair at his back: under it his seat is the same one, however his bones were rounded this frame. */
+const SAME_M = 1e-4;
+
+/** What each back was last leaned for, and the answer: he sits for minutes, and was asked every frame. */
+interface Leaned {
+  readonly back: number;
+  readonly top: number;
+  readonly slope: number | undefined;
+  readonly over: number | undefined;
+  readonly ahead: number;
+  readonly scale: number;
+  readonly lean: number;
+}
+const leaned = new WeakMap<readonly number[], Leaned>();
 
 /**
  * How far his pelvis rolls back for his back to meet the backrest, radians.
@@ -161,13 +175,37 @@ export function reclineFor(
   spine: readonly number[],
   scale: number,
 ): number {
-  if (frame.back === undefined || frame.backTop === undefined) return 0;
+  const { back, backTop: top, backSlope: slope, hipOver: over } = frame;
+  if (back === undefined || top === undefined) return 0;
+  const was = leaned.get(spine);
+  if (
+    was !== undefined &&
+    was.back === back &&
+    was.top === top &&
+    was.slope === slope &&
+    was.over === over &&
+    was.scale === scale &&
+    Math.abs(was.ahead - hipAhead) < SAME_M
+  )
+    return was.lean;
+  const lean = leanFor(frame, back, top, hipAhead, spine, scale);
+  leaned.set(spine, { back, top, slope, over, ahead: hipAhead, scale, lean });
+  return lean;
+}
+
+function leanFor(
+  frame: RestFrame,
+  back: number,
+  top: number,
+  hipAhead: number,
+  spine: readonly number[],
+  scale: number,
+): number {
   const { softLeast, softMost, hardMost } = REST.seat.recline;
   const soft = frame.hipOver !== undefined;
   const most = soft ? softMost : hardMost;
   for (let lean = soft ? softLeast : 0; lean < most; lean += LEAN_STEP_DEG) {
-    if (backTouches(frame, frame.back, frame.backTop, hipAhead, spine, scale, lean * DEG))
-      return lean * DEG;
+    if (backTouches(frame, back, top, hipAhead, spine, scale, lean * DEG)) return lean * DEG;
   }
   return most * DEG;
 }

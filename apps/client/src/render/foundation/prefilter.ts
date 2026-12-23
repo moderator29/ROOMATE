@@ -6,13 +6,28 @@
  * once more in the middle of a walk, when the sky's own file landed.
  */
 
-import { PMREMGenerator, type Texture, type WebGLRenderer } from 'three';
+import {
+  PMREMGenerator,
+  type CubeTexture,
+  type Texture,
+  type WebGLCubeRenderTarget,
+  type WebGLRenderer,
+} from 'three';
 
 /** Lives as long as the canvas does, and goes with it. */
 const filters = new WeakMap<WebGLRenderer, PMREMGenerator>();
 
-export function prefilter(gl: WebGLRenderer, image: Texture): Texture {
+function filterOf(gl: WebGLRenderer): PMREMGenerator {
   const filter = filters.get(gl) ?? new PMREMGenerator(gl);
   filters.set(gl, filter);
-  return filter.fromEquirectangular(image).texture;
+  return filter;
+}
+
+export function prefilter(gl: WebGLRenderer, image: Texture): Texture {
+  return filterOf(gl).fromEquirectangular(image).texture;
+}
+
+/** The same for six views taken of a place. The caller lets the result go. */
+export function prefilterCube(gl: WebGLRenderer, cube: CubeTexture): WebGLCubeRenderTarget {
+  return filterOf(gl).fromCubemap(cube);
 }

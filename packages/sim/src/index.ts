@@ -66,7 +66,13 @@ export * from './ai/standing.js';
 export * from './ai/decide.js';
 export * from './ai/agents.js';
 export { allBusy, getOn, turnedBack, type GettingOn } from './ai/getOn.js';
-export { clearTheView, firstLens, inTheWayOfTheLens, keepTheView } from './ai/clearView.js';
+export {
+  clearTheView,
+  firstLens,
+  inTheWayOfTheLens,
+  jobsOffTheLine,
+  keepTheView,
+} from './ai/clearView.js';
 export { leaveTheLine, NOBODY_LEAVING, type LeavingState } from './ai/leaveTheLine.js';
 export * from './ai/greet.js';
 export * from './ai/crowd/index.js';

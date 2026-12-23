@@ -291,6 +291,7 @@ const CITY: readonly FilmShot[] = [
   city('city-row', 'market-row', 3, [room('tone-street', -12)]),
   city('city-river', 'river', 3, [room('tone-river', -10)]),
   city('city-square', 'square', 3, [room('tone-fountain', -12)]),
+  city('city-rail', 'rail-aerial', 1.8, [room('train-run', -8)]),
   city('city-train', 'train', 3, [room('train-run', -8)]),
   city('city-beach', 'beach', 3, [room('tone-waves', -8), { t: 0.3, file: 'gulls', gain: -8 }]),
   city('city-boats', 'speedboat', 3, [room('engine-small', -10), room('tone-waves', -12)]),

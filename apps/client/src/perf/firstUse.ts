@@ -4,9 +4,10 @@
  * Building a shader is not the end of it: the graphics driver finishes the
  * job the first time one is drawn with, and on the street that is some sixty
  * at once. All in one frame, that frame held the loading card still for as
- * long as they took. So behind the card the scene is drawn in batches: what
- * has been drawn with before is drawn, a few new ones are let in, and the
- * rest wait for the next batch.
+ * long as they took. So behind the card the scene is drawn in batches of a few new
+ * ones each. A batch draws one thing for each new shader and nothing else:
+ * nobody sees it, and drawing again all that went before made each batch
+ * dearer than the last.
  *
  * Only the player's own camera is held to this. A shadow map or a mirror
  * is drawn once and kept, and one drawn with things missing stays that way.
@@ -35,7 +36,7 @@ export interface FirstUse {
   readonly nextBatch: () => void;
   /** How long the driver took over the batch just drawn. */
   readonly took: (ms: number) => void;
-  /** True once a whole draw left nothing out. */
+  /** True once a draw left no new shader out. */
   readonly complete: () => boolean;
   /** Kinds drawn with so far. */
   readonly used: () => number;
@@ -59,14 +60,13 @@ export function firstUse(gl: WebGLRenderer, camera: Camera): FirstUse {
     const [seenBy, , , material, object] = draw;
     if (seenBy === camera) {
       const kind = kindOf(gl, material, object);
-      if (!known.has(kind)) {
-        if (room === 0) {
-          leftOut = true;
-          return;
-        }
-        room -= 1;
-        known.add(kind);
+      if (known.has(kind)) return;
+      if (room === 0) {
+        leftOut = true;
+        return;
       }
+      room -= 1;
+      known.add(kind);
     }
     whole(...draw);
   };

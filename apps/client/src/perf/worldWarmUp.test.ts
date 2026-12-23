@@ -34,8 +34,13 @@ async function arriving(): Promise<{
   readonly wait: (ms: number) => Promise<void>;
   readonly land: () => Promise<void>;
   readonly compiled: () => number;
+  /** The shaders asked for last are done. */
+  readonly built: () => void;
+  /** Something comes in beside him. */
+  readonly bring: () => void;
 }> {
   let compiled = 0;
+  let built: () => void = () => undefined;
   const gl = {
     render: () => {
       gl.info.render.frame += 1;
@@ -57,7 +62,9 @@ async function arriving(): Promise<{
     setRenderTarget: () => undefined,
     compileAsync: () => {
       compiled += 1;
-      return new Promise(() => undefined);
+      return new Promise<void>((resolve) => {
+        built = resolve;
+      });
     },
     debug: {},
     info: { programs: [], render: { frame: 0 } },
@@ -105,8 +112,28 @@ async function arriving(): Promise<{
         await vi.advanceTimersByTimeAsync(1);
       }),
     compiled: () => compiled,
+    built: () => {
+      built();
+    },
+    bring: () => store?.getState().scene.add(new Mesh(new BoxGeometry())),
   };
 }
+
+it('builds what came into the picture behind the door before it opens, and does not open twice', async () => {
+  const place = await arriving();
+  await place.land();
+  await place.wait(500);
+  expect(place.compiled()).toBe(1);
+  place.bring();
+  place.built();
+  await place.wait(500);
+  expect(place.compiled()).toBe(2);
+  expect(useWorldLoad.getState().stage).not.toBe('ready');
+  place.built();
+  await place.wait(500);
+  expect(useWorldLoad.getState().stage).toBe('ready');
+  expect(place.compiled()).toBe(2);
+});
 
 it('does not get a place ready before the place itself has come', async () => {
   const place = await arriving();

@@ -24,6 +24,7 @@ import {
 import { AIRPORT_JOBS } from './airport.ts';
 import { FILM2_LINES } from './film2.ts';
 import { FILM1_LINES } from './film1.ts';
+import { MEET_FILM_LINES } from './meet.ts';
 import { FILM3_EXTRAS, FILM3_LINES } from './film3.ts';
 import { EXTRAS, LINES, takeOf } from './script.ts';
 
@@ -211,6 +212,7 @@ async function takes(out: string, only: readonly string[]): Promise<void> {
     ...EXTRAS,
     ...FILM2_LINES,
     ...FILM1_LINES,
+    ...MEET_FILM_LINES,
     ...FILM3_LINES,
     ...FILM3_EXTRAS,
     ...AIRPORT_JOBS,

@@ -140,7 +140,7 @@ export const TERN_LOBBY: InteriorDef = {
     lift('lift-lobby-1', 'lift-hall', 3.2),
     lift('lift-lobby-2', 'lift-hall', 6.4),
     hung('art-lift-hall', 'picture', 'lift-hall', [8.6, 0.17], [1.2, 0.04, 0.9], 1.3),
-    piece('plant-lift-hall', 'potted-tree', 'lift-hall', [0.6, 0.6], [0.6, 0.6, 1.8]),
+    piece('plant-lift-hall', 'potted-tree', 'lift-hall', [9.6, 0.6], [0.6, 0.6, 1.8]),
     /* Two seats with room for two heads: at 1.6 it was cut into three. */
     piece('bench-lift-hall', 'waiting-bench', 'lift-hall', [8.6, 0.55], [1.5, 0.5, 0.45]),
     piece('bin-lift-hall', 'pedal-bin', 'lift-hall', [9.6, 2.7], [0.32, 0.32, 0.5]),

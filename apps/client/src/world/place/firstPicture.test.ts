@@ -72,6 +72,18 @@ describe.each([
     );
     expect(ways.length).toBeGreaterThan(0);
     const turns = ways.map((way) => Math.abs(((way - walk.lens.looks + 540) % 360) - 180));
+    /* And no leaves before the lens: what is soft is no wall to it, and hides him all the same. A tree's hang out. */
+    const { eye } = walk.lens;
+    const long = Math.hypot(at.x - eye.x, at.z - eye.z);
+    for (const { id: plant, kind, x, z, width, depth } of place.objects) {
+      if (!/plant|tree/.test(kind)) continue;
+      const [dx, dz] = [x - eye.x, z - eye.z];
+      const along = (dx * (at.x - eye.x) + dz * (at.z - eye.z)) / long;
+      const aside = Math.abs(dx * (at.z - eye.z) - dz * (at.x - eye.x)) / long;
+      const clear = aside - Math.max(width, depth) / 2;
+      if (along > -0.8 && along < long)
+        expect(clear, plant).toBeGreaterThan(kind === 'potted-tree' ? 0.5 : 0.25);
+    }
     expect(turns.reduce((sum, turn) => sum + turn, 0) / turns.length).toBeLessThan(most);
   });
 });

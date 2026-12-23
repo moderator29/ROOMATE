@@ -109,3 +109,59 @@ export function routeRound(
   }
   return found;
 }
+
+/** How far every cell is from the lens by a way that is clear, and not through him. */
+const reached = new Int16Array(SIDE * SIDE);
+const corner = new Float64Array(2);
+/** Four ways to step make a slanting way longer than it is: about this much of it is true. */
+const SLANT = 0.85;
+
+/** Floods the grid from the lens; he takes up `wide` metres round himself, from where he is to where he will be. */
+export function floodFrom(
+  boxes: readonly SolidBox[],
+  eye: { readonly x: number; readonly y: number; readonly z: number },
+  him: { readonly x: number; readonly z: number },
+  soon: { readonly x: number; readonly z: number },
+  spare: number,
+  wide: number,
+): void {
+  const left = (him.x + eye.x) / 2 - (SIDE * CELL_M) / 2;
+  const back = (him.z + eye.z) / 2 - (SIDE * CELL_M) / 2;
+  corner[0] = left;
+  corner[1] = back;
+  reached.fill(0);
+  const start = Math.floor((eye.z - back) / CELL_M) * SIDE + Math.floor((eye.x - left) / CELL_M);
+  if (start < 0 || start >= SIDE * SIDE) return;
+  const goesX = soon.x - him.x;
+  const goesZ = soon.z - him.z;
+  const long = Math.max(goesX * goesX + goesZ * goesZ, 1e-6);
+  reached[start] = 1;
+  queue[0] = start;
+  let last = 1;
+  for (let at = 0; at < last; at += 1) {
+    const cell = queue[at] ?? 0;
+    for (let way = 0; way < 4; way += 1) {
+      const next = beside(cell, way);
+      if (next < 0 || reached[next] !== 0) continue;
+      const x = left + ((next % SIDE) + 0.5) * CELL_M;
+      const z = back + (Math.floor(next / SIDE) + 0.5) * CELL_M;
+      const on = Math.min(1, Math.max(0, ((x - him.x) * goesX + (z - him.z) * goesZ) / long));
+      const offX = x - him.x - goesX * on;
+      const offZ = z - him.z - goesZ * on;
+      const shut = offX * offX + offZ * offZ < wide * wide || insideAny(boxes, x, eye.y, z, spare);
+      reached[next] = shut ? -1 : (reached[cell] ?? 0) + 1;
+      if (shut) continue;
+      queue[last] = next;
+      last += 1;
+    }
+  }
+}
+
+/** How far the lens has to go to a spot, in metres, after `floodFrom`; endless where it cannot. */
+export function wayTo(x: number, z: number): number {
+  const i = Math.floor((x - (corner[0] ?? 0)) / CELL_M);
+  const j = Math.floor((z - (corner[1] ?? 0)) / CELL_M);
+  if (i < 0 || j < 0 || i >= SIDE || j >= SIDE) return Number.POSITIVE_INFINITY;
+  const steps = reached[j * SIDE + i] ?? 0;
+  return steps <= 0 ? Number.POSITIVE_INFINITY : (steps - 1) * CELL_M * SLANT;
+}

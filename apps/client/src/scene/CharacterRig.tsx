@@ -213,6 +213,7 @@ interface LieDrawing {
 }
 
 import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
+import { guarded } from './poseGuard.ts';
 
 export type { Motion, MotionRef };
 
@@ -1595,7 +1596,7 @@ function ownShare(id: string): number {
 
 export function CharacterRig({
   characterId,
-  motion,
+  motion: asked,
   build,
   worn,
   body,
@@ -1604,6 +1605,8 @@ export function CharacterRig({
   framed = false,
   makesWay = false,
 }: CharacterRigProps): React.JSX.Element {
+  /* The one door every pose comes in by: nobody sits on what is not there. A film places its own. */
+  const motion = useMemo(() => (framed ? asked : guarded(asked)), [asked, framed]);
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
   const playerShown = usePlayerShown(player);

@@ -8,7 +8,6 @@ import { createAgents, stepAgents, type AgentsState } from './agents.js';
 import {
   NOBODY_LEAVING,
   hidesFromLens,
-  looksIdle,
   leaveTheLine,
   type LineInput,
   type Lens,
@@ -30,7 +29,6 @@ const input = (over: Partial<LineInput> = {}): LineInput => ({
   player: PLAYER,
   lens: LENS,
   obstacles: FLOOR,
-  apartment: FLAT_3B,
   dtSeconds: STEP,
   held: false,
   talking: () => false,
@@ -97,18 +95,6 @@ describe('a flatmate with nothing to do, in front of a player who stands still',
     stays(doing({ activity: 'using', targetObjectId: 'counter', verb: 'work' }));
   });
 
-  it('moves too when his work is only standing by the table', () => {
-    const start = inFront(1.4);
-    const agents = start.agents.map((agent) => ({
-      ...agent,
-      activity: 'using' as const,
-      targetObjectId: 'table',
-      verb: 'work' as const,
-    }));
-    const end = play({ ...start, agents }, 10).at(-1) ?? PLAYER;
-    expect(hidesFromLens(PLAYER, end, LENS)).toBe(false);
-  });
-
   it('minds nobody whose head is under the line to the lens', () => {
     const near = inFront(4.4).agents[0]?.mover ?? PLAYER;
     expect(hidesFromLens(PLAYER, near, LENS)).toBe(false);
@@ -166,7 +152,7 @@ function hiddenShare(seed: number, asked: boolean, arm: number): { all: number; 
     stood += 1;
     const inWay = state.agents.filter(({ mover }) => hidesFromLens(player, mover, lens));
     if (inWay.length > 0) hidden += 1;
-    if (inWay.some((one) => looksIdle(one, FLAT_3B))) byIdle += 1;
+    if (inWay.some((one) => one.activity === 'idle')) byIdle += 1;
   }
   return { all: hidden / stood, idle: byIdle / stood };
 }
@@ -176,7 +162,7 @@ describe('simulated days', () => {
     ['wide', 7],
     ['upright', 5.2],
   ])(
-    '%s: he is hidden by idlers for far less of the time he stands',
+    '%s: he is hardly ever hidden by idlers',
     (_, arm) => {
       const seeds = [1, 2];
       const mean = (asked: boolean) => {
@@ -186,8 +172,9 @@ describe('simulated days', () => {
         return { all: of('all'), idle: of('idle') };
       };
       const [before, after] = [mean(false), mean(true)];
-      expect(after.idle).toBeLessThan(before.idle / 3);
-      expect(after.all).toBeLessThan(before.all);
+      /* Most of who stood there was sat on the floor at a job. They are in chairs now (`seating.ts`). */
+      expect(before.idle).toBeLessThan(0.02);
+      expect(after.idle).toBeLessThanOrEqual(before.idle);
     },
     60_000,
   );

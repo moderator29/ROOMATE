@@ -9,19 +9,12 @@
  * while. Anybody seen doing something, or in a seat, is left to it, and the
  * caller names whoever is talking.
  *
- * Idle is how he looks. A job done sitting, at a thing with no seat of its
- * own (the table, spread with papers), has him on the open floor beside it for
- * an hour with no chair under him, and that was most of it.
- *
  * Looked at once a second and only while the player stands. Pure: the state
  * is handed in and handed back.
  */
 
 import { MOVEMENT, STEP_ASIDE } from '@roomate/content';
-import type { InteriorDef } from '@roomate/content';
 import { stepMovement, type MoverState } from '../core/movement.js';
-import { findInteraction } from '../interact/catalogue.js';
-import { restFrameFor, restPoseFor } from '../interact/rest.js';
 import type { Obstacles } from '../world/collision.js';
 import type { AgentsState } from './agents.js';
 import type { Agent } from './types.js';
@@ -63,7 +56,6 @@ export interface LineInput {
   readonly player: Spot;
   readonly lens: Lens;
   readonly obstacles: Obstacles;
-  readonly apartment: InteriorDef;
   readonly dtSeconds: number;
   /** Nobody is asked: a scene has the room. */
   readonly held: boolean;
@@ -89,17 +81,6 @@ export function hidesFromLens(player: Spot, at: Spot, lens: Lens, spare = 0): bo
   if (seenAtMetres + share * (lens.y - seenAtMetres) > bodyTallMetres) return false;
   /* Nearer the lens the player's own half looks narrower beside his. */
   return Math.abs(dx * z - dz * x) < half + half * (1 - share) + spare;
-}
-
-/** Whether he is only there, to look at: nothing in his paws and no seat under him. */
-export function looksIdle(agent: Agent, apartment: InteriorDef): boolean {
-  const { activity, targetObjectId, verb, seat } = agent;
-  if (activity !== 'using') return activity === 'idle';
-  const object = apartment.objects.find(({ id }) => id === targetObjectId);
-  if (object === undefined || verb === null) return false;
-  const anim = findInteraction(object.kind, verb)?.anim;
-  if (anim === undefined || restPoseFor(anim) === undefined) return false;
-  return restFrameFor(object, anim, seat) === undefined;
 }
 
 /** One stretch of his walk towards a spot. */
@@ -164,8 +145,7 @@ export function leaveTheLine(
     apart(leaving.player, player) <= MOVEMENT.sneakSpeed * dtSeconds * 0.1;
   const stillFor = still ? leaving.stillFor + dtSeconds : 0;
   const rests = mapped(leaving.rests, (left) => (left > dtSeconds ? left - dtSeconds : null));
-  const free = (agent: Agent): boolean =>
-    !held && !talking(agent.id) && looksIdle(agent, input.apartment);
+  const free = (agent: Agent): boolean => !held && !talking(agent.id) && agent.activity === 'idle';
 
   /* On his way: the rest of the walk, unless something came up. */
   const byId = new Map(state.agents.map((agent) => [agent.id as string, agent]));

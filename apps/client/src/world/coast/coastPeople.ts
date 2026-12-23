@@ -164,7 +164,7 @@ export function coastPeople(): CoastPeople {
         activity: ride.seated ? 'sitting' : 'standing',
         look,
         workwear: null,
-        seatY: ride.seated ? 0.44 : null,
+        seatY: ride.seated ? 0.5 : null,
         reason: null,
       },
     });

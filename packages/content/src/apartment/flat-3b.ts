@@ -13,6 +13,7 @@
  * - `elevation` is the height of the object's underside above the floor.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import { INTERIOR_KIT } from '../interior/kit.js';
 import { FLAT_LIGHT } from './flatLight.js';
 import type { ApartmentDef } from './types.js';
@@ -159,7 +160,7 @@ export const FLAT_3B: ApartmentDef = {
       to: [0, 9],
       kind: 'exterior',
       thickness: 0.2,
-      openings: [{ at: 2.7, width: 1 }], // front door
+      openings: [{ at: 2.7, width: DOORWAY_M.front }], // front door
     },
     { id: 'wall-south', from: [0, 9], to: [7.5, 9], kind: 'exterior', thickness: 0.2 },
     /* The balcony is outside: a glass rail on a low upstand, not a wall. */
@@ -201,7 +202,7 @@ export const FLAT_3B: ApartmentDef = {
       to: [15, 9],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 2.5, width: 1 }],
+      openings: [{ at: 2.63, width: DOORWAY_M.inner }],
     },
 
     /*
@@ -226,10 +227,10 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.3, width: 1 }, // in line with bedroom A's door
-        { at: 6, width: 1 }, // in line with bedroom B's door
-        { at: 9, width: 1 },
-        { at: 12.9, width: 1 }, // the study, from the corridor
+        { at: 2.38, width: DOORWAY_M.inner }, // in line with bedroom A's door
+        { at: 5.86, width: DOORWAY_M.inner }, // in line with bedroom B's door
+        { at: 9, width: DOORWAY_M.inner },
+        { at: 12.9, width: DOORWAY_M.inner }, // the study, from the corridor
       ],
     },
     {
@@ -244,11 +245,11 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.3, width: 0.9 }, // bedroom A
-        { at: 6, width: 0.9 }, // bedroom B
-        { at: 8.25, width: 0.95 }, // the balcony
-        { at: 10.5, width: 0.85 }, // the bathroom
-        { at: 12.9, width: 0.9 }, // bedroom C
+        { at: 2.38, width: DOORWAY_M.inner }, // bedroom A
+        { at: 5.86, width: DOORWAY_M.inner }, // bedroom B
+        { at: 8.25, width: DOORWAY_M.inner }, // the balcony
+        { at: 10.64, width: DOORWAY_M.inner }, // the bathroom
+        { at: 12.9, width: DOORWAY_M.inner }, // bedroom C
       ],
     },
     /* The sleeping half: a wall between every two rooms. */
@@ -304,7 +305,7 @@ export const FLAT_3B: ApartmentDef = {
     /* The hood over the hob, on the north wall: the cooker reads as built in. */
     {
       id: 'hood-kitchen',
-      kind: 'shelf',
+      kind: 'extractor-hood',
       kit: 'kit/kitchen/extractor-hood',
       room: 'kitchen',
       x: 10.4,
@@ -628,7 +629,7 @@ export const FLAT_3B: ApartmentDef = {
     /* The Boss's weight, left where someone will trip on it. */
     {
       id: 'dumbbell-living',
-      kind: 'books',
+      kind: 'dumbbell',
       kit: 'kit/living/dumbbell-stray',
       room: 'living',
       x: 5.55,
@@ -645,7 +646,7 @@ export const FLAT_3B: ApartmentDef = {
       kit: 'kit/hall/umbrella-stand',
       room: 'hall',
       x: 0.32,
-      z: 3.35,
+      z: 3.52,
       width: 0.38,
       depth: 0.25,
       height: 0.98,
@@ -1023,7 +1024,7 @@ export const FLAT_3B: ApartmentDef = {
       x: 0.1,
       z: 2.7,
       width: 0.1,
-      depth: 1,
+      depth: DOORWAY_M.frontLeaf,
       height: SCALE.door.height,
       rotation: 0,
       solid: true,
@@ -2684,7 +2685,7 @@ export const FLAT_3B: ApartmentDef = {
     },
     {
       id: 'bags-dressing',
-      kind: 'shelf',
+      kind: 'bookcase',
       kit: 'kit/luxe/bag-shelf',
       room: 'dressing',
       x: 17.75,
@@ -2873,8 +2874,8 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'shelf',
       room: 'dressing',
       x: 15.19,
-      z: 8.45,
-      width: 0.8,
+      z: 8.56,
+      width: 0.66,
       depth: 0.26,
       height: 0.3,
       elevation: MOUNT.shelf,

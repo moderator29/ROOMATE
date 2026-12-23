@@ -16,9 +16,9 @@ const place = (id: string): InteriorDef => {
 const turned = (from: number, to: number): number =>
   ((((to - from + 180) % 360) + 360) % 360) - 180;
 
-/* Long clear lanes: the airport's hall, the food hall, the club's poolside. */
+/* Long clear lanes: the square, the food hall, the club's poolside. */
 const LANES = [
-  ['riverside-intl', 20, 26, 90],
+  ['glasswharf-plaza', 30, 20, 90],
   ['forkyard', 12, 25, 90],
   ['the-deep-end', 14, 13, 90],
 ] as const;

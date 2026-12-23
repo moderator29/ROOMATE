@@ -44,7 +44,8 @@ import {
 } from './passage.js';
 import { findInteraction } from '../interact/catalogue.js';
 import { bodyExtras } from '../interact/interact.js';
-import { freeSeat, restCapacity, restPoseFor } from '../interact/rest.js';
+import { restCapacity } from '../interact/rest.js';
+import { poseOf } from '../interact/seating.js';
 import {
   gateRefusal,
   interactSpot,
@@ -69,8 +70,7 @@ import {
   isFreeFor,
   releaseAll,
   reserve,
-  seatOf,
-  seatsTaken,
+  reserveSeat,
   NO_RESERVATIONS,
   type Reservations,
 } from './reservations.js';
@@ -92,6 +92,8 @@ export interface AgentsStepInput {
   readonly apartment: AiWorld['apartment'];
   /** Where the player is, so roommates can see them and the mess they left. */
   readonly player: { readonly id: string; readonly x: number; readonly z: number } | null;
+  /** See `AiWorld.playersBeds`. */
+  readonly playersBeds?: readonly string[];
   readonly dtSeconds: number;
   readonly dtMinutes: number;
 }
@@ -193,6 +195,7 @@ export function createAgents(
       goal: null,
       targetObjectId: null,
       verb: null,
+      seatOn: null,
       seat: 0,
       activity: 'idle',
       remainingMinutes: 0,
@@ -219,6 +222,16 @@ export function createAgents(
 export function addMess(state: AgentsState, mess: Mess): AgentsState {
   if (state.messes.some((m) => m.objectId === mess.objectId)) return state;
   return { ...state, messes: [...state.messes, mess] };
+}
+
+/** Where he walks to for what he is about: the seat he has claimed, or the thing itself. */
+function goalSpot(
+  agent: Pick<Agent, 'targetObjectId' | 'seatOn'>,
+  apartment: AiWorld['apartment'],
+): Point | undefined {
+  const id = agent.seatOn ?? agent.targetObjectId;
+  const object = id === null ? undefined : objectById(apartment, id);
+  return object === undefined ? undefined : interactSpot(object);
 }
 
 /** Drops a leading waypoint the raccoon is already past. */
@@ -278,6 +291,7 @@ function abandon(work: Working, nextDecisionMinute: number): void {
     goal: null,
     targetObjectId: null,
     verb: null,
+    seatOn: null,
     seat: 0,
     remainingMinutes: 0,
     path: [],
@@ -368,9 +382,8 @@ const MAX_MOVE_STEP_SECONDS = 0.2;
 function walkersFor(others: readonly Agent[], input: AgentsStepInput): Walker[] {
   const walking = others.flatMap((other): Walker[] => {
     if (other.activity !== 'walking') return [];
-    const object =
-      other.targetObjectId === null ? undefined : objectById(input.apartment, other.targetObjectId);
-    const heading = other.path[0] ?? (object === undefined ? other.mover : interactSpot(object));
+    const spot = goalSpot(other, input.apartment);
+    const heading = other.path[0] ?? spot ?? other.mover;
     const { x, z } = other.mover;
     const { id, passageMinutes, givingWay } = other;
     return [
@@ -379,7 +392,7 @@ function walkersFor(others: readonly Agent[], input: AgentsStepInput): Walker[] 
         x,
         z,
         heading,
-        onward: [...other.path.slice(1), ...(object === undefined ? [] : [interactSpot(object)])],
+        onward: [...other.path.slice(1), ...(spot === undefined ? [] : [spot])],
         passageMinutes,
         aside: givingWay !== null && !givingWay.over && !givingWay.leaving,
       },
@@ -456,7 +469,7 @@ function walk(
   minute: number,
   others: readonly Agent[],
 ): void {
-  const spot = interactSpot(object);
+  const spot = goalSpot(work.agent, input.apartment) ?? interactSpot(object);
   if (givesWay(work, input, spot, others)) return;
   let remaining = input.dtSeconds;
 
@@ -491,7 +504,8 @@ function walk(
           .map((other) => bodyOfAgent(other, input.apartment)),
         ...(input.player ? [input.player] : []),
       ];
-      if (!placeIsFree(work.agent, object, def.anim, bodies)) {
+      const frame = poseOf(input.apartment, work.agent)?.frame ?? null;
+      if (!placeIsFree(work.agent, frame, bodies)) {
         const blocked = blockObject(work.agent.blocked, object.id, minute);
         abandon(work, minute);
         work.agent = { ...work.agent, blocked };
@@ -624,6 +638,8 @@ function noticeMesses(
           goal: 'tidy',
           targetObjectId: object.id,
           verb,
+          seatOn: null,
+          seat: 0,
           activity: 'walking',
           path: trimRoute(work.agent.mover, routeBetween(input.apartment, work.agent.mover, spot)),
           walkedMinutes: 0,
@@ -656,13 +672,7 @@ function restScale(
 
 /** The pose a raccoon is holding right now, if it is off its feet at all. */
 function restingPose(agent: Agent, apartment: AiWorld['apartment']): 'sit' | 'lie' | undefined {
-  if (agent.activity !== 'using' || agent.targetObjectId === null || agent.verb === null) {
-    return undefined;
-  }
-  const object = objectById(apartment, agent.targetObjectId);
-  if (!object) return undefined;
-  const def = findInteraction(object.kind, agent.verb);
-  return def === undefined ? undefined : restPoseFor(def.anim);
+  return agent.activity === 'using' ? poseOf(apartment, agent)?.frame?.pose : undefined;
 }
 
 export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsStepResult {
@@ -743,6 +753,7 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
         clock: input.clock,
         household: work.household,
         messes: work.messes,
+        ...(input.playersBeds === undefined ? {} : { playersBeds: input.playersBeds }),
         occupants: [
           ...state.agents
             .filter((a) => a.id !== agent.id)
@@ -757,32 +768,38 @@ export function stepAgents(state: AgentsState, input: AgentsStepInput): AgentsSt
         /*
          * Claim a seat, not the whole sofa: two roommates sit down together,
          * and the one who arrives second takes the other cushion rather than
-         * the one already sat on.
+         * the one already sat on. A job at a table claims the table, and the
+         * chair he does it in.
          */
+        const { on } = chosen.choice;
         const chosenDef = spot ? findInteraction(spot.kind, chosen.choice.verb) : undefined;
-        const capacity = spot && chosenDef ? restCapacity(spot, chosenDef.anim) : 1;
-        const seat =
-          spot && chosenDef
-            ? freeSeat(spot, chosenDef.anim, seatsTaken(work.reservations, spot.id, work.agent.id))
-            : undefined;
-        work.reservations = reserve(
-          work.reservations,
-          chosen.choice.objectId,
-          work.agent.id,
-          capacity,
+        const seat = on === null ? undefined : objectById(input.apartment, on.objectId);
+        if (on?.objectId !== chosen.choice.objectId) {
+          work.reservations = reserve(work.reservations, chosen.choice.objectId, work.agent.id);
+        }
+        if (on !== null && seat !== undefined && chosenDef !== undefined) {
+          work.reservations = reserveSeat(
+            work.reservations,
+            on.objectId,
+            on.seat,
+            work.agent.id,
+            restCapacity(seat, chosenDef.anim),
+          );
+        }
+        const at = goalSpot(
+          { targetObjectId: chosen.choice.objectId, seatOn: on?.objectId ?? null },
+          input.apartment,
         );
         work.agent = {
           ...work.agent,
           goal: chosen.choice.goal,
           targetObjectId: chosen.choice.objectId,
           verb: chosen.choice.verb,
-          seat: seat ?? seatOf(work.reservations, chosen.choice.objectId, work.agent.id) ?? 0,
+          seatOn: on?.objectId ?? null,
+          seat: on?.seat ?? 0,
           activity: 'walking',
-          path: spot
-            ? trimRoute(
-                work.agent.mover,
-                routeBetween(input.apartment, work.agent.mover, interactSpot(spot)),
-              )
+          path: at
+            ? trimRoute(work.agent.mover, routeBetween(input.apartment, work.agent.mover, at))
             : [],
           walkedMinutes: 0,
           nextDecisionMinute: minute + AI.decisionFloorMinutes,

@@ -21,13 +21,14 @@ import {
   INTERACT,
   MOVEMENT,
   type InteriorDef,
+  type InteractionDef,
   type InteractionVerb,
   type InteriorObjectDef,
 } from '@roomate/content';
 import type { MoveInput } from '../core/movement.js';
 import { clearLine, clearingStep, isWalkable, type Obstacles } from '../world/collision.js';
 import { routeBetween, type Point } from '../ai/navigate.js';
-import { interactionsForKind } from './catalogue.js';
+import { interactionsOf } from './seating.js';
 import { interactSpot } from './interact.js';
 
 /** A walk towards one object, with one verb waiting at the end of it. */
@@ -89,13 +90,15 @@ export function planApproach(
   from: ApproachActor,
   object: InteriorObjectDef,
   verb: InteractionVerb,
+  /** The seat it is done in, when that is not the thing itself: he walks to the chair. */
+  at: InteriorObjectDef = object,
 ): ApproachState {
-  const spot = interactSpot(object);
+  const spot = interactSpot(at);
   return {
     objectId: object.id,
     verb,
     spot,
-    aim: { x: object.x, z: object.z },
+    aim: { x: at.x, z: at.z },
     path: routeBetween(apartment, { x: from.x, z: from.z }, spot),
     phase: 'walking',
     was: { x: from.x, z: from.z },
@@ -284,14 +287,16 @@ export function nearestOffering(
   apartment: InteriorDef,
   from: ApproachActor,
   verbs: readonly InteractionVerb[],
+  /** Whether he could do it now: a bed with somebody in it is not the nearest bed. */
+  open: (object: InteriorObjectDef, def: InteractionDef) => boolean = () => true,
 ): { readonly object: InteriorObjectDef; readonly verb: InteractionVerb } | undefined {
   let best:
     | { object: InteriorObjectDef; verb: InteractionVerb; distance: number; incidental: boolean }
     | undefined;
   for (const object of apartment.objects) {
     /* The player's search: a roommates' own verb is never his (ACT-095). */
-    const match = interactionsForKind(object.kind).find(
-      (def) => def.roommatesOnly !== true && verbs.includes(def.verb),
+    const match = interactionsOf(object).find(
+      (def) => def.roommatesOnly !== true && verbs.includes(def.verb) && open(object, def),
     );
     if (!match) continue;
     const incidental = INCIDENTAL_KINDS.includes(object.kind);

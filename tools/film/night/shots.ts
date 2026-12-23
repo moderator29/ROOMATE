@@ -60,13 +60,16 @@ const PLAN: FilmShot = {
     },
     said: [
       { id: 'F2-42', t: 0.45 },
-      { id: 'F2-19', t: 4.35 },
+      { id: 'F2-19', t: 4.9 },
     ],
     beats: [
       { t: 2.4, cast: { boss: { clip: 'listen', facing: 70, look: [4.2, 0.8, 3.9] } } },
-      /* A clear second and more of him fast asleep, one eye for the line, and gone again. */
-      { t: 4.2, cast: { nightowl: { face: 'sleepy' } } },
-      { t: 5.9, cast: { nightowl: { face: 'asleep' } } },
+      /*
+       * Two clear seconds of him fast asleep. The doze jerks up by itself at
+       * 4.85: one eye open for the line, and gone again.
+       */
+      { t: 4.7, cast: { nightowl: { face: 'wink' } } },
+      { t: 6.2, cast: { nightowl: { face: 'asleep' } } },
       {
         t: 6.7,
         over: 1.1,
@@ -90,16 +93,33 @@ const PLAN: FilmShot = {
   }),
 };
 
+/** When it buzzes, and how far each buzz takes it, metres. */
+const BUZZES = [0.3, 1.1, 1.9] as const;
+const BUZZ = { seconds: 0.45, goes: 0.05 } as const;
+const crept = (t: number): number =>
+  BUZZES.reduce(
+    (far, from) => far + BUZZ.goes * Math.min(1, Math.max(0, (t - from) / BUZZ.seconds)),
+    0,
+  );
+const buzzing = (t: number): boolean => BUZZES.some((from) => t >= from && t < from + BUZZ.seconds);
+
+const UNREAD_STAGE = staged({
+  seconds: 2.6,
+  stage: { cast: [OWL], food: [OWL_SHOES] },
+  cuts: [{ t: 0, from: OWL_LENS }],
+});
 const UNREAD: FilmShot = {
   id: 'unread',
   stage: 'acted',
   page: 'stills.html',
   query: `${FLAT}&hour=23.5`,
-  ...staged({
-    seconds: 2.6,
-    stage: { cast: [OWL], food: [OWL_SHOES, HIS_PHONE] },
-    cuts: [{ t: 0, from: OWL_LENS }],
-  }),
+  ...UNREAD_STAGE,
+  at: (t) => {
+    const spec = UNREAD_STAGE.at(t);
+    const shiver = buzzing(t) ? (Math.floor(t * 24) % 2 === 0 ? 2 : -2) : 0;
+    const phone = { ...HIS_PHONE, z: HIS_PHONE.z - crept(t), turn: HIS_PHONE.turn + shiver };
+    return { ...spec, food: [...(spec.food ?? []), phone] };
+  },
 };
 
 /* ----------------------------------------------------------- the Deep End */
@@ -363,8 +383,8 @@ const ROW: FilmShot = {
 };
 
 /**
- * The way out: past their own front door towards us, the last sun in their
- * faces. The pavement is wide here, with no shop counter to squeeze past.
+ * The way out: past their own front door and into the last sun, with the
+ * Row's own people behind them and nobody between them and us.
  */
 const OUT: FilmShot = {
   id: 'row-out',
@@ -375,23 +395,23 @@ const OUT: FilmShot = {
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -11.4, 18.55, 270, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -10.8, 19.15, 270, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -9.9, 18.35, 270, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -9.1, 18.95, 270, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -20.4, 18.75, 90, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -20.9, 19.1, 90, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -21.9, 18.6, 90, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -22.6, 19.05, 90, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-15.6, 18.6],
-      gymbro: [-15.4, 19.2],
-      freeloader: [-14.0, 18.35],
-      billpayer: [-13.0, 18.95],
+      boss: [-16.2, 18.8],
+      gymbro: [-16.6, 19.1],
+      freeloader: [-17.8, 18.6],
+      billpayer: [-18.5, 19.0],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-18.6, 0.85, 19.0], [-11, 0.95, 18.75], 38),
-        to: lens([-19.3, 0.85, 19.0], [-11, 0.95, 18.75], 38),
+        from: lens([-14.6, 0.9, 21.4], [-19.6, 0.85, 18.8], 40),
+        to: lens([-12.6, 0.9, 21.2], [-17.2, 0.85, 18.8], 36),
       },
     ],
   }),

@@ -19,6 +19,7 @@ import {
   type ArrivalClock,
   arrivalShare,
   arrivalTurn,
+  firstHold,
   firstTurn,
   stepArrival,
   takesFirstLook,
@@ -93,7 +94,12 @@ describe('the first look at him', () => {
 });
 
 describe('the clock of the first look', () => {
-  const fresh = (): ArrivalClock => ({ turn: 40, sinceMs: 0, leftAtMs: null });
+  const fresh = (): ArrivalClock => ({
+    turn: 40,
+    holdMs: firstHold(true),
+    sinceMs: 0,
+    leftAtMs: null,
+  });
 
   it('spends none of the hold while the room is covered or he is not drawn', () => {
     const clock = fresh();
@@ -127,6 +133,18 @@ describe('the clock of the first look', () => {
       expect(stepArrival(clock, 1000, true, false)).toBe(1);
     }
     expect(clock.sinceMs).toBe(3 * CAMERA_ARRIVAL.longestFrameMs);
+  });
+
+  it('keeps a place in view until he walks, however long he stands in the door', () => {
+    const clock: ArrivalClock = { ...fresh(), holdMs: firstHold(false) };
+    for (let spent = 0; spent < 60_000; spent += 50) {
+      expect(stepArrival(clock, 50, true, false)).toBe(1);
+    }
+    let left = 1;
+    for (let spent = 0; spent <= CAMERA_ARRIVAL.easeMs; spent += 50) {
+      left = stepArrival(clock, 50, true, true);
+    }
+    expect(left).toBe(0);
   });
 
   it('lets go at once for someone already walking, seen or not', () => {

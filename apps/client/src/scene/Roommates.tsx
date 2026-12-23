@@ -12,7 +12,7 @@
  * being moved there outright: the same rule the networked players follow.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Camera } from 'three';
 import { FLAT_3B, OUT_WHEN_HE_COMES, type CharacterId } from '@roomate/content';
@@ -22,6 +22,7 @@ import { gamePlayerIn } from '../perf/playerFirst.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { bodyAt, inHisSight } from './inHisSight.ts';
 import { CastShaders } from './CastShaders.tsx';
+import { stillToCome } from './whoIsHome.ts';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
@@ -87,6 +88,13 @@ function Roommate({
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
+  const here = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    if (!late) return;
+    here.current = stillToCome(characterId);
+    return here.current;
+  }, [late, characterId]);
+  const onShown = useCallback(() => here.current?.(), []);
   const inSight = useCallback(
     (camera: Camera) => inHisSight(FLAT_3B, bodyAt(motion.current), camera),
     [],
@@ -100,6 +108,7 @@ function Roommate({
       unseen
       late={late}
       inSight={inSight}
+      onShown={onShown}
     />
   );
 }

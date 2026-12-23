@@ -41,16 +41,26 @@ export const OWNERS = `(() => {
   }
   if (!state) return false;
   const gl = state.getState().gl; const real = gl.renderBufferDirect; const seen = {};
+  /* The dearest frame, kept apart. */
+  let now = {}, most = { tris: 0, rows: {} }, going = true;
+  const tick = () => {
+    const tris = Object.values(now).reduce((sum, one) => sum + one.tris, 0);
+    if (tris > most.tris) most = { tris, rows: now };
+    now = {};
+    if (going) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
   gl.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
     let who = null;
     for (let o = object; o && !who; o = o.parent) who = owner.get(o);
     const count = geometry.index ? geometry.index.count : geometry.attributes.position ? geometry.attributes.position.count : 0;
-    const row = seen[(camera.isOrthographicCamera ? 'shadow ' : 'picture ') + (who || object.name || object.type)] ??= { calls: 0, tris: 0 };
-    row.calls++;
-    if (object.isBatchedMesh) { for (let i = 0; i < object._multiDrawCount; i++) row.tris += object._multiDrawCounts[i] / 3; }
-    else row.tris += (Math.min(count, group ? group.count : geometry.drawRange.count) / 3) * (object.isInstancedMesh ? object.count : 1);
+    let tris = 0;
+    if (object.isBatchedMesh) { for (let i = 0; i < object._multiDrawCount; i++) tris += object._multiDrawCounts[i] / 3; }
+    else tris = (Math.min(count, group ? group.count : geometry.drawRange.count) / 3) * (object.isInstancedMesh ? object.count : 1);
+    const key = (camera.isOrthographicCamera ? 'shadow ' : 'picture ') + (who || object.name || object.type);
+    for (const rows of [seen, now]) { const row = rows[key] ??= { calls: 0, tris: 0 }; row.calls++; row.tris += tris; }
     return real.apply(this, arguments);
   };
-  window.__owned = { stop() { gl.renderBufferDirect = real; return seen; } };
+  window.__owned = { stop() { gl.renderBufferDirect = real; going = false; return seen; }, most: () => most.rows };
   return true;
 })()`;

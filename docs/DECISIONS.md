@@ -4618,3 +4618,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The door waits ten seconds for files at the most,** and opens sooner without a file when nothing at all has arrived for four. It used to open four seconds after his own model on whatever was there.
 - **Exceptions, still to be cured:** a shop's goods and the street's crowd are each one large thing that is always partly in the picture, so if the door had to open without them they fade in.
 - **The first load is 7.26 MB** (`pnpm perf:first-load`). The Boss Lady beside the door would make it 7.60, against the 7.2 aimed at, so she comes later, her body made ready in slices (`bodyReady.ts`).
+
+## 23 December 2026: the household is already at it when the door opens
+
+- **Why:** the roommates all stood still as the room came in and then all chose something at once, so gold marks opened on the floor in front of him, and the longest wait of the arrival was the route map being laid in one go.
+- **The rule:** behind the door the household lives on by itself, for 40 minutes of its own time at the most, until everybody at home is in the middle of a job with at least 5 minutes left (`packages/sim/src/ai/getOn.ts`; numbers in `AI.gettingOn`). It changes what they are doing, never what they own or need. In the first 2 seconds after the room can be seen no new mark opens under a roommate; marks already there are simply there.
+- **The route map belongs to the room, not to the visit:** it is laid behind the door in slices of 4 milliseconds and kept for as long as the room's furniture is the same.
+- **Two of the train's cars are drawn whole from the platform to the far end,** the one he rides and the front one that passes him; the others keep plain seats, so none changes as it draws up. The riders, all in his car, change to the lighter body at 21 and 40 metres. The line's trees throw shadows only where the sun's frame reaches. The dearest frame fell from 849 to 636 thousand triangles (747 before any of it).
+- **The house's shaders are always in play in a flat,** not only while something is still to come (`HouseShaders`).
+- **A raccoon's shade comes with his body.** The soft shadow that used to wait where a loading raccoon would stand (15 December, `ArrivingShadow`) was a shade under nobody; nothing is drawn there now (`StillComing`).
+- **Nothing beside the train is one box 1,800 metres long.** The rails, wires, fences and grass come in lengths, short by the lens (`stripLengths.ts`): as one box each, a rail and a fence outside drew themselves in dashes over the seats and the passengers.
+
+## 23 December 2026: snow is not a lamp
+
+- **Out of doors the glow starts above the brightest white the sun can make at that hour,** 1.45 times it (`glowsFrom.ts`, `bloomOverSunlitWhite`), and comes down with the sun to 0.92 at night, where the lamps are the bright things. At 0.92 all day, sunlit snow (measured 1.6) glowed over the whole picture like a white veil. Rooms keep 0.92. The beach, the ride and the park have no glow at all.

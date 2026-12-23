@@ -251,6 +251,8 @@ export interface CarriageKitProps {
   readonly travelRef: { readonly current: number };
   /** The graphics tier to draw at; the device's own when not given. */
   readonly tier?: GraphicsTier | undefined;
+  /** The cars with all of their inside at any distance; the rest keep plain seats. */
+  readonly whole?: readonly number[] | undefined;
 }
 
 interface BandSlot {
@@ -265,6 +267,7 @@ export function CarriageKit({
   centres,
   travelRef,
   tier,
+  whole,
 }: CarriageKitProps): React.JSX.Element {
   const device = useGraphicsTier().tier;
   const reach = CARRIAGE_DETAIL[tier ?? device];
@@ -375,7 +378,7 @@ export function CarriageKit({
       scratch.sphere.radius = CAR_RADIUS;
       return scratch.frustum.intersectsSphere(scratch.sphere);
     });
-    const bands = carsInBand(centres, scratch.eye, inView, reach);
+    const bands = carsInBand(centres, scratch.eye, inView, reach, whole);
 
     for (const band of CARRIAGE_BANDS) {
       const cars = bands[band];

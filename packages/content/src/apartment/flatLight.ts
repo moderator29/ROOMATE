@@ -39,13 +39,13 @@ const lamp = (
 ): RoomLamp => ({ room, id, at, evening, reach, colour, day });
 
 const LAMPS: readonly RoomLamp[] = [
-  lamp('living', 'pendant-dining', [7, 1.62, 3.2], 5, 5.5),
+  lamp('living', 'pendant-dining', [7.35, 1.62, 3.12], 5, 5.5),
   lamp('living', 'lamp-floor', [3.1, 1.42, 1.3], 3.2, 4.5, SHADE, 0.3),
   lamp('living', 'near', [6.4, UNDER_CEILING, 4.3], 3.4, 4.6, WARM, 1.4),
 
   lamp('kitchen', 'over-hob', [10.6, UNDER_CEILING, 1.3], 6, 5),
   lamp('kitchen', 'near', [10.9, UNDER_CEILING, 3.5], 3.8, 5, WARM, 1.2),
-  lamp('kitchen', 'next-door', [7, 1.62, 3.2], 6, 5.5),
+  lamp('kitchen', 'next-door', [7.35, 1.62, 3.12], 6, 5.5),
 
   lamp('hall', 'near-door', [1.9, UNDER_CEILING, 4.3], 3.2, 5, DOORWAY, 0.6),
   lamp('hall', 'far', [1.25, UNDER_CEILING, 1.6], 4, 4.5, WARM, 1),

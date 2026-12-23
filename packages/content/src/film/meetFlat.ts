@@ -646,7 +646,14 @@ export const MEET_EVENING: MeetFlatSet = {
     fridge: [],
     dressing: [],
     /* The coffee table is pushed out of it: five of them will not fit round it. */
-    struck: [...CEILING_FIXTURES, 'coffee-table', 'books-coffee', 'mug-coffee', 'bowl-coffee'],
+    struck: [
+      ...CEILING_FIXTURES,
+      'coffee-table',
+      'books-coffee',
+      'mug-coffee',
+      'bowl-coffee',
+      'pouf-blue-living',
+    ],
     camera: framed(EVENING_CAMERA),
     cues: [{ at: CAT_SPOT + 0.6, sound: 'stingDouble' }],
     witness: { at: [3.75, 0.45, 3.95], clip: 'loaf', watches: 'freeloader', from: CAT_SPOT - 0.6 },

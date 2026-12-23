@@ -239,9 +239,15 @@ const PHOTO: FilmShot = {
     beats: [
       /* A blink in the flash, and a kick nobody asked for. */
       { t: 2.2, cast: { billpayer: { face: 'sleepy' }, gymbro: { clip: 'dance-party' } } },
-      { t: 2.6, cast: { boss: { face: 'suspicious', facing: 300 }, gymbro: { clip: null } } },
+      {
+        t: 2.6,
+        cast: {
+          boss: { face: 'suspicious', facing: 300, clip: 'hands-hips' },
+          gymbro: { clip: null },
+        },
+      },
       { t: 2.7, cast: { billpayer: { face: 'deadpan' } } },
-      { t: 4.8, cast: { gymbro: { face: 'deadpan' } } },
+      { t: 4.8, cast: { gymbro: { face: 'deadpan', clip: 'shrug' } } },
     ],
     cuts: [
       { t: 0, from: PHONE_LENS },

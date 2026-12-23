@@ -61,6 +61,8 @@ export interface Frame {
   /** The share of the picture's height he takes. */
   readonly share: number;
   readonly away: number;
+  /** The way the view looks, in degrees. */
+  readonly looks: number;
 }
 
 export function roomOf(place: InteriorDef): LensRoom {
@@ -197,6 +199,7 @@ export class Walk {
       y: 0,
       z,
       ...this.#kind,
+      aspect: this.aspect,
       handTurn: 0,
       his: false,
       extraTurn: 0,
@@ -222,6 +225,7 @@ export class Walk {
       off: offCentre(this.lens, x, chest, z),
       share: shareOf(this.lens, x, z),
       away: this.lens.away,
+      looks: this.lens.looks,
     });
     this.#placed = false;
   }

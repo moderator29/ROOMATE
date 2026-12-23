@@ -913,7 +913,7 @@ export const CAMERA_FOLLOW = {
    * Over all the rules, how fast the lens itself may go: metres a second
    * against him where all of him is in sight, and where something hides him;
    * how quickly it gets up to that, and how it settles; and degrees a second
-   * it may turn, and may where he is more than `late` degrees off the middle.
+   * it may turn, and may where he is out of the picture or about to leave it.
    * Only put down somewhere new is it there at once.
    */
   cap: {
@@ -924,9 +924,33 @@ export const CAMERA_FOLLOW = {
     turns: 180,
     turnsLate: 270,
     turnGathers: 1800,
-    late: 14,
-    /** This much further off the middle, it holds back in the way it looks, and comes round as it turns. */
-    round: 8,
+    /** He is about to leave the picture from this share of the way to its edge. */
+    leaves: 0.9,
+    /** From this share it holds back in the way it looks, and comes round as it turns: wholly so, this many degrees on. */
+    holds: 0.4,
+    round: 4,
+  },
+
+  /**
+   * What a spot for the lens costs, in seconds of a bad picture: every metre
+   * it is nearer him than `metres`, being hidden from him, every degree the
+   * view must turn past what is in the picture anyway, a wall on the way to
+   * it, a metre off where the rules would have it, and a metre of changing
+   * its mind. The rules' own spot has `own` in its favour.
+   */
+  ahead: {
+    metres: 1.6,
+    near: 1,
+    hidden: 2,
+    turn: 1 / 180,
+    visible: 18,
+    route: 0.3,
+    /** Somebody within `wide` metres of the line to him. */
+    person: 0.25,
+    wide: 0.32,
+    stray: 0.05,
+    change: 0.15,
+    own: 0.15,
   },
 
   /**

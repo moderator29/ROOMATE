@@ -18,6 +18,7 @@
 import { CAMERA_FOLLOW, CAMERA_SUBJECT } from '@roomate/content';
 import { clearReach, enters, insideAny, seesPast, type SolidBox } from './clearance.ts';
 import { doorLeaves } from './doorLeaves.ts';
+import { lookAhead, type Choice } from './lensAhead.ts';
 import { goesTo, route, routeRound } from './lensRoute.ts';
 import type { LensRoom } from './lensRoom.ts';
 import { ceilingAt } from '../roomFrame.ts';
@@ -40,6 +41,8 @@ export interface FollowAsk {
   fov: number;
   /** The lens when it is held right in. */
   widest: number;
+  /** The picture's width by its height. */
+  aspect: number;
   /** How far to his right it looks when it is held in, in degrees. */
   leans: number;
   /** Degrees the player's own hand has turned it since the last frame, and whether it is his now. */
@@ -105,7 +108,12 @@ export interface FollowState {
   readonly ideal: { x: number; y: number; z: number };
   /** How fast it goes to it, metres a second against him; how fast it turns, degrees a second; and the way it looks, degrees. */
   slide: number;
+  /** Where it goes in fact, and the arm it has. */
+  readonly choice: Choice;
+  farthest: number;
   sweep: number;
+  /** How far to the edge of the picture he is, 0 to 1. */
+  side: number;
   looks: number;
   readonly look: { x: number; y: number; z: number };
   fov: number;
@@ -146,7 +154,10 @@ export function newFollow(yaw = 0): FollowState {
     eye: { x: 0, y: 0, z: 0 },
     ideal: { x: 0, y: 0, z: 0 },
     slide: 0,
+    choice: { x: 0, z: 0, held: false },
+    farthest: 0,
     sweep: 0,
+    side: 0,
     looks: 0,
     look: { x: 0, y: 0, z: 0 },
     fov: 60,
@@ -783,6 +794,7 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   glide(state, ask, x, y, z, placed);
   if (!ask.his) keepInSight(state, x, z, wanted, ask.tilt, ask.seconds);
   stepOut(state, place.soft);
+  state.farthest = wanted;
   follow(state, ask, placed);
   lookAt(state, ask, placed);
   state.away = Math.hypot(state.eye.x - ask.x, state.eye.y - chestY, state.eye.z - ask.z);
@@ -882,18 +894,18 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   let fromX = eye.x + state.movedX;
   let fromZ = eye.z + state.movedZ;
   const lost = !seesPast(near, state.x, state.y, state.z, eye.x, eye.y, eye.z);
-  let toX = lost ? state.x : ideal.x;
-  let toZ = lost ? state.z : ideal.z;
+  lookAhead(state.choice, near, state, soon, eye, ideal, state.looks, state.farthest, ask.others);
+  let toX = lost ? state.x : state.choice.x;
+  let toZ = lost ? state.z : state.choice.z;
   /* It turns only so fast: with him going out at the side, it comes round behind him no quicker than it turns. */
-  const { late, round: aside } = CAMERA_FOLLOW.cap;
-  const bearing = Math.atan2(state.x - eye.x, state.z - eye.z) / DEG;
-  const out = (Math.abs(wrap(bearing - state.looks)) - late) / aside;
+  const { holds, round: aside } = CAMERA_FOLLOW.cap;
+  const out = (offMiddle(state) - holds * halfWide(state, ask)) / aside;
   if (out > 0 && !lost) {
     const share = Math.min(1, out);
     const [bx, bz] = [-Math.sin(state.looks * DEG), -Math.cos(state.looks * DEG)];
     const long = Math.max(CAMERA_FOLLOW.beside, Math.hypot(toX - state.x, toZ - state.z));
     const room = clearReach(near, state.x, state.y, state.z, bx, bz, eye.y, long, GRAZES);
-    if (room > CAMERA_FOLLOW.overhead) {
+    if (room > CAMERA_FOLLOW.beside) {
       toX += (state.x + bx * room - toX) * share;
       toZ += (state.z + bz * room - toZ) * share;
     }
@@ -934,8 +946,32 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   eye.x = fromX + (toX - fromX) * share;
   const y = eye.y + (ideal.y - eye.y) * share;
   eye.z = fromZ + (toZ - fromZ) * share;
+  keepOff(state);
   /* Nor down onto the top of anything, or up under a shelf. */
   if (!insideAny(near, eye.x, y, eye.z, GRAZES)) eye.y = y;
+}
+
+/** How far off the middle of the picture he is, in degrees across, and how far that goes. */
+const offMiddle = ({ eye, x, z, looks }: FollowState): number =>
+  Math.abs(wrap(Math.atan2(x - eye.x, z - eye.z) / DEG - looks));
+const halfWide = ({ fov }: FollowState, { aspect }: FollowAsk): number =>
+  Math.atan(Math.tan((fov * DEG) / 2) * aspect) / DEG;
+
+/** He may run at the lens, but not into it: it gives way to him, straight back or along whatever is behind it. */
+function keepOff({ eye, x, z }: FollowState): void {
+  const { beside } = CAMERA_FOLLOW;
+  const far = Math.hypot(eye.x - x, eye.z - z);
+  if (far >= beside || far < 1e-3) return;
+  const at = Math.atan2(eye.x - x, eye.z - z);
+  for (let off = 0; off <= 90; off += 15)
+    for (const side of off === 0 ? [1] : [1, -1]) {
+      const way = at + off * side * DEG;
+      const [toX, toZ] = [x + Math.sin(way) * beside, z + Math.cos(way) * beside];
+      if (!goesTo(near, eye.x, eye.y, eye.z, toX, toZ, GRAZES)) continue;
+      eye.x = toX;
+      eye.z = toZ;
+      return;
+    }
 }
 
 /** The lens itself comes this near a corner on its way round it, in metres. */
@@ -1093,11 +1129,8 @@ function easeReach(state: FollowState, room: number, placed: boolean, seconds: n
 }
 
 /** His chest; past him, into the room, where the lens looks down on him. */
-function lookAt(
-  state: FollowState,
-  { tilt, leans, seconds, his }: FollowAsk,
-  placed: boolean,
-): void {
+function lookAt(state: FollowState, ask: FollowAsk, placed: boolean): void {
+  const { tilt, leans, seconds, his } = ask;
   const { eye, look } = state;
   /* From where the lens really is, on its way or there. */
   let dx = state.x - eye.x;
@@ -1123,11 +1156,14 @@ function lookAt(
   /* It turns no faster than anybody can watch, but for keeping him off the edge. */
   const wide = Math.atan2(look.x - eye.x, look.z - eye.z) / DEG;
   const off = wrap(wide - state.looks);
-  const { turns, turnsLate, turnGathers, late, easesMs } = CAMERA_FOLLOW.cap;
+  const { turns, turnsLate, turnGathers, leaves, easesMs } = CAMERA_FOLLOW.cap;
   const eased =
     (Math.abs(off) * (1 - Math.exp((-seconds * 1000) / easesMs))) / Math.max(seconds, 1e-4);
   const gained = turnGathers * seconds;
-  const ceiling = Math.abs(off) > late ? turnsLate : turns;
+  /* Faster only while he goes out of the picture, or is out of it. */
+  const side = offMiddle(state) / halfWide(state, ask);
+  const ceiling = side > 1 || (side > leaves && side > state.side) ? turnsLate : turns;
+  state.side = side;
   const same = Math.sign(off) === Math.sign(state.sweep) ? Math.abs(state.sweep) : 0;
   const speed = Math.min(eased, same + gained, Math.max(ceiling, same - gained));
   state.sweep = Math.sign(off) * speed;

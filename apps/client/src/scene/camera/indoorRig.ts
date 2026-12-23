@@ -58,6 +58,7 @@ export class IndoorRig {
     tilt: 0,
     fov: 60,
     widest: 60,
+    aspect: 1,
     leans: 0,
     handTurn: 0,
     his: false,
@@ -117,6 +118,7 @@ export class IndoorRig {
     ask.others = now.others;
     ask.seconds = seconds;
     ask.placed = placed;
+    ask.aspect = now.aspect;
     stepFollow(this.lens, now.room, ask);
     return this.lens;
   }

@@ -49,6 +49,7 @@ import {
   type KeyPose,
   PAW,
 } from '@roomate/content';
+import { taskEach } from '../../perf/taskEach.ts';
 import { palmOf } from '../handheld/palm.ts';
 import { heldPlacement } from '../things/pawGrip.ts';
 import { socketDef } from '../wearSockets.ts';
@@ -534,6 +535,19 @@ function clipWhenPlayed(name: string, def: AuthoredClipDef, rig: RigRest): Anima
     get: () => (tracks ??= buildTracks(def, rig)),
   });
   return clip;
+}
+
+/** The dear ones to work out: they are fitted to a seat, a mattress or his mouth. */
+const FITTED = /^(seat|sleep|bed|car|drink|sip|eat)/;
+
+/**
+ * Works out the player's dear clips before he asks for them, one a task: his
+ * first sit measured his whole body and built the clip in the frame he sat.
+ */
+export function workOutAhead(clips: readonly AnimationClip[]): void {
+  taskEach(
+    clips.filter(({ name }) => FITTED.test(name)).map((clip) => () => void clip.tracks.length),
+  );
 }
 
 /** The lowest floor joint's height, in the model's own space, as posed now. */

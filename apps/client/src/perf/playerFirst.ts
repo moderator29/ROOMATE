@@ -97,6 +97,12 @@ function markFirstPlayable(): void {
   }
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
+      /*
+       * His model was in already, from choosing him, and his world was only
+       * then going behind its card: the mark went up 40 s early, and the
+       * dressing came down on top of the loading. The world's release asks again.
+       */
+      if (warming > 0) return;
       if (performance.getEntriesByName(FIRST_PLAYABLE_MARK).length === 0)
         performance.mark(FIRST_PLAYABLE_MARK);
       done();

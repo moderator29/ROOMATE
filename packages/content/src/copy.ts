@@ -304,11 +304,10 @@ export const SHELL_COPY = {
   'flat.help.back': 'Back to the menu',
   'flat.pause.note': 'The flat keeps running while you are away. So does the rent.',
 
-  // The welcome journey: the founder's eleven steps, first run only
+  // The welcome journey: first the shell's five steps, then the flat's three, first run only
   'welcome.progress': 'Welcome journey progress',
   'welcome.skip': 'Skip the tour',
   'welcome.skip.toast': 'Tour skipped. It all lives in the pause menu.',
-  'welcome.done.toast': 'Tour done. Flat 3B is yours now.',
   'settings.tour.heading': 'Welcome tour',
   'settings.tour.note': 'Run the first-run walkthrough again, from the top.',
   'welcome.replay': 'Replay the welcome tour',
@@ -346,16 +345,6 @@ export const SHELL_COPY = {
 
   'welcome.needs.title': 'How you are doing',
   'welcome.needs.line': 'Let a bar run out and he sulks.',
-
-  'welcome.quest.title': 'Something to do',
-  'welcome.quest.line': 'Follow this. It pays.',
-
-  'welcome.interface.title': 'The way out',
-  'welcome.interface.line': 'Pause here for settings, or to step back home.',
-
-  'welcome.freeplay.title': 'You are on your own',
-  'welcome.freeplay.line': 'Rent lands on day seven. Try not to be the problem.',
-  'welcome.freeplay.action': 'Play',
 
   // Failure
   'error.roomNotFound.title': 'No flat at that code',
@@ -965,6 +954,8 @@ export const SHELL_COPY = {
   'go.title': 'Go somewhere',
   'go.out': 'Ways out',
   'go.town': 'Around town',
+  'go.why.food': 'Feed yourself',
+  'go.why.work': 'Paid work',
   'hud.event.heading': 'And so',
   'hud.event.dismiss': 'Get on with it',
   'hud.roommates.alone': 'Nobody else is home. Enjoy the quiet while it lasts.',
@@ -1236,8 +1227,8 @@ export const SHELL_COPY = {
   'travel.arrived.walkup': 'Walk up to the door',
   'travel.arrived.stay': 'Stay on the map',
   'travel.refuse.here': 'You are already here.',
-  'travel.refuse.shut': 'Not open to visitors yet.',
-  'travel.refuse.mode': 'That way does not run from here.',
+  'travel.refuse.shut': 'Shut. The door has not even been introduced to its key.',
+  'travel.refuse.mode': 'That one does not stop here. It has standards.',
   'travel.refuse.coins': 'Not enough coins for that fare.',
   'travel.refuse.retry': 'Pick another way',
 

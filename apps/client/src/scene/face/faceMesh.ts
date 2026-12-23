@@ -48,6 +48,8 @@ export interface FaceSlots {
 }
 
 const ATTRIBUTE = 'roomateFace';
+/** A passer-by's key is his model's with this before it: the same head, the same glasses. */
+const CROWD = /^crowd-/;
 
 /** The face each material already wears, so a second install never injects the shader twice. */
 const INSTALLED = new WeakMap<Material, FaceSlots>();
@@ -270,7 +272,7 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
     if (head.length === 0) return;
     if (rig.hood !== undefined) tuckHood(geometry, head, rig.hood);
     markFace(geometry, head);
-    const made = uniformsFor(rig, lensesOf(geometry, rig));
+    const made = uniformsFor(rig, lensesOf(key.replace(CROWD, '')));
     const uniforms = made.uniforms;
     const before = material.onBeforeCompile.bind(material);
     const beforeKey = material.customProgramCacheKey.bind(material);

@@ -275,7 +275,7 @@ export const ROOMS: readonly ActedShot[] = [
         contact: true,
         light: { fill: 0.9 },
         cam: glide(
-          { pos: [5.7, 1.5, 7.6], look: [3.9, 0.85, 4.1], fov: 46 },
+          { pos: [5.7, 1.5, 7.6], look: [3.9, 0.74, 4.1], fov: 44 },
           { pos: [5.5, 1.3, 7], look: [4.2, 0.86, 4.4], fov: 42 },
           t,
           0,

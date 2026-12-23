@@ -45,8 +45,8 @@ export const CHARACTER_SIZE = {
   youngBones: { torso: 0.9, head: 1.3 },
   /**
    * How much of a body's thickness is left, about its own bones. The
-   * founder, 23 December: "more smaller and more slimmer", the Boss most. The trunk's width against his height decides it: a body as broad
-   * as `broad.atWidth` keeps `broad.keeps`, a lean one `lean.keeps`. Heads,
+   * founder, 23 December: "more smaller and more slimmer", the Boss most. The trunk's width
+   * against his height decides it: a body as broad as `broad.atWidth` keeps `broad.keeps`, a lean one `lean.keeps`. Heads,
    * hands, feet and tails keep their size, so no face changes. Past `reach`
    * of his height from the bone a point only moves over, never closer.
    */

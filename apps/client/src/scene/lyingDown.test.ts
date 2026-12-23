@@ -14,7 +14,13 @@ import type * as Drei from '@react-three/drei';
 import type * as Fiber from '@react-three/fiber';
 import { Quaternion, SkinnedMesh, Vector3 } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { CHARACTERS, FLAT_3B, OVERNIGHT_ROOF_INTERIOR, REST } from '@roomate/content';
+import {
+  CHARACTERS,
+  FLAT_3B,
+  OVERNIGHT_ROOF_INTERIOR,
+  PERSON_HEIGHT_M,
+  REST,
+} from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import { wearerReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
@@ -73,7 +79,7 @@ const LOOK_EVERY = 10;
 const FOOT_IN = 0.075;
 const PAW_IN = 0.02;
 /** How far his side goes up and down, at the least: less is a statue. */
-const BREATH_M = 0.011;
+const BREATH_M = 0.0075 * PERSON_HEIGHT_M;
 
 const sofa = FLAT_3B.objects.find(({ id }) => id === 'sofa');
 const frame = sofa === undefined ? undefined : restFrameFor(sofa, 'lie', 0);

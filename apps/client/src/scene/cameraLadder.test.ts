@@ -50,7 +50,7 @@ const UPRIGHT = 390 / 844;
 function expectSubject(fraction: number, width: number, height: number, name: string): void {
   const upright = height > width;
   const share = upright ? (fraction * height) / width : fraction;
-  expect(share, name).toBeGreaterThan(upright ? 0.28 : 0.22);
+  expect(share, name).toBeGreaterThan(upright ? 0.23 : 0.18);
   expect(share, name).toBeLessThan(upright ? 0.42 : 0.3);
 }
 
@@ -102,7 +102,7 @@ describe('the zoom ladder', () => {
     if (character === undefined) throw new Error('The ladder has no character stop.');
     const distance = distanceForAspect(SIDEWAYS, character);
     expect(characterPixels(SIDEWAYS_HEIGHT, distance, pitchForAspect(SIDEWAYS))).toBeGreaterThan(
-      SIDEWAYS_HEIGHT * 0.34,
+      SIDEWAYS_HEIGHT * 0.28,
     );
   });
 
@@ -123,6 +123,9 @@ describe('the zoom ladder', () => {
    * characters … it's too big". Every person went to 0.82 of the ruler
    * (`size.ts`, the city's median townsperson), and the band came down to a
    * quarter, give or take: 22% to 30%. Still the subject, no longer the room.
+   *
+   * 23 December: "very smaller … more slimmer". 0.68 of the ruler with the
+   * camera where it was, so the bands' lower edges came down with him.
    *
    * How much of the frame he fills depends only on the distance and the
    * pitch — see `characterFraction` — so one band holds at every playing

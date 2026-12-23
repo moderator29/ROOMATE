@@ -18,7 +18,7 @@
  */
 
 import { useCallback, useEffect, useRef } from 'react';
-import { CHARACTERS, type CharacterId } from '@roomate/content';
+import { CHARACTERS, PERSON_HEIGHT_M, type CharacterId } from '@roomate/content';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { applyAnchorFit, fitAnchor } from '../overlay/anchorFit.ts';
 import { playArea, underBar } from '../overlay/holdInside.ts';
@@ -29,7 +29,7 @@ import styles from './hud.module.css';
 import { screenSize, sizeOf } from '../overlay/measured.ts';
 
 /** How far above a raccoon's feet his plate floats, in metres. */
-const PLATE_HEIGHT = 1.75;
+const PLATE_HEIGHT = PERSON_HEIGHT_M + 0.36;
 
 /**
  * Where "near" and "far" are, as a fraction of the shorter side of the

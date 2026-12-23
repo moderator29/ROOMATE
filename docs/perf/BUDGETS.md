@@ -50,7 +50,7 @@ Arrives late, largest first:
 | `/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb` | 131 KB |
 | `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 129 KB |
 | `/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb` | 126 KB |
-| `/thresholds/hall-wide.webp` | 120 KB |
+| `/thresholds/market-row-wide.webp` | 120 KB |
 | `/thresholds/street-wide.webp` | 119 KB |
 | `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 117 KB |
 | `/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb` | 110 KB |

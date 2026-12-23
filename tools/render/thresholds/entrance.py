@@ -81,6 +81,23 @@ def shares():
     }
 
 
+class placed:
+    """Whatever is built inside `with placed((x, y, z), turn):` is built about its own middle, then stood there."""
+
+    def __init__(self, at, turn=0):
+        self.at, self.turn = at, turn
+
+    def __enter__(self):
+        self.before = set(bpy.data.objects)
+
+    def __exit__(self, *_):
+        whole = bpy.data.objects.new("placed", None)
+        for o in [o for o in bpy.data.objects if o not in self.before and o is not whole and o.parent is None]:
+            o.parent = whole
+        link(whole)
+        whole.location, whole.rotation_euler = self.at, (0, 0, math.radians(self.turn))
+
+
 # ---------------------------------------------------------------- light
 
 
@@ -184,6 +201,28 @@ def ground(stone, front=-14.0, inside=None, deep=12.0):
     box((0, front / 2, -0.05), (40, -front, 0.1), stone, 0)
     if inside:
         box((0, deep / 2, -0.05), (40, deep, 0.1), inside, 0)
+
+
+def flags(x0, x1, y0, y1, m, joint, long=0.9, wide=0.6):
+    """Paving flags, whole ones, every other course shifted by half a flag."""
+    box(((x0 + x1) / 2, (y0 + y1) / 2, -0.055), (x1 - x0, y1 - y0, 0.1), joint, 0)
+    v, f = [], []
+    y, row = y1, 0
+    while y > y0 + 0.01:
+        near = max(y0, y - wide)
+        x = x0 - (long / 2 if row % 2 else 0)
+        while x < x1:
+            a, b, e = max(x, x0), min(x + long, x1), 0.006
+            if b - a > 0.05:
+                n = len(v)
+                v += [(a + e, near + e, 0), (b - e, near + e, 0), (b - e, y - e, 0), (a + e, y - e, 0)]
+                f.append((n, n + 1, n + 2, n + 3))
+            x += long
+        y, row = near, row + 1
+    me = bpy.data.meshes.new("flags")
+    me.from_pydata(v, [], f)
+    me.materials.append(m)
+    link(bpy.data.objects.new("flags", me))
 
 
 def kerb(y, stone, road, drop=0.13, wide=0.16):
@@ -377,45 +416,124 @@ def awning(x, wide, z, y, one, two, out=1.0, drop=0.42, toward=-1):
         )
         me.materials.append(one if k % 2 else two)
         link(bpy.data.objects.new("awning", me))
+    for q in (-1, 1):
+        me = bpy.data.meshes.new("cheek")
+        end, far = x + q * wide / 2, y + toward * out
+        me.from_pydata([(end, y, z), (end, far, z - drop), (end, far, z - drop - 0.17), (end, y, z - drop - 0.17)], [], [(0, 1, 2, 3)])
+        me.materials.append(two)
+        link(bpy.data.objects.new("cheek", me))
 
 
-def across(y, walls, blinds, snow=None, seed=2, bay=5.4, high=11.0, reach=16.0, lamp="#ffd9a0"):
-    """The other side of the street at depth y: shops lit downstairs, windows up to the roofs."""
+def brickwork(colour, other, mortar="#c9bba8", rough=0.85, long=0.225, tall=0.075):
+    """Brick as a material, for walls far enough off that no brick is seen alone. Near ones: `bricks`."""
+    m = mat("brickwork", colour, rough)
+    t = m.node_tree
+    where = t.nodes.new("ShaderNodeTexCoord")
+    part = t.nodes.new("ShaderNodeSeparateXYZ")
+    add = t.nodes.new("ShaderNodeMath")
+    flat = t.nodes.new("ShaderNodeCombineXYZ")
+    wall = t.nodes.new("ShaderNodeTexBrick")
+    for key, value in (("Color1", rgb(colour)), ("Color2", rgb(other)), ("Mortar", rgb(mortar))):
+        wall.inputs[key].default_value = value
+    for key, value in (("Scale", 1), ("Mortar Size", 0.007), ("Brick Width", long), ("Row Height", tall)):
+        wall.inputs[key].default_value = value
+    t.links.new(where.outputs["Object"], part.inputs[0])
+    t.links.new(part.outputs[0], add.inputs[0])
+    t.links.new(part.outputs[1], add.inputs[1])
+    t.links.new(add.outputs[0], flat.inputs[0])
+    t.links.new(part.outputs[2], flat.inputs[1])
+    t.links.new(flat.outputs[0], wall.inputs[0])
+    t.links.new(wall.outputs[0], t.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
+def houses(y, walls, blinds, snow=None, seed=2, bay=5.4, high=11.0, start=-16.0, count=6, lamp="#ffd9a0", lights=0.3, blind=(2.98, 1.0, 0.42)):
+    """A row of town houses facing us at depth y: shops lit downstairs, sash windows up to the roofs.
+
+    Stand a run of them along a street with `placed`.
+    """
     pick = random.Random(seed)
     stone = mat("stone across", "#d8cdbb", 0.8)
     frame = mat("frame across", "#efe9dc", 0.6)
     panes = mat("panes across", "#41566e", 0.12, coat=1)
     warm = mat("window across", "#ffe0b0", 0.6, emit=(lamp, 1.5))
-    dark = mat("shop across", "#23333a", 0.45, coat=0.3)
-    shut = mat("inside across", "#d9b98c", 0.9, emit=(lamp, 0.9))
-    count = int(reach * 2 / bay) + 1
+    within = mat("inside across", "#d9b98c", 0.9, emit=(lamp, 0.8))
+    glass = pane()
+    fronts = [mat("shop across", c, 0.45, coat=0.3) for c in ("#23333a", "#4a2b2a", "#24443a", "#2b2f4a")]
     for k in range(count):
-        x = -reach + bay * k
+        x = start + bay * (k + 0.5)
         tall = high + pick.uniform(-1.4, 1.4)
-        box((x, y + 1.5, tall / 2), (bay, 3, tall), walls[k % len(walls)], 0)
+        front = fronts[pick.randrange(4)]
+        box((x, y + 2.2, tall / 2 + 1.7), (bay, 4.4, tall - 3.4), walls[k % len(walls)], 0)
         box((x, y - 0.06, tall), (bay, 0.4, 0.3), stone, 0.03)
         box((x, y - 0.02, 3.55), (bay, 0.25, 0.16), stone, 0.02)
         if snow:
             box((x, y - 0.08, tall + 0.19), (bay, 0.5, 0.1), snow, 0.05)
             box((x, y - 0.04, 3.67), (bay, 0.3, 0.09), snow, 0.04)
-        box((x, y - 0.02, 1.7), (bay - 0.7, 0.12, 3.4), dark, 0.01)
+        box((x, y + 1.3, 1.7), (bay, 0.1, 3.4), within, 0)
+        box((x, y, 3.2), (bay, 0.2, 0.5), front, 0.01)
+        box((x, y, 0.3), (bay, 0.2, 0.6), front, 0.01)
         for q in (-1, 1):
-            box((x + q * bay * 0.2, y - 0.09, 1.55), (bay * 0.37, 0.02, 1.9), shut, 0)
-            for z in (1.0, 1.55):
-                for n in range(6):
-                    at = x + q * bay * 0.2 + (n - 2.5) * bay * 0.057
-                    tone = pick.choice(("#c8553d", "#e9b44c", "#5f8f7a", "#f1e4cb", "#446a9e"))
-                    box((at, y - 0.12, z), (0.17, 0.06, pick.uniform(0.18, 0.34)), mat("goods", tone, 0.7), 0.01)
+            box((x + q * (bay / 2 - 0.14), y, 1.7), (0.28, 0.24, 3.4), front, 0.01)
+        for q in (-0.17, 0.17):
+            box((x + q * bay, y, 1.7), (0.09, 0.2, 2.6), front, 0.01)
+        sheet(x - bay / 2, x + bay / 2, 0.6, 2.95, y, glass)
+        glow((x, y + 0.6, 2.9), (x, y + 0.7, 0), 1.6, 26, lamp, 0.5)
         one, two = blinds[k % len(blinds)]
-        awning(x, bay - 0.8, 2.98, y - 0.08, one, two)
+        awning(x, bay - 0.8, blind[0], y - 0.08, one, two, blind[1], blind[2])
         for row in range(int((tall - 4.4) / 2.5) + 1):
             for q in (-1, 0, 1):
                 c, z = x + q * bay * 0.3, 4.95 + row * 2.5
                 box((c, y - 0.02, z), (1.02, 0.1, 1.62), frame, 0.01)
-                box((c, y - 0.06, z), (0.86, 0.04, 1.46), warm if pick.random() < 0.3 else panes, 0)
+                box((c, y - 0.06, z), (0.86, 0.04, 1.46), warm if pick.random() < lights else panes, 0)
                 box((c, y - 0.09, z), (0.05, 0.03, 1.46), frame, 0)
                 box((c, y - 0.09, z), (0.86, 0.03, 0.05), frame, 0)
                 box((c, y - 0.1, z - 0.88), (1.2, 0.24, 0.09), snow or stone, 0.02)
+
+
+def tower(x, y, wide, tall, wall="#aeb8c6", panes="#5b7696"):
+    """A high building far off, its windows in the material: for a skyline, never for a front."""
+    m = mat("tower", wall, 0.6)
+    t = m.node_tree
+    grid = t.nodes.new("ShaderNodeTexBrick")
+    grid.offset = 0
+    for key, value in (("Color1", rgb(panes)), ("Color2", rgb(panes)), ("Mortar", rgb(wall))):
+        grid.inputs[key].default_value = value
+    for key, value in (("Scale", 1), ("Mortar Size", 0.32), ("Brick Width", 2.0), ("Row Height", 3.2)):
+        grid.inputs[key].default_value = value
+    where = t.nodes.new("ShaderNodeTexCoord")
+    turn = t.nodes.new("ShaderNodeMapping")
+    turn.inputs["Rotation"].default_value = (math.pi / 2, 0, 0)
+    t.links.new(where.outputs["Object"], turn.inputs[0])
+    t.links.new(turn.outputs[0], grid.inputs[0])
+    t.links.new(grid.outputs[0], t.nodes["Principled BSDF"].inputs["Base Color"])
+    box((x, y, tall / 2), (wide, wide, tall), m, 0)
+    box((x, y, tall + wide * 0.12), (wide * 0.6, wide * 0.6, wide * 0.24), mat("top", wall, 0.7), 0)
+
+
+def cutout(points, at, deep, m, bev=0.0):
+    """A flat shape cut from board, facing us: `points` are x and z about its own middle."""
+    c = bpy.data.curves.new("cutout", "CURVE")
+    c.dimensions, c.fill_mode, c.extrude, c.bevel_depth = "2D", "BOTH", deep / 2, bev
+    c.materials.append(m)
+    line = c.splines.new("POLY")
+    line.points.add(len(points) - 1)
+    line.use_cyclic_u = True
+    for p, (x, z) in zip(line.points, points):
+        p.co = (x, z, 0, 1)
+    o = link(bpy.data.objects.new("cutout", c))
+    o.location, o.rotation_euler = at, (math.pi / 2, 0, 0)
+    return o
+
+
+def heart(size):
+    """Points of a heart `size` metres across, for `cutout`."""
+    turns = [k * math.tau / 60 for k in range(60)]
+    points = []
+    for t in turns:
+        z = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        points.append((size / 2 * math.sin(t) ** 3, size / 32 * (z if z > 0 else z * 0.78)))
+    return points
 
 
 # ---------------------------------------------------------------- signs
@@ -455,32 +573,35 @@ def halo(words, at, wide, face, colour, power=9.0, font="wide", most=9.0):
 # ---------------------------------------------------------------- greenery
 
 
-def leaves(at, size, m, count=700, leaf=0.07, seed=1):
-    """A clipped bush: leaves over a rounded mass `size` metres across, deep and high, standing at `at`."""
+def leaves(at, size, m, count=None, leaf=0.055, seed=1):
+    """A clipped bush or a hedge: `size` metres across, deep and high, standing at `at`, leaves all over it."""
     pick = random.Random(seed)
+    w, d, h = size
+    faces = [(d * h, 0), (w * h, 1), (w * d, 2)]
+    area = 2 * sum(a for a, _ in faces)
     v, f = [], []
-    for _ in range(count):
-        a, up = pick.uniform(0, math.tau), pick.uniform(-1, 1)
-        flat = math.sqrt(1 - up * up)
-        far = pick.uniform(0.82, 1.04)
-        # squarer than a ball: hedges and tubs are filled, not rolled
-        n = [flat * math.cos(a), flat * math.sin(a), up]
-        k = max(abs(c) for c in n) ** 0.55
-        c = [at[i] + n[i] / k * size[i] / 2 * far for i in range(3)]
-        c[2] += size[2] / 2
+    for _ in range(count or int(area * 1.25 / leaf**2)):
+        axis = pick.choices([k for _, k in faces], [a for a, _ in faces])[0]
+        p = [pick.uniform(-1, 1) for _ in range(3)]
+        p[axis] = pick.choice((-1, 1))
+        # round the corners off, more on a small bush than along a hedge
+        far = math.sqrt(sum(c * c for c in p))
+        soft = [min(size) / one * 0.75 for one in size]
+        c = [at[k] + p[k] * (1 - soft[k] * (1 - 1 / far)) * size[k] / 2 * pick.uniform(0.88, 1.03) for k in range(3)]
+        c[2] += h / 2
         t, u = pick.uniform(0, math.tau), pick.uniform(-0.9, 0.9)
         one = (math.cos(t) * math.cos(u), math.sin(t) * math.cos(u), math.sin(u))
         two = (-math.sin(t) * 0.5, math.cos(t) * 0.5, pick.uniform(-0.3, 0.3))
         long = leaf * pick.uniform(0.7, 1.3)
         b = len(v)
-        for p, q in ((-1, 0), (0, -0.8), (1, 0), (0, 0.8)):
-            v.append([c[i] + long * (one[i] * p + two[i] * q) for i in range(3)])
+        for a, q in ((-1, 0), (0, -0.8), (1, 0), (0, 0.8)):
+            v.append([c[k] + long * (one[k] * a + two[k] * q) for k in range(3)])
         f.append((b, b + 1, b + 2, b + 3))
     me = bpy.data.meshes.new("leaves")
     me.from_pydata(v, [], f)
     me.materials.append(m)
-    dark = mat("within", "#1d2f1c", 0.95)
-    box((at[0], at[1], at[2] + size[2] / 2), [q * 0.8 for q in size], dark, min(size) * 0.3)
+    inner = [max(q - 0.32 * min(size), q * 0.6) for q in size]
+    box((at[0], at[1], at[2] + h / 2), inner, mat("within", "#2c4326", 0.95), min(size) * 0.3)
     return link(bpy.data.objects.new("leaves", me))
 
 
@@ -492,7 +613,7 @@ def tree(x, y, tall, leaf, seed=1, trunk="#6a5341"):
         a, r = k * math.tau / 6, tall * (0.19 if k < 6 else 0)
         size = tall * pick.uniform(0.3, 0.42)
         at = (x + math.cos(a) * r, y + math.sin(a) * r, tall * pick.uniform(0.42, 0.62))
-        leaves(at, (size, size, size * 0.8), leaf, 460, tall * 0.02, seed * 9 + k)
+        leaves(at, (size, size, size * 0.8), leaf, None, tall * 0.02, seed * 9 + k)
 
 
 def bare_tree(x, y, tall, bark, snow=None, seed=1, forks=5):
@@ -587,6 +708,37 @@ def iron_leaves(iron, knob=None, gap=0.125, bands=(0.12, 1.05, 1.2), y=0.0):
         if knob:
             hx = c + (1 if k == 0 else -1) * (w / 2 - 0.022)
             lathe([(0, 0), (0.035, 0.012), (0.035, 0.03), (0, 0.045)], (hx, y - 0.03, 1.12), knob, 24, (math.pi / 2, 0, 0))
+
+
+def lattice_leaves(iron, knob=None, step=0.24, y=0.0, tall=None):
+    """A market's folding gate: crossed flat bars that close up like a fan as it slides.
+
+    `tall` stops it short of the opening's top: the street shows over it.
+    """
+    width, height, count, _, x = view.door
+    height = tall or height
+    each = width / count
+    for k in range(count):
+        a = x - width / 2 + each * k
+        n = max(2, round(each / step))
+        run, rows = each / n, max(1, round((height - 0.16) / (step * 1.7)))
+        rise = (height - 0.16) / rows
+        for i in range(n + 1):
+            at = min(max(a + i * run, a + 0.018), a + each - 0.018)
+            box((at, y + 0.012, height / 2), (0.024, 0.014, height - 0.02), iron, 0.003)
+        lean = math.atan2(rise, run)
+        for i in range(n):
+            for j in range(rows):
+                cx, cz = a + (i + 0.5) * run, 0.08 + (j + 0.5) * rise
+                for q in (-1, 1):
+                    at = (cx, y - 0.004 - (q + 1) * 0.006, cz)
+                    box(at, (math.hypot(run, rise), 0.01, 0.02), iron, 0.002, (0, -q * lean, 0))
+                stud = [(0, 0.018), (0.012, 0.012), (0.013, 0)]
+                lathe(stud, (cx, y - 0.012, cz), knob or iron, 10, (math.pi / 2, 0, 0))
+        for z in (0.04, height - 0.04):
+            box((a + each / 2, y, z), (each, 0.05, 0.05), iron, 0.006)
+        if knob:
+            box((a + (each - 0.05 if k == 0 else 0.05), y - 0.04, height * 0.7), (0.05, 0.03, min(0.26, height / 4)), knob, 0.012)
 
 
 def slatted_leaves(wood, metal=None, slat=0.09, gap=0.025, upright=False, y=0.0, frame=0.08):

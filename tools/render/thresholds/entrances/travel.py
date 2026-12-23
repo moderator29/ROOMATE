@@ -5,14 +5,6 @@ import math
 import bpy
 from entrance import *
 
-FLIGHTS = (
-    ("07:40", "SALTMERE", "BOARDING", "#7be0a0"),
-    ("08:05", "WHITEPINE", "ON TIME", "#ffc247"),
-    ("08:50", "SALTMERE", "ON TIME", "#ffc247"),
-    ("09:15", "WHITEPINE", "PILOT ASLEEP", "#ff7d5c"),
-)
-
-
 def jet(at, long, body, tail):
     """One going up, far off, nose to the right."""
     x, y, z = at
@@ -127,12 +119,13 @@ def airport():
     box((0, 5.91, 2.78), (4.16, 0.01, 1.38), mat("screen", "#0c1830", 0.3, emit=("#12284e", 0.9)), 0)
     for x in (-1.7, 1.7):
         box((x, 6.0, 4.3), (0.04, 0.04, 1.6), steel, 0)
-    text("DEPARTURES", (-1.95, 5.89, 3.27), 0.25, lit("#ffffff", 2.6), align="LEFT")
-    for k, (when, where, how, colour) in enumerate(FLIGHTS):
+    # rows of light, as a board is from across a road: nothing on it can be read
+    row = [lit(c, 1.5) for c in ("#ffffff", "#ffc247", "#ffffff", "#7be0a0")]
+    box((-1.2, 5.895, 3.27), (1.35, 0.006, 0.11), lit("#ffffff", 1.8), 0.003)
+    for k in range(4):
         z = 2.93 - k * 0.235
-        text(when, (-1.95, 5.89, z), 0.155, lit("#ffc247", 2.4), align="LEFT")
-        text(where, (-1.25, 5.89, z), 0.155, lit("#ffffff", 2.0), align="LEFT")
-        text(how, (1.98, 5.89, z), 0.155, lit(colour, 2.4), align="RIGHT")
+        for n, (x, wide) in enumerate(((-1.7, 0.34), (-0.75, 0.8 - k % 2 * 0.2), (0.45, 0.5), (1.62, 0.5 + k % 3 * 0.1))):
+            box((x, 5.895, z), (wide, 0.006, 0.062), row[(n + (n == 3) * k) % 4 if n != 1 else 0], 0.003)
     person("landlord", "phone", (-0.95, 1.2), 24)
     person("influencer", "stand-use", (2.55, 8.2), 180)
     person("gymbro", "wave", (0.9, 1.7), -18)
@@ -142,7 +135,7 @@ def airport():
     person("musician", "walk", (6.6, 3.2), -80)
     for q in (-1, 1):
         box((q * 5.4, -0.62, 0.24), (2.6, 0.5, 0.48), white, 0.04)
-        leaves((q * 5.4, -0.62, 0.44), (2.5, 0.44, 0.5), hedge, 1500, 0.06, 5 + q)
+        leaves((q * 5.4, -0.62, 0.44), (2.5, 0.44, 0.5), hedge, seed=5 + q)
 
     jet((5.4, 62, 37.6), 9.0, white, teal)
     day(0.85, 4.6, (-0.6, -1.0, 0.85), warm="#ffdfb8")

@@ -2590,7 +2590,7 @@ The founder: "the ai copilot we would use Claude Anthropic api would add it to v
 - **One icon family through one module.** Every icon goes through `apps/client/src/ui/icons/`: Lucide on the 24 grid, sizes snapped to 14/18/22/28/40/64/96, one optical stroke table, `data-icon="family"` on every svg. A call site's own stroke is ignored. Why: the client had eleven icon sizes and six stroke weights; the founder asked for one identity across every icon. No new dependency.
 - **One control family in one sheet** (`ui/family.module.css`): primary gold, secondary, ghost, danger, calm, icon key, chip, skip; 36–40 px faces, 44 px touch through `::after`; rest, hover, pressed, disabled, focus and loading. `Button`, `IconButton` and `Chip` compose it with their public APIs unchanged. The 9 December ink-outlined key with a solid lip is retired. Why: "new clean looks", design system v2 sizes, the neutral base of 19:00.
 - **Gold stays the one primary action** on a screen (the lane brief and the 17:25 entry), plus anything earned. A selected chip is off-white, not gold.
-- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 760 ms; arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
+- **Motion language:** press 90, state 140, enter 260, exit 180, flow 520, reveal 460 ms (760 until 23 December); arrivals decelerate, departures accelerate and are shorter. Code reads the tokens (`ui/motion.ts`), never copies.
 - **A change to or from the game world is a hand-over under a veil**, never a cut: the old screen stays under the veil until it is opaque, so there is never a second WebGL context. The world then appears behind a reveal veil that matches the loading card and lifts once the canvas has painted two frames.
 - **Night:** the HUDs write the sim phase to `html[data-hour]`; identity tokens go deeper, cooler and more see-through for evening and night, so the night world and the interface read as one look.
 - **Hand-styled buttons are a ratchet.** 102 raw `<button>` elements remain in screens; a guard lets the number fall, never rise, as Lane 5 composes the family into each screen.
@@ -4278,7 +4278,7 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **A passage narrower than two bodies is one at a time** (`packages/sim/src/ai/passage.ts`, tuning in `AI.passage`). The flat's corridor is 0.9 m clear, so two side by side put a head through a wall; the flat is not widened. Whoever came in second steps into the nearest doorway, faces the other, and goes on once they are by. The household always gives way to the player, and nobody waits more than six seconds.
 - **A clip that travels is held on its mark.** `carry` and `push` came with up to 2 m of slide in them.
 - **A scene's walks go round the furniture.** The typed path is kept where it is clear and routed where something stands in it (`roundTheFurniture.ts`), a mark inside a table is moved to the nearest floor, and `bodiesApart.test.ts` fails a scene that stands anybody in a wall or a table. In a doorway a step aside goes along the queue, never into the frame.
-- **Every raccoon is drawn as modelled.** The build in a profile or on a cast member no longer stretches him: size is a camera question. The field stays so old saves load. People in the background may be 5% smaller or bigger, and a child smaller still, by the same amount every way: girth is gone from the crowd.
+- (Changed 23 December: everyone is 1.09 m and slimmer, faces as modelled.) **Every raccoon is drawn as modelled.** The build in a profile or on a cast member no longer stretches him: size is a camera question. The field stays so old saves load. People in the background may be 5% smaller or bigger, and a child smaller still, by the same amount every way: girth is gone from the crowd.
 - **A head is moved by its own joint** (`scene/tailWeights.ts`, `mendSkin`). The rigger gave face skin to the neck and shoulders, so a face slid up to 18 cm on a walk. Mended once at load on all twenty models and their far levels; the files are untouched. Cloth is the other way about: a collar follows the chest, and is told the height of the body it is on.
 - **A see-through copy of a material is worn only inside the draw** (`scene/arriveSwap.ts`), so nothing can copy one by mistake. Films and pages stepped by hand show a model on the frame it loads.
 - **What is drawn on the floor is solid** if it is 35 cm or taller: `drawnIsSolid.test.ts` asks the obstacles, not the flags, in every interior. A parasol's pole and a pergola's posts are solid and the rest of them is walked under. The flat's bin bag moved beside the counter, because once solid it took the corner sofa's only place.
@@ -4305,7 +4305,7 @@ Decided under the founder's delegation; each can be changed by his word.
 
 - **The phone is the one way in.** The top row holds two keys on a small phone, so the phone key stays and its home screen is the five places. Messages and notices live in Mates.
 - **No scene in a new player's first moments.** The random scene picker rolled on the flat's first tick with a fixed seed, so every new player lost their keys 13 seconds in. No random scene until the player has walked, 20 seconds have passed and the coach's first two steps are done. Keys that cannot be used dim in place; they are never removed.
-- **Raccoons are never rescaled, in creation or in play.** The build choice was a per-axis scale of the model. It is out of creation, and the player and cast draw at authored proportions in play whatever an old save holds.
+- (Changed 23 December: everyone is 1.09 m and slimmer, faces as modelled.) **Raccoons are never rescaled, in creation or in play.** The build choice was a per-axis scale of the model. It is out of creation, and the player and cast draw at authored proportions in play whatever an old save holds.
 - **Creation offers only what is real.** The Look step is gone until a worn thing has a real fitted model.
 - **Clothing starts with no credits.** A pilot lifts the Banker's suit from his own model onto the player's raccoon. Nothing bought or generated.
 - **The old bed stays.** Two rebuilt beds were weaker than the old model, so the old one is split into parts (duvet, pillows) instead. Where an existing model is better than what the shape kit builds, keep and adapt it.
@@ -4451,7 +4451,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 ### 22 December 2026, later rulings (coordinator)
 
 - **The level.** Every view is scored on the eight lines of `docs/design/THE-LEVEL.md`; the lowest line is the score; under 8 is not rolled out. The founder's target is 9.
-- **One motion and surface language.** The `--rm-*` tokens, with the HUD's values: press 90, state 140, enter 260, exit 180, tall enter 360, tall exit 240, scene 520, reveal 760 ms. Reduced motion is 0 ms, but a spinner or a running bar still turns, because it says "working".
+- **One motion and surface language.** The `--rm-*` tokens, with the HUD's values: press 90, state 140, enter 260, exit 180, tall enter 360, tall exit 240, scene 520, reveal 460 ms (760 until 23 December). Reduced motion is 0 ms, but a spinner or a running bar still turns, because it says "working".
 - **Driving.** The courtesy car at the home kerb is free. Bumps never hurt and never cost money. A raccoon on foot is never driven through. A driven car is a hold on its driver's seat: no new network message.
 - **Built places come into play** in this order: mall, station, Lampside, Gull Point, airport, the Mend. A view is at most 150 draw calls; inside a building at most 300,000 triangles, a street about 350,000.
 - **Clothes are released** only after a clean close sheet, standing and walking, on every listed model, and seated on three body types. Order: suit, denim jacket (its own `outer` slot), T-shirt, trousers, shoes.
@@ -4653,3 +4653,24 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Why:** missing it cost the whole fare again, and the gate already said the desk could rebook him, which nothing did.
 - **One ticket.** The moved ticket takes the old one's place with a new code, so the old one can neither board nor be moved. He keeps cabin and seat where the seat is free, and a bag already on the belt goes with him; the pass is scanned again.
 - **The money goes the way the fare goes:** the sim decides (`moveTicket`), the Jar takes the fee, and only then is the new ticket kept. Tickets are bought on the player's own device today, not by the server; a move by the server comes with the day the purchase does.
+
+## 23 December 2026: everyone is much smaller and slimmer
+
+- **Decision:** a raccoon of build 1 stands 1.09 m (`CHARACTER_SIZE.everyone` 0.68, was 0.82). The trunk and limbs keep 68 to 80 percent of their thickness, the broadest least (`slimBody.ts`). Heads, hands, feet and tails keep their shape, so no face changed, and no model file was touched.
+- **Why:** the founder: "all character there should be very smaller version of them more smaller and more slimmer". It replaces "every raccoon is drawn as modelled" and "never rescaled".
+- **What came with it:** strides, seat, sofa, belt, cooking and porter tables were measured again; the run is 3.25 m/s (was 3.6), which on shorter legs was a patter; bubbles and marks over heads follow his height. Rooms, doors and furniture did not move. On a full-size sofa most feet now hang.
+
+## 23 December 2026: he can be looked through
+
+- **Decision:** the eye key (right edge, V on a keyboard) puts the lens at his eyes; he is not drawn, and a drag looks round. Pinching out, or the key again, leaves (`eyeLens.ts`, `CAMERA_EYES`).
+- **Why:** the founder: "it would just be like I'm in his eye", with a recording of a villa walked through at eye height.
+
+## 23 December 2026: ways in are doors, with no words
+
+- **Decision:** the door drawn is the one of the place he is going to, with no tips, jokes or visitors on it, and it is held for at most half a second once the place is ready. Words come only when a load is slow or stuck. The running game stays alive under the map.
+- **Why:** the founder went to the airport by the map and was shown his own flat's door with text on it: "it open instantly not all this text".
+
+## 23 December 2026: every place its own way in, drawn from outside
+
+- **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
+- **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.

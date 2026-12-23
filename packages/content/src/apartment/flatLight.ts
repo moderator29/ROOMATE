@@ -37,7 +37,7 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('living', 'near', [6.4, UNDER_CEILING, 4.3], 3.4, 4.6, WARM, 1.4),
 
   lamp('kitchen', 'over-hob', [10.6, UNDER_CEILING, 1.3], 6, 5),
-  lamp('kitchen', 'near', [10.9, UNDER_CEILING, 3.5], 5.5, 5, WARM, 1.2),
+  lamp('kitchen', 'near', [10.9, UNDER_CEILING, 3.5], 3.8, 5, WARM, 1.2),
   lamp('kitchen', 'next-door', [7, 1.62, 3.2], 6, 5.5),
 
   /* The colour the street has at night: he does not change it on the step. */
@@ -60,20 +60,21 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('laundry', 'corridor', [11, UNDER_CEILING, BY_CORRIDOR], 3.8, 4.4, WARM, 0.8),
 
   lamp('bedroom-a', 'bedside', [1.12, 1, 6.5], 1.7, 4.2, SHADE, 0.3),
-  lamp('bedroom-a', 'near', [3.2, UNDER_CEILING, 8.4], 5.5, 4.8, WARM, 1),
+  lamp('bedroom-a', 'near', [3.2, UNDER_CEILING, 8.4], 2.8, 4.8, WARM, 1),
 
   lamp('bedroom-b', 'bedside', [6.8, 1, 6.5], 1.7, 4.2, SHADE, 0.3),
-  lamp('bedroom-b', 'near', [6.6, UNDER_CEILING, 8.2], 5, 4.6, WARM, 1),
+  lamp('bedroom-b', 'near', [6.6, UNDER_CEILING, 8.2], 3.2, 4.6, WARM, 1),
 
   lamp('balcony', 'wall', [8.25, 2, 6.4], 4, 4, SHADE),
+  lamp('balcony', 'near', [8.8, UNDER_CEILING, 8.5], 2.8, 4, SHADE),
 
   lamp('bathroom', 'over-mirror', [10.4, 1.7, 6.5], 4, 3.8),
-  lamp('bathroom', 'near', [11.3, UNDER_CEILING, 8.5], 6, 4.8, WARM, 1),
+  lamp('bathroom', 'near', [11.3, UNDER_CEILING, 8.5], 2.8, 4.8, WARM, 1),
 
   lamp('bedroom-c', 'bedside', [13.55, 1, 8.45], 1.7, 4.2, SHADE, 0.3),
-  lamp('bedroom-c', 'near', [14.2, UNDER_CEILING, 8.4], 5, 4.6, WARM, 1),
+  lamp('bedroom-c', 'near', [14.2, UNDER_CEILING, 8.4], 1.6, 4.6, WARM, 1),
 
-  lamp('dressing', 'near', [17.1, 1.62, 8], 5, 4.6, WARM, 1),
+  lamp('dressing', 'near', [17.1, 1.62, 8], 4.2, 4.6, WARM, 1),
   lamp('dressing', 'rails', [16.5, UNDER_CEILING, 6], 4, 4.4),
 ];
 

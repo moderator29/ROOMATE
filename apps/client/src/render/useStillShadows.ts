@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import type { DirectionalLight } from 'three';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { StillShadows } from './StillShadows.ts';
 
 /**
@@ -27,6 +28,6 @@ export function useStillShadows(
     };
   }, [gl, scene, light, on]);
   useFrame(() => {
-    kept.current?.update();
+    kept.current?.update(useWorldLoad.getState().stage !== 'ready');
   });
 }

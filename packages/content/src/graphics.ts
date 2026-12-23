@@ -233,6 +233,13 @@ export const POST_FX = {
   aoColour: '#1a1a2a',
   /** Bloom only on what is really bright: lamps, lit signs, tail lights. */
   bloomThreshold: 0.92,
+  /**
+   * Out of doors by day it starts higher: this many times the light a white
+   * thing gives back in full sun. At 0.92 all the snow in the picture was a
+   * lamp, and its glow lay over the street like a veil (the square, 23
+   * December: snow measured 1.6, its brightest pixel 2.09).
+   */
+  bloomOverSunlitWhite: 1.45,
   bloomIntensity: 0.55,
   bloomSmoothing: 0.3,
   /** The grade: a touch of contrast and warmth, never a filter. */

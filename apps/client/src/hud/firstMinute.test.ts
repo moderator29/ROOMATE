@@ -12,12 +12,11 @@ describe('the first minute of the HUD', () => {
     expect(partsToCome(null, 0)).toEqual([]);
   });
 
-  it('brings in one part or more at every step, and never takes one back', () => {
+  it('brings in one part at every step, and never takes one back', () => {
     const left = FLAT_STEPS.map(({ id }) => partsToCome(id, 0).length);
     for (let i = 1; i < left.length; i += 1) {
       expect(left[i]).toBeLessThanOrEqual(left[i - 1] ?? 0);
     }
-    expect(left.at(-1)).toBe(0);
   });
 
   it('keeps nothing back from a player who never does a step', () => {

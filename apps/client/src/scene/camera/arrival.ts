@@ -20,6 +20,15 @@ function turnBetween(from: number, to: number): number {
   return ((((to - from + 540) % 360) + 360) % 360) - 180;
 }
 
+/** Whether he is shown his own face first at all: in a room, and nowhere under the sky. */
+export function takesFirstLook(
+  indoors: boolean,
+  openAir: boolean,
+  reducedMotion: boolean,
+): boolean {
+  return indoors && !openAir && !reducedMotion;
+}
+
 /**
  * The extra turn that puts the lens a quarter to the front of him.
  *

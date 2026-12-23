@@ -2,7 +2,13 @@
 
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CROWD_CASTING_KEEPERS, CROWD_MODEL_IDS, CROWD_CASTING_BY_ROLE } from '@roomate/content';
+import {
+  CROWD_CASTING_KEEPERS,
+  CROWD_MODEL_IDS,
+  CROWD_CASTING_BY_ROLE,
+  isFlatmate,
+  type CrowdModelId,
+} from '@roomate/content';
 import { castAvoiding, castFor, farUrl, nearUrl } from './crowdCasting.ts';
 
 /** A street's worth of citizen ids, spelled the way the simulation spells them. */
@@ -24,6 +30,19 @@ describe('who the street is made of', () => {
       for (const url of [nearUrl(model), farUrl(model)])
         expect(existsSync(new URL(`.${url.slice('/assets'.length)}`, PUBLIC)), url).toBe(true);
     }
+  });
+
+  /* The Freeloader stood at the airport gate behind the Freeloader (22 December). */
+  it('is never somebody the player lives with, on the pavement or behind a counter', () => {
+    const roles = [undefined, ...Object.keys(CROWD_CASTING_BY_ROLE)];
+    const everybody = roles.flatMap((role) =>
+      PEOPLE.flatMap((id) => {
+        const first = castFor(id, role);
+        return [first, castAvoiding(id, role, new Set<CrowdModelId>([first]))];
+      }),
+    );
+    const strangers = new Set([...everybody, ...Object.values(CROWD_CASTING_KEEPERS)]);
+    expect([...strangers].filter(isFlatmate)).toEqual([]);
   });
 
   it('ships no body that is not a raccoon', () => {

@@ -164,7 +164,7 @@ export function ArrivalCard({
           onClick={onWalkIn}
           testId="arrival-walkin"
         >
-          {t('travel.arrived.walkin')}
+          {t(arrival.inside ? 'travel.arrived.walkin' : 'travel.arrived.walkup')}
         </Button>
         <Button variant="quiet" block onClick={onStay} testId="arrival-stay">
           {t('travel.arrived.stay')}

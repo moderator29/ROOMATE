@@ -60,6 +60,8 @@ async function arriving(): Promise<{
     setSize: () => undefined,
     getRenderTarget: () => null,
     setRenderTarget: () => undefined,
+    getViewport: () => undefined,
+    setViewport: () => undefined,
     compileAsync: () => {
       compiled += 1;
       return new Promise<void>((resolve) => {

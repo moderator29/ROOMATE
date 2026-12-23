@@ -17,7 +17,8 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [x] The airport's door waits for 2 MB in 36 files; it was 16.8 MB in 129. The rest comes in after it
 - [x] Files and code are fetched from the moment a place is picked, or its door is in reach (`game/aheadOfHim.ts`)
 - [ ] Before and after with the same lead, three runs each in turn, median: every place, the Row and the plaza twice
-- [ ] The plaza out of the street must open no slower than it did; the view is looked at again before the door opens (`WorldWarmUp.tsx`), not yet measured
+- [ ] The plaza out of the street must open no slower than it did: 13.9 s in one run after the view is looked at again (`WorldWarmUp.tsx`), 23 and 24 s without that, 13.7 s before in one run on another load. Still to be run side by side
+- [ ] First use of shaders is drawn into 8 pixels, not the whole picture (`perf/smallPicture.ts`): written, not yet timed or seen on screen
 - [ ] The Row: its mount is most of what is left (furniture, crowd, fleet, the sky's bake). Its people do not come after the door yet
 - [ ] Timed on a real phone: nobody has
 

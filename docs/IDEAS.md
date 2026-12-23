@@ -2846,3 +2846,15 @@ Round two (22 December 2026, lane `d22-goods`):
 2. **The last of the tea, carried.** A mug too full is walked across the room slowly, eyes on the rim; a roommate running past is the joke. Medium.
 3. **The tray with one thing too many.** Each extra plate makes him step more carefully, and the stack leans before it goes. Needs the two-paw hold. Medium.
 4. **The good knife.** One roommate owns it and notices from any room when somebody else picks it up. Small.
+
+## The train's picture (23 December 2026, lane `t23-smooth`)
+
+The five dearest things in the ride's dearest frame, 636 thousand triangles (`pnpm perf:late --places train --largest`):
+
+1. **Trees and fence along the line, 224 thousand.** Nearly all of it is tree crowns of 320 triangles each, out to 900 metres. A plainer crown beyond 135 metres should save over 100 thousand for one more draw. Small.
+2. **Raccoons in full, 164 thousand:** 82 in the picture and 82 again in the sun's shadow picture. A lighter body for the shadow alone should save about 40. Medium, and it would serve every place with a sun.
+3. **The station, 116 thousand:** 83 in the picture, 33 in the shadow. Only what stands near the platform needs a shadow. Small.
+4. **The train's inside, 99 thousand,** two cars whole. The hand straps are over a quarter of a whole car. Small.
+5. **The crowd on the platform, 9 thousand.** Leave it.
+
+And for the household: **the first jobs of the morning are few.** The laptop is the opening job a third of the time, so many mornings open alike. More things to be found doing, weighted by who it is and the hour. Small.

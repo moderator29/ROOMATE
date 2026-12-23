@@ -32,6 +32,7 @@ import { RAIL_TOP } from '../Platforms.tsx';
 import { hash2 } from '../railTextures.ts';
 import { tower } from '../stationCity.ts';
 import type { StationMaterials } from '../stationMaterials.ts';
+import { SHADOW_REACH } from './rideSun.ts';
 
 const P = RIVERSIDE_CENTRAL.platforms;
 const TRACK_Z = HERO_RAIL_TRACK.trackZ;
@@ -42,11 +43,6 @@ const BED = RAIL_TOP - 0.35;
 export const STATION_HALF_LENGTH = 142;
 /** How far either side of the train the lineside is drawn. */
 const REACH = 900;
-/**
- * And how far away a tree can still throw its shadow into the picture: the
- * sun's own frame is 140 m wide and reaches 119 m along the line at the ground.
- */
-const SHADOW_REACH = 135;
 
 /** The near layer (masts, fence posts, trees) and the blocks: tile lengths in metres. */
 const NEAR_TILE = 360;

@@ -46,10 +46,10 @@ import { Train, type TrainDrive } from '../Train.tsx';
 import { Lineside, type LinesideFrame } from './Lineside.tsx';
 import { RideCast } from './RideCast.tsx';
 import { rideShot } from './rideDirector.ts';
+import { SUN, SUN_HALF_M } from './rideSun.ts';
 import { StationNames } from './StationNames.tsx';
 
 const R = TRAIN_RIDE;
-const SUN: readonly [number, number, number] = [-70, 95, 60];
 /** Keep the waiting crowd clear of the way he walks: this far from his doorway, nobody stands. */
 const CLEAR_OF_DOOR_M = 6;
 
@@ -90,10 +90,10 @@ function Light({
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
-        shadow-camera-left={-70}
-        shadow-camera-right={70}
-        shadow-camera-top={70}
-        shadow-camera-bottom={-70}
+        shadow-camera-left={-SUN_HALF_M}
+        shadow-camera-right={SUN_HALF_M}
+        shadow-camera-top={SUN_HALF_M}
+        shadow-camera-bottom={-SUN_HALF_M}
         shadow-camera-far={300}
       />
       {/* The carriage's own ceiling light, so faces inside are never in shadow. */}

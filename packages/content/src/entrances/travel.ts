@@ -4,6 +4,7 @@
  */
 
 import { AIRPORT, GLASSWHARF, HOSPITAL, SEED_DISTRICT } from '../city/places.js';
+import { SQUARE_PLACE } from '../city/square.js';
 import type { Entrance } from './types.js';
 
 export const TRAVEL_ENTRANCES = {
@@ -54,5 +55,13 @@ export const TRAVEL_ENTRANCES = {
     leaves: 2,
     opens: 'slide',
     ground: '#cfc8ba',
+  },
+  /** A white stone arch hung with lamps, the fountain and the bandstand through it. */
+  'fairlight-square': {
+    place: SQUARE_PLACE,
+    opening: { x: 0.4071, y: 0.6607, width: 0.1857, height: 0.1369 },
+    leaves: 2,
+    opens: 'swing',
+    ground: '#c9ab95',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

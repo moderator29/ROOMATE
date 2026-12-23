@@ -76,4 +76,8 @@ export const WORLD_TAGS = {
 export const OFFSCREEN_MARKS = {
   /** How far down the edge a tab stands: under the top rows, over the thumbs. */
   at: 0.4,
+  /** A turn of the way nearer than this is under his feet already. */
+  nextTurnMetres: 1.2,
+  /** How often the way is worked out again, in milliseconds. */
+  lookAgainMs: 300,
 } as const;

@@ -7,6 +7,7 @@
  */
 
 import {
+  brandOpenAt,
   MALL_CROWD,
   MALL_UNIFORMS,
   MALL_UNITS,
@@ -16,7 +17,6 @@ import {
   type UnitContract,
 } from '@roomate/content';
 import type { CrowdActivity } from '@roomate/sim';
-import { openAt } from '../ShopFronts.tsx';
 import { fitMarks, type FitMark } from '../shopFit.ts';
 import { seeded, type Rand } from './loops.ts';
 
@@ -152,7 +152,7 @@ export function shopPeople(
   const out: StillPerson[] = [];
   MALL_UNITS.forEach((unit, index) => {
     const brand = unit.brandId === null ? undefined : mallTenantById(unit.brandId);
-    if (brand === undefined || !openAt(brand, hour * 60) || skip.includes(unit.id)) return;
+    if (brand === undefined || !brandOpenAt(brand, hour * 60) || skip.includes(unit.id)) return;
     const contract = unitContract(unit);
     /* The same seed `buildShopFronts` fits the unit with, so the marks are on the fit that was built. */
     const marks = fitMarks(contract, brand, index * 7);

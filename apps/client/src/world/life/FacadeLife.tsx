@@ -33,6 +33,7 @@ import {
   type KitInstance,
 } from '@roomate/world';
 import { perfStats } from '../../perf/stats.ts';
+import { InViewInstances } from '../../render/inViewInstances.ts';
 import { PLANT_WIND } from '../landscape/windMaterial.ts';
 import { stableRoll } from './stableRoll.ts';
 import { instanced, puffMaterial, type Placed, type PuffSpec } from './StreetMotion.tsx';
@@ -332,13 +333,18 @@ export function FacadeLife({
     };
   }, [cloth]);
 
-  useFrame((_, delta) => {
+  /* Washing hangs the length of the street: only what is in the frame is drawn. */
+  const hung = useMemo(() => (cloth === null ? null : new InViewInstances(cloth)), [cloth]);
+  useEffect(() => () => hung?.dispose(), [hung]);
+
+  useFrame(({ camera }, delta) => {
     time.value += Math.min(delta, 0.1);
+    hung?.look(camera);
   });
 
   return (
     <group>
-      {cloth === null ? null : <primitive object={cloth} />}
+      {hung === null ? null : <primitive object={hung.mesh} />}
       {cold && smoke !== null ? <primitive object={smoke} renderOrder={8} /> : null}
     </group>
   );

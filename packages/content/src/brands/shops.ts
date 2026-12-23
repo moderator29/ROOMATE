@@ -14,6 +14,7 @@
 
 import { at, service } from './build.js';
 import type { Brand } from './types.js';
+import { MIRROR_STAPLES, SPORT_STAPLES } from './untilClothes.js';
 
 const AISLE = 'aisle-nine';
 const SMALL = 'still-open';
@@ -423,7 +424,7 @@ export const SHOP_BRANDS: readonly Brand[] = [
         { category: 'clothing', depth: 10, end: 'spread' },
         { category: 'headwear', depth: 4, end: 'spread' },
       ],
-      staples: ['track-top', 'hooded-top'],
+      staples: ['track-top', 'hooded-top', ...SPORT_STAPLES],
       priceMultiplier: 1.1,
     },
   },
@@ -492,6 +493,7 @@ export const SHOP_BRANDS: readonly Brand[] = [
         { category: 'accessory', depth: 10, end: 'dear' },
         { category: 'headwear', depth: 6, end: 'dear' },
       ],
+      staples: MIRROR_STAPLES,
       priceMultiplier: 1.12,
     },
   },

@@ -17,8 +17,6 @@ export interface Tour {
   readonly again: boolean;
   /** Seconds the card has been up. */
   readonly upFor: number;
-  /** Where he stood when it came up. */
-  readonly from: { readonly x: number; readonly z: number };
   /** Cards that stepped aside and may come back; true once their moment has passed and can begin. */
   readonly aside: Readonly<Partial<Record<WelcomeStepId, boolean>>>;
 }
@@ -27,7 +25,6 @@ export const TOUR_START: Tour = {
   card: null,
   again: false,
   upFor: 0,
-  from: { x: 0, z: 0 },
   aside: {},
 };
 
@@ -36,13 +33,9 @@ export interface TourMoment {
   /** His progress, as the profile keeps it. */
   readonly done: readonly WelcomeStepId[];
   readonly skipped: boolean;
-  readonly x: number;
-  readonly z: number;
   /** Something he can use is in reach. */
   readonly inReach: boolean;
   readonly needLow: boolean;
-  readonly quest: boolean;
-  readonly acting: boolean;
 }
 
 export interface TourStep {
@@ -67,13 +60,11 @@ export function stepTour(tour: Tour, now: TourMoment): TourStep {
   }
   const { card } = tour;
   const none = { ...TOUR_START, aside };
-  /* The quest's card points at the quest: with none, there is nothing to point at. */
-  const pointless = card === 'quest' && !now.quest;
-  if (card !== null && !now.done.includes(card) && !pointless) {
-    const walked = Math.hypot(now.x - tour.from.x, now.z - tour.from.z);
-    if (card === 'freeplay' && (now.acting || walked >= TOUR.freeplayMetres)) {
-      return { tour: none, finished: card };
-    }
+  /* He has found his way to something and used it: he can walk. */
+  if (!now.done.includes('move') && now.done.includes('interact')) {
+    return { tour: none, finished: 'move' };
+  }
+  if (card !== null && !now.done.includes(card)) {
     const upFor = tour.upFor + now.seconds;
     if (upFor < TOUR.cardSeconds) return { tour: { ...tour, upFor, aside }, finished: null };
     if (tour.again || !comesBack(card)) return { tour: none, finished: card };
@@ -83,13 +74,11 @@ export function stepTour(tour: Tour, now: TourMoment): TourStep {
     const left = { ...aside };
     delete left[id];
     return {
-      tour: { card: id, again, upFor: 0, from: { x: now.x, z: now.z }, aside: left },
+      tour: { card: id, again, upFor: 0, aside: left },
       finished: null,
     };
   };
-  const next = FLAT_STEPS.find(
-    ({ id }) => !now.done.includes(id) && !(id in aside) && (id !== 'quest' || now.quest),
-  );
+  const next = FLAT_STEPS.find(({ id }) => !now.done.includes(id) && !(id in aside));
   if (next !== undefined) return show(next.id, false);
   const back = FLAT_STEPS.find(({ id }) => aside[id] === true && itsMoment(id, now));
   return back === undefined ? { tour: none, finished: null } : show(back.id, true);

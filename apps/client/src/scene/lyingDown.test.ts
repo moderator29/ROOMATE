@@ -8,33 +8,78 @@
  */
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RootState } from '@react-three/fiber';
+import { useLayoutEffect } from 'react';
+import { advance, useStore, type RootState } from '@react-three/fiber';
 import type * as Drei from '@react-three/drei';
+import type * as Fiber from '@react-three/fiber';
 import { Quaternion, SkinnedMesh, Vector3 } from 'three';
-import { CHARACTERS, FLAT_3B, REST } from '@roomate/content';
+import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { CHARACTERS, FLAT_3B, OVERNIGHT_ROOF_INTERIOR, REST } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
+import { bodyReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
-import type { Motion } from './motion.ts';
-import { played, standIn } from './wholeRig.testkit.ts';
+import { LOOK_HEIGHT_M, type Motion } from './motion.ts';
+import { FRAME_S, played, standIn } from './wholeRig.testkit.ts';
 
 const files = vi.hoisted(() => new Map<string, unknown>());
+/*
+ * The canvas looks for a page as it is read in. With one it takes a body's
+ * frames up in the commit, as it does in a browser, not with his effects.
+ */
+vi.mock('@react-three/fiber', async (load) => {
+  vi.stubGlobal('window', { document: { createElement: () => undefined } });
+  const real = await load<typeof Fiber>();
+  vi.unstubAllGlobals();
+  return real;
+});
 vi.mock('@react-three/drei', async (load) => {
   const real = await load<typeof Drei>();
   const useGLTF = Object.assign((url: string) => files.get(url), { preload: () => undefined });
   return { ...real, useGLTF };
 });
+/* What he holds is drawn last of him: from there a slow page's first frames come before his effects do. */
+vi.mock('./HeldTool.tsx', () => ({
+  HeldTools: () => {
+    const store = useStore();
+    useLayoutEffect(() => {
+      queueMicrotask(() => {
+        for (let frame = 0; frame < 6; frame += 1) advance(frame * FRAME_S, true, store.getState());
+      });
+    }, [store]);
+    return null;
+  },
+}));
 vi.mock('../perf/characterLod.ts', () => ({ useCharacterLods: () => undefined }));
 
 const { CharacterRig } = await import('./CharacterRig.tsx');
 
 /** The most his head turns on his chest while he lies there, degrees. */
 const MOST_TURN = 20;
+/** The most it is ever turned from his chest, lying on whatever it is. */
+const FROM_CHEST = 45;
+/** And the most from one frame to the next; sat up on a lounger he looks about, which is quicker. */
+const MOST_JUMP = 3;
+const LOOKING_JUMP = 8;
+/** The seconds he talks for. */
+const SAYS = [4, 5.2] as const;
+/** How far he turns to the room to say it, radians. */
+const TO_THE_ROOM = 1.8;
+/** The sofa's middle line, and how far off it he stood to get on: a passer-by moves him over it. */
+const MIDDLE = 3.84;
+const OFF_M = 0.02;
+/** Frames between two looks at his feet and paws. */
+const LOOK_EVERY = 10;
 /** How far a foot may press into the cushion, and a paw, metres. */
-const FOOT_IN = 0.07;
+const FOOT_IN = 0.075;
 const PAW_IN = 0.02;
 
 const sofa = FLAT_3B.objects.find(({ id }) => id === 'sofa');
 const frame = sofa === undefined ? undefined : restFrameFor(sofa, 'lie', 0);
+/** A bed he sleeps in, and a lounger by the water, which he sits on with his legs along it. */
+const BEDS = [
+  ...FLAT_3B.objects.filter(({ kind }) => kind === 'bed').slice(0, 1),
+  ...OVERNIGHT_ROOF_INTERIOR.objects.filter(({ kind }) => kind === 'lounger').slice(0, 1),
+];
 const CAST = CHARACTERS.flatMap(({ id, model }) => (model === null ? [] : [{ id, model }]));
 
 /** The lowest skin of each limb's end, metres off the floor, by which bone it moves with most. */
@@ -68,32 +113,118 @@ function headOnChest(state: RootState): Quaternion {
   return turn('mixamorigSpine2').invert().multiply(turn('mixamorigHead'));
 }
 
-describe('lying on the sofa', () => {
+describe('lying down', () => {
+  const loaded = new Map<string, Awaited<ReturnType<typeof loadFile>>>();
   beforeAll(async () => {
     standIn();
-    for (const { model } of CAST) files.set(model, await loadFile(model));
+    for (const { model } of CAST) loaded.set(model, await loadFile(model));
   }, 120_000);
 
-  it.each(CAST)(
-    '$id keeps his head on it, and himself out of it',
-    async ({ id }) => {
+  /** His model as it comes the first time: he is waited for, and lands after everything round him. */
+  async function arrives(model: string): Promise<void> {
+    const file = loaded.get(model);
+    if (file === undefined) throw new Error('no model');
+    const scene = clone(file.scene);
+    await bodyReady(scene);
+    files.set(model, { ...file, scene });
+  }
+
+  it.each(CAST.flatMap((one) => [1, -1].map((side) => ({ ...one, side }))))(
+    '$id, on side $side of a sofa, keeps his head on it, and himself out of it',
+    async ({ id, model, side }) => {
+      await arrives(model);
       if (frame === undefined) throw new Error('no sofa');
       const cushion = frame.origin.y - REST.lieLift;
-      const motion: Motion = { x: 4.2, z: 3.84, facing: 0, speed: 0, action: null, rest: frame };
+      const lying: Motion = {
+        x: 4.2,
+        z: MIDDLE + side * OFF_M,
+        facing: 0,
+        speed: 0,
+        action: null,
+        rest: frame,
+      };
+      const motion = { ...lying };
       const first = new Quaternion();
+      const last = new Quaternion();
       let most = 0;
+      let jump = 0;
       let frames = 0;
-      const state = await played(CharacterRig, id, motion, 12, (now, t) => {
-        if (t < 1) return;
-        now.scene.updateMatrixWorld(true);
-        const turned = headOnChest(now);
-        if (frames === 0) first.copy(turned);
-        frames += 1;
-        most = Math.max(most, (turned.angleTo(first) * 180) / Math.PI);
-      });
+      let foot = Infinity;
+      let paw = Infinity;
+      await played(
+        CharacterRig,
+        id,
+        motion,
+        12,
+        (now, t) => {
+          /* He says a line in the middle of it, as he does on film. */
+          const says = t > SAYS[0] && t < SAYS[1];
+          motion.talk = says ? 0.3 : 0;
+          /* The stage works his place out anew each frame. */
+          if (sofa !== undefined) motion.rest = restFrameFor(sofa, 'lie', 0) ?? null;
+          /* On his own line he turns to the room, and looks where he faces (`cheatOut`). */
+          motion.z = MIDDLE + side * (says ? -OFF_M : OFF_M);
+          motion.facing = says ? TO_THE_ROOM : 0;
+          motion.lookAt = {
+            x: motion.x + Math.sin(motion.facing) * 2.5,
+            y: LOOK_HEIGHT_M,
+            z: motion.z + Math.cos(motion.facing) * 2.5,
+          };
+          if (t < 1) return;
+          now.scene.updateMatrixWorld(true);
+          const turned = headOnChest(now);
+          if (frames === 0) first.copy(turned);
+          else jump = Math.max(jump, (turned.angleTo(last) * 180) / Math.PI);
+          last.copy(turned);
+          most = Math.max(most, (turned.angleTo(first) * 180) / Math.PI);
+          if (frames % LOOK_EVERY === 0) {
+            foot = Math.min(foot, lowest(now, /(Foot|ToeBase)$/));
+            paw = Math.min(paw, lowest(now, /Hand$/));
+          }
+          frames += 1;
+        },
+        true,
+      );
       expect(most, 'degrees his head turned').toBeLessThan(MOST_TURN);
-      expect(lowest(state, /(Foot|ToeBase)$/)).toBeGreaterThan(cushion - FOOT_IN);
-      expect(lowest(state, /Hand$/)).toBeGreaterThan(cushion - PAW_IN);
+      expect(jump, 'degrees it turned from one frame to the next').toBeLessThan(MOST_JUMP);
+      expect(foot).toBeGreaterThan(cushion - FOOT_IN);
+      expect(paw).toBeGreaterThan(cushion - PAW_IN);
+    },
+    60_000,
+  );
+
+  it.each(CAST.flatMap((one) => BEDS.map((on) => ({ ...one, kind: on.kind, on }))))(
+    '$id on a $kind holds his head still from one frame to the next',
+    async ({ id, model, on }) => {
+      await arrives(model);
+      const rest = restFrameFor(on, on.kind === 'lounger' ? 'sit' : 'lie', 0);
+      if (rest === undefined) throw new Error('nobody rests on it');
+      const { x, z } = rest.origin;
+      const motion: Motion = { x, z, facing: 0, speed: 0, action: null, rest };
+      const last = new Quaternion();
+      let most = 0;
+      let jump = 0;
+      let seen = false;
+      await played(
+        CharacterRig,
+        id,
+        motion,
+        10,
+        (now, t) => {
+          if (t < 1) return;
+          now.scene.updateMatrixWorld(true);
+          const turned = headOnChest(now);
+          if (seen) jump = Math.max(jump, (turned.angleTo(last) * 180) / Math.PI);
+          seen = true;
+          last.copy(turned);
+          most = Math.max(most, (2 * Math.acos(Math.min(1, Math.abs(turned.w))) * 180) / Math.PI);
+        },
+        true,
+      );
+      expect(jump, 'degrees it turned from one frame to the next').toBeLessThan(
+        on.kind === 'lounger' ? LOOKING_JUMP : MOST_JUMP,
+      );
+      expect(most, 'degrees from his chest').toBeLessThan(FROM_CHEST);
     },
     60_000,
   );

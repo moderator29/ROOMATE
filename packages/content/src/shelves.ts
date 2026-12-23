@@ -14,6 +14,7 @@ import { buyable, type Buyable } from './buyables.js';
 import { CATALOGUE } from './catalogue/index.js';
 import type { CatalogueCategory } from './catalogue/types.js';
 import { foodFor } from './larder/food.js';
+import { soldAsGood } from './shopGoods.js';
 import { SHOP_ITEMS, getShopItem, type ShopCategory } from './shop.js';
 import { fitsWearer } from './wornModels.js';
 
@@ -122,6 +123,8 @@ export function shopShelves(characterId?: string): readonly Shelf[] {
   const shelves = new Map<ShelfId, Buyable[]>();
   for (const [itemId, shelf] of placed) {
     if (!hasArt(itemId) || !onSale(itemId)) continue;
+    /* The three hundred small goods are bought over a counter, from somebody. */
+    if (soldAsGood(itemId)) continue;
     /* Clothes that do not fit this raccoon are not put in front of him. */
     if (!fitsWearer(itemId, characterId)) continue;
     const item = buyable(itemId);

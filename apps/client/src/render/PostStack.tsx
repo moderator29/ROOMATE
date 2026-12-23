@@ -155,6 +155,7 @@ export function PostStack({
     const { width, height } = get().size;
     made.setSize(width, height);
     composer.current = made;
+    Object.assign(window, { __stack: { made, glow, gl, scene, camera, get } });
     glowing.current = glow;
 
     /* Said as it is built, not when it first draws: a model that lands behind

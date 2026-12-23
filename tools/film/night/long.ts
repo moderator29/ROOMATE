@@ -1039,8 +1039,6 @@ const PLACES: readonly FilmShot[] = [
     push(5, 0.3, -6),
     'N-31',
   ),
-    'N-37',
-  ),
   place(
     'late-aerial',
     'index.html',

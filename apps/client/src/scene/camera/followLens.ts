@@ -733,7 +733,7 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
     /* Put down with a wall at his back: it stands behind whichever shoulder has the room. */
     const behind = state.yaw;
     state.yaw = openSide(state, behind, wanted, wanted, TURN.cone);
-    if (roomOn(state, state.yaw, wanted) < TURN.needs) {
+    if (roomOn(state, state.yaw, wanted) < TURN.asideUnder) {
       state.yaw = behind;
       state.yaw = openSide(state, behind, wanted, wanted, 180);
     }

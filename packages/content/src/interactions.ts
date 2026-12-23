@@ -2176,7 +2176,7 @@ export const SEATING = {
    * of it a seat may be, and how far before it a job is done on his feet.
    */
   screens: ['laptop', 'tv'] as readonly ObjectKind[],
-  screenWithinDeg: 60,
+  screenWithinDeg: 65,
   standBeforeM: 0.7,
   /** What is looked at from a seat, and how far off square it may be. */
   watched: ['tv'] as readonly ObjectKind[],

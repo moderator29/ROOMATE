@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { InstancedMesh, Matrix4, Object3D, Vector3 } from 'three';
-import { layOut, shadedByNear } from './Lineside.tsx';
+import { layOut, OPEN_ENDED, shadedByNear } from './Lineside.tsx';
 import { SHADOW_REACH, SUN, SUN_HALF_M } from './rideSun.ts';
 
 /** The tallest crown's top, and half the widest crown with its side masses, metres. */
@@ -54,5 +54,14 @@ describe('the trees along the line', () => {
       }
     }
     expect(furthest + WIDEST_M).toBeLessThan(SHADOW_REACH);
+  });
+});
+
+describe('a length of rail or grass', () => {
+  it('has its four long sides and no ends to show where two meet', () => {
+    const normal = OPEN_ENDED.getAttribute('normal');
+    const faced = [...(OPEN_ENDED.index?.array ?? [])].map((i) => normal.getX(i));
+    expect(faced).toHaveLength(24);
+    expect(faced.every((along) => along === 0)).toBe(true);
   });
 });

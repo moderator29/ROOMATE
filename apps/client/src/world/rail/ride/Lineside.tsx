@@ -14,6 +14,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  BoxGeometry,
   CylinderGeometry,
   IcosahedronGeometry,
   Matrix4,
@@ -22,7 +23,6 @@ import {
   Vector3,
   type Group,
   type InstancedMesh,
-  type Mesh,
 } from 'three';
 import { HERO_RAIL_TRACK, RIVERSIDE_CENTRAL } from '@roomate/content';
 import { towerBoxes } from '@roomate/world';
@@ -33,16 +33,13 @@ import { hash2 } from '../railTextures.ts';
 import { tower } from '../stationCity.ts';
 import type { StationMaterials } from '../stationMaterials.ts';
 import { SHADOW_REACH } from './rideSun.ts';
+import { REACH, STATION_HALF_LENGTH, STRIP_CUTS, stripLengths } from './stripLengths.ts';
 
 const P = RIVERSIDE_CENTRAL.platforms;
 const TRACK_Z = HERO_RAIL_TRACK.trackZ;
 /** The other line beside ours, running the other way. */
 const OTHER_Z = TRACK_Z + 4.1;
 const BED = RAIL_TOP - 0.35;
-/** The station's own track runs this far either side of its middle. */
-export const STATION_HALF_LENGTH = 142;
-/** How far either side of the train the lineside is drawn. */
-const REACH = 900;
 
 /** The near layer (masts, fence posts, trees) and the blocks: tile lengths in metres. */
 const NEAR_TILE = 360;
@@ -216,6 +213,12 @@ export interface LinesideFrame {
   readonly stationX: number | null;
 }
 
+/** Each length runs a little into the next, metres, and has no ends: they showed as dots across the grass. */
+const LAP = 0.02;
+export const OPEN_ENDED = new BoxGeometry(1, 1, 1);
+/* A box's first two sides are the ones that face along it, two triangles each. */
+OPEN_ENDED.setIndex([...(OPEN_ENDED.index?.array ?? [])].slice(12));
+
 /** A strip along the line, cut away where the station stands. */
 function Strip({
   y,
@@ -232,29 +235,28 @@ function Strip({
   readonly material: MeshStandardMaterial;
   readonly frame: { readonly current: LinesideFrame };
 }): React.JSX.Element {
-  const west = useRef<Mesh>(null);
-  const east = useRef<Mesh>(null);
+  const ref = useRef<InstancedMesh>(null);
+  const was = useRef<number | null | undefined>(undefined);
   useFrame(() => {
-    const s = frame.current.stationX;
-    const from = s === null ? REACH : s - STATION_HALF_LENGTH;
-    const to = s === null ? -REACH : s + STATION_HALF_LENGTH;
-    for (const [mesh, a, b] of [
-      [west.current, -REACH, Math.min(REACH, from)],
-      [east.current, Math.max(-REACH, to), REACH],
-    ] as const) {
-      if (mesh === null) continue;
-      const span = b - a;
-      mesh.visible = span > 0.5;
-      if (!mesh.visible) continue;
-      mesh.position.set((a + b) / 2, y, z);
-      mesh.scale.set(span, height, depth);
-    }
+    const mesh = ref.current;
+    const { stationX } = frame.current;
+    if (mesh === null || was.current === stationX) return;
+    was.current = stationX;
+    const lengths = stripLengths(stationX);
+    lengths.forEach(([from, to], i) => {
+      AT.set((from + to) / 2, y, z);
+      mesh.setMatrixAt(i, MATRIX.compose(AT, TURN, SIZE.set(to - from + LAP, height, depth)));
+    });
+    mesh.count = lengths.length;
+    mesh.instanceMatrix.needsUpdate = true;
   });
   return (
-    <>
-      <mesh ref={west} geometry={UNIT_BOX} material={material} receiveShadow />
-      <mesh ref={east} geometry={UNIT_BOX} material={material} receiveShadow />
-    </>
+    <instancedMesh
+      ref={ref}
+      args={[OPEN_ENDED, material, STRIP_CUTS.length + 1]}
+      frustumCulled={false}
+      receiveShadow
+    />
   );
 }
 

@@ -39,7 +39,8 @@ export function SceneLoading({
 }: SceneLoadingProps): React.JSX.Element {
   const place = usePlace((s) => s.place);
   const from = usePlace((s) => s.from);
-  const way = thresholdOf(place, from?.place ?? null);
+  const sought = usePlace((s) => s.sought);
+  const way = thresholdOf(place, from?.place ?? null, sought);
   const fraction = useWorldLoad((s) => s.fraction);
   return (
     <div

@@ -19,6 +19,7 @@ import { cx } from '../ui/cx.ts';
 import { haptic, prefersReducedMotion } from '../ui/index.ts';
 import { playSound } from '../audio/bus.ts';
 import { useGameStore } from '../game/store.ts';
+import { useMinute } from '../game/steady.ts';
 import { winterAsked } from '../world/winter/season.ts';
 import { skyIcon } from './skyIcon.ts';
 import styles from './hud.module.css';
@@ -40,7 +41,7 @@ export interface ClockPillProps {
 }
 
 export function ClockPill({ due }: ClockPillProps): React.JSX.Element {
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const phase = useGameStore((s) => s.phase);
   /* The city's sky, the one the street and its sound are under. */
   const weather = useMemo(() => weatherToday(clock.day), [clock.day]);

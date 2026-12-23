@@ -85,6 +85,7 @@ import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
 import { kindBatch } from '../../render/kindBatch.ts';
 import { useReleased } from '../landscape/useReleased.ts';
+import { drawFront, sendFront } from '../../render/sendUsed.ts';
 
 interface CrowdProps {
   /** Rewritten in place every frame by the simulation. Never a React prop. */
@@ -792,24 +793,15 @@ function CrowdDrawn({
       farCount += 1;
     }
 
-    farMesh.count = farCount;
-    farMesh.instanceMatrix.needsUpdate = true;
-    if (farMesh.instanceColor !== null) farMesh.instanceColor.needsUpdate = true;
-    bake.bakeAttribute.needsUpdate = true;
+    drawFront(farMesh, farCount);
+    sendFront(bake.bakeAttribute, farCount);
     if (liteMesh !== null && bake.lite !== null) {
-      liteMesh.count = liteCount;
-      liteMesh.instanceMatrix.needsUpdate = true;
-      if (liteMesh.instanceColor !== null) liteMesh.instanceColor.needsUpdate = true;
-      bake.lite.bakeAttribute.needsUpdate = true;
+      drawFront(liteMesh, liteCount);
+      sendFront(bake.lite.bakeAttribute, liteCount);
     }
-    shadeMesh.count = shadeCount;
-    shadeMesh.instanceMatrix.needsUpdate = true;
+    drawFront(shadeMesh, shadeCount);
     hands.batch.end();
-    if (brollyMesh !== null) {
-      brollyMesh.count = brollyCount;
-      brollyMesh.instanceMatrix.needsUpdate = true;
-      if (brollyMesh.instanceColor !== null) brollyMesh.instanceColor.needsUpdate = true;
-    }
+    if (brollyMesh !== null) drawFront(brollyMesh, brollyCount);
     perfStats.crowdNear = near.ready.filter((id) => id !== null).length;
     perfStats.crowdFar = farCount;
     perfStats.crowdFarNearestM = farNearestM;

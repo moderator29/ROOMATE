@@ -7,11 +7,12 @@ import { useMemo } from 'react';
 import { AT_WORK, LANDLORD_ROUTINE } from '@roomate/content';
 import { clockAtRotaMinute, landlordWhereabouts, rotaMinute } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
+import { useMinute } from '../../game/steady.ts';
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { landlordCrowd } from './landlordCrowd.ts';
 
 export function LandlordPeople({ place }: { readonly place: string }): React.JSX.Element | null {
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const cleanliness = useGameStore((s) => s.household.cleanliness);
   const landlord = useGameStore((s) => s.landlord);
   const step = Math.floor(rotaMinute(clock) / AT_WORK.auditStepMinutes);

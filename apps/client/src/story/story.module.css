@@ -112,6 +112,32 @@
   inset: -4px;
 }
 
+/* Upright there is room for where he is going or for the word on the key, not both: he reads the place. */
+@media (orientation: portrait) and (max-width: 599px) {
+  .chip {
+    max-width: 62vw;
+  }
+
+  .count {
+    display: none;
+  }
+
+  .skip {
+    min-width: 40px;
+    padding-inline: var(--s-2);
+  }
+
+  /* Still said to a screen reader. */
+  .skipWord {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /*
  * While a journey plays, the counter you were standing at is behind you:
  * its prompt stands down so the journey chip is the one thing in the corner.

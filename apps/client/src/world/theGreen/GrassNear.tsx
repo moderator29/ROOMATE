@@ -23,6 +23,7 @@ import { hash2 } from '../districts/noise.ts';
 import { addWind } from '../landscape/windMaterial.ts';
 import { groundAt, pathDistance, shoreAt } from './greenPlan.ts';
 import { grows } from './landGeometry.ts';
+import { drawFront } from '../../render/sendUsed.ts';
 
 const REACH = 17;
 const CELL = 0.29;
@@ -188,11 +189,8 @@ export function GrassNear({ viewerRef }: GrassNearProps): React.JSX.Element {
         }
       }
     }
-    made.blades.count = blades;
-    made.flowers.count = flowers;
-    made.blades.instanceMatrix.needsUpdate = true;
-    made.flowers.instanceMatrix.needsUpdate = true;
-    if (made.blades.instanceColor !== null) made.blades.instanceColor.needsUpdate = true;
+    drawFront(made.blades, blades);
+    drawFront(made.flowers, flowers);
   });
   return (
     <group name="green-grass">

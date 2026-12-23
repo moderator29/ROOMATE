@@ -16,6 +16,7 @@ import {
   SEED_DISTRICT,
   SHIFTS,
   SQUARE_PLACE,
+  THE_GREEN,
 } from '@roomate/content';
 import type { CityPoint } from '@roomate/sim';
 import { REGISTRY } from '../../map/registry.ts';
@@ -40,7 +41,7 @@ export type GoNeed = 'food' | 'work';
 
 function kindOf(id: string, purpose: string, kind: string): GoKind | null {
   if (purpose === 'home') return 'home';
-  if (id === SQUARE_PLACE) return 'square';
+  if (id === SQUARE_PLACE || id === THE_GREEN) return 'square';
   if (id === SEED_DISTRICT) return 'street';
   if (kind === 'building') return 'building';
   return null;

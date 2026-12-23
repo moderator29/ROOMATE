@@ -1023,11 +1023,13 @@ def draw(place):
 
 def apart():
     """Moves every box a hair from its neighbours: two faces in one plane come out black, close to."""
+    bpy.context.view_layer.update()
     boxes = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("box")]
     for k, o in enumerate(boxes):
         o.location.y -= (k % 9) * 0.0007
-        o.scale.x *= 1 - (k % 11) * 0.0007
-        o.scale.z *= 1 - (k % 7) * 0.0006
+        # Grown by a fixed hair, never shrunk by a share: wide panels would part and show dark slits.
+        o.scale.x *= 1 + (k % 11) * 0.0003 / max(o.dimensions.x, 0.01)
+        o.scale.z *= 1 + (k % 7) * 0.0003 / max(o.dimensions.z, 0.01)
 
 
 def main():

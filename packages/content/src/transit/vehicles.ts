@@ -471,8 +471,13 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
   },
 ];
 
+/** By id: a busy street asks for a kind thousands of times a frame. */
+const KIND_BY_ID: ReadonlyMap<string, VehicleKind> = new Map(
+  VEHICLE_KINDS.map((kind) => [kind.id, kind]),
+);
+
 export function vehicleKind(id: VehicleKindId): VehicleKind {
-  const found = VEHICLE_KINDS.find((kind) => kind.id === id);
+  const found = KIND_BY_ID.get(id);
   if (found === undefined) throw new Error(`No vehicle kind: ${id}`);
   return found;
 }

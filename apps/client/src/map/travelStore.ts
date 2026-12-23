@@ -240,7 +240,7 @@ function land(journey: Journey): void {
     after = advanceMinutes({ day, minuteOfDay }, journey.plan.minutes);
     useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
   }
-  if (target !== null) usePlace.getState().placeAt(target.place, target.landing);
+  if (target !== null) usePlace.getState().placeAt(target.place, target.landing, journey.plan.to);
   /*
    * Finding the place is settled here, where the journey really ends, and
    * against the place the player chose rather than the doorstep they were

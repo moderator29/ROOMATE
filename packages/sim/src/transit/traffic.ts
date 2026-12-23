@@ -17,7 +17,14 @@
  * Metres and seconds. Tuning lives in `packages/content/src/transit`.
  */
 
-import { NOT_WAITING, corridorGap, speedForGap, stepYieldWait, type YieldWait } from './yield.js';
+import {
+  NOT_WAITING,
+  corridorGap,
+  corridorSpan,
+  speedForGap,
+  stepYieldWait,
+  type YieldWait,
+} from './yield.js';
 import {
   TRAFFIC,
   TRAFFIC_MIX,
@@ -216,8 +223,19 @@ function ringGap(behind: number, ahead: number, length: number): number {
   return raw >= 0 ? raw : raw + length;
 }
 
+/** Lanes by id, kept per list: asked for every vehicle, every step. */
+const laneById = new WeakMap<readonly TrafficLane[], ReadonlyMap<string, TrafficLane>>();
+
 function laneOf(lanes: readonly TrafficLane[], id: string): TrafficLane | undefined {
-  return lanes.find((lane) => lane.id === id);
+  let known = laneById.get(lanes);
+  if (known === undefined) {
+    const built = new Map<string, TrafficLane>();
+    /* The first of an id wins. */
+    for (const lane of lanes) if (!built.has(lane.id)) built.set(lane.id, lane);
+    known = built;
+    laneById.set(lanes, known);
+  }
+  return known.get(id);
 }
 
 /** Picks a kind by weight, deterministically; a fleet of unweighted kinds picks evenly. */
@@ -398,6 +416,42 @@ function walkerGap(
     },
     walkers,
   );
+}
+
+/** Everybody on foot, their places read once a step instead of once for every vehicle. */
+interface Feet {
+  readonly walkers: readonly Walker[];
+  readonly x: Float64Array;
+  readonly z: Float64Array;
+}
+
+function feetOf(walkers: readonly Walker[]): Feet {
+  const x = new Float64Array(walkers.length);
+  const z = new Float64Array(walkers.length);
+  walkers.forEach((walker, i) => {
+    x[i] = walker.x;
+    z[i] = walker.z;
+  });
+  return { walkers, x, z };
+}
+
+/** `walkerGap`, asking only about whoever is near enough to be in the way. */
+function feetGap(
+  lane: TrafficLane,
+  vehicle: TrafficVehicle,
+  kind: VehicleKind,
+  feet: Feet,
+): number {
+  const { x, z } = vehiclePose(lane, vehicle);
+  const { length, width } = kind;
+  const span = corridorSpan({ x, z, facing: 0, length, width, speedMps: vehicle.speedMps });
+  const near: Walker[] = [];
+  for (let i = 0; i < feet.walkers.length; i += 1) {
+    if (Math.abs((feet.x[i] ?? 0) - x) > span || Math.abs((feet.z[i] ?? 0) - z) > span) continue;
+    const walker = feet.walkers[i];
+    if (walker !== undefined) near.push(walker);
+  }
+  return walkerGap(lane, vehicle, kind, near);
 }
 
 /**
@@ -603,6 +657,9 @@ function junctionGap(
     readonly vehicle: TrafficVehicle;
     readonly pose: VehiclePose;
     readonly lane: TrafficLane;
+    readonly halfLength: number;
+    /** Half its longest side: how far it reaches from its middle, whichever way it points. */
+    readonly halfReach: number;
   }[],
   crossings: ReadonlyMap<string, readonly LaneCrossing[]>,
   lights: SignalState | null,
@@ -653,17 +710,15 @@ function junctionGap(
     if (busy) nearest = Math.min(nearest, toLine);
   }
 
+  const halfWidth = kind.width / 2;
   for (const other of others) {
     if (other.vehicle.laneId === vehicle.laneId) continue;
-    const otherKind = vehicleKind(other.vehicle.kindId);
     const dx = other.pose.x - lane.fromX;
     const dz = other.pose.z - lane.fromZ;
     const along = dx * dirX + dz * dirZ;
     const lateral = Math.abs(dx * -dirZ + dz * dirX);
-    const corridor = kind.width / 2 + Math.max(otherKind.width, otherKind.length) / 2;
-    if (lateral > corridor) continue;
-    const ahead =
-      ringGap(vehicle.alongM, along, lane.length) - kind.length / 2 - otherKind.length / 2;
+    if (lateral > halfWidth + other.halfReach) continue;
+    const ahead = ringGap(vehicle.alongM, along, lane.length) - kind.length / 2 - other.halfLength;
     if (ahead < 0 || ahead > TRAFFIC.junctionLookAheadM) continue;
     nearest = Math.min(nearest, ahead);
   }
@@ -720,8 +775,14 @@ export function stepTraffic(
   /* Where everyone is, once, so the junction check is not a nested search. */
   const poses = before.flatMap((vehicle) => {
     const lane = laneOf(drivable, vehicle.laneId);
-    return lane === undefined ? [] : [{ vehicle, pose: vehiclePose(lane, vehicle), lane }];
+    if (lane === undefined) return [];
+    const { length, width } = vehicleKind(vehicle.kindId);
+    const pose = vehiclePose(lane, vehicle);
+    return [
+      { vehicle, pose, lane, halfLength: length / 2, halfReach: Math.max(width, length) / 2 },
+    ];
   });
+  const feet = feetOf(walkers);
   const honks: number[] = [];
   const moved = before.map((vehicle): TrafficVehicle => {
     const lane = laneOf(drivable, vehicle.laneId);
@@ -742,7 +803,7 @@ export function stepTraffic(
       }
     }
 
-    const toWalker = walkerGap(lane, vehicle, kind, walkers);
+    const toWalker = feetGap(lane, vehicle, kind, feet);
     const toJunction = junctionGap(lane, vehicle, kind, poses, crossings, lights, {
       gapM: leaderGap,
       speedMps: leaderSpeed,

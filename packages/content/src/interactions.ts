@@ -285,6 +285,11 @@ export const REST = {
     kneeM: 0.06,
     footM: 0.045,
     /**
+     * The same with nothing drawn over him, on a sofa: each limb has its own
+     * thickness to clear the cushion by, which a duvet hides in a bed.
+     */
+    bare: { kneeM: 0.1, footM: 0.115, elbowM: 0.03, wristM: 0.05 },
+    /**
      * Lying, his body slopes from his propped head down to his hips: where
      * the rig starts from, radians, how fast it closes on what it measures
      * each pass, and the most it may be.

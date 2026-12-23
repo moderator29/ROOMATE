@@ -145,7 +145,7 @@ import { softDisc } from './softDisc.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
-import { findArms, gripPaws } from './pawGrip.ts';
+import { findArms, gripPaws, type Arm } from './pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from './seatedPaws.ts';
 import { createSpots, leaveSeat, pressSeat } from './seatDent.ts';
 import { createStand, stepStand, useGround } from './walk/ground.ts';
@@ -1461,6 +1461,17 @@ const spotAt = new Vector3();
 const spotTo = new Vector3();
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
 
+const ARMS = new WeakMap<object, readonly Arm[]>();
+
+/** The arms of the body `bones` were found on, looked for once a body. */
+function armsOf(bones: object, him: Object3D): readonly Arm[] {
+  const known = ARMS.get(bones);
+  if (known !== undefined) return known;
+  const found = findArms((name) => him.getObjectByName(name.replace(':', '')));
+  ARMS.set(bones, found);
+  return found;
+}
+
 /** Where in the world his paws go round what he carries, written into `out`; null with his arms empty. */
 function pawsRound(
   load: Load | undefined,
@@ -2112,6 +2123,7 @@ export function CharacterRig({
           if (bones !== null && room !== null && moment.legsUp > 0) {
             g.updateMatrixWorld(true);
             const top = room.localToWorld(footGoal.set(0, plan.mattressY - REST.bed.sinkM, 0)).y;
+            const bare = seat.covered === true ? null : REST.bed.bare;
             for (let i = 0; i < 2; i += 1) {
               const thigh = bones.thighs[i];
               const knee = bones.knees[i];
@@ -2122,11 +2134,26 @@ export function CharacterRig({
                 knee,
                 ankle,
                 top,
-                REST.bed.kneeM * scale[1],
-                REST.bed.footM * scale[1],
+                (bare ?? REST.bed).kneeM * scale[1],
+                (bare ?? REST.bed).footM * scale[1],
                 moment.legsUp,
                 legsWere.current,
               );
+            }
+            /* And his arms: the one under him went into the front of the cushion. */
+            if (bare !== null && tipper !== null) {
+              for (const { upper, fore, hand } of armsOf(bones, tipper)) {
+                restLegOn(
+                  upper,
+                  fore,
+                  hand,
+                  top,
+                  bare.elbowM * scale[1],
+                  bare.wristM * scale[1],
+                  moment.legsUp,
+                  legsWere.current,
+                );
+              }
             }
           }
         }

@@ -21,7 +21,7 @@ export interface Armful {
 /** Clear of his fur, metres: held against him, not in him. */
 const CLEAR_M = 0.012;
 /** How far down the box his paws take it, as a share of its height off the base. */
-const TAKES_AT = 0.4;
+const TAKES_AT = 0.55;
 /** A wrist stands this far off the side of the box, the thickness of a paw, metres. */
 const PAW_M = 0.015;
 /** And this far back from the box's middle, so the fingers lie along its side, metres. */

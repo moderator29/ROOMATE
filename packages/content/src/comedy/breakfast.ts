@@ -245,13 +245,16 @@ const MARKS: Readonly<Record<BreakfastPart, PlanPoint>> = {
  * phone they are round the box and not along a line.
  */
 const ALL_ROUND: Readonly<Record<BreakfastPart, PlanPoint>> = {
-  you: [-1, 0.33],
-  accuser: [-1, -0.33],
+  you: [-1, 0.2],
+  accuser: [-1, -0.44],
   clue: [-0.08, -0.73],
   crumbs: [-0.08, 0.73],
 };
-/** Where the accuser is while the lens is on the player: at her own mark she stands across his face. */
-const OUT_OF_HIS_LIGHT: PlanPoint = [0.12, -1.2];
+/** Where the two behind the table are while the lens is on the player: at their own marks they stand across his face. */
+const OUT_OF_HIS_LIGHT: Partial<Record<BreakfastPart, PlanPoint>> = {
+  accuser: [0.12, -1.2],
+  clue: [-0.5, -1.08],
+};
 /** And whoever is at the end of the table while it is on her: a sleeve, and not the back of a head. */
 const OUT_OF_HER_LIGHT: PlanPoint = [1.34, 0.06];
 
@@ -263,7 +266,7 @@ interface Cut {
 
 function standsAt(part: BreakfastPart, on: Cut['on']): PlanPoint {
   if (on === 'all') return ALL_ROUND[part];
-  if (on === 'you' && part === 'accuser') return OUT_OF_HIS_LIGHT;
+  if (on === 'you') return OUT_OF_HIS_LIGHT[part] ?? MARKS[part];
   if (on === 'accuser' && part === 'crumbs') return OUT_OF_HER_LIGHT;
   return MARKS[part];
 }

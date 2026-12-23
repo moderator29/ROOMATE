@@ -27,6 +27,7 @@ import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { stageCast } from '../directed/stager.ts';
 import { placeComing, roomInSight } from '../../perf/worldLoad.ts';
 import { simHeldNow } from '../../state/pause.ts';
+import { CleanCut } from './CleanCut.tsx';
 import { useShowcase, type ShowcaseEnding, type ShowcaseRun } from './useShowcase.ts';
 
 declare global {
@@ -132,6 +133,7 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
     /* Its own boundary: a raccoon still loading must not take the flat with it. */
     <>
       <CastComing />
+      <CleanCut camera={show.scene.camera} />
       <Suspense fallback={null}>
         <DirectedStage scene={show.scene} room={room} driven />
       </Suspense>

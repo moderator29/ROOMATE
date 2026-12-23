@@ -79,8 +79,7 @@ describe('a new player who has not walked yet', () => {
     `${x.toFixed(1)},${z.toFixed(1)}`;
   const starts = Array.from({ length: 200 }, (_, i) => i);
 
-  /* Two hundred lives of half a minute: twelve seconds of work, and more while others work beside it. */
-  it('is never hidden by a flatmate', { timeout: 60_000 }, () => {
+  it('is never hidden by a flatmate', () => {
     useProfile.setState({ welcome: { done: [], skipped: false } });
     expect(starts.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
     /* A flat that lived meanwhile, not one standing still. */

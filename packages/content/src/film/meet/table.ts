@@ -264,12 +264,18 @@ export const FIVE_CHAIRS = shot('chairs', {
   scene: {
     seconds: L + 6.5,
     hour: 23.5,
-    struck: [...EVERY_CHAIR, 'dumbbell-living', 'mirror-dining'],
+    struck: [
+      ...EVERY_CHAIR,
+      'dumbbell-living',
+      'mirror-dining',
+      'sconce-bed-b',
+      'aircon-bedroom-b',
+    ],
     dressing: [
       chair('seat-1', TABLE.x - 0.42, TABLE.z - 0.72, 0),
       chair('seat-2', TABLE.x + 0.42, TABLE.z - 0.72, 0),
-      chair('seat-3', TABLE.x - 1.02, TABLE.z, 90),
-      chair('seat-4', TABLE.x + 1.02, TABLE.z, 270),
+      chair('seat-3', TABLE.x - 1.02, TABLE.z, 58),
+      chair('seat-4', TABLE.x + 1.02, TABLE.z, 302),
     ],
     props: [NEW_BOX, FIFTH_BOWL, ...THEIR_BOWLS],
     cast: [

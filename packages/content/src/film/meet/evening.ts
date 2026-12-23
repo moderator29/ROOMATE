@@ -161,7 +161,7 @@ export const QUICK_HUG = shot(
             {
               from: 0,
               to: IN,
-              at: [3.9, 2.3],
+              at: [4.0, 2.3],
               look: 'freeloader',
               clip: 'talk',
               expression: 'embarrassed',
@@ -169,7 +169,7 @@ export const QUICK_HUG = shot(
             {
               from: IN,
               to: 20,
-              at: [3.9, 2.3],
+              at: [4.0, 2.3],
               look: 'freeloader',
               clip: 'hug',
               expression: 'happy',
@@ -191,7 +191,7 @@ export const QUICK_HUG = shot(
             {
               from: IN,
               to: IN + 1,
-              at: [4.72, 2.3],
+              at: [4.6, 2.3],
               look: 'billpayer',
               clip: 'hug',
               crumbs: 1,
@@ -200,7 +200,7 @@ export const QUICK_HUG = shot(
             {
               from: IN + 1,
               to: 20,
-              at: [4.72, 2.3],
+              at: [4.6, 2.3],
               facing: 270,
               clip: 'hug',
               crumbs: 1,

@@ -21,6 +21,8 @@ export function meetEyes(scene: DirectedScene, id: CharacterId, t: number, motio
     motion.lookAt = null;
     return;
   }
+  /* A hug is nearer than the stage lets two bodies stand: they are on their marks for it. */
+  if (beat.clip === 'hug' && beat.at !== undefined) [motion.x, motion.z] = beat.at;
   const { look } = beat;
   const other =
     typeof look === 'string' ? scene.cast.find((one) => one.id === look)?.blocking : undefined;

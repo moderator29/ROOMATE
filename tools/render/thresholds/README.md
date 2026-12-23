@@ -77,6 +77,7 @@ part of it, and real things inside.
   scene, `person` anybody in it. No coloured blocks for goods, no cones for trees. If it cannot be drawn, leave it out.
 - **One sign, in its own lettering and material**: enamel, neon, carved, brass, painted on brick. The faces are below.
 - The name on it is the one he chose in Go or on the map, and the only one he sees: readable at 390 x 844.
+- What the game has built outside wins over the list below: draw the front he can walk up to.
 - He must recognise inside what he saw at the door: materials and colours come from the place as the game has drawn it.
 - **No words but the sign.** Boards, menus, labels, prices and posters are light, colour and shape: nothing on them can be read.
 - Seen from outside, going in. Polished stylised realism. Nothing paid. No clutter, no floor jokes. One quiet detail at most.
@@ -116,7 +117,7 @@ One leaf or two, and how they go. _Up_ is a shutter: say so and draw it shut or 
 | Second Thread                 | A door set back between two dressed bay windows                                  | 1 swing                  | `script` on timber          |
 | Nail and Bucket               | A hardware shop's rolling shutter, half up, tools hung outside                   | 1 up                     | `stencil` on timber         |
 | **C** The Long Night          | A theatre front: a marquee of bulbs, padded doors with portholes, a velvet rope  | 2 swing                  | `deco`, bulbs               |
-| The Deep End                  | A steel door at the bottom of three steps in a dark brick wall                   | 1 slide                  | `neon`                      |
+| The Deep End                  | The old baths: a pale stone arch up three steps, tiled pilasters, a neon wave    | 1 slide                  | `neon`                      |
 | The Overnight, lobby          | A hotel's revolving door in a brass drum, awning and lamps either side           | 2 slide, curved          | `deco`, brass               |
 | The Overnight, ninth floor    | The hotel's brass lift, 9 on its dial                                            | 2 slide                  | the dial                    |
 | Room 904                      | The corridor and its door as it is today (`hotel`)                               | 1 swing                  | brass numbers               |
@@ -163,7 +164,7 @@ A place borrows a picture of its family with nobody's name on it: `shopfront`, `
 | Forkyard              | `#2d3142` `#eadbc8` `#ef8354` | glass, lit from behind |
 | Second Thread         | `#b8577f` `#e0a53f` `#e4dccb` | timber                 |
 | Nail and Bucket       | `#e0a53f` `#5f6b63` `#c86f52` | timber                 |
-| The Deep End          | `#0b0f1a` `#00e5ff` `#ff2e93` | black steel, neon      |
+| The Deep End          | `#c8ad84` `#41e0e8` `#ff5aa8` | limestone, neon        |
 | The Overnight         | `#3d2c5e` `#c9a96e` `#f2e2b1` | brass, halo            |
 | The Long Room         | `#8aa8c4` `#d9cdbc` `#e0a53f` | dark stone, halo       |
 | The Short Lease, both | `#4e6470` `#e0a53f` `#d9cdbc` | painted, face-lit      |

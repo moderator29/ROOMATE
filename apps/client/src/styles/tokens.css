@@ -595,6 +595,18 @@ html[data-motion='reduced'] {
   }
 }
 
+/*
+ * A small phone (`SMALL_UPRIGHT_QUERY`): the arc a size down, still 44 px to
+ * the thumb, with one key fewer in it.
+ */
+@media (orientation: portrait) and (max-width: 379px) {
+  :root {
+    --bar-key: 44px;
+    --arc-main: 72px;
+    --arc-r: 68px;
+  }
+}
+
 /* A tablet or a desktop has the height for the bar's keys to carry their words. */
 @media (orientation: landscape) and (min-height: 561px) {
   :root {

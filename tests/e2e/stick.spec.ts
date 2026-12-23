@@ -35,15 +35,37 @@ interface Point {
   readonly y: number;
 }
 
+const SLIDE_STEPS = 6;
+
 /** Fingers on the glass. Every call says where all of them are. */
 class Fingers {
+  private last: readonly Point[] = [];
+
   constructor(private readonly cdp: CDPSession) {}
 
   async down(...points: readonly Point[]): Promise<void> {
     await this.send('touchStart', points);
   }
+  /**
+   * A thumb slides, it does not jump: lifted straight after a jump, the
+   * browser takes it for a wild fling and swallows the click of the next tap.
+   */
   async to(...points: readonly Point[]): Promise<void> {
-    await this.send('touchMove', points);
+    const from = this.last;
+    for (let step = 1; step <= SLIDE_STEPS; step += 1) {
+      const done = step / SLIDE_STEPS;
+      await this.send(
+        'touchMove',
+        points.map((point, id) => {
+          const start = from[id] ?? point;
+          return {
+            x: start.x + (point.x - start.x) * done,
+            y: start.y + (point.y - start.y) * done,
+          };
+        }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
   }
   /** All of them lift. */
   async up(): Promise<void> {
@@ -57,6 +79,7 @@ class Fingers {
     });
   }
   private async send(type: 'touchStart' | 'touchMove' | 'touchEnd', points: readonly Point[]) {
+    this.last = points;
     await this.cdp.send('Input.dispatchTouchEvent', {
       type,
       touchPoints: points.map((point, id) => ({ id, x: point.x, y: point.y })),

@@ -10,15 +10,19 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import type { Group, Texture } from 'three';
+import { useFrame, useThree, type RootState } from '@react-three/fiber';
+import type { Group, Mesh, Object3D, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
+import { fromShare, shareLeft } from '../perf/arrivalShare.ts';
+import { buildSome, type Build } from '../perf/buildInTurn.ts';
 import { sendSome, texturesUnder } from '../perf/sendTextures.ts';
 import { startSome } from '../perf/startShaders.ts';
 import { perfStats } from '../perf/stats.ts';
 import { worldPending } from '../perf/worldLoad.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
+import { lastTouches } from '../render/lastTouches.ts';
 import { drawWith, seeThrough, wear, type Swap } from './arriveSwap.ts';
+import { inView } from './inView.ts';
 
 export interface ModelBoundaryProps {
   /** What is loading, for the one dev warning if it fails. */
@@ -77,7 +81,12 @@ export function ModelBoundary({
         {fade === false ? (
           children
         ) : (
-          <ArriveFade waited={waited} onlyOnceOpen={fade === 'once open'} onShown={onShown}>
+          <ArriveFade
+            waited={waited}
+            onlyOnceOpen={fade === 'once open'}
+            late={late}
+            onShown={onShown}
+          >
             {children}
           </ArriveFade>
         )}
@@ -152,11 +161,26 @@ function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Where a late model is: just here, having its shaders built, its pictures sent, or fading up. */
+interface Asking {
+  readonly at: 'asking';
+  readonly queue: Build[];
+  readonly asked: Promise<void>[];
+  swaps: readonly Swap[];
+  /** Whether he was in the picture, or near it, and so has a fade to be built. */
+  readonly seen: boolean;
+}
+
+/** Where a late model is: just here, its shaders being asked for, being built, its pictures sent, or fading up. */
 type Arrival =
   | { readonly at: 'landed' }
+  | Asking
   | { readonly at: 'compiling' }
-  | { readonly at: 'sending'; readonly queue: Texture[]; readonly swaps: readonly Swap[] }
+  | {
+      readonly at: 'sending';
+      readonly queue: Texture[];
+      readonly swaps: readonly Swap[];
+      readonly seen: boolean;
+    }
   | { readonly at: 'fading'; faded: number; readonly swaps: readonly Swap[] };
 
 /**
@@ -181,11 +205,13 @@ export const ShownAtOnce = createContext(false);
 function ArriveFade({
   waited,
   onlyOnceOpen,
+  late,
   onShown,
   children,
 }: {
   readonly waited: RefObject<boolean>;
   readonly onlyOnceOpen: boolean;
+  readonly late: boolean;
   readonly onShown: (() => void) | undefined;
   readonly children: ReactNode;
 }): React.JSX.Element {
@@ -225,39 +251,89 @@ function ArriveFade({
     else shown.current?.();
   }, [waited, filmed, get]);
 
+  /** The next piece of getting him ready to be seen. */
+  function arrive(root: Object3D, by: Pick<RootState, 'gl' | 'camera' | 'scene'>, hurry: boolean) {
+    const { gl, camera, scene } = by;
+    let now = arrival.current;
+
+    if (now?.at === 'landed') {
+      /* Before the copies are made, which copy what it did. */
+      lastTouches(scene, root);
+      const queue: Build[] = [];
+      root.traverse((object) => {
+        if ((object as Partial<Mesh>).material !== undefined)
+          queue.push(() => compileQuietly(gl, object, camera, scene, perfStats.postPasses > 0));
+      });
+      /* A fade is a second shader for everything he wears: not for a plant nobody is looking at. */
+      const seen = !late || inView(root, camera);
+      now = { at: 'asking', queue, asked: [], swaps: [], seen };
+      if (seen) toFade(root, by, now);
+      arrival.current = now;
+    }
+
+    if (now?.at === 'asking') {
+      const { swaps, seen } = now;
+      if (!buildSome(now.queue, now.asked, performance.now(), hurry)) return;
+      const compiling: Arrival = { at: 'compiling' };
+      arrival.current = compiling;
+      const send = (): void => {
+        /* Gone, or landed again, while the shaders were building. */
+        if (arrival.current !== compiling) return;
+        arrival.current = { at: 'sending', queue: texturesUnder(root), swaps, seen };
+      };
+      /* A build that fails is shown anyway: the draw reports it as it always has. */
+      Promise.allSettled(now.asked).then(send, send);
+      return;
+    }
+
+    if (now?.at !== 'sending') return;
+    const at = performance.now();
+    if (!startSome(gl, at) || !sendSome(gl, now.queue, at)) return;
+    if (!now.seen && inView(root, camera)) {
+      /* Somebody turned round meanwhile: he fades up after all. */
+      const again: Asking = { at: 'asking', queue: [], asked: [], swaps: [], seen: true };
+      toFade(root, by, again);
+      arrival.current = again;
+      return;
+    }
+    root.visible = true;
+    shown.current?.();
+    arrival.current = now.swaps.length === 0 ? null : { at: 'fading', faded: 0, swaps: now.swaps };
+  }
+
+  /** Makes the copies he fades in on, and asks for their shaders too. */
+  function toFade(
+    root: Object3D,
+    { gl, camera, scene }: Pick<RootState, 'gl' | 'camera' | 'scene'>,
+    asking: Asking,
+  ) {
+    if (reducedMotion()) return;
+    const swaps = seeThrough(root);
+    if (swaps.length === 0) return;
+    stopFading.current = drawWith(scene, swaps);
+    asking.swaps = swaps;
+    for (const swap of swaps) {
+      asking.queue.push(() => {
+        const takeOff = wear([swap]);
+        const built = compileQuietly(gl, swap.mesh, camera, scene, perfStats.postPasses > 0);
+        takeOff();
+        return built;
+      });
+    }
+  }
+
   useFrame(({ gl, camera, scene }, delta) => {
     const now = arrival.current;
     const root = group.current;
     if (now === null || root === null || now.at === 'compiling') return;
 
-    if (now.at === 'landed') {
-      const compiling: Arrival = { at: 'compiling' };
-      arrival.current = compiling;
-      const build = (): Promise<void> =>
-        compileQuietly(gl, root, camera, scene, perfStats.postPasses > 0);
-      const solid = build();
-      const swaps = reducedMotion() ? [] : seeThrough(root);
-      const takeOff = wear(swaps);
-      const clear = swaps.length === 0 ? null : build();
-      takeOff();
-      if (swaps.length > 0) stopFading.current = drawWith(scene, swaps);
-      const send = (): void => {
-        /* Gone, or landed again, while the shaders were building. */
-        if (arrival.current !== compiling) return;
-        arrival.current = { at: 'sending', queue: texturesUnder(root), swaps };
-      };
-      /* A build that fails is shown anyway: the draw reports it as it always has. */
-      Promise.all([solid, clear]).then(send, send);
-      return;
-    }
-
-    if (now.at === 'sending') {
-      const at = performance.now();
-      if (!startSome(gl, at) || !sendSome(gl, now.queue, at)) return;
-      root.visible = true;
-      shown.current?.();
-      arrival.current =
-        now.swaps.length === 0 ? null : { at: 'fading', faded: 0, swaps: now.swaps };
+    /* Behind the door there is no frame to hold up; in front of it all arrivals share one. */
+    const hurry = worldPending();
+    if (now.at !== 'fading') {
+      if (!hurry && !shareLeft(gl.info.render.frame)) return;
+      fromShare(() => {
+        arrive(root, { gl, camera, scene }, hurry);
+      });
       return;
     }
 

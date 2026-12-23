@@ -28,6 +28,7 @@ import {
   SURROUND,
   homeLightAt,
   interiorSetting,
+  drawsItsOwnWalls,
   isHomeInterior,
   type CameraZoom,
   type HomeLightLook,
@@ -342,6 +343,7 @@ export function HouseScene({
           home={isHomeInterior(interior.id)}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
+          hall={drawsItsOwnWalls(interior.id) ? interior : undefined}
         />
       )}
       {/*

@@ -210,7 +210,12 @@ const HUD_PARTS: readonly string[] = [
 ];
 
 /** Everything kept out of the middle of the room: the chrome and its neighbours. */
-const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick-pad', 'counter-prompt'];
+const EDGE_PARTS: readonly string[] = [
+  ...HUD_PARTS,
+  'hud-actions',
+  'joystick-pad',
+  'counter-prompt',
+];
 
 /**
  * The founder's "about 15%", now held at every size (D-001, 14 December).
@@ -323,6 +328,45 @@ const PROFILE = (stickSide: 'left' | 'right'): string =>
     coached: true,
   });
 
+/** Stands him at the fan and offers a clip, whatever the running flat says. */
+async function showEdgeKeys(page: Page): Promise<void> {
+  await page.evaluate(
+    async ([game, comedy]) => {
+      interface Flat {
+        readonly roomId: string | null;
+        readonly deviceNear: boolean;
+        readonly devices: readonly { readonly room: string; readonly kind: string }[];
+      }
+      const { useGameStore } = (await import(game)) as {
+        useGameStore: {
+          getState: () => Flat;
+          setState: (next: Partial<Flat>) => void;
+          subscribe: (then: () => void) => void;
+        };
+      };
+      const { useComedyView } = (await import(comedy)) as {
+        useComedyView: {
+          getState: () => { readonly clipOffer: boolean };
+          setState: (next: { readonly clipOffer: boolean }) => void;
+          subscribe: (then: () => void) => void;
+        };
+      };
+      const hold = (): void => {
+        const now = useGameStore.getState();
+        const room = now.devices.find((one) => one.kind !== 'tv')?.room ?? null;
+        if (room !== null && (now.roomId !== room || !now.deviceNear)) {
+          useGameStore.setState({ roomId: room, deviceNear: true });
+        }
+        if (!useComedyView.getState().clipOffer) useComedyView.setState({ clipOffer: true });
+      };
+      useGameStore.subscribe(hold);
+      useComedyView.subscribe(hold);
+      hold();
+    },
+    ['/src/game/store.ts', '/src/comedy/useComedyView.ts'] as const,
+  );
+}
+
 async function openFlat(page: Page, stickSide: 'left' | 'right'): Promise<void> {
   const json = JSON.stringify(PROFILE(stickSide));
   await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${json})`);
@@ -367,6 +411,50 @@ test.describe('HUD layout', () => {
       expect(collisions, collisions.join('\n')).toEqual([]);
     });
   }
+
+  /*
+   * The keys down the right edge, together. Nosy's key, the comfort of the
+   * room and the clip chip come and go by three different rules, so each was
+   * right by itself while two of them shared a slot (23 December).
+   */
+  test('the keys down the right edge each have their own place', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+    await showEdgeKeys(page);
+    for (const id of ['comfort-word', 'comedy-clip-it']) {
+      await expect(page.getByTestId(id)).toBeVisible();
+    }
+    /* The chips slide in. */
+    await page.waitForTimeout(1000);
+
+    const sizes = viewport.width === 1440 ? [viewport, { width: 1280, height: 720 }] : [viewport];
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(600);
+      const boxes = await readBoxes(page);
+      const EDGE = ['pause-button', 'hud-corner', 'nosy-key', 'comfort-word', 'comedy-clip-it'];
+      const there = EDGE.flatMap((id) => {
+        const box = boxes[id];
+        return box === undefined ? [] : [{ id, box }];
+      });
+      const shared = there.flatMap((a, i) =>
+        there.slice(i + 1).flatMap((b) => {
+          if (a.id === 'pause-button' && b.id === 'hud-corner') return [];
+          const hit = overlap(a.box, b.box);
+          return hit === null ? [] : [`${a.id} ${say(a.box)} and ${b.id} ${say(b.box)}`];
+        }),
+      );
+      expect(shared, `${String(size.width)}x${String(size.height)}`).toEqual([]);
+      expect(there.map(({ id }) => id)).toEqual(
+        expect.arrayContaining(
+          size.width > size.height && size.height > 560
+            ? ['nosy-key', 'comfort-word', 'comedy-clip-it']
+            : ['comfort-word', 'comedy-clip-it'],
+        ),
+      );
+    }
+  });
 
   test('every nameplate standing still is on screen whole', async ({ page }) => {
     const viewport = page.viewportSize();

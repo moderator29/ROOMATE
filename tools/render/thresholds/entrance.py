@@ -1021,12 +1021,22 @@ def draw(place):
     raise SystemExit(f"No entrance is called {place}.")
 
 
+def apart():
+    """Moves every box a hair from its neighbours: two faces in one plane come out black, close to."""
+    boxes = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("box")]
+    for k, o in enumerate(boxes):
+        o.location.y -= (k % 9) * 0.0007
+        o.scale.x *= 1 - (k % 11) * 0.0007
+        o.scale.z *= 1 - (k % 7) * 0.0006
+
+
 def main():
     place, what, *rest = sys.argv[1:]
     if what == "cut":
         os.execv(sys.executable, [sys.executable, f"{HERE}/crop.py", rest[0], place])
     bpy.ops.wm.read_factory_settings(use_empty=True)
     draw(place)()
+    apart()
     if view.door is None:
         raise SystemExit(f"{place} never says where its doorway is: call opening().")
     print("OPENING", json.dumps(shares()))

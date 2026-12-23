@@ -23,6 +23,7 @@
  */
 
 import { DOORWAY_M } from '../interior/ways.js';
+import { frontWindows } from '../interior/frontWindows.js';
 import type {
   InteriorDef,
   InteriorObjectDef,
@@ -144,11 +145,17 @@ const LOBBY_WALLS: readonly WallDef[] = [
     id: 'lobby-south',
     from: [0, LOBBY_D],
     to: [LOBBY_W, LOBBY_D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.22,
     openings: [{ at: OVERNIGHT_DOOR_AT, width: 2.6 }],
   },
-  { id: 'lobby-east', from: [LOBBY_W, 0], to: [LOBBY_W, LOBBY_D], kind: 'low', thickness: 0.22 },
+  {
+    id: 'lobby-east',
+    from: [LOBBY_W, 0],
+    to: [LOBBY_W, LOBBY_D],
+    kind: 'exterior',
+    thickness: 0.22,
+  },
   {
     id: 'lobby-lift-stub',
     from: [LIFT_HALL_X, 0],
@@ -159,8 +166,11 @@ const LOBBY_WALLS: readonly WallDef[] = [
 ];
 
 const LOBBY_ROOMS: readonly InteriorRoomDef[] = [
-  room('lobby-hall', 'Lobby', [0, LIFT_HALL_X], [0, LOBBY_D], 'tile'),
-  room('lobby-lifts', 'Lifts', [LIFT_HALL_X, LOBBY_W], [0, 5.5], 'tile', 'cool'),
+  { ...room('lobby-hall', 'Lobby', [0, LIFT_HALL_X], [0, LOBBY_D], 'tile'), surface: 'hotel-tile' },
+  {
+    ...room('lobby-lifts', 'Lifts', [LIFT_HALL_X, LOBBY_W], [0, 5.5], 'tile', 'cool'),
+    surface: 'hotel-tile',
+  },
   room('lobby-lounge', 'Lounge', [LIFT_HALL_X, LOBBY_W], [5.5, LOBBY_D], 'board'),
 ];
 
@@ -288,7 +298,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 6.4,
     z: 6.6,
     size: [1.3, 1.3, 0.55],
-    elevation: 1.95,
+    elevation: 3.0,
   },
   {
     id: 'overnight-mat',
@@ -304,7 +314,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     room: 'lobby-hall',
     x: OVERNIGHT_DOOR_AT,
     z: LOBBY_D - 0.16,
-    size: [0.12, 2.4, 2.1],
+    size: [0.12, 2.55, 2.1],
     rotation: 90,
     interactAt: { x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.3, facing: 0 },
   },
@@ -353,10 +363,10 @@ const LOBBY_PIECES: readonly Piece[] = [
     id: 'overnight-coffee-table',
     kind: 'coffee-table',
     room: 'lobby-hall',
-    x: 2.3,
+    /* Its long side to the sofa, with room to get between the two. */
+    x: 2.45,
     z: 7.2,
     size: [1.0, 1.4, 0.4],
-    rotation: 90,
     solid: true,
   },
   seat({
@@ -604,18 +614,25 @@ const LOBBY_PIECES: readonly Piece[] = [
 ];
 
 /** The ground floor: street doors, the desk, the lifts and the lounge. */
+const LOBBY_PANE = { width: 2.4, height: 1.9, sill: 0.6 } as const;
+
 export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
   id: 'overnight-lobby',
   name: 'The Overnight lobby',
   style: 'hotel',
-  ceiling: 3.6,
+  ceiling: 3.8,
+  paint: { wall: '#4f6a68', ceiling: '#e3d3b4' },
   finish: OVERNIGHT_WALL_FINISH,
   width: LOBBY_W,
   depth: LOBBY_D,
   cellSize: 0.25,
   rooms: LOBBY_ROOMS,
   walls: LOBBY_WALLS,
-  objects: cutToSize(LOBBY_PIECES.map(piece)),
+  objects: cutToSize([
+    ...LOBBY_PIECES.map(piece),
+    ...frontWindows('overnight', 'lobby-hall', { z: LOBBY_D }, [2.4, 10.4], LOBBY_PANE),
+    ...frontWindows('overnight', 'lobby-lounge', { z: LOBBY_D }, [15], LOBBY_PANE),
+  ]),
   spawnPoints: [{ x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.6 }],
 };
 

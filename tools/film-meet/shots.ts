@@ -347,6 +347,8 @@ const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   untouched: MOONLIT,
   knock: DAY,
   protein: GLASS,
+  bills: DAY,
+  'city-beach': SNOW,
   'mall-lamp': DAY,
   'mall-card': DAY,
   'mall-declined': DAY,

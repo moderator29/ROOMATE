@@ -232,6 +232,7 @@ export const ROOMS: readonly ActedShot[] = [
     ...room('mainland/riverside/glasswharf/motor-row/keyturn-motors', 15.8),
     seconds: 4.6,
     at: (t) => ({
+      alone: true,
       contact: true,
       light: { fill: 0.7 },
       cam: glide(
@@ -249,6 +250,15 @@ export const ROOMS: readonly ActedShot[] = [
           facing: 40 + Math.sin(t * 2.4) * 9,
           clip: 'facepalm',
           face: 'nervous',
+        },
+        {
+          id: 'banker',
+          x: 9.6,
+          z: 8.75,
+          facing: 85,
+          clip: 'laugh',
+          face: 'giggle',
+          look: [12, 0.9, 8.5],
         },
       ],
     }),
@@ -288,15 +298,16 @@ export const ROOMS: readonly ActedShot[] = [
   {
     /* Six chairs, all the same, and somebody who is very proud of it. */
     id: 'number-four',
-    ...room(`${CLOSE}/number-4/f0`, 18.8),
+    stage: 'acted',
+    page: 'stills.html',
+    query: 'set=flat&home=number-4&hour=18.8&outside=winter',
     seconds: 4,
     at: (t) => ({
-      alone: true,
       contact: true,
       light: { fill: 0.9 },
       cam: glide(
-        { pos: [3, 1.6, 5], look: [5.1, 0.55, 7], fov: 54 },
-        { pos: [3.3, 1.45, 5.2], look: [5.4, 0.62, 7], fov: 48 },
+        { pos: [3, 1.55, 5], look: [5.1, 0.45, 7], fov: 50 },
+        { pos: [3.3, 1.4, 5.2], look: [5.4, 0.55, 7], fov: 46 },
         t,
         0,
         4,

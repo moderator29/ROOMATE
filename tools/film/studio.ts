@@ -487,13 +487,19 @@ export class Studio {
     }
     if (shot.meet !== undefined) await this.meet(place, shot, shot.meet);
     await grow();
+    await this.breathe();
+    const run = async (steps: number, frames: number, blind: boolean): Promise<void> => {
+      for (let i = 0; i < steps; i += 1) {
+        await this.step(place, shot, 0, frames, blind);
+        await this.breathe();
+      }
+    };
     /* A pose and a crossfade come to rest before the shutter opens. */
-    if (shot.stage === 'acted')
-      for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
-    for (let i = 0; i < sighted; i += 1) await this.step(place, shot, 0, 1, false);
+    if (shot.stage === 'acted') await run(16, STRIDE, true);
+    await run(sighted, 1, false);
     if (shot.warm === true) {
-      for (let i = 0; i < WARM_STEPS; i += 1) await this.step(place, shot, 0, STRIDE, true);
-      for (let i = 0; i < sighted; i += 1) await this.step(place, shot, 0, 1, false);
+      await run(WARM_STEPS, STRIDE, true);
+      await run(sighted, 1, false);
     }
     await place.page.evaluate(() => {
       const g = globalThis as Stage;

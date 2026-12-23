@@ -75,7 +75,7 @@ import {
   type OutdoorWays,
   type StreetHeading,
 } from './camera/streetHeading.ts';
-import { newAside, outOfWalls, stepAside } from './camera/streetThings.ts';
+import { newAside, offPosts, outOfWalls, stepAside } from './camera/streetThings.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { roomInSight, useWorldLoad } from '../perf/worldLoad.ts';
@@ -1074,8 +1074,10 @@ export function CameraRig({
      * building: where it is, it is pulled back along its own line to the
      * last clear point, this frame.
      */
-    if (goesRound) outOfWalls(blockers, t[0], look.current.y, t[2], camera.position);
-    else if (blockers !== undefined && blockers.length > 0) {
+    if (goesRound) {
+      offPosts(aside.current, camera.position);
+      outOfWalls(blockers, t[0], look.current.y, t[2], camera.position);
+    } else if (blockers !== undefined && blockers.length > 0) {
       held.subVectors(camera.position, look.current);
       const clearNow = clearCameraFraction(
         blockers,

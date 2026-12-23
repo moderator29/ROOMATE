@@ -16,6 +16,7 @@ import {
   type Brand,
 } from '@roomate/content';
 import { directoryTexture } from './brandTextures.ts';
+import { WATER_JETS, dropAt, jetTop, type JetCell } from './waterJets.ts';
 
 const STONE = '#d9d3c7';
 const STONE_DARK = '#8f8a80';
@@ -100,6 +101,11 @@ export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Ele
         <boxGeometry args={[w, 0.16, 1.6]} />
         <meshStandardMaterial color="#2f3438" metalness={0.4} roughness={0.4} />
       </mesh>
+      {/* What the way up is called stands on the canopy: its back and two stays. */}
+      <mesh position={[0, 4.1, 6.36]}>
+        <boxGeometry args={[3.72, 1.0, 0.1]} />
+        <meshStandardMaterial color="#2f3438" metalness={0.4} roughness={0.4} />
+      </mesh>
     </group>
   );
 }
@@ -140,74 +146,114 @@ export function ForkyardTotem({ x, z, height, width, night }: TotemProps): React
   );
 }
 
+/** How many segments a splash ring has, and how wide it opens, metres. */
+const SPLASH_M = 0.2;
+
 /**
- * The flush water grid: jets rise in a wave and fall quiet, on the slabs
- * rather than in a basin, so it is walkable when it is off. Lit from below
- * after dark.
+ * The flush water grid: water thrown up out of the slabs in a wave, falling
+ * back in drops (`waterJets.ts`), rather than in a basin, so it is walked
+ * through. Lit from below after dark.
  */
 export function WaterGrid({ night }: { readonly night: boolean }): React.JSX.Element {
   const { x, z, columns, rows, pitch } = WATER_GRID;
-  const count = columns * rows;
-  const jets = useRef<InstancedMesh>(null);
-  const dummy = useMemo(() => new Object3D(), []);
-  const cells = useMemo(
+  const cells = useMemo<readonly JetCell[]>(
     () =>
-      Array.from({ length: count }, (_, i) => ({
+      Array.from({ length: columns * rows }, (_, i) => ({
         x: x + ((i % columns) - (columns - 1) / 2) * pitch,
         z: z + (Math.floor(i / columns) - (rows - 1) / 2) * pitch,
-        phase: (i % columns) * 0.7,
+        phase: (i % columns) * 0.7 + Math.floor(i / columns) * 0.35,
       })),
-    [count, x, z, columns, rows, pitch],
+    [x, z, columns, rows, pitch],
   );
+  const drops = useRef<InstancedMesh>(null);
+  const cores = useRef<InstancedMesh>(null);
+  const splashes = useRef<InstancedMesh>(null);
+  const dummy = useMemo(() => new Object3D(), []);
   useFrame(({ clock }) => {
-    const mesh = jets.current;
-    if (mesh === null) return;
+    const [drop, core, splash] = [drops.current, cores.current, splashes.current];
+    if (drop === null || core === null || splash === null) return;
     const t = clock.elapsedTime;
-    cells.forEach((cell, i) => {
-      /* A wave down the grid, then a quiet beat: water on stone, not a fountain show. */
-      const wave = Math.max(0, Math.sin(t * 1.4 - cell.phase));
-      const rise = 0.15 + wave * 1.4;
-      dummy.position.set(cell.x, rise / 2, cell.z);
-      dummy.scale.set(1, rise, 1);
+    dummy.rotation.set(0, 0, 0);
+    cells.forEach((cell, c) => {
+      for (let i = 0; i < WATER_JETS.dropsEach; i += 1) {
+        const at = dropAt(cell, i, t);
+        dummy.position.set(at.x, at.y, at.z);
+        dummy.scale.set(at.size, at.size * at.stretch, at.size);
+        dummy.updateMatrix();
+        drop.setMatrixAt(c * WATER_JETS.dropsEach + i, dummy.matrix);
+      }
+      /* The rope of water at the nozzle, before it breaks up. */
+      const top = jetTop(cell, t);
+      dummy.position.set(cell.x, top * 0.36, cell.z);
+      dummy.scale.set(1, top * 0.72, 1);
       dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      core.setMatrixAt(c, dummy.matrix);
+      const open = SPLASH_M * (0.5 + 0.5 * ((t * 1.7 + c * 0.37) % 1)) * (0.4 + top);
+      dummy.position.set(cell.x, 0.022, cell.z);
+      dummy.scale.set(open, 1, open);
+      dummy.updateMatrix();
+      splash.setMatrixAt(c, dummy.matrix);
     });
-    mesh.instanceMatrix.needsUpdate = true;
+    drop.instanceMatrix.needsUpdate = true;
+    core.instanceMatrix.needsUpdate = true;
+    splash.instanceMatrix.needsUpdate = true;
   });
+  const wet = night ? '#9fdcf2' : '#eef8fb';
   return (
     <group>
-      {/* The wet slab the jets stand in. */}
-      <mesh position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* The wet slab, darker than the dry ones round it, with a stone frame. */}
+      <mesh position={[x, 0.008, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[columns * pitch + 0.9, rows * pitch + 0.9]} />
+        <meshStandardMaterial color="#a59d90" roughness={0.8} />
+      </mesh>
+      <mesh position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[columns * pitch + 0.6, rows * pitch + 0.6]} />
-        <meshStandardMaterial color="#9fb0b6" roughness={0.12} metalness={0.25} />
+        <meshStandardMaterial color="#8d949a" roughness={0.16} metalness={0.05} />
       </mesh>
       {cells.map((cell, i) => (
-        <mesh key={i} position={[cell.x, 0.02, cell.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.12, 12]} />
+        <mesh key={i} position={[cell.x, 0.018, cell.z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.035, 0.09, 16]} />
           {night ? (
             <meshBasicMaterial color="#7fe0ff" toneMapped={false} />
           ) : (
-            <meshStandardMaterial color="#6d7479" metalness={0.7} roughness={0.3} />
+            <meshStandardMaterial color="#565d62" metalness={0.7} roughness={0.35} />
           )}
         </mesh>
       ))}
-      <instancedMesh ref={jets} args={[undefined, undefined, count]}>
-        <cylinderGeometry args={[0.045, 0.07, 1, 8]} />
-        {night ? (
-          <meshBasicMaterial color="#bdeeff" transparent opacity={0.75} toneMapped={false} />
-        ) : (
-          <meshStandardMaterial color="#e6f6fb" transparent opacity={0.7} roughness={0.1} />
-        )}
+      <instancedMesh
+        ref={drops}
+        args={[undefined, undefined, cells.length * WATER_JETS.dropsEach]}
+        frustumCulled={false}
+      >
+        <icosahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial
+          color={wet}
+          emissive={night ? '#4fb9dc' : '#000000'}
+          transparent
+          opacity={0.72}
+          roughness={0.08}
+          depthWrite={false}
+        />
       </instancedMesh>
-      {/* The rill along its south edge, lit from below by night. */}
-      <mesh position={[x, 0.015, z + (rows * pitch) / 2 + 0.6]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[columns * pitch + 2, 0.24]} />
-        {night ? (
-          <meshBasicMaterial color="#7fe0ff" toneMapped={false} />
-        ) : (
-          <meshStandardMaterial color="#7f9aa3" roughness={0.1} metalness={0.3} />
-        )}
-      </mesh>
+      <instancedMesh ref={cores} args={[undefined, undefined, cells.length]} frustumCulled={false}>
+        <cylinderGeometry args={[0.012, 0.028, 1, 8, 1, true]} />
+        <meshStandardMaterial
+          color={wet}
+          emissive={night ? '#4fb9dc' : '#000000'}
+          transparent
+          opacity={0.42}
+          roughness={0.05}
+          depthWrite={false}
+        />
+      </instancedMesh>
+      <instancedMesh
+        ref={splashes}
+        args={[undefined, undefined, cells.length]}
+        frustumCulled={false}
+      >
+        <cylinderGeometry args={[1, 1.06, 0.006, 20, 1, true]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.5} depthWrite={false} />
+      </instancedMesh>
     </group>
   );
 }

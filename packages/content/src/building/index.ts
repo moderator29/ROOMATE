@@ -466,8 +466,8 @@ export const PORTALS: readonly PortalDef[] = [
     objectId: 'gw-doors',
     kind: 'stair',
     to: FORKYARD_PLACE,
-    label: 'Up to Forkyard',
-    note: 'Top floor, the food court',
+    label: 'Forkyard, upstairs',
+    note: 'Up the escalator, to the food court',
     seconds: flights(2),
   },
   {

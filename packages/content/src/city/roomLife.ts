@@ -366,7 +366,35 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   },
   'glasswharf-plaza': {
     dress: ROOM_DRESS['glasswharf-plaza'],
-    boards: [],
+    boards: [
+      {
+        /* Over the mall's doors, and the same words as the way up in Go. */
+        id: 'forkyard-up',
+        title: 'Forkyard, upstairs',
+        line: 'Up the escalator. Follow the chips.',
+        x: 28.5,
+        z: 6.43,
+        y: 4.1,
+        width: 3.6,
+        facing: 0,
+        onWall: true,
+        ground: '#2c3a33',
+        ink: '#ffe2b8',
+      },
+      {
+        id: 'kiosk',
+        title: 'Half a Cup',
+        line: 'The other half is the queue.',
+        x: 17.13,
+        z: 24.4,
+        y: 2.42,
+        width: 2.3,
+        facing: 90,
+        onWall: true,
+        ground: '#a3465c',
+        ink: '#fbeef0',
+      },
+    ],
   },
   forkyard: {
     dress: ROOM_DRESS.forkyard,

@@ -88,6 +88,8 @@ export const ROOM_NOTICES: Readonly<Record<string, readonly RoomNotice[]>> = {
   'glasswharf-plaza': [
     read('gw-pillar-1', 'You are here. No further explanation is given.'),
     look('gw-bikes', 'Locked to each other. Nobody knows which.'),
+    look('gw-sculpture', 'It is called Untitled. So is the invoice.'),
+    read('gw-mic', 'Requests taken. None played.'),
   ],
   forkyard: [
     read('fy-tray-return', 'Return your tray. It has been worried.'),

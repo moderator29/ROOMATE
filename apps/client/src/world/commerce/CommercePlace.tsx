@@ -33,6 +33,8 @@ import { PlacePeople } from '../people/PlacePeople.tsx';
 import { FoodCounter } from './FoodCounter.tsx';
 import { isNight } from './finish.ts';
 import { ForkyardTotem, MallDoors, Podium, WaterGrid } from './PlazaParts.tsx';
+import { PlazaKiosk } from './PlazaKiosk.tsx';
+import { PlazaNeighbours } from './PlazaNeighbours.tsx';
 import { ShopFront } from './ShopFront.tsx';
 import { ShowroomParts } from './ShowroomParts.tsx';
 
@@ -40,7 +42,13 @@ function brandsOf(slots: readonly UnitSlot[]): readonly Brand[] {
   return slots.map((slot) => brandById(slot.brandId)).filter((b): b is Brand => b !== undefined);
 }
 
-function Plaza({ night }: { readonly night: boolean }): React.JSX.Element {
+function Plaza({
+  night,
+  hour,
+}: {
+  readonly night: boolean;
+  readonly hour: number;
+}): React.JSX.Element {
   const slots = useMemo(() => [...GLASSWHARF_UNITS, ...GLASSWHARF_GALLERY], []);
   const brands = useMemo(() => brandsOf(slots), [slots]);
   return (
@@ -68,6 +76,8 @@ function Plaza({ night }: { readonly night: boolean }): React.JSX.Element {
       <MallDoors night={night} />
       <ForkyardTotem {...FORKYARD_TOTEM} night={night} />
       <WaterGrid night={night} />
+      <PlazaKiosk night={night} />
+      <PlazaNeighbours night={night} hour={hour} />
       <PlacePeople crowd={GLASSWHARF_CROWD} />
     </>
   );
@@ -137,7 +147,7 @@ export interface CommercePlaceProps {
 
 export function CommercePlace({ place, hour }: CommercePlaceProps): React.JSX.Element | null {
   const night = isNight(hour);
-  if (place === GLASSWHARF) return <Plaza night={night} />;
+  if (place === GLASSWHARF) return <Plaza night={night} hour={hour} />;
   if (place === FORKYARD_PLACE) return <Forkyard night={night} />;
   const showroom =
     place === KEYTURN_PLACE

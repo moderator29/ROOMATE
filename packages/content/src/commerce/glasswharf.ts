@@ -13,9 +13,9 @@
  *  z 0  +--[ L1: Mirror Test | Velvet Hour | Well Kept | Short Back ]--+
  *       |  [ L0: Fullbar | Laceway | doors | Copperhold | Grindshift ]  |
  *  z 9  |A                                                              |
- *       |i   planter      water grid       planter          totem       |
- *       |s                                                              |
- *       |l   planter                       planter                      |
+ *       |i   planter    water grid    |    planter          totem       |
+ *       |s                            |      busker    sculpture       |
+ *       |l   planter  kiosk  tables   |    planter                      |
  *  z 32 +--------------------------- kerb ------------------------------+
  *       x 0                                                        x 48
  * ```
@@ -29,8 +29,9 @@
 import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
 import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
-import type { PlaceCrowdDef, StanderDef, VisitorDef } from '../city/people.js';
+import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
 import { frontPoint, type UnitSlot } from './slots.js';
+import { PLAZA_GROUND, PLAZA_KIOSK } from './glasswharfGround.js';
 import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 48;
@@ -103,8 +104,8 @@ export const GLASSWHARF_GALLERY: readonly UnitSlot[] = L1_ROW.map((unit): UnitSl
 /** The Forkyard totem at the plaza corner: eight marks, one per counter. */
 export const FORKYARD_TOTEM = { x: 44.2, z: 12.6, height: 5.2, width: 1.4 } as const;
 
-/** The flush water grid, five jets by four, walkable when it is off. */
-export const WATER_GRID = { x: 24, z: 19, columns: 5, rows: 4, pitch: 1.4 } as const;
+/** The flush water grid, five jets by four, beside the way to the doors and not on it. */
+export const WATER_GRID = { x: 19.8, z: 16.2, columns: 5, rows: 4, pitch: 1.4 } as const;
 
 /* ---------------------------------------------------------------- walls */
 
@@ -130,7 +131,7 @@ const BENCH_Y = 0.4;
 /** Four to a three-metre bench. Five put the wide heads through each other. */
 const BENCH_SEATS = [-1.08, -0.36, 0.36, 1.08] as const;
 
-/** A raised planter with a young tree, and a long stone bench built into its south side. */
+/** A raised planter (its tree is planted by the landscape library, `PLAZA_PLANTER_TREES`), and a long stone bench built into its south side. */
 function planter(x: number, z: number, n: number): InteriorObjectDef[] {
   const seats: RestAnchor[] = BENCH_SEATS.map((dx) => ({
     x: x + dx,
@@ -151,19 +152,6 @@ function planter(x: number, z: number, n: number): InteriorObjectDef[] {
       height: 0.6,
       rotation: 0,
       solid: true,
-    },
-    {
-      id: `gw-tree-${n}`,
-      kind: 'park-tree',
-      room: ROOM,
-      x,
-      z,
-      width: 1.2,
-      depth: 1.2,
-      height: 4.6,
-      elevation: 0.5,
-      rotation: 0,
-      solid: false,
     },
     {
       id: `gw-bench-${n}`,
@@ -187,6 +175,9 @@ const PLANTERS: readonly (readonly [number, number])[] = [
   [11, 25],
   [36, 25],
 ];
+
+/** The young tree in each planter: where, and how high its soil is. */
+export const PLAZA_PLANTER_TREES = PLANTERS.map(([x, z]) => ({ x, z, soil: 0.5 }));
 
 const FITTINGS: readonly InteriorObjectDef[] = [
   ...[...GLASSWHARF_UNITS].map((slot): InteriorObjectDef => ({
@@ -232,6 +223,7 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     solid: true,
   },
   ...PLANTERS.flatMap(([x, z], i) => planter(x, z, i + 1)),
+  ...PLAZA_GROUND,
   /* Lamp columns on the walking line. */
   ...[6, 18, 30, 42].map((x, i): InteriorObjectDef => ({
     id: `gw-lamp-${i + 1}`,
@@ -330,7 +322,6 @@ const WINDOW_MODELS: readonly CharacterId[] = [
   'influencer',
   'student',
   'banker',
-  'musician',
   'nightowl',
   'gymbro',
 ];
@@ -349,12 +340,12 @@ export const GLASSWHARF_STANDERS: readonly StanderDef[] = [
         busy: false,
       };
     }),
-  /* Two who have met by chance on the way in, and one who is lost. */
-  { id: 'gw-met-a', model: 'server', x: 19.6, z: 25.2, facing: 110, busy: false },
-  { id: 'gw-met-b', model: 'techbro', x: 20.7, z: 24.8, facing: 290, busy: false },
-  { id: 'gw-waiting', model: 'cook', x: 27.4, z: 25.6, facing: 200, busy: true },
-  { id: 'gw-late', model: 'student', x: 28.6, z: 24.4, facing: 250, busy: false },
-  { id: 'gw-lost', model: 'rider', x: 22.2, z: 24.2, facing: 200, busy: true },
+  /* One at the kiosk's counter, one playing to whoever crosses, and two who stopped to listen. */
+  { id: 'gw-barista', model: 'server', x: PLAZA_KIOSK.x + 0.05, z: 24.2, facing: 90, busy: true },
+  { id: 'gw-busker', model: 'musician', x: 34.6, z: 20.4, facing: 270, busy: true },
+  { id: 'gw-listener-a', model: 'techbro', x: 31.7, z: 19.5, facing: 75, busy: false },
+  { id: 'gw-listener-b', model: 'cook', x: 31.6, z: 21.4, facing: 110, busy: false },
+  { id: 'gw-lost', model: 'rider', x: 22.9, z: 21.5, facing: 200, busy: true },
   {
     id: 'gw-guard',
     model: 'meterreader',
@@ -365,7 +356,12 @@ export const GLASSWHARF_STANDERS: readonly StanderDef[] = [
   },
 ];
 
-const BENCH_IDS = PLANTERS.map((_, i) => `gw-bench-${i + 1}`);
+const BENCH_IDS = [
+  'gw-set-1-east',
+  'gw-bench-south',
+  'gw-bench-2',
+  ...PLANTERS.map((_, i) => `gw-bench-${i + 1}`),
+];
 
 export const GLASSWHARF_VISITORS: readonly VisitorDef[] = (
   ['billpayer', 'shopkeeper', 'caretaker'] as const
@@ -386,9 +382,9 @@ export const GLASSWHARF_WALKERS: readonly RoundsDef[] = [
     pace: 1.1,
     stops: [
       { x: 24, z: 30.2, facing: 180, pause: 1, busy: false },
-      { x: 24, z: 20.8, facing: 180, pause: 0, busy: false },
+      { x: 25.6, z: 20.8, facing: 180, pause: 0, busy: false },
       { x: 28.5, z: 7.2, facing: 180, pause: 4, busy: false },
-      { x: 26.4, z: 20.8, facing: 0, pause: 0, busy: false },
+      { x: 28.0, z: 20.8, facing: 0, pause: 0, busy: false },
     ],
   },
   {
@@ -401,16 +397,39 @@ export const GLASSWHARF_WALKERS: readonly RoundsDef[] = [
       { x: 10, z: 8.4, facing: 180, pause: 5, busy: false },
       { x: 21, z: 8.4, facing: 180, pause: 4, busy: false },
       { x: 36, z: 8.4, facing: 180, pause: 5, busy: false },
-      { x: 42, z: 8.2, facing: 90, pause: 0, busy: false },
-      { x: 42, z: 21, facing: 270, pause: 0, busy: false },
-      { x: 16, z: 21, facing: 270, pause: 0, busy: false },
-      { x: 16, z: 9.0, facing: 0, pause: 0, busy: false },
+      { x: 39.4, z: 9.4, facing: 270, pause: 0, busy: false },
+      { x: 30.6, z: 11.2, facing: 270, pause: 0, busy: false },
+      { x: 13.8, z: 11.2, facing: 270, pause: 0, busy: false },
     ],
+  },
+];
+
+/** The line at the kiosk: always moving, never shorter. */
+export const GLASSWHARF_QUEUES: readonly QueueDef[] = [
+  {
+    id: 'gw-kiosk-line',
+    served: { x: 17.0, z: 24.2, facing: 270 },
+    line: [
+      { x: 17.1, z: 23.1 },
+      { x: 17.1, z: 22.1 },
+    ],
+    leave: [
+      { x: 18.3, z: 24.4 },
+      { x: 18.5, z: 21.2 },
+      { x: 17.1, z: 22.1 },
+    ],
+    people: [
+      { id: 'gw-line-a', model: 'student' },
+      { id: 'gw-line-b', model: 'bosslady' },
+    ],
+    serveSeconds: 14,
+    pace: 0.9,
   },
 ];
 
 export const GLASSWHARF_CROWD: PlaceCrowdDef = {
   interior: GLASSWHARF_PLAZA,
+  queues: GLASSWHARF_QUEUES,
   posted: GLASSWHARF_STANDERS,
   walkers: GLASSWHARF_WALKERS,
   visitors: GLASSWHARF_VISITORS,

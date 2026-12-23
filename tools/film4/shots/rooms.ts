@@ -100,6 +100,91 @@ export const ROOMS: readonly ActedShot[] = [
     },
   },
   {
+    /* The Mend's desk, from the nurse's side of it: a line, and everybody in it quite well. */
+    id: 'reception',
+    ...room(`${ROW}/block-i/the-mend`, 11),
+    seconds: 3.4,
+    at: (t) => ({
+      contact: true,
+      light: { fill: 0.9 },
+      cam: glide(
+        { pos: [7.7, 1.45, 1.5], look: [4.4, 0.8, 3.2], fov: 44 },
+        { pos: [7.2, 1.4, 1.5], look: [4.3, 0.8, 3.2], fov: 42 },
+        t,
+        0,
+        3.4,
+      ),
+      cast: [
+        {
+          id: 'billpayer',
+          x: 4.75,
+          z: 3.05,
+          facing: 135,
+          clip: 'talk',
+          face: 'frustrated',
+          look: [5.4, 1.1, 0.95],
+        },
+        { id: 'influencer', x: 4.35, z: 4.15, facing: 150, clip: 'phone', face: 'deadpan' },
+        {
+          id: 'meterreader',
+          x: 2.7,
+          z: 3.9,
+          facing: 100,
+          clip: 'hands-hips',
+          face: 'suspicious',
+          look: [4.4, 1, 3.4],
+        },
+        {
+          id: 'student',
+          x: 7.5,
+          z: 4.6,
+          facing: 210,
+          clip: 'listen',
+          face: 'sleepy',
+          look: [4.6, 1, 2.6],
+        },
+      ],
+    }),
+  },
+  {
+    /* The Gym Bro on the edge of the couch, one arm up to show the nurse where the jar got him. */
+    id: 'ward',
+    ...room(`${ROW}/block-i/the-mend`, 11),
+    seconds: 3.4,
+    at: (t) => ({
+      contact: true,
+      light: { fill: 0.9 },
+      cam: glide(
+        { pos: [11.9, 1.35, 11.5], look: [13.3, 0.95, 8.3], fov: 42 },
+        { pos: [12.3, 1.3, 10.9], look: [13.3, 0.95, 8.3], fov: 40 },
+        t,
+        0,
+        3.4,
+      ),
+      cast: [
+        {
+          id: 'gymbro',
+          x: 13.82,
+          z: 8.62,
+          facing: -14,
+          seat: 0.72,
+          clip: 'seated-argue',
+          face: t < 2.2 ? 'proud' : 'nervous',
+          look: t < 2.2 ? [12.3, 1.2, 10.9] : [12.4, 1.05, 8.9],
+        },
+        {
+          id: 'nurse',
+          x: 12.25,
+          z: 8.7,
+          facing: 85,
+          clip: 'hands-hips',
+          face: 'deadpan',
+          look: [13.8, 1.2, 8.7],
+        },
+      ],
+    }),
+  },
+  {
     /* The desk, the bell nobody rings twice, and two who have just come in. */
     id: 'hotel-lobby',
     ...room(`${ROW}/block-j/the-overnight/f0`, 12),

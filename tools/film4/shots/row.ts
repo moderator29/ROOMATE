@@ -210,4 +210,72 @@ export const ROW: readonly ActedShot[] = [
       };
     },
   },
+  {
+    /* Fairlight Square before noon: the Night Owl with a mug, up early or up late, and the club behind him. */
+    id: 'square',
+    stage: 'acted',
+    grade: GRADE,
+    page: 'index.html',
+    query: 'play&at=square&debug=1&hour=9.8&weather=bright',
+    seconds: 4.6,
+    at: (t) => {
+      const s = walk(
+        [
+          [-94.4, -5.6],
+          [-88, -5.2],
+        ],
+        1.05,
+        t,
+        -0.8,
+      );
+      return {
+        outdoor: true,
+        light: { haze: 0.0015, fill: 0.4 },
+        cam: glide(
+          { pos: [-93.4, 1.75, 5.2], look: [-89, 1.35, -8], fov: 46 },
+          { pos: [-92.7, 1.5, 3.7], look: [-89, 1.25, -8], fov: 44 },
+          t,
+          0,
+          4.6,
+        ),
+        cast: [
+          {
+            id: 'nightowl',
+            x: -91.05,
+            z: 0.35,
+            facing: -24,
+            clip: 'sip-mug',
+            face: 'smug',
+            look: [-92.9, 1.4, 4],
+          },
+          {
+            id: 'techbro',
+            x: -92.7,
+            z: -3.1,
+            facing: 80,
+            clip: 'talk',
+            face: 'happy',
+            look: [-91.6, 1, -3],
+          },
+          {
+            id: 'shopkeeper',
+            x: -91.7,
+            z: -3,
+            facing: -85,
+            clip: 'laugh',
+            face: 'happy',
+            look: [-92.7, 1, -3.1],
+          },
+          {
+            id: 'rider',
+            x: s.x,
+            z: s.z,
+            facing: s.facing,
+            speed: s.speed,
+            face: 'cheeky',
+          },
+        ],
+      };
+    },
+  },
 ];

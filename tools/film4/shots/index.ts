@@ -134,7 +134,6 @@ const OWN: Readonly<Record<string, Grade>> = {
   'market-row': DAY,
   walkers: DAY,
   junction: DAY,
-  square: DAY,
   bikes: { curve: '0/0 0.15/0.1 0.45/0.5 0.8/0.88 1/1', saturation: 1.2 },
   sits: { curve: '0/0 0.1/0.12 0.4/0.5 0.75/0.86 1/1', saturation: 1.12 },
 };

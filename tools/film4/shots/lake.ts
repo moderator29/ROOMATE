@@ -46,10 +46,9 @@ export const LAKE: readonly ActedShot[] = [
     stage: 'acted',
     ...PAGE,
     seconds: 3.5,
-    /* From where he and the tub come out past the sign side by side. */
-    cut: [0.9, 3.5],
+    /* Over the posts' heads: all of him, the chair clear of the sign. */
     at: (t) => {
-      const s = walk([JETTY.from, JETTY.to], 1.3, t);
+      const s = walk([JETTY.from, JETTY.to], 0.9, t, -1.7);
       const him: StillActor = {
         id: 'freeloader',
         x: s.x,
@@ -62,8 +61,8 @@ export const LAKE: readonly ActedShot[] = [
       return {
         outdoor: true,
         cam: glide(
-          { pos: [16.9, 0, 25.6], look: [12.5, 1.2, 17.4], fov: 42 },
-          { pos: [14.6, 0.25, 23.2], look: [12.3, 1.2, 19.2], fov: 42 },
+          { pos: [15.7, 1.35, 23.9], look: [12.2, 1.25, 17.6], fov: 40 },
+          { pos: [14.5, 1.3, 23.6], look: [12.3, 1.2, 19.2], fov: 40 },
           t,
           0,
           3.5,

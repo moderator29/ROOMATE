@@ -77,24 +77,6 @@ export const TOUR: readonly FilmShot[] = [
   },
   /* On the Ring Road with the Boss at the wheel, and half of the traffic in his car. */
   winter('junction', 49.5, 4.6),
-  empty(
-    'square',
-    'index',
-    'play&at=square&debug=1&hour=11.5',
-    4.6,
-    keys(
-      { t: 0, pos: [-94, 2.2, 5], look: [-82, 1.5, -9] },
-      { t: 5, pos: [-87, 1.7, -2.5], look: [-81, 1.3, -9] },
-    ),
-  ),
-  empty(
-    'reception',
-    'index',
-    'play&at=the-mend&debug=1&hour=11',
-    3.8,
-    walk(0.6, -45, 1.5, 1.6, 20),
-  ),
-  empty('ward', 'index', 'play&at=the-mend-ward&debug=1&hour=11', 3, walk(1.6, 10)),
   /* The back seat of a cab, from film 1's own set: his order, then the road ahead. */
   {
     id: 'cab',

@@ -82,4 +82,14 @@ describe('two who talk', () => {
     });
     expect(turned).toBe(false);
   });
+
+  it('finds somebody to say it to as soon as he can see him', () => {
+    const [a, b] = [at(0, 0, 0), at(0, -2, 0)];
+    play({ a, b }, 0, 0.1, () => undefined);
+    startTalking('a', VOICE, start + 0.1);
+    play({ a, b }, 0.1, 1.5, () => undefined);
+    a.facing = Math.PI;
+    play({ a, b }, 1.5, 1.6, () => undefined);
+    expect(off(a, b)).toBeLessThan(TALK_EYES.glance.yaw + 0.01);
+  });
 });

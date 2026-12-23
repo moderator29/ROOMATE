@@ -169,7 +169,8 @@ export class CastActing {
     /* His own line: he says it to somebody, until it is said. */
     const own = talkers(now).includes(id) ? lineOf(id) : null;
     if (own === null) state.telling = null;
-    else if (own.from !== state.tellingFrom) {
+    else if (own.from !== state.tellingFrom || this.inFront(self, state.telling) === null) {
+      /* A new line, or he can no longer see whom he said it to. */
       state.tellingFrom = own.from;
       state.telling = this.toldTo(id, self, state, now);
     }

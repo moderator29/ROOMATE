@@ -40,7 +40,7 @@ import { takeSheets } from './sheet.ts';
 import { FPS, shotsFrom, type FilmShot } from './shot.ts';
 import { readSlip, slipOf, writeSlip } from './slip.ts';
 import { plain, Studio, type PlainShot, type Size } from './studio.ts';
-import { Turns } from './turns.ts';
+import { FILM_TURN, Turns } from './turns.ts';
 import { faults, FFMPEG, jumps, looksOf } from './verdict.ts';
 
 const LOCK = '/tmp/roomate-render.lock';
@@ -198,7 +198,7 @@ for (const asked of every('film')) {
   films.push({ name: called, url, folder, build, shots: [...shots] });
 }
 
-const turns = new Turns({ lock: LOCK, seconds: 140, hardSeconds: 290, rest: 5 });
+const turns = new Turns({ lock: LOCK, ...FILM_TURN });
 const bad: string[] = [];
 for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
   for (const { name: called, url, folder, build, shots } of films) {

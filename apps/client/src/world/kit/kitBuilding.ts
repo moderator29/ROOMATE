@@ -592,6 +592,17 @@ function shopDoor(f: Frame, dx: number, width: number, height: number, top: numb
 /** How far out from the wall an awning hangs, metres. */
 export const AWNING_REACH_M = 1.35;
 
+/** Whether a shop has an awning, and what it takes up over the pavement, metres up from it: for the lens to keep out of. */
+export function awningOf({ shop, style, seed }: KitPlot): {
+  readonly from: number;
+  readonly to: number;
+} | null {
+  if (shop === null || style.shopfront === 'lobby' || hash2(seed, 61.9) >= style.awnings)
+    return null;
+  const to = shopHead(style) + 0.02;
+  return { from: to - 0.74, to };
+}
+
 /** A canvas awning in stripes, with its scalloped valance. */
 function awning(f: Frame, width: number, y: number): void {
   const { site, plot } = f;
@@ -873,8 +884,7 @@ function shopfront(f: Frame, ground: number, shop: KitShop): void {
       }
     }
   }
-  if (cut !== 'lobby' && hash2(plot.seed, 61.9) < style.awnings)
-    awning(f, open + 0.16, head + 0.02);
+  if (awningOf(plot) !== null) awning(f, open + 0.16, head + 0.02);
   else boardLamps(f, open, ground + 0.12);
   if (shop.banner !== undefined) banner(f, shop.banner.slot, shop.banner.side);
   /* A hanging sign out from one pilaster on some. */

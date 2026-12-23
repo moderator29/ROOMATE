@@ -286,9 +286,9 @@ function costOf(
     if (air < front) front = air;
     /* The way between them clear of the wall too, but for as near as he stands to it himself. */
     const least = Math.min(T.wall, airOf(wall, hx, hz) - 0.02);
-    for (let k = 1; k <= 3; k += 1) {
-      const t = k / 4;
-      if (airOf(wall, hx + (ex - hx) * t, hz + (ez - hz) * t) < least * t) sum += cost.wall / 3;
+    for (let k = 1; k <= 7; k += 1) {
+      const t = k / 8;
+      if (airOf(wall, hx + (ex - hx) * t, hz + (ez - hz) * t) < least * t) sum += cost.wall / 7;
     }
   }
   if (front < T.front) sum += cost.front * ((T.front - front) / T.front) ** 2;

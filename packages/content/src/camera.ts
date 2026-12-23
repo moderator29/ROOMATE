@@ -672,26 +672,26 @@ export const CAMERA_STREET = {
     step: 5,
     /** How long one step takes, in seconds, and how many it looks ahead: the turn is never faster than a step a step. */
     stepS: 0.12,
-    steps: 15,
+    steps: 18,
     /** How near it comes when no side is clear, as a share of its reach. */
     closer: 0.8,
     /** The furthest it trails him at a run, in metres along the ground: further, and he is under a sixth of the picture. */
     furthest: 4.9,
     /** How long the lens takes to settle where it is going, in milliseconds. */
-    settleMs: 480,
+    settleMs: 400,
     /** What it keeps between itself and a shop's front (past the awnings), and the least it stands off any wall, in metres. */
     front: 1.9,
     wall: 0.7,
     /** Nearer to the lens itself than this, in metres, a post is as good as in it. */
     touch: 0.3,
     /** Slower than this he stands, in metres a second, and the lens with him, unless where it is costs more than this. */
-    stands: { pace: 0.6, cost: 1.1 },
+    stands: { pace: 0.6, cost: 1.8 },
     /** What each thing costs, weighed against the others: him covered, the picture covered, a front too near, a post at the lens, standing aside, moving, coming closer. */
     cost: {
-      him: 6,
-      picture: 1.2,
+      him: 10,
+      picture: 0.8,
       front: 1.5,
-      wall: 12,
+      wall: 40,
       touch: 2,
       aside: 0.12,
       move: 0.05,

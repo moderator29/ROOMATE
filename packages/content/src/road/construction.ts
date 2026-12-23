@@ -207,8 +207,12 @@ export const STREETLIGHT = {
  * than moved, so the rhythm never breaks.
  */
 export const FURNITURE_LINE = {
-  /** Metres from the kerb face to the line the furniture stands on (on the verge where there is one). */
-  zoneOffset: 0.55,
+  /**
+   * Metres from the kerb face to the line everything upright stands on (on
+   * the verge where there is one): against the kerbstone's back, so the whole
+   * footway behind it is the walkers' and nothing thin crosses who is on it.
+   */
+  zoneOffset: 0.36,
   /** One slot every so many metres, the same on both kerbs so they line up. */
   rhythm: { main: 15, commercial: 12, market: 6, residential: 14, side: 11, gated: 10 },
   /**
@@ -303,13 +307,14 @@ export const STREET_KIT = {
   /** Bollards stand this far past each end of a dropped kerb's ramp. */
   bollardPastRamp: 0.35,
   /** How far in from the kerbstone a bollard and a crossing's bin stand, metres: out of the clear lane. */
-  bollardInM: 0.12,
+  bollardInM: 0.06,
   crossingBinInM: 0.25,
   cabinet: { width: 0.9, depth: 0.35, height: 1.25 },
   hydrant: { radius: 0.12, height: 0.75 },
   hoops: { count: 3, gap: 0.8, radius: 0.4, tube: 0.025 },
-  /** The post's height and radius, the face across, and how far each plate stands off the post's middle. */
-  sign: { pole: 2.4, poleR: 0.03, face: 0.6, clearM: 0.034 },
-  treePit: { size: 1.2 },
+  /** Over the heads of whoever walks and of the lens behind him. The post's height and radius, the face across, and how far each plate stands off the post's middle. */
+  sign: { pole: 3.1, poleR: 0.03, face: 0.6, clearM: 0.034 },
+  /** A pit runs along the kerb and reaches in from it: its length, how deep, and how far in its middle lies. */
+  treePit: { size: 1.2, deep: 0.8, inM: 0.33 },
   tree: { trunkHeight: 2.6, trunkRadius: 0.09, crown: 2.2, crownHeight: 4.2 },
 } as const;

@@ -21,9 +21,11 @@ import {
 } from '@roomate/content';
 import { plantObstacles, type Bounds } from '@roomate/world';
 import { solidBox, type SolidBox } from '../scene/camera/clearance.ts';
+import { AWNING_REACH_M, awningOf, type KitPlot } from './kit/kitBuilding.ts';
+import { MARKET_ROW_KIT_PLAN } from './marketRow.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
 import { marketRowFrontage, marketRowPlanting, marketRowRoads } from './marketRowSolid.ts';
-import { districtDoors } from './road/doors.ts';
+import { furnitureDoors } from './road/doors.ts';
 import { streetPieces, type StreetPiece } from './road/furnish.ts';
 import { signalPoles, type SignalPole } from './road/signalPoles.ts';
 import { streetlightSpots } from './road/streetlights.ts';
@@ -164,12 +166,11 @@ function plantBoxes(): readonly SolidBox[] {
 
 function stopBoxes({ x, z }: { readonly x: number; readonly z: number }): readonly SolidBox[] {
   const { pole, poleHeight, panel, panelY, flag, flagY } = KERB_POST;
-  const across = (wide: number, tall: number, y: number): SolidBox =>
-    solidBox(x, z, 0.04, wide / 2, 0, y - tall / 2, y + tall / 2);
   return [
     solidBox(x, z, pole, pole, 0, 0, poleHeight),
-    across(panel.width, panel.height, panelY),
-    across(flag, flag, flagY),
+    /* The panel runs along the kerb, the flag stands across it. */
+    solidBox(x, z, panel.width / 2, 0.04, 0, panelY - panel.height / 2, panelY + panel.height / 2),
+    solidBox(x, z, 0.04, flag / 2, 0, flagY - flag / 2, flagY + flag / 2),
   ];
 }
 
@@ -178,13 +179,31 @@ const PUT_OUT_TOP_M = 1.2;
 /** Under a parasol there is nothing, and its top is over the lens: the pole. */
 const PARASOL = { half: 0.03, top: 2.4 } as const;
 
+/** The shops' awnings hang at the height the lens goes by at. */
+function awningBoxes(plot: KitPlot): readonly SolidBox[] {
+  const hung = awningOf(plot);
+  if (hung === null) return [];
+  const out = plot.depth / 2 + AWNING_REACH_M / 2;
+  return [
+    solidBox(
+      plot.x + Math.sin(plot.out) * out,
+      plot.z + Math.cos(plot.out) * out,
+      plot.width / 2,
+      AWNING_REACH_M / 2,
+      plot.out,
+      hung.from,
+      G + hung.to,
+    ),
+  ];
+}
+
 let made: readonly SolidBox[] | null = null;
 
 /** All of it but the cars. Worked out the first time the street is opened, and kept. */
 export function marketRowStanding(): readonly SolidBox[] {
   if (made !== null) return made;
   const roads = marketRowRoads();
-  const doors = districtDoors(MARKET_ROW_LAYOUT);
+  const doors = furnitureDoors(MARKET_ROW_LAYOUT);
   const { square } = MARKET_ROW_LAYOUT;
   const frontage = marketRowFrontage();
   made = [
@@ -196,6 +215,7 @@ export function marketRowStanding(): readonly SolidBox[] {
     ...streetPieces(roads, doors).flatMap(pieceBoxes),
     ...LOOP_ROUTE.stops.flatMap(stopBoxes),
     ...plantBoxes(),
+    ...MARKET_ROW_KIT_PLAN.plots.flatMap(awningBoxes),
     ...frontage.blocks.map((block) => bounds(block, PUT_OUT_TOP_M)),
     ...frontage.built
       .filter(({ kind }) => kind === 'parasol' || kind === 'heater')

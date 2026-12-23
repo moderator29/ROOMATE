@@ -690,6 +690,15 @@ const BAG: FilmShot = {
     stage: {
       cast: [...HOME_CREW, actor('gymbro', 2.95, OUT_OF_ROOM, 305, { face: 'deadpan' })],
       food: [BAG_SEAT],
+      /* The fire, on the two faces turned to it. */
+      light: {
+        face: {
+          from: [0.7, 0.8, 3.2],
+          color: '#ffc08a',
+          strength: 0.8,
+          who: ['gymbro', 'techbro'],
+        },
+      },
     },
     /* What he sees first, and then him, seeing it. */
     /* In he comes, and stops where he sees it. */

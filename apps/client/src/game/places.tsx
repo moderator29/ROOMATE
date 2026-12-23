@@ -58,13 +58,20 @@ const STREET_PARTS: readonly (() => Promise<unknown>)[] = [
 /**
  * Gets the street ready ahead of the front door: what stands on it is
  * worked out one piece at a time while he stands still, then its code is
- * fetched a part at a time. All at once it was a stall in the middle of the player's first
+ * fetched a part at a time, then its leaves and facades are painted. All at once it was a stall in the middle of the player's first
  * walk. A failure is met at the door, and so is a player who gets there first.
  */
 export function warmStreet(): () => void {
   let cancel = (): void => undefined;
   let gone = false;
-  const steps = [...MARKET_ROW_STEPS, ...STREET_PARTS];
+  const steps: (() => unknown)[] = [
+    ...MARKET_ROW_STEPS,
+    ...STREET_PARTS,
+    async () => {
+      const { STREET_PAINT } = await import('../world/streetPaint.ts');
+      steps.push(...STREET_PAINT);
+    },
+  ];
   const next = (at: number): void => {
     const step = steps[at];
     if (gone || step === undefined) return;

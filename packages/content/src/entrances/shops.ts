@@ -1,6 +1,6 @@
 /** Food and shops. Pictures: `tools/render/thresholds/entrances/shops.py`. */
 
-import { FORKYARD_PLACE, MARKET_BUILDING } from '../city/places.js';
+import { CORNER_SHOP, FORKYARD_PLACE, MARKET_BUILDING } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const SHOPS_ENTRANCES = {
@@ -19,6 +19,14 @@ export const SHOPS_ENTRANCES = {
     leaves: 1,
     opens: 'swing',
     ground: '#7a5b4c',
+  },
+  /** The last shop still open: a narrow house between shut ones, one bright window, late evening. */
+  'late-shelf': {
+    place: CORNER_SHOP,
+    opening: { x: 0.3886, y: 0.5013, width: 0.0742, height: 0.2778 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#392924',
   },
   /** Nobody's name on it: what a shop, a club or a showroom borrows until its own is drawn. */
   shopfront: {

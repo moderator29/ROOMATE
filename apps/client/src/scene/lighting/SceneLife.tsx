@@ -16,6 +16,8 @@ import {
   BufferGeometry,
   CatmullRomCurve3,
   type Color,
+  DataTexture,
+  LinearFilter,
   type Mesh,
   type MeshBasicMaterial,
   type Points,
@@ -30,6 +32,22 @@ export interface SceneLifeProps {
   readonly steamAt?: readonly [number, number, number] | undefined;
   /** The middle of a window, where dust turns in the light. */
   readonly motesAt?: readonly [number, number, number] | undefined;
+}
+
+/** A grain of dust is a soft round speck, not the square a bare point is drawn as. */
+const SPECK = speck(16);
+
+function speck(size: number): DataTexture {
+  const pixels = new Uint8Array(size * size * 4).fill(255);
+  for (let i = 0; i < size * size; i += 1) {
+    const x = ((i % size) + 0.5) / size - 0.5;
+    const y = (Math.floor(i / size) + 0.5) / size - 0.5;
+    pixels[i * 4 + 3] = Math.round(255 * Math.max(0, 1 - 2 * Math.hypot(x, y)) ** 2);
+  }
+  const texture = new DataTexture(pixels, size, size);
+  texture.magFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 /**
@@ -145,6 +163,7 @@ export function SceneLife({ steamAt, motesAt }: SceneLifeProps): React.JSX.Eleme
         <points ref={motes} geometry={moteGeometry} position={[motesAt[0], motesAt[1], motesAt[2]]}>
           <pointsMaterial
             size={0.022}
+            map={SPECK}
             color={PROPS.glowWarm}
             transparent
             opacity={0.5}

@@ -14,13 +14,13 @@ const WINDOW = { x: -18.32, y: 10.95, z: 16.65 } as const;
 const GLASS = { x: 11.3, y: 1.5 } as const;
 
 /** High over the west end, the long avenue ahead: held, then down it to his house. */
-const HIGH = { pos: [-236, 94, 24], look: [40, 18, 4], fov: 48 } as const;
+const HIGH = { pos: [-214, 72, 24], look: [40, 15, -4], fov: 48 } as const;
 
 const DOWN: readonly Waypoint[] = [
   { t: 0, ...HIGH },
-  { t: 3.4, pos: [-226, 90, 24], look: [40, 18, 4], fov: 48 },
-  { t: 6.6, pos: [-160, 60, 24.5], look: [20, 12, 10], fov: 50 },
-  { t: 9.4, pos: [-92, 29, 25], look: [-4, 9, 15], fov: 52 },
+  { t: 3.4, pos: [-206, 69, 24], look: [40, 15, -4], fov: 48 },
+  { t: 6.6, pos: [-152, 50, 24.5], look: [20, 12, 6], fov: 50 },
+  { t: 9.4, pos: [-90, 27, 25], look: [-4, 9, 15], fov: 52 },
   { t: 11.6, pos: [-48, 15.5, 25.6], look: [-12, 9.6, 16], fov: 52 },
   { t: 13.3, pos: [-23.4, 11.3, 23.4], look: [-17.6, 10.8, 14], fov: 50 },
   { t: 14.6, pos: [WINDOW.x, WINDOW.y, WINDOW.z + 1.1], look: [WINDOW.x, WINDOW.y, 8], fov: 46 },
@@ -31,7 +31,7 @@ const UP: readonly Waypoint[] = [
   { t: 1.7, pos: [-22.6, 11.5, 23.4], look: [-17.8, 10.8, 14], fov: 50 },
   { t: 3.8, pos: [-52, 17, 25.6], look: [-12, 9.6, 16], fov: 52 },
   { t: 6.4, pos: [-112, 40, 25], look: [6, 11, 13], fov: 52 },
-  { t: 9, pos: [-196, 77, 24.2], look: [32, 16, 7], fov: 50 },
+  { t: 9, pos: [-180, 63, 24.2], look: [32, 14, 1], fov: 50 },
   { t: 11.5, ...HIGH },
 ];
 
@@ -63,6 +63,8 @@ export const FLIGHTS: readonly ActedShot[] = [
     page: 'index.html',
     query: STREET(9),
     seconds: 14.6,
+    /* The snow lies and the light has settled before the lens opens. */
+    lead: 6,
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
   },
   {
@@ -77,10 +79,10 @@ export const FLIGHTS: readonly ActedShot[] = [
       food: BREAKFAST,
       cam: flight(
         [
-          { t: 0, pos: [GLASS.x, GLASS.y, 0.16], look: [10.9, 1, 5], fov: 42 },
-          { t: 2.6, pos: [10.7, 1.45, 0.9], look: [7.9, 0.85, 3.5], fov: 44 },
-          { t: 5.2, pos: [10, 1.4, 1.75], look: [7.4, 0.8, 3.5], fov: 44 },
-          { t: 8.4, pos: [9.75, 1.36, 2], look: [7.45, 0.85, 3.7], fov: 40 },
+          { t: 0, pos: [GLASS.x, GLASS.y, 0.16], look: [10.9, 0.86, 5], fov: 42 },
+          { t: 2.6, pos: [10.7, 1.45, 0.9], look: [7.9, 0.72, 3.5], fov: 42 },
+          { t: 5.2, pos: [10, 1.4, 1.75], look: [7.4, 0.7, 3.5], fov: 42 },
+          { t: 8.4, pos: [9.75, 1.36, 2], look: [7.45, 0.8, 3.7], fov: 40 },
         ],
         t,
       ),
@@ -106,9 +108,10 @@ export const FLIGHTS: readonly ActedShot[] = [
     stage: 'acted',
     page: 'stills.html',
     query: `set=flat&hour=0.2&${FLAT}`,
-    seconds: 4.4,
+    seconds: 5.8,
+    /* On him until he has said it in his sleep; then out. */
     at: (t) => {
-      const u = ease(t, -1.4, 4.4);
+      const u = ease(t, 2.1, 5.8);
       const { actor, chair } = sitting(
         { x: 7.66, y: 0, z: 4.07, turn: 152 },
         { id: 'freeloader', clip: 'seated-doze', face: 'asleep' },
@@ -118,7 +121,7 @@ export const FLIGHTS: readonly ActedShot[] = [
         food: BREAKFAST,
         cam: {
           pos: [mix(9.3, GLASS.x, u), mix(1.25, GLASS.y, u), mix(2.3, 0.16, u)],
-          look: [mix(7.6, 10.9, u), mix(0.72, 1, u), mix(3.9, 5, u)],
+          look: [mix(7.6, 10.9, u), mix(0.72, 0.86, u), mix(3.9, 5, u)],
           fov: 42,
         },
         chair: { ...chair, lit: { power: 22, color: '#ffd9a0', height: 3.6 } },
@@ -137,6 +140,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     page: 'index.html',
     query: STREET(0.3),
     seconds: 11.5,
+    lead: 6,
     at: (t) => ({ outdoor: true, cam: flight(UP, t), cast: [] }),
   },
 ];

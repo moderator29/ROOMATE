@@ -1,9 +1,9 @@
-/** Row seven: a stranger at the window, him in the middle, and the chair with the aisle seat to itself. */
+/** Row five: a stranger at the window, him in the middle, and the chair with the aisle seat to itself. */
 
 import { ease, glide, type ActedShot } from '../shot.ts';
 
 /** The row, and how far ahead of its line a sitter's hips are. */
-const ROW_Z = -6.88;
+const ROW_Z = -5.12;
 const SAT_Z = ROW_Z + 0.34;
 const CUSHION_Y = 0.15;
 const AISLE_X = 0.65;

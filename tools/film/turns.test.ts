@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { Turns } from './turns.ts';
+import { FILM_TURN, turnIsOver, Turns } from './turns.ts';
 
 const free = (lock: string): boolean => {
   try {
@@ -29,4 +29,12 @@ it('keeps a young turn for the next shot and gives an old one back', async () =>
     await turns.give();
     rmSync(dir, { recursive: true });
   }
+});
+
+it('ends a turn before a frame that may not fit into three minutes', () => {
+  expect(FILM_TURN.hardSeconds).toBeLessThan(180);
+  expect(turnIsOver(150, [2, 3, 2], FILM_TURN)).toBe(false);
+  expect(turnIsOver(171, [2, 3, 2], FILM_TURN)).toBe(true);
+  /* The street's first large frame takes half a minute: the next may too. */
+  expect(turnIsOver(150, [2, 30, 2], FILM_TURN)).toBe(true);
 });

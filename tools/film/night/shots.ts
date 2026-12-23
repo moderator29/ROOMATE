@@ -100,9 +100,10 @@ const AT_PHONE = [-12.4, 1.0, 0] as const;
  * where the Night Owl would have stood.
  */
 const PALS = [
-  actor('billpayer', -9.0, -1.42, 288, { face: 'deadpan', look: AT_PHONE }),
-  actor('gymbro', -9.6, -0.86, 262, { face: 'giggle', look: AT_PHONE }),
-  actor('boss', -9.1, -0.28, 276, { face: 'cheeky', look: AT_PHONE }),
+  actor('billpayer', -9.7, -1.2, 282, { face: 'deadpan', look: AT_PHONE }),
+  /* At the back, where his arms go up over everybody and across nobody. */
+  actor('gymbro', -8.95, -0.92, 272, { face: 'giggle', look: AT_PHONE }),
+  actor('boss', -9.25, -0.3, 276, { face: 'cheeky', look: AT_PHONE }),
   actor('freeloader', -9.3, 0.38, 258, {
     face: 'happy',
     look: AT_PHONE,
@@ -193,7 +194,7 @@ const PHOTO: FilmShot = {
     cuts: [
       { t: 0, from: PHONE_LENS },
       { t: 2.7, from: lens([-11.3, 1.0, -0.6], [-9.2, 0.85, -0.15], 34) },
-      { t: 4.9, from: lens([-11.7, 0.98, -0.35], [-9.6, 0.86, -0.86], 32) },
+      { t: 4.9, from: lens([-11.5, 1.05, -0.45], [-8.95, 0.92, -0.92], 30) },
     ],
   }),
 };
@@ -315,7 +316,11 @@ const ROPE: FilmShot = {
           face: 'happy',
         }),
       ],
-      light: { fill: 12 },
+      light: {
+        fill: 12,
+        /* The lit shop window along the street, on the one it leaves dark. */
+        face: { from: [-82, 1.8, -33.5], color: '#e8ecf6', strength: 4, who: ['boss'] },
+      },
     },
     said: [
       { id: 'F2-20', t: 0.9 },

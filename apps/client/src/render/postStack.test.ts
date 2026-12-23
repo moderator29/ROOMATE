@@ -9,7 +9,9 @@ import { PostStack } from './PostStack.tsx';
 /* The library's one behaviour that matters here: a disposed composer has no passes left to draw. */
 const made = vi.hoisted((): { passes: unknown[]; disposed: boolean; rendered: number }[] => []);
 vi.mock('postprocessing', () => {
-  class Part {}
+  class Part {
+    clearPass = { enabled: true };
+  }
   class Glow {
     luminancePass = {
       fullscreenMaterial: { fragmentShader: 'vec4 texel=texture2D(inputBuffer,vUv);' },
@@ -19,6 +21,8 @@ vi.mock('postprocessing', () => {
     passes: unknown[] = [];
     disposed = false;
     rendered = 0;
+    inputBuffer = {};
+    outputBuffer = {};
     constructor() {
       made.push(this);
     }

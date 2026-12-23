@@ -39,7 +39,6 @@ import {
   HueSaturationEffect,
   LUT3DEffect,
   type LuminanceMaterial,
-  RenderPass,
   SMAAEffect,
   SMAAPreset,
   ToneMappingEffect,
@@ -50,6 +49,7 @@ import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
 import { readGoodPixels } from './goodPixels.ts';
+import { FreshEffectPass, keepNoDepth, ScenePass } from './tilePasses.ts';
 import { drawingHeld } from '../perf/worldLoad.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 
@@ -113,7 +113,7 @@ export function PostStack({
       frameBufferType: HalfFloatType,
       multisampling: Math.min(postSamples, gl.capabilities.maxSamples),
     });
-    made.addPass(new RenderPass(scene, camera));
+    made.addPass(new ScenePass(scene, camera));
     if (Occlusion !== null) {
       const ao = new Occlusion(scene, camera);
       ao.configuration.aoRadius = POST_FX.aoRadius;
@@ -151,7 +151,12 @@ export function PostStack({
       }),
       ...(edgeFilter ? [new SMAAEffect({ preset: SMAAPreset.MEDIUM })] : []),
     ];
-    made.addPass(new EffectPass(camera, ...effects));
+    made.addPass(
+      sky === undefined
+        ? new FreshEffectPass(camera, ...effects)
+        : new EffectPass(camera, ...effects),
+    );
+    keepNoDepth(made);
     const { width, height } = get().size;
     made.setSize(width, height);
     composer.current = made;

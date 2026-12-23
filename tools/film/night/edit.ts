@@ -119,14 +119,15 @@ export const EDIT: FilmEdit = {
       shot: 'map',
       from: 6.4,
       to: 9.2,
-      phoneOver: LEFT_BEHIND,
+      /* On the names of the houses, close enough to read on a phone. */
+      phoneOver: { ...LEFT_BEHIND, high: 1.55, middle: [0.6, 0.66] },
       sounds: [bed('tone-night', -16), at(0.7, 'tap-on', -10), at(2, 'tap-on', -10)],
     },
     {
       shot: 'map',
       from: 10.6,
       to: 13.8,
-      phoneOver: LEFT_BEHIND,
+      phoneOver: { ...LEFT_BEHIND, high: [1.55, 1.4], middle: [0.66, 0.42] },
       sounds: [
         bed('tone-night-city', -12),
         at(0.3, 'tap-on', -10),
@@ -144,7 +145,7 @@ export const EDIT: FilmEdit = {
       shot: 'no-taxis',
       from: 6.4,
       to: 9,
-      phoneOver: { shot: 'afters', at: 4.6 },
+      phoneOver: { shot: 'afters', at: 4.6, high: [1.5, 1.7], middle: 0.65 },
       sounds: [bed('tone-room', -18), at(2.2, 'tap-on', -10)],
     },
     {

@@ -28,6 +28,7 @@ import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@r
 import { playSound } from '../audio/index.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
+import { useProfile } from '../state/profile.ts';
 import {
   doorObjectAngle,
   doorways,
@@ -77,7 +78,11 @@ export function AutoDoors({
   focusRef,
 }: AutoDoorsProps): React.JSX.Element {
   const list = useMemo(() => doorways(walls, objects, cut), [walls, objects, cut]);
-  const front = useMemo(() => objects.filter(opensOnApproach), [objects]);
+  const who = useProfile((state) => state.characterId);
+  const front = useMemo(
+    () => objects.filter((object) => opensOnApproach(object, who)),
+    [objects, who],
+  );
   const scene = useThree((state) => state.scene);
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());

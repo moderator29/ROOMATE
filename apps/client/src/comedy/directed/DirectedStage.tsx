@@ -333,7 +333,7 @@ function Doors({
       if (leaf === undefined) continue;
       const door = objects.find((object) => object.id === cue.objectId && object.kind === 'door');
       if (container !== undefined) leaf.rotation.y = open * container.swingDegrees * DEG;
-      else if (door !== undefined && (open > 0 || !opensOnApproach(door))) {
+      else if (door !== undefined && (open > 0 || !opensOnApproach(door, null))) {
         /* A flat's door on its cue, held off whoever stands in its swing. */
         const side = inwardSide(door);
         const angle = Math.abs(doorObjectAngle(door, open));

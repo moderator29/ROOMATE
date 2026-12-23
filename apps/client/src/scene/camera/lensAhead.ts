@@ -76,11 +76,12 @@ export function lookAhead(
   wanted: number,
   others: Iterable<{ x: number; z: number }>,
 ): void {
-  const { broad, near, hidden, turn, visible, route, person, stray, change, own, metres } =
+  const { broad, leaves, near, hidden, turn, visible, route, person, stray, change, own, metres } =
     CAMERA_FOLLOW.ahead;
   /* What is cheap to know first: a spot that is no better by that is not looked at further. */
   const cost = (x: number, z: number, best: number): number => {
-    const least = Math.min(apart(x, z, him.x, him.z), apart(x, z, soon.x, soon.z));
+    /* By the time it is there he has gone on: how near he is now counts less. */
+    const least = Math.min(apart(x, z, him.x, him.z) + leaves, apart(x, z, soon.x, soon.z));
     const way = Math.atan2(soon.x - x, soon.z - z) / DEG;
     const off = Math.abs(((((way - looks + 180) % 360) + 360) % 360) - 180);
     let sum = near * Math.max(0, metres - least) + turn * Math.max(0, off - visible);

@@ -946,7 +946,8 @@ export const CAMERA_FOLLOW = {
     visible: 18,
     /** No way to it at all but through him, who is this broad to the lens, in metres from his middle. */
     route: 0.8,
-    broad: 0.45,
+    broad: 0.6,
+    leaves: 0.5,
     /** Somebody within `wide` metres of the line to him. */
     person: 0.25,
     wide: 0.32,

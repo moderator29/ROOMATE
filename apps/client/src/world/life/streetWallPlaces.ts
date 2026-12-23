@@ -2,7 +2,7 @@
 
 import type { CrowdBlock, CrowdGround } from '@roomate/sim';
 import { facingRadians, type Bounds, type DistrictLayout } from '@roomate/world';
-import { districtDoors } from '../road/doors.ts';
+import { furnitureDoors } from '../road/doors.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { streetPieces } from '../road/furnish.ts';
 import type { PedCrossing } from '../road/pedCrossings.ts';
@@ -42,7 +42,7 @@ export function pavementNow(
   const roads = districtRoads(layout);
   return {
     slices: pavementSlices(layout, roads),
-    things: streetPieces(roads, districtDoors(layout)).map(({ at, kind }) => ({
+    things: streetPieces(roads, furnitureDoors(layout)).map(({ at, kind }) => ({
       ...at,
       radius: kind === 'bollard' ? BOLLARD_M : PIECE_M,
     })),

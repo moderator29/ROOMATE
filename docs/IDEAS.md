@@ -2852,3 +2852,23 @@ Round two (22 December 2026, lane `d22-goods`):
 1. **The other player sits down in the flat too.** In public rooms the room's `holds` say who is in which seat, and he is drawn in it. In the flat the game never asks for one, so a second player stands beside the sofa on your screen. The flat's own claim (`claimSeat` in `localGame.ts`) would have to be sent: the piece he is on, which place on it, the verb (sitting or lying), and the thing he is working at where that is another piece (the table, from chair 3); then the same hold drives the same frame. Until then he is drawn standing, never on the floor. Medium.
 2. **"Budge up."** With every place on the sofa taken, a press asks the nearest sitter to move, and he does or he does not, by temperament. Turns "Seat taken" into a joke. Small.
 3. **His chair.** Each roommate has one dining chair he believes is his, and says so when somebody else is in it. Small.
+
+## The train's picture (23 December 2026, lane `t23-smooth`)
+
+The five dearest things in the ride's dearest frame, 636 thousand triangles (`pnpm perf:late --places train --largest`):
+
+1. **Trees and fence along the line, 224 thousand.** Nearly all of it is tree crowns of 320 triangles each, out to 900 metres. A plainer crown beyond 135 metres should save over 100 thousand for one more draw. Small.
+2. **Raccoons in full, 164 thousand:** 82 in the picture and 82 again in the sun's shadow picture. A lighter body for the shadow alone should save about 40. Medium, and it would serve every place with a sun.
+3. **The station, 116 thousand:** 83 in the picture, 33 in the shadow. Only what stands near the platform needs a shadow. Small.
+4. **The train's inside, 99 thousand,** two cars whole. The hand straps are over a quarter of a whole car. Small.
+5. **The crowd on the platform, 9 thousand.** Leave it.
+
+And for the household: **the first jobs of the morning are few.** The laptop is the opening job a third of the time, so many mornings open alike. More things to be found doing, weighted by who it is and the hour. Small.
+
+## Seats (23 December 2026, lane `t23-seats`)
+
+1. **The other player sits down in the flat too.** In public rooms the room's `holds` say who is in which seat, and he is drawn in it. In the flat the game never asks for one, so a second player stands beside the sofa on your screen. The flat's own claim (`claimSeat` in `localGame.ts`) would have to be sent: the piece he is on, which place on it, the verb (sitting or lying), and the thing he is working at where that is another piece (the table, from chair 3); then the same hold drives the same frame. Until then he is drawn standing, never on the floor. Medium.
+2. **"Budge up."** With every place on the sofa taken, a press asks the nearest sitter to move, and he does or he does not, by temperament. Turns "Seat taken" into a joke. Small.
+3. **His chair.** Each roommate has one dining chair he believes is his, and says so when somebody else is in it. Small.
+
+And from the street that day: **other sheets as wide as a district** (the station's and Leafy Lane's 1,400 metres, the night quarter's 560, the airport's far ground) can cover what lies just above them as Market Row's did; `wideGround` is there for them. **The hard edge at the crossing** by -50, 24: the lane has wheel tracks and slush and the crossing none, and they meet in a straight line. Both small.

@@ -80,10 +80,12 @@
 
 /* One column: the same width, flush with the screen's edge, nearest first. */
 .column .item {
+  --across: calc(var(--beside) * (100% + var(--s-1)));
+
   left: var(--column-edge, 0);
   justify-content: flex-start;
   width: 144px;
-  transform: translate(-100%, calc(-50% + var(--y)));
+  transform: translate(calc(-100% - var(--across)), calc(-50% + var(--y)));
   animation-name: climb;
 }
 
@@ -93,7 +95,7 @@
 
 :global(html[data-stick='right']) .column .item {
   left: calc(var(--column-edge, 0px) * -1);
-  transform: translate(0, calc(-50% + var(--y)));
+  transform: translate(var(--across), calc(-50% + var(--y)));
 }
 
 /* Back into the key they came from, all together. */

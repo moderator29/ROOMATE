@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useThumb } from '../../input/thumb.ts';
+import { useWalking } from '../../input/walking.ts';
 import { useInputHold } from '../../input/useInputHold.ts';
 import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
@@ -318,7 +318,7 @@ export function DayRecap({ onLeave }: DayRecapProps): React.JSX.Element | null {
   }, [pending?.day]);
 
   /* The recap covers the flat: nobody walks under it, and it stops nobody in mid-step. */
-  const walking = useThumb((s) => s.walking);
+  const walking = useWalking((s) => s.walking);
   useInputHold(pending !== null && !walking);
   if (pending === null || walking) return null;
 

@@ -24,6 +24,7 @@ import {
 } from '@roomate/world';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
+import { furnitureDoors } from './road/doors.ts';
 import { frontSteps, withSteps } from './road/frontSteps.ts';
 import { districtRoads } from './road/districtRoads.ts';
 import { pedCrossings } from './road/pedCrossings.ts';
@@ -107,7 +108,7 @@ const LENS_ROOM_M = 7;
  * kit's hoops (`frontage/plan.ts`). Worked out once, like the layout.
  */
 export const marketRowFrontage = once((): FrontagePlan => {
-  const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));
+  const doors = furnitureDoors(MARKET_ROW_LAYOUT);
   const waits = pedCrossings(marketRowRoads()).flatMap(({ a, b }) => [a, b]);
   const served = MARKET_ROW_LAYOUT.buildings
     .filter(({ place }) => servesOutside(place))

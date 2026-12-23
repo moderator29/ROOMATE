@@ -19,7 +19,8 @@ import { isTyping } from './typing.ts';
 import { KeyMachine } from './keys.ts';
 import { connectedPads, PadMachine } from './gamepad.ts';
 import { STICK_REST, type StickVector } from './stick.ts';
-import { inputSuspended, installInputLifecycle, onRest } from './lifecycle.ts';
+import { inputSuspended, installInputLifecycle, onFreed, onRest } from './lifecycle.ts';
+import { heldToWalk } from './walking.ts';
 import { playerTurn } from './orbitGesture.ts';
 import { driveNow, type InputDevice } from './drive.ts';
 import { perfStats } from '../perf/stats.ts';
@@ -133,9 +134,11 @@ export function useInput(): InputSource {
       // A name or a chat line keeps its letters: W, A, S and D are words there.
       // Arrow keys scroll the page otherwise, and the game screen never scrolls.
       if (keys.press(e, isTyping(e.target) || inputSuspended())) e.preventDefault();
+      heldToWalk('keys', keys.held);
     };
     const up = (e: KeyboardEvent): void => {
       keys.release(e);
+      heldToWalk('keys', keys.held);
     };
     const uninstall = installInputLifecycle(window, document);
     const stopRest = onRest((reason) => {
@@ -143,9 +146,16 @@ export function useInput(): InputSource {
       if (reason !== 'fingers-up') {
         stick.current = STICK_REST;
         perfStats.stickPush = 0;
-        keys.clear();
+        if (reason === 'overlay') keys.setAside();
+        else keys.clear();
+        heldToWalk('keys', false);
         pad.reset();
       }
+    });
+
+    /* A key still down when the card goes walks him on, as a thumb does. */
+    const stopFreed = onFreed(() => {
+      if (keys.takeUp()) heldToWalk('keys', true);
     });
 
     window.addEventListener('keydown', down);
@@ -153,6 +163,8 @@ export function useInput(): InputSource {
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      heldToWalk('keys', false);
+      stopFreed();
       stopRest();
       uninstall();
     };

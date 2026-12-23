@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { holdsSim, simHeldNow, usePause } from './pause.ts';
-import { useThumb } from '../input/thumb.ts';
+import { useWalking } from '../input/walking.ts';
 import { useDayRecap, type DaySummary } from './dayRecap.ts';
 
 const DAY: DaySummary = {
@@ -57,9 +57,9 @@ describe('pause', () => {
 
   it('holds nothing for a recap that is waiting for his thumb', () => {
     useDayRecap.setState({ pending: DAY });
-    useThumb.setState({ walking: true });
+    useWalking.setState({ walking: true });
     expect(simHeldNow()).toBe(false);
-    useThumb.setState({ walking: false });
+    useWalking.setState({ walking: false });
     expect(simHeldNow()).toBe(true);
   });
 });

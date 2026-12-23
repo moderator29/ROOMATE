@@ -45,6 +45,19 @@ export const PLACEMENT = {
   turns: [0, 90, 180, 270],
 } as const;
 
+/** Furniture on legs or open underneath: a rug may lie under it, as in any home. */
+export const OVER_A_RUG: readonly ObjectKind[] = [
+  'table',
+  'coffee-table',
+  'chair',
+  'armchair',
+  'stool',
+  'bar-stool',
+  'sofa',
+  'bed',
+  'desk',
+];
+
 export interface PlaceableDef {
   /** The catalogue or shop id. Placeables are not a second catalogue. */
   readonly itemId: string;

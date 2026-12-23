@@ -13,7 +13,11 @@ Lane `t22-world` (23 December): the homes and the public rooms.
 - [ ] The ways still under their numbers (`WAYS`, `tools/rooms/measure-ways.ts`), Number 14's stairs, the Mend's queue, 84 dead ends
 - [ ] The five places, Keyhole first
 
-Lane `d22-still` (23 December): nothing built or sent in one lump while he walks. Check: `pnpm perf:walk --place <flat|row|shop|lobby|airport|beach>` (no shader after the door, 6 MB a frame at most).
+Lane `d21-upright` (23 December): cards and the hands that walk.
+
+- [x] No card opens on a walking thumb or a held key; what is still held walks on when it goes (`apps/client/src/input/walking.ts`)
+- [ ] The same for a gamepad: `heldToWalk('pad', ...)` from its stick, let go when the pad is unplugged, taken up when a card has gone
+      Lane `d22-still` (23 December): nothing built or sent in one lump while he walks. Check: `pnpm perf:walk --place <flat|row|shop|lobby|airport|beach>` (no shader after the door, 6 MB a frame at most).
 
 - [x] A passer-by is never drawn in his file's own material: one shader and a 4.2 MB picture less for each new kind (`CrowdNear.tsx`)
 - [x] Still shadows have every shader before the door opens (`StillShadows.ts`); Market Row went from 3 shaders after the door to 0 in a 64 s walk

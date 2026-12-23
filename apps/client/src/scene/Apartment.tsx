@@ -953,6 +953,7 @@ const WholeInterior = memo(function WholeInterior({
         <Scenery
           objects={brought}
           among={props}
+          behindDoors={behindDoors}
           structure={NOTHING}
           swap={swap}
           shaded={apartment.light !== undefined}

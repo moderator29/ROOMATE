@@ -213,7 +213,7 @@ export interface SceneryProps {
    * The pieces he cannot see from where he comes in: on the first load their
    * models come a moment after him. Everything else is there when his door opens.
    */
-  readonly behindDoors?: BehindDoors;
+  readonly behindDoors?: BehindDoors | undefined;
 }
 
 interface BehindDoors {

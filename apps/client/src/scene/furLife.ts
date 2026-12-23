@@ -251,6 +251,16 @@ export function shadeInside(shader: { fragmentShader: string }): void {
   );
 }
 
+/** Finds a body's tail and ears ahead of `installFur`, which then finds them known. */
+export function measureFur(root: Object3D): void {
+  root.traverse((node) => {
+    if (!(node instanceof SkinnedMesh)) return;
+    const child: SkinnedMesh = node as SkinnedMesh;
+    const hips = bindPlace(child, /Hips$/);
+    if (hips !== null) markFur(child.geometry, hips, bindPlace(child, /Head$/));
+  });
+}
+
 /**
  * Installs the tail and ears on every skinned mesh under `root`, chaining
  * whatever the material already does (the face, the near fade). Returns

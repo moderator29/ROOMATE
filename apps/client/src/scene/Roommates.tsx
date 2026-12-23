@@ -21,6 +21,7 @@ import { useArriveLate } from '../perf/arriveLate.ts';
 import { gamePlayerIn } from '../perf/playerFirst.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { bodyAt, inHisSight } from './inHisSight.ts';
+import { CastShaders } from './CastShaders.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
@@ -118,6 +119,7 @@ export function Roommates(): React.JSX.Element {
       {cast.map((id) => (
         <Roommate key={id} characterId={id} />
       ))}
+      <CastShaders />
     </>
   );
 }

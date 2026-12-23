@@ -265,7 +265,7 @@ function GlbRig({
   const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
   /* His skin is got ready between frames, not on the one he comes in on. */
-  use(bodyReady(gltf.scene));
+  use(bodyReady(gltf.scene, { characterId, animations: gltf.animations, young }));
   const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).

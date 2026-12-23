@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { PerspectiveCamera } from 'three';
 import { FLAT_3B, FLAT_START } from '@roomate/content';
-import { inHisSight } from './inHisSight.ts';
+import { bodyAt, inHisSight } from './inHisSight.ts';
 
 /** A lens behind him, looking along +x down the flat. */
 function lens(): PerspectiveCamera {
@@ -12,15 +12,15 @@ function lens(): PerspectiveCamera {
   return camera;
 }
 
-it('is what is in the picture and in the space he is in', () => {
-  const table = { x: 7, z: 3.2 };
+it('is what is in the picture and not behind the lens', () => {
+  const table = bodyAt({ x: 7, z: 3.2 });
   expect(inHisSight(FLAT_3B, table, lens(), FLAT_START)).toBe(true);
   /* Behind the lens. */
-  expect(inHisSight(FLAT_3B, { x: 0.5, z: 3 }, lens(), FLAT_START)).toBe(false);
+  expect(inHisSight(FLAT_3B, bodyAt({ x: -1.5, z: 3 }), lens(), FLAT_START)).toBe(false);
 });
 
 it('is not what a wall or a shut door hides, however straight he looks at it', () => {
-  const dressing = { x: 16.5, z: 6 };
+  const dressing = bodyAt({ x: 16.5, z: 6 });
   const camera = lens();
   camera.lookAt(16.5, 1, 6);
   camera.updateMatrixWorld();

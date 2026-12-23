@@ -286,7 +286,7 @@ try {
       '-profile:v',
       'high',
       '-preset',
-      half ? 'veryfast' : 'slow',
+      half ? 'veryfast' : 'medium',
       '-crf',
       '16',
     ],

@@ -113,7 +113,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'post', to: 5.1, ...told(['M-16', 2.55]) },
   /* Out: the captain at the wheel, one lamp at the mall. */
   { shot: 'map', from: 0.4, to: 3.8, ...told(['M-17', 0.1]) },
-  { shot: 'ride', to: 5.6, titles: [place('Market Row', 'Outside Number 14')] },
+  { shot: 'ride', to: 4.35, titles: [place('Market Row', 'Outside Number 14')] },
   { shot: 'drive' },
   { shot: 'mall-lamp', titles: [place('Quay Galleria', 'Glasswharf', 0.1, 2.6)] },
   { shot: 'mall-declined' },

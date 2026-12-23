@@ -324,14 +324,14 @@ export const STREETS: readonly FilmShot[] = [
     [bed('wind-light', -8)],
   ),
   {
-    ...life('drive', 'car', 'lens=follow&beat=away&play=1', 6.6, { kind: 'hold' }, [
+    ...life('drive', 'car', 'lens=follow&beat=away&play=1', 7.7, { kind: 'hold' }, [
       bed('car-drive', -10),
-      says('F3-13', 0.3),
-      says('F3-14', 3.9),
+      says('F3-13', 1.7),
+      says('F3-14', 5.15),
     ]),
     captions: [
-      { t: 0.3, until: 3.7, who: 'boss', text: 'I do not need the map. I am the map.' },
-      { t: 3.9, until: 6.5, who: 'billpayer', text: 'We have passed that bakery three times.' },
+      { t: 1.7, until: 5.1, who: 'boss', text: 'I do not need the map. I am the map.' },
+      { t: 5.15, until: 7.6, who: 'billpayer', text: 'We have passed that bakery three times.' },
     ],
   },
 ];

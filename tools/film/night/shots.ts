@@ -448,7 +448,7 @@ const DOORS = [13.65, 19.85] as const;
 /** Far down the line. */
 const GONE = 400;
 /** Half past midnight: the white floor and the lamps come down, the dark stays where it is. */
-const LATE_STATION: Grade = { curve: '0/0 0.25/0.21 0.6/0.44 1/0.76', saturation: 0.95 };
+const LATE_STATION: Grade = { curve: '0/0 0.25/0.21 0.6/0.4 1/0.68', saturation: 0.95 };
 const TRAIN_STAGE = staged({
   seconds: 8,
   stage: {
@@ -457,7 +457,7 @@ const TRAIN_STAGE = staged({
       actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
       /* Already in, and glad of it. */
       actor('freeloader', DOORS[0] - 0.62, -51.85, 165, { face: 'giggle' }),
-      actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
+      actor('gymbro', DOORS[1] - 0.1, -58.2, 0, { face: 'gasp' }),
     ],
     /* It got on without him. */
     food: [{ id: 'his-bag', good: 'duffel-bag', x: DOORS[1] - 0.62, y: 0, z: -51.65, turn: 12 }],
@@ -477,16 +477,24 @@ const TRAIN_STAGE = staged({
     { id: 'F2-16', t: 2.85 },
   ],
   beats: [
+    /* He comes running past the lens, one arm out, and stops a metre short. */
+    { t: 2.7, over: 1, cast: { gymbro: { z: -55.0, x: DOORS[1], speed: 3.2 } } },
+    { t: 3.7, cast: { gymbro: { speed: 0, clip: 'argue-point' } } },
+    { t: 4.05, cast: { billpayer: { clip: 'shrug' } } },
+    /* The doors: he pulls his paws back in. */
+    { t: 4.95, cast: { gymbro: { clip: 'react-jump' } } },
     {
       t: 5.9,
       cast: {
-        gymbro: { face: 'deadpan' },
+        gymbro: { face: 'deadpan', clip: null },
         /* Out of sight behind the lens, they would stand in the air as the train goes. */
         boss: { z: GONE },
         billpayer: { z: GONE },
         freeloader: { z: GONE },
       },
     },
+    /* And what is there to say. */
+    { t: 6.7, cast: { gymbro: { clip: 'shrug' } } },
   ],
   cuts: [
     /* Straight in through the open doorway, from his height. */
@@ -515,7 +523,11 @@ const TRAIN: FilmShot = {
   /* Left alone, he stands between two lamps: the bounce off the pale floor is on him. */
   at: (t) => {
     const spec = TRAIN_STAGE.at(t);
-    return t < 5.9 ? spec : { ...spec, light: { ...spec.light, fill: 9 } };
+    /* In the first doorway the train's own riders stood in front of the Boss, one with his tail through him. */
+    if (t < 2.7) return { ...spec, alone: true };
+    if (t < 5.9) return spec;
+    const lamp = { from: [18.2, 2.8, -53.4], color: '#e9eef6', strength: 1.1 } as const;
+    return { ...spec, light: { fill: 6, face: { ...lamp, who: ['gymbro'] } } };
   },
 };
 

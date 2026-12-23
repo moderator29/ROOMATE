@@ -30,13 +30,24 @@ it('lights only the bulb of a model that names one, and nothing on a chair', () 
   setShadesLit(0);
 });
 
-it('has no cold shade on any lamp built in code, in any home', () => {
+it('has no cold shade on any lamp, in any home', () => {
   const cold = new Set<string>();
   let lamps = 0;
   for (const home of Object.values(HOMES_TO_ENTER))
     for (const object of home.objects) {
-      if (!/lamp/.test(object.kind) || furnitureModelFor(object) !== undefined) continue;
+      if (!/lamp/.test(object.kind)) continue;
       lamps += 1;
+      const model = furnitureModelFor(object);
+      if (model !== undefined) {
+        /* A pendant's model has a glow of its own; every other shade comes on with the evening. */
+        if (object.kind === 'pendant-lamp') continue;
+        const shade = new MeshStandardMaterial();
+        lightShade(object.kind, [shade]);
+        setShadesLit(1);
+        if (!warm(shade)) cold.add(`${object.kind} ${object.id}`);
+        setShadesLit(0);
+        continue;
+      }
       for (const { surface, colour } of EVERY_BUILDER[object.kind](object)) {
         if (surface !== 'glow') continue;
         const { r, g, b } = new Color(colour);

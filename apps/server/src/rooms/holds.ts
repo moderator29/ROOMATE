@@ -60,6 +60,8 @@ export type Holdable =
       readonly capacity: number;
       /** Where a body stands to use it, and where the thing itself is. */
       readonly near: readonly Point[];
+      /** The asker may name the seat: in a public room he walks to the one he looked at. */
+      readonly named?: boolean;
     }
   | { readonly kind: 'unlisted' };
 
@@ -67,7 +69,7 @@ export interface Ask {
   readonly by: string;
   readonly objectId: string;
   readonly verb: InteractVerb;
-  /** Read only for an unlisted thing. */
+  /** Read for an unlisted thing, and for one whose seats are `named`. */
   readonly seat?: number | undefined;
   /** Where the asker is, as the server holds it. */
   readonly at: Point;
@@ -167,11 +169,18 @@ export function claimHold(holds: Holds, ask: Ask, holdable: Holdable): Claimed {
       const holder = [...others.values()].find((hold) => hold.objectId === ask.objectId);
       return { ok: false, code: 'taken', by: holder?.by };
     }
-    const reserved = reserve(reservations, ask.objectId, ask.by, holdable.capacity);
-    const got = seatOf(reserved, ask.objectId, ask.by);
-    if (got === undefined) return { ok: false, code: 'taken' };
-    seat = got;
+    if (holdable.named === true && ask.seat !== undefined) {
+      if (ask.seat >= holdable.capacity) return { ok: false, code: 'unknown' };
+      seat = ask.seat;
+    } else {
+      const reserved = reserve(reservations, ask.objectId, ask.by, holdable.capacity);
+      const got = seatOf(reserved, ask.objectId, ask.by);
+      if (got === undefined) return { ok: false, code: 'taken' };
+      seat = got;
+    }
     slot = seatSlot(ask.objectId, seat, holdable.capacity);
+    const sitting = others.get(slot);
+    if (sitting !== undefined) return { ok: false, code: 'taken', by: sitting.by };
     near = holdable.near;
     arrived = away <= HOLDS.arriveMetres;
   } else {

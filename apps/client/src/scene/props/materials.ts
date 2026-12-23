@@ -242,7 +242,7 @@ export function edgedGlass(edge: GlassEdge): MeshStandardMaterial {
     shader.fragmentShader = `uniform vec3 uEdge;\n${shader.fragmentShader}`.replace(
       '#include <normal_fragment_maps>',
       `#include <normal_fragment_maps>
-  float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), ${edge.power.toFixed(2)});
+  float edge = pow(1.0 - min(abs(dot(normal, normalize(vViewPosition))), 1.0), ${edge.power.toFixed(2)});
   diffuseColor.rgb = mix(diffuseColor.rgb, uEdge, edge);
   diffuseColor.a = mix(diffuseColor.a, ${edge.opacity.toFixed(2)}, edge);`,
     );

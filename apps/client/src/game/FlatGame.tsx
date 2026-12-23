@@ -48,9 +48,7 @@ import {
   HOME_UNIT,
   HOSPITAL,
   PORTAL_TIMING,
-  OVERNIGHT_COPY,
   OVERNIGHT_IDS,
-  OVERNIGHT_KEYED_DOORS,
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   interiorAt,
@@ -115,6 +113,7 @@ import { leaveRoomThing, roomWalk, stepRoomWalk, useRoomKey } from '../world/roo
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { fetched } from '../world/place/placeCode.ts';
+import { doorSaysNo } from '../world/place/doorSaysNo.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { sceneFor } from './sceneFor.ts';
 import { useDriving } from '../state/driving.ts';
@@ -670,36 +669,24 @@ export function FlatGame({
     [buyAt],
   );
 
-  /** Taking a portal: the sound, then the store, which mounts the far side. */
+  /**
+   * Taking a portal: the sound, then the store, which mounts the far side.
+   * True once he is on his way; false when the door said no, and why is in
+   * the store for whoever asked to show.
+   */
   const onTake = useCallback(
-    (portal: PortalDef): void => {
+    (portal: PortalDef): boolean => {
       const { clock } = useGameStore.getState();
-      /*
-       * The Mend's door asks the stay first: an unpaid bill holds it, and a
-       * place in the queue is given up on the way out, out loud.
-       */
-      if (inMend) {
-        const leaving = useMend.getState().leave(simMinute(clock));
-        if (!leaving.ok) {
-          refuse(leaving.line);
-          return;
-        }
-        if (leaving.line !== '') pushToast(leaving.line, 'warning');
-      }
-      /*
-       * A hotel room's door asks the key card first: its own room, during
-       * the stay, and nothing else (`packages/sim/src/stay`). A refused card
-       * rattles the handle and says why; a live one lets the door open.
-       */
-      const keyed = OVERNIGHT_KEYED_DOORS[portal.id];
-      if (keyed !== undefined) {
-        const stays = useStay.getState();
-        const at = { day: clock.day, minuteOfDay: clock.minuteOfDay };
-        if (!stays.opens(keyed, at)) {
-          playSound('latch');
-          refuse(stays.live(at) === null ? OVERNIGHT_COPY.noStay : OVERNIGHT_COPY.noKey);
-          return;
-        }
+      const no = doorSaysNo(portal, {
+        inMend,
+        clock,
+        say: (line) => {
+          pushToast(line, 'warning');
+        },
+      });
+      if (no !== null) {
+        refuse(no);
+        return false;
       }
       if (portal.to === null) {
         /*
@@ -718,7 +705,7 @@ export function FlatGame({
           if (spot === null) {
             playSound('knock');
             refuse(line);
-            return;
+            return false;
           }
           startKnock(
             spot,
@@ -729,12 +716,12 @@ export function FlatGame({
               refuse(line);
             },
           );
-          return;
+          return false;
         }
         // A shut door rattles; it does not beep.
         playSound('latch');
         take(portal, performance.now());
-        return;
+        return false;
       }
       const cross = (): void => {
         take(portal, performance.now(), landingFor(portal));
@@ -746,7 +733,7 @@ export function FlatGame({
         refuse,
         enter: cross,
       };
-      if (callOn(portal, interior, caller)) return;
+      if (callOn(portal, interior, caller)) return true;
       // The crossing itself is heard in `PlaceTransition`: a door, a stair, a lift.
       /*
        * Where a crossing lands is `landingFor`'s business, street or not.
@@ -761,8 +748,9 @@ export function FlatGame({
        * the car moves and counts its floors first, and the crossing is taken
        * only when its doors open on the chosen floor (`OvernightLiftRide`).
        */
-      if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
+      if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return true;
       cross();
+      return true;
     },
     [take, refuse, inMend, pushToast, interior, characterId],
   );

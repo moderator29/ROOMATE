@@ -97,8 +97,8 @@ interface Block {
 /** Higher than this off the floor a thing is over the door's head, in metres; lower than `FLAT` it lies on the floor. */
 const OVER_HEAD = 2.1;
 const FLAT = 0.06;
-/** A leaf a metre long opens into a corridor a hair narrower: its edge may graze what it passes by this much, in metres. */
-const GRAZE = 0.12;
+/** A leaf over a metre long opens into a corridor under one: on its way round its edge may pass this far into what it passes, in metres. Stopped straight out it would stand across the whole corridor. */
+const GRAZE = 0.24;
 /** A picture is thinner than this, and a leaf folds back over it, in metres. */
 const THIN = 0.1;
 
@@ -292,27 +292,24 @@ export interface Swing {
 }
 
 /**
- * Who holds a doorway for the lens: the lens itself, in it or so near that the
- * leaf would shut on it, or, with him on one side of an open door and the lens
- * on the other, a stand-in on the sill. Null where nobody need.
+ * Who holds a doorway for the lens: the lens itself, in it or before it, or,
+ * at a door that is open, a stand-in on the sill for as long as the view of
+ * him goes by within reach of the leaf. Null where nobody need.
  */
 export function holdsForLens(
-  door: Pick<Doorway, 'x' | 'z' | 'angle' | 'width'>,
+  door: Pick<Doorway, 'x' | 'z'>,
   swing: Swing,
   lens: FloorSpot,
   him: FloorSpot,
 ): FloorSpot | null {
-  const far = Math.hypot(lens.x - door.x, lens.z - door.z);
-  if (far < AUTO_DOOR.lensOpens) return lens;
+  if (Math.hypot(lens.x - door.x, lens.z - door.z) < AUTO_DOOR.lensOpens) return lens;
   if (swing.open <= 0) return null;
-  if (far < AUTO_DOOR.lensHolds) return door;
-  const [cos, sin] = [Math.cos(door.angle), Math.sin(door.angle)];
-  const across = ({ x, z }: FloorSpot): number => (x - door.x) * sin + (z - door.z) * cos;
-  const along = ({ x, z }: FloorSpot): number => (x - door.x) * cos - (z - door.z) * sin;
-  const [a, b] = [across(lens), across(him)];
-  if (a * b >= 0) return null;
-  const at = along(lens) + ((along(him) - along(lens)) * a) / (a - b);
-  return Math.abs(at) < door.width / 2 ? door : null;
+  const [dx, dz] = [him.x - lens.x, him.z - lens.z];
+  const along =
+    ((door.x - lens.x) * dx + (door.z - lens.z) * dz) / Math.max(dx * dx + dz * dz, 1e-6);
+  const at = Math.min(1, Math.max(0, along));
+  const off = Math.hypot(lens.x + dx * at - door.x, lens.z + dz * at - door.z);
+  return off < AUTO_DOOR.lensHolds ? door : null;
 }
 
 /** Moves one swing a frame on: who is in reach opens it, nobody closes it. */

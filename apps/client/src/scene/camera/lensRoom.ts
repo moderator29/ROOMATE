@@ -98,6 +98,8 @@ const isPost = ({ kind, height, elevation = 0 }: InteriorObjectDef): boolean =>
 const isSoft = (object: InteriorObjectDef): boolean => {
   const { kind, height, width, depth, elevation = 0 } = object;
   if (kind === 'door' || kind === 'staff' || HUNG.has(kind)) return false;
+  /* A pergola: he and the lens walk about under it. */
+  if (Math.min(width, depth) > WALKED_UNDER && elevation + height > 2) return false;
   return (
     height > 0.3 && Math.min(width, depth) > 0.12 && elevation < 2 && pieceBox(object) === null
   );

@@ -52,7 +52,6 @@ const ORDER = [
   'dance-floor',
   'row-night',
   'hush',
-  'down',
   'sits',
 ] as const;
 

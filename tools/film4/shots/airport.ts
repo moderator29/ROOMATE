@@ -44,7 +44,16 @@ export const AIRPORT: readonly ActedShot[] = [
         cast: [
           actor,
           waiting('banker', 34.3, { clip: 'seated-listen', face: 'frustrated', look: HIM }),
-          waiting('influencer', 34.9, { clip: 'seated-phone' }),
+          /* Between them and the glass, the one face that is turned to us, and to the chair. */
+          {
+            id: 'influencer',
+            x: 33.95,
+            z: 16.75,
+            facing: -25,
+            clip: t < 1.2 ? 'listen' : 'laugh',
+            face: t < 1.2 ? 'surprised' : 'giggle',
+            look: [GAP.x, 0.6, GAP.z],
+          },
           waiting('techbro', 35.5, { clip: 'seated-doze', face: 'asleep' }),
           waiting('caretaker', 31.9, { clip: 'seated-argue', face: 'suspicious', look: HIM }),
           waiting('nurse', 31.3, { clip: 'seated-talk', face: 'giggle', look: HIM }),

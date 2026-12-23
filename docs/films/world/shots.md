@@ -91,14 +91,14 @@ The lowest of the eight lines is the score. "New" is a still shot on this branch
 
 ## As it is cut now (23 December)
 
-The running order in `tools/film4/edit.ts`, 23 pieces. It differs from the list above in this:
+The running order in `tools/film4/edit.ts`, 22 pieces. It differs from the list above in this:
 
 - The mall comes before the train. On the map there is no train to the mall, only a taxi; there is one to the airport (the Glide), so the third map shot is the airport, and the platform and the carriage follow from it.
 - `map-dusk` is out. Its line from the Boss ("It is 130 metres.") lies over the airport map.
 - `map-night` is opened inside the Deep End, 90 metres from home: he looks at it and goes back to the music.
 - In the flat they fell asleep at the table round the gap, not on the sofa.
 - "Where is the chair?" is asked once, at the very end. In the train it is "What is keeping you?".
-- `long-room`, `harbour` and `nearly` are not in the first cut.
+- `long-room`, `harbour`, `nearly` and `down` are not in the cut.
 
 What each shot still needs is judged only in motion, every sixth frame: whose face carries it, do feet and paws touch what they should, does it end on something.
 

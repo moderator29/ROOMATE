@@ -14,10 +14,10 @@ const place = (text: string, under: string): readonly Title[] => [
 /** Every piece of the film by its shot: what is written over it, and how it follows the last. */
 export const PIECES = {
   ridge: { shot: 'ridge' },
-  /* Out as he leaves the card: the next map opens on the whole city. */
+  /* Out as he leaves the card: the next map opens on where he goes instead. */
   'map-day': { shot: 'map-day', to: 4.1, melt: 0.4 },
-  /* The city already open; out while his face is on its way. */
-  'map-ride': { shot: 'map-ride', from: 0.4, to: 4.7 },
+  /* The Green already picked; out while his face is on its way. */
+  'map-ride': { shot: 'map-ride', from: 1, to: 4.9 },
   tub: { shot: 'tub', titles: place('The Green', '14:10') },
   queue: { shot: 'queue' },
   biscuit: { shot: 'biscuit' },
@@ -38,13 +38,12 @@ export const PIECES = {
   'dance-floor': { shot: 'dance-floor', titles: place('The Deep End', '23:10') },
   'row-night': { shot: 'row-night', melt: 0.5 },
   hush: { shot: 'hush', titles: place('Flat 3B', '00:05') },
-  down: { shot: 'down' },
   sits: { shot: 'sits' },
 } as const satisfies Readonly<Record<string, Cut>>;
 
 export const END = {
   seconds: 4,
-  line: 'Slow is smooth. Smooth is fast.',
+  line: 'Your flat. Your roommates. Your problem.',
 } as const;
 
 export const EDIT: FilmEdit = {

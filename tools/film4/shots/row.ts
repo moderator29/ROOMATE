@@ -94,7 +94,7 @@ export const ROW: readonly ActedShot[] = [
     },
   },
   {
-    /* The street the film began on, asleep, from the lamps: one red chair going home. */
+    /* The street the film began on, asleep: one red chair going home. */
     id: 'row-night',
     stage: 'acted',
     grade: { curve: '0/0 0.1/0.13 0.4/0.52 0.8/0.9 1/1', saturation: 1.1 },
@@ -123,8 +123,8 @@ export const ROW: readonly ActedShot[] = [
         outdoor: true,
         without: ['street-traffic'],
         cam: glide(
-          { pos: [-24.5, 7.5, 28.5], look: [-29.5, 1.2, 18.4], fov: 46 },
-          { pos: [-24, 4.2, 25.5], look: [-28, 1.1, 18.4], fov: 42 },
+          { pos: [-24.6, 2.4, 24.6], look: [-29.3, 1.3, 18.4], fov: 46 },
+          { pos: [-23.9, 1.6, 22.9], look: [-27.6, 1, 18.4], fov: 42 },
           t,
           0,
           3,

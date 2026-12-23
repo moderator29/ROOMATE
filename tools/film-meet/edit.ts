@@ -51,10 +51,21 @@ export const CUTS: readonly Cut[] = [
   /* The crime. */
   { shot: 'morning', ...told(['M-01', 0.7]) },
   { shot: 'box', ...told(['M-02', 0.5]) },
-  /* The motto, three voices over the city. */
+  /* The motto, three voices. */
   { shot: 'tub', from: 0.9, to: 3.5, ...told(['M-03', 0.4]) },
   { shot: 'plane', ...told(['M-04', 0.3]) },
-  { shot: 'dusk', ...told(['M-05', 0.2]) },
+  /* Never smooth: four glimpses of what is coming, the last his own face. */
+  {
+    shot: 'star-boss',
+    from: 1.4,
+    to: 2.3,
+    mute: true,
+    told: told(['M-05', 0.2]).told,
+    sounds: [...told(['M-05', 0.2]).sounds, { t: 0.2, file: 'clatter', gain: -9 }],
+  },
+  { shot: 'laundry', from: 0.75, to: 1.6, mute: true },
+  { shot: 'bathroom', from: 0.5, to: 1.35, mute: true },
+  { shot: 'laundry', from: 3.6, to: 4.4, mute: true },
   /* How it began. */
   {
     shot: 'billpayer',

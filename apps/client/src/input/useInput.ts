@@ -21,6 +21,7 @@ import { connectedPads, PadMachine } from './gamepad.ts';
 import { STICK_REST, type StickVector } from './stick.ts';
 import { inputSuspended, installInputLifecycle, onFreed, onRest } from './lifecycle.ts';
 import { heldToWalk } from './walking.ts';
+import { thumbAt } from '../scene/camera/lensTrial.ts';
 import { playerTurn } from './orbitGesture.ts';
 import { driveNow, type InputDevice } from './drive.ts';
 import { perfStats } from '../perf/stats.ts';
@@ -145,6 +146,7 @@ export function useInput(): InputSource {
       /* The joystick lets go of its own hold; this is the value it left here. */
       if (reason !== 'fingers-up') {
         stick.current = STICK_REST;
+        thumbAt(0, 0);
         perfStats.stickPush = 0;
         if (reason === 'overlay') keys.setAside();
         else keys.clear();
@@ -172,6 +174,7 @@ export function useInput(): InputSource {
 
   const setStick = useCallback((x: number, z: number, run: boolean): void => {
     stick.current = x === 0 && z === 0 ? STICK_REST : { x, z, run };
+    thumbAt(x, z);
     perfStats.stickPush = Math.hypot(x, z);
   }, []);
 

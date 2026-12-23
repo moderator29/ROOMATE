@@ -15,6 +15,7 @@
  *   goes to the nearest side with room.
  */
 
+import { mostUnderThumb, neverTurns, slidesFrom } from './lensTrial.ts';
 import { CAMERA_FOLLOW, CAMERA_SUBJECT } from '@roomate/content';
 import { clearReach, enters, insideAny, seesPast, type SolidBox } from './clearance.ts';
 import { doorLeaves } from './doorLeaves.ts';
@@ -57,6 +58,11 @@ export interface FollowAsk {
 export interface FollowState {
   /** The bearing it stands on from him, in degrees, and how fast that turns. */
   yaw: number;
+  /** The line he keeps to, in degrees, and for how long, in seconds. */
+  lined: number;
+  linedFor: number;
+  /** The fastest it may come round just now, in degrees a second. */
+  calm: number;
   speed: number;
   /** The bearing it is on its way to; null when it is content. */
   target: number | null;
@@ -115,6 +121,9 @@ export interface FollowState {
 export function newFollow(yaw = 0): FollowState {
   return {
     yaw,
+    lined: 0,
+    linedFor: 0,
+    calm: Number.POSITIVE_INFINITY,
     speed: 0,
     target: null,
     trailing: false,
@@ -550,15 +559,29 @@ function openSide(
   return best;
 }
 
+/** How long he has kept to one line, in seconds. */
+function keepsTo(state: FollowState, seconds: number): number {
+  if (Math.hypot(state.paceX, state.paceZ) > 0.5) {
+    const goes = Math.atan2(state.paceX, state.paceZ) / DEG;
+    if (Math.abs(wrap(goes - state.lined)) > 20) {
+      state.lined = goes;
+      state.linedFor = 0;
+    }
+  }
+  state.linedFor += seconds;
+  return state.linedFor;
+}
+
 /** A turn that starts and lands softly and never goes faster than a person can watch. */
-function turnTowards(state: FollowState, seconds: number): void {
+function turnTowards(state: FollowState, seconds: number, most: number): void {
   const { hurry } = TURN;
   const settle = TURN.settleMs + (hurry.settleMs - TURN.settleMs) * state.hurry;
   const rate = 4.7 / (settle / 1000);
   /* In small steps, so a slow phone and a fast one turn alike. */
   const steps = Math.max(1, Math.ceil(seconds / 0.02));
   const dt = seconds / steps;
-  const fastest = TURN.fastest + (hurry.fastest - TURN.fastest) * state.hurry;
+  const free = TURN.fastest + (hurry.fastest - TURN.fastest) * state.hurry;
+  const fastest = Math.min(free, most);
   for (let i = 0; i < steps; i += 1) {
     const gap = state.target === null ? 0 : wrap(state.target - state.yaw);
     const speed = state.speed + (rate * rate * gap - 2 * rate * state.speed) * dt;
@@ -724,7 +747,9 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   chooseBearing(state, ask, wanted, height);
   state.lastX = ask.x;
   state.lastZ = ask.z;
-  if (!placed) turnTowards(state, ask.seconds);
+  const most = mostUnderThumb(ask.seconds, keepsTo(state, ask.seconds));
+  if (!placed) turnTowards(state, ask.seconds, most);
+  state.calm = most;
   state.yaw = wrap(state.yaw);
 
   const walks = Math.hypot(state.paceX, state.paceZ) >= 0.1;
@@ -887,7 +912,7 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   /* It turns only so fast: with him going out at the side, it comes round behind him no quicker than it turns. */
   const { late, round: aside } = CAMERA_FOLLOW.cap;
   const bearing = Math.atan2(state.x - eye.x, state.z - eye.z) / DEG;
-  const out = (Math.abs(wrap(bearing - state.looks)) - late) / aside;
+  const out = (Math.abs(wrap(bearing - state.looks)) - slidesFrom(late, aside)) / aside;
   if (out > 0 && !lost) {
     const share = Math.min(1, out);
     const [bx, bz] = [-Math.sin(state.looks * DEG), -Math.cos(state.looks * DEG)];
@@ -1126,11 +1151,11 @@ function lookAt(
   const eased =
     (Math.abs(off) * (1 - Math.exp((-seconds * 1000) / easesMs))) / Math.max(seconds, 1e-4);
   const gained = turnGathers * seconds;
-  const ceiling = Math.abs(off) > late ? turnsLate : turns;
+  const ceiling = Math.abs(off) > late ? turnsLate : Math.min(turns, state.calm);
   const same = Math.sign(off) === Math.sign(state.sweep) ? Math.abs(state.sweep) : 0;
   const speed = Math.min(eased, same + gained, Math.max(ceiling, same - gained));
   state.sweep = Math.sign(off) * speed;
-  const most = speed * seconds;
+  const most = neverTurns() ? 0 : speed * seconds;
   if (placed || his) {
     state.looks = wide;
     state.sweep = 0;

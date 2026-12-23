@@ -77,15 +77,15 @@ export const SKY_FILL = { sky: '#ccdaf0', ground: '#cfcac4' } as const;
  * was a black shape. It comes on as the lamps do and holds till first light.
  */
 export const STREET_GLOW = {
-  colour: '#ffe0c4',
+  colour: '#f4ecea',
   /** The share of it a street without snow gives back: paving and tarmac are darker. */
   bare: 0.6,
   hours: [
-    { hour: 0, strength: 2.5 },
-    { hour: 5, strength: 2.5 },
+    { hour: 0, strength: 2.3 },
+    { hour: 5, strength: 2.3 },
     { hour: 6.2, strength: 0 },
     { hour: 18, strength: 0 },
-    { hour: 19.8, strength: 2.5 },
+    { hour: 19.8, strength: 2.3 },
   ],
 } as const;
 

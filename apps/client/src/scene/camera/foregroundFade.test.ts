@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CAMERA_FOREGROUND } from '@roomate/content';
 import {
   coveredShare,
   keepForeground,
@@ -241,15 +240,13 @@ describe('the pass over the pieces', () => {
     stop();
   });
 
-  it('never takes away the piece he is using: on the lens side of him, he shows through it', () => {
-    const seen: number[] = [];
-    /* A sofa he lies on, its back to the lens. */
-    const sofa = piece([2, 0.9, 0.8], 0.1, 0.3, { id: 'sofa' });
+  it('never takes away or fades the seat he is on, its back to the lens or not', () => {
+    const seen: number[] = [1];
+    const sofa = piece([2, 0.9, 0.8], 0.1, 0.3, { id: 'sofa', company: 'seat' });
     const stop = watchForeground(sofa, (opacity) => seen.push(opacity));
-    /* He lies low on the cushion, behind a back that stands over him. */
-    keepForeground('sofa', 0.57);
+    keepForeground('sofa');
     settle();
-    expect(seen.at(-1)).toBeCloseTo(CAMERA_FOREGROUND.inUse, 2);
+    expect(seen).toEqual([1]);
     /* Let go of, it is a piece like any other again, and this one covers him. */
     keepForeground(null);
     settle();
@@ -261,19 +258,17 @@ describe('the pass over the pieces', () => {
     const friend = {};
     const model: number[] = [];
     const merged: number[] = [];
-    /* This one hides his shins and no more, so nothing has to be seen through. */
     const low: number[] = [];
     const stops = [
       watchForeground(piece([2, 0.9, 1], 0.1, 0.6), (o) => model.push(o)),
-      watchForeground(piece([2, 0.9, 1], 0.1, 0.6), (o) => merged.push(o), false),
+      watchForeground(piece([2, 0.9, 1], 0.1, 0.6), (o) => merged.push(o)),
       watchForeground(piece([2, 0.9, 0.55], 0.1, 0.6), (o) => low.push(o)),
     ];
     settle();
     expect([model.at(-1), merged.at(-1), low.at(-1)]).toEqual([0, 0, 0]);
     keepSeatOf(friend, { x: 0.6, z: 0.3 });
     settle();
-    expect(model.at(-1)).toBeCloseTo(CAMERA_FOREGROUND.inUse, 2);
-    expect([merged.at(-1), low.at(-1)]).toEqual([1, 1]);
+    expect([model.at(-1), merged.at(-1), low.at(-1)]).toEqual([1, 1, 1]);
     /* Up and beside it, it is a piece like any other again. */
     keepSeatOf(friend, null);
     settle();
@@ -281,24 +276,22 @@ describe('the pass over the pieces', () => {
     for (const stop of stops) stop();
   });
 
-  it('leaves a merged piece he is using whole unless it hides him: it cannot be seen through', () => {
+  it('leaves a counter he is using whole unless it hides him, and then it is gone', () => {
     const counter: number[] = [];
     const basin: number[] = [];
     const stopCounter = watchForeground(
       piece([1.6, 0.6, 0.9], 0, 0.6, { id: 'counter' }),
       (opacity) => counter.push(opacity),
-      false,
     );
-    keepForeground('counter', 0);
+    keepForeground('counter');
     settle();
     expect(counter.at(-1)).toBe(0);
     stopCounter();
     const stopBasin = watchForeground(
       piece([0.5, 0.4, 0.8], 0.9, 0.2, { id: 'basin' }),
       (opacity) => basin.push(opacity),
-      false,
     );
-    keepForeground('basin', 0);
+    keepForeground('basin');
     settle();
     expect(basin).toEqual([]);
     stopBasin();
@@ -306,10 +299,11 @@ describe('the pass over the pieces', () => {
 
   it('leaves a bed he lies on top of whole: nothing of it stands over him', () => {
     const seen: number[] = [];
-    const stop = watchForeground(piece([1.4, 2, 0.6], 0.1, 0.3, { id: 'bed' }), (opacity) =>
-      seen.push(opacity),
+    const stop = watchForeground(
+      piece([1.4, 2, 0.6], 0.1, 0.3, { id: 'bed', company: 'seat' }),
+      (opacity) => seen.push(opacity),
     );
-    keepForeground('bed', 0.7);
+    keepForeground('bed');
     settle();
     expect(seen).toEqual([]);
     stop();

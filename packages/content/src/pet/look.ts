@@ -28,6 +28,13 @@ export type CatClip =
   | 'jump-air'
   | 'jump-land';
 
+/** How she sits at a spot. */
+export interface CatPerch {
+  readonly on: 'top' | 'floor';
+  readonly at: readonly [across: number, forward: number];
+  readonly up: number;
+}
+
 export const CAT_LOOK = {
   /** Floor to the tips of the ears, standing, in metres. A house cat. */
   heightM: 0.34,
@@ -42,20 +49,24 @@ export const CAT_LOOK = {
   /** Seconds she takes to fade in at a new spot (she is never seen arriving). */
   appearSeconds: 0.5,
   /**
-   * Where on a spot's object she settles: on top of it, or on the floor in
-   * front of it (under the bed, below the bowl, in the sun at the long
-   * window, whose glass runs down to the floor).
+   * Where on a spot's object she settles: on top of it, or on the floor by it
+   * (under the bed, below the bowl, in the sun at the long window, whose
+   * glass runs down to the floor). `at` is from the object's middle, across
+   * and forward in its own axes, and `up` is from its top to what is really
+   * drawn under her, in metres: a sofa's back is behind its seat, and a
+   * shelf's height is the shelf with its books on. `catPlace.test.ts` holds
+   * each to the furniture as it is drawn.
    */
   perch: {
-    'sofa-back': 'top',
-    windowsill: 'floor',
-    rug: 'top',
-    'wardrobe-top': 'top',
-    counter: 'top',
-    shelf: 'top',
-    'under-bed': 'floor',
-    bowl: 'floor',
-  } satisfies Record<CatSpotId, 'top' | 'floor'>,
+    'sofa-back': { on: 'top', at: [0, -0.35], up: -0.025 },
+    windowsill: { on: 'floor', at: [0, 0.28], up: 0 },
+    rug: { on: 'top', at: [0, 0], up: 0 },
+    'wardrobe-top': { on: 'top', at: [0.2, -0.1], up: 0 },
+    counter: { on: 'top', at: [0, 0], up: 0 },
+    shelf: { on: 'top', at: [-0.15, 0], up: -0.265 },
+    'under-bed': { on: 'floor', at: [0, 1.18], up: 0 },
+    bowl: { on: 'floor', at: [-0.78, 0], up: 0 },
+  } satisfies Record<CatSpotId, CatPerch>,
   /**
    * What each behaviour looks like once it is there. Every clip named here
    * is in the shipped model (`glb-contract.test.ts` holds it).

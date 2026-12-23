@@ -7,6 +7,20 @@ import type { InteriorObjectDef } from '@roomate/content';
 import { fixedAtWall, hangsOnWall, standingOn } from '../props/wallMounts.ts';
 import type { Standing } from './foregroundFade.ts';
 
+/** What people sit round, what they draw up to it, and what they sit or lie on by itself. */
+const COMPANY: Partial<Record<InteriorObjectDef['kind'], Standing['company']>> = {
+  table: 'table',
+  desk: 'table',
+  'coffee-table': 'table',
+  chair: 'chair',
+  stool: 'chair',
+  'bar-stool': 'chair',
+  sofa: 'seat',
+  armchair: 'seat',
+  bed: 'seat',
+  pouf: 'seat',
+};
+
 const DEG = Math.PI / 180;
 type Placed = Pick<
   InteriorObjectDef,
@@ -26,6 +40,7 @@ export function standingOf(object: Placed, on?: string): Standing {
     top: base + object.height,
     hung: hangsOnWall(object),
     fixed: fixedAtWall(object),
+    company: COMPANY[object.kind],
     on,
   };
 }

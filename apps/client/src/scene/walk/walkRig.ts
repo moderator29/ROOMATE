@@ -469,9 +469,11 @@ export class WalkRig {
         const height = ball.y + carried - sole;
         const wanted =
           (inWindow &&
-            !hold.early &&
+            /* One lifted early may come down again once it is where the stride has it. */
+            (!hold.early || hold.out >= 1) &&
             height < feel.plantBelow * tall &&
-            hold.lift < feel.landWithin * tall) ||
+            /* Skimming in is no reason to stay up: a foot kept that high for moving never came down. */
+            hold.lift <= feel.skimM * tall * 1.01) ||
           (!inWindow &&
             !hold.planted &&
             through > feel.landAfter &&
@@ -488,12 +490,17 @@ export class WalkRig {
            * does not shoot off the floor.
            */
           /* One lifted early, with the stride still calling it down, goes by the clock instead. */
-          if (hold.early) hold.out = Math.min(1, hold.out + delta * feel.earlyOut);
-          const gone = hold.early
-            ? ease(hold.out)
+          const carriedOn = hold.early
+            ? hold.out + delta * feel.earlyOut
             : through >= 1
               ? 1
-              : ease(Math.min(1, flown / feel.carry));
+              : flown / feel.carry;
+          /*
+           * Only ever onwards: a foot that missed its landing starts no new
+           * swing from the old place, which by then is a stride behind him.
+           */
+          hold.out = Math.max(hold.out, Math.min(1, carriedOn));
+          const gone = ease(hold.out);
           /*
            * Never faster than a foot moves: when the stride changes under a
            * foot in the air (a run dropping to a stroll as he stops), it is

@@ -9,7 +9,23 @@
 
 /** What sort of thing it is on a shelf, for its sign. */
 export type FoodSign =
-  'fruit' | 'vegetable' | 'leaves' | 'bread' | 'sweet' | 'bottle' | 'cup' | 'packet' | 'hot';
+  | 'fruit'
+  | 'vegetable'
+  | 'leaves'
+  | 'loaf'
+  | 'bread'
+  | 'sweet'
+  | 'cone'
+  | 'bottle'
+  | 'cup'
+  | 'tin'
+  | 'shaker'
+  | 'cubes'
+  | 'grain'
+  | 'nuts'
+  | 'coffee'
+  | 'packet'
+  | 'hot';
 
 export const FOOD_UNPICTURED: Readonly<Record<string, FoodSign>> = {
   'avocado-pair': 'fruit',
@@ -39,13 +55,13 @@ export const FOOD_UNPICTURED: Readonly<Record<string, FoodSign>> = {
   'lettuce-head': 'leaves',
   'white-cabbage': 'leaves',
   'salad-box': 'leaves',
-  'sliced-bread': 'bread',
+  'sliced-bread': 'loaf',
   'sweet-pastry': 'bread',
   'meat-pie': 'bread',
   'veg-samosa': 'bread',
   'biscuit-pack': 'sweet',
   'doughnut-pair': 'sweet',
-  'ice-cream-cone': 'sweet',
+  'ice-cream-cone': 'cone',
   'cola-bottle': 'bottle',
   'cooking-oil': 'bottle',
   'ginger-drink': 'bottle',
@@ -55,21 +71,21 @@ export const FOOD_UNPICTURED: Readonly<Record<string, FoodSign>> = {
   'soda-crate': 'bottle',
   'soy-sauce': 'bottle',
   'vinegar-bottle': 'bottle',
-  'energy-can': 'cup',
+  'energy-can': 'tin',
   'hot-chocolate': 'cup',
   'smoothie-cup': 'cup',
   'tea-cup': 'cup',
-  'black-pepper': 'packet',
-  'curry-powder': 'packet',
-  'ground-coffee': 'packet',
-  groundnuts: 'packet',
-  'maize-meal': 'packet',
-  'milk-powder': 'packet',
-  'mixed-spice': 'packet',
-  'rolled-oats': 'packet',
-  'stock-cubes': 'packet',
-  'table-salt': 'packet',
-  'tomato-paste': 'packet',
+  'black-pepper': 'shaker',
+  'curry-powder': 'shaker',
+  'ground-coffee': 'coffee',
+  groundnuts: 'nuts',
+  'maize-meal': 'grain',
+  'milk-powder': 'tin',
+  'mixed-spice': 'shaker',
+  'rolled-oats': 'grain',
+  'stock-cubes': 'cubes',
+  'table-salt': 'shaker',
+  'tomato-paste': 'tin',
   'white-sugar': 'packet',
   'bean-cake': 'hot',
   'fried-chicken-box': 'hot',

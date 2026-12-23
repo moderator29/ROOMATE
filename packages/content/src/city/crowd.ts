@@ -1400,9 +1400,9 @@ export const ELBOW_ROOM = {
  * and how fast they are ever moved for it, metres a second on top of their walk.
  */
 export const LENS_BERTH = {
-  besideM: 1.15,
+  besideM: 1.4,
   fromM: 4.6,
-  fullM: 1.8,
+  fullM: 2.4,
   holdM: 1.9,
   behindM: 3.4,
   stepMps: 1.6,

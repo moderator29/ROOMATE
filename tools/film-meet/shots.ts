@@ -332,6 +332,9 @@ const NIGHT = { curve: '0/0 0.25/0.2 0.6/0.5 1/0.94', saturation: 0.96 } as cons
 const MOONLIT = { curve: '0/0 0.12/0.17 0.45/0.53 1/1', saturation: 1.05 } as const;
 /** The Glasshouse's white winter outside washes the room out: its colours back. */
 const GLASS = { curve: '0/0 0.25/0.21 0.6/0.63 1/1', saturation: 1.14 } as const;
+/** The street's winter air is milky: real darks and its colours again. */
+const STREET = { curve: '0/0 0.25/0.14 0.62/0.58 0.9/0.93 1/1', saturation: 1.2 } as const;
+const SNOW = { curve: '0/0 0.25/0.19 0.65/0.63 1/1', saturation: 1.15 } as const;
 const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   hide: DAY,
   post: DAY,
@@ -346,6 +349,11 @@ const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   untouched: MOONLIT,
   knock: DAY,
   protein: GLASS,
+  ride: STREET,
+  junction: STREET,
+  'city-square': STREET,
+  ducks: SNOW,
+  tub: SNOW,
 };
 function graded(shot: FilmShot): FilmShot {
   const grade = GRADES[shot.id];

@@ -114,18 +114,6 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
         ground: '#2f5f38',
         ink: '#f3efe2',
       },
-      {
-        id: 'nearly-new',
-        title: 'Nearly new',
-        line: 'Half price. Do not ask which half.',
-        x: 4.4,
-        z: 2.6,
-        y: 2.44,
-        width: 1.5,
-        facing: 45,
-        ground: '#c98f2c',
-        ink: '#2a2118',
-      },
     ],
   },
   [LONG_NIGHT_CROWD.interior.id]: {
@@ -216,6 +204,27 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
         ink: '#fff4e2',
       },
     ],
+  },
+  'the-mend': {
+    dress: ROOM_DRESS['the-mend'],
+    boards: [
+      {
+        id: 'please-wait',
+        title: 'Please wait',
+        line: 'It only gets better or worse.',
+        x: 3,
+        z: 6.6,
+        y: 2.4,
+        width: 1.4,
+        facing: 45,
+        ground: '#2f7f78',
+        ink: '#f4fbf8',
+      },
+    ],
+  },
+  'glasswharf-plaza': {
+    dress: ROOM_DRESS['glasswharf-plaza'],
+    boards: [],
   },
   forkyard: {
     dress: ROOM_DRESS.forkyard,

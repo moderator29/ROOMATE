@@ -64,6 +64,8 @@ interface ShowroomLook {
   readonly floor: NonNullable<InteriorDef['rooms'][number]['surface']>;
   /** What stands left of the way in. */
   readonly byTheDoor: (room: string, id: string) => InteriorObjectDef;
+  /** What people wait on. */
+  readonly waitsOn: 'sofa' | 'waiting-bench';
   /** Who is talking beside the way in: whoever asks, and whoever answers. */
   readonly talking: readonly [CharacterId, CharacterId];
   /** Who looks at the first bay, who sells it, who looks at the second. */
@@ -73,6 +75,8 @@ interface ShowroomLook {
 const SEAT_Y = 0.49;
 /** A sofa cushion's top, as the sofa prop draws it (`KIND_POINTS.sofa`). */
 const SOFA_SEAT_Y = 0.45;
+/** A bench's pad, as the waiting bench is drawn. */
+const BENCH_SEAT_Y = 0.48;
 
 function piece(
   room: string,
@@ -117,11 +121,12 @@ function walls(prefix: string): readonly WallDef[] {
 
 /** What every showroom has whatever it sells: desks, lounge, service, handover. */
 function fittings(prefix: string, room: string, look: ShowroomLook): InteriorObjectDef[] {
-  /* The sofa's two cushions, where `KIND_POINTS.sofa` puts them on the prop. */
-  const sofaSeats: RestAnchor[] = [-0.48, 0.48].map((dx) => ({
+  /* The sofa's two cushions, or the bench's three places, where `KIND_POINTS` puts them on the prop. */
+  const soft = look.waitsOn === 'sofa';
+  const waiting: RestAnchor[] = (soft ? [-0.48, 0.48] : [-0.62, 0, 0.62]).map((dx) => ({
     x: 15.6 + dx,
-    z: 13.54,
-    surfaceY: SOFA_SEAT_Y,
+    z: soft ? 13.54 : 13.6,
+    surfaceY: soft ? SOFA_SEAT_Y : BENCH_SEAT_Y,
     facing: 180,
     pose: 'sit' as const,
   }));
@@ -148,7 +153,16 @@ function fittings(prefix: string, room: string, look: ShowroomLook): InteriorObj
     piece(room, `${prefix}-service`, 'counter', 22.0, 1.2, [3.0, 0.8, 1.0]),
     piece(room, `${prefix}-roller`, 'sliding-door', 24.8, 4.6, [3.6, 0.3, 3.2], 90),
     /* The lounge: a sofa, a low table, coffee and the brochures. */
-    piece(room, `${prefix}-sofa`, 'sofa', 15.6, 13.6, [2.2, 0.9, 0.85], 180, { restAt: sofaSeats }),
+    piece(
+      room,
+      `${prefix}-sofa`,
+      look.waitsOn,
+      15.6,
+      13.6,
+      soft ? [2.2, 0.9, 0.85] : [2, 0.6, 0.85],
+      180,
+      { restAt: waiting },
+    ),
     piece(room, `${prefix}-lounge-table`, 'coffee-table', 15.6, 12.0, [1.2, 0.6, 0.42]),
     piece(room, `${prefix}-coffee`, 'drinks-machine', 19.6, 14.9, [0.9, 0.7, 1.8], 180),
     look.byTheDoor(room, `${prefix}-brochures`),
@@ -296,6 +310,7 @@ export const KEYTURN_SHOWROOM: Showroom = showroom(
   {
     paint: { wall: '#3d4650', ceiling: '#23282e' },
     floor: 'polished-dark',
+    waitsOn: 'sofa',
     byTheDoor: (room, id) => piece(room, id, 'sculpture', 11.6, 14.9, [0.7, 0.7, 1.5]),
     talking: ['caretaker', 'banker'],
     looking: ['techbro', 'influencer', 'cook'],
@@ -350,6 +365,7 @@ export const SHORT_LEASE_SHOWROOM: Showroom = showroom(
   {
     paint: { wall: '#e2b45c', ceiling: '#7f8f94' },
     floor: 'concrete',
+    waitsOn: 'waiting-bench',
     byTheDoor: (room, id) => piece(room, id, 'crate-stack', 11.6, 14.9, [1.1, 0.7, 1.0]),
     talking: ['student', 'meterreader'],
     looking: ['rider', 'server', 'musician'],

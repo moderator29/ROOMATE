@@ -5,12 +5,14 @@ import { fetched } from '../place/placeCode.ts';
 
 export const LIVELY_ROOMS: ReadonlySet<string> = new Set([
   'forkyard',
+  'glasswharf-plaza',
   'green-crate',
   'keyturn-showroom',
   'market-hall',
   'overnight-lobby',
   'short-lease-showroom',
   'the-long-night',
+  'the-mend',
 ]);
 
 export const RoomLife = fetched(

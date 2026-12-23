@@ -3,6 +3,7 @@
 import { rows, type RoomDressDef } from '../interior/dress.js';
 import { MARKET_HALL_CEILING } from './marketHall.js';
 import { GREEN_CRATE } from './grocer.js';
+import { THE_MEND } from './hospital.js';
 import { INTERIOR_KIT } from '../interior/kit.js';
 import { THE_LONG_NIGHT } from './social-venue.js';
 import { OVERNIGHT_LOBBY_INTERIOR } from '../leisure/overnight.js';
@@ -266,5 +267,45 @@ export const ROOM_DRESS = {
       },
     ],
     tubs: [{ kind: 'planter', x: 21, z: 28.2, colour: '#c9793b' }],
+  },
+  /* A clinic that has been cheered up: lines of light, planters, a blue way to follow. */
+  'the-mend': {
+    ceiling: high(THE_MEND),
+    beams: { along: 'x', every: 3, wide: 0.1, deep: 0.1, colour: '#4f9c94' },
+    lamps: [
+      {
+        shape: 'tube',
+        y: 2.5,
+        radius: 0.8,
+        shade: '#dfe7e5',
+        light: WHITE,
+        at: rows([2.4, 5.6], [2.2, 5, 7.8]),
+      },
+    ],
+    plants: [{ x: 1, z: 5.6, y: 2.2, long: 1.4, along: 'z' }],
+    mats: [
+      { x: 6, z: 12.5, width: 4.6, depth: 3, edge: '#e8c15a', field: '#2f7f78', stripe: '#3b908a' },
+      { x: 3.95, z: 7, width: 0.16, depth: 9, edge: '#3b7fb8', field: '#3b7fb8' },
+      { x: 4.25, z: 7, width: 0.16, depth: 9, edge: '#e8c15a', field: '#e8c15a' },
+    ],
+    tubs: [{ kind: 'planter', x: 5.5, z: 12.3, colour: '#e8c15a' }],
+  },
+  /* Open to its own glass roof: only what stands and lies by the way in. */
+  'glasswharf-plaza': {
+    ceiling: 9,
+    mats: [
+      {
+        x: 25.6,
+        z: 32.6,
+        width: 6,
+        depth: 4,
+        edge: '#c9a24a',
+        field: '#34505e',
+        stripe: '#3f5f6e',
+      },
+      { x: 20.6, z: 26, width: 0.3, depth: 9, edge: '#7fa6b5', field: '#7fa6b5' },
+      { x: 16, z: 21.4, width: 9.4, depth: 0.3, edge: '#7fa6b5', field: '#7fa6b5' },
+    ],
+    tubs: [{ kind: 'planter', x: 24.9, z: 32.2, colour: '#34505e' }],
   },
 } as const satisfies Readonly<Record<string, RoomDressDef>>;

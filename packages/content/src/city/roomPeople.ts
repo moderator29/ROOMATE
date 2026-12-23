@@ -59,7 +59,9 @@ function inAndOut(
 
 export const GREEN_CRATE_CROWD: PlaceCrowdDef = {
   interior: GREEN_CRATE,
-  posted: [{ id: 'crate-orla', model: 'cook', x: 2.6, z: 1.2, facing: 0, busy: true }],
+  posted: [
+    { id: 'crate-orla', model: 'cook', x: 1.9, z: 1.2, facing: 10, busy: true, floorY: 0.2 },
+  ],
   walkers: [],
   visitors: [
     {
@@ -101,7 +103,13 @@ export const LONG_NIGHT_CROWD: PlaceCrowdDef = {
   visitors: [
     { id: 'long-night-armchair', model: 'banker', seats: ['venue-armchair-14'] },
     { id: 'long-night-friend', model: 'musician', seats: ['venue-armchair-15'] },
-    { id: 'long-night-bench', model: 'techbro', seats: ['venue-banquette-11'] },
+    {
+      id: 'long-night-wall',
+      model: 'techbro',
+      seats: [],
+      stand: { x: 3.7, z: 6.6, facing: 200 },
+      busy: true,
+    },
     {
       id: 'long-night-barrel-a',
       model: 'rider',

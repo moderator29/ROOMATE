@@ -25,6 +25,7 @@
  */
 
 import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 import { SQUARE_PAVILION, SQUARE_VENUE_PLACE } from './square.js';
 
 /** The plan, in metres. The pavilion's own footprint, less its walls. */
@@ -236,7 +237,6 @@ const PIECES: readonly Piece[] = [
     height: 1.0,
     rotation: 180,
     solid: true,
-    seats: [1.24, 0.62, 0, -0.62, -1.24].map((dx) => ({ dx, dz: 0, facing: 180 })),
   },
   { kind: 'cafe-table', room: 'venue-floor', x: 1.6, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
   { kind: 'cafe-table', room: 'venue-floor', x: 3.3, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
@@ -497,7 +497,7 @@ const OBJECTS: readonly InteriorObjectDef[] = [
           restAt: piece.seats.map(({ dx, dz, facing }): RestAnchor => ({
             x: piece.x + dx,
             z: piece.z + dz,
-            surfaceY: piece.kind === 'banquette' ? 0.48 : 0.46,
+            surfaceY: 0.46,
             facing,
             pose: 'sit',
           })),
@@ -518,7 +518,7 @@ export const THE_LONG_NIGHT: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: OBJECTS,
+  objects: cutToSize(OBJECTS),
   /* Just inside the door, looking into the room. Arrival is the place's. */
   spawnPoints: [{ x: 4.2, z: DEPTH - 1.6 }],
 };

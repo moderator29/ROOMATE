@@ -124,14 +124,7 @@ import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import {
-  applyFade,
-  cornerFade,
-  occlusionFade,
-  ownMaterials,
-  playCameraLive,
-  solidity,
-} from './nearFade.ts';
+import { applyFade, occlusionFade, ownMaterials, playCameraLive, solidity } from './nearFade.ts';
 import { playerBody } from './cameraView.ts';
 import { cutaway } from './props/materials.ts';
 import { ClipPose } from './clipPose.ts';
@@ -201,7 +194,6 @@ import { createFoot, reachFoot, stepFoot, type FootAim, type StepWindow } from '
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
 const playerChest = new Vector3();
-const onScreen = new Vector3();
 
 /**
  * Getting into bed or down onto a seat, as the outer rig stages it
@@ -508,11 +500,11 @@ function GlbRig({
     applyYoung(youngRig, young ? 1 : 0);
 
     /*
-     * A ghost while he stands between the camera and the player, solid
-     * otherwise (`nearFade.ts`). The chest is the measuring point, the same
+     * Not drawn while his back is across the lens, whole otherwise
+     * (`nearFade.ts`). The chest is the measuring point, the same
      * height the cutaway tube aims at. The player is where that tube points,
      * or, out of doors where there is none, where his body was last drawn:
-     * without that nobody on a street ever faded, and a passer-by stood
+     * without that nobody on a street ever went, and a passer-by stood
      * across the whole picture.
      */
     group.getWorldPosition(nearPoint);
@@ -526,20 +518,14 @@ function GlbRig({
           ? playerChest.set(playerBody.x, playerBody.y + CUTAWAY.eye, playerBody.z)
           : null;
     /*
-     * Only someone standing in the way fades. The player never does, and
+     * Only someone standing in the way goes. The player never does, and
      * nobody in bed or on his way in or out of one does: a sleeper is below
      * every line of sight, and going to bed is the thing being watched.
      */
     const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
-    /* And nobody near the lens stands behind a thumb (`cornerFade`). */
-    onScreen.copy(nearPoint).project(camera);
     const playCamera = playCameraLive();
-    const wantedSolid = solidity(
-      !player && !framed && !inBed,
-      playCamera,
-      fromCamera,
-      () => occlusionFade(camera.position, nearPoint, focus),
-      () => cornerFade(onScreen, fromCamera, document.documentElement.dataset.hud !== 'hidden'),
+    const wantedSolid = solidity(!player && !framed && !inBed, playCamera, fromCamera, () =>
+      occlusionFade(camera.position, nearPoint, focus, solid.current < 0.5),
     );
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
     solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;

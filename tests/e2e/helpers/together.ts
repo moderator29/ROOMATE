@@ -7,6 +7,8 @@
 import { expect, type Page } from '@playwright/test';
 
 export async function playTogether(page: Page, timeout = 60_000): Promise<void> {
+  /* The loading door covers every key until it has opened, slowly on a CPU. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
   const view = page.viewportSize();
   if (view !== null && view.height > view.width) {
     await page.getByTestId('phone-key').click({ timeout });

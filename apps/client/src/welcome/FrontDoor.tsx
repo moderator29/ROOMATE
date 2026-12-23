@@ -3,7 +3,7 @@
  * a studio game's title in interface v2 (VISUAL-REBOOT §2.6).
  *
  * The live seafront and the city stand behind every beat (`TitleScene`).
- * Over them, in order: the first-run intro (three captions, once a device),
+ * Over them, in order: the first-run intro (two captions and the motto, once a device),
  * the wordmark's reveal, "Tap anywhere to start" (the tap that unlocks
  * audio), then the menu. The wordmark is one element throughout: it
  * resolves in the middle and travels to the top left, it never jumps.
@@ -13,7 +13,7 @@
  * glance in the bottom right. The middle is the scene.
  */
 
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_CHARACTER_ID,
   FRONT_DOOR,
@@ -35,14 +35,17 @@ import { NightCity, Wordmark, cx, tap, vars } from '../ui/index.ts';
 import { readFlatSave } from '../state/flatSave.ts';
 import { useDailyStreak } from '../state/dailyStreak.ts';
 import { useProfile } from '../state/profile.ts';
+import { useStartRoute } from '../state/welcome.ts';
 import { Threshold } from '../threshold/Threshold.tsx';
 import { MottoIntro } from '../motto/MottoIntro.tsx';
 import { MottoLine } from '../motto/MottoLine.tsx';
+import { DaysCard } from './DaysCard.tsx';
 import { frontGlance } from './glance.ts';
 import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 import type { TitleSceneProps } from './TitleScene.tsx';
 import styles from './frontDoor.module.css';
+import { useLeaving } from '../ui/leaving.ts';
 
 /**
  * The live seafront brings three.js with it, so the still stands until it is
@@ -67,7 +70,7 @@ export interface FrontDoorProps {
   readonly onSettings: () => void;
 }
 
-const INTRO: readonly WelcomeCopyId[] = ['front.intro.1', 'front.intro.2', 'front.intro.3'];
+const INTRO: readonly WelcomeCopyId[] = ['front.intro.1', 'front.intro.2'];
 
 function useOnline(): boolean {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -85,7 +88,7 @@ function useOnline(): boolean {
   return online;
 }
 
-/** The intro's beats: three captions, then the motto with its twist. */
+/** The intro's beats: two captions, then the motto with its twist. */
 const BEATS: readonly (WelcomeCopyId | 'motto')[] = [...INTRO, 'motto'];
 
 /** Steps through the intro's captions, then hands on to the reveal. */
@@ -133,7 +136,9 @@ function Intro(): React.JSX.Element {
 /** The whole screen is the start key until it is pressed. */
 function Press(): React.JSX.Element {
   const pressed = useFrontDoor((s) => s.pressed);
+  const leaving = useLeaving();
   useEffect(() => {
+    if (leaving) return;
     const onKey = (event: KeyboardEvent): void => {
       if (event.repeat) return;
       pressed();
@@ -142,7 +147,7 @@ function Press(): React.JSX.Element {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [pressed]);
+  }, [pressed, leaving]);
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   return (
     <button
@@ -280,14 +285,7 @@ function Menu({
             </p>
           ))}
         </section>
-        <section className={styles.card} aria-label={frontLine('front.streak.heading')}>
-          <h2 className={styles.cardHead}>{frontLine('front.streak.heading')}</h2>
-          {glance.nights.map((line) => (
-            <p key={line} className={styles.cardLine}>
-              {line}
-            </p>
-          ))}
-        </section>
+        <DaysCard lines={glance.nights} />
       </div>
     </>
   );
@@ -331,7 +329,12 @@ export function FrontDoor(props: FrontDoorProps): React.JSX.Element {
   const leave = useFrontDoor((s) => s.leave);
   const characterId = useProfile((s) => s.characterId);
   const created = useProfile((s) => s.created);
+  /* One question first, for somebody new: that is a page, not a wait. */
+  const asked = useStartRoute() === 'choose';
   const online = useOnline();
+  /* The intro ended on the motto: it is not said again under the mark a moment later. */
+  const heard = useRef(false);
+  if (beat === 'intro') heard.current = true;
   const [sceneFailed, setSceneFailed] = useState(false);
 
   useEffect(() => {
@@ -367,7 +370,7 @@ export function FrontDoor(props: FrontDoorProps): React.JSX.Element {
         <Wordmark width={300} idle={false} />
         {/* The motto arrives once the mark has resolved, and stays mounted
             after so it can fade with the mark instead of popping out. */}
-        {beat === 'intro' || beat === 'reveal' ? null : (
+        {beat === 'intro' || beat === 'reveal' || heard.current ? null : (
           <div className={styles.slogan}>
             <MottoLine />
           </div>
@@ -376,7 +379,9 @@ export function FrontDoor(props: FrontDoorProps): React.JSX.Element {
 
       {beat === 'intro' ? <Intro /> : null}
       {beat === 'press' ? <Press /> : null}
-      {beat === 'menu' ? <Menu {...props} online={online} onLeave={leave} /> : null}
+      {beat === 'menu' ? (
+        <Menu {...props} online={online} onLeave={asked ? props.onPlay : leave} />
+      ) : null}
       {beat === 'leaving' ? <Loading onPlay={props.onPlay} /> : null}
       {sceneFailed && beat === 'menu' ? (
         <p className={styles.sceneNote} role="status">

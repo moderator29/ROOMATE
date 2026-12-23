@@ -17,8 +17,16 @@
  *   nothing can do is never drawn for a player to press.
  */
 
-import { DEN, type DenRow } from '@roomate/content';
+import {
+  DEN,
+  STICK_FEELS,
+  STICK_LOOKS,
+  STICK_MODES,
+  STICK_SIZES,
+  type DenRow,
+} from '@roomate/content';
 import type { Route } from '../../state/router.ts';
+import { canSendCoin } from '../../state/sendCoin.ts';
 import {
   GRAPHICS_QUALITIES,
   REACH_CHOICES,
@@ -94,6 +102,38 @@ export const CHOICE_BINDINGS: Readonly<Record<string, ChoiceBinding>> = {
     apply: (set, id) => {
       const value = STICK_SIDES.find((side) => side === id);
       if (value !== undefined) set('stickSide', value);
+    },
+  },
+  stickMode: {
+    key: 'stickMode',
+    values: same(STICK_MODES),
+    apply: (set, id) => {
+      const value = STICK_MODES.find((one) => one === id);
+      if (value !== undefined) set('stickMode', value);
+    },
+  },
+  stickSize: {
+    key: 'stickSize',
+    values: same(STICK_SIZES),
+    apply: (set, id) => {
+      const value = STICK_SIZES.find((one) => one === id);
+      if (value !== undefined) set('stickSize', value);
+    },
+  },
+  stickFeel: {
+    key: 'stickFeel',
+    values: same(STICK_FEELS),
+    apply: (set, id) => {
+      const value = STICK_FEELS.find((one) => one === id);
+      if (value !== undefined) set('stickFeel', value);
+    },
+  },
+  stickLook: {
+    key: 'stickLook',
+    values: same(STICK_LOOKS),
+    apply: (set, id) => {
+      const value = STICK_LOOKS.find((one) => one === id);
+      if (value !== undefined) set('stickLook', value);
     },
   },
   quality: {
@@ -205,9 +245,13 @@ export interface DenPresence {
 
 const ONLY_WITH: Readonly<Record<string, keyof DenPresence>> = { nosy: 'nosy' };
 
+/** Settings about who may send or ask: nothing to set while nobody can. */
+const SENDING_ROWS: ReadonlySet<string> = new Set(['whoCanSend', 'whoCanAsk']);
+
 /** Whether this row can be drawn for a player today. */
 export function isWired(row: DenRow): boolean {
   if (row.id in NOT_YET) return false;
+  if (SENDING_ROWS.has(row.id) && !canSendCoin()) return false;
   switch (row.kind) {
     case 'switch':
       return switchKeyFor(row.id) !== undefined;

@@ -8,6 +8,7 @@ import { useProfile, type PlayerStats } from '../state/profile.ts';
 import { useDayRecap, type DaySummary } from '../state/dayRecap.ts';
 import { isRoute, useRouter } from '../state/router.ts';
 import styles from './StatsScreen.module.css';
+import { CoinMark } from './parts/Coins.tsx';
 
 interface Tile {
   readonly id: string;
@@ -123,14 +124,7 @@ export function StatsScreen(): React.JSX.Element {
                 <span className={styles.dayGrade}>{day.grade}</span>
                 <span className={styles.dayLabel}>{t('events.day.n', { day: day.day })}</span>
                 <span className={styles.dayNote}>
-                  {day.choresDone} / {DAY_CHORE_TARGET} ·{' '}
-                  <img
-                    className={styles.coin}
-                    src="/brand/coin.svg"
-                    alt=""
-                    width={14}
-                    height={14}
-                  />
+                  {day.choresDone} / {DAY_CHORE_TARGET} · <CoinMark size={14} />
                   {formatCoinsFull(day.balanceEnd)}
                 </span>
               </li>

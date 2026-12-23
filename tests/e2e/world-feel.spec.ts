@@ -22,6 +22,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { drawCallBudget } from './helpers/budget';
 import { walkTo, where, type Where } from './helpers/walk';
 import { inReach, takeWay } from './helpers/go';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/world';
 
@@ -113,17 +114,12 @@ test.describe('the world, as he would see it', () => {
     await walkTo(page, WHERE.sofa, 0.9, 60);
     const button = page.getByTestId('action-button');
     await expect(button).toBeVisible({ timeout: 30_000 });
-    await button.click();
+    await openVerbs(page);
     /* Scoped to the sheet: the button underneath it also says Sit Down, and
        an unscoped match picks the one the sheet is covering. */
     const sheet = page.getByTestId('verb-sheet');
     const sit = sheet.getByRole('button', { name: /sit/i }).first();
-    if (await sit.isVisible().catch(() => false)) {
-      await sit.click();
-    } else {
-      await page.keyboard.press('Escape');
-      await button.click();
-    }
+    await sit.click();
     const doing = page.getByTestId('action-running');
     await expect(doing).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(1600);

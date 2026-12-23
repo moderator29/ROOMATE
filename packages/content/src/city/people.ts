@@ -45,6 +45,8 @@ export interface StanderDef {
   readonly facing: number;
   /** Doing something with their paws: scanning, typing, holding a phone. */
   readonly busy: boolean;
+  /** What they stand on, metres: the duckboard behind a stall. Only where people are drawn `together`. */
+  readonly floorY?: number;
   readonly build?: { readonly height: number; readonly girth: number };
   /** The work costume over their own look, when the rota puts them on shift (Lane 22). */
   readonly worn?: Outfit;
@@ -132,10 +134,35 @@ export interface PlaceCrowdDef {
    * the busy hours (`bustle.ts`). Left out: only the people above.
    */
   readonly bustle?: PlaceBustleDef;
+  /**
+   * Staff and visitors are drawn by the passing crowd's renderer, with it: a
+   * full body for the few near the lens, a light one for the rest. For a room
+   * with more people in it than a phone can draw whole. Wants a `bustle`.
+   */
+  readonly together?: boolean;
 }
+
+/**
+ * Who is drawn when a place's crowd names one of the player's flatmates. The
+ * tables were written before the flat had its four, and a passenger or a
+ * doctor with the Freeloader's face is the Freeloader, twice.
+ */
+const FLATMATE_STAND_INS: Readonly<Partial<Record<CharacterId, CharacterId>>> = {
+  boss: 'meterreader',
+  billpayer: 'banker',
+  freeloader: 'student',
+  bosslady: 'influencer',
+};
 
 /**
  * Who stands in for a member of a crowd cast as the player's own raccoon, so
  * nobody walks past their twin. The first one that is not the player is used.
  */
 export const CROWD_STAND_INS: readonly CharacterId[] = ['caretaker', 'student'];
+
+/** The raccoon a stranger is drawn as: never a flatmate, never the player's own. */
+export function strangerFor(model: CharacterId, player: CharacterId): CharacterId {
+  const wanted = FLATMATE_STAND_INS[model] ?? model;
+  if (wanted !== player) return wanted;
+  return CROWD_STAND_INS.find((id) => id !== player) ?? wanted;
+}

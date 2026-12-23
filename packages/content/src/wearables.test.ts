@@ -11,6 +11,7 @@ import {
   equipIn,
   isWearable,
   isWearing,
+  refiled,
   slotSummary,
   slotsOf,
   takenOffBy,
@@ -79,6 +80,32 @@ describe('the back slot', () => {
     const order = [...WEAR_SLOTS];
     expect(order.indexOf('back')).toBeGreaterThan(order.indexOf('body'));
     expect(order.indexOf('back')).toBeLessThan(order.indexOf('legs'));
+  });
+});
+
+describe('the jacket slot', () => {
+  it('goes over the top and under a bag, in the wardrobe order', () => {
+    const order = [...WEAR_SLOTS];
+    expect(order.indexOf('outer')).toBe(order.indexOf('body') + 1);
+    expect(order.indexOf('outer')).toBe(order.indexOf('back') - 1);
+  });
+
+  it('leaves the tee on under a jacket, and takes only a jacket off for another', () => {
+    const dressed = ['plain-tee', 'denim-jacket', 'jeans-blue'].reduce(equip, BARE);
+    expect(dressed).toEqual({ body: 'plain-tee', outer: 'denim-jacket', legs: 'jeans-blue' });
+    expect(equip(dressed, 'rain-coat')).toEqual({ ...dressed, outer: 'rain-coat' });
+    expect(equip(dressed, 'wool-jumper').outer).toBe('denim-jacket');
+  });
+
+  it('moves a coat out of the body slot of an older save, and invents nothing', () => {
+    expect(refiled({ body: 'rain-coat', head: 'flat-cap' })).toEqual({
+      outer: 'rain-coat',
+      head: 'flat-cap',
+    });
+    expect(refiled({ body: 'plain-tee', legs: 'long-gone' })).toEqual({
+      body: 'plain-tee',
+      legs: 'long-gone',
+    });
   });
 });
 

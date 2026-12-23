@@ -2,7 +2,8 @@
  * The interior kit's floors, generated rather than downloaded.
  *
  * One tiling colour map per floor material in `FLOOR_SURFACES`: oak boards
- * with staggered end joints and a grain, porcelain tiles in a grout,
+ * with staggered end joints and a grain, porcelain tiles in a grout, stone
+ * in two colours laid like a board game,
  * terrazzo and clinical vinyl flecked, a poured floor clouded. Same idea as
  * `world/detailMap.ts`: no bytes on the first load, a few milliseconds at
  * start-up, and a seeded hash rather than `Math.random`, so every device
@@ -80,6 +81,7 @@ export function floorSpan(def: FloorSurfaceDef): number {
     case 'planks':
       return def.module[1] * 2;
     case 'tiles':
+    case 'checks':
       return def.module[0] * 4;
     case 'flecks':
       return 1.6;
@@ -120,6 +122,26 @@ function shade(def: FloorSurfaceDef, u: number, v: number): { tone: number; seam
       const grout = Math.min(iu, 1 - iu, iv, 1 - iv) * def.module[0];
       const tone = (hash(cu, cv, 5) - 0.5) * 2 * def.variation + (noise(u, v, 32, 2) - 0.5) * 0.05;
       return { tone, seam: grout < 0.0028 ? 1 : 0 };
+    }
+    case 'checks': {
+      /* Two stones laid turn and turn about, each square its own cut: veined, and dulled where it is walked on. */
+      const count = 4;
+      const cu = Math.floor(u * count);
+      const cv = Math.floor(v * count);
+      const iu = u * count - cu;
+      const iv = v * count - cv;
+      const turned = hash(cu, cv, 21) > 0.5;
+      const [a, b] = turned ? [u, v] : [v, u];
+      const vein = Math.abs(noise(a + noise(u, v, 8, 22) * 0.22, b, 8, 23 + cu) - 0.5);
+      const edge = Math.min(iu, 1 - iu, iv, 1 - iv) * def.module[0];
+      const dark = (cu + cv) % 2;
+      const tone =
+        (hash(cu, cv, 5) - 0.5) * 2 * def.variation +
+        (noise(u, v, 16, 24) - 0.5) * 0.09 +
+        (noise(u, v, 128, 6) - 0.5) * 0.04 +
+        (vein < 0.018 ? (dark === 1 ? 0.16 : -0.09) : 0) -
+        (edge < 0.0032 ? 0.3 : edge < 0.007 ? 0.07 : 0);
+      return { tone, seam: dark };
     }
     case 'flecks': {
       const cells = Math.round(span / def.module[0]);

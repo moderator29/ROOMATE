@@ -12,9 +12,7 @@ import { ShoppingBasket, Clock } from '../../ui/icons/index.ts';
 import { clockLabel, type VenueDef } from '@roomate/content';
 import { isOpenAt } from '@roomate/world';
 import type { SimClock } from '@roomate/sim';
-import { tap } from '../../ui/index.ts';
-import { cx } from '../../ui/cx.ts';
-import styles from './prompt.module.css';
+import { PromptPill } from './PromptPill.tsx';
 
 export interface CounterPromptProps {
   readonly venue: VenueDef | null;
@@ -31,30 +29,22 @@ export function CounterPrompt({
   const open = isOpenAt(venue, clock.minuteOfDay);
 
   return (
-    <button
-      type="button"
-      className={cx(styles.prompt, !open && styles.shut)}
-      data-testid="counter-prompt"
-      data-venue={venue.id}
-      data-open={open ? 'yes' : 'no'}
-      onClick={() => {
-        tap();
-        onOpen(venue);
-      }}
-    >
-      <span className={styles.icon}>
-        {open ? (
+    <PromptPill
+      icon={
+        open ? (
           <ShoppingBasket size={20} strokeWidth={2.6} aria-hidden />
         ) : (
           <Clock size={20} strokeWidth={2.6} aria-hidden />
-        )}
-      </span>
-      <span className={styles.text}>
-        <span>{venue.name}</span>
-        <span className={styles.note}>
-          {open ? venue.keeper.name : `Opens at ${clockLabel(venue.hours.opens)}`}
-        </span>
-      </span>
-    </button>
+        )
+      }
+      label={venue.name}
+      note={open ? venue.keeper.name : `Opens at ${clockLabel(venue.hours.opens)}`}
+      shut={!open}
+      testId="counter-prompt"
+      data={{ 'data-venue': venue.id, 'data-open': open ? 'yes' : 'no' }}
+      onPress={() => {
+        onOpen(venue);
+      }}
+    />
   );
 }

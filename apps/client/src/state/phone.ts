@@ -15,7 +15,7 @@
 import { create } from 'zustand';
 import { z } from 'zod';
 
-export type PhoneApp = 'home' | 'messages' | 'wallet' | 'nosy' | 'notices';
+export type PhoneApp = 'home' | 'mates' | 'messages' | 'notices' | 'nosy';
 
 /** Where the Messages app is: the list, one conversation, or starting one. */
 export type ChatView =

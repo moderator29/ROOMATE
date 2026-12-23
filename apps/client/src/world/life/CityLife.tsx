@@ -15,6 +15,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Vector3 } from 'three';
 import { CLOCK, CROWD, LAMPS, SLEET, isWetWeather, type WeatherId } from '@roomate/content';
 import {
   clockHour,
@@ -27,6 +28,7 @@ import {
   type Bounds,
   type CrowdSnapshot,
   type CrowdState,
+  type CrowdCastSpot,
   type CrowdVehicle,
   type SimClock,
   signalSeconds,
@@ -38,17 +40,20 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { andTownsfolk, givenRoom } from './givenRoom.ts';
+import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
 import { createTerrace } from './terrace.ts';
+import { createArrivalRoom } from './arrivalRoom.ts';
+import { createElbowRoom } from './elbowRoom.ts';
+import { createCounterQueue } from './counterQueue.ts';
+import { createClearLane } from './clearLane.ts';
+import { streetWallPlaces } from './streetWallPlaces.ts';
+import { createRoundLens } from './sidestep.ts';
 import { createNudges } from './nudge.ts';
-import {
-  reportCharacters,
-  spotsOfKind,
-  useCharacterSource,
-  type CharacterSpot,
-} from '../presence/characterSpots.ts';
+import { reportCharacters, useCharacterSource } from '../presence/characterSpots.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { useCrowdLite } from './useCrowdLite.ts';
 
@@ -59,6 +64,9 @@ export interface CityLifeSample extends CrowdSnapshot {
   /** How far up the street lamps are, 0 to 1. */
   readonly lamps: number;
 }
+
+/** Which way the camera looks, written every frame. */
+const LOOK = new Vector3();
 
 interface CityLifeProps {
   readonly layout: DistrictLayout;
@@ -95,6 +103,8 @@ interface CityLifeProps {
   readonly signalClockRef?: { current: number };
   /** Raccoons on bikes, drawn by the crowd (`rideLink.ts`). */
   readonly ride?: RideLink;
+  /** What shops have put out on the pavement, district metres: nobody stands in it. */
+  readonly putOut?: readonly Bounds[];
   readonly onSky?: (sky: { readonly hour: number; readonly night: number }) => void;
   readonly onSample?: (sample: CityLifeSample) => void;
 }
@@ -119,6 +129,8 @@ function asCrowdVehicles(boxes: readonly Bounds[], out: CrowdVehicle[]): CrowdVe
   return out;
 }
 
+const NOTHING_OUT: readonly Bounds[] = [];
+
 function rolesOf(state: CrowdState): ReadonlyMap<string, string> {
   return new Map(state.citizens.map((citizen) => [citizen.id, citizen.role.id]));
 }
@@ -136,6 +148,7 @@ export function CityLife({
   ride,
   breathe = false,
   snowCrew = false,
+  putOut = NOTHING_OUT,
   onSample,
 }: CityLifeProps): React.JSX.Element {
   const lite = useCrowdLite();
@@ -176,11 +189,31 @@ export function CityLife({
   /* On a good day, the terrace's stools filled (`terrace.ts`). */
   const terrace = useMemo(() => createTerrace(layout.def.seed, ground), [layout.def.seed, ground]);
   const sittersNear = useRef<CrowdPerson[]>([]);
+  /* Whoever is waiting at a shop's pavement counter (`counterQueue.ts`). */
+  const queue = useMemo(
+    () =>
+      createCounterQueue(
+        layout.def.seed,
+        ground,
+        new Map(
+          layout.buildings.flatMap((b) => (b.place === null ? [] : [[`door-${b.id}`, b.place]])),
+        ),
+      ),
+    [layout, ground],
+  );
+  const queueNear = useRef<CrowdPerson[]>([]);
+  const lane = useMemo(
+    () => createClearLane(streetWallPlaces(layout, ground, crossings, putOut)),
+    [layout, ground, crossings, putOut],
+  );
+  const room = useMemo(() => createArrivalRoom(), []);
+  const elbows = useMemo(() => createElbowRoom(ground), [ground]);
+  const roundLens = useMemo(() => createRoundLens(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
   const vehicles = useRef<CrowdVehicle[]>([]);
-  const cast = useRef<CharacterSpot[]>([]);
+  const cast = useRef<CrowdCastSpot[]>([]);
   /* Where the crowd stands, for the traffic to stop short of. */
   const presence = useCharacterSource('crowd');
   /* Each citizen's role, so the renderer can cast them as the right raccoon. */
@@ -200,7 +233,7 @@ export function CityLife({
     people.current = [];
   }, [opening, start]);
 
-  useFrame(({ clock: three }, delta) => {
+  useFrame(({ clock: three, camera }, delta) => {
     const dt = Math.min(delta, CLOCK.maxFrameSeconds);
     const previous = clock.current;
     const now = frozen ? previous : tickClock(previous, dt);
@@ -217,8 +250,8 @@ export function CityLife({
       dtSeconds: dt,
       weather,
       vehicles: asCrowdVehicles(vehicleFootprints(), vehicles.current),
-      /* The roommates playing a scene here: walked round, never through, never hidden. */
-      cast: spotsOfKind('staged', cast.current),
+      /* The roommates playing a scene here, and the players: walked round, never through. */
+      cast: givenRoom(cast.current),
     });
     const simMs = performance.now() - began;
     cost.current.total += simMs;
@@ -227,10 +260,16 @@ export function CityLife({
     const hour = clockHour(now) + (now.minuteOfDay % 60) / 60;
     passers.step({
       dt: frozen ? 0 : dt,
+      look: camera.getWorldDirection(LOOK),
+      shown: useWorldLoad.getState().stage === 'ready',
       hour,
       viewer: viewerRef.current,
       vehicles: vehicles.current,
-      cast: cast.current,
+      cast: andTownsfolk(
+        andTownsfolk(cast.current, stepped.snapshot.people, viewerRef.current),
+        queueNear.current,
+        viewerRef.current,
+      ),
       weather: stepped.snapshot.weather,
       snow: snowCrew,
       wet: isWetWeather(stepped.snapshot.weather.id),
@@ -245,6 +284,10 @@ export function CityLife({
       },
       sittersNear.current,
     );
+    queue.near(
+      { viewer: viewerRef.current, hour, density: stepped.snapshot.weather.density },
+      queueNear.current,
+    );
     if (snowCrew) {
       crew.near(viewerRef.current, crewNear.current);
     } else {
@@ -256,6 +299,15 @@ export function CityLife({
     for (const person of passers.people) all.push(person);
     for (const person of crewNear.current) all.push(person);
     for (const person of sittersNear.current) all.push(person);
+    for (const person of queueNear.current) all.push(person);
+    /* Whoever has stopped stands by the wall, and two can always walk past. */
+    lane.step(all, dt);
+    /* Nobody on the spot he lands on. */
+    room.step(all, viewerRef.current, LOOK, dt, useWorldLoad.getState().stage === 'ready');
+    /* Nor two of them in one place. */
+    elbows.step(all, viewerRef.current, givenRoom(cast.current), frozen ? 0 : dt);
+    /* And nobody walks through the camera. */
+    roundLens.step(all, camera.position, LOOK, dt);
     reportCharacters(presence, all);
     /* Whoever an impatient car has crept up on, hopping back and telling it off. */
     nudges.step(all, vehicles.current, frozen ? 0 : dt);
@@ -286,7 +338,9 @@ export function CityLife({
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
       <Crowd
         peopleRef={people}
-        capacity={CROWD.population + passers.capacity + crew.capacity + terrace.capacity}
+        capacity={
+          CROWD.population + passers.capacity + crew.capacity + terrace.capacity + queue.capacity
+        }
         viewerRef={viewerRef}
         rolesRef={roles}
         lite={lite}

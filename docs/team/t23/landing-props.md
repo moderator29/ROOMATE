@@ -69,9 +69,9 @@ The kitchen table at six in the evening. The four stand behind it, the bill and 
 
 Kept drawn by the page: the bill (its number counts), the moth and the speech bubble.
 
-## Clips of the game moving (the section is off the page until these score 8)
+## Clips of the game moving (today's are a 5; these replace them)
 
-"Things that happen", at 15:00, came off the landing on 22 December: it scored 5, and its phone crop lost the joke. The clips themselves are kept and still play under Collections. Wanted, to bring it back:
+"Things that happen", at 15:00, scored 5 and its phone crop lost the joke. It came off the page and went back on the same day, 22 December: the founder asks for more scenes from inside the game, and these show the real one moving until better ones are filmed. Wanted, to replace it:
 
 - **Two or three clips of the real game, filmed upright for 390x844.** Composed for that shape, not cropped from a wider one.
 - **The joke is readable inside the first second,** with the sound off, and the last frame meets the first so it can loop.

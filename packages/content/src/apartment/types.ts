@@ -6,6 +6,10 @@
  * Units are metres, Y up, as in BUILD_SPEC "Apartment world spec".
  */
 
+import type { HomeLight, HomeShell } from '../interior/shell.js';
+import type { GoodsKind } from '../props/goods.js';
+import type { GoodsBayKind } from '../props/goodsBays.js';
+
 export type RoomId =
   | 'hall'
   | 'living'
@@ -46,10 +50,26 @@ export type FloorKind = 'board' | 'tile' | 'stone' | 'asphalt';
 export type RoomWarmth = 'warm' | 'cool';
 
 /** The interior kit's floor materials: `interior/styles.ts` says how each is laid. */
-export type FloorSurface = 'oak' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
+export type FloorSurface =
+  | 'oak'
+  | 'oak-wide'
+  | 'checks'
+  | 'walnut'
+  | 'porcelain'
+  | 'terrazzo'
+  | 'concrete'
+  | 'vinyl'
+  | 'flagstone'
+  | 'hotel-tile'
+  | 'polished-dark'
+  | 'terracotta';
+
+/** The wall treatments: `interior/treatments.ts` says how each is drawn. */
+export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';
 
 /** The interior kit's styles: `interior/styles.ts`. */
-export type InteriorStyleId = 'modern-home' | 'clinical';
+export type InteriorStyleId =
+  'modern-home' | 'clinical' | 'grocer' | 'hall' | 'bar' | 'hotel' | 'showroom';
 
 /**
  * One room of any interior, named by a plain string.
@@ -70,6 +90,13 @@ export interface InteriorRoomDef extends Rect {
    * Read only when the interior has a `style`.
    */
   readonly surface?: FloorSurface;
+  /**
+   * What this room's own faces of its walls are finished in. Read only when
+   * the interior has a `shell`; left out, the style's plaster.
+   */
+  readonly walls?: WallTreatmentId;
+  /** Floor to ceiling in metres, where this room is not the home's own height (`HomeShell.ceiling`). */
+  readonly ceiling?: number;
 }
 
 export interface RoomDef extends InteriorRoomDef {
@@ -94,7 +121,18 @@ export interface WallDef {
   /** Painted in the style's feature colour rather than its wall colour. */
   readonly feature?: boolean;
   /** Openings along the wall, as distances from `from`, for doors and arches. */
-  readonly openings?: readonly { readonly at: number; readonly width: number }[];
+  readonly openings?: readonly WallOpening[];
+  /** What both faces of this wall are finished in, over what the rooms say. */
+  readonly treatment?: WallTreatmentId;
+}
+
+export interface WallOpening {
+  readonly at: number;
+  readonly width: number;
+  /** Floor to the top of the opening, when it is not the kit's door head. */
+  readonly head?: number;
+  /** A way through that never had a door in it: no leaf is hung. */
+  readonly doorless?: boolean;
 }
 
 export type Verb = 'open' | 'close' | 'use';
@@ -139,6 +177,8 @@ export interface RestAnchor {
    */
   readonly facing: number;
   readonly pose: RestPose;
+  /** Lying, how high the drawn pillow or cushion stands over `surfaceY`, metres. */
+  readonly pillowM?: number;
 }
 
 /** Where a floating action tag or speech bubble hangs, in world metres. */
@@ -149,6 +189,10 @@ export interface TagAnchor {
 }
 
 export type ObjectKind =
+  // The shop's goods, one kind for each thing: `props/goods.ts`
+  | GoodsKind
+  // A bay of shop shelving with a named stock list on it: `props/goodsBays.ts`
+  | GoodsBayKind
   // Food and drink, one kind for each food: `props/food.ts`
   | 'food-bread-loaf'
   | 'food-fresh-milk'
@@ -186,6 +230,7 @@ export type ObjectKind =
   | 'sink'
   | 'counter'
   | 'cupboard'
+  | 'extractor-hood'
   | 'kettle'
   // Living and dining
   | 'table'
@@ -226,6 +271,7 @@ export type ObjectKind =
   | 'postbox'
   // Clutter
   | 'mug'
+  | 'dumbbell'
   | 'books'
   | 'bowl'
   | 'bottle'
@@ -530,7 +576,7 @@ export type ObjectKind =
   | 'towel-rail';
 
 /** The interior kit's builds of an existing kind (`ObjectDef.look`). */
-export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath';
+export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'open' | 'loft';
 
 export interface ObjectDef {
   readonly id: string;
@@ -570,7 +616,9 @@ export interface ObjectDef {
    * Which of a kind's builds to draw: the house build when absent, or the
    * interior kit's modern one (`interior/kit.ts`). The look changes the art
    * only; the kind, its verbs and its anchors stay the same. `corner` is an
-   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower.
+   * L-shaped sofa, `island` a kitchen island, `bath` a bath under a shower, `open` a
+   * sofa with nothing loose on it, so a raccoon can sit right back; `loft` is the
+   * rebuilt home's own piece, cut to a raccoon's sizes.
    */
   readonly look?: ObjectLook;
   /**
@@ -652,6 +700,10 @@ export interface InteriorDef {
    * `interior/styles.ts`, full-height walls and ceilings. Wins over `finish`.
    */
   readonly style?: InteriorStyleId;
+  /** Floor to ceiling in metres, on a style. Left out, the kit's own: a hall stands taller. */
+  readonly ceiling?: number;
+  /** Its own paint over the style's: what makes two rooms of one style two places. */
+  readonly paint?: { readonly wall?: string; readonly ceiling?: string; readonly trim?: string };
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;
@@ -667,6 +719,17 @@ export interface InteriorDef {
    * were furnished to a style (`homes/styles.ts`).
    */
   readonly surfaces?: InteriorFinish;
+  /**
+   * The home kit (`interior/shell.ts`): a ceiling height and beams of its
+   * own, wall treatments room by room, real lamps by the hour, and rooms
+   * drawn only when they are in view.
+   */
+  readonly shell?: HomeShell;
+  /**
+   * Real lamps by the hour for a home that is not on the kit: it is lit as
+   * one, and built as it always was.
+   */
+  readonly light?: HomeLight;
 }
 
 /**
@@ -702,6 +765,8 @@ export interface ApartmentDef {
   readonly rooms: readonly RoomDef[];
   readonly walls: readonly WallDef[];
   readonly objects: readonly ObjectDef[];
+  /** Real lamps by the hour, as on `InteriorDef`. */
+  readonly light?: HomeLight;
   /** Where a raccoon appears when it joins. */
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
   /**

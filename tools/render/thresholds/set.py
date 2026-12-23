@@ -272,10 +272,13 @@ def sky(col, power):
     n.inputs[1].default_value = power
 
 
+# The patch of floor before every door where the joke changes from day to day:
+# left, top, width, height as shares of the picture. `THRESHOLD_VISITOR` in content.
+SPOT = (0.34, 0.79, 0.32, 0.19)
 VIEW = (5.6667, 3.4)  # what the picture covers on the wall, in metres
 
 
-def shoot(out, share=1.0, samples=64, eye=1.35, back=4.8, low=-0.72, threads=2):
+def shoot(out, share=1.0, samples=64, eye=1.35, back=4.8, low=-0.72, threads=2, spot=False):
     """Front on, with the lens shifted, so upright edges stay upright and the door is a true rectangle."""
     sc = bpy.context.scene
     c = bpy.data.cameras.new("c")
@@ -293,6 +296,11 @@ def shoot(out, share=1.0, samples=64, eye=1.35, back=4.8, low=-0.72, threads=2):
     r.resolution_percentage = int(100 * share)
     r.threads_mode = "FIXED"
     r.threads = threads
+    if spot:
+        x, y, w, h = SPOT
+        r.use_border = r.use_crop_to_border = True
+        r.border_min_x, r.border_max_x = x, x + w
+        r.border_min_y, r.border_max_y = 1 - y - h, 1 - y
     y = sc.cycles
     y.samples = samples
     y.use_denoising = True

@@ -22,31 +22,37 @@ import {
 } from './cameraLadder.ts';
 
 /**
- * The sizes this game is played at, in the order CLAUDE.md §3 sets them:
- * a phone held sideways first, then a small one, then a tablet, then a
- * desktop. Every assertion about how big the raccoon is runs over all four.
+ * The sizes this game is played at, the phone held upright first. Every
+ * assertion about how big the raccoon is runs over all of them.
  */
 const PLAYING = [
+  { name: 'phone-upright', width: 390, height: 844 },
+  { name: 'phone-upright-small', width: 360, height: 740 },
   { name: 'phone', width: 844, height: 390 },
   { name: 'phone-small', width: 780, height: 360 },
   { name: 'tablet', width: 1180, height: 820 },
   { name: 'desktop', width: 1440, height: 900 },
 ] as const;
 
-/** The main target: a phone held sideways. */
+/** A phone held sideways, the shortest window. */
 const SIDEWAYS = 844 / 390;
 const SIDEWAYS_HEIGHT = 390;
 const DESKTOP = 1440 / 900;
 
-/**
- * A phone held upright. This is not a size the game is played at — it is
- * the one the rotate card is shown on (CLAUDE.md §3) — so it appears here
- * only where the question is "does the ladder still behave when the window
- * is the wrong shape", never as a screen the raccoon has to look right on.
- * Until 9 December it was called `PHONE` and went first in every list,
- * which is how a landscape game ended up with a portrait test file.
- */
+/** A phone held upright, the main way the game is played (21 December). */
 const UPRIGHT = 390 / 844;
+
+/**
+ * How much of the picture he takes, by its short side. Sideways that is the
+ * height, and he is about a quarter of it. Upright it is the width, and he
+ * is a third of it: big in the hand, with the room above and below him.
+ */
+function expectSubject(fraction: number, width: number, height: number, name: string): void {
+  const upright = height > width;
+  const share = upright ? (fraction * height) / width : fraction;
+  expect(share, name).toBeGreaterThan(upright ? 0.28 : 0.22);
+  expect(share, name).toBeLessThan(upright ? 0.42 : 0.3);
+}
 
 describe('the zoom ladder', () => {
   it('climbs away from the world at every step, at every viewport', () => {
@@ -126,8 +132,7 @@ describe('the zoom ladder', () => {
     for (const { name, width, height } of PLAYING) {
       const framing = framingAt(ladderIndexOf('room'), width / height);
       const fraction = characterFraction(framing.distance, framing.pitch);
-      expect(fraction, name).toBeGreaterThan(0.22);
-      expect(fraction, name).toBeLessThan(0.3);
+      expectSubject(fraction, width, height, name);
       // And the same number the other way round, in pixels of real screen.
       expect(characterPixels(height, framing.distance, framing.pitch) / height, name).toBeCloseTo(
         fraction,
@@ -136,38 +141,7 @@ describe('the zoom ladder', () => {
     }
   });
 
-  /*
-   * VISUAL-REBOOT §2.1, 15 December (binding): a chase camera 3.5 to 5 m
-   * back. That puts him at about a quarter of the screen, near the band the
-   * room stop holds, which the founder's 14 December "too big" brought down
-   * to 22-30%. BUILD-FLOW ruling 3's fifth of the screen is superseded.
-   */
-  it('rests the street camera with the raccoon at about a quarter of the screen, at every size', () => {
-    for (const { name, width, height } of PLAYING) {
-      const framing = streetFramingAt(STREET_REST, width / height);
-      const fraction = characterFraction(framing.distance, framing.pitch, framing.fov);
-      expect(fraction, name).toBeGreaterThan(0.22);
-      expect(fraction, name).toBeLessThan(0.3);
-      expect(
-        characterPixels(height, framing.distance, framing.pitch, framing.fov) / height,
-      ).toBeCloseTo(fraction, 10);
-    }
-  });
-
-  it('keeps the street camera a chase camera: 1.6 to 2.4 m up, 3.5 to 5 m back, a 50 to 60 degree lens', () => {
-    const framing = streetFramingAt(STREET_REST, SIDEWAYS);
-    const pitch = (framing.pitch * Math.PI) / 180;
-    // The scenes aim at 0.6 m (`CAMERA_AIM_HEIGHT` in StreetScene and FlatGame), then lift.
-    const up = 0.6 + framing.aimLift + framing.distance * Math.sin(pitch);
-    const back = framing.distance * Math.cos(pitch);
-    expect(framing.fov).toBeGreaterThanOrEqual(50);
-    expect(framing.fov).toBeLessThanOrEqual(60);
-    expect(up).toBeGreaterThanOrEqual(1.6);
-    expect(up).toBeLessThanOrEqual(2.4);
-    expect(back).toBeGreaterThanOrEqual(3.5);
-    expect(back).toBeLessThanOrEqual(5);
-  });
-
+  /* Where he and the horizon land in the picture is `outdoorFraming.test.ts`. */
   it('keeps the horizon in the frame of the street camera', () => {
     const framing = streetFramingAt(STREET_REST, SIDEWAYS);
     expect(framing.pitch).toBeLessThan(framing.fov / 2);
@@ -222,21 +196,13 @@ describe('the zoom ladder', () => {
 });
 
 /**
- * The ceiling, at the four playing sizes and the rotate-prompt one from
- * CLAUDE.md §3, in that order. The founder's screenshot
+ * The ceiling, at every playing size. The founder's screenshot
  * is the case these have to refuse: a pinch that ends in a city of roofs
  * with no raccoon anywhere in the frame.
  */
 describe('the ceiling the raccoon sets', () => {
-  /*
-   * The four playing sizes, sideways first, and then the upright phone —
-   * last, and present only because the ceiling has to behave on a window
-   * the game is never played on. CLAUDE.md §3.
-   */
-  const SIZES = [...PLAYING, { name: 'upright (rotate prompt)', width: 390, height: 844 }] as const;
-
   it('leaves him readable at the very top of the climb, at every size', () => {
-    for (const { name, width, height } of SIZES) {
+    for (const { name, width, height } of PLAYING) {
       const ceiling = readableCeiling(width / height, height);
       const framing = framingAt(ceiling, width / height);
       expect(characterPixels(height, framing.distance, framing.pitch), name).toBeGreaterThanOrEqual(
@@ -246,7 +212,7 @@ describe('the ceiling the raccoon sets', () => {
   });
 
   it('never takes the game’s own resting framing away', () => {
-    for (const { name, width, height } of SIZES) {
+    for (const { name, width, height } of PLAYING) {
       expect(readableCeiling(width / height, height), name).toBeGreaterThanOrEqual(
         ladderIndexOf('room'),
       );
@@ -264,7 +230,7 @@ describe('the ceiling the raccoon sets', () => {
   });
 
   it('refuses the framing from the founder’s screenshot, everywhere', () => {
-    for (const { name, width, height } of SIZES) {
+    for (const { name, width, height } of PLAYING) {
       const framing = framingAt(readableCeiling(width / height, height), width / height);
       expect(framing.distance, name).toBeLessThan(100);
     }

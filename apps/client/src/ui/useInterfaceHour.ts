@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { DayPhase } from '@roomate/content';
+import { useResting } from './leaving.ts';
 
 /**
  * The interface at night (IDENTITY.md §6).
@@ -15,10 +16,12 @@ import type { DayPhase } from '@roomate/content';
  * HUD (menus, the title) there is no hour, and the day look is the default.
  */
 export function useInterfaceHour(phase: DayPhase): void {
+  const resting = useResting();
   useEffect(() => {
+    if (resting) return;
     document.documentElement.dataset.hour = phase;
     return () => {
       delete document.documentElement.dataset.hour;
     };
-  }, [phase]);
+  }, [phase, resting]);
 }

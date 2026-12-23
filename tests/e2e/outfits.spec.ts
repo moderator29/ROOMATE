@@ -7,7 +7,7 @@
  * instead of quietly showing one fewer piece.
  */
 
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const PROFILE = JSON.stringify({
   name: 'Scrapper',
@@ -39,10 +39,7 @@ const THINGS = JSON.stringify({
   placements: [],
 });
 
-async function openOutfits(page: Page, info: TestInfo): Promise<void> {
-  /* Held upright the game shows the rotate card over everything, by design
-     (`CLAUDE.md` §3): the upright size proves that card, never a layout. */
-  test.skip(info.project.name === 'phone-upright', 'Upright is the rotate prompt, not a layout.');
+async function openOutfits(page: Page): Promise<void> {
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});
      window.localStorage.setItem('roomate.things.v1', ${JSON.stringify(THINGS)});`,
@@ -53,8 +50,8 @@ async function openOutfits(page: Page, info: TestInfo): Promise<void> {
 }
 
 test.describe('the outfits drawer', () => {
-  test('keeps what is on, and says so', async ({ page }, info) => {
-    await openOutfits(page, info);
+  test('keeps what is on, and says so', async ({ page }) => {
+    await openOutfits(page);
     await expect(page.getByTestId('outfit-empty')).toBeVisible();
 
     await page.getByTestId('outfit-keep').click();
@@ -66,8 +63,8 @@ test.describe('the outfits drawer', () => {
     await expect(page.getByTestId('outfit-wear-1')).toContainText('On now');
   });
 
-  test('puts a kept outfit back on after it has been taken off', async ({ page }, info) => {
-    await openOutfits(page, info);
+  test('puts a kept outfit back on after it has been taken off', async ({ page }) => {
+    await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
 
     await page.getByTestId('wardrobe-tab-head').click();
@@ -81,8 +78,8 @@ test.describe('the outfits drawer', () => {
     await expect(page.getByTestId('outfit-wear-1')).toContainText('On now');
   });
 
-  test('bares a slot the outfit does not name', async ({ page }, info) => {
-    await openOutfits(page, info);
+  test('bares a slot the outfit does not name', async ({ page }) => {
+    await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
 
     /* Put something on that the kept outfit knows nothing about. */
@@ -95,8 +92,8 @@ test.describe('the outfits drawer', () => {
     await expect(page.getByTestId('wardrobe-slot-face')).not.toContainText('Dark shades');
   });
 
-  test('renames one, and forgets one without taking the clothes', async ({ page }, info) => {
-    await openOutfits(page, info);
+  test('renames one, and forgets one without taking the clothes', async ({ page }) => {
+    await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
 
     await page.getByTestId('outfit-rename-1').click();
@@ -113,8 +110,8 @@ test.describe('the outfits drawer', () => {
     await expect(page.getByTestId('wardrobe-slot-head')).toContainText('Flat cap');
   });
 
-  test('costs the wardrobe no height it did not already have', async ({ page }, info) => {
-    await openOutfits(page, info);
+  test('costs the wardrobe no height it did not already have', async ({ page }) => {
+    await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
 
     /* Nothing on this screen may scroll: a landscape phone is 390 px tall
@@ -131,7 +128,7 @@ test.describe('the outfits drawer', () => {
   });
 
   test('never prints a key or a card with its own words cut off', async ({ page }, info) => {
-    await openOutfits(page, info);
+    await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
     await expect(page.getByTestId('outfit-card-1')).toBeVisible();
 
@@ -160,7 +157,7 @@ test.describe('the outfits drawer', () => {
       if (message.type() === 'error') errors.push(message.text());
     });
 
-    await openOutfits(page, info);
+    await openOutfits(page);
     await page.getByTestId('outfit-keep').click();
     await expect(page.getByTestId('outfit-card-1')).toBeVisible();
 

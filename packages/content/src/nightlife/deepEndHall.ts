@@ -78,21 +78,24 @@ export const DEEP_END_HALL = {
   /** The light: dark room, coloured pools, warm bar. */
   light: {
     ambient: '#2a3150',
-    ambientStrength: 0.85,
+    ambientStrength: 1.15,
     /** Coloured washes over the pool, cyan and pink, and the warm bar. */
     washes: [
       { at: [-4, 4.6, -1.6], colour: '#00e5ff', intensity: 26, reach: 11 },
       { at: [1, 4.6, 1.6], colour: '#ff2e93', intensity: 26, reach: 11 },
-      { at: [7.6, 4.2, 0], colour: '#8a6bff', intensity: 18, reach: 9 },
+      /* Behind the tower as well: whoever walks round it is seen to the end wall. */
+      { at: [9.6, 4.2, 0], colour: '#a48cff', intensity: 34, reach: 13 },
       /* The DJ, lit from the front so the face reads from the floor. */
       { at: [5.6, 4.0, 0], colour: '#ffd9b0', intensity: 8, reach: 5 },
       { at: [-7, 2.8, -6.4], colour: '#ffb46b', intensity: 12, reach: 7 },
       { at: [-1, 2.8, -6.4], colour: '#ffb46b', intensity: 12, reach: 7 },
+      /* The door's own lamp: whoever stands at the pool's edge has a lit face, and not only a lit head. */
+      { at: [-11.4, 2.0, -0.4], colour: '#ffd2a0', intensity: 11, reach: 7 },
       { at: [-6, 2.4, 6.6], colour: '#ff8ab8', intensity: 3, reach: 5 },
       { at: [1.5, 2.4, 6.6], colour: '#ffb07a', intensity: 3, reach: 5 },
       /* Uplights warming the vault, so the roof reads instead of going black. */
-      { at: [-8, 5.8, 0], colour: '#3a7bd5', intensity: 10, reach: 12 },
-      { at: [6, 5.8, 0], colour: '#a04ad8', intensity: 10, reach: 12 },
+      { at: [-8, 5.8, 0], colour: '#3a7bd5', intensity: 16, reach: 12 },
+      { at: [6, 5.8, 0], colour: '#a04ad8', intensity: 16, reach: 12 },
     ],
     /** Moving heads: beams that sweep the floor, by the music's clock. */
     beams: {
@@ -118,6 +121,30 @@ export interface ClubPerson {
   /** Degrees: 0 faces +Z, 90 faces +X. */
   readonly facingDeg: number;
   readonly clip: CharacterClip;
+  /** Sat down: the top of what he is on, over his floor, metres. */
+  readonly seatY?: number;
+}
+
+/**
+ * The bench down a booth's left side, across to its table: a regular's place.
+ * The end of the back bench is the player's.
+ */
+const SIDE_BENCH = { from: 0.13, to: 0.63, near: 1.55, far: 0.65, seatY: 0.48 } as const;
+
+/** A regular on the side bench of booth `n`, his front to the table. */
+function inBooth(n: number, model: CharacterId, clip: CharacterClip): ClubPerson {
+  const { x0, pitch } = DEEP_END_HALL.booths;
+  const { from, to, near, far, seatY } = SIDE_BENCH;
+  return {
+    id: `booth-${String(n)}`,
+    model,
+    x: x0 + (n - 1) * pitch + (from + to) / 2,
+    y: 0,
+    z: DEEP_END_HALL.halfWidth - (near + far) / 2,
+    facingDeg: 90,
+    clip,
+    seatY,
+  };
 }
 
 const FLOOR = -DEEP_END_HALL.pool.depth;
@@ -125,10 +152,9 @@ const FLOOR = -DEEP_END_HALL.pool.depth;
 /**
  * Dancers on the pool floor, spread through it and turned towards the DJ.
  *
- * No delivery rider on the floor: his crash helmet is his look, and from the
- * film's camera behind the dancers it read as a green head with no face.
- * He waits at the bar for his order instead, turned to the room so his
- * face shows. Off duty, the nurse and the shopkeeper dance in his places.
+ * No delivery rider in here: his crash helmet and jacket are his look, and
+ * under coloured light they read as a green raccoon with no face, on the
+ * floor and at the bar alike. The nurse and the shopkeeper are out instead.
  */
 const DANCERS: readonly ClubPerson[] = (
   [
@@ -139,7 +165,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['nurse', -1.4, -2.4, 60, 'dance'],
     ['server', -0.4, 0.8, 90, 'cheer'],
     ['cryptodegen', 0.8, -1.2, 75, 'dance'],
-    ['bosslady', 1.6, 2.0, 100, 'dance'],
+    ['shopkeeper', 1.6, 2.0, 100, 'dance'],
     ['banker', 2.6, -2.6, 85, 'dance'],
     ['student', 3.4, 0.2, 90, 'cheer'],
     ['influencer', -6.2, 0.6, 85, 'dance'],
@@ -149,7 +175,7 @@ const DANCERS: readonly ClubPerson[] = (
     ['student', -1.0, 2.9, 110, 'dance'],
     ['banker', 0.2, -3.0, 80, 'dance'],
     ['server', 2.0, -0.2, 90, 'dance'],
-    ['bosslady', 3.0, -1.6, 95, 'cheer'],
+    ['nurse', 3.0, -1.6, 95, 'cheer'],
     ['cryptodegen', -2.6, 1.0, 85, 'dance'],
     ['influencer', 4.6, -0.8, 100, 'dance'],
   ] as const
@@ -173,11 +199,11 @@ export const DEEP_END_PEOPLE: readonly ClubPerson[] = [
   /* At the bar, waiting to be served. */
   { id: 'bar-pax-1', model: 'banker', x: -6.6, y: 0, z: -5.6, facingDeg: 180, clip: 'talk' },
   { id: 'bar-pax-2', model: 'student', x: -4.2, y: 0, z: -5.7, facingDeg: 170, clip: 'laugh' },
-  { id: 'bar-pax-3', model: 'rider', x: 0.4, y: 0, z: -5.6, facingDeg: 20, clip: 'listen' },
+  { id: 'bar-pax-3', model: 'shopkeeper', x: 0.4, y: 0, z: -5.6, facingDeg: 20, clip: 'listen' },
   /* In the booths. */
-  { id: 'booth-1', model: 'influencer', x: -9.6, y: 0, z: 7.4, facingDeg: 180, clip: 'laugh' },
-  { id: 'booth-2', model: 'techbro', x: -4.6, y: 0, z: 7.4, facingDeg: 180, clip: 'talk' },
-  { id: 'booth-3', model: 'cryptodegen', x: 0.4, y: 0, z: 7.4, facingDeg: 180, clip: 'cheer' },
+  inBooth(1, 'influencer', 'seated-talk'),
+  inBooth(3, 'techbro', 'seated-argue'),
+  inBooth(5, 'cryptodegen', 'seated-sip'),
   /* The bouncer on the rope at the booths' end, arms folded. */
   { id: 'bouncer', model: 'caretaker', x: 3.6, y: 0, z: 5.8, facingDeg: 250, clip: 'hands-hips' },
   /* Collecting glasses round the deck. */
@@ -242,6 +268,60 @@ const P = DEEP_END_HALL.pool;
 const BAR = DEEP_END_HALL.bar;
 const TOWER = DEEP_END_HALL.tower;
 
+/** A booth's bench as the hall draws it (`booths` in the client's `hallParts.ts`): 0.48 m to its velvet. */
+const BENCH = { depth: 0.6, height: 0.77 } as const;
+
+/**
+ * The booths, piece by piece: a wall each side, the bench down the left, the
+ * table, and the back bench. They were one solid box said to be a seat, so the
+ * key sat him in the air inside it with his face to the wall. The free end of
+ * the back bench, beside the table, is where he can walk in and sit down.
+ */
+function boothPieces(): InteriorObjectDef[] {
+  const { x0, count, pitch, depth } = DEEP_END_HALL.booths;
+  const back = DEEP_END_HALL.halfWidth;
+  const out: InteriorObjectDef[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const left = x0 + i * pitch;
+    const n = String(i + 1);
+    const end = left + pitch;
+    out.push(
+      block(`booth-wall-${n}`, 'rope-barrier', left - 0.06, left + 0.06, back - depth, back, 1.6),
+      block(
+        `booth-side-${n}`,
+        'rope-barrier',
+        left + SIDE_BENCH.from,
+        left + SIDE_BENCH.to,
+        back - SIDE_BENCH.near,
+        back,
+        SIDE_BENCH.seatY,
+      ),
+      block(
+        `booth-table-${n}`,
+        'rope-barrier',
+        left + pitch / 2 - 0.38,
+        left + pitch / 2 + 0.38,
+        back - 1.63,
+        back - 0.87,
+        0.72,
+      ),
+      {
+        ...block(
+          `booth-bench-${n}`,
+          'banquette',
+          end - 0.95,
+          end - 0.15,
+          back - 0.05 - BENCH.depth,
+          back - 0.05,
+          BENCH.height,
+        ),
+        rotation: 180,
+      },
+    );
+  }
+  return out;
+}
+
 export const DEEP_END_INTERIOR: InteriorDef = {
   id: 'the-deep-end',
   name: 'The Deep End',
@@ -302,15 +382,7 @@ export const DEEP_END_INTERIOR: InteriorDef = {
       BAR.z + BAR.depth / 2 + 0.75,
       BAR.height,
     ),
-    block(
-      'booths',
-      'banquette',
-      DEEP_END_HALL.booths.x0,
-      DEEP_END_HALL.booths.x0 + DEEP_END_HALL.booths.count * DEEP_END_HALL.booths.pitch,
-      DEEP_END_HALL.halfWidth - DEEP_END_HALL.booths.depth,
-      DEEP_END_HALL.halfWidth,
-      1.6,
-    ),
+    ...boothPieces(),
     block('tower', 'dj-booth', TOWER.x - 1.6, TOWER.x + 2.2, -3.1, 3.1, TOWER.platformY),
     block('rope', 'rope-barrier', 2.5, 4.7, 5.25, 5.55, 0.95),
     {

@@ -5,12 +5,10 @@
  * shape the server will broadcast.
  */
 
-import { useState } from 'react';
 import { CircleAlert, Heart, MessageCircle, Moon, Smile } from '../ui/icons/index.ts';
 import type { EmoteMark } from '@roomate/shared';
 import { EMOTE_COPY, t } from '@roomate/content';
-import { feedback, vars } from '../ui/index.ts';
-import { useGameStore } from '../game/store.ts';
+import { feedback, usePresence, vars } from '../ui/index.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
 
@@ -23,17 +21,29 @@ export const EMOTE_ICON = {
 
 const MARKS: readonly EmoteMark[] = ['alert', 'question', 'heart', 'zzz'];
 
+/** Must match `--motion-exit`, which the marks' way out runs on. */
+const EXIT_MS = 180;
+
 export interface EmoteButtonProps {
   readonly game: GameApi;
+  readonly open: boolean;
+  readonly onOpen: (open: boolean) => void;
+  /** Folded into the actions wheel: its key is drawn only while the marks are out. */
+  readonly folded: boolean;
 }
 
-export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
-  const [open, setOpen] = useState(false);
-  const current = useGameStore((s) => s.emote);
+export function EmoteButton({
+  game,
+  open,
+  onOpen,
+  folded,
+}: EmoteButtonProps): React.JSX.Element | null {
+  const { mounted } = usePresence(open, EXIT_MS);
+  if (folded && !open && !mounted) return null;
 
   return (
-    <div className={styles.emoteWrap}>
-      {open
+    <div className={styles.emoteWrap} data-due="all">
+      {open || mounted
         ? MARKS.map((mark, index) => {
             const Icon = EMOTE_ICON[mark];
             return (
@@ -41,12 +51,14 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
                 key={mark}
                 type="button"
                 className={styles.iconButton}
+                data-leaving={open ? undefined : ''}
+                inert={!open}
                 style={vars({ '--i': String(index) })}
                 aria-label={t(EMOTE_COPY[mark])}
                 onClick={() => {
                   feedback('select');
                   game.emote(mark);
-                  setOpen(false);
+                  onOpen(false);
                 }}
               >
                 <Icon size={20} aria-hidden />
@@ -62,10 +74,13 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
         data-testid="emote-button"
         onClick={() => {
           feedback(open ? 'close' : 'open');
-          setOpen(!open);
+          onOpen(!open);
         }}
       >
-        <Smile size={22} aria-hidden color={current ? 'var(--c-gold)' : undefined} />
+        <Smile size={18} aria-hidden />
+        <span className={styles.keyWord} aria-hidden>
+          {t('hud.emote.key')}
+        </span>
       </button>
     </div>
   );

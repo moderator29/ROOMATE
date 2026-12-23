@@ -1,0 +1,74 @@
+/*
+ * `body` is the cut-out, 448 wide, the raccoon standing. `head` is the
+ * square of it that `tools/portraits/cast-heads.ts` cut for the whole cast.
+ */
+
+.portrait {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+}
+
+.picture {
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- Head and shoulders: one crop for the whole cast ---------- */
+
+.head {
+  width: var(--rm-portrait, 44px);
+  aspect-ratio: 1;
+}
+
+.head .picture {
+  width: 100%;
+  height: 100%;
+}
+
+.head.s {
+  --rm-portrait: 32px;
+}
+
+.head.m {
+  --rm-portrait: 44px;
+}
+
+.head.l {
+  --rm-portrait: 72px;
+}
+
+.head.fill {
+  width: 100%;
+}
+
+/* ---------- The whole raccoon ---------- */
+
+.body {
+  height: var(--rm-portrait, 120px);
+  aspect-ratio: 768 / 1114;
+}
+
+.body .picture {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.body.s {
+  --rm-portrait: 72px;
+}
+
+.body.m {
+  --rm-portrait: 120px;
+}
+
+.body.l {
+  --rm-portrait: 200px;
+}
+
+.body.fill {
+  height: 100%;
+  max-width: 100%;
+}

@@ -35,6 +35,7 @@ import {
   type VerticalDef,
   type VolumeDef,
 } from '@roomate/content';
+import { exitSign } from './exitSign.js';
 import { storeysOf, type Storey } from './facade.js';
 import { subtract } from './parking.js';
 import type { LocalRecords, LocalRect } from './records.js';
@@ -436,17 +437,10 @@ function emitStair(c: Context, stair: StairDef): void {
         -0.2,
         0,
       );
-      /* A fire door, held open on its magnet, and the green running-man sign. */
+      /* A fire door, held open on its magnet, and the running raccoon over it. */
       sink.faceBox(f, 'timber-ash', -0.5 - 0.05, -0.5, y0, y0 + OPENING.doorHeight, -0.2, 0.9);
-      sink.faceQuad(
-        f,
-        'lamp',
-        -0.3,
-        0.3,
-        y0 + OPENING.doorHeight + 0.15,
-        y0 + OPENING.doorHeight + 0.35,
-        0.01,
-      );
+      const sign = y0 + OPENING.doorHeight + 0.15;
+      exitSign(sink, f, [-0.3, 0.3], [sign, sign + 0.2], 0.01, near);
     }
   }
 }

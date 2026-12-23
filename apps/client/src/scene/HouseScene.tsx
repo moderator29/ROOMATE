@@ -14,7 +14,8 @@
  * what is built by default. Pass `rooms` to draw a subset.
  */
 
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
+import { MakeWay } from './MakeWay.tsx';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
@@ -25,26 +26,32 @@ import {
   FLAT_3B,
   LIGHTING,
   SURROUND,
+  homeLightAt,
+  interiorSetting,
   type CameraZoom,
   type HomeLightLook,
   type InteriorDef,
   type InteriorObjectDef,
   type InteriorSetting,
 } from '@roomate/content';
-import { Apartment } from './Apartment.tsx';
+import { AIM_HEIGHT, Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
+import { useGameStore } from '../game/store.ts';
+import { LitHome } from './home/LitHome.tsx';
+import { lightStep } from './home/lightStep.ts';
+import { lensRoom } from './camera/lensRoom.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
-import { isInterior } from './cameraLadder.ts';
-import { useCameraLevel } from './cameraView.ts';
-import { Cutaway } from './lighting/Cutaway.tsx';
+import { lightHour } from '../world/winter/light.ts';
+import { LIVELY_ROOMS, RoomLife } from '../world/rooms/livelyRooms.ts';
 import { SunRig } from './lighting/SunRig.tsx';
-import { SceneLife } from './lighting/SceneLife.tsx';
+import { SceneLife, beforeWindow } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
-import { Surround, planBounds } from './Surround.tsx';
+import { Landings, Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
+import '../render/goodPixels.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
 
@@ -97,12 +104,12 @@ interface HouseSceneProps {
    * than the interior's own setting (`?view=villas&storey=12`).
    */
   readonly outsideSetting?: Partial<Pick<InteriorSetting, 'view' | 'storey'>> | undefined;
+  /** True for a home, his own or a friend's: its light goes by the game's clock. */
+  readonly byClock?: boolean;
 }
 
 /** Where the camera stands, read every frame by the life-sim cutaway. */
 const LOOKING = new Vector3();
-/** Head height of a raccoon, metres: the height the director's aim is taken at. */
-const AIM_HEIGHT = 0.9;
 
 function CameraEye({
   eye,
@@ -199,10 +206,13 @@ export function HouseScene({
   homeLight,
   outside = 'street',
   outsideSetting,
+  byClock = false,
 }: HouseSceneProps): React.JSX.Element {
   const eye = useRef<readonly [number, number, number]>([0, 0, 0]);
   const lookAt = useRef<readonly [number, number]>([0, 0]);
-  const hour = hours ?? devNumber('hours') ?? DEFAULT_HOUR;
+  /* At home the light goes by the game's own clock, in steps too small to see. */
+  const told = useGameStore((s) => (byClock ? lightStep(s.clock.minuteOfDay / 60) : null));
+  const hour = hours ?? devNumber('hours') ?? told ?? DEFAULT_HOUR;
   const fallback =
     interior.id === FLAT_3B.id
       ? DEFAULT_FOCUS
@@ -214,9 +224,6 @@ export function HouseScene({
   // A caller's zoom wins; `?zoom=` is the dev override behind it.
   const activeZoom = zoom ?? devZoom() ?? 'close';
   const range = distance ?? devNumber('distance') ?? undefined;
-  // Which stop the camera has climbed to. It changes a handful of times in a
-  // session, so a render on each is nothing.
-  const lookingIn = isInterior(useCameraLevel());
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
@@ -236,14 +243,32 @@ export function HouseScene({
     return {
       centre: mid,
       steamAt: mug ? topOf(mug) : undefined,
-      // Dust hangs in the light in front of the window, not inside the glass.
-      motesAt: window
-        ? ([window.x, (window.elevation ?? 0) - 0.2, window.z + 0.9] as const)
-        : undefined,
+      motesAt: window === undefined ? undefined : beforeWindow(window),
     };
   }, [interior, rooms]);
 
   const { settings } = useGraphicsTier();
+  /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
+  const lit =
+    interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light });
+  /* The sky over a lit home is the street's own: night comes early in winter, inside and out. */
+  const skyHour = interior.light === undefined ? hour : lightHour(hour);
+  const ownLight =
+    lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
+
+  /* Everything the follow camera may not stand behind, what the player put down included. */
+  const solid = useMemo(
+    () =>
+      lensRoom({
+        walls: interior.walls,
+        objects: extras === undefined ? interior.objects : [...interior.objects, ...extras],
+        rooms: interior.rooms,
+        ceiling: interior.ceiling ?? interior.shell?.ceiling,
+        floor: { width: interior.width, depth: interior.depth },
+        openAir: interiorSetting(interior.id).openAir,
+      }),
+    [interior, extras],
+  );
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
@@ -256,6 +281,9 @@ export function HouseScene({
 
   return (
     <Canvas
+      /* Its own box, not its box on the glass: a page comes in a hair small, and a
+         canvas measured then kept a dark strip down its side for the whole visit. */
+      resize={{ offsetSize: true }}
       // three 0.187 dropped the soft variant R3F still asks for by default.
       shadows={{ type: PCFShadowMap }}
       dpr={[1, 2]}
@@ -284,17 +312,27 @@ export function HouseScene({
           December: a room alone in grey is "another planet". */}
       {outside === 'own' ? null : (
         <SunRig
-          hours={hour}
+          hours={skyHour}
           centre={centre}
           haze={SURROUND.haze}
           voidProbe={devVoidProbe()}
           {...(homeLight === undefined
-            ? {}
+            ? ownLight
             : { fillScale: homeLight.fillScale, sunScale: homeLight.sunScale })}
         />
       )}
       {homeLight === undefined ? null : (
         <HomeLights look={homeLight} objects={interior.objects} centre={centre} />
+      )}
+      {homeLight !== undefined ||
+      interior.light === undefined ||
+      interior.shell !== undefined ? null : (
+        <LitHome
+          home={interior}
+          light={interior.light}
+          focusRef={focusRef ?? stillFocus}
+          hour={lightHour(hour)}
+        />
       )}
       {director ? <CameraEye eye={eye} aim={lookAt} /> : null}
       {director ? null : (
@@ -307,35 +345,32 @@ export function HouseScene({
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
           rooms={interior.rooms}
+          solid={solid}
         />
       )}
-      {/*
-        Nothing tall is allowed to stand between the camera and the player —
-        while the camera is still looking into the flat. From the building
-        stop up it is looking at a world rather than into a room, and a tube
-        of dissolved geometry punched through the middle of it would read as
-        damage, so the cutaway eases shut on the way up.
-      */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
       {outside === 'own' ? null : (
         <ModelBoundary name="interior light" fade={false}>
-          <InteriorRender hour={hour} focus={aim} />
+          <InteriorRender hour={skyHour} focus={aim} />
         </ModelBoundary>
       )}
       <PropEnvironment />
       <ModelBoundary name="flat" fade={false}>
         {outside === 'own' ? null : outside === 'winter' ? (
-          <WinterView
-            bounds={planBounds(interior)}
-            windows={interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window')}
-            cityWindows={homeLight?.cityWindows ?? 1}
-          />
+          <>
+            <WinterView
+              bounds={planBounds(interior)}
+              windows={interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window')}
+              cityWindows={homeLight?.cityWindows ?? 1}
+            />
+            <Landings interior={interior} />
+          </>
         ) : (
-          <Surround interior={interior} hour={hour} override={outsideSetting} />
+          <Surround interior={interior} hour={lightHour(hour)} override={outsideSetting} />
         )}
         {outside === 'own' ? null : (
           <Apartment
             apartment={interior}
+            hour={hour}
             rooms={rooms}
             extras={extras}
             focusRef={focusRef ?? stillFocus}
@@ -343,8 +378,17 @@ export function HouseScene({
             cutAim={director ? lookAt : undefined}
           />
         )}
-        {outside === 'own' ? null : <SceneLife steamAt={steamAt} motesAt={motesAt} />}
+        {outside === 'own' ? null : (
+          <SceneLife {...(interior.shell === undefined ? { steamAt, motesAt } : {})} />
+        )}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
+        <MakeWay interior={interior} />
+        {LIVELY_ROOMS.has(interior.id) && outside !== 'own' ? (
+          /* Who works and shops in it, and the boards over them. */
+          <Suspense fallback={null}>
+            <RoomLife interior={interior} />
+          </Suspense>
+        ) : null}
         {children}
         <WorldLens />
       </ModelBoundary>

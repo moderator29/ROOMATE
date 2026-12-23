@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { CanvasTexture, SRGBColorSpace, type Group } from 'three';
+import { CanvasTexture, SRGBColorSpace } from 'three';
 import {
   AIRLINES,
   AIRPORT_GANTRY,
@@ -30,7 +30,6 @@ import {
 } from '@roomate/content';
 import { SignKit } from '../../wayfinding/SignKit.tsx';
 import { signCell, signSheet } from '../../commerce/brandTextures.ts';
-import { useCutaway } from '../useCutaway.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
 import { HALL, heightAt } from '../buildings/hallCeilingShape.ts';
 import { whenBrandFaceLoads } from './roomateMark.ts';
@@ -176,7 +175,6 @@ function DeskHeader({
   );
   const texture = useCanvas(HEADER.width * PX, HEADER.height * PX, paint);
   const z = desk.z - HEADER.back;
-  const face = useCutaway<Group>(useMemo(() => [{ x: desk.x, y: HEADER.y, z }], [desk.x, z]));
   const stem = HEADER.y - desk.height;
   return (
     <group position={[desk.x, 0, z]}>
@@ -186,7 +184,7 @@ function DeskHeader({
           <meshStandardMaterial color="#7d848c" metalness={0.8} roughness={0.3} />
         </mesh>
       ))}
-      <group ref={face} position={[0, HEADER.y, 0]}>
+      <group position={[0, HEADER.y, 0]}>
         <mesh position={[0, 0, -HEADER.depth / 2]}>
           <boxGeometry args={[HEADER.width + 0.05, HEADER.height + 0.05, HEADER.depth]} />
           <meshStandardMaterial color="#25282c" metalness={0.45} roughness={0.4} />
@@ -212,7 +210,6 @@ function HangingBox({
   readonly height: number;
   readonly texture: CanvasTexture | null;
 }): React.JSX.Element | null {
-  const face = useCutaway<Group>(useMemo(() => [{ x: at[0], y: at[1], z: at[2] }], [at]));
   const rod = heightAt(at[2]) - at[1] - height / 2;
   if (texture === null) return null;
   return (
@@ -223,7 +220,7 @@ function HangingBox({
           <meshStandardMaterial color="#9aa1a8" metalness={0.8} roughness={0.3} />
         </mesh>
       ))}
-      <group ref={face}>
+      <group>
         <mesh>
           <boxGeometry args={[width + 0.05, height + 0.05, 0.1]} />
           <meshStandardMaterial color="#25282c" metalness={0.45} roughness={0.4} />

@@ -20,6 +20,7 @@ import type { Brand, BrandCategory, MenuLine, ServiceLine } from './types.js';
 export * from './types.js';
 export { BrandSchema, VehicleMakerSchema } from './schema.js';
 export * from './makers.js';
+export { MENU_NOURISH, nourishmentOf, type Nourishment } from './nourish.js';
 export {
   flatColours,
   flatInkSlots,
@@ -117,4 +118,11 @@ export function brandShelfStock(brand: Brand): readonly CatalogueItem[] {
     out.push(item);
   }
   return out;
+}
+
+/** Whether a brand trades at this minute of the day; hours past midnight wrap. Never while it is `shut`. */
+export function brandOpenAt(brand: Brand, minute: number): boolean {
+  if (brand.shut !== undefined) return false;
+  const { opens, closes } = brand.hours;
+  return opens <= closes ? minute >= opens && minute < closes : minute >= opens || minute < closes;
 }

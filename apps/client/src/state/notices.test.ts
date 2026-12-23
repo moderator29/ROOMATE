@@ -8,9 +8,9 @@ beforeEach(() => {
 describe('the notice history', () => {
   it('keeps the newest first and counts what was not seen', () => {
     useNotices.getState().add('message', 'Bo: hi', 1);
-    useNotices.getState().add('streak', 'Rest day used.', 2);
+    useNotices.getState().add('reward', 'Paid.', 2);
     const { items, unseen } = useNotices.getState();
-    expect(items.map((item) => item.text)).toEqual(['Rest day used.', 'Bo: hi']);
+    expect(items.map((item) => item.text)).toEqual(['Paid.', 'Bo: hi']);
     expect(unseen).toBe(2);
     useNotices.getState().markSeen();
     expect(useNotices.getState().unseen).toBe(0);

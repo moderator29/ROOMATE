@@ -76,7 +76,7 @@ test('larger text fits the smallest landscape phone', async ({ page }, testInfo)
 
   await page.goto('/#play');
   await page.waitForSelector('canvas', { timeout: 120_000 });
-  await expect(page.getByTestId('quest-condition')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('quest-card')).toBeVisible({ timeout: 60_000 });
   await staysOnScreen(page);
   await shootJpeg(page, `${DIR}/flat-play-780x360.jpg`);
 

@@ -45,7 +45,6 @@ async function seed(page: Page): Promise<void> {
 }
 
 test('the rent card pays the gap in from your own coins', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
   test.setTimeout(480_000);
   const size = `${info.project.use.viewport?.width ?? 0}x${info.project.use.viewport?.height ?? 0}`;
   const errors: string[] = [];
@@ -56,7 +55,7 @@ test('the rent card pays the gap in from your own coins', async ({ page }, info)
   await page.waitForSelector('canvas', { timeout: 120_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
 
-  await page.getByTestId('alert-card').getByRole('button').first().click();
+  await page.getByTestId('clock-pill').click();
   const sheet = page.getByTestId('rent-sheet');
   await expect(sheet).toBeVisible({ timeout: 30_000 });
   await expect(sheet).toContainText('The jar holds 500.', { timeout: 30_000 });

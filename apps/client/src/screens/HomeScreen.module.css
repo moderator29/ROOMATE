@@ -317,7 +317,7 @@
 
 /* A phone held sideways: 390 pixels of height. The wordmark goes; the
    title screen signs the game instead. */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .board {
     gap: var(--s-2);
   }
@@ -346,7 +346,7 @@
 }
 
 /* The smallest phone, 360 pixels tall. */
-@media (max-height: 380px) {
+@media (max-height: 380px) and (orientation: landscape) {
   .heroSub {
     display: none;
   }
@@ -356,19 +356,57 @@
   }
 }
 
-/* Played upright on purpose: one column. */
-@media (max-aspect-ratio: 1 / 1) {
+/*
+ * Held upright: one column. The hero is the flat with the raccoon standing
+ * in it and Play in the corner by the thumb; the rows under it; then two
+ * lines of quick keys, each wide enough for its own name.
+ */
+@media (orientation: portrait) {
   .board {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+    grid-template-rows: minmax(0, 1fr) auto auto;
     grid-template-areas:
       'hero'
       'side'
       'quick';
+    align-content: stretch;
+    gap: var(--s-3);
+    padding-top: var(--s-2);
   }
 
   .hero {
-    min-height: 220px;
+    grid-template-areas:
+      'text text'
+      '. art'
+      'key art';
+    min-height: 250px;
+  }
+
+  .heroMark {
+    display: none;
+  }
+
+  .heroArt > * {
+    width: clamp(150px, 46vw, 260px);
+    height: clamp(150px, 46vw, 260px);
+  }
+
+  .heroKey {
+    height: 52px;
+  }
+
+  .row {
+    min-height: 60px;
+  }
+
+  .quick {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+
+  .quick > button {
+    width: 100%;
+    height: 60px;
   }
 }
 

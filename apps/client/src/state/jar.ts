@@ -73,6 +73,7 @@ import { useGameStore } from '../game/store.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 import { tellStory } from '../story/missions/bus.ts';
 import { useNotices } from './notices.ts';
+import { canSendCoin } from './sendCoin.ts';
 
 const STORAGE_KEY = 'roomate.jar.v1';
 
@@ -611,9 +612,11 @@ export const useJar = create<JarStore>((set, get) => {
           : request,
       );
       const key = `ask:${String(at.day)}`;
-      const drawn = settledKeys.includes(key)
-        ? null
-        : roommateAskToday(seed, at.day, cast, player, lapsed);
+      /* Nobody asks for Coin in a build where it cannot be sent. */
+      const drawn =
+        !canSendCoin() || settledKeys.includes(key)
+          ? null
+          : roommateAskToday(seed, at.day, cast, player, lapsed);
       const made =
         drawn === null
           ? null

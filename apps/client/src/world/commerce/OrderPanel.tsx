@@ -27,7 +27,7 @@ import { cx } from '../../ui/cx.ts';
 import { playSound } from '../../audio/index.ts';
 import { useCounterOrder } from '../../state/counterOrder.ts';
 import { useToasts } from '../../state/toasts.ts';
-import promptStyles from '../venue/prompt.module.css';
+import { PromptPill } from '../venue/PromptPill.tsx';
 import styles from '../venue/counter.module.css';
 import orderStyles from './order.module.css';
 
@@ -43,31 +43,23 @@ export function OrderPrompt({ slot, clock, onOpen }: OrderPromptProps): React.JS
   if (brand === undefined) return null;
   const open = isOpenAt(brand.hours, clock.minuteOfDay);
   return (
-    <button
-      type="button"
-      className={cx(promptStyles.prompt, !open && promptStyles.shut)}
-      data-testid="order-prompt"
-      data-brand={brand.id}
-      data-open={open ? 'yes' : 'no'}
-      onClick={() => {
-        tap();
-        onOpen(slot);
-      }}
-    >
-      <span className={promptStyles.icon}>
-        {open ? (
+    <PromptPill
+      icon={
+        open ? (
           <Utensils size={20} strokeWidth={2.6} aria-hidden />
         ) : (
           <Clock size={20} strokeWidth={2.6} aria-hidden />
-        )}
-      </span>
-      <span className={promptStyles.text}>
-        <span>{brand.name}</span>
-        <span className={promptStyles.note}>
-          {open ? 'Order here' : `Opens at ${clockLabel(brand.hours.opens)}`}
-        </span>
-      </span>
-    </button>
+        )
+      }
+      label={brand.name}
+      note={open ? 'Order here' : `Opens at ${clockLabel(brand.hours.opens)}`}
+      shut={!open}
+      testId="order-prompt"
+      data={{ 'data-brand': brand.id, 'data-open': open ? 'yes' : 'no' }}
+      onPress={() => {
+        onOpen(slot);
+      }}
+    />
   );
 }
 
@@ -120,7 +112,7 @@ export function OrderPanel({
       const item = brand.menu?.find((entry) => entry.id === answer.lineId)?.name ?? '';
       const what = answer.count === 1 ? item : `${String(answer.count)} x ${item}`;
       pushToast(`${brand.name}: ${what}. ${formatCoinsFull(answer.paidMinor)} paid.`, 'success');
-      setLine(`Order in: ${what}. Find a seat.`);
+      setLine(`${what}. Eaten before it reached the tray.`);
       setCount(1);
       return;
     }
@@ -146,7 +138,7 @@ export function OrderPanel({
   };
 
   return (
-    <Sheet open title={brand.name} onClose={onClose} testId="order-panel" finish="light">
+    <Sheet open title={brand.name} onClose={onClose} testId="order-panel" ground="day">
       <div
         className={styles.counter}
         style={{ '--brand': brand.palette.primary } as React.CSSProperties}

@@ -7,13 +7,14 @@
  * thing in `packages/content` moves the art and the collision together.
  */
 
-import type { InteriorObjectDef, ObjectKind } from '@roomate/content';
+import type { BuiltKind, InteriorObjectDef } from '@roomate/content';
 import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
 import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
+import * as fine from './kinds/fine.ts';
 import * as building from './kinds/building.ts';
 import * as mess from './kinds/mess.ts';
 import * as park from './kinds/park.ts';
@@ -28,7 +29,10 @@ import * as leisure from './kinds/leisure.ts';
 import * as airport from './kinds/airport.ts';
 import * as kit from './kinds/kit.ts';
 import * as modern from './kinds/modern.ts';
+import * as plumbing from './kinds/plumbing.ts';
+import * as wares from './kinds/wares.ts';
 import * as market from './kinds/market.ts';
+import { loftPiece } from './kinds/loft.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
@@ -39,14 +43,22 @@ const withLook =
   (object) =>
     object.look === undefined ? house(object) : kit(object);
 
-export const BUILDERS: Record<ObjectKind, PropBuilder> = {
+/**
+ * Every kind but the shop's goods: three hundred makers nobody needs before
+ * they walk into a shop, so `ShopGoods.tsx` draws those and is fetched with
+ * the place (`tools/guards/goodsLoadLate.test.ts` keeps it so).
+ */
+const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   ...FOOD_BUILDERS,
 
   fridge: withLook(kitchen.fridge, modern.fridge),
   cooker: withLook(kitchen.cooker, modern.cooker),
-  sink: withLook(kitchen.sink, modern.sink),
+  sink: withLook(plumbing.sink, modern.sink),
   counter: withLook(kitchen.counter, modern.counter),
   cupboard: kitchen.cupboard,
+  /* Both are drawn from the kit; these only stand in for a model that never came. */
+  'extractor-hood': walls.shelf,
+  dumbbell: clutter.books,
   kettle: kitchen.kettle,
   washer: kitchen.washer,
   'drying-rack': kitchen.dryingRack,
@@ -54,7 +66,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   table: living.table,
   chair: living.chair,
-  stool: living.stool,
+  stool: fine.stool,
   sofa: withLook(living.sofa, modern.sofa),
   tv: living.tv,
   'tv-stand': living.tvStand,
@@ -66,10 +78,10 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
 
   bed: withLook(rooms.bed, modern.bed),
   wardrobe: rooms.wardrobe,
-  desk: rooms.desk,
-  toilet: withLook(rooms.toilet, modern.toilet),
+  desk: fine.desk,
+  toilet: withLook(plumbing.toilet, modern.toilet),
   shower: withLook(rooms.shower, modern.shower),
-  basin: withLook(rooms.basin, modern.basin),
+  basin: withLook(plumbing.basin, modern.basin),
   mirror: rooms.mirror,
 
   picture: walls.picture,
@@ -86,13 +98,13 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   lift: building.lift,
   postbox: building.postbox,
 
-  mug: clutter.mug,
+  mug: wares.mug,
   books: clutter.books,
   bowl: clutter.bowl,
-  bottle: clutter.bottle,
+  bottle: fine.bottle,
   laptop: clutter.laptop,
-  slippers: clutter.slippers,
-  basket: clutter.basket,
+  slippers: wares.slippers,
+  basket: wares.basket,
 
   /* The park and the square: sheet `batch-2D-park-and-square.png`. */
   'park-bench': park.parkBench,
@@ -115,7 +127,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   /* The social venue: sheets `batch-2A-social-venue-kit.png` and
      `bonus-venue-entertainment.png`. */
   'bar-counter': venue.barCounter,
-  'bar-stool': venue.barStool,
+  'bar-stool': fine.barStool,
   banquette: venue.banquette,
   armchair: venue.armchair,
   'cafe-table': venue.cafeTable,
@@ -125,7 +137,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   speaker: venue.speaker,
   'dj-booth': venue.djBooth,
   'rope-barrier': venue.ropeBarrier,
-  'coat-stand': venue.coatStand,
+  'coat-stand': fine.coatStand,
   'menu-board': venue.menuBoard,
   'bin-station': venue.binStation,
   'drinks-machine': venue.drinksMachine,
@@ -147,7 +159,7 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'vending-machine': lounge.vendingMachine,
   'egg-chair': lounge.eggChair,
   ottoman: lounge.ottoman,
-  pouf: lounge.pouf,
+  pouf: fine.pouf,
   'side-table': lounge.sideTable,
   'desk-fan': lounge.deskFan,
   'clothes-rail': lounge.clothesRail,
@@ -309,3 +321,11 @@ export const BUILDERS: Record<ObjectKind, PropBuilder> = {
   'cheese-stall': market.cheeseStall,
   'crate-stack': market.crateStack,
 };
+
+/** What draws each kind: the loft's own piece where the object asks for one, or the house build. */
+export const BUILDERS = Object.fromEntries(
+  Object.entries(HOUSE_BUILDERS).map(([kind, house]): [string, PropBuilder] => [
+    kind,
+    (object) => (object.look === 'loft' ? loftPiece(object) : house(object)),
+  ]),
+) as Record<BuiltKind, PropBuilder>;

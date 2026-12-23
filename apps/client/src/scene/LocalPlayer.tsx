@@ -16,15 +16,16 @@ import type { Outfit } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 import { vehicleFootprints } from '../world/presence/vehicleFootprints.ts';
+import { brakedSinceLift, stillSteered } from '../input/lift.ts';
 import type { InputSource } from '../input/useInput.ts';
-import { perfStats } from '../perf/stats.ts';
-import { playerFacing } from './cameraView.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { playerBody, playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
+import { standsAt } from '../world/place/standing.ts';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useProfile } from '../state/profile.ts';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -72,9 +73,10 @@ export interface LocalPlayerProps {
   /**
    * Called every frame with the predicted state, for the camera and the
    * network, and the seconds the mover was stepped by to reach it: less than
-   * the frame took, on a slow machine.
+   * the frame took, on a slow machine. `stand` is how high he is drawn
+   * standing, eased over kerbs: for the camera, never for the rules.
    */
-  readonly onMove?: (state: MoverState, steppedSeconds: number) => void;
+  readonly onMove?: (state: MoverState, steppedSeconds: number, stand: number) => void;
   /**
    * The clip to hold while the player is part way through an interaction.
    * Null when they are free; movement overrides it either way.
@@ -113,6 +115,8 @@ export interface LocalPlayerProps {
   readonly clip?: CharacterClip | null;
   /** What a pick-up has put in his paw (`PICKED_UP`). */
   readonly held?: HandTool | null;
+  /** What he has kept in it and is walking about with (`TAKEN_ALONG`). */
+  readonly inHand?: HandTool | null;
 }
 
 /** Vehicles further than this, metres, cannot be walked into this frame. */
@@ -120,6 +124,8 @@ const VEHICLE_NEAR_M = 3;
 
 /** A player in a seat is not standing anywhere a vehicle could hit. */
 const NOBODY: readonly never[] = [];
+
+const AT_REST = { x: 0, z: 0, run: false } as const;
 
 export function LocalPlayer({
   characterId,
@@ -137,9 +143,8 @@ export function LocalPlayer({
   rideRef,
   clip = null,
   held = null,
+  inHand = null,
 }: LocalPlayerProps): React.JSX.Element {
-  /* The height and build picked in the creator: his rig, not the cast member's. */
-  const build = useProfile((profile) => profile.build);
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
     x: start.x,
@@ -184,8 +189,27 @@ export function LocalPlayer({
     motion.current.speed = 0;
     motion.current.action = null;
     motion.current.rest = null;
-    onMove?.(state.current, 0);
+    /* The way he faces goes with where he is: `onMove` moves the camera's aim, and an arrival reads both. */
+    playerFacing.radians = at.facing;
+    onMove?.(state.current, 0, motion.current.stand ?? 0);
   }, [arrivals, onMove]);
+
+  /*
+   * Behind `?debug=1` only: stand him somewhere, for the camera's measured
+   * stills (`tools/dev/shoot-camera.ts`). Nothing a player can reach.
+   */
+  useEffect(() => {
+    if (!debugEnabled()) return undefined;
+    const place = (x: number, z: number, facing: number): void => {
+      state.current = { x, z, facing, speed: 0 };
+      playerFacing.radians = facing;
+    };
+    const host = window as unknown as { __roomatePlace?: typeof place };
+    host.__roomatePlace = place;
+    return () => {
+      if (host.__roomatePlace === place) delete host.__roomatePlace;
+    };
+  }, []);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);
@@ -196,11 +220,14 @@ export function LocalPlayer({
      * put at the door he will step out of, standing still, and the rig is
      * given the seat to settle onto.
      */
+    const intent = ride === null ? input.read() : null;
+    const resting = intent !== null && intent.x === 0 && intent.z === 0;
+    if (!resting) stillSteered();
     const walked = ride
       ? { x: ride.x, z: ride.z, facing: ride.facing, speed: 0 }
       : stepMovement(
-          state.current,
-          input.read(),
+          resting ? brakedSinceLift(state.current, performance.now(), dt) : state.current,
+          intent ?? AT_REST,
           dt,
           /* Vehicles are solid too: nobody walks through a car or a van. */
           withVehicles(
@@ -225,6 +252,7 @@ export function LocalPlayer({
     // behind the shoulder. One write a frame, no re-render.
     playerFacing.radians = next.facing;
     perfStats.facing = next.facing;
+    standsAt(next, placed.current, obstacles);
     /* Riding, he is sitting: the rest frame puts him in the seat and the
        sit clip folds him into it. Without the clip he stands in the car and
        his head comes through the roof. */
@@ -251,24 +279,30 @@ export function LocalPlayer({
       shownFace.current = expression;
     }
     motion.current.held = held;
+    motion.current.inHand = ride ? null : inHand;
     /* His mouth moves with his voice, and he looks at whoever talks to him. */
     FLAT_CAST.act(LOCAL_SPEAKER, motion.current, nowSeconds());
+    playerBody.x = body.x;
+    playerBody.y = body.y;
+    playerBody.z = body.z;
+    playerBody.speed = next.speed;
+    playerBody.stamp += 1;
     perfStats.bodyX = body.x;
     perfStats.bodyY = body.y;
     perfStats.bodyZ = body.z;
     reportCharacters(presence, ride ? NOBODY : standing);
-    onMove?.(next, dt);
+    onMove?.(next, dt, motion.current.stand ?? 0);
   });
 
   return (
     <CharacterRig
       characterId={characterId}
       motion={motion}
-      build={build}
       worn={worn}
       carrying={carrying}
       body={body}
       player
+      makesWay
     />
   );
 }

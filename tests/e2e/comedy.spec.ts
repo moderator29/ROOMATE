@@ -45,8 +45,7 @@ function size(page: Page): string {
 test.describe('comedy on screen', () => {
   test.setTimeout(480_000);
 
-  test('a bit plays: catch, choice, line, chips and Clip it', async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
+  test('a bit plays: catch, choice, line, chips and Clip it', async ({ page }) => {
     await openBit(page, BIT);
     const at = size(page);
 
@@ -57,28 +56,30 @@ test.describe('comedy on screen', () => {
     const sheet = page.getByTestId('comedy-choice');
     await expect(sheet).toBeVisible({ timeout: 30_000 });
     const answers = sheet.getByRole('button');
+    /* Four answers and the key to the fifth. */
     await expect(answers).toHaveCount(5);
-    /* The HUD steps back while the flat waits on the player. */
-    await expect(page.getByTestId('hud-strip')).toHaveCount(0);
-    /* The hide key stays reachable, faint. */
-    const hide = page.getByTestId('hud-hide');
-    await expect(hide).toBeVisible();
-    await expect(hide).toHaveCSS('opacity', '0.35');
+    await expect(page.getByTestId('comedy-answer-more')).toBeVisible();
+    /* While it asks, nothing else is there to be read or pressed. */
+    await expect(page.getByTestId('hud-strip')).toHaveCount(1);
+    await expect(page.getByTestId('hud-hide')).toBeHidden();
+    await expect(page.getByTestId('phone-key')).toBeHidden();
     for (const answer of await answers.all()) {
       const box = await answer.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     }
-    /* The sheet keeps to the right edge: the middle is the scene. */
+    /* The sheet keeps to an edge, the right one or the bottom one: the
+       middle is the scene. */
     const sheetBox = await sheet.boundingBox();
-    const width = page.viewportSize()?.width ?? 0;
-    expect((sheetBox?.x ?? 0) + (sheetBox?.width ?? 0) / 2).toBeGreaterThan(width / 2);
+    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+    if (height > width) expect(sheetBox?.y ?? 0).toBeGreaterThan(height * 0.4);
+    else expect((sheetBox?.x ?? 0) + (sheetBox?.width ?? 0) / 2).toBeGreaterThan(width / 2);
     await jpegShot(page, `${OUT}/choice-${at}.jpg`);
 
     await answers.first().click();
     await expect(sheet).toBeHidden();
 
     /* Owning it: the player's own line, in the stack over the stick side. */
-    const line = page.getByTestId('speech-layer').getByText('Sorry. I will replace it tomorrow.');
+    const line = page.getByTestId('speech-world').getByText('Sorry. I will replace it tomorrow.');
     await expect(line).toBeVisible({ timeout: 60_000 });
     await jpegShot(page, `${OUT}/line-${at}.jpg`);
 

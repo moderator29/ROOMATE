@@ -110,9 +110,69 @@ put(R, 1.34, -0.25, -2)
 L, R = pair("meterreader", S)
 put(L, -1.12, -0.3, -12)
 put(R, -0.94, -0.32, 9)
-L, R = pair("musician", S)
-put(R, 0.12, -1.16, 118, 84, 0.052)
-bpy.data.objects.remove(L)
+VISITOR = sys.argv[5] if len(sys.argv) > 5 else None
+if VISITOR == "cat":
+    # Tuesday, who has decided where she lives
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=f"{WORK}/tuesday.glb")
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    cat = max((o for o in new if o.type == "MESH"), key=lambda o: len(o.data.vertices))
+    for o in new:
+        if o.type == "MESH" and o is not cat:
+            o.hide_render = True
+    posed = cat.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    corners = [posed.matrix_world @ v.co for v in posed.data.vertices]
+    tall = max(v.z for v in corners) - min(v.z for v in corners)
+    hold = link(bpy.data.objects.new("cat", None))
+    for o in new:
+        if o.parent is None:
+            o.parent = hold
+    hold.scale = (0.29 / tall,) * 3
+    hold.location = (0.08, -1.22, -min(v.z for v in corners) * 0.29 / tall)
+    hold.rotation_euler = (0, 0, 0.35)
+elif VISITOR == "pizza":
+    lid = mat("lid", "#e9dcc3", 0.85, noise=30, bump=0.1)
+    crust = mat("crust", "#d08a3e", 0.75, noise=60, bump=0.3)
+    cheese = mat("cheese", "#f6c859", 0.4, noise=50, bump=0.3, coat=0.3)
+    slice_red = mat("pepper", "#b23a2e", 0.45, coat=0.3)
+    turn = 0.2
+    box((0.1, -1.12, 0.02), (0.52, 0.46, 0.04), lid, 0.004, (0, 0, turn))
+    box((0.055, -0.94, 0.09), (0.52, 0.01, 0.2), lid, 0.002, (-0.95, 0, turn))
+    lathe(
+        [(0, 0), (0.2, 0), (0.2, 0.012), (0, 0.014)],
+        (0.1, -1.12, 0.042),
+        mat("grease", "#d8bd8d", 0.5),
+    )
+    o = lathe(
+        [(0, 0), (0.19, 0), (0.205, 0.018), (0.19, 0.03), (0.175, 0.018), (0, 0.016)],
+        (0.1, -1.12, 0.05),
+        crust,
+        seg=48,
+    )
+    # one slice left, and it is the small one
+    import bmesh as bm_
+
+    b = bm_.new()
+    b.from_mesh(o.data)
+    gone = [
+        v for v in b.verts if not -2.35 < math.atan2(v.co.y, v.co.x) < -1.05 and v.co.length > 0.02
+    ]
+    bm_.ops.delete(b, geom=gone, context="VERTS")
+    b.to_mesh(o.data)
+    b.free()
+    o.data.materials[0] = cheese
+    for a, r in ((-1.62, 0.09), (-1.85, 0.145), (-1.5, 0.155)):
+        lathe(
+            [(0, 0), (0.022, 0), (0.022, 0.006), (0, 0.007)],
+            (0.1 + r * math.cos(a), -1.12 + r * math.sin(a), 0.068),
+            slice_red,
+            seg=20,
+        )
+else:
+    L, R = pair("musician", S)
+    put(R, 0.12, -1.16, 62, -84, 0.052)
+    bpy.data.objects.remove(L)
 # a parcel nobody has admitted to, and milk
 box((-0.93, -0.2, 1.2), (0.001, 0.001, 0.001), card, 0)
 box((-1.62, -0.25, 0.17), (0.5, 0.34, 0.34), card, 0.008, rot=(0, 0, 0.12))
@@ -287,7 +347,13 @@ o = box((0, -2.5, 0.4), (12, 1.75, 0.02), dark, 0)
 o.visible_camera = o.visible_diffuse = o.visible_glossy = False
 sun(D, 11, "#ffc98c", 1.0)
 sky("#8fa6d0", 0.75)
+area((0.5, -2.2, 0.9), (0.12, -1.16, 0.05), 0.5, 7, "#ffe2bd").visible_camera = False
 for at, p, c in (((1.6, -2.3, 2.95), 70, "#b4c8ee"), ((-1.8, -2.3, 2.95), 44, "#b4c8ee")):
     area(at, (at[0] * 0.4, 0, 1), 1.8, p, c).visible_camera = False
-P = float(sys.argv[1])
-shoot(sys.argv[2], P, int(sys.argv[3]), threads=int(sys.argv[4]))
+shoot(
+    sys.argv[2],
+    float(sys.argv[1]),
+    int(sys.argv[3]),
+    threads=int(sys.argv[4]),
+    spot=VISITOR is not None,
+)

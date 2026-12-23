@@ -28,14 +28,13 @@ const ATLAS = 2048;
 /** Each format's cell, pixels: the face's own proportions, give or take. */
 export const BANNER_CELL: Readonly<Record<BannerFormat, { w: number; h: number }>> = {
   pole: { w: 128, h: 360 },
-  hang: { w: 192, h: 240 },
   facade: { w: 96, h: 800 },
   board: { w: 512, h: 150 },
   crown: { w: 512, h: 112 },
 };
 
 /** Packing order: tallest rows first. */
-const ORDER: readonly BannerFormat[] = ['facade', 'pole', 'hang', 'board', 'crown'];
+const ORDER: readonly BannerFormat[] = ['facade', 'pole', 'board', 'crown'];
 
 export interface BannerAtlas {
   readonly texture: CanvasTexture;

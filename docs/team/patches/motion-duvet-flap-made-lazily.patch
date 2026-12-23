@@ -1,0 +1,67 @@
+diff --git a/apps/client/src/scene/CharacterRig.tsx b/apps/client/src/scene/CharacterRig.tsx
+index 2cea08edc..76233f7b3 100644
+--- a/apps/client/src/scene/CharacterRig.tsx
++++ b/apps/client/src/scene/CharacterRig.tsx
+@@ -1288,6 +1288,18 @@ function drawnDuvet(
+   return side > 0 && foot > 0 ? { across: side * 2, foot } : null;
+ }
+ 
++/** The part of a cover turned back towards the foot, doubled over on the rest. */
++function turnedBack(): Mesh {
++  const mesh = new Mesh(
++    new BufferGeometry(),
++    new MeshStandardMaterial({ roughness: 0.95, side: DoubleSide }),
++  );
++  mesh.visible = false;
++  mesh.castShadow = true;
++  mesh.receiveShadow = true;
++  return mesh;
++}
++
+ /** A left cover's own materials, given back: its cloth goes on to the next sleeper. */
+ function dropMaterials(mesh: Mesh): void {
+   mesh.traverse((child) => {
+@@ -1601,7 +1613,16 @@ export function CharacterRig({
+   const madeDuvet = useRef<MadeDuvet | null>(null);
+   const madeHidden = useRef(false);
+   /** The turned-back fold on the cover, the cover's own shape, and the row the fold was last laid at. */
+-  const fold = useRef<Mesh>(null);
++  const fold = useRef<Mesh | null>(null);
++  useEffect(
++    () => () => {
++      if (fold.current === null) return;
++      fold.current.geometry.dispose();
++      dropMaterials(fold.current);
++      fold.current = null;
++    },
++    [],
++  );
+   const strip = useRef<FoldStrip | null>(null);
+   const shapedCover = useRef<DrapeMesh | null>(null);
+   const foldAt = useRef(-1);
+@@ -1609,8 +1630,13 @@ export function CharacterRig({
+   const layStrip = (grid: DrapeGrid, colour: string): void => {
+     strip.current = startFold(grid);
+     foldAt.current = -1;
++    /* Made for the first bed he gets into: kept on everybody, it cost the street a shader. */
++    if (fold.current === null) {
++      if (cover.current === null) return;
++      fold.current = turnedBack();
++      cover.current.add(fold.current);
++    }
+     const turned = fold.current;
+-    if (turned === null) return;
+     const shape = new BufferGeometry();
+     shape.setAttribute('position', new BufferAttribute(strip.current.positions, 3));
+     shape.setIndex(new BufferAttribute(strip.current.index, 1));
+@@ -2411,10 +2437,6 @@ export function CharacterRig({
+       {/* The duvet in bed: its shape is draped over him once he lies down. */}
+       <mesh ref={cover} visible={false} castShadow receiveShadow>
+         <meshStandardMaterial vertexColors roughness={0.95} />
+-        {/* The part of it turned back towards the foot, doubled over on the rest. */}
+-        <mesh ref={fold} visible={false} castShadow receiveShadow>
+-          <meshStandardMaterial roughness={0.95} side={DoubleSide} />
+-        </mesh>
+       </mesh>
+       <mesh
+         ref={hung}

@@ -25,6 +25,8 @@ export const STATION_QUARTER = {
   pierEvery: 18,
   viaductFrom: -420,
   viaductTo: 420,
+  /** Sleepers are laid this far either way from the platform's middle: 100 metres past its ends. */
+  sleepersTo: 156,
   canopy: {
     /** Platform surface to the underside of the roof at the eaves. */
     height: 4.1,

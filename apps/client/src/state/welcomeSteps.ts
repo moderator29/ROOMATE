@@ -1,10 +1,10 @@
 /**
  * The founder's welcome journey, as data.
  *
- * Eleven steps, in order, from "what is this" to "you are on your own". Five
- * of them happen inside the flat, where a step is taught by doing it rather
- * than by reading about it, so the shell shows one card at a time and never a
- * wall of instructions.
+ * Eight steps, in order. Three of them happen inside the flat, where a step is
+ * taught by doing it rather than by reading about it: walk, use something, and
+ * how you are doing. The quest, the pause key and the goodbye each had a card
+ * once: four "Got it" in a row, over the very things they were about.
  *
  * Pure data and pure functions only: the store imports this, so this imports
  * nothing of ours but copy ids.
@@ -21,12 +21,14 @@ export const WELCOME_STEP_IDS = [
   'move',
   'interact',
   'needs',
-  'quest',
-  'interface',
-  'freeplay',
 ] as const;
 
 export type WelcomeStepId = (typeof WELCOME_STEP_IDS)[number];
+
+/** Whether an id in an old save is a step there still is. */
+export function isWelcomeStep(id: string): id is WelcomeStepId {
+  return (WELCOME_STEP_IDS as readonly string[]).includes(id);
+}
 
 /** `shell` steps are cards before the flat loads; `flat` steps are coach marks. */
 export type WelcomePhase = 'shell' | 'flat';
@@ -97,27 +99,6 @@ export const WELCOME_STEPS: readonly WelcomeStep[] = [
     line: 'welcome.needs.line',
     action: 'welcome.got',
   },
-  {
-    id: 'quest',
-    phase: 'flat',
-    title: 'welcome.quest.title',
-    line: 'welcome.quest.line',
-    action: 'welcome.got',
-  },
-  {
-    id: 'interface',
-    phase: 'flat',
-    title: 'welcome.interface.title',
-    line: 'welcome.interface.line',
-    action: 'welcome.got',
-  },
-  {
-    id: 'freeplay',
-    phase: 'flat',
-    title: 'welcome.freeplay.title',
-    line: 'welcome.freeplay.line',
-    action: 'welcome.freeplay.action',
-  },
 ];
 
 /** The first step in the flat the player has not cleared, or null. */
@@ -134,20 +115,6 @@ export function nextWelcomeStep(done: readonly WelcomeStepId[]): WelcomeStep | n
 export const FLAT_STEPS: readonly WelcomeStep[] = WELCOME_STEPS.filter(
   (step) => step.phase === 'flat',
 );
-
-export const FLAT_STEP_COUNT = FLAT_STEPS.length;
-
-/**
- * Where a step sits among the ones taught in the flat.
- *
- * The flat counts its own steps rather than the whole journey's: Play goes
- * straight into the flat, so a player may never have seen the cards before
- * it, and "step six of eleven" would be counting five things that never
- * happened to them.
- */
-export function flatStepNumber(id: WelcomeStepId): number {
-  return FLAT_STEPS.findIndex((step) => step.id === id) + 1;
-}
 
 /** Where a step sits in the journey, counting from one, for the progress dots. */
 export function welcomeStepNumber(id: WelcomeStepId): number {

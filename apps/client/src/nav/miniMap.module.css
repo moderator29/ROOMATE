@@ -1,0 +1,132 @@
+/*
+ * The mini map inside its HUD slot. The slot draws the corners, the rim and
+ * the shadow and says how big it is; this fills it edge to edge.
+ */
+
+.map {
+  composes: own from '../ui/family.module.css';
+  position: relative;
+  /* A plain button centres what is in it: the map starts at the top edge. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  /* The kit's own roles: the card stands on the clock's ground (`useGround`). */
+  background: var(--rm-surface);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  text-align: left;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.face {
+  display: block;
+  flex: none;
+  transition: opacity var(--rm-dur-press) var(--rm-ease-out);
+}
+
+@media (hover: hover) {
+  .map:hover .face {
+    opacity: 0.92;
+  }
+}
+
+.map:active .face {
+  opacity: 0.78;
+}
+
+.map:focus-visible {
+  outline: 3px solid var(--rm-focus);
+  outline-offset: -3px;
+}
+
+.step {
+  animation: stepIn var(--rm-dur-enter) var(--rm-ease-out);
+}
+
+/* On a square the next turn lies along the foot of it, over the map. */
+.map[data-layout='over'] .step {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 3px var(--rm-sp-2);
+  background: color-mix(in srgb, var(--rm-surface) 88%, transparent);
+}
+
+/* In a tall box it has a strip of its own, which grows up over the map for a long name. */
+.map[data-layout='under'] .step {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  align-content: center;
+  min-height: 48px;
+  padding: var(--rm-sp-1) var(--rm-sp-2);
+  background: var(--rm-surface);
+}
+
+/* In a wide box it stands beside the map, and the map keeps the outer edge. */
+.map[data-layout='beside'] {
+  flex-direction: row;
+  align-items: center;
+}
+
+.map[data-layout='beside'][data-outer='right'] {
+  flex-direction: row-reverse;
+}
+
+.map[data-layout='beside'] .step {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--rm-sp-3);
+}
+
+.lead {
+  display: flex;
+  align-items: center;
+  gap: var(--rm-sp-1);
+  font-size: var(--rm-fs-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lead[data-wait='true'] {
+  color: var(--rm-bad);
+}
+
+.lead strong {
+  font-weight: var(--rm-fw-strong);
+}
+
+.map:not([data-layout='over']) .lead {
+  font-size: var(--rm-fs-body);
+}
+
+/* Never cut: a long name takes a second line. */
+.words {
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
+}

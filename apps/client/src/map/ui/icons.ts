@@ -9,11 +9,13 @@
 
 export {
   ArrowLeft,
+  ArrowUpRight,
   Bike,
   Bookmark,
   BookmarkCheck,
   Building2,
   Bus,
+  CarFront,
   CarTaxiFront,
   Carrot,
   Check,
@@ -24,6 +26,7 @@ export {
   HeartPulse,
   House,
   LocateFixed,
+  Lock,
   Map,
   MapPin,
   Martini,

@@ -5,7 +5,7 @@
  * picks the line, and every line says what to do next.
  */
 
-import { tc, ts, type ChatCopyId } from '@roomate/content';
+import { tc, ts, type ChatCopyId, type SocialCopyId } from '@roomate/content';
 import type { SocialRefused } from '@roomate/shared';
 
 const CHAT: Partial<Record<SocialRefused['code'], ChatCopyId>> = {
@@ -21,6 +21,24 @@ const VOICE: Partial<Record<SocialRefused['code'], ChatCopyId>> = {
   'too-long': 'voice.too.long',
 };
 
+/**
+ * Why a gift did not go. `unavailable` is the server with sending switched
+ * off: a build that offers no gifts never hears it, so this is the last net.
+ */
+const GIFT: Readonly<Record<string, SocialCopyId>> = {
+  unavailable: 'give.unavailable',
+  'no-gift': 'give.no.gift',
+  'not-near': 'give.not.near',
+  'too-soon': 'give.too.soon',
+  'day-cap': 'give.day.cap',
+  'player-cap': 'give.player.cap',
+  short: 'give.short',
+  closed: 'give.closed',
+  blocked: 'give.blocked',
+  gone: 'give.gone',
+  self: 'give.self',
+};
+
 /** The line for a refusal, or null when it is not the chat's to answer. */
 export function refusalLine(refused: SocialRefused): string | null {
   switch (refused.of) {
@@ -33,6 +51,6 @@ export function refusalLine(refused: SocialRefused): string | null {
     case 'report':
       return refused.code === 'too-soon' ? ts('report.too.soon') : null;
     case 'gift':
-      return null;
+      return ts(GIFT[refused.code] ?? 'give.failed');
   }
 }

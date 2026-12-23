@@ -51,7 +51,6 @@ for (const hour of HOURS) {
     test.setTimeout(240_000);
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    test.skip(view.height > view.width, 'Upright gets the rotate card.');
     const size = `${String(view.width)}x${String(view.height)}`;
     await page.addInitScript(
       `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});

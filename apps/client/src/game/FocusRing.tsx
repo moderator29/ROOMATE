@@ -9,8 +9,8 @@
  *
  * So the nearest interactable gets a ring laid on the floor around it. It
  * eases on as you come into reach and breathes while it waits. It is one
- * ring, two triangles wide, drawn unlit: no light, no second material, no
- * shadow pass.
+ * fine line (`focusRingShape.ts`), drawn unlit: no light, no second
+ * material, no shadow pass.
  *
  * **The mark's job ends the moment the action starts.** It is a pointer —
  * *this is the thing you are about to use* — and once the raccoon is using
@@ -29,11 +29,12 @@
  * answer, and it reads from the fixed three-quarter camera.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, type Mesh, type MeshBasicMaterial } from 'three';
+import type { Mesh, MeshBasicMaterial } from 'three';
 import { FLAT_3B, PROPS } from '@roomate/content';
 import { useGameStore } from './store.ts';
+import { focusRingShape } from './focusRingShape.ts';
 
 /**
  * How the ring behaves. Tuning, and so really `packages/content` material;
@@ -42,16 +43,15 @@ import { useGameStore } from './store.ts';
  */
 const RING = {
   /** Clear of the prop's own footprint, so it reads as a ring round it. */
-  margin: 0.26,
+  margin: 0.14,
   /** Never a dot under a mug, never a halo round a sofa. */
   minRadius: 0.34,
-  maxRadius: 1.15,
-  thickness: 0.07,
+  maxRadius: 0.9,
   /** Just off the floor, over the painted shadows and light pools. */
   height: 0.016,
   /** Resting opacity, and what a running action lifts it to. */
-  idle: 0.5,
-  busy: 0.92,
+  idle: 0.7,
+  busy: 0.95,
   /** The breath, and the turn while an action runs. */
   pulseSeconds: 1.9,
   pulseDepth: 0.22,
@@ -94,6 +94,18 @@ export function FocusRing(): React.JSX.Element {
     };
   }, [action, approachId, nearby]);
 
+  /* Kept while it fades, so the ring leaves at the size it was. */
+  const size = useRef<number>(RING.minRadius);
+  if (target) size.current = target.radius;
+  const radius = target?.radius ?? size.current;
+  const shape = useMemo(() => focusRingShape(radius, PROPS.gold), [radius]);
+  useEffect(
+    () => () => {
+      shape.dispose();
+    },
+    [shape],
+  );
+
   useFrame(({ clock }, delta) => {
     const mesh = ring.current;
     if (!mesh) return;
@@ -105,9 +117,10 @@ export function FocusRing(): React.JSX.Element {
     mesh.visible = shown.current > 0.01;
     if (!mesh.visible) return;
 
+    /* It closes in on the thing as it comes, and opens again as it goes. */
+    mesh.scale.setScalar(1.25 - 0.25 * shown.current);
     if (target) {
       mesh.position.set(target.x, RING.height, target.z);
-      mesh.scale.setScalar(target.radius);
     }
 
     const breath = Math.sin((clock.elapsedTime / RING.pulseSeconds) * Math.PI * 2);
@@ -118,15 +131,18 @@ export function FocusRing(): React.JSX.Element {
   });
 
   return (
-    <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} visible={false} renderOrder={3}>
-      {/* Unit radius: the frame loop scales it to whatever it is ringing. */}
-      <ringGeometry args={[1 - RING.thickness, 1, 48]} />
+    <mesh
+      ref={ring}
+      geometry={shape}
+      rotation={[-Math.PI / 2, 0, 0]}
+      visible={false}
+      renderOrder={3}
+    >
       <meshBasicMaterial
-        color={PROPS.gold}
+        vertexColors
         transparent
         opacity={0}
         depthWrite={false}
-        blending={AdditiveBlending}
         toneMapped={false}
       />
     </mesh>

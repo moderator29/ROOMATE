@@ -10,10 +10,12 @@
  * so he is never drawn perched on a chair.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import type { Piece } from '../city/shopfit.js';
 import { groundFloor, room } from '../homes/build.js';
 import { ceilingLights } from '../homes/fittings.js';
+import { litHome } from '../homes/homeEvening.js';
 
 const WIDTH = 10;
 const DEPTH = 8;
@@ -44,7 +46,7 @@ const LIVING: readonly Piece[] = [
     z: 7.25,
     w: 2.0,
     d: 0.85,
-    h: 0.8,
+    h: 0.78,
     rot: 180,
     solid: true,
   },
@@ -340,7 +342,7 @@ const FLOOR = groundFloor({
   shell: {
     prefix: 'landlord-home',
     doorAt: 1.4,
-    doorWidth: 1.2,
+    doorWidth: DOORWAY_M.front,
     inner: [
       {
         id: 'landlord-home-hall',
@@ -349,8 +351,8 @@ const FLOOR = groundFloor({
         kind: 'partition',
         thickness: 0.12,
         openings: [
-          { at: 1.2, width: 0.9 },
-          { at: 8.6, width: 0.9 },
+          { at: 1.2, width: DOORWAY_M.inner },
+          { at: 8.6, width: DOORWAY_M.inner },
         ],
       },
       {
@@ -372,10 +374,12 @@ const FLOOR = groundFloor({
   },
 });
 
-export const LANDLORD_HOME: InteriorDef = {
+export const LANDLORD_HOME: InteriorDef = litHome({
   ...FLOOR,
+  /* Walnut, brass and brick-red curtains: bought once, with somebody's deposit. */
+  style: 'hotel',
   objects: [...FLOOR.objects, ...ceilingLights(ROOMS)],
-};
+});
 
 /** Just inside the front door, looking into the living room. */
 export const LANDLORD_HOME_DOOR = { x: 1.4, z: DEPTH - 1.3 } as const;

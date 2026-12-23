@@ -41,7 +41,7 @@ export const WORLD = {
   mapLabel: 'Map of the city. Drag to look around, or press a place.',
   key: 'Not to scale. Neither is the rent.',
   pick: 'Places in the city',
-  explore: 'Go there',
+  explore: 'Find it in the game',
   previous: 'Previous place',
   next: 'Next place',
   building: 'Still being built. You can look, not touch.',
@@ -173,22 +173,6 @@ export const WORLD = {
       things: ['A pool up on the deck', 'Paths, planting and somewhere to sit'],
     },
   ] as readonly Place[],
-} as const;
-
-export const CHARACTERS = {
-  title: 'These are your flatmates. Also sorry.',
-  lede: 'Push the queue along. They will not like it.',
-  queue: 'The raccoons, in a queue. Drag it, or use the arrows.',
-  previous: 'Previous raccoon',
-  next: 'Next raccoon',
-  playable: 'You can be this one',
-  inCity: 'You will meet this one',
-  flatmate: 'Lives in 3B',
-  poke: 'Poke',
-  all: 'See everybody',
-  moveIn: 'Move in as',
-  yours: 'This is you now',
-  yoursNote: 'Make an account and they move in with you.',
 } as const;
 
 export interface Clip {

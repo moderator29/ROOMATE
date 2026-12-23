@@ -1,0 +1,53 @@
+import { PerspectiveCamera, Vector3, Matrix4, type BufferGeometry } from 'three';
+import { MARKET_ROW_KIT, FRONTAGE } from '@roomate/content';
+import { deflateSync } from 'node:zlib';
+import { writeFileSync } from 'node:fs';
+import { MARKET_ROW_LAYOUT as L } from './src/world/marketRowLayout.ts';
+import { marketRowKitPlan } from './src/world/kit/marketRowKit.ts';
+import { addKitBuilding, kitBatches, KIT_KEYS } from './src/world/kit/kitBuilding.ts';
+import { addKitCounter } from './src/world/kit/kitCounter.ts';
+import { frontageGeometry } from './src/world/frontage/frontageParts.ts';
+import { districtRoadNetwork } from './src/world/road/districtNetwork.ts';
+import { layoutRoads } from './src/world/road/layout.ts';
+import { bankStretches, kerbBankGeometry } from './src/world/winter/kerbSnow.ts';
+import { marketRowFrontage } from './src/world/marketRowSolid.ts';
+const SS=2,W=390*SS,H=844*SS;
+const [,,ex,ey,ez,lx,ly,lz,fov,out,mode]=process.argv;
+const cam=new PerspectiveCamera(+fov!,W/H,.1,300);cam.position.set(+ex!,+ey!,+ez!);cam.lookAt(+lx!,+ly!,+lz!);cam.updateMatrixWorld();
+const VP=new Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+const col=new Float32Array(W*H*3),dep=new Float32Array(W*H).fill(1e9);
+const night=mode==='night';
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=y/H;const i=(y*W+x)*3;col[i]=night?.02:.55;col[i+1]=night?.03:.65;col[i+2]=night?.06:.78;}
+const sun=new Vector3(-.45,.75,.5).normalize();
+function draw(g:BufferGeometry|null,kind:'lit'|'basic'|'add',scale=1,fallback=[.5,.5,.5]){if(!g)return;const P=g.getAttribute('position'),N=g.getAttribute('normal'),C=g.getAttribute('color'),I=g.getIndex();const n=I?I.count:P.count;
+ const v=new Vector3();const s=[[0,0,0,0],[0,0,0,0],[0,0,0,0]] as number[][];
+ for(let t=0;t<n;t+=3){let ok=true;const cs:number[][]=[];for(let k=0;k<3;k++){const i=I?I.getX(t+k):t+k;v.fromBufferAttribute(P,i);const x=v.x,y=v.y,z=v.z;const e=VP.elements;const w=e[3]!*x+e[7]!*y+e[11]!*z+e[15]!;if(w<.12){ok=false;break;}
+  s[k]=[(( e[0]!*x+e[4]!*y+e[8]!*z+e[12]!)/w*.5+.5)*W,(.5-.5*(e[1]!*x+e[5]!*y+e[9]!*z+e[13]!)/w)*H,w];
+  let c=C?[C.getX(i),C.getY(i),C.getZ(i)]:fallback;if(kind==='lit'){const nx=N.getX(i),ny=N.getY(i),nz=N.getZ(i);const l=night?.1+.05*ny:.5+.16*ny+.55*Math.max(0,nx*sun.x+ny*sun.y+nz*sun.z);c=c.map(q=>q!*l);}cs.push(c.map(q=>q!*scale));}
+  if(!ok)continue;const [a,b,c]=s as [number[],number[],number[]];const ar=(b[0]!-a[0]!)*(c[1]!-a[1]!)-(b[1]!-a[1]!)*(c[0]!-a[0]!);if(ar>=0&&kind!=='add')continue;if(ar===0)continue;
+  const x0=Math.max(0,Math.floor(Math.min(a[0]!,b[0]!,c[0]!))),x1=Math.min(W-1,Math.ceil(Math.max(a[0]!,b[0]!,c[0]!))),y0=Math.max(0,Math.floor(Math.min(a[1]!,b[1]!,c[1]!))),y1=Math.min(H-1,Math.ceil(Math.max(a[1]!,b[1]!,c[1]!)));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5;const w0=((b[0]!-px)*(c[1]!-py)-(b[1]!-py)*(c[0]!-px))/ar,w1=((c[0]!-px)*(a[1]!-py)-(c[1]!-py)*(a[0]!-px))/ar,w2=1-w0-w1;if(w0<0||w1<0||w2<0)continue;
+   const iz=w0/a[2]!+w1/b[2]!+w2/c[2]!,d=1/iz,i=y*W+x;if(d>dep[i]!+(kind==='add'?0:0))continue;const p0=w0/a[2]!*d,p1=w1/b[2]!*d,p2=w2/c[2]!*d;
+   for(let k=0;k<3;k++){const q=p0*cs[0]![k]!+p1*cs[1]![k]!+p2*cs[2]![k]!;if(kind==='add')col[i*3+k]!+=q;else col[i*3+k]=q;}if(kind!=='add')dep[i]=d;}}}
+import { PlaneGeometry } from 'three';
+const flat=(x:number,y:number,z:number,w:number,d:number,c:number[])=>{const g=new PlaneGeometry(w,d);g.rotateX(-Math.PI/2);g.translate(x,y,z);draw(g,'lit',1,c);};
+flat(-31,0,26,200,13.2,[.13,.13,.135]);flat(-31,.14,17.5,200,4,[.55,.54,.52]);flat(-31,.14,34.5,200,4,[.55,.54,.52]);
+const plan=marketRowKitPlan(L);const b=kitBatches();for(const p of plan.plots)addKitBuilding(b,p,MARKET_ROW_KIT,true);for(const c of plan.counters)addKitCounter(b,c);
+const r=layoutRoads(districtRoadNetwork(L));const k=kerbBankGeometry(r,bankStretches(r,(x,z)=>x>-60&&x<0&&z>10&&z<40));draw(k.bank,'lit');
+const fr=frontageGeometry(marketRowFrontage().built.filter(q=>q.x>-60&&q.x<0&&q.z>10&&q.z<40),FRONTAGE.surfaceY,true);draw(fr.solid,'lit');draw(fr.glow,'basic');
+for(const key of KIT_KEYS){const g=b[key].build();if(key==='glass')draw(g,'add',night?.2:1);else if(key==='room')draw(g,'basic',night?1.2:.85);else if(key==='glow')draw(g,'basic',night?2.1:.6);else if(key==='panes')draw(g,'basic',night?.35:.12);else draw(g,'lit');}
+import { partsOf, frameOf, lampParts } from './src/world/road/StreetFurniture.tsx';
+import { signalBodyParts } from './src/world/road/TrafficSignals.tsx';
+import { signalPoles } from './src/world/road/signalPoles.ts';
+import { streetPieces } from './src/world/road/furnish.ts';
+import { streetlightSpots } from './src/world/road/streetlights.ts';
+import { MeshBasicMaterial, Color } from 'three';
+{const doors=L.buildings.map((b)=>({x:b.entrance.x,z:b.entrance.z}));const near=(p:any)=>p.x>-66&&p.x<4&&p.z>8&&p.z<42;const lens=new MeshBasicMaterial();
+const put=(part:any,frame:any)=>{const g=part.geometry.clone().applyMatrix4(frame.clone().multiply(part.local));const c=part.colour?new Color(part.colour):part.material===lens?new Color(night?3:.6,night?2.6:.6,night?2:.55):new Color('#2a2c2e');draw(g,part.material===lens?'basic':'lit',1,[c.r,c.g,c.b]);};
+for(const p of streetPieces(r,doors))if(near(p.at)&&p.kind!=='sign')for(const q of partsOf(p.kind,null))put(q,frameOf(p));
+for(const l of streetlightSpots(r,doors))if(near(l.foot))for(const q of lampParts(l,lens))put(q.part,q.frame);
+for(const q of signalBodyParts(signalPoles(r).filter(p=>near(p.at))))put(q,new Matrix4());}
+const raw=Buffer.alloc((390*3+1)*844);for(let y=0;y<844;y++){for(let x=0;x<390;x++)for(let q=0;q<3;q++){let s=0;for(let j=0;j<SS;j++)for(let i=0;i<SS;i++)s+=Math.min(1,col[((y*SS+j)*W+x*SS+i)*3+q]!);raw[y*(1171)+1+x*3+q]=Math.round(255*Math.pow(s/SS/SS,1/2.2));}}
+const crcT=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});const crc=(u:Buffer)=>{let c=0xffffffff;for(const x of u)c=crcT[(c^x)&255]!^(c>>>8);return(c^0xffffffff)>>>0};
+const ch=(t:string,d:Buffer)=>{const o=Buffer.alloc(12+d.length);o.writeUInt32BE(d.length);o.write(t,4);d.copy(o,8);o.writeUInt32BE(crc(o.subarray(4,8+d.length)),8+d.length);return o};
+const ih=Buffer.alloc(13);ih.writeUInt32BE(390);ih.writeUInt32BE(844,4);ih[8]=8;ih[9]=2;writeFileSync(out!,Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',ih),ch('IDAT',deflateSync(raw)),ch('IEND',Buffer.alloc(0))]));

@@ -1,0 +1,158 @@
+/*
+ * Around you: the best thing now on a plate of its own, then a list. The
+ * thing is shown on daylight on either ground, as a shop shows it.
+ */
+
+.list {
+  composes: list from '../../ui/panelRow.module.css';
+}
+
+/* The last row lands inside 200 ms of the first. */
+.list > li,
+.best {
+  animation: arrive var(--rm-dur-fast) var(--rm-ease-out) backwards;
+}
+
+.list > li {
+  animation-delay: calc(var(--i) * var(--rm-stagger) * 0.25);
+}
+
+.row {
+  composes: own from '../../ui/family.module.css';
+  composes: row from '../../ui/panelRow.module.css';
+  min-height: 72px;
+  transition: transform var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.row:active,
+.best:active {
+  transform: scale(0.98);
+}
+
+.row:focus-visible,
+.best:focus-visible {
+  outline: 3px solid var(--rm-focus);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: color-mix(in srgb, var(--rm-text) 5%, var(--rm-surface-raised));
+  }
+}
+
+.thing {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--rm-r-m);
+  background: var(--rm-day-100);
+  color: var(--rm-ink-900);
+}
+
+.thing img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+/* What he does to it, on its corner. */
+.mark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--rm-r-round);
+  background: var(--rm-fill);
+  color: var(--rm-on-fill);
+}
+
+.text {
+  composes: text from '../../ui/panelRow.module.css';
+}
+
+.name {
+  composes: name from '../../ui/panelRow.module.css';
+}
+
+.line {
+  composes: line from '../../ui/panelRow.module.css';
+}
+
+.away {
+  flex: none;
+  color: var(--rm-text-faint);
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-small);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--rm-fw-strong);
+}
+
+.more {
+  margin: var(--rm-sp-4) 0 var(--rm-sp-2);
+  color: var(--rm-text-soft);
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+}
+
+/* --- best now ------------------------------------------------------------ */
+
+.best {
+  composes: own from '../../ui/family.module.css';
+  composes: row from '../../ui/panelRow.module.css';
+  min-height: 96px;
+  margin-bottom: var(--rm-sp-3);
+  padding: var(--rm-sp-3);
+  transition: transform var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.best .thing {
+  width: 72px;
+  height: 72px;
+}
+
+.best .thing img {
+  width: 64px;
+  height: 64px;
+}
+
+.why {
+  color: var(--rm-warn);
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-small);
+  font-weight: var(--rm-fw-strong);
+}
+
+.bestName {
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  line-height: var(--rm-lh-heading);
+}
+
+/* The sheet's one gold thing. */
+.do {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--rm-touch);
+  height: var(--rm-touch);
+  border-radius: var(--rm-r-m);
+  background: var(--rm-gold-500);
+  color: var(--rm-ink-900);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

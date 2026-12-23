@@ -4,11 +4,10 @@ import {
   levelBar,
   levelFor,
   newProgress,
-  newStreak,
+  newNights,
   nextStop,
   road,
-  streakAlive,
-  touchStreak,
+  touchNight,
   xpForLevel,
   type Milestone,
 } from './progress.js';
@@ -70,70 +69,19 @@ describe('awarding experience', () => {
   });
 });
 
-describe('nights in a row', () => {
-  it('has not started before the first day', () => {
-    expect(newStreak().days).toBe(0);
-    expect(streakAlive(newStreak(), 1)).toBe(false);
+describe('nights in', () => {
+  it('counts a night, and the same night once', () => {
+    const first = touchNight(newNights(), 5);
+    expect(first).toEqual({ count: 1, lastDay: 5 });
+    expect(touchNight(first, 5)).toBe(first);
   });
 
-  it('counts the first day as one, and that is growth', () => {
-    const first = touchStreak(newStreak(), 5);
-    expect(first.streak.days).toBe(1);
-    expect(first.grew).toBe(true);
-    expect(first.broke).toBe(false);
-  });
-
-  it('grows on the next day', () => {
-    const first = touchStreak(newStreak(), 5);
-    const second = touchStreak(first.streak, 6);
-    expect(second.streak.days).toBe(2);
-    expect(second.grew).toBe(true);
-  });
-
-  it('IGNORES THE SAME DAY TWICE', () => {
-    // Called from a screen that may mount more than once. Playing twice on
-    // day nine does not make it day ten.
-    const first = touchStreak(newStreak(), 9);
-    const again = touchStreak(first.streak, 9);
-    expect(again.streak.days).toBe(1);
-    expect(again.grew).toBe(false);
-  });
-
-  it('DOES NOT CALL A BROKEN RUN A GROWN ONE', () => {
-    // `grew` drives a "+1 night" toast. Firing it on the night a run is lost
-    // congratulates the player for missing a day.
-    let streak = touchStreak(newStreak(), 1).streak;
-    streak = touchStreak(streak, 2).streak;
-    const broken = touchStreak(streak, 9);
-    expect(broken.grew).toBe(false);
-    expect(broken.broke).toBe(true);
-  });
-
-  it('counts a lost run of one as broken too', () => {
-    const one = touchStreak(newStreak(), 1).streak;
-    expect(touchStreak(one, 5).broke).toBe(true);
-  });
-
-  it('starts over after a gap, and says so', () => {
-    let streak = touchStreak(newStreak(), 1).streak;
-    streak = touchStreak(streak, 2).streak;
-    streak = touchStreak(streak, 3).streak;
-    const broken = touchStreak(streak, 8);
-    expect(broken.streak.days).toBe(1);
-    expect(broken.broke).toBe(true);
-  });
-
-  it('remembers the best run even after one breaks', () => {
-    let streak = touchStreak(newStreak(), 1).streak;
-    streak = touchStreak(streak, 2).streak;
-    streak = touchStreak(streak, 3).streak;
-    expect(touchStreak(streak, 90).streak.best).toBe(3);
-  });
-
-  it('is still alive the day after, and gone the day after that', () => {
-    const streak = touchStreak(newStreak(), 10).streak;
-    expect(streakAlive(streak, 11)).toBe(true);
-    expect(streakAlive(streak, 12)).toBe(false);
+  it('only ever adds up, whatever was missed and wherever the calendar goes', () => {
+    let nights = newNights();
+    [1, 2, 9, 10, 90, 3].forEach((day, i) => {
+      nights = touchNight(nights, day);
+      expect(nights.count).toBe(i + 1);
+    });
   });
 });
 

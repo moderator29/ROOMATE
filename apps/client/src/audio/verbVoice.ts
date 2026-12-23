@@ -45,6 +45,8 @@ export const VERB_SOUND: Readonly<Record<InteractionVerb, VerbVoice>> = {
   cook: { start: 'drawerOpen', finish: 'putDown', loop: 'griddleSizzle' },
   brew: { start: 'valve', finish: 'putDown', loop: 'kettle' },
   eat: { start: 'glass', finish: 'putDown' },
+  /* The fridge it comes out of; the bottle's own sounds are its clip's (`HANDHELD_CUES`). */
+  drink: { start: 'fridgeOpen', finish: 'fridgeClose' },
   prepare: { start: 'drawerOpen', finish: 'drawerClose' },
   // Water.
   wash: { start: 'tapOn', finish: 'tapOff', loop: 'waterRun' },

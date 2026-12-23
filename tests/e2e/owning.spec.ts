@@ -193,11 +193,6 @@ function bagTile(page: Page, itemId: string) {
 }
 
 /**
- * Buy one of `itemId` through the shop screen, the way a player does, and
- * leave by the button named in `leave` so the receipt is never left open over
- * the next step.
- */
-/**
  * Put things straight into the save, as a player who bought them earlier:
  * nothing worn and no food is on the Shop's shelf today (no fitted models,
  * no food models), so those are owned here rather than bought there.
@@ -261,19 +256,22 @@ async function lampAlreadyPlaced(page: Page): Promise<void> {
   );
 }
 
-async function buyInShop(page: Page, itemId: string, leave = 'shop-receipt-keep'): Promise<void> {
+/**
+ * Buy one of `itemId` through the shop screen, the way a player does: on to
+ * the counter, then Buy. With `placeIt`, leave by the counter's own way to
+ * the plan of the flat.
+ */
+async function buyInShop(page: Page, itemId: string, placeIt = false): Promise<void> {
   await page.goto('/#shop');
   await atScreen(page, 'shop-screen');
-  /* The shop opens on Food; everything else is on the whole shelf. */
-  await page.getByRole('tab', { name: 'All' }).click();
-  const tile = page.getByTestId(`shop-item-${itemId}`);
-  await tile.scrollIntoViewIfNeeded();
+  /* The shop opens on Food; a basket is on the flat's shelf. */
+  await page.getByRole('tab', { name: 'For the flat' }).click();
   await page.getByTestId(`shop-buy-${itemId}`).click();
-  await expect(page.getByTestId('shop-confirm-modal')).toBeVisible();
   await page.getByTestId('shop-confirm').click();
-  await expect(page.getByTestId('shop-receipt')).toBeVisible();
-  await page.getByTestId(leave).click();
-  await expect(page.getByTestId('shop-receipt')).toBeHidden();
+  /* The counter says yes by asking where it goes, and the bag has it once it lands. */
+  await expect(page.getByTestId('shop-receipt-place')).toBeVisible();
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0);
+  if (placeIt) await page.getByTestId('shop-receipt-place').click();
 }
 
 /*
@@ -302,7 +300,7 @@ test.describe('buying something means owning it', () => {
     const errors = await open(page, '#home');
 
     const spentBefore = await purse(page);
-    await buyInShop(page, BOUGHT, 'shop-receipt-place');
+    await buyInShop(page, BOUGHT, true);
     await expect(page.getByTestId('place-screen')).toBeVisible();
 
     // The money went, and the thing is owned, for the flat, standing nowhere.
@@ -313,7 +311,7 @@ test.describe('buying something means owning it', () => {
     expect(bought.placements).toEqual([]);
     expect(await purse(page)).toBeLessThan(spentBefore);
 
-    // The receipt took us straight to the plan, because that is where it went.
+    // The counter took us straight to the plan, because that is where it went.
     await expect(page.locator(`[data-testid^="place-thing-${BOUGHT}-"]`).first()).toBeVisible();
 
     // Pick a square the plan says will take it, then put it down for real.
@@ -441,12 +439,12 @@ test.describe('buying something means owning it', () => {
     await atScreen(page, 'play-screen');
     await page.waitForTimeout(2_000);
     /* The opening scene puts every HUD key away until it is answered. */
-    await answerAnyBeat(page, 20_000);
+    await answerAnyBeat(page);
 
     // The pocket sheet is where a thing is used, because that is where the
     // needs bar is in front of you.
-    await page.getByTestId('pause-button').click();
-    await expect(page.getByTestId('pause-sheet')).toBeVisible();
+    await page.getByTestId('hud-status-toggle').click();
+    await page.getByTestId('pockets-open').click();
     await expect(page.getByTestId('pockets')).toBeVisible();
     await page.screenshot({ path: `${OUT}/${info.project.name}-pockets.png` });
     await page.getByTestId(`pockets-use-${FOOD}`).click();
@@ -456,7 +454,8 @@ test.describe('buying something means owning it', () => {
       .toBe(1);
 
     // The last one taken leaves no empty row behind.
-    await page.getByTestId('pause-button').click();
+    await page.getByTestId('hud-status-toggle').click();
+    await page.getByTestId('pockets-open').click();
     await expect(page.getByTestId('pockets')).toBeVisible();
     await page.getByTestId(`pockets-use-${FOOD}`).click();
     await expect.poll(async () => (await things(page)).items.length, { timeout: 5_000 }).toBe(0);

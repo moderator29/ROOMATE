@@ -27,6 +27,7 @@ import {
 import { Button, Meter, cx } from '../ui/index.ts';
 import { useJar, useJarClock, useJarInStep } from '../state/jar.ts';
 import { useRouter, type Route } from '../state/router.ts';
+import { canSendCoin, openRoute } from '../state/sendCoin.ts';
 import { ScreenSheet } from '../shell/ScreenSheet.tsx';
 import { Coins } from './parts/Coins.tsx';
 import { RequestRow } from './parts/RequestRow.tsx';
@@ -156,21 +157,23 @@ export function JarScreen(): React.JSX.Element {
               testId="jar-balance"
             />
             <div className={styles.actions}>
-              {ACTIONS.map((action) => (
-                <Button
-                  key={action.route}
-                  variant={action.lead ? 'primary' : 'secondary'}
-                  size="m"
-                  block
-                  icon={action.icon}
-                  onClick={() => {
-                    go(action.route);
-                  }}
-                  testId={`jar-${action.route}`}
-                >
-                  {action.label}
-                </Button>
-              ))}
+              {ACTIONS.filter((action) => openRoute(action.route) === action.route).map(
+                (action) => (
+                  <Button
+                    key={action.route}
+                    variant={action.lead ? 'primary' : 'secondary'}
+                    size="m"
+                    block
+                    icon={action.icon}
+                    onClick={() => {
+                      go(action.route);
+                    }}
+                    testId={`jar-${action.route}`}
+                  >
+                    {action.label}
+                  </Button>
+                ),
+              )}
             </div>
           </>
         }
@@ -219,48 +222,56 @@ export function JarScreen(): React.JSX.Element {
           )}
         </LifeSection>
 
-        <LifeSection title={t('jar.owe.heading')} count={owed.length} urgent testId="jar-owed">
-          {owed.length === 0 ? (
-            <LifeQuiet>{t('jar.owe.none')}</LifeQuiet>
-          ) : (
-            <ul className={styles.rows}>
-              {owed.map((request) => (
-                <RequestRow
-                  key={request.id}
-                  request={request}
-                  side="owed"
-                  busy={busyId === request.id}
-                  refusal={refusals[request.id] ?? null}
-                  onPay={() => {
-                    settle(request.id);
-                  }}
-                  onDecline={() => {
-                    decline(request.id);
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </LifeSection>
+        {canSendCoin() ? (
+          <>
+            <LifeSection title={t('jar.owe.heading')} count={owed.length} urgent testId="jar-owed">
+              {owed.length === 0 ? (
+                <LifeQuiet>{t('jar.owe.none')}</LifeQuiet>
+              ) : (
+                <ul className={styles.rows}>
+                  {owed.map((request) => (
+                    <RequestRow
+                      key={request.id}
+                      request={request}
+                      side="owed"
+                      busy={busyId === request.id}
+                      refusal={refusals[request.id] ?? null}
+                      onPay={() => {
+                        settle(request.id);
+                      }}
+                      onDecline={() => {
+                        decline(request.id);
+                      }}
+                    />
+                  ))}
+                </ul>
+              )}
+            </LifeSection>
 
-        <LifeSection title={t('jar.waiting.heading')} count={waiting.length} testId="jar-waiting">
-          {waiting.length === 0 ? (
-            <LifeQuiet>{t('jar.waiting.none')}</LifeQuiet>
-          ) : (
-            <ul className={styles.rows}>
-              {waiting.map((request) => (
-                <RequestRow
-                  key={request.id}
-                  request={request}
-                  side="waiting"
-                  onCancel={() => {
-                    cancel(request.id);
-                  }}
-                />
-              ))}
-            </ul>
-          )}
-        </LifeSection>
+            <LifeSection
+              title={t('jar.waiting.heading')}
+              count={waiting.length}
+              testId="jar-waiting"
+            >
+              {waiting.length === 0 ? (
+                <LifeQuiet>{t('jar.waiting.none')}</LifeQuiet>
+              ) : (
+                <ul className={styles.rows}>
+                  {waiting.map((request) => (
+                    <RequestRow
+                      key={request.id}
+                      request={request}
+                      side="waiting"
+                      onCancel={() => {
+                        cancel(request.id);
+                      }}
+                    />
+                  ))}
+                </ul>
+              )}
+            </LifeSection>
+          </>
+        ) : null}
 
         <button
           type="button"

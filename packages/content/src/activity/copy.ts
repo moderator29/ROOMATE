@@ -66,7 +66,7 @@ export const ACTIVITY_COPY = {
   skills: {
     title: 'Skills',
     level: 'Level',
-    none: 'Nothing practised yet. The gym is open.',
+    none: 'Nothing practised yet. The skydive desk is open.',
   },
   /** The jump's own lines, by moment. */
   jump: {

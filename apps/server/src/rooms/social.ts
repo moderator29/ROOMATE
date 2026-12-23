@@ -156,13 +156,18 @@ export function reviewGift(request: GiftRequest): GiftVerdict {
     return { ok: false, code: 'player-cap' };
   }
 
+  /*
+   * A connection's id may begin with a dash or an underscore, which no
+   * username may, and one player in thirty-two could be given nothing.
+   */
+  const asName = (id: string): string => `p-${normaliseUsername(id)}`;
   const review = reviewSend(
     request.wallet,
-    toName,
+    asName(request.toId),
     gift.amountMinor,
     gift.note,
     dayOf(request.now),
-    request.from.muted.map(normaliseUsername),
+    request.from.muted.map(asName),
   );
   if (!canSend(review)) {
     const stop = review.findings.find((finding) => finding.level === 'stop');

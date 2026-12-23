@@ -28,7 +28,6 @@ for (const [name, url] of [
   ['by-the-bed', '/?room&debug=1&rest=bed-a&anim=lie'],
 ] as const) {
   test(`the bedroom fills the frame: ${name}`, async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
     test.setTimeout(240_000);
     await mkdir(OUT, { recursive: true });
     const errors: string[] = [];

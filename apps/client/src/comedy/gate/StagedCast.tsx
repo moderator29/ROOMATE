@@ -25,6 +25,7 @@ import {
 import type { EmoteMark } from '@roomate/shared';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { ReactionMark, SpeechBubble } from '../../ui/index.ts';
+import { OverHead } from '../../scene/OverHead.tsx';
 import { poseAt, stingsBetween, type Blocking, type StagePose } from './blocking.ts';
 import {
   reportCharacters,
@@ -67,6 +68,8 @@ export interface StagedCastProps {
    * hangs from.
    */
   readonly onActor?: (actor: StagedActor) => void;
+  /** Played over the running game, controls and all, and not to a film's own frame. */
+  readonly overGame?: boolean;
 }
 
 /** One actor as `onActor` is handed it, after the beats have posed it. */
@@ -106,6 +109,7 @@ export function StagedCast({
   onSting,
   time,
   onActor,
+  overGame = false,
 }: StagedCastProps): React.JSX.Element {
   const clock = useRef(0);
   const last = useRef<StagePose>(poseAt(blocking, 0));
@@ -195,7 +199,12 @@ export function StagedCast({
             >
               <CharacterRig characterId={actor.character} motion={motion} />
             </group>
-            {bubble === undefined ? null : (
+            {bubble === undefined ? null : overGame ? (
+              /* In play a line keeps on the glass and off the controls. */
+              <OverHead position={[0, BUBBLE_Y, 0]}>
+                <SpeechBubble text={bubble.line} tone={bubble.tone} tail="centre" />
+              </OverHead>
+            ) : (
               <Html position={[0, BUBBLE_Y, 0]} center zIndexRange={[20, 10]}>
                 <div
                   className="film-keep"

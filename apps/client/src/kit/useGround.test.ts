@@ -7,8 +7,9 @@ import { createElement as h } from 'react';
 import { act, createRoot, extend } from '@react-three/fiber';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Group, type WebGLRenderer } from 'three';
-import { LAMPS } from '@roomate/content';
+import { LAMPS, SEASON } from '@roomate/content';
 import { useGameStore } from '../game/store.ts';
+import { lightHour } from '../world/winter/light.ts';
 import { groundAt, useGround, type GroundAsk, type GroundProps } from './useGround.ts';
 
 const at = (hour: number): void => {
@@ -18,10 +19,20 @@ const minute = 1 / 60;
 
 describe('the ground at an hour', () => {
   it('turns with the city lamps, on the minute, both ways', () => {
-    expect(groundAt((LAMPS.onHour - minute) * 60)).toBe('day');
-    expect(groundAt(LAMPS.onHour * 60)).toBe('ink');
+    const on = Array.from({ length: 1440 }, (_, m) => m).find(
+      (m) => m > 720 && lightHour(m / 60) >= LAMPS.onHour,
+    );
+    if (on === undefined) throw new Error('The lamps never come on.');
+    expect(groundAt(on - 1)).toBe('day');
+    expect(groundAt(on)).toBe('ink');
     expect(groundAt((LAMPS.offHour - minute) * 60)).toBe('ink');
     expect(groundAt(LAMPS.offHour * 60)).toBe('day');
+  });
+
+  it('is ink over a winter evening street, long before the lamps would come on in summer', () => {
+    expect(SEASON).toBe('winter');
+    expect(groundAt(17 * 60)).toBe('ink');
+    expect(groundAt(16 * 60)).toBe('day');
   });
 
   it('is ink through midnight and daylight at noon', () => {
@@ -82,7 +93,7 @@ describe("something standing on the clock's ground", () => {
   }
 
   it('settles as it opens and does not turn over while it is open', async () => {
-    at(18);
+    at(12);
     const sheet = await stand();
     expect(await sheet.show('clock')).toEqual({ 'data-rm': 'day' });
     expect(await sheet.hour(LAMPS.onHour + 1)).toEqual({ 'data-rm': 'day' });
@@ -100,7 +111,7 @@ describe("something standing on the clock's ground", () => {
   });
 
   it('follows the clock while open for the one that asks, and says so for the ease', async () => {
-    at(18);
+    at(12);
     const map = await stand();
     expect(await map.show('clock-live')).toEqual({ 'data-rm': 'day', 'data-rm-live': '' });
     expect(await map.hour(20)).toEqual({ 'data-rm': 'ink', 'data-rm-live': '' });

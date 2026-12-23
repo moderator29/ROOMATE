@@ -111,3 +111,28 @@ def plant(x, y, s, sad):
             p.use_smooth = True
         o = link(bpy.data.objects.new("l", me))
         o.modifiers.new("u", "SUBSURF").levels = 1
+
+
+def ball(at, r, m, scale=(1, 1, 1)):
+    n = 16
+    half = [(r * math.sin(k / n * math.pi), -r * math.cos(k / n * math.pi)) for k in range(n + 1)]
+    o = lathe(half, at, m, seg=32)
+    o.scale = scale
+    return o
+
+
+def duck(x, y, s, turn):
+    """A rubber duck, facing you."""
+    yellow = mat("duck", "#ffc21f", 0.25, coat=0.6)
+    beak = mat("beak", "#f0702a", 0.35, coat=0.4)
+    eye = mat("eye", "#121518", 0.2, coat=0.8)
+    c, d = math.cos(turn), math.sin(turn)
+    at = lambda a, b, z: (x + (a * c - b * d) * s, y + (a * d + b * c) * s, z * s)
+    ball(at(0, 0.02, 0.075), 0.1 * s, yellow, (1, 1.25, 0.75))
+    o = ball(at(0, 0.13, 0.115), 0.04 * s, yellow, (0.8, 1, 0.8))
+    o.rotation_euler = (0.7, 0, turn)
+    ball(at(0, -0.055, 0.19), 0.068 * s, yellow)
+    o = ball(at(0, -0.125, 0.18), 0.03 * s, beak, (1.15, 1.1, 0.45))
+    o.rotation_euler = (0, 0, turn)
+    for q in (-1, 1):
+        ball(at(q * 0.032, -0.108, 0.212), 0.011 * s, eye)

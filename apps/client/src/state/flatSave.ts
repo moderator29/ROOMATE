@@ -17,7 +17,7 @@
 
 import { create } from 'zustand';
 import { z } from 'zod';
-import { ECONOMY, NEED_KEYS, type NeedKey } from '@roomate/content';
+import { CHARACTERS, ECONOMY, NEED_KEYS, type CharacterId, type NeedKey } from '@roomate/content';
 import type { HouseholdState, Needs, SimClock } from '@roomate/sim';
 import { reportSaveIssue } from './saveHealth.ts';
 import { parseComedySave, toComedySave } from './soloComedySave.ts';
@@ -31,6 +31,10 @@ export interface FlatSave {
   readonly clock: SimClock;
   readonly household: HouseholdState;
   readonly needs: Needs;
+  /** Who the player has said hello to. The flat is rebuilt whenever a screen closes; the hellos were real. */
+  readonly met?: readonly CharacterId[];
+  /** Days ended without going hungry, for the job that counts them. */
+  readonly daysFed?: number;
   /** The solo flat's comedy memory, once it has any. */
   readonly comedy?: SoloComedy;
 }
@@ -65,6 +69,11 @@ const saveSchema = z.object({
       typeof needValue
     >,
   ),
+  met: z
+    .array(z.string())
+    .transform((ids) => CHARACTERS.map((one) => one.id).filter((id) => ids.includes(id)))
+    .optional(),
+  daysFed: z.number().int().min(0).optional(),
   comedy: z.unknown().optional(),
 });
 
@@ -72,7 +81,12 @@ const saveSchema = z.object({
 export function parseFlatSave(stored: unknown): FlatSave | null {
   const result = saveSchema.safeParse(stored);
   if (!result.success) return null;
-  const { comedy, ...day } = result.data;
+  const { comedy, met, daysFed, ...rest } = result.data;
+  const day: FlatSave = {
+    ...rest,
+    ...(met === undefined ? {} : { met }),
+    ...(daysFed === undefined ? {} : { daysFed }),
+  };
   const solo = comedy === undefined ? null : parseComedySave(comedy);
   return solo === null ? day : { ...day, comedy: solo };
 }

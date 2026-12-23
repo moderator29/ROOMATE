@@ -112,10 +112,10 @@ export const FINDING_COPY = {
   holding: 'Still looking',
   /** Back after a dropped connection. */
   rejoining: 'Back in a moment',
-  /** The friendly failure, in the raccoon's own voice. */
-  failed: 'Nobody about',
+  /** Other players, and only them: the street is full of raccoons either way. */
+  failed: 'No players found',
   /** The failed chip is one key: tapping it looks again. */
-  retry: 'Nobody about. Tap to look again.',
+  retry: 'No players found. Tap to look again.',
 } as const;
 
 export const FINDING_PACE = {
@@ -123,4 +123,6 @@ export const FINDING_PACE = {
   beatSeconds: 1.3,
   /** Seconds the found beat stays ticked before the chip turns into the head count. */
   foundSeconds: 1.1,
+  /** Out of doors, how long the failure stands before it leaves the street to itself. */
+  failedSeconds: 6,
 } as const;

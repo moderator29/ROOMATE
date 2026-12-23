@@ -1,0 +1,205 @@
+/* The things in the fridge: their labels, and the few inks that are not paints. */
+
+.paints {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.thing {
+  position: relative;
+  display: block;
+  flex: none;
+}
+
+/* Where it stands on the glass. */
+.thing::before {
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-ink) 62%, transparent);
+  filter: blur(3px);
+  content: '';
+}
+
+.thing svg {
+  position: relative;
+  display: block;
+  overflow: visible;
+}
+
+.label {
+  position: absolute;
+  z-index: 1;
+  bottom: 13px;
+  left: 50%;
+  padding: 2px 7px 3px;
+  border-radius: 2px;
+  background: var(--site-snow);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--site-ink) 45%, transparent);
+  color: var(--site-ink);
+  font-size: calc(var(--site-t-caption) / var(--small, 1));
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.label.orange {
+  background: var(--site-dusk);
+  transform: translateX(-50%) rotate(5deg);
+}
+
+.label.low {
+  bottom: 7px;
+}
+
+/* Low and left on the pot, where no hand will cover it. */
+.label.yours {
+  bottom: 11px;
+  left: 39px;
+  font-size: 1rem;
+}
+
+.shine,
+.rim {
+  fill: none;
+  stroke: var(--site-snow);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  opacity: 0.75;
+}
+
+.rim {
+  stroke-width: 4;
+}
+
+.under,
+.crease,
+.creases,
+.ribs {
+  fill: none;
+  stroke: var(--site-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  opacity: 0.22;
+}
+
+.creases {
+  opacity: 0.34;
+}
+
+.beads {
+  fill: var(--site-snow);
+  stroke: var(--site-snow);
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  opacity: 0.9;
+}
+
+.beads circle {
+  stroke: none;
+}
+
+.peel {
+  fill: color-mix(in srgb, var(--site-plaster-shade) 70%, var(--site-dusk));
+}
+
+.pith {
+  fill: var(--site-pearl-light);
+}
+
+.flesh {
+  fill: var(--site-plaster-shade);
+}
+
+.eyes circle {
+  fill: var(--site-snow);
+}
+
+.eyes .pupil,
+.pupil {
+  fill: var(--site-ink);
+}
+
+/* It blinks. Nobody has mentioned it. */
+.eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyes {
+    animation: blink 4700ms var(--ease-smooth) infinite;
+  }
+}
+
+@keyframes blink {
+  from,
+  88%,
+  96%,
+  to {
+    transform: none;
+  }
+
+  92% {
+    transform: scaleY(0.06);
+  }
+}
+
+.straw {
+  fill: none;
+  stroke: var(--site-dusk-shade);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+}
+
+.drop {
+  fill: var(--site-dusk-shade);
+}
+
+.icing {
+  fill: var(--site-sunrise);
+}
+
+.bite {
+  fill: color-mix(in srgb, var(--site-plaster-shade) 60%, var(--site-ink-warm));
+}
+
+.board {
+  fill: color-mix(in srgb, var(--site-plaster-shade) 62%, var(--site-ink-warm));
+}
+
+.boardTop {
+  fill: color-mix(in srgb, var(--site-plaster) 82%, var(--site-ink-warm));
+}
+
+.cheese {
+  fill: var(--site-plaster-shade);
+}
+
+.remote {
+  fill: var(--site-night-2);
+}
+
+.button {
+  fill: var(--site-text-faint);
+}
+
+.power {
+  fill: var(--site-dusk-shade);
+}
+
+.veins {
+  fill: none;
+  stroke: var(--site-pearl-light);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+  opacity: 0.55;
+}

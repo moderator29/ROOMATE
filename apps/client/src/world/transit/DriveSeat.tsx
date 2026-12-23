@@ -48,6 +48,7 @@ import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
 import { playSound } from '../../audio/bus.ts';
+import { driveNow, feedDrive } from '../../nav/driveFeed.ts';
 import { heroGetIn, heroGetOut } from './heroBeats.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
@@ -174,6 +175,7 @@ export function DriveSeat({
       park(vehicle.vehicleId, { x: last.x, z: last.z, facing: last.facing });
       drivenRef.current = null;
       rideRef.current = null;
+      feedDrive({ ...driveNow(), driving: false, speedMps: 0 });
     },
     [park, vehicle.vehicleId, drivenRef, rideRef],
   );
@@ -215,6 +217,13 @@ export function DriveSeat({
     const next = stopShort(state.current, free, gap);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
+    feedDrive({
+      driving: true,
+      x: next.x,
+      z: next.z,
+      heading: next.facing,
+      speedMps: next.speedMps,
+    });
     spin.current = (spin.current + rolled / kind.wheelRadius) % (Math.PI * 2);
 
     /* The car, in the fleet's spare slot. */

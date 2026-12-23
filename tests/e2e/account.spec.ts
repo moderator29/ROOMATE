@@ -24,14 +24,7 @@ const PROFILE = JSON.stringify({
   coached: true,
 });
 
-/*
- * A phone held upright is shown the rotate card, by design: it is not a
- * layout and nothing behind it is meant to be reachable. So these run at the
- * four playing sizes, and the upright size proves the rotate card instead.
- */
 test.beforeEach(async ({ page }) => {
-  const view = page.viewportSize();
-  test.skip(view !== null && view.height > view.width, 'Upright gets the rotate card.');
   await page.addInitScript(
     `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
   );

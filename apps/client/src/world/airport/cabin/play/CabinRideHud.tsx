@@ -7,9 +7,8 @@
 import { CABIN_RIDE_COPY, FLIGHT_RIDE_COPY } from '@roomate/content';
 import { flightRideAt, type FlightRidePhase, type Ticket } from '@roomate/sim';
 import { PlaneLanding } from '../../../../ui/icons/index.ts';
-import { tap } from '../../../../ui/index.ts';
 import { cabinSeatOf, useCabinRide } from '../../../../state/cabinRide.ts';
-import promptStyles from '../../../venue/prompt.module.css';
+import { PromptPill } from '../../../venue/PromptPill.tsx';
 import styles from '../../airport.module.css';
 import ride from './cabinRide.module.css';
 
@@ -76,25 +75,13 @@ export function CabinRideHud({ ticket }: { readonly ticket: Ticket }): React.JSX
           {CABIN_RIDE_COPY.seat} {ticket.seat}. {flightLine(phase)}
         </span>
       </div>
-      <button
-        type="button"
-        className={`${promptStyles.prompt} ${ride.skip}`}
-        data-testid="cabin-skip"
-        onClick={() => {
-          tap();
-          skip();
-        }}
-      >
-        <span className={promptStyles.icon}>
-          <PlaneLanding size={20} strokeWidth={2.6} aria-hidden />
-        </span>
-        <span className={promptStyles.text}>
-          <span>{down ? CABIN_RIDE_COPY.off : CABIN_RIDE_COPY.skip}</span>
-          <span className={promptStyles.note}>
-            {down ? CABIN_RIDE_COPY.offNote : CABIN_RIDE_COPY.skipNote}
-          </span>
-        </span>
-      </button>
+      <PromptPill
+        icon={<PlaneLanding size={20} strokeWidth={2.6} aria-hidden />}
+        label={down ? CABIN_RIDE_COPY.off : CABIN_RIDE_COPY.skip}
+        note={down ? CABIN_RIDE_COPY.offNote : CABIN_RIDE_COPY.skipNote}
+        testId="cabin-skip"
+        onPress={skip}
+      />
     </>
   );
 }

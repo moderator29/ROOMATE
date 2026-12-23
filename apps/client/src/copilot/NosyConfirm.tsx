@@ -36,7 +36,7 @@ export function NosyConfirm({
   const purse = useProfile((s) => s.coinsMinor);
 
   useEffect(() => {
-    no.current?.focus();
+    no.current?.focus({ preventScroll: true });
   }, []);
 
   const place = registryPlaceSource.byId(proposal.target.id);

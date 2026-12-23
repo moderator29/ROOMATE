@@ -1,7 +1,7 @@
 /**
  * Number 14, cut open: the parts the block view is built from.
  *
- * Pure. It is handed the building's own data, the hour, and where the player
+ * Pure. It is handed the building's own data, who is in, and where the player
  * is standing, and it gives back boxes. Nothing here invents a floor, a home
  * or a stick of furniture: the landings are the landing interiors, Flat 3B
  * is Flat 3B's own objects massed one box apiece — the things the player
@@ -22,7 +22,6 @@ import {
   PALETTE,
   PROPS,
   interiorAt,
-  isHomeAt,
   massColour,
   worthMassing,
   type BlockLevelDef,
@@ -53,8 +52,8 @@ export interface LevelBox {
 }
 
 export interface BlockInput {
-  /** The hour of the game's day, 0 to 24: who is in. */
-  readonly hour: number;
+  /** The homes with somebody in, by place. */
+  readonly inNow: ReadonlySet<string>;
   /** Where the player is standing, as a place id. */
   readonly here: string;
   /** What the player bought and put down in the flat. */
@@ -277,7 +276,7 @@ function youAreHere(y: number): Part[] {
 }
 
 /** Everything the block view draws, and where it put each home. */
-export function blockModel({ hour, here, extras = [] }: BlockInput): BlockModel {
+export function blockModel({ inNow, here, extras = [] }: BlockInput): BlockModel {
   const parts: Part[] = [];
   const levels: LevelBox[] = [];
   const topLevel = Math.max(...NUMBER_14_BLOCK.map((level) => level.level));
@@ -305,7 +304,7 @@ export function blockModel({ hour, here, extras = [] }: BlockInput): BlockModel 
     const room = (W / 2 - HOMES_FROM) / Math.max(1, level.units.length);
     const units: UnitBox[] = level.units.map((unit, index) => {
       const x = HOMES_FROM + room * (index + 0.5);
-      const home = unit.yours ? null : unit.neighbour !== null && isHomeAt(unit.neighbour, hour);
+      const home = unit.yours ? null : inNow.has(unit.place);
       return { place: unit.place, plate: unit.plate, unit, x, y, width: room, home };
     });
 

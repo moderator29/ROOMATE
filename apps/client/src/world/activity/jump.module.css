@@ -225,3 +225,13 @@
     animation: none;
   }
 }
+
+/* Held upright the certificate is the width of the hand. */
+@media (orientation: portrait) {
+  .certificate {
+    left: calc(var(--safe-left) + var(--s-3));
+    width: auto;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}

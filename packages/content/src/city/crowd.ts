@@ -435,6 +435,10 @@ export const CROWD = {
      */
     nearBudget: 24,
   },
+  /** Going round a block back to a walk: this close to a corner, on to the next, metres (`pavement.ts`). */
+  wayBack: { cornerMetres: 0.05 },
+  /** The room a body needs between its middle and a building's wall, metres. */
+  wallRoomM: 0.25,
   /** Seconds a demoted person takes to rejoin their routine's own line. */
   rejoinSeconds: 1.6,
   /** Paces, metres a second, multiplied by the role and the weather. */
@@ -479,7 +483,13 @@ export const CROWD = {
      */
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
-    settlePasses: 8,
+    settlePasses: 12,
+    /**
+     * A gap this close to whole is whole. Without it a pair pushed exactly to
+     * its gap came out a rounding error short and was pushed again, so every
+     * tick ran all the passes: 8 of 8 measured, 2 with it (22 December).
+     */
+    settledMetres: 0.002,
     knotMetres: 2.6,
     idleTurnRadians: 1.4,
     /** How fast a gap opens: no faster than a slow walk. */
@@ -503,6 +513,8 @@ export const CROWD = {
      * pass behind and around the cast and never through them.
      */
     castClearMetres: 1.1,
+    /** And to a player, who walks at them: two bodies side by side, never one inside the other. */
+    playerClearMetres: 0.75,
   },
   /**
    * Where people stand once they get somewhere, and how many of them
@@ -558,6 +570,8 @@ export const CROWD = {
   /** Two people who know each other, stopping on the pavement. */
   talk: {
     metres: 2.6,
+    /** No nearer than this to people already talking: about two couples' worth of pavement. */
+    roomMetres: 5,
     /* Fifteen seconds of a real chat at 1.5 s a sim minute: long enough to see the turns. */
     minutes: 10,
     /** Warmth a chat is worth, so the same two stop again another day. */
@@ -724,33 +738,24 @@ export function getWeather(id: WeatherId): WeatherDef {
   return found;
 }
 
-/** When the lamps come on and go off again, on a bright day. */
+/** When the lamps come on, a little before the sun has set, and go off again, on a bright day. */
 export const LAMPS = {
-  onHour: 18.7,
+  onHour: 18.4,
   offHour: 6.2,
   /** The lamp head itself, and the warmer pool it throws on the pavement. */
   warm: '#ffcf84',
   pool: '#ffae44',
-  /**
-   * How wide the pool lies, and how hard.
-   *
-   * Three metres at four tenths was a smudge: reference
-   * `06-night-market-neon.png` reads because the light on the ground is the
-   * brightest thing in the lower half of the frame, not because the lamp
-   * head is visible. Measured by eye on the phone at 390x844, where the
-   * pavement is about four metres across in frame.
-   */
+  /** How wide the pool lies, metres. */
   radiusMetres: 4.6,
-  poolOpacity: 0.62,
   /**
-   * The share of that pool still painted, now that the road kit lights the
-   * carriageway and footways from every lamp (`world/DistrictView.tsx`).
-   * Painted at full strength on top of that light, the pavement went flat
-   * orange (`docs/screens/street/market-row-night-1440x900.png`); a faint
-   * wash keeps the block ground behind the footway from reading as dark.
+   * How much brighter the ground is in the middle of a pool, as a share of
+   * what it already shows. The road and footways are lit from every lamp by
+   * their own material (`world/DistrictView.tsx`); this is for the ground
+   * that is not, and it multiplies: wet asphalt stays near black, snow and
+   * pale stone come up warm. Until 22 December it was a flat orange added
+   * over everything, and the road between the lamps went brown.
    */
-  /* 0.3 until 16 December (follow-up 6: warm pools that read from the street camera). */
-  poolShareWithRealLight: 0.5,
+  poolLift: 0.8,
 } as const;
 
 /**
@@ -885,8 +890,11 @@ export const OUTDOOR_FILL = { byDay: 0.18, byNight: 0.46 } as const;
  * Metres and opacity.
  */
 export const GROUND_SHADOW = {
-  /** The colour, which is the flat's own shadow green rather than black. */
-  colour: '#46503f',
+  /**
+   * The colour: a trace of the flat's shadow green, and darker than any floor
+   * there is. Laid over a dark carpet, the shadow green itself was a light patch.
+   */
+  colour: '#0b0e09',
   /** A standing raccoon's own, before their build scales it. */
   radiusMetres: 0.9,
   /**
@@ -900,21 +908,14 @@ export const GROUND_SHADOW = {
    */
   offsetMetres: 0.34,
   /** Darkest, at the middle, right under the feet. */
-  opacity: 0.46,
+  opacity: 0.36,
   /**
-   * Clear of the ground, whichever ground it is.
-   *
-   * The district lays its tarmac four centimetres thick and its kerbed
-   * pavements fourteen, both measured up from zero, so a disc placed a
-   * finger's width off the origin is inside the pavement and invisible —
-   * which is exactly what the first pass of this drew, or rather did not.
-   * It sits above the taller of the two. On the road that leaves it a hand
-   * clear of the tarmac, which at the distance a street is seen from is
-   * under a pixel and costs nothing.
+   * Clear of the ground its owner stands on, wherever that is: the road, a
+   * pavement, a mall's floor. The ground's own height is the caller's.
    */
-  heightMetres: 0.155,
-  /** Sides on the fan. Sixteen is round at the distance it is seen from. */
-  sides: 16,
+  heightMetres: 0.015,
+  /** Sides on the fan: round at the distance it is seen from, and its edge is faded away. */
+  sides: 10,
   /**
    * How much of the disc is solid before the fade starts, as a fraction of
    * the radius. All fade and it reads as a smudge; none and it reads as a
@@ -944,22 +945,17 @@ export const GROUND_SHADOW = {
  * founder's own townsfolk sheet as the art, rather than somebody else's
  * character pack. `tools/meshy/make-characters.ts`.
  *
- * So a kind is a *build*: which species a person is, and how tall and how
- * broad they stand. It is never a model path — who is drawn as whom is
+ * The people of that sheet left on 16 December, and their files on the 22nd:
+ * every passer-by is one of our raccoons. So a kind is a *build*: how tall
+ * and how broad they stand. It is never a model path — who is drawn as whom is
  * `CROWD_CASTING_*` below — and it is never a branch in the renderer.
  */
-export type CrowdSpecies = 'raccoon' | 'townsfolk';
-
 export interface CrowdKind {
   readonly id: string;
   readonly weight: number;
-  /** Which of the city's two kinds of body this is drawn from. */
-  readonly species: CrowdSpecies;
   /** Multipliers on the shared body, so a kind is not a new rig. */
   readonly headScale: number;
   readonly heightScale: number;
-  /** Left out: their own girth. Below one, a slighter build. */
-  readonly girthScale?: number;
   /** A child: drawn with `CHARACTER_SIZE.youngBones` proportions. */
   readonly young?: true;
 }
@@ -967,8 +963,7 @@ export interface CrowdKind {
 /*
  * Everybody is a raccoon (the founder, 16 December, circling the girl in
  * red and the man in yellow on the platform: every passer-by is one of OUR
- * raccoon characters). The human townsfolk of 8 December are out of every
- * crowd; their models stay on disk and out of `CROWD_MODEL_IDS`. Variety
+ * raccoon characters). Variety
  * is build: most are the cast's own size, some smaller and slighter, a few
  * young. Colour and coat come from the look as before.
  *
@@ -981,7 +976,6 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
   {
     id: 'raccoon',
     weight: 60,
-    species: 'raccoon',
     headScale: 1,
     heightScale: 1,
   },
@@ -991,28 +985,19 @@ export const CROWD_KINDS: readonly CrowdKind[] = [
        bench and see over the market's counter (streetProps and marketStall tests). */
     id: 'raccoon-slight',
     weight: 28,
-    species: 'raccoon',
     headScale: 1,
     heightScale: 0.95,
-    girthScale: 0.88,
   },
   {
     /* The young: about seven tenths of an adult, with a child's proportions. */
     id: 'raccoon-young',
     weight: 12,
-    species: 'raccoon',
     headScale: 1,
     heightScale:
       CHARACTER_SIZE.young.height / ((CHARACTER_SIZE.adult.min + CHARACTER_SIZE.adult.max) / 2),
     young: true,
   },
 ];
-
-/** What share of a pavement each species is, from the weights above. */
-export const CROWD_SPECIES_WEIGHTS: Readonly<Record<CrowdSpecies, number>> = {
-  raccoon: CROWD_KINDS.filter((k) => k.species === 'raccoon').reduce((s, k) => s + k.weight, 0),
-  townsfolk: CROWD_KINDS.filter((k) => k.species === 'townsfolk').reduce((s, k) => s + k.weight, 0),
-};
 
 /**
  * What a passer-by is made of. Variety along a street comes from colour and
@@ -1076,10 +1061,8 @@ export const CROWD_LOOKS = {
     '#9a948e',
     '#d9d4cd',
   ],
-  skins: ['#f0c9a6', '#e3ab80', '#c98d63', '#a66f49', '#7d5236', '#55371f'],
-  /** Height and girth multipliers, the same narrow range the cast uses. */
+  /** How tall, against the kind's own height: a narrow range, and the same every way. */
   height: { min: CHARACTER_SIZE.adult.min, max: CHARACTER_SIZE.adult.max },
-  girth: { min: 0.9, max: 1.12 },
 } as const;
 
 /**
@@ -1150,31 +1133,9 @@ export const BUILD_SCALE = TOWNSPERSON_HEIGHT_M / (FIGURE_HEIGHT_M * COMMONEST_B
 export const PERSON_SCALE = PERSON_HEIGHT_M / FIGURE_HEIGHT_M;
 
 /**
- * The models the city's people are drawn from.
- *
- * The founder, 9 December: *"All the characters are just Steve … they are
- * not raccoons."* The crowd had been a figure built out of boxes, and next
- * to the player's own furred raccoon it read as a blocky placeholder man.
- * Every passer-by is a real model, posed by the same clips the player's rig
- * plays.
- *
- * The founder, 10 December: *"I want the street to be filled with raccoons
- * dogs Townsend people etc"*. So the roster is no longer nine raccoons. The
- * four below them came off his own townsfolk sheet
- * (`docs/refs/sheets/batch-2B-townsfolk.png`, passed twenty of twenty in
- * `docs/refs/sheets/00-SHEET-REVIEW.md`) through the same pipeline as the
- * cast: `tools/meshy/crop-townsfolk.ts` cuts the sheet,
- * `tools/meshy/make-characters.ts` builds them, and they come out at the
- * same ten thousand triangles with the same ten clips on the same rig.
- *
- * The dogs he asked for in the same breath are **held back, not dropped**.
- * The sheet draws its dog on four legs and this pipeline rigs bipeds, so
- * the one that was generated came back as a quadruped folded upright and is
- * not in the roster. It returns the day there is an upright dog to cut from
- * a sheet. `docs/DECISIONS.md`, 11 December.
- *
- * A kind in `CROWD_KINDS` sets a person's species and build; which model of
- * that species they are is decided below, by what they do.
+ * Every passer-by is a real model, one of our own raccoons, posed by the
+ * same clips the player's rig plays. A kind in `CROWD_KINDS` sets a person's
+ * build; which raccoon they are is decided below, by what they do.
  */
 export type CrowdModelId =
   | 'boss'
@@ -1190,17 +1151,10 @@ export type CrowdModelId =
   | 'influencer'
   | 'musician'
   | 'techbro'
-  | 'banker'
-  | 'townsfolk-slim'
-  | 'townsfolk-stout'
-  | 'townsfolk-youth'
-  | 'townsfolk-runner';
+  | 'banker';
 
 /**
  * In a fixed order: the far crowd's atlas and flipbook are laid out by it.
- * The raccoons only, since 16 December (`CROWD_KINDS`): the townsfolk are
- * neither cast nor loaded, and the five people-you-pass raccoons of sheet 2
- * joined the working cast and the flatmates.
  */
 export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'shopkeeper',
@@ -1220,39 +1174,19 @@ export const CROWD_MODEL_IDS: readonly CrowdModelId[] = [
   'banker',
 ];
 
-/** Which body each model is, so a kind can only ever be cast as its own. */
-export const CROWD_MODEL_SPECIES: Readonly<Record<CrowdModelId, CrowdSpecies>> = {
-  shopkeeper: 'raccoon',
-  cook: 'raccoon',
-  server: 'raccoon',
-  rider: 'raccoon',
-  caretaker: 'raccoon',
-  meterreader: 'raccoon',
-  billpayer: 'raccoon',
-  freeloader: 'raccoon',
-  boss: 'raccoon',
-  student: 'raccoon',
-  influencer: 'raccoon',
-  musician: 'raccoon',
-  techbro: 'raccoon',
-  banker: 'raccoon',
-  'townsfolk-slim': 'townsfolk',
-  'townsfolk-stout': 'townsfolk',
-  'townsfolk-youth': 'townsfolk',
-  'townsfolk-runner': 'townsfolk',
-};
+/**
+ * Where a passer-by's files live, served from the client's public folder.
+ * The far copies sit in a `crowd` folder beside the full models
+ * (`tools/roster/make-crowd-lod.ts`).
+ */
+export const CROWD_MODEL_DIR = '/assets/raccoon';
 
 /**
- * Where each species' files live, served from the client's public folder.
- *
- * The cast is under `raccoon` because that is what it is; everybody else is
- * under `city`. The far copies sit in a `crowd` folder beside their full
- * models (`tools/roster/make-crowd-lod.ts`).
+ * Drawn behind a counter and nowhere else. His shop apron is part of him, so
+ * two of him stopping to talk at a shop read as two more people serving:
+ * that was the second raccoon behind the Late Shelf's counter (22 December).
  */
-export const CROWD_MODEL_DIR: Readonly<Record<CrowdSpecies, string>> = {
-  raccoon: '/assets/raccoon',
-  townsfolk: '/assets/city',
-};
+export const KEEPERS_ONLY: ReadonlySet<CrowdModelId> = new Set(['shopkeeper']);
 
 export interface CrowdCasting {
   readonly model: CrowdModelId;
@@ -1262,78 +1196,52 @@ export interface CrowdCasting {
 /**
  * Who each role is drawn as.
  *
- * The trades wear the trade: whoever works the stalls is a shopkeeper or a
- * cook, the early and night rounds are riders and meter readers, the odd
- * jobs are the caretaker. The desk crowd is spread across the three flat
- * raccoons at a low weight each, so the cast a player picks is seen on the
- * street without one of them being everywhere.
+ * The trades wear the trade: whoever works the stalls is a caretaker, a
+ * server or a cook (`KEEPERS_ONLY` says why not a shopkeeper), the early and night rounds are riders and meter readers, the odd
+ * jobs are the caretaker. Nobody is ever drawn as one of the player's
+ * flatmates (`isFlatmate`): a stranger with the Freeloader's face is him, in
+ * two places at once.
  *
- * Every role names people as well as raccoons, because the street is mostly
- * people and a role is a job rather than a species. The casting filters this
- * list to the species the person already is (`crowdCasting.ts`), so the
- * weights here are read within a species and never across two: a role with
- * no model of somebody's own species falls back to that species' whole
- * roster.
- *
- * The runner is in sports kit, so she takes the rounds and the odd hours
- * and never stands behind a counter.
+ * A role is a job; the weights are read within it.
  */
 export const CROWD_CASTING_BY_ROLE: Readonly<Record<string, readonly CrowdCasting[]>> = {
   'early-shift': [
     { model: 'meterreader', weight: 3 },
     { model: 'rider', weight: 3 },
     { model: 'caretaker', weight: 1 },
-    { model: 'townsfolk-youth', weight: 3 },
-    { model: 'townsfolk-slim', weight: 2 },
-    { model: 'townsfolk-runner', weight: 2 },
   ],
   'stall-trade': [
-    { model: 'shopkeeper', weight: 3 },
+    { model: 'caretaker', weight: 2 },
     { model: 'cook', weight: 2 },
-    { model: 'townsfolk-stout', weight: 3 },
-    { model: 'townsfolk-slim', weight: 2 },
+    { model: 'server', weight: 2 },
   ],
   'desk-hours': [
     { model: 'server', weight: 2 },
-    { model: 'billpayer', weight: 2 },
-    { model: 'freeloader', weight: 2 },
-    { model: 'boss', weight: 1 },
+    { model: 'banker', weight: 2 },
+    { model: 'techbro', weight: 2 },
+    { model: 'influencer', weight: 1 },
     { model: 'meterreader', weight: 1 },
-    { model: 'townsfolk-slim', weight: 3 },
-    { model: 'townsfolk-stout', weight: 2 },
-    { model: 'townsfolk-youth', weight: 2 },
   ],
   'odd-jobs': [
     { model: 'caretaker', weight: 3 },
     { model: 'rider', weight: 2 },
-    { model: 'freeloader', weight: 1 },
-    { model: 'townsfolk-stout', weight: 3 },
-    { model: 'townsfolk-youth', weight: 2 },
-    { model: 'townsfolk-runner', weight: 1 },
+    { model: 'student', weight: 1 },
   ],
   'late-trade': [
     { model: 'cook', weight: 3 },
-    { model: 'shopkeeper', weight: 2 },
-    { model: 'townsfolk-slim', weight: 3 },
-    { model: 'townsfolk-stout', weight: 2 },
+    { model: 'server', weight: 2 },
   ],
   'long-shift': [
     { model: 'server', weight: 3 },
     { model: 'caretaker', weight: 1 },
-    { model: 'townsfolk-stout', weight: 3 },
-    { model: 'townsfolk-slim', weight: 2 },
   ],
   'night-round': [
     { model: 'rider', weight: 3 },
     { model: 'meterreader', weight: 2 },
-    { model: 'townsfolk-runner', weight: 3 },
-    { model: 'townsfolk-youth', weight: 2 },
   ],
   'small-hours': [
     { model: 'cook', weight: 2 },
-    { model: 'shopkeeper', weight: 2 },
-    { model: 'townsfolk-slim', weight: 2 },
-    { model: 'townsfolk-runner', weight: 2 },
+    { model: 'rider', weight: 2 },
   ],
   /* The mall's shoppers and staff, cast by job (`mall/people.ts`). */
   ...MALL_CASTING,
@@ -1351,15 +1259,15 @@ const OFF_DUTY: Readonly<Partial<Record<CrowdModelId, number>>> = {
   musician: 2.5,
   techbro: 3,
   banker: 2.5,
-  billpayer: 2,
-  freeloader: 2,
-  boss: 1.5,
+  billpayer: 0,
+  freeloader: 0,
+  boss: 0,
   rider: 2,
   server: 1.5,
   meterreader: 1,
   caretaker: 0.6,
   cook: 0.4,
-  shopkeeper: 0.4,
+  shopkeeper: 0,
 };
 
 export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map((model) => ({
@@ -1370,7 +1278,7 @@ export const CROWD_CASTING_ANYONE: readonly CrowdCasting[] = CROWD_MODEL_IDS.map
 /**
  * Who stands behind each counter. A keeper is a named regular, so they are
  * always the same raccoon: the coffee stall is the cook, the hardware and
- * house stalls the caretaker, the dealer the boss.
+ * house stalls the caretaker, the dealer the banker.
  */
 export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
   pell: 'shopkeeper',
@@ -1381,8 +1289,8 @@ export const CROWD_CASTING_KEEPERS: Readonly<Record<string, CrowdModelId>> = {
   orla: 'cook',
   tam: 'server',
   bruno: 'caretaker',
-  noor: 'billpayer',
-  dace: 'boss',
+  noor: 'influencer',
+  dace: 'banker',
 };
 
 /**
@@ -1405,11 +1313,43 @@ export const CITY_PASSERS = {
   releaseM: 58,
   /** A group that goes comes back on a pavement this far out, behind the haze of the far figure. */
   spawnM: { min: 44, max: 56 },
+  /**
+   * The share of groups put on the streets the player can see along, and how
+   * far either side of him such a street runs. Placed anywhere near, most of
+   * them walked behind the blocks and the Row looked shut at ten at night.
+   */
+  inViewShare: 0.65,
+  inViewM: 10,
+  /**
+   * Out already when he arrives, at any hour: a few on his own pavement, this
+   * far along it, coming and going. At ten at night the nearest was a street
+   * away, and a lit row with nobody on it looks shut.
+   */
+  welcome: {
+    groups: 3,
+    min: 4,
+    max: 22,
+    /** Out from the middle of the pavement, on the right of the way they walk. */
+    laneM: 0.85,
+    acrossM: 3,
+    /** Coming home with the shopping, or lit by a phone. */
+    carry: ['shopping', 'phone', 'shopping'],
+  },
+  /** They walk round the player: how wide, and from how far off they start to. */
+  playerM: 0.95,
+  playerFromM: 2.8,
   /** Either side of the pavement's centre line, by direction, and a little jitter. */
   laneM: 0.55,
   laneJitterM: 0.25,
   /** Shoulder to shoulder in a group, and how far a third walks behind. */
   besideM: 0.62,
+  /** How fast one steps aside for somebody, on top of their walk, metres a second. */
+  giveWayMps: 1.2,
+  /** Getting less than this share of a step along, they are up against something. */
+  heldShare: 0.2,
+  /** The room they give each townsperson within `givesRoomWithinM` of the player, centre to centre. */
+  givesRoomM: 0.55,
+  givesRoomWithinM: 15,
   behindM: 0.7,
   pace: { min: 0.95, max: 1.45 },
   /** Chance a second a walking group stops at a window, and for how long. */
@@ -1430,6 +1370,65 @@ export const CITY_PASSERS = {
 } as const;
 
 /**
+ * Elbow room on the pavement near the player (`world/life/elbowRoom.ts`):
+ * however people come to be there, no two bodies stand in one place.
+ */
+export const ELBOW_ROOM = {
+  /** Centre to centre, and round the player himself, who never gives way. */
+  apartM: 0.56,
+  playerM: 0.64,
+  /** Only this near him: further off nobody can tell. */
+  withinM: 14,
+  /** Seconds ahead a walker sees who is coming, and steps off their line. */
+  foreseeS: 1.1,
+  /** The furthest anybody is moved off their own way, and how fast, metres a second. */
+  mostM: 0.95,
+  stepMps: 1.5,
+  /** Somebody standing shuffles over slower than a walker steps. */
+  shuffleMps: 0.5,
+  /** With nobody near they drift back to their own way, by this time constant, and are on it within `homeM`. */
+  backS: 1.4,
+  homeM: 0.004,
+  /** Slower than this is not a step: the feet stay down. */
+  stillMps: 0.12,
+} as const;
+
+/**
+ * How wide a walker goes round the camera (`world/life/sidestep.ts`): this
+ * far to one side of it, eased out from `fromM` in front of it to `fullM`, held
+ * for `holdM`, which takes them past it, and back in by `behindM` behind. Metres;
+ * and how fast they are ever moved for it, metres a second on top of their walk.
+ */
+export const LENS_BERTH = {
+  besideM: 1.4,
+  fromM: 4.6,
+  fullM: 2.4,
+  holdM: 1.9,
+  behindM: 3.4,
+  stepMps: 1.6,
+  /** Whoever stands still nearer than this in front of it, in its way, moves over too. */
+  standM: 2.8,
+  /** The camera put this far off at once has cut: they are over already. */
+  cutM: 1,
+} as const;
+
+/**
+ * How people on routes of their own go round each other
+ * (`world/life/sidestep.ts`): shoulder to shoulder, how far ahead they begin
+ * to give way and where they are all the way over, the most anybody moves, how
+ * far apart two floors are, and how far from the player it is worth working
+ * out. Metres.
+ */
+export const SIDESTEP = {
+  shoulderM: 0.66,
+  aheadM: 2,
+  fullM: 0.5,
+  mostM: 0.45,
+  storeyM: 1,
+  seenM: 25,
+} as const;
+
+/**
  * Passers-by crossing the road (the founder, 16 December: "the pedestrian
  * area too ... pedestrians roads and crosses"): at a zebra's kerb some of
  * the groups walking past cross there (`world/life/passers.ts`). At a
@@ -1445,8 +1444,13 @@ export const PASSER_CROSSING = {
   lookSeconds: { min: 0.8, max: 2.2 },
   /** Pace on the road once the walking figure flashes. */
   hurry: 1.4,
-  /** How far along the kerb a group's own lane spreads where it waits, per metre of lane. */
-  spreadM: 1.1,
+  /**
+   * Where the groups waiting at one kerb stand: on the right of the way over,
+   * so the ones coming the other way pass. One group at a time, for a second
+   * behind the first would stand in the clear lane (`PAVEMENT_ROOM`): with the
+   * place taken a group walks on. Metres.
+   */
+  waits: [{ right: 0.75, back: 0 }],
 } as const;
 
 /**
@@ -1469,6 +1473,24 @@ export const TERRACE_SITTERS = {
 } as const;
 
 /**
+ * People waiting at a shop that serves over a counter on the pavement
+ * (`world/life/counterQueue.ts`): how many by day, and beside which end of
+ * the counter, so the player's own place in front of it stays free. Metres.
+ */
+export const COUNTER_QUEUE = {
+  most: 2,
+  /**
+   * How far from the player's own place at the counter the first of them
+   * waits, metres: room to be served in, and out of the way of the lens,
+   * which looks past them at him.
+   */
+  fromM: 1.6,
+  /** One behind the other along the wall. */
+  spacingM: 0.8,
+  drawWithinM: 60,
+} as const;
+
+/**
  * The snow crew (the founder, 16 December, follow-up 3): when it snows,
  * raccoon workers in hi-vis clear the pavements. Some shop doors have a
  * worker out front clearing the step, and a gritter or two walks the
@@ -1487,6 +1509,13 @@ export const SNOW_CREW = {
   /** A gritter's pace, metres a second: pushing a full bin. */
   gritPace: 0.55,
   workwear: 'hi-vis',
+  /**
+   * Two neighbours beside Number 14's door, each brushing his snow onto the
+   * other's step: one heap, and it never gets smaller. By the wall, so the
+   * middle of the pavement stays open, and turned a little across it, so the
+   * nearer does not hide the other from the door. District metres, radians.
+   */
+  feud: { x: -24.3, z: 17.15, reachM: 0.72, turn: 0.28, heapM: 0.34 },
 } as const;
 
 /**
@@ -1548,9 +1577,9 @@ export const NUDGE_REACTION = {
 } as const;
 
 /**
- * The busy city's people furthest off, drawn as the welded far figure
- * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
- * hundred, where a figure is a dozen pixels. The coast has done this since
+ * The busy city's people furthest off, drawn as the thinned far figure
+ * (`crowdBake.ts`, `FarLite`): two hundred triangles instead of eleven
+ * hundred, where a figure is thirty pixels and less. The coast has done this since
  * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
  * the airport do it since they got busy (16 December), so more than twice
  * the people cost about the triangles the quiet street did.
@@ -1558,7 +1587,11 @@ export const NUDGE_REACTION = {
  * `fromMetres` is the distance on the high tier; a phone's tiers bring it
  * closer (`GRAPHICS_TIERS.crowdLiteM`).
  */
-export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
+export const CITY_CROWD_LITE = {
+  fromMetres: 30,
+  /** On the street, past this from the lens nobody is drawn: a dozen pixels, behind forty others. */
+  untilMetres: 48,
+} as const;
 
 /**
  * What the crowd costs, and where it stops paying full price.
@@ -1584,9 +1617,28 @@ export const CROWD_LOD = {
    * by side do not trade the slot every frame.
    */
   nearSwapMarginMetres: 3,
+  /**
+   * The same, for somebody close enough that the far copy may not be drawn:
+   * he is left out without a full model, so a small lead is enough, and none
+   * at all against a holder who can still be drawn as the far copy.
+   */
+  nearSwapCloseMetres: 0.75,
+  /** A full model is fetched for anybody this near with none to hold yet, metres. */
+  nearFetchMetres: 12,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
+  /** And of the figure furthest off, over the far copy's own points (`FarLite`). */
+  liteTriangles: 240,
+  /** Somebody drawn as that one comes this much nearer before he is the far copy again, metres. */
+  liteBackM: 1.5,
   farTexturePx: 256,
+  /**
+   * How near the lens the far copy may be drawn, metres: it starts to go at
+   * `leaveM`, is never drawn inside `neverM`, and comes back past `backM`.
+   * Somebody nearer than that with no full model is left out: one figure
+   * fewer is better than a broken one beside the lens (22 December).
+   */
+  farFromLens: { neverM: 6, leaveM: 7, backM: 8, fadeS: 0.25 },
   /** The near copy's texture is cut to this on load; the files are 1024. */
   nearTexturePx: 512,
   /** Frames in the far walk flipbook. Blended in pairs, so eight is smooth. */
@@ -1671,8 +1723,8 @@ export const MOTION_LIFE = {
   /** Metres the body rises between steps, at walking pace. */
   bounce: 0.035,
   /** How far the shoulders counter-turn against the hips while walking. */
-  shoulderTwist: 0.12,
-  /** The head stays level while the body leans: share of the lean taken back. */
+  shoulderTwist: 0.2,
+  /** The head stays level while the body rolls from foot to foot: the share of the roll taken back. */
   headSteady: 0.6,
   /**
    * On the move, how much of the head's forward tip is taken back so the
@@ -1680,6 +1732,14 @@ export const MOTION_LIFE = {
    * the head bowed, and the founder saw the Boss walk looking at his feet.
    */
   headLevel: 0.9,
+  /** The head stays facing ahead while the shoulders turn under it: the share of their turn given back. */
+  headAhead: 0.85,
+  /** The wrist hangs this far, radians, and lags the swing by up to this much. */
+  wristHang: 0.25,
+  wristLag: 0.55,
+  /** And drops this much more at the front of the swing, so a hand is never held out flat. */
+  wristFront: 0.6,
+  wristRate: 9,
   /** A talker's hands move: radians on the forearm, and how fast. */
   talkGesture: 0.5,
   talkSeconds: 1.7,

@@ -9,12 +9,21 @@
  *
  * Who counts: everybody drawn (`bodiesHere`) and whoever the camera follows.
  * A leaf is wide open before a body can touch it (`openAtLeast`) and is
- * never drawn through one (`clearAngle`).
+ * never drawn through one (`clearAngle`). The lens counts at a doorway it is
+ * nearly in: a door does not shut between it and him.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MeshStandardMaterial, type Group, type Object3D } from 'three';
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  type InstancedMesh,
+  Matrix4,
+  MeshStandardMaterial,
+  type Group,
+  type Object3D,
+} from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
@@ -23,25 +32,30 @@ import {
   doorObjectAngle,
   doorways,
   easeSwing,
+  holdsForLens,
   inwardReach,
   inwardSide,
   knockedAt,
   leafAt,
   objectLeaf,
   opensOnApproach,
+  solidToTheLens,
   sideOf,
+  swingOf,
   advance,
   type Doorway,
   type Swing,
 } from './autoDoors.ts';
 import { bodiesHere } from './bodiesHere.ts';
+import { LEVER_HEIGHT_M, leverGeometry } from './props/doorLever.ts';
 import { clearAngle, type FloorSpot } from './leafClear.ts';
-import { fadeNearCamera } from './camera/wallFade.ts';
+import { dropLeaf, hangLeaf, setLeaf } from './camera/doorLeaves.ts';
+import { lensStands } from './cameraView.ts';
 
 /** Who a door that is being knocked at opens for. */
 const NOBODY: readonly FloorSpot[] = [];
 
-const DEG = Math.PI / 180;
+const leafId = (door: string, index: number): string => `${door}#${String(index)}`;
 
 interface AutoDoorsProps {
   readonly walls: readonly WallDef[];
@@ -68,6 +82,8 @@ export function AutoDoors({
   const hinges = useRef(new Map<string, Group[]>());
   const swings = useRef(new Map<string, Swing>());
   const leafOf = useRef(new Map<string, Object3D>());
+  const drawn = useRef<Record<Piece, InstancedMesh | null>>({ leaf: null, pull: null, edge: null });
+  const most = list.reduce((sum, door) => sum + door.leaves, 0);
 
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.1);
@@ -79,11 +95,12 @@ export function AutoDoors({
     for (const door of list) {
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
+      const held = lensStands.live ? holdsForLens(door, swing, lensStands, { x: px, z: pz }) : null;
       const nearest = advance(
         swing,
         door.x,
         door.z,
-        knockedAt(door, bodies) ? NOBODY : people,
+        knockedAt(door, bodies) ? NOBODY : held === null ? people : [...people, held],
         step,
         AUTO_DOOR,
       );
@@ -94,10 +111,21 @@ export function AutoDoors({
 
       const leaves = hinges.current.get(door.id);
       if (leaves === undefined) continue;
-      const want = easeSwing(swing.open) * AUTO_DOOR.swing * DEG;
       leaves.forEach((hinge, index) => {
         const side = index === 0 ? swing.side : flip(swing.side);
-        hinge.rotation.y = side * clearAngle(leafAt(door, index), side, want, bodies);
+        const leaf = leafAt(door, index);
+        const want = easeSwing(swing.open) * swingOf(door, index, side);
+        const angle = side * clearAngle(leaf, side, want, bodies);
+        hinge.rotation.y = angle;
+        setLeaf(
+          hangLeaf(leafId(door.id, index)),
+          leaf.x,
+          leaf.z,
+          leaf.heading + angle,
+          leaf.length,
+          doorHead,
+          !solidToTheLens(swing),
+        );
       });
     }
 
@@ -134,14 +162,36 @@ export function AutoDoors({
       if (leaf !== undefined) {
         const want = doorObjectAngle(object, swing.open);
         const side = inwardSide(object);
-        leaf.rotation.y =
-          side * clearAngle(objectLeaf(object, leaf.position), side, Math.abs(want), bodies);
+        /* It opens into the room and stands there, so open or shut the lens goes round it. */
+        const flat = objectLeaf(object, leaf.position);
+        const angle = side * clearAngle(flat, side, Math.abs(want), bodies);
+        leaf.rotation.y = angle;
+        setLeaf(
+          hangLeaf(leafId(object.id, 0)),
+          flat.x,
+          flat.z,
+          flat.heading + angle,
+          flat.length,
+          object.height,
+        );
       }
     }
+
+    drawLeaves(hinges.current.values(), drawn.current);
 
     perfStats.doorsHung = list.length + front.length;
     perfStats.doorsOpen = open;
   });
+
+  /* A door that is not hung any more is nothing to the lens. */
+  useEffect(
+    () => () => {
+      for (const door of list)
+        for (let index = 0; index < door.leaves; index += 1) dropLeaf(leafId(door.id, index));
+      for (const object of front) dropLeaf(leafId(object.id, 0));
+    },
+    [list, front],
+  );
 
   return (
     <group name="auto-doors">
@@ -156,9 +206,68 @@ export function AutoDoors({
           }}
         />
       ))}
+      {most === 0
+        ? null
+        : PIECES.map((piece) => (
+            <instancedMesh
+              /* Made again when there are more leaves to hold, never written past its end. */
+              key={`${piece}-${String(most)}`}
+              ref={(mesh) => {
+                drawn.current[piece] = mesh;
+              }}
+              args={[pieceGeometry(piece), doorMaterials()[piece], most]}
+              /* A lever casts nothing: a hand's breadth of handle, and the edge is inside the leaf's own shadow. */
+              castShadow={piece === 'leaf'}
+              receiveShadow={piece === 'leaf'}
+              /* The leaves are all over the home: one box round them is the whole of it. */
+              frustumCulled={false}
+            />
+          ))}
     </group>
   );
 }
+
+/** What a leaf is made of. Each is one draw for every door in the home. */
+type Piece = 'leaf' | 'pull' | 'edge';
+const PIECES: readonly Piece[] = ['leaf', 'pull', 'edge'];
+
+/** A metre cube, which each leaf and each edge stretches to its own size. */
+let cube: BoxGeometry | null = null;
+const pieceGeometry = (piece: Piece): BufferGeometry =>
+  piece === 'pull' ? leverGeometry() : (cube ??= new BoxGeometry(1, 1, 1));
+
+/**
+ * Puts each instance where its hinge has swung it. Thirteen doors were 27
+ * draws and 14 more in the shadow map, for boxes; they are four now.
+ */
+function drawLeaves(
+  hinges: Iterable<readonly Group[]>,
+  drawn: Readonly<Record<Piece, InstancedMesh | null>>,
+): void {
+  const count: Record<Piece, number> = { leaf: 0, pull: 0, edge: 0 };
+  for (const leaves of hinges) {
+    for (const hinge of leaves) {
+      hinge.updateWorldMatrix(true, true);
+      for (const part of hinge.children) {
+        const piece = part.name as Piece;
+        const mesh = drawn[piece];
+        if (mesh === null || count[piece] >= mesh.instanceMatrix.count) continue;
+        mesh.getMatrixAt(count[piece], before);
+        if (!before.equals(part.matrixWorld)) {
+          mesh.setMatrixAt(count[piece], part.matrixWorld);
+          mesh.instanceMatrix.needsUpdate = true;
+        }
+        count[piece] += 1;
+      }
+    }
+  }
+  for (const piece of PIECES) {
+    const mesh = drawn[piece];
+    if (mesh !== null) mesh.count = count[piece];
+  }
+}
+
+const before = new Matrix4();
 
 const flip = (side: 1 | -1): 1 | -1 => (side === 1 ? -1 : 1);
 
@@ -175,9 +284,7 @@ function sound(id: 'doorOpen' | 'doorClose', x: number, z: number, px: number, p
 }
 
 /**
- * The leaves' three materials, made once and shared by every door. A leaf
- * is part of the wall it hangs in, so it fades near the low indoor camera
- * the same way the wall does (`camera/wallFade.ts`).
+ * The leaves' three materials, made once and shared by every door.
  */
 let leafMaterials: {
   readonly leaf: MeshStandardMaterial;
@@ -193,7 +300,6 @@ function doorMaterials(): NonNullable<typeof leafMaterials> {
     pull: new MeshStandardMaterial({ color: colours.pull, roughness: 0.35, metalness: 0.6 }),
     edge: new MeshStandardMaterial({ color: colours.edge, roughness: 0.6 }),
   };
-  for (const material of Object.values(made)) fadeNearCamera(material);
   leafMaterials = made;
   return made;
 }
@@ -204,11 +310,10 @@ interface DoorLeavesProps {
   readonly onHinges: (groups: Group[]) => void;
 }
 
-/** One doorway's leaf or pair, each on a hinge group at its jamb. */
+/** Where one doorway's leaf or pair is, each on a hinge group at its jamb; `drawLeaves` draws them. */
 function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Element {
   const groups = useRef<(Group | null)[]>([]);
   const { gap, thickness } = AUTO_DOOR;
-  const materials = doorMaterials();
   const span = door.width / door.leaves - gap * (door.leaves === 2 ? 1.5 : 2);
   const tall = height - gap * 2;
   const register = (index: number) => (group: Group | null) => {
@@ -224,28 +329,25 @@ function DoorLeaves({ door, height, onHinges }: DoorLeavesProps): React.JSX.Elem
         const reach = -end;
         return (
           <group key={end} ref={register(index)} position={[end * (door.width / 2 - gap), gap, 0]}>
-            <mesh
+            <object3D
+              name="leaf"
               position={[(reach * span) / 2, tall / 2, 0]}
-              material={materials.leaf}
-              castShadow
-              receiveShadow
-            >
-              <boxGeometry args={[span, tall, thickness]} />
-            </mesh>
-            {/* A slim black pull on both faces, at hand height by the free edge; a cut leaf has none.
-                It casts nothing: two centimetres of handle was a draw call a door in the shadow map. */}
+              scale={[span, tall, thickness]}
+            />
+            {/* A black lever on both faces, at his elbow by the free edge; a cut leaf has none. */}
             {!door.cut && (
-              <mesh
-                position={[reach * (span - 0.09), Math.min(1.0, tall * 0.62), 0]}
-                material={materials.pull}
-              >
-                <boxGeometry args={[0.022, Math.min(0.34, tall * 0.4), thickness + 0.05]} />
-              </mesh>
+              <object3D
+                name="pull"
+                position={[reach * (span - AUTO_DOOR.lever.edge), LEVER_HEIGHT_M - gap, 0]}
+                rotation={[0, reach === 1 ? 0 : Math.PI, 0]}
+              />
             )}
             {/* The edge band the eye reads as a solid door rather than a board. */}
-            <mesh position={[reach * (span - 0.004), tall / 2, 0]} material={materials.edge}>
-              <boxGeometry args={[0.008, tall, thickness + 0.002]} />
-            </mesh>
+            <object3D
+              name="edge"
+              position={[reach * (span - 0.004), tall / 2, 0]}
+              scale={[0.008, tall, thickness + 0.002]}
+            />
           </group>
         );
       })}

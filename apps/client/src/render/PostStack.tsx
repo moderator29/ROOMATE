@@ -20,9 +20,16 @@
  * before bloom and tone mapping.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { AgXToneMapping, Color, HalfFloatType, NoToneMapping, type Texture } from 'three';
+import {
+  AgXToneMapping,
+  Color,
+  HalfFloatType,
+  NoToneMapping,
+  type ShaderMaterial,
+  type Texture,
+} from 'three';
 import {
   BloomEffect,
   BrightnessContrastEffect,
@@ -31,6 +38,7 @@ import {
   EffectPass,
   HueSaturationEffect,
   LUT3DEffect,
+  type LuminanceMaterial,
   RenderPass,
   SMAAEffect,
   SMAAPreset,
@@ -41,6 +49,7 @@ import {
 import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
+import { readGoodPixels } from './goodPixels.ts';
 import { drawingHeld } from '../perf/worldLoad.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 
@@ -70,11 +79,18 @@ interface PostStackProps {
   readonly settings: TierSettings;
   /** The grade as a 3D lookup table; without one, the fixed gentle grade. */
   readonly lut?: Texture;
+  /** How bright a thing is, in the scene's own light, before it glows (`glowsFrom.ts`). */
+  readonly glowsFrom?: number;
   /** The physical sky's effects, run before everything else; kept by the caller. */
   readonly sky?: readonly Effect[] | undefined;
 }
 
-export function PostStack({ settings, lut, sky }: PostStackProps): null {
+export function PostStack({
+  settings,
+  lut,
+  glowsFrom = POST_FX.bloomThreshold,
+  sky,
+}: PostStackProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -82,7 +98,17 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
 
   const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
-  const composer = useMemo(() => {
+  const composer = useRef<EffectComposer | null>(null);
+  const glowing = useRef<BloomEffect | null>(null);
+  const get = useThree((state) => state.get);
+
+  /*
+   * Built and let go by one effect. It used to be a memo that an effect
+   * disposed: React may take effects down and put them back with the memos
+   * kept (StrictMode does, to what mounts after the canvas), and what came back
+   * was a composer with no passes, holding the frame and drawing nothing.
+   */
+  useEffect(() => {
     const made = new EffectComposer(gl, {
       frameBufferType: HalfFloatType,
       multisampling: Math.min(postSamples, gl.capabilities.maxSamples),
@@ -99,19 +125,19 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
       ao.setQualityMode('Low');
       made.addPass(ao);
     }
+    const glow = bloom
+      ? new BloomEffect({
+          luminanceThreshold: POST_FX.bloomThreshold,
+          luminanceSmoothing: POST_FX.bloomSmoothing,
+          intensity: POST_FX.bloomIntensity,
+          mipmapBlur: true,
+          levels: bloomSteps,
+        })
+      : null;
+    if (glow !== null) readGoodPixels(glow.luminancePass.fullscreenMaterial as ShaderMaterial);
     const effects = [
       ...(sky ?? []),
-      ...(bloom
-        ? [
-            new BloomEffect({
-              luminanceThreshold: POST_FX.bloomThreshold,
-              luminanceSmoothing: POST_FX.bloomSmoothing,
-              intensity: POST_FX.bloomIntensity,
-              mipmapBlur: true,
-              levels: bloomSteps,
-            }),
-          ]
-        : []),
+      ...(glow === null ? [] : [glow]),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
       ...(lut === undefined
         ? [
@@ -126,25 +152,37 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
       ...(edgeFilter ? [new SMAAEffect({ preset: SMAAPreset.MEDIUM })] : []),
     ];
     made.addPass(new EffectPass(camera, ...effects));
-    return made;
-  }, [gl, scene, camera, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
+    const { width, height } = get().size;
+    made.setSize(width, height);
+    composer.current = made;
+    glowing.current = glow;
 
-  /* The stack is sized here, not when it is built: a resize resizes it
-     rather than rebuilding every pass. */
-  useEffect(() => {
-    composer.setSize(size.width, size.height);
-  }, [composer, size]);
+    /* Said as it is built, not when it first draws: a model that lands behind
+       the loading card has its shaders built for where they will be drawn. */
+    perfStats.postPasses = made.passes.length;
 
-  useEffect(() => {
     const before = gl.toneMapping;
     gl.toneMapping = NoToneMapping;
     return () => {
+      composer.current = null;
+      glowing.current = null;
       gl.toneMapping = before === NoToneMapping ? AgXToneMapping : before;
       gl.info.autoReset = true;
       perfStats.postPasses = 0;
-      composer.dispose();
+      made.dispose();
     };
-  }, [gl, composer]);
+  }, [gl, scene, camera, get, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
+
+  /* It follows the daylight all day long: a number set, never a stack built again. Every render, for a new stack too. */
+  useEffect(() => {
+    if (glowing.current !== null)
+      (glowing.current.luminancePass.fullscreenMaterial as LuminanceMaterial).threshold = glowsFrom;
+  });
+
+  /* A resize resizes the stack rather than rebuilding every pass. */
+  useEffect(() => {
+    composer.current?.setSize(size.width, size.height);
+  }, [size]);
 
   /*
    * The whole frame's cost, every pass of it. Three resets its counters on
@@ -154,13 +192,14 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
    */
   useFrame((_, delta) => {
     /* Still behind its loading card: `perf/WorldWarmUp.tsx` says when. */
-    if (drawingHeld()) return;
+    const stack = composer.current;
+    if (stack === null || drawingHeld()) return;
     gl.info.autoReset = false;
     gl.info.reset();
-    composer.render(delta);
+    stack.render(delta);
     perfStats.drawCalls = gl.info.render.calls;
     perfStats.triangles = gl.info.render.triangles;
-    perfStats.postPasses = composer.passes.length;
+    perfStats.postPasses = stack.passes.length;
   }, 1);
 
   return null;

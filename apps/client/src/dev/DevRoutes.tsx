@@ -36,6 +36,11 @@ const WearGrid = lazy(async () => {
   return { default: module.WearGrid };
 });
 
+const GarmentSheet = lazy(async () => {
+  const module = await import('./GarmentSheet.tsx');
+  return { default: module.GarmentSheet };
+});
+
 const FaceSheet = lazy(async () => {
   const module = await import('./FaceSheet.tsx');
   return { default: module.FaceSheet };
@@ -49,6 +54,41 @@ const Lookbook = lazy(async () => {
 const ClipSheet = lazy(async () => {
   const module = await import('./ClipSheet.tsx');
   return { default: module.ClipSheet };
+});
+
+const SeatSheet = lazy(async () => {
+  const module = await import('./SeatSheet.tsx');
+  return { default: module.SeatSheet };
+});
+
+const DoorSheet = lazy(async () => {
+  const module = await import('./DoorSheet.tsx');
+  return { default: module.DoorSheet };
+});
+
+const MotionStage = lazy(async () => {
+  const module = await import('./MotionStage.tsx');
+  return { default: module.MotionStage };
+});
+
+const PassingSheet = lazy(async () => {
+  const module = await import('./PassingSheet.tsx');
+  return { default: module.PassingSheet };
+});
+
+const CastSheet = lazy(async () => {
+  const module = await import('./CastSheet.tsx');
+  return { default: module.CastSheet };
+});
+
+const WalkStrip = lazy(async () => {
+  const module = await import('./WalkStrip.tsx');
+  return { default: module.WalkStrip };
+});
+
+const CutSheet = lazy(async () => {
+  const module = await import('./CutSheet.tsx');
+  return { default: module.CutSheet };
 });
 
 const Showcase = lazy(async () => {
@@ -85,6 +125,14 @@ export function DevRoutes({
     );
   }
 
+  if (query.has('garments')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <GarmentSheet query={query} />
+      </Suspense>
+    );
+  }
+
   if (query.has('faces')) {
     return (
       <Suspense fallback={<SceneLoading />}>
@@ -109,10 +157,66 @@ export function DevRoutes({
     );
   }
 
+  if (query.has('motion')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <MotionStage query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('seats')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <SeatSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('doorwalk')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <DoorSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('passing')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <PassingSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('cast')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <CastSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('walkstrip')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <WalkStrip query={query} />
+      </Suspense>
+    );
+  }
+
   if (query.has('clips')) {
     return (
       <Suspense fallback={<SceneLoading />}>
         <ClipSheet query={query} />
+      </Suspense>
+    );
+  }
+
+  if (query.has('cuts')) {
+    return (
+      <Suspense fallback={<SceneLoading />}>
+        <CutSheet query={query} />
       </Suspense>
     );
   }

@@ -272,47 +272,35 @@ export function iconSvg(padding: number): string {
   );
 }
 
-/** A simplified crown for the coin face: no jewels, fatter valleys. */
-const COIN_CROWN =
-  'M10,60L4,18C4,12 10,10 14,15L31,34L44,9C47,3 53,3 56,9L69,34L86,15C90,10 96,12 96,18L90,60Z';
+/**
+ * The one coin: the R, in the two golds of the game's own palette, as the
+ * kit's `Price` draws it on a 24 grid. `tools/guards/oneCoin.test.ts` holds
+ * the two together.
+ */
+const COIN = { face: '#ffc02e', rim: '#8a5a00' } as const;
+const COIN_R = 'M9.5 16V8h3.2a2.4 2.4 0 0 1 0 4.8H9.5m3 0 2.2 3.2';
 
-function coinDisc(cx: number, cy: number, r: number, face: boolean): string {
-  const k = r / 50;
-  const crownW = 56 * k;
-  const cs = crownW / CROWN_BOX.w;
-  const crownH = 80 * cs;
-  const crown = face
-    ? `<g transform="translate(${round(cx - crownW / 2)} ${round(cy - crownH / 2)}) scale(${round(cs)})">
-  <path d="${COIN_CROWN}" fill="${C.ink}"/>
-  <path d="${CROWN_BASE}" fill="${C.ink}"/>
-</g>`
-    : '';
+function coinDisc(cx: number, cy: number, r: number): string {
+  const k = r / 11;
   return [
-    `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r)}" fill="${C.goldDeep}" stroke="${C.ink}" stroke-width="${round(7 * k)}"/>`,
-    `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r - 9 * k)}" fill="url(#goldFace)" stroke="${C.ink}" stroke-width="${round(4 * k)}"/>`,
-    crown,
+    `<g transform="translate(${round(cx - 12 * k)} ${round(cy - 12 * k)}) scale(${round(k)})">`,
+    `<circle cx="12" cy="12" r="11" fill="${COIN.rim}"/>`,
+    `<circle cx="12" cy="12" r="8.5" fill="${COIN.face}"/>`,
+    `<path d="${COIN_R}" fill="none" stroke="${COIN.rim}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+    '</g>',
   ].join('\n');
 }
 
 export function coinSvg(): string {
-  return svg(
-    '0 0 100 100',
-    ['<title>Coin</title>', `<defs>${GOLD_FACE_GRADIENT}</defs>`, coinDisc(50, 50, 46, true)].join(
-      '\n',
-    ),
-  );
+  return svg('0 0 100 100', ['<title>Coin</title>', coinDisc(50, 50, 48)].join('\n'));
 }
 
 export function coinStackSvg(): string {
   return svg(
     '0 0 100 118',
-    [
-      '<title>Coins</title>',
-      `<defs>${GOLD_FACE_GRADIENT}</defs>`,
-      coinDisc(50, 72, 46, false),
-      coinDisc(50, 61, 46, false),
-      coinDisc(50, 48, 46, true),
-    ].join('\n'),
+    ['<title>Coins</title>', coinDisc(50, 70, 46), coinDisc(50, 59, 46), coinDisc(50, 48, 46)].join(
+      '\n',
+    ),
   );
 }
 
@@ -321,10 +309,9 @@ export function coinPlusSvg(): string {
     '0 0 172 100',
     [
       '<title>Add coins</title>',
-      `<defs>${GOLD_FACE_GRADIENT}</defs>`,
-      coinDisc(48, 50, 46, true),
-      `<circle cx="134" cy="50" r="32" fill="url(#goldFace)" stroke="${C.ink}" stroke-width="7"/>`,
-      `<path d="M134,34V66M118,50H150" stroke="${C.ink}" stroke-width="11" stroke-linecap="round"/>`,
+      coinDisc(48, 50, 46),
+      `<circle cx="134" cy="50" r="32" fill="${COIN.face}" stroke="${COIN.rim}" stroke-width="7"/>`,
+      `<path d="M134,34V66M118,50H150" stroke="${COIN.rim}" stroke-width="11" stroke-linecap="round"/>`,
     ].join('\n'),
   );
 }
@@ -350,106 +337,6 @@ export function loaderSvg(): string {
       `<path d="${CROWN_BODY}" fill="url(#goldFace)" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/>`,
       `<path d="${CROWN_BASE}" fill="url(#goldFace)" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/>`,
       `</g>`,
-    ].join('\n'),
-  );
-}
-
-/** One run of outlined caps at cap height 100, for the tagline. */
-function textRun(text: string, fill: string): { svg: string; width: number } {
-  const line = layout(text);
-  const paths = line.paths.join('\n');
-  return {
-    width: line.width,
-    svg: [
-      `<g fill="none" stroke-linecap="round" stroke-linejoin="round">`,
-      `<g stroke="${C.ink}" stroke-width="${STROKE + 16}">${paths}</g>`,
-      `<g stroke="${fill}" stroke-width="${STROKE}">${paths}</g>`,
-      `</g>`,
-    ].join('\n'),
-  };
-}
-
-/** The link-preview card: wordmark, banner and a night skyline. */
-export function ogSvg(): string {
-  const W = 1200;
-  const H = 630;
-  const p = wordmarkParts('ROOMATE', true);
-  const wmScale = 760 / p.width;
-  const wmX = round((W - p.width * wmScale) / 2);
-  const wmY = 130;
-
-  // Tagline: white caps, the middle word in gold, on a gold swash.
-  const runs = [
-    textRun('SURVIVE.', C.cream),
-    textRun('DECIDE.', C.gold),
-    textRun('REPEAT.', C.cream),
-  ];
-  const wordGap = 44;
-  const tagWidth = runs.reduce((n, r) => n + r.width, 0) + wordGap * (runs.length - 1);
-  const tagScale = 540 / tagWidth;
-  let tagX = 0;
-  const tagParts: string[] = [];
-  let decideStart = 0;
-  runs.forEach((run, i) => {
-    if (i === 1) decideStart = tagX;
-    tagParts.push(`<g transform="translate(${round(tagX)} 0)">${run.svg}</g>`);
-    tagX += run.width + wordGap;
-  });
-  const decideRun = runs[1];
-  const swash =
-    decideRun === undefined
-      ? ''
-      : `<path d="M${round(decideStart - 10)},128 Q${round(decideStart + decideRun.width / 2)},152 ${round(decideStart + decideRun.width + 10)},128" fill="none" stroke="${C.gold}" stroke-width="16" stroke-linecap="round"/>`;
-  const tagline = `<g transform="translate(${round((W - 540) / 2)} 462) scale(${round(tagScale)})">
-${tagParts.join('\n')}
-${swash}
-</g>`;
-
-  const banner = bannerSvg()
-    .replace(/^[\s\S]*?role="img">\n/, '')
-    .replace(/\n<\/svg>\n?$/, '');
-
-  // A skyline of lit blocks: our own rectangles, nothing traced.
-  const blocks: ReadonlyArray<readonly [number, number, number]> = [
-    [0, 470, 150],
-    [140, 430, 120],
-    [250, 498, 170],
-    [410, 452, 110],
-    [512, 512, 150],
-    [650, 442, 130],
-    [770, 496, 160],
-    [920, 460, 120],
-    [1030, 508, 180],
-  ];
-  const city = blocks
-    .map(([x, y, w]) => {
-      const windows: string[] = [];
-      for (let wy = y + 16; wy < H - 20; wy += 30) {
-        for (let wx = x + 14; wx < x + w - 16; wx += 28) {
-          const lit = (wx * 7 + wy * 13) % 5 < 2;
-          windows.push(
-            `<rect x="${wx}" y="${wy}" width="12" height="16" rx="2" fill="${lit ? C.gold : C.nightEdge}" fill-opacity="${lit ? 0.85 : 0.35}"/>`,
-          );
-        }
-      }
-      return `<g><rect x="${x}" y="${y}" width="${w}" height="${H - y}" fill="${C.nightDeep}" stroke="${C.ink}" stroke-width="4"/>${windows.join('')}</g>`;
-    })
-    .join('\n');
-
-  return svg(
-    `0 0 ${W} ${H}`,
-    [
-      '<title>ROOMATE: Life in the Trenches</title>',
-      `<defs>\n${NIGHT_GRADIENT}\n${p.defs}\n<linearGradient id="scrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.nightDeep}" stop-opacity="0"/><stop offset="0.45" stop-color="${C.nightDeep}" stop-opacity="0.88"/><stop offset="1" stop-color="${C.nightDeep}" stop-opacity="0.96"/></linearGradient>\n</defs>`,
-      `<rect width="${W}" height="${H}" fill="url(#night)"/>`,
-      `<circle cx="1050" cy="110" r="46" fill="${C.creamSoft}" fill-opacity="0.9"/>`,
-      `<circle cx="1032" cy="98" r="10" fill="${C.nightEdge}" fill-opacity="0.35"/>`,
-      `<circle cx="1064" cy="126" r="7" fill="${C.nightEdge}" fill-opacity="0.3"/>`,
-      city,
-      `<g transform="translate(${wmX} ${wmY}) scale(${round(wmScale)})">\n${p.body}\n</g>`,
-      `<g transform="translate(300 332) scale(0.67)">\n${banner}\n</g>`,
-      `<rect y="430" width="${W}" height="200" fill="url(#scrim)"/>`,
-      tagline,
     ].join('\n'),
   );
 }

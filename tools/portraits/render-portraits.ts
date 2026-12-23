@@ -17,6 +17,9 @@
  * re-running the tool on an unchanged model rewrites the same bytes. That is
  * what makes the committed PNGs reviewable — a diff means a model changed.
  *
+ * `pnpm portraits --moods` draws the other set: every head again in each of
+ * `MOOD_FACES`, with the game's own face on it, into `portraits/moods/`.
+ *
  * Add a raccoon by giving him a `model` in `packages/content/characters.ts`
  * and running this again; the booth reports the cast, so there is no second
  * list to keep.
@@ -35,7 +38,9 @@ const PORT = 5181;
 const BOOTH = process.env['PORTRAIT_BOOTH'];
 const PAGE_URL = `${BOOTH ?? `http://localhost:${String(PORT)}`}/portrait.html`;
 /** `pnpm portraits <id> ...` renders only those raccoons; none named renders the cast. */
-const ONLY = process.argv.slice(2);
+const ASKED = process.argv.slice(2);
+const MOODS = ASKED.includes('--moods');
+const ONLY = ASKED.filter((one) => one !== '--moods');
 
 const OUT_DIR = fileURLToPath(
   new URL('../../apps/client/public/assets/portraits/', import.meta.url),
@@ -68,6 +73,7 @@ interface Plan {
     readonly width: number;
     readonly height: number;
   }[];
+  readonly moods: readonly string[];
   readonly supersample: number;
 }
 
@@ -75,6 +81,7 @@ interface Plan {
 interface Booth {
   readonly roomatePortraitPlan?: () => Plan;
   readonly roomatePortrait?: (id: string, variant: string) => Promise<string>;
+  readonly roomateMood?: (id: string, mood: string) => Promise<string>;
 }
 
 /** Starts the client's dev server and waits for the booth to answer. */
@@ -143,8 +150,29 @@ async function write(
   return png.byteLength;
 }
 
+/** One raccoon's head in every mood. Returns the bytes written. */
+async function moods(page: Page, plan: Plan, id: string): Promise<number> {
+  const head = plan.variants.find((variant) => variant.name === 'head');
+  if (head === undefined) throw new Error('No head shot to take the moods at.');
+  let total = 0;
+  for (const mood of plan.moods) {
+    const url = await page.evaluate(
+      async ([character = '', name = '']) =>
+        (globalThis as unknown as Booth).roomateMood?.(character, name) ?? '',
+      [id, mood],
+    );
+    const picture = await sharp(Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'))
+      .resize({ width: head.width, height: head.height, fit: 'fill', kernel: 'lanczos3' })
+      .webp({ quality: 86, effort: 6 })
+      .toBuffer();
+    await writeFile(`${OUT_DIR}moods/${id}-${mood}.webp`, picture);
+    total += picture.byteLength;
+  }
+  return total;
+}
+
 async function run(): Promise<void> {
-  await mkdir(OUT_DIR, { recursive: true });
+  await mkdir(`${OUT_DIR}moods`, { recursive: true });
   const server = BOOTH === undefined ? await startServer() : null;
   let browser: Browser | undefined;
   try {
@@ -172,6 +200,12 @@ async function run(): Promise<void> {
 
     let total = 0;
     for (const id of plan.characters.filter((c) => ONLY.length === 0 || ONLY.includes(c))) {
+      if (MOODS) {
+        const bytes = await moods(page, plan, id);
+        total += bytes;
+        console.log(`  ${id.padEnd(13)} moods ${kb(bytes)}`);
+        continue;
+      }
       const sizes: string[] = [];
       for (const variant of plan.variants) {
         const dataUrl = await page.evaluate(

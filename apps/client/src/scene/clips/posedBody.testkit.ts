@@ -29,14 +29,32 @@ import {
   type AnimationClip,
 } from 'three';
 import { applyNormalisation, measureNormalisation } from '../normaliseCharacter.ts';
-import { AUTHORED_CLIP_DEFS, REST, isAuthoredClip } from '@roomate/content';
+import {
+  AUTHORED_CLIP_DEFS,
+  CHARACTERS,
+  FACE_RIGS,
+  REST,
+  isAuthoredClip,
+  seatOfBack,
+  seatSpine,
+  type CharacterId,
+  type FaceRig,
+} from '@roomate/content';
 import { tuckedPositions } from '../furLife.ts';
+
+/** `furLife.ts` writes its marks under this name. */
+const FUR_ATTRIBUTE = 'roomateFur';
+
 import type { RestFrame } from '@roomate/sim';
-import { seatOrigin } from '../restFit.ts';
-import { findArms, restPaws } from '../pawGrip.ts';
-import { bendLegs, findLegs } from '../seatedLegs.ts';
+import { reclineFor, seatForward, seatLip, seatOrigin, tableEdge } from '../restFit.ts';
+import { findArms } from '../pawGrip.ts';
+import { layPaws, pawsRest, sitsOver } from '../seatedPaws.ts';
+import { findFeet, settleFeet, shinsFollow } from '../seatedFeet.ts';
+import { bendLegs, findLegs, readSoles, type Sole } from '../seatedLegs.ts';
+import { findTrunk, leanBack } from '../seatedSpine.ts';
 import { mendWeights } from '../tailWeights.ts';
 import { authoredClips } from './authorClips.ts';
+import { onTheMark } from './onTheMark.ts';
 
 const PUBLIC = resolve(import.meta.dirname, '../../../public');
 
@@ -52,6 +70,14 @@ export interface PosedBody {
 }
 
 export interface LoadedBody {
+  /** How much each of `points` is tail, 0 to 1. */
+  readonly tail: readonly number[];
+  /** His skin's triangles, three indices into `points` each. */
+  readonly triangles: readonly number[];
+  /** Every clip he can play, the authored ones too. */
+  readonly has: ReadonlySet<string>;
+  /** The clips in the model's own file. */
+  readonly own: readonly { readonly name: string; readonly seconds: number }[];
   /** The body in a clip at a time: an authored clip by name, or one of the file's own. */
   pose(clip: string, seconds?: number): PosedBody;
   /** The body sat on a seat as `CharacterRig` sits it, in the room the frame is in. */
@@ -81,6 +107,12 @@ export async function loadFile(url: string): Promise<GLTF> {
   });
 }
 
+/** The face drawn on the body in this file, as `CharacterRig` hands it to the clips. */
+export function faceOf(url: string): FaceRig | null {
+  const who = CHARACTERS.find((c) => c.model === url);
+  return who === undefined ? null : (FACE_RIGS[who.id] ?? null);
+}
+
 /** Reads one shipped model with its skin, ready to pose. */
 export async function loadBody(url: string): Promise<LoadedBody> {
   const gltf = await loadFile(url);
@@ -88,8 +120,8 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   mendWeights(gltf.scene);
   /* Built from the source body and played on a clone of it, as in the game. */
   const clips: readonly AnimationClip[] = [
-    ...gltf.animations,
-    ...authoredClips(gltf.scene, gltf.animations),
+    ...onTheMark(gltf.animations),
+    ...authoredClips(gltf.scene, gltf.animations, faceOf(url)),
   ];
   const scene = cloneSkeleton(gltf.scene);
   /* The wrapper the game seats the model in (`GlbRig`'s primitive). */
@@ -124,14 +156,20 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   };
 
   const legs = findLegs((name) => scene.getObjectByName(name.replace(':', '')));
+  const feet = findFeet(scene, legs);
+  const trunk = findTrunk((name) => scene.getObjectByName(name.replace(':', '')));
+  /* A body with no model in the cast (a test's own file) sits like the stand-in. */
+  const who: CharacterId = CHARACTERS.find(({ model }) => model === url)?.id ?? 'boss';
   const arms = findArms((name) => scene.getObjectByName(name.replace(':', '')));
   const at = (bone: Object3D | undefined): Vector3 =>
     bone?.getWorldPosition(new Vector3()) ?? new Vector3();
   let ankleOver = 0;
+  let soles: Sole[] = [];
   posedIn('idle', 0, () => {
     applyNormalisation(wrapper, measureNormalisation(wrapper));
     root.updateMatrixWorld(true);
     ankleOver = at(legs[0]?.foot).y;
+    soles = readSoles(legs, root);
   });
 
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
@@ -163,7 +201,29 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     };
   };
 
+  /* Marked when the tail is folded (`tuckedPositions`); a body with no tail has none of it. */
+  const tail = meshes.flatMap((mesh) => {
+    const marks = mesh.geometry.getAttribute(FUR_ATTRIBUTE);
+    const { count } = mesh.geometry.getAttribute('position');
+    return Array.from(
+      { length: count },
+      (_, i) => (marks as typeof marks | undefined)?.getX(i) ?? 0,
+    );
+  });
+
+  let first = 0;
+  const triangles = meshes.flatMap((mesh) => {
+    const from = first;
+    const { index } = mesh.geometry;
+    first += mesh.geometry.getAttribute('position').count;
+    return index === null ? [] : Array.from(index.array, (i) => i + from);
+  });
+
   return {
+    tail,
+    triangles,
+    has: new Set(clips.map((clip) => clip.name)),
+    own: gltf.animations.map(({ name, duration }) => ({ name, seconds: duration })),
     pose: (name, seconds = 0) =>
       posedIn(name, seconds, () =>
         readBody(isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true),
@@ -171,19 +231,48 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     sit: (frame, name = 'seated', seconds = 0) =>
       posedIn(name, seconds, () => {
         const hip = at(hipBone);
-        const origin = seatOrigin(frame, {
+        const drawn = {
           over: hip.y,
           ahead: hip.z,
           aside: hip.x,
           thigh: at(legs[0]?.thigh).distanceTo(at(legs[0]?.shin)),
-        });
+          back: seatOfBack(who),
+        };
+        const origin = seatOrigin(frame, drawn);
         root.position.set(origin.x, origin.y, origin.z);
         root.rotation.y = frame.facing;
         root.updateMatrixWorld(true);
         const floor = frame.front === 'along' ? frame.origin.y + REST.sitSink : 0;
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
-        bendLegs(legs, facing, 1, floor + ankleOver);
-        if (name === 'seated') restPaws(arms, legs, REST.sitPawOverThighM, 1);
+        const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1, tableEdge(frame));
+        const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);
+        if (trunk !== null) {
+          leanBack(
+            trunk,
+            facing,
+            recline *
+              (name !== 'seated'
+                ? REST.seat.recline.busyShare
+                : paws.table === null
+                  ? 1
+                  : REST.seat.table.upright),
+            name === 'seated' ? sitsOver(paws.seatY !== null) : 0,
+          );
+        }
+        bendLegs(legs, facing, 1, floor + ankleOver, soles);
+        settleFeet(legs, feet, facing, 1, {
+          ankleY: floor + ankleOver,
+          soles,
+          lip: seatLip(frame),
+          soft: frame.hipOver !== undefined,
+          follows: shinsFollow(who),
+          size: 1,
+          seconds: REST.seat.feet.swing.forSeconds,
+          share: 0,
+        });
+        if (name === 'seated') {
+          layPaws(arms, legs, hipBone, facing, paws, 1);
+        }
         const out = readBody(true);
         root.position.set(0, 0, 0);
         root.rotation.y = 0;

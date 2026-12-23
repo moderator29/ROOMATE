@@ -38,6 +38,7 @@ import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 import { Ploughs } from '../life/Ploughs.tsx';
+import { paintSkyAt } from '../vehicle/paintSky.ts';
 
 export interface TrafficSample {
   readonly moving: number;
@@ -408,7 +409,7 @@ export function Traffic({
 
   return (
     <>
-      <VehicleFleetMesh capacity={capacity} handle={fleetMeshes} />
+      <VehicleFleetMesh capacity={capacity} handle={fleetMeshes} sky={paintSkyAt(hours)} />
       {/* The nearest few engines, heard where they are (Lane 16). */}
       <TrafficEar fleetRef={moving} />
       {snow && <Ploughs fleetRef={moving} capacity={road} />}

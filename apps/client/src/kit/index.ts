@@ -8,6 +8,7 @@
 
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button.tsx';
 export { Card, type CardProps } from './Card.tsx';
+export { Choice, type ChoiceProps } from './Choice.tsx';
 export { DayBar, clockText, type DayBarProps } from './DayBar.tsx';
 export { Earned, type EarnedKind, type EarnedProps } from './Earned.tsx';
 export { Field, type FieldProps } from './Field.tsx';

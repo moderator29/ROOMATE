@@ -10,16 +10,23 @@
  * reached, in the raccoon's own words, rather than a toast over a frozen
  * scene; the failed chip is itself the key that looks again.
  *
+ * Out of doors nobody asked to be found, so the failure says its piece once a
+ * visit and goes (`searchNotice.ts`): `PlayNet` keeps looking by itself.
+ *
  * It stands in the slot the connection chip has always had, with the same
  * test id and status attribute, so nothing that waits on the connection
  * had to change.
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { FINDING_BEATS, FINDING_COPY, FINDING_PACE } from '@roomate/content';
+import { FINDING_BEATS, FINDING_COPY, FINDING_PACE, isPrivateFlat } from '@roomate/content';
 import { findingAt, type FindingLink } from '@roomate/sim';
 import { cx } from '../ui/index.ts';
+import { usePlace } from '../world/place/placeStore.ts';
+import { useStorySave } from '../state/storySave.ts';
+import { useFlatCoachStep } from '../state/welcome.ts';
 import { BeatRing } from './BeatRing.tsx';
+import { searchIsQuiet, useSearchNotice } from './searchNotice.ts';
 import styles from './finding.module.css';
 
 /** The connection's states, as the net store names them. */
@@ -64,7 +71,11 @@ interface FindingChipProps {
   readonly onRetry: () => void;
 }
 
-export function FindingChip({ status, failed, onRetry }: FindingChipProps): React.JSX.Element {
+export function FindingChip({
+  status,
+  failed,
+  onRetry,
+}: FindingChipProps): React.JSX.Element | null {
   const link = linkOf(status, failed);
   /* The search's own clock: from when it started looking, reset by a retry. */
   const [seconds, setSeconds] = useState(0);
@@ -81,7 +92,40 @@ export function FindingChip({ status, failed, onRetry }: FindingChipProps): Reac
     };
   }, [link]);
 
+  const outdoors = usePlace((s) => !isPrivateFlat(s.place));
+  /* New until he has been shown round and has a job behind him. */
+  const shownRound = useFlatCoachStep() === null;
+  const newHere = useStorySave((s) => s.story.done.length === 0) || !shownRound;
+  const told = useSearchNotice((s) => s.told);
+  const found = link === 'found';
+  const quiet = searchIsQuiet({ outdoors, newHere, told, found });
   const mark = findingAt(seconds, link, FINDING_BEATS.length, FINDING_PACE.beatSeconds);
+  const heard = outdoors && !quiet && (mark.state === 'holding' || mark.state === 'failed');
+
+  /* He goes through a door having heard it: the next street does not say it again. */
+  const heardIt = useRef(heard);
+  useEffect(() => {
+    heardIt.current = heard;
+  }, [heard]);
+  useEffect(
+    () => () => {
+      if (heardIt.current) useSearchNotice.setState({ told: true });
+    },
+    [outdoors],
+  );
+  /* Out of doors the failure stands for its moment, then leaves the street to itself. */
+  const failing = heard && link === 'failed';
+  useEffect(() => {
+    if (found) useSearchNotice.setState({ told: false });
+    if (!failing) return undefined;
+    const timer = window.setTimeout(() => {
+      useSearchNotice.setState({ told: true });
+    }, FINDING_PACE.failedSeconds * 1000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [failing, found]);
+
   const words =
     mark.state === 'found'
       ? FINDING_COPY.found
@@ -107,6 +151,8 @@ export function FindingChip({ status, failed, onRetry }: FindingChipProps): Reac
       <span className={styles.words}>{words}</span>
     </span>
   );
+
+  if (quiet) return null;
 
   /* Failed, the whole chip is the retry key: one target, no clipped button. */
   if (mark.state === 'failed') {

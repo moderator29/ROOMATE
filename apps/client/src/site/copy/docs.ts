@@ -70,7 +70,7 @@ export const DOC_TEXT = {
   controlsTouch: 'Touch',
   controlsKeys: 'Keyboard and mouse',
   back: 'Back to the landing',
-  play: 'Play now',
+  play: 'Play ROOMATE',
   related: 'Read next',
   ask: 'Ask it something',
   askHint: 'rent, shower, friends',
@@ -89,11 +89,13 @@ const GUIDE: DocContent = {
       id: 'start',
       title: 'Getting started',
       blocks: [
-        p('Press Play. The game opens in your browser; there is nothing to download.'),
+        p(
+          'Press Play. The game opens in your browser: there is nothing to install, and it is free to play.',
+        ),
         list(
           'On a phone, hold it whichever way you like. Upright is the usual way to play; sideways shows more of the city.',
-          'You can play straight away as a guest. Your flat is saved on that device only.',
-          'Make an account to keep your flat on every device and to play with friends.',
+          'If the game asks you to make an account first, it takes an email, a password and a four-digit code we send you.',
+          'An account keeps your flat on every device and lets you play with friends. A flat without one is saved on that device only.',
         ),
       ],
     },
@@ -229,8 +231,8 @@ const GUIDE: DocContent = {
           'fix-gone',
           'My flat is gone',
           'If you had an account, sign in. Your flat is kept with it.',
-          'If you played as a guest, use the same device and the same browser as before.',
-          'Clearing the browser’s data clears a guest’s flat, and we cannot bring it back.',
+          'If you played without one, use the same device and the same browser as before.',
+          'Clearing the browser’s data clears a flat without an account, and we cannot bring it back.',
         ),
         fix(
           'fix-password',
@@ -344,7 +346,7 @@ const PRIVACY: DocContent = {
       title: 'What we collect',
       blocks: [
         p(
-          'If you play as a guest, your game is saved in your browser on your device and stays there.',
+          'If you play without an account, your game is saved in your browser on your device and stays there.',
         ),
         p('If you make an account, we keep:'),
         list(

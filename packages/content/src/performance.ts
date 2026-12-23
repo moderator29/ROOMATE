@@ -48,6 +48,14 @@ export const RENDER_QUALITY = {
  * of a material are one draw call (`render/TileBatch.tsx`), so the size is a
  * balance of triangles against a sphere test per tile per frame.
  */
+/**
+ * How near the camera comes to a tile of the city's towers before what stands
+ * proud of their walls is drawn: mullions, ledges, piers, the shrubs on their
+ * roofs. Metres. Fourteen to forty-five centimetres wide, they are one to
+ * three points across on a phone from here, on walls painted with the same lines.
+ */
+export const TOWER_RELIEF_NEAR_M = 90;
+
 export const MERGED_TILES = {
   /** Side of a tile, metres. */
   tileM: 60,

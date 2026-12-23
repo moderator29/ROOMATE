@@ -24,6 +24,8 @@ import {
   formatCoinsFull,
   shutLine,
   venueStock,
+  bareLine,
+  stockedShelves,
   venueStockLines,
   type CatalogueCategory,
   type CatalogueItem,
@@ -33,6 +35,7 @@ import { compareVenues, isOpenAt, orderTotalMinor, keeperLine } from '@roomate/w
 import { nextOnAt, whoIsOn, type SimClock } from '@roomate/sim';
 import { Button, Chip, CoinChip, Sheet, tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
+import { ItemThumb, shelfInOrder } from '../../thumbs/index.ts';
 import { KeeperFace } from './KeeperFace.tsx';
 import styles from './counter.module.css';
 import { OnDutyList } from '../people/OnDutyList.tsx';
@@ -55,11 +58,6 @@ export interface CounterPanelProps {
     | { readonly ok: false; readonly reason: string };
 }
 
-/** The shelves this venue carries, in the order it declares them. */
-function shelvesOf(venue: VenueDef): readonly CatalogueCategory[] {
-  return [...new Set(venue.shelves.map((shelf) => shelf.category))];
-}
-
 /** A category id as a word a player reads. Capitalised, never a code. */
 function shelfLabel(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
@@ -79,14 +77,17 @@ export function CounterPanel({
 
   const open = venue !== null && isOpenAt(venue, clock.minuteOfDay);
   const stock = useMemo(() => (venue === null ? [] : venueStock(venue)), [venue]);
-  const shelves = useMemo(() => (venue === null ? [] : shelvesOf(venue)), [venue]);
+  const shelves = useMemo(() => (venue === null ? [] : stockedShelves(venue)), [venue]);
   const shownShelf =
     shelf !== null && shelves.includes(shelf as CatalogueCategory) ? shelf : (shelves[0] ?? null);
 
   const onShelf = useMemo(
-    () => stock.filter((item) => item.category === shownShelf),
+    () => shelfInOrder(stock.filter((item) => item.category === shownShelf)),
     [stock, shownShelf],
   );
+
+  /* A shelf with nothing on it is no tab; the keeper owns up to it instead. */
+  const empty = venue === null ? null : bareLine(venue);
 
   const quotes = useMemo(() => {
     if (chosen === null) return [];
@@ -147,7 +148,7 @@ export function CounterPanel({
            */}
           <span className={styles.face}>
             {open ? (
-              <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
+              <KeeperFace keeper={venue.keeper} />
             ) : (
               <Lock size={20} strokeWidth={2.5} aria-hidden />
             )}
@@ -212,6 +213,11 @@ export function CounterPanel({
                       }}
                       data-testid={`stock-${item.id}`}
                     >
+                      <ItemThumb
+                        kind="prop"
+                        id={item.id}
+                        fallback={<ShoppingBasket size={20} strokeWidth={2.4} />}
+                      />
                       <span className={styles.what}>
                         <span className={styles.itemName}>{item.name}</span>
                         <span className={styles.itemLine}>{item.line}</span>
@@ -281,7 +287,7 @@ export function CounterPanel({
                             </button>
                           </div>
                           <Button
-                            variant="primary"
+                            variant="gold"
                             size="m"
                             disabled={!afford}
                             icon={<ShoppingBasket size={18} strokeWidth={2.6} aria-hidden />}
@@ -297,6 +303,11 @@ export function CounterPanel({
                 );
               })}
             </ul>
+            {empty === null ? null : (
+              <p className={styles.closedBody} data-testid="counter-bare">
+                {empty}
+              </p>
+            )}
           </>
         ) : (
           <p className={styles.closedBody}>

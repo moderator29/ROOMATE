@@ -1,20 +1,20 @@
 /**
  * A slot take on Market Row: the game's street (`WinterRow`, the same
  * pieces the street is built from, its crowd and its weather), the take's
- * cast staged from the same blocking data the flat takes use (`stateAt`),
+ * cast staged from the same blocking data the flat takes use (`stageCast`),
  * the director's camera keys flown on the film's clock, and the car parked
  * at the kerb where the ride's pick-up begins.
  */
 
 import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { CharacterId, DirectedScene, MeetSlotTake } from '@roomate/content';
+import type { DirectedScene, MeetSlotTake } from '@roomate/content';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import type { Motion } from '../scene/motion.ts';
 import { FilmStage } from '../film3/FilmStage.tsx';
 import { WinterRow } from '../film3/sets/WinterRow.tsx';
 import { HeroCar } from '../world/vehicles/hero/HeroCar.tsx';
-import { glide, shotRun, stateAt, type Locate } from '../comedy/directed/stager.ts';
+import { glide, shotRun, stageCast } from '../comedy/directed/stager.ts';
 import { filmSeconds } from '../film1/clock.ts';
 import { useFilmLips } from '../film1/lips.ts';
 import { actTake } from './takeLips.ts';
@@ -60,19 +60,16 @@ function Cast({ take }: { readonly take: MeetSlotTake }): React.JSX.Element {
     () =>
       take.scene.cast.map((member) => ({
         id: member.id,
-        blocking: member.blocking,
         ref: { current: newMotion() },
       })),
     [take.scene.cast],
   );
+  const staged = useMemo(() => stageCast(take.scene, null), [take.scene]);
   useFrame(() => {
     const t = filmSeconds();
-    const locate: Locate = (id: CharacterId) => {
-      const m = motions.find((one) => one.id === id)?.ref.current;
-      return m === undefined ? undefined : [m.x, m.z];
-    };
-    for (const { id, blocking, ref } of motions) {
-      const state = stateAt(blocking, t, locate);
+    for (const { id, ref } of motions) {
+      const state = staged.state(id, t);
+      if (state === undefined) continue;
       const m = ref.current;
       m.x = state.x;
       m.z = state.z;

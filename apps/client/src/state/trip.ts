@@ -8,13 +8,15 @@
  * (`state/cabinRide.ts`), then plays a short landing beat and puts
  * him on the halt at Gull Point (`world/coast/play/`). Nothing here buys,
  * charges or refunds anything; the fare was paid at the desk. The trip is
- * for this session only: a reload is home, the way every session starts.
+ * for this session only: a reload is home, the way every session starts,
+ * unless it was the coast's own door that loaded the page again.
  */
 
 import { create } from 'zustand';
 import {
   COAST_ARRIVAL,
   ROUTES,
+  ROW_ARRIVAL,
   SECOND_CITY,
   SEED_DISTRICT,
   type AirportId,
@@ -26,8 +28,8 @@ import { useFlight } from './flight.ts';
 /** The one destination with a place to land in so far. */
 export const COAST_AIRPORT: AirportId = 'saltmere-coast';
 
-/** Where the flight home leaves him: on the pavement outside Number 14, facing the street. */
-export const HOME_DOORSTEP = { x: -18.32, z: 19.2, facing: 0 } as const;
+/** Where the flight home leaves him: on the pavement outside Number 14, looking along the shops. */
+export const HOME_DOORSTEP = ROW_ARRIVAL;
 
 /** The seconds a landing or a flight home holds its card. */
 export const TRIP_BEAT_SECONDS = 3.2;
@@ -60,7 +62,8 @@ export const useTrip = create<TripStore>((set, get) => {
     globalThis.setTimeout(then, TRIP_BEAT_SECONDS * 1000);
   };
   return {
-    away: null,
+    /* A page loaded again at the coast's own door is still at the coast. */
+    away: usePlace.getState().place === SECOND_CITY ? 'gull-point' : null,
     beat: null,
     flown: null,
     sunburnt: false,
@@ -86,4 +89,10 @@ export const useTrip = create<TripStore>((set, get) => {
       });
     },
   };
+});
+
+/* Turned back at the coast's own door, he is not at the coast. */
+usePlace.subscribe((now) => {
+  if (now.place !== SECOND_CITY && useTrip.getState().away !== null)
+    useTrip.setState({ away: null });
 });

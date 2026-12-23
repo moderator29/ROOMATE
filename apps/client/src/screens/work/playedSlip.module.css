@@ -1,0 +1,120 @@
+/* The slip after a played shift: the game's own ink card, with a stamp on it. */
+
+.slip {
+  position: relative;
+  display: grid;
+  gap: var(--rm-sp-4);
+  inline-size: min(100%, 380px);
+  max-block-size: 100%;
+  overflow: auto;
+  padding: var(--rm-sp-5);
+  border-radius: var(--rm-r-l);
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-2);
+  animation: rise var(--rm-dur-enter-tall) var(--rm-ease-out);
+}
+
+.head {
+  display: grid;
+  gap: var(--rm-sp-1);
+}
+
+.title {
+  composes: title from '../../kit/type.module.css';
+  margin: 0;
+}
+
+.place {
+  composes: body from '../../kit/type.module.css';
+  margin: 0;
+  color: var(--rm-text-soft);
+}
+
+/* Rubber on paper: a little crooked, and down hard. */
+.stamp {
+  composes: heading from '../../kit/type.module.css';
+  justify-self: start;
+  margin: 0;
+  padding: var(--rm-sp-2) var(--rm-sp-4);
+  border: 3px solid currentColor;
+  border-radius: var(--rm-r-s);
+  transform: rotate(-5deg);
+  animation: land var(--rm-dur-enter-tall) var(--rm-ease-in) both;
+}
+
+/* Its ink, over the type's own colour. */
+.stamp[data-grade='good'] {
+  color: var(--rm-ok);
+}
+
+.stamp[data-grade='fine'] {
+  color: var(--rm-link);
+}
+
+.stamp[data-grade='poor'] {
+  color: var(--rm-bad);
+}
+
+.wage {
+  font-size: var(--rm-fs-display);
+}
+
+.best {
+  composes: body from '../../kit/type.module.css';
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--rm-text-soft);
+}
+
+.figure {
+  composes: display from '../../kit/type.module.css';
+  font-variant-numeric: tabular-nums;
+}
+
+.best .figure {
+  color: var(--rm-earned);
+}
+
+.shares {
+  display: grid;
+  gap: var(--rm-sp-1);
+  margin: 0;
+}
+
+.share {
+  composes: body from '../../kit/type.module.css';
+  display: flex;
+  justify-content: space-between;
+  color: var(--rm-text-soft);
+}
+
+.rank {
+  display: grid;
+  gap: var(--rm-sp-2);
+  padding-block-end: var(--rm-sp-2);
+}
+
+.rankName {
+  composes: label from '../../kit/type.module.css';
+  margin: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.1);
+  }
+
+  60% {
+    opacity: 1;
+  }
+}

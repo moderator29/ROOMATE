@@ -4,18 +4,22 @@
  * Its drawn frames are the flight's clock, so loading never eats the ride.
  */
 
-import { useRef } from 'react';
+import { Suspense, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { AgXToneMapping, Color } from 'three';
 import { FLIGHT_RIDE_LENS, type CharacterId, type Outfit } from '@roomate/content';
+import { PlaceComing } from '../../../../perf/PlaceComing.tsx';
+import { WorldWarmUp } from '../../../../perf/WorldWarmUp.tsx';
+import { worldPending } from '../../../../perf/worldLoad.ts';
 import { useCabinRide } from '../../../../state/cabinRide.ts';
-import { useProfile } from '../../../../state/profile.ts';
 import type { CabinSeat } from '../CabinPeople.tsx';
 import { FlightRideScene } from './FlightRideScene.tsx';
 
 /** Spends each drawn frame on the flight. */
 function Clock({ secondsRef }: { readonly secondsRef: { current: number } }): null {
   useFrame((_, delta) => {
+    /* Behind its door nothing has happened yet. */
+    if (worldPending()) return;
     useCabinRide.getState().advance(delta);
     secondsRef.current = useCabinRide.getState().seconds;
   });
@@ -29,10 +33,10 @@ export interface CabinRideProps {
 }
 
 export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JSX.Element {
-  const build = useProfile((profile) => profile.build);
   const secondsRef = useRef(useCabinRide.getState().seconds);
   return (
     <Canvas
+      resize={{ offsetSize: true }}
       dpr={[1, 2]}
       gl={{ antialias: true, toneMapping: AgXToneMapping, toneMappingExposure: 1.1 }}
       camera={{ fov: FLIGHT_RIDE_LENS.seat.fov, near: 0.05, far: 80 }}
@@ -40,13 +44,15 @@ export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JS
       data-testid="cabin-ride"
     >
       <Clock secondsRef={secondsRef} />
-      <FlightRideScene
-        secondsRef={secondsRef}
-        seat={seat}
-        characterId={characterId}
-        build={build}
-        worn={worn}
-      />
+      <WorldWarmUp post={false} />
+      <Suspense fallback={<PlaceComing />}>
+        <FlightRideScene
+          secondsRef={secondsRef}
+          seat={seat}
+          characterId={characterId}
+          worn={worn}
+        />
+      </Suspense>
     </Canvas>
   );
 }

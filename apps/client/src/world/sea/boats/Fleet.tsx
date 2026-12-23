@@ -26,7 +26,6 @@ import { HELM_SEAT_HEIGHT, buildBoat, fishingBoat, helmSeat } from './boatKit.ts
 import { BoatBody } from './BoatBody.tsx';
 import { Livery } from './Livery.tsx';
 import { isDark } from '../harbour/harbourLayout.ts';
-import type { BoatMaterials } from './boatMaterials.ts';
 import {
   CARGO_LIVERY,
   CRUISE_LIVERY,
@@ -70,7 +69,6 @@ function useFerryRoute(): CatmullRomCurve3 {
 
 interface FleetProps {
   readonly level: number;
-  readonly materials: BoatMaterials;
   readonly secondsRef: { readonly current: number };
   readonly wakesRef: { current: Wake[] };
   /** The ferry's riders, in world space, for the crowd to draw. */
@@ -81,7 +79,6 @@ interface FleetProps {
 
 export function Fleet({
   level,
-  materials,
   secondsRef,
   wakesRef,
   ridersRef,
@@ -379,13 +376,7 @@ export function Fleet({
   return (
     <group name="harbour-fleet">
       <group ref={ferryRef}>
-        <BoatBody
-          parts={ferry}
-          materials={materials}
-          paint={ferryPaint}
-          spec={FERRY_SPEC}
-          plate={ferryPlate}
-        />
+        <BoatBody parts={ferry} paint={ferryPaint} spec={FERRY_SPEC} plate={ferryPlate} />
         <Livery
           line={SHIPPING_LINES.ferry}
           place={FERRY_LIVERY}
@@ -401,7 +392,6 @@ export function Fleet({
         >
           <BoatBody
             parts={parts}
-            materials={materials}
             paint={fishingPaints[i] ?? ferryPaint}
             spec={BOAT_SPECS.fishing}
             plate={fishingPlates[i] ?? ferryPlate}
@@ -420,7 +410,6 @@ export function Fleet({
           >
             <BoatBody
               parts={parts}
-              materials={materials}
               paint={craftPaints[i] ?? ferryPaint}
               spec={BOAT_SPECS[c.kind]}
               plate={craftPlates[i] ?? ferryPlate}
@@ -429,13 +418,7 @@ export function Fleet({
         );
       })}
       <group ref={cruiseRef}>
-        <BoatBody
-          parts={cruise}
-          materials={materials}
-          paint={cruisePaint}
-          spec={CRUISE_SPEC}
-          plate={cruisePlate}
-        />
+        <BoatBody parts={cruise} paint={cruisePaint} spec={CRUISE_SPEC} plate={cruisePlate} />
         <Livery
           line={SHIPPING_LINES.cruise}
           place={CRUISE_LIVERY}
@@ -444,13 +427,7 @@ export function Fleet({
       </group>
       <group ref={shipRef}>
         <Livery line={SHIPPING_LINES.cargo} place={CARGO_LIVERY} />
-        <BoatBody
-          parts={ship}
-          materials={materials}
-          paint={shipPaint}
-          spec={SHIP_SPEC}
-          plate={shipPlate}
-        />
+        <BoatBody parts={ship} paint={shipPaint} spec={SHIP_SPEC} plate={shipPlate} />
         <instancedMesh
           ref={boxes}
           args={[undefined, undefined, containers.length]}

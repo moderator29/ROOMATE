@@ -14,6 +14,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  BoxGeometry,
   CylinderGeometry,
   IcosahedronGeometry,
   Matrix4,
@@ -22,7 +23,6 @@ import {
   Vector3,
   type Group,
   type InstancedMesh,
-  type Mesh,
 } from 'three';
 import { HERO_RAIL_TRACK, RIVERSIDE_CENTRAL } from '@roomate/content';
 import { towerBoxes } from '@roomate/world';
@@ -32,16 +32,14 @@ import { RAIL_TOP } from '../Platforms.tsx';
 import { hash2 } from '../railTextures.ts';
 import { tower } from '../stationCity.ts';
 import type { StationMaterials } from '../stationMaterials.ts';
+import { SHADOW_REACH } from './rideSun.ts';
+import { REACH, STATION_HALF_LENGTH, STRIP_CUTS, stripLengths } from './stripLengths.ts';
 
 const P = RIVERSIDE_CENTRAL.platforms;
 const TRACK_Z = HERO_RAIL_TRACK.trackZ;
 /** The other line beside ours, running the other way. */
 const OTHER_Z = TRACK_Z + 4.1;
 const BED = RAIL_TOP - 0.35;
-/** The station's own track runs this far either side of its middle. */
-export const STATION_HALF_LENGTH = 142;
-/** How far either side of the train the lineside is drawn. */
-const REACH = 900;
 
 /** The near layer (masts, fence posts, trees) and the blocks: tile lengths in metres. */
 const NEAR_TILE = 360;
@@ -158,8 +156,12 @@ const TURN = new Quaternion();
 const AT = new Vector3();
 const SIZE = new Vector3();
 
-/** Lays a tile's pieces out in copies along the line, wrapped by `run`, hiding any over the station. */
-function layOut(
+/**
+ * Lays a tile's pieces out in copies along the line, wrapped by `run`, hiding
+ * any over the station. Those that can shade something come first, and the
+ * sun is only shown those (`shadedByNear`).
+ */
+export function layOut(
   mesh: InstancedMesh | null,
   pieces: readonly Placed[],
   tile: number,
@@ -170,18 +172,34 @@ function layOut(
   const copies = Math.ceil((2 * REACH) / tile) + 1;
   const slide = -(((run % tile) + tile) % tile);
   let n = 0;
-  for (let c = 0; c < copies; c += 1) {
-    const base = -REACH + c * tile + slide;
-    for (const p of pieces) {
-      const x = base + p.x;
-      if (x < -REACH || x > REACH || hide(x)) continue;
-      MATRIX.compose(AT.set(x, p.y, p.z), TURN, SIZE.set(p.sx, p.sy, p.sz));
-      mesh.setMatrixAt(n, MATRIX);
-      n += 1;
+  for (const close of [true, false]) {
+    for (let c = 0; c < copies; c += 1) {
+      const base = -REACH + c * tile + slide;
+      for (const p of pieces) {
+        const x = base + p.x;
+        if (x < -REACH || x > REACH || Math.abs(x) <= SHADOW_REACH !== close || hide(x)) continue;
+        MATRIX.compose(AT.set(x, p.y, p.z), TURN, SIZE.set(p.sx, p.sy, p.sz));
+        mesh.setMatrixAt(n, MATRIX);
+        n += 1;
+      }
     }
+    if (close) mesh.userData['shading'] = n;
   }
   mesh.count = n;
   mesh.instanceMatrix.needsUpdate = true;
+}
+
+/** Into the sun's picture go only the pieces that can shade something; into his go all of them. */
+export function shadedByNear(mesh: InstancedMesh | null): void {
+  if (mesh === null) return;
+  let all = 0;
+  mesh.onBeforeShadow = (): void => {
+    all = mesh.count;
+    mesh.count = Number(mesh.userData['shading'] ?? all);
+  };
+  mesh.onAfterShadow = (): void => {
+    mesh.count = all;
+  };
 }
 
 function capacity(pieces: readonly Placed[], tile: number): number {
@@ -194,6 +212,12 @@ export interface LinesideFrame {
   /** Where the station's middle is along the line, or null with no station in sight. */
   readonly stationX: number | null;
 }
+
+/** Each length runs a little into the next, metres, and has no ends: they showed as dots across the grass. */
+const LAP = 0.02;
+export const OPEN_ENDED = new BoxGeometry(1, 1, 1);
+/* A box's first two sides are the ones that face along it, two triangles each. */
+OPEN_ENDED.setIndex([...(OPEN_ENDED.index?.array ?? [])].slice(12));
 
 /** A strip along the line, cut away where the station stands. */
 function Strip({
@@ -211,29 +235,28 @@ function Strip({
   readonly material: MeshStandardMaterial;
   readonly frame: { readonly current: LinesideFrame };
 }): React.JSX.Element {
-  const west = useRef<Mesh>(null);
-  const east = useRef<Mesh>(null);
+  const ref = useRef<InstancedMesh>(null);
+  const was = useRef<number | null | undefined>(undefined);
   useFrame(() => {
-    const s = frame.current.stationX;
-    const from = s === null ? REACH : s - STATION_HALF_LENGTH;
-    const to = s === null ? -REACH : s + STATION_HALF_LENGTH;
-    for (const [mesh, a, b] of [
-      [west.current, -REACH, Math.min(REACH, from)],
-      [east.current, Math.max(-REACH, to), REACH],
-    ] as const) {
-      if (mesh === null) continue;
-      const span = b - a;
-      mesh.visible = span > 0.5;
-      if (!mesh.visible) continue;
-      mesh.position.set((a + b) / 2, y, z);
-      mesh.scale.set(span, height, depth);
-    }
+    const mesh = ref.current;
+    const { stationX } = frame.current;
+    if (mesh === null || was.current === stationX) return;
+    was.current = stationX;
+    const lengths = stripLengths(stationX);
+    lengths.forEach(([from, to], i) => {
+      AT.set((from + to) / 2, y, z);
+      mesh.setMatrixAt(i, MATRIX.compose(AT, TURN, SIZE.set(to - from + LAP, height, depth)));
+    });
+    mesh.count = lengths.length;
+    mesh.instanceMatrix.needsUpdate = true;
   });
   return (
-    <>
-      <mesh ref={west} geometry={UNIT_BOX} material={material} receiveShadow />
-      <mesh ref={east} geometry={UNIT_BOX} material={material} receiveShadow />
-    </>
+    <instancedMesh
+      ref={ref}
+      args={[OPEN_ENDED, material, STRIP_CUTS.length + 1]}
+      frustumCulled={false}
+      receiveShadow
+    />
   );
 }
 
@@ -292,6 +315,11 @@ export function Lineside({
     [],
   );
   const towers = useRef<Group>(null);
+
+  const { masts, trunks, crowns } = meshes;
+  useLayoutEffect(() => {
+    for (const shading of [masts, trunks, crowns]) shadedByNear(shading.current);
+  }, [masts, trunks, crowns]);
 
   useFrame(() => {
     const { runM, stationX } = frame.current;

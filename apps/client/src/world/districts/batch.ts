@@ -24,11 +24,26 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 const WHITE = new Color('#ffffff');
 
+/** A box's faces, in the order three lays them out. */
+const FACES = { '+x': 0, '-x': 1, '+y': 2, '-y': 3, '+z': 4, '-z': 5 } as const;
+type BoxFace = keyof typeof FACES;
+
 export class Batch {
   private readonly parts: BufferGeometry[] = [];
 
   get size(): number {
     return this.parts.length;
+  }
+
+  /** Adds a geometry that already carries a colour for every vertex (taken over: do not reuse it). */
+  addPainted(geometry: BufferGeometry): void {
+    const g = geometry.index === null ? geometry : geometry.toNonIndexed();
+    if (g !== geometry) geometry.dispose();
+    if (g.getAttribute('uv') === undefined) {
+      const count = g.getAttribute('position').count;
+      g.setAttribute('uv', new BufferAttribute(new Float32Array(count * 2), 2));
+    }
+    this.parts.push(g);
   }
 
   /** Adds a geometry (taken over: do not reuse it) with an optional colour. */
@@ -61,6 +76,20 @@ export class Batch {
         ),
       );
     }
+    g.translate(at[0], at[1], at[2]);
+    this.add(g, colour);
+  }
+
+  /** A box with only some of its faces, for one sunk in the ground or fixed to a wall: `+y` is its top. */
+  sides(
+    at: readonly [number, number, number],
+    size: readonly [number, number, number],
+    faces: readonly BoxFace[],
+    colour?: Color,
+  ): void {
+    const g = new BoxGeometry(size[0], size[1], size[2]);
+    const all = [...(g.index?.array ?? [])];
+    g.setIndex(faces.flatMap((face) => all.slice(FACES[face] * 6, FACES[face] * 6 + 6)));
     g.translate(at[0], at[1], at[2]);
     this.add(g, colour);
   }

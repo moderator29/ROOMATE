@@ -128,13 +128,6 @@ export interface CharacterDef {
  */
 export const STAND_IN_MODEL = '/assets/raccoon/billpayer.glb';
 
-/** The soft shadow on the floor while a raccoon's model loads (`ArrivingShadow`). */
-export const CHARACTER_ARRIVING = {
-  /** Metres: about the width of a standing raccoon's feet and tail. */
-  radius: 0.42,
-  opacity: 0.3,
-} as const;
-
 /**
  * The soft dark under a staged raccoon's feet (`DirectedStage`). At 3am no
  * lamp in the flat casts a shadow, and without one a raccoon planted on the
@@ -148,24 +141,20 @@ export const STAGE_CONTACT_SHADOW = {
 } as const;
 
 /**
- * Roommates who come home a little after the player does.
+ * Roommates whose models a new player's door does not wait for.
  *
- * The Boss Lady is out organising when a new player first walks in. Her
- * model is not asked for until the flat is up, the player's own raccoon has
- * loaded and the page has gone quiet; then her soft shadow is on the floor
- * where her day has put her and she fades up onto it, the same arrival every
- * raccoon on a slow phone gets (`ArrivingShadow`). It keeps her file off the
- * first screen (the 8 MB first-load budget, CLAUDE.md section 9) without a
- * capsule or a lower-detail body ever standing in for her.
+ * A body is a third to half a megabyte, and the first load is held to 8
+ * (CLAUDE.md §9). Whoever stands beside him as he comes in is there; the Boss
+ * Lady, and anybody further off, is about the flat the first moment he would
+ * not see them come. Nobody appears in front of him (the founder, 23 December).
  */
-export const LATE_HOME: {
-  readonly ids: readonly CharacterId[];
-  /** Seconds after the flat is up and idle before her model is asked for. */
+export const OUT_WHEN_HE_COMES: {
+  readonly who: readonly CharacterId[];
+  /** How far from where he comes in is beside him, in metres. */
+  readonly besideM: number;
+  /** Seconds after the door has opened and the page is idle. */
   readonly afterSeconds: number;
-} = {
-  ids: ['bosslady'],
-  afterSeconds: 12,
-};
+} = { who: ['bosslady'], besideM: 4, afterSeconds: 1.2 };
 
 export const CHARACTERS: readonly CharacterDef[] = [
   {

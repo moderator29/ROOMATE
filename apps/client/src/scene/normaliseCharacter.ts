@@ -59,7 +59,14 @@ export function measureNormalisation(
   // space the returned scale and offset will be applied in.
   object.position.set(0, 0, 0);
   object.scale.setScalar(1);
-  object.updateWorldMatrix(true, true);
+  object.updateWorldMatrix(true, false);
+  /*
+   * Down from here by `updateMatrixWorld`, never `updateWorldMatrix(…, true)`:
+   * a skinned mesh brings its own inverse up to date only in the first. No
+   * frame is drawn behind the loading card, so nobody else had done it, and a
+   * raccoon waiting there was measured metres off and put as far out of sight.
+   */
+  object.updateMatrixWorld(true);
 
   const box = new Box3();
   let posed = false;

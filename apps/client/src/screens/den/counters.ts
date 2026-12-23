@@ -26,6 +26,7 @@
  */
 
 import { levelFor } from '@roomate/sim';
+import { canSendCoin } from '../../state/sendCoin.ts';
 import type { MilepostDef, MilepostMetric } from '@roomate/content';
 import type { Txn } from '@roomate/sim';
 import type { Counters, Owned, PlayerStats } from '../../state/profile.ts';
@@ -71,7 +72,9 @@ export const UNCOUNTED: readonly MilepostMetric[] = [
 
 /** The Mileposts worth drawing: the ones whose number something counts. */
 export function counted(all: readonly MilepostDef[]): readonly MilepostDef[] {
-  return all.filter((stop) => !UNCOUNTED.includes(stop.metric));
+  return all.filter(
+    (stop) => !UNCOUNTED.includes(stop.metric) && (stop.metric !== 'coinsSent' || canSendCoin()),
+  );
 }
 
 /** Everything ever sent to another player, as one number. */

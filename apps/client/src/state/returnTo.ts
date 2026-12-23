@@ -51,7 +51,8 @@ export const RETURN_TO: Readonly<Partial<Record<Route, Route>>> = {
   life: 'home',
   work: 'home',
   kerb: 'home',
-  forecourt: 'home',
+  /* The yard's door is on the kerb screen, under the fares it saves you. */
+  forecourt: 'kerb',
   larder: 'home',
   raccoon: 'home',
   help: 'home',

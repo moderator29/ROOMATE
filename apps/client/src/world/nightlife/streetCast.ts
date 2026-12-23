@@ -103,7 +103,7 @@ function nightSpots(): Spot[] {
       id: `terrace-${String(k)}`,
       x: chair.x,
       z: chair.z,
-      facing: (chair.ry ?? 0) + Math.PI,
+      facing: chair.ry ?? 0,
       activity: 'sitting',
       seatY: 0.46,
     });

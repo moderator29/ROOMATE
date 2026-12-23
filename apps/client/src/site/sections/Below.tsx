@@ -6,7 +6,6 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Characters } from './Characters.tsx';
 import { Coming } from './Coming.tsx';
 import { Day } from './Day.tsx';
 import { EarlyAccess } from './EarlyAccess.tsx';
@@ -14,15 +13,18 @@ import { FaqBlock } from './FaqBlock.tsx';
 import { Final } from './Final.tsx';
 import { Flat } from './Flat.tsx';
 import { Gameplay } from './Gameplay.tsx';
+import { LandlordFile } from './LandlordFile.tsx';
 import { News } from './News.tsx';
+import { Race } from './Race.tsx';
 import { Together } from './Together.tsx';
 import { Tomorrow } from './Tomorrow.tsx';
 import { WorldExplorer } from './WorldExplorer.tsx';
 
 const SECTIONS = [
   Flat,
-  Characters,
+  LandlordFile,
   Day,
+  Race,
   WorldExplorer,
   Gameplay,
   Together,

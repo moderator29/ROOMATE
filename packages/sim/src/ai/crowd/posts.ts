@@ -26,6 +26,7 @@ import { CROWD, PEOPLE_PLACEMENT, type PauseReason, type StopKind } from '@rooma
 import { hasRoom } from '../place/placement.js';
 import type { Point } from '../navigate.js';
 import { outOfBlocks, type CrowdGround, type CrowdStation } from './ground.js';
+import { shortOfWalls } from './pavement.js';
 
 export interface CrowdPost {
   /** The line this post is on: a station's id, or a kerb's (`waitKey`). */
@@ -129,7 +130,13 @@ export function waitArrival(
     capacity: CROWD.posts.waitLine,
     /* A kerb line never wanders off down the street: past its own length, it is full. */
     search: CROWD.posts.waitLine,
-    spot: (slot) => outOfBlocks(ground.blocks, x + backX * slot * step, z + backZ * slot * step),
+    /* Back along the line of somebody who had just come out of a door is the shop. */
+    spot: (slot) =>
+      shortOfWalls(
+        ground.ways,
+        { x, z },
+        outOfBlocks(ground.blocks, x + backX * slot * step, z + backZ * slot * step),
+      ),
     full: PAUSE_FULL[reason],
   };
 }
@@ -185,7 +192,11 @@ function workOutSpot(ground: CrowdGround, station: CrowdStation, slot: number): 
   const along = frontageOf(ground, station);
   const side = slot % 2 === 0 ? 1 : -1;
   const out = (Math.floor(slot / 2) + 0.5) * CROWD.posts.spacingMetres * side;
-  return outOfBlocks(ground.blocks, station.x + along.x * out, station.z + along.z * out);
+  return shortOfWalls(
+    ground.ways,
+    station,
+    outOfBlocks(ground.blocks, station.x + along.x * out, station.z + along.z * out),
+  );
 }
 
 /**

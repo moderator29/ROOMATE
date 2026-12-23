@@ -59,6 +59,7 @@ export function ForgotStep(): React.JSX.Element {
           loading={busy === 'send'}
           loadingLabel={t('account.busy.send')}
           feedback="confirm"
+          size="l"
           testId="account-submit"
         >
           {t('account.action.send')}

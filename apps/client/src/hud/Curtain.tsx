@@ -26,11 +26,13 @@
  * context cannot be escaped from the inside, however high the number is.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HUD_CURTAIN } from '@roomate/content';
+import { useLeaving } from '../ui/leaving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { perfStats } from '../perf/stats.ts';
+import { useWorldLoad } from '../perf/worldLoad.ts';
 import { prefersReducedMotion } from '../ui/index.ts';
 import styles from './hud.module.css';
 
@@ -41,6 +43,7 @@ function canvasPresent(): boolean {
 }
 
 export function Curtain(): React.JSX.Element | null {
+  const leaving = useLeaving();
   // Decided once, on the first render: is the interface here before the
   // scene? If the canvas already exists we would be covering a room the
   // player can see, which is the very flash this is here to prevent.
@@ -82,7 +85,15 @@ export function Curtain(): React.JSX.Element | null {
     };
   }, []);
 
-  if (!up) return null;
+  /* For whoever must know the room cannot be seen yet: the camera reads it. */
+  useLayoutEffect(() => {
+    useWorldLoad.setState({ curtainUp: up });
+    return () => {
+      useWorldLoad.setState({ curtainUp: false });
+    };
+  }, [up]);
+
+  if (!up || leaving) return null;
 
   return createPortal(
     <div

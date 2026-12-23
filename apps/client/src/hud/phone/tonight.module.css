@@ -1,17 +1,15 @@
 /*
  * The Tonight card on the phone's home. Neutral like the rest of the
- * phone; the night quarter's neon is the one accent, on the kicker only
- * (QUALITY-BAR.md, "Added 19:00": place colour is the accent layer).
+ * phone.
  */
 
 .card {
   display: grid;
   gap: var(--s-1);
-  margin-bottom: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--phone-line);
-  border-radius: var(--radius-m);
+  padding: var(--s-3);
+  border-radius: var(--rm-r-m);
   background: var(--phone-raised);
+  box-shadow: var(--hud-rim);
 }
 
 .head {

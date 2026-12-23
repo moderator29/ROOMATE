@@ -10,6 +10,9 @@
  * he is near enough to read it and never two in one frame, so
  * what a player reads at Block Gate is exactly when the coach comes.
  *
+ * All the steel is one draw call and all the flags another; a panel, which
+ * says something of its own, is one.
+ *
  * Shelters, seats and the coach itself pulling in are queue item Q7.
  */
 
@@ -19,11 +22,10 @@ import { DoubleSide, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { LOOP_ROUTE, RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
 import { clockAt, tailwayDeparturesAt } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
-import { boardAspect, boardSurface, drawBoard, routeFlagTexture } from './signTextures.ts';
+import { flagsOf, KERB_BOARD_ROWS as ROWS, panelFaces, postsOf } from './kerbPosts.ts';
+import { useReleased } from '../landscape/useReleased.ts';
+import { boardSurface, drawBoard, routeFlagTexture } from './signTextures.ts';
 
-const ROWS = 3;
-const PANEL_WIDTH = 1.25;
-const POLE_HEIGHT = 3.2;
 const DAY = 1440;
 /** Past this, in metres, a panel a little over a metre wide is a few pixels: it keeps what it last said. */
 const READABLE_M = 40;
@@ -41,13 +43,9 @@ interface KerbBoardProps {
   readonly name: string;
   readonly x: number;
   readonly z: number;
-  readonly materials: {
-    readonly pole: MeshStandardMaterial;
-    readonly flag: MeshBasicMaterial | null;
-  };
 }
 
-function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX.Element | null {
+function KerbBoard({ stopId, name, x, z }: KerbBoardProps): React.JSX.Element | null {
   const surface = useMemo(() => boardSurface(ROWS), []);
   const shown = useRef(Number.NaN);
   useFrame(({ camera, gl }) => {
@@ -67,60 +65,43 @@ function KerbBoard({ stopId, name, x, z, materials }: KerbBoardProps): React.JSX
       surface === null ? null : new MeshBasicMaterial({ map: surface.map, toneMapped: false }),
     [surface],
   );
+  const faces = useMemo(() => panelFaces(), []);
+  const mine = useMemo(() => ({ faces, panel, surface }), [faces, panel, surface]);
+  useReleased(mine, (gone) => {
+    gone.faces.dispose();
+    gone.panel?.dispose();
+    gone.surface?.map.dispose();
+  });
   if (panel === null) return null;
-  const height = PANEL_WIDTH / boardAspect(ROWS);
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, POLE_HEIGHT / 2, 0]} material={materials.pole}>
-        <cylinderGeometry args={[0.045, 0.05, POLE_HEIGHT, 12]} />
-      </mesh>
-      {materials.flag !== null && (
-        <mesh
-          position={[0, POLE_HEIGHT - 0.22, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          material={materials.flag}
-        >
-          <planeGeometry args={[0.5, 0.5]} />
-        </mesh>
-      )}
-      {/* The panel, two-sided, turned along the pavement at reading height. */}
-      <group position={[0, 1.95, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh material={materials.pole}>
-          <boxGeometry args={[PANEL_WIDTH + 0.08, height + 0.08, 0.06]} />
-        </mesh>
-        <mesh position={[0, 0, 0.032]} material={panel}>
-          <planeGeometry args={[PANEL_WIDTH, height]} />
-        </mesh>
-        <mesh position={[0, 0, -0.032]} rotation={[0, Math.PI, 0]} material={panel}>
-          <planeGeometry args={[PANEL_WIDTH, height]} />
-        </mesh>
-      </group>
-    </group>
-  );
+  return <mesh position={[x, 0, z]} geometry={faces} material={panel} />;
 }
 
 /** Every Loop kerb on Market Row, with its live panel. */
 export function KerbBoards(): React.JSX.Element {
-  const materials = useMemo(() => {
+  const made = useMemo(() => {
     const line = tailwayLine('loop');
     const map = routeFlagTexture('L', line?.colour ?? RIVERSIDE_CENTRAL.colours.signBlue);
     return {
+      steel: postsOf(LOOP_ROUTE.stops),
+      flags: flagsOf(LOOP_ROUTE.stops),
       pole: new MeshStandardMaterial({ color: '#2b2e33', roughness: 0.45, metalness: 0.6 }),
       flag:
         map === null ? null : new MeshBasicMaterial({ map, toneMapped: false, side: DoubleSide }),
     };
   }, []);
+  useReleased(made, (gone) => {
+    gone.steel.dispose();
+    gone.flags.dispose();
+    gone.pole.dispose();
+    gone.flag?.map?.dispose();
+    gone.flag?.dispose();
+  });
   return (
     <group>
+      <mesh geometry={made.steel} material={made.pole} />
+      {made.flag !== null && <mesh geometry={made.flags} material={made.flag} />}
       {LOOP_ROUTE.stops.map((kerb) => (
-        <KerbBoard
-          key={kerb.id}
-          stopId={kerb.id}
-          name={kerb.name}
-          x={kerb.x}
-          z={kerb.z}
-          materials={materials}
-        />
+        <KerbBoard key={kerb.id} stopId={kerb.id} name={kerb.name} x={kerb.x} z={kerb.z} />
       ))}
     </group>
   );

@@ -118,6 +118,7 @@ export function UsernameStep(): React.JSX.Element {
           loading={busy === 'claim'}
           loadingLabel={t('account.busy.claim')}
           feedback="confirm"
+          size="l"
           testId="account-submit"
         >
           {t('account.action.claim')}

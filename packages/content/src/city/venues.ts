@@ -73,12 +73,16 @@ export interface VenueDef {
   readonly shelves: readonly ShelfRule[];
   /** Lines the venue always carries, whatever the shelf rules pick. */
   readonly staples?: readonly string[];
+  /** What the keeper says of the shelves that are empty: one line, twelve words or fewer. */
+  readonly bare?: string;
   readonly priceMultiplier: number;
   readonly hours: OpeningHours;
   readonly carryLimit: number;
   readonly keeper: KeeperDef;
   /** Where a raccoon stands to be served, in the venue's own local metres. */
   readonly stand: { readonly x: number; readonly z: number; readonly facing: number };
+  /** Serves through its own shopfront, the keeper in the doorway. Without it, off a cart against the wall. */
+  readonly hatch?: true;
 }
 
 /** Facing out of the counter, towards the raccoon being served. */
@@ -129,6 +133,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'corner-shop',
+    hatch: true,
     ...fromBible('the-late-shelf'),
     kind: 'shop',
     place: CORNER_SHOP,
@@ -163,11 +168,12 @@ export const VENUES: readonly VenueDef[] = [
     priceMultiplier: 0.94,
     carryLimit: 10,
     keeper: KEEPERS.orla,
-    stand: { x: 9.4, z: 2.6, facing: Math.PI / 2 },
+    stand: { x: 2.6, z: 3.2, facing: Math.PI },
   },
 
   {
     id: 'clothing-stall',
+    hatch: true,
     ...fromBible('second-thread'),
     kind: 'stall',
     place: CLOTHING_STALL,
@@ -189,7 +195,30 @@ export const VENUES: readonly VenueDef[] = [
      * catalogue, modelled, wearable, and sold by nobody. A raccoon could own
      * one only by being given it. Tam keeps them on the front of the stall.
      */
-    staples: ['backpack-day', 'shoulder-bag', 'round-glasses', 'dark-sunglasses'],
+    staples: [
+      'backpack-day',
+      'shoulder-bag',
+      'round-glasses',
+      'dark-sunglasses',
+      /* What cloth is to be had while no garment is passed for sale, and the machine that made it. */
+      'throw-blanket',
+      'wool-blanket',
+      'cushion-pair',
+      'curtains-pair',
+      'pillow-cases',
+      'tea-towels',
+      'clothes-pegs',
+      'sewing-machine',
+      'folding-bag',
+      'duffel-bag',
+      'duvet-cover',
+      'sleep-mask',
+      'towel-set',
+      'iron-steam',
+      'ironing-board',
+      'hair-ties',
+    ],
+    bare: 'Every coat is at the mender. So is the mender.',
     priceMultiplier: 0.86,
     /*
      * A half day (Second Thread's hours in the bible), and it is the lesson
@@ -213,6 +242,15 @@ export const VENUES: readonly VenueDef[] = [
       { category: 'cleaning', depth: 10, end: 'cheap' },
       { category: 'tech', depth: 8, end: 'cheap' },
       { category: 'oddment', depth: 5, end: 'cheap' },
+    ],
+    /* What is on the sign, and what goes with it. */
+    staples: [
+      'nails-box',
+      'mop-and-bucket',
+      'claw-hammer',
+      'tape-measure',
+      'power-drill',
+      'step-ladder',
     ],
     priceMultiplier: 0.97,
     carryLimit: 6,
@@ -321,6 +359,20 @@ export function venueStock(venue: VenueDef): readonly CatalogueItem[] {
   const shelved = venue.shelves.flatMap((shelf) => shelfStock(shelf));
   const seen = new Set(staples.map((item) => item.id));
   return [...staples, ...shelved.filter((item) => !seen.has(item.id))];
+}
+
+/** The shelves with something on them, in the order the venue declares them: a tab each, never an empty one. */
+export function stockedShelves(venue: VenueDef): readonly CatalogueCategory[] {
+  const stocked = new Set(venueStock(venue).map((item) => item.category));
+  const declared = venue.shelves.map((shelf) => shelf.category);
+  return [...new Set([...declared, ...stocked])].filter((category) => stocked.has(category));
+}
+
+/** The keeper's word on the shelves that stand empty, or null when none does. */
+export function bareLine(venue: VenueDef): string | null {
+  const stocked = new Set<string>(stockedShelves(venue));
+  if (venue.shelves.every(({ category }) => stocked.has(category))) return null;
+  return venue.bare ?? 'Some of it sold. Some of it walked.';
 }
 
 /** The same, reduced to what the pricing rules need: an id and a base price. */

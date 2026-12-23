@@ -12,7 +12,6 @@ import {
   ArrowUp as LucideArrowUp,
   BookOpen as LucideBookOpen,
   ChevronDown as LucideChevronDown,
-  Coins as LucideCoins,
   Gamepad2 as LucideGamepad2,
   Hand as LucideHand,
   Keyboard as LucideKeyboard,
@@ -58,11 +57,12 @@ import {
 } from 'lucide-react';
 import { familyIcon } from './family.tsx';
 
+export { Coins } from './coin.ts';
+
 export const ArrowUp = familyIcon(LucideArrowUp);
 export const Link = familyIcon(LucideLink);
 export const BookOpen = familyIcon(LucideBookOpen);
 export const ChevronDown = familyIcon(LucideChevronDown);
-export const Coins = familyIcon(LucideCoins);
 export const Gamepad2 = familyIcon(LucideGamepad2);
 export const Hand = familyIcon(LucideHand);
 export const Keyboard = familyIcon(LucideKeyboard);

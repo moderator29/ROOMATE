@@ -54,7 +54,7 @@ import { useToasts } from '../../state/toasts.ts';
 import { ScreenSheet } from '../../shell/ScreenSheet.tsx';
 import { BuyList } from './BuyList.tsx';
 import { CookList } from './CookList.tsx';
-import { CookSheet } from './CookSheet.tsx';
+import { CookPlay } from './CookPlay.tsx';
 import { feltInFlat } from './feltInFlat.ts';
 import { useGameApi } from '../../game/GameApiContext.tsx';
 import { FoodRow } from './FoodRow.tsx';
@@ -436,14 +436,16 @@ export function LarderScreen({
         ) : null}
       </LifeLayout>
 
-      <CookSheet
-        recipe={cooking}
-        at={appliance}
-        day={day}
-        onClose={() => {
-          setCooking(null);
-        }}
-      />
+      {cooking === null || appliance === undefined ? null : (
+        <CookPlay
+          recipe={cooking}
+          at={appliance}
+          day={day}
+          onClose={() => {
+            setCooking(null);
+          }}
+        />
+      )}
     </ScreenSheet>
   );
 }

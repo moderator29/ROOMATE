@@ -32,8 +32,16 @@ export function raccoons(): readonly RaccoonCard[] {
   }));
 }
 
-export type Slot = 'body' | 'legs' | 'head' | 'neck' | 'back' | 'face';
-export const SLOT_ORDER: readonly Slot[] = ['body', 'legs', 'head', 'face', 'neck', 'back'];
+export type Slot = 'body' | 'outer' | 'legs' | 'head' | 'neck' | 'back' | 'face';
+export const SLOT_ORDER: readonly Slot[] = [
+  'body',
+  'outer',
+  'legs',
+  'head',
+  'face',
+  'neck',
+  'back',
+];
 
 export interface Wearable {
   readonly id: string;

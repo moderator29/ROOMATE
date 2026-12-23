@@ -32,6 +32,7 @@ import { useDayRecap } from './dayRecap.ts';
 import { useDeal } from './deal.ts';
 import { useDiscoveries } from './discoveries.ts';
 import { useFlatLog } from './flatLog.ts';
+import { useGameBests } from './gameBests.ts';
 import { useFlatSave } from './flatSave.ts';
 import { useJar } from './jar.ts';
 import { useFlight } from './flight.ts';
@@ -50,6 +51,7 @@ import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
 import { useDailyStreak } from './dailyStreak.ts';
 import { useNotices } from './notices.ts';
+import { usePlace } from '../world/place/placeStore.ts';
 
 export function wipeSave(): void {
   useProfile.getState().reset();
@@ -77,4 +79,6 @@ export function wipeSave(): void {
   useQuestsDone.getState().reset();
   useBadges.getState().reset();
   useFlatLog.getState().reset();
+  useGameBests.getState().reset();
+  usePlace.getState().startOver();
 }

@@ -45,8 +45,6 @@ const EVENTS: Readonly<Record<string, number>> = {
   'ui/feedback.ts': 1,
   /* A message really arriving, the phone's one sound. */
   'hud/phone/useArrivalNotice.ts': 2,
-  /* Coins that really landed from a streak. */
-  'hud/streak/useStreakKeeper.ts': 1,
   /* A voice note somebody sent, played when it arrives. */
   'hud/chat/feed.ts': 1,
   /* A need running low: the game warning, not a press. */

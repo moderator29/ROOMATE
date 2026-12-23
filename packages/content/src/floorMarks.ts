@@ -148,6 +148,7 @@ export const VERB_FLOOR_MARK: Readonly<Record<InteractionVerb, FloorMarkId | nul
   prepare: 'cooking',
   eat: 'eating',
   raid: 'eating',
+  drink: 'eating',
   wash: 'cleaning',
   tidy: 'cleaning',
   dry: 'cleaning',

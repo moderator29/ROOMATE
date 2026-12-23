@@ -11,8 +11,8 @@
  * drawn as modules side by side, each fitted to its share of the run.
  */
 
+import { bedMounted } from '../sleptIn.ts';
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import {
   Box3,
   Color,
@@ -24,6 +24,7 @@ import {
   Vector3,
 } from 'three';
 import {
+  REST,
   furnitureModelUrl,
   runOf,
   type FurnitureModel,
@@ -31,27 +32,26 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
-import { takeCutaway } from './materials.ts';
+import { joinHouse } from './houseFamily.ts';
+import { lightShade } from './litShades.ts';
+import { takeSeat } from '../seatDent.ts';
+import { pieceIsHere } from './piecesHere.ts';
 
 const DEG = Math.PI / 180;
 
-/** Every material of a model, made cutaway-aware once, however many copies are drawn. */
+/** Every model whose materials have been seen to, once, however many copies are drawn. */
 const prepared = new WeakSet<Object3D>();
-
-/**
- * Only a piece taller than this joins the cutaway. A sofa or a chair cut by
- * the camera's tube showed its hollow inside as dark broken folds; anything
- * this low never hides the player anyway.
- */
-const CUT_ABOVE = 1.2;
 
 /** How bright a lamp model's glow burns: over one, so the post stack's bloom takes it. */
 const GLOW_INTENSITY = 3;
 
-function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
+function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureModel): void {
+  const soft = REST.seat.soft.includes(object.kind);
+  const worn = new Set<Material>();
   const { tint, glow } = look;
   if (prepared.has(scene)) return;
   prepared.add(scene);
+  joinHouse(scene);
   const by = tint === undefined ? null : new Color(tint);
   scene.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -59,7 +59,8 @@ function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
     child.receiveShadow = true;
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
-    if (tall) for (const material of list) takeCutaway(material);
+    for (const material of list) worn.add(material);
+    if (soft) for (const material of list) takeSeat(material);
     for (const material of list) {
       if (!(material instanceof MeshStandardMaterial)) continue;
       if (by !== null) material.color.multiply(by);
@@ -70,54 +71,33 @@ function prepare(scene: Object3D, tall: boolean, look: FurnitureModel): void {
       }
     }
   });
+  if (glow === undefined) lightShade(object.kind, [...worn]);
 }
 
 interface FurnitureModelProps {
   readonly object: InteriorObjectDef;
   readonly model: FurnitureModel;
-  /** Fade up over this many seconds when it lands (late dressing); at once if left out. */
-  readonly fadeSeconds?: number;
-}
-
-/**
- * This copy's own materials, so its fade touches no other piece drawn from
- * the same model. The cutaway hook is carried over by hand: a material's
- * clone does not copy `onBeforeCompile`.
- */
-interface Faded {
-  readonly material: Material;
-  readonly opacity: number;
-  readonly transparent: boolean;
-}
-
-function ownMaterials(root: Object3D): Faded[] {
-  const own: Faded[] = [];
-  root.traverse((child) => {
-    if (!(child instanceof Mesh)) return;
-    const mesh = child as Mesh;
-    const swap = (material: Material): Material => {
-      const copy = material.clone();
-      copy.onBeforeCompile = material.onBeforeCompile.bind(material);
-      copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
-      own.push({ material: copy, opacity: material.opacity, transparent: material.transparent });
-      return copy;
-    };
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
-  });
-  return own;
+  /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
+  readonly level?: 0 | 1;
 }
 
 export function FurnitureModelView({
   object,
   model,
-  fadeSeconds,
+  level = 0,
 }: FurnitureModelProps): React.JSX.Element {
-  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset));
+  const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
-    prepare(scene, object.height > CUT_ABOVE, model);
+    prepare(scene, object, model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
+    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
+    if (level === 1 && object.kind === 'pendant-lamp') {
+      copy.traverse((child) => {
+        child.castShadow = false;
+      });
+    }
     copy.rotation.y = model.turn * DEG;
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
@@ -160,13 +140,10 @@ export function FurnitureModelView({
     object.width,
     object.height,
     object.depth,
+    object.kind,
+    level,
   ]);
 
-  const fading = useMemo(
-    () =>
-      fadeSeconds === undefined ? [] : placed.tiles.flatMap((tile) => ownMaterials(tile.copy)),
-    [placed, fadeSeconds],
-  );
   /* Furniture stands still, so the sun's shadow of it is kept between frames. */
   useEffect(() => {
     const releases: (() => void)[] = [];
@@ -180,34 +157,18 @@ export function FurnitureModelView({
     };
   }, [placed]);
 
-  const age = useRef(0);
-  useEffect(() => {
-    age.current = 0;
-    for (const { material } of fading) {
-      material.transparent = true;
-      material.opacity = 0;
-    }
-    return () => {
-      for (const { material } of fading) material.dispose();
-    };
-  }, [fading]);
-  useFrame((_, delta) => {
-    if (fadeSeconds === undefined || fading.length === 0 || age.current >= fadeSeconds) return;
-    age.current = Math.min(fadeSeconds, age.current + delta);
-    const k = age.current / fadeSeconds;
-    const done = k >= 1;
-    const eased = k * k * (3 - 2 * k);
-    for (const { material, opacity, transparent } of fading) {
-      material.opacity = opacity * eased;
-      if (done) {
-        material.transparent = transparent;
-        material.needsUpdate = true;
-      }
-    }
-  });
+  const root = useRef<Group>(null);
+  useEffect(() => pieceIsHere(object.id), [object.id, placed]);
+
+  /* A bed somebody got out of is still that bed when its model is mounted again. */
+  useEffect(
+    () => (root.current === null ? undefined : bedMounted(object.id, root.current)),
+    [object.id, placed],
+  );
 
   return (
     <group
+      ref={root}
       name={object.id}
       position={[object.x, object.elevation ?? 0, object.z]}
       rotation={[0, object.rotation * DEG + placed.turn, 0]}

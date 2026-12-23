@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import type { IconComponent } from '../ui/icons/index.ts';
+import { t } from '@roomate/content';
+import { Check, type IconComponent } from '../ui/icons/index.ts';
 import { cx } from '../ui/cx.ts';
 import { feedback } from '../ui/feedback.ts';
 import { Icon } from './Icon.tsx';
@@ -10,6 +11,8 @@ export interface TabItem<Id extends string> {
   readonly label: string;
   readonly icon?: IconComponent | undefined;
   readonly disabled?: boolean | undefined;
+  /** A step already dealt with: a small tick before its word. */
+  readonly done?: boolean | undefined;
 }
 
 /** The most sections one set may hold. A sixth is a sign to regroup. */
@@ -60,7 +63,9 @@ function useArrowKeys<Id extends string>(
     const next = open[(at + step + open.length) % open.length];
     if (next === undefined) return;
     onChange(next.id);
-    ref.current?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus();
+    ref.current
+      ?.querySelector<HTMLElement>(`[data-id="${next.id}"]`)
+      ?.focus({ preventScroll: true });
   };
   return { ref, onKeyDown };
 }
@@ -105,7 +110,13 @@ export function Tabs<Id extends string>({
               onChange(item.id);
             }}
           >
-            {item.icon === undefined ? null : <Icon icon={item.icon} size="m" />}
+            {item.done === true ? (
+              <span className={styles.done}>
+                <Icon icon={Check} size="s" label={t('kit.tabs.done')} />
+              </span>
+            ) : item.icon === undefined ? null : (
+              <Icon icon={item.icon} size="m" />
+            )}
             {item.label}
           </button>
         );

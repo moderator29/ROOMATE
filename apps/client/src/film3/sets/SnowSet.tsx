@@ -278,7 +278,8 @@ export function SnowSet(): React.JSX.Element {
         181.6 + lag,
         183.8 + lag,
         [
-          [-15.2 - lag * 0.8, 19.75],
+          /* In the order they end up, so nobody crosses anybody on the way. */
+          [to.x + 1.4, 19.75],
           [to.x, to.z],
         ],
         FACE_STREET,
@@ -298,7 +299,7 @@ export function SnowSet(): React.JSX.Element {
         181.6,
         184.0,
         [
-          [-15.6, 19.9],
+          [-13.8, 19.9],
           [PILE.x - 0.1, PILE.z - 0.55],
         ],
         Math.PI * 0.1,

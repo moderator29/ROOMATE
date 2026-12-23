@@ -92,7 +92,7 @@ const POOL_TOP = OVERNIGHT_POOL.z - OVERNIGHT_POOL.depth / 2;
  * so every cap is low and a place reads as used, never packed.
  */
 export const OVERNIGHT_AREAS: readonly AreaDef[] = [
-  { id: 'lobby', place: OVERNIGHT_LOBBY, cap: 3, from: 6, to: 24, peak: 15, spread: 5 },
+  { id: 'lobby', place: OVERNIGHT_LOBBY, cap: 4, from: 6, to: 24, peak: 15, spread: 7 },
   { id: 'lounge', place: OVERNIGHT_LOBBY, cap: 2, from: 7, to: 23, peak: 18, spread: 5 },
   { id: 'corridor', place: OVERNIGHT_FLOOR_9, cap: 1, from: 8, to: 23, peak: 12, spread: 6 },
   { id: 'pool', place: OVERNIGHT_ROOF, cap: 3, from: 7, to: 22, peak: 14, spread: 4 },
@@ -128,6 +128,19 @@ export const OVERNIGHT_STAFF: readonly StaffDef[] = [
     busy: false,
     from: 7,
     to: 23,
+  },
+  {
+    id: 'overnight-doorkeeper',
+    place: OVERNIGHT_LOBBY,
+    name: 'Moss',
+    role: 'Door',
+    model: 'rider',
+    x: 5.6,
+    z: 9,
+    facing: 60,
+    busy: false,
+    from: 6,
+    to: 24,
   },
   {
     id: 'overnight-concierge',
@@ -174,7 +187,7 @@ export const OVERNIGHT_STAFF: readonly StaffDef[] = [
     place: OVERNIGHT_ROOF,
     name: 'Moss',
     role: 'Pool',
-    model: 'gymbro',
+    model: 'caretaker',
     x: 20.6,
     z: 5.35,
     facing: 0,
@@ -187,7 +200,7 @@ export const OVERNIGHT_STAFF: readonly StaffDef[] = [
 /** The doorman, on the street under the canopy. Drawn by the street, not the lobby. */
 export const OVERNIGHT_DOORMAN = {
   name: 'Hale',
-  model: 'billpayer' as CharacterId,
+  model: 'caretaker' as CharacterId,
   from: 6,
   to: 24,
 } as const;
@@ -208,18 +221,24 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
     spot: { kind: 'seat', objectId: 'overnight-armchair-b', seat: 0 },
   },
   {
-    /* Waiting for a lift, on the phone: standing, never on the ottoman. */
-    id: 'g-lobby-lift-wait',
-    area: 'lobby',
-    model: 'musician',
-    spot: { kind: 'stand', x: 14.9, z: 2.5, facing: 180 },
-  },
-  {
     id: 'g-lobby-sofa-1',
     area: 'lobby',
     model: 'student',
     build: { height: 0.82, girth: 0.9 },
     spot: { kind: 'seat', objectId: 'overnight-sofa', seat: 1 },
+  },
+  {
+    id: 'g-lobby-armchair-a',
+    area: 'lobby',
+    model: 'cook',
+    spot: { kind: 'seat', objectId: 'overnight-armchair-a', seat: 0 },
+  },
+  {
+    /* Waiting for a lift, on the phone: standing, never on the ottoman. */
+    id: 'g-lobby-lift-wait',
+    area: 'lobby',
+    model: 'musician',
+    spot: { kind: 'stand', x: 14.9, z: 2.5, facing: 180 },
   },
   {
     id: 'g-lobby-queue',
@@ -231,7 +250,7 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   {
     id: 'g-lounge-chair-a1',
     area: 'lounge',
-    model: 'nightowl',
+    model: 'banker',
     spot: { kind: 'seat', objectId: 'overnight-cafe-chair-a1', seat: 0 },
   },
   {
@@ -257,11 +276,11 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   ...[0, 2, 4, 1, 3].map((i, n): GuestSlotDef => ({
     id: `g-lounger-south-${String(i)}`,
     area: 'loungers',
-    model: (['influencer', 'boss', 'student', 'musician', 'nightowl'] as const)[n] ?? 'boss',
+    model: (['influencer', 'boss', 'student', 'musician', 'nurse'] as const)[n] ?? 'boss',
     spot: { kind: 'seat', objectId: `overnight-lounger-south-${String(i)}`, seat: 0 },
   })),
   ...[
-    { x: 11.0, z: POOL_TOP + 1.3, facing: 70, model: 'gymbro' as const },
+    { x: 11.0, z: POOL_TOP + 1.3, facing: 70, model: 'caretaker' as const },
     { x: 15.2, z: POOL_TOP + 2.6, facing: -110, model: 'rider' as const },
     { x: 13.0, z: POOL_TOP + 3.4, facing: 160, model: 'techbro' as const },
     { x: 17.2, z: POOL_TOP + 1.2, facing: -30, model: 'student' as const },
@@ -283,7 +302,7 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   ...[0, 2, 1].map((i, n): GuestSlotDef => ({
     id: `g-bar-stool-${String(i)}`,
     area: 'bar',
-    model: (['nightowl', 'techbro', 'boss'] as const)[n] ?? 'nightowl',
+    model: (['server', 'techbro', 'boss'] as const)[n] ?? 'server',
     spot: { kind: 'seat', objectId: `overnight-bar-stool-${String(i)}`, seat: 0 },
   })),
   {

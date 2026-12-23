@@ -57,7 +57,7 @@ export function Coming(): React.JSX.Element {
           const chosen = open === item.id;
           const home = HOME[item.id];
           return (
-            <li key={item.id} style={vars({ '--i': String((index * 7) % 10) })}>
+            <li key={item.id} style={vars({ '--i': String((index * 7) % 9) })}>
               <button
                 type="button"
                 className={cx(styles.window, styles[item.status])}

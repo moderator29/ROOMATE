@@ -3,6 +3,7 @@ import { CAMERA_FEEL } from '@roomate/content';
 import {
   clampPosition,
   pinchFingers,
+  restAt,
   positionFromPinch,
   positionFromWheel,
   settleAt,
@@ -127,5 +128,25 @@ describe('which fingers make a pinch', () => {
 
   it('is not three', () => {
     expect(pinchFingers(['a', 'b', 'c'])).toBeNull();
+  });
+});
+
+describe('where the camera rests after a zoom', () => {
+  const ROOM = 1;
+
+  it('stays exactly where the player left it, anywhere up to the room stop', () => {
+    for (const position of [0, 0.13, 0.4, 0.5, 0.77, 1]) {
+      expect(restAt(position, 4, ROOM)).toBe(position);
+    }
+  });
+
+  it('never rests past the ceiling the screen or the world allows', () => {
+    expect(restAt(0.9, 0.6, ROOM)).toBe(0.6);
+  });
+
+  it('comes to a whole stop above the room, where half way is half of two cameras', () => {
+    expect(restAt(1.4, 4, ROOM)).toBe(1);
+    expect(restAt(1.6, 4, ROOM)).toBe(2);
+    expect(restAt(2.6, 2.7, ROOM)).toBe(2);
   });
 });

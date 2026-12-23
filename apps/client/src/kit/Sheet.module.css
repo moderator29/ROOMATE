@@ -16,11 +16,11 @@
   position: absolute;
   inset: 0;
   background: var(--rm-scrim);
-  animation: fade var(--rm-dur-slow) var(--rm-ease-out) both;
+  animation: fade var(--rm-dur-enter) var(--rm-ease-out) both;
 }
 
 .scrimOut {
-  animation: fadeOut var(--rm-dur-slow) var(--rm-ease-in) both;
+  animation: fadeOut var(--rm-dur-exit-tall) var(--rm-ease-in) both;
 }
 
 .panel {
@@ -34,7 +34,7 @@
   box-shadow: var(--rm-e-2);
   outline: none;
   transform: translateY(var(--rm-drag, 0));
-  animation: rise var(--rm-dur-slow) var(--rm-ease-move) both;
+  animation: rise var(--rm-dur-enter-tall) var(--rm-ease-out) both;
 }
 
 .panel:focus-visible {
@@ -43,7 +43,7 @@
 }
 
 .panelOut {
-  animation: sink var(--rm-dur-slow) var(--rm-ease-in) both;
+  animation: sink var(--rm-dur-exit-tall) var(--rm-ease-in) both;
 }
 
 /* Under the thumb it follows at once; it eases only when let go. */

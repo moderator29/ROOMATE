@@ -152,3 +152,33 @@ export function stallsIn(profile: CpuProfile, overMs: number, top = 14): readonl
   close();
   return stalls.sort((a, b) => b.ms - a.ms);
 }
+
+/** What the script did between two moments of the profile's own clock, microseconds; longest first. */
+export function spentBetween(
+  profile: CpuProfile & { readonly startTime: number },
+  fromUs: number,
+  toUs: number,
+  top = 14,
+): readonly { readonly where: string; readonly ms: number }[] {
+  const byId = new Map(profile.nodes.map((node) => [node.id, node]));
+  const parent = new Map<number, number>();
+  for (const node of profile.nodes)
+    for (const child of node.children ?? []) parent.set(child, node.id);
+  const totals = new Map<string, number>();
+  let at = profile.startTime;
+  profile.samples.forEach((id, index) => {
+    at += profile.timeDeltas[index] ?? 0;
+    if (at < fromUs || at > toUs) return;
+    const own = (profile.timeDeltas[index + 1] ?? 0) / 1000;
+    const seen = new Set<string>();
+    for (let up: number | undefined = id; up !== undefined; up = parent.get(up)) {
+      const node = byId.get(up);
+      if (node !== undefined && node.callFrame.functionName !== '(root)') seen.add(placeOf(node));
+    }
+    for (const where of seen) totals.set(where, (totals.get(where) ?? 0) + own);
+  });
+  return [...totals]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, top)
+    .map(([where, ms]) => ({ where, ms: round(ms) }));
+}

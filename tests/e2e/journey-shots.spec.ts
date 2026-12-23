@@ -44,7 +44,6 @@ test('Your Journey, over the flat', async ({ page }, info) => {
   test.setTimeout(120_000);
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
-  test.skip(view.height > view.width, 'Upright gets the rotate card.');
   const size = sizeOf(page);
 
   await seed(page);
@@ -67,7 +66,6 @@ test('the landlord arrives when the rent does not', async ({ page }, info) => {
   test.setTimeout(180_000);
   const view = page.viewportSize();
   if (!view) throw new Error('This spec needs a fixed viewport.');
-  test.skip(view.height > view.width, 'Upright gets the rotate card.');
   const size = sizeOf(page);
 
   await seed(page);

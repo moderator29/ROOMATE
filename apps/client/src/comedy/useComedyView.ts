@@ -30,11 +30,20 @@ export interface ComedyChip {
   readonly chip: RippleChip;
 }
 
+/** Whoever put the question to him, and the last thing they said. */
+export interface Asker {
+  readonly who: string;
+  readonly line: string;
+  readonly tone: SpeechTone;
+}
+
 export interface ChoiceOffer {
   readonly runId: string;
   /** The bit's own title, the sheet's heading: "The Milk Situation". */
   readonly title: string;
   readonly options: readonly { readonly kind: ChoiceKind; readonly label: string }[];
+  /** Nobody, for a night the showcase plays or a question the house puts. */
+  readonly asker?: Asker | null;
 }
 
 export interface ChatPost {
@@ -70,6 +79,10 @@ export interface ComedyState {
   readonly catchCam: string | null;
   /** The five answers, when the choice is the player's own. */
   readonly choice: ChoiceOffer | null;
+  /** Whole seconds until the game answers for the player; null when nobody knows. */
+  readonly answerIn: number | null;
+  /** Counts taps on a key that is resting under the choice: the sheet nudges on each. */
+  readonly nudges: number;
   readonly chips: readonly ComedyChip[];
   /** The run on stage, so a second one waits its turn. */
   readonly playing: string | null;
@@ -161,6 +174,8 @@ export const useComedyView = create<ComedyState>((set, get) => ({
   bubbles: [],
   catchCam: null,
   choice: null,
+  answerIn: null,
+  nudges: 0,
   chips: [],
   playing: null,
   replaying: false,

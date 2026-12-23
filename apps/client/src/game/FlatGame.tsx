@@ -21,11 +21,21 @@
  * HUD; that still holds.
  */
 
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   AIRPORT,
   DEEP_END_OFFSET,
   DEEP_END_PLACE,
+  LARKHILL_CLOSE,
   AIRPORT_CROWD,
   AT_WORK,
   MEND_ROUNDS,
@@ -38,15 +48,12 @@ import {
   HOME_UNIT,
   HOSPITAL,
   PORTAL_TIMING,
-  OVERNIGHT_COPY,
   OVERNIGHT_IDS,
-  OVERNIGHT_KEYED_DOORS,
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
-  SEED_DISTRICT,
   interiorAt,
+  isPublicPlace,
   levelOf,
-  knockLine,
   neighbourAtDoor,
   type CharacterId,
   type PortalDef,
@@ -58,6 +65,7 @@ import {
 import {
   buildObstacles,
   restFrameFor,
+  knockLine,
   rotaMinute,
   simMinute,
   staffCrowd,
@@ -76,6 +84,8 @@ import { Roommates } from '../scene/Roommates.tsx';
 import { FlatCat } from '../scene/pets/FlatCat.tsx';
 import { DressLate } from '../perf/arriveLate.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
+import { PlaceComing } from '../perf/PlaceComing.tsx';
+import { RestWhenCovered } from '../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../perf/WorldWarmUp.tsx';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { Kitchen3amStage } from '../comedy/showcase/Kitchen3amStage.tsx';
@@ -86,6 +96,7 @@ import { ContainerContents } from '../scene/things/ContainerContents.tsx';
 import { Joystick } from '../input/Joystick.tsx';
 import { useInput, type InputSource } from '../input/useInput.ts';
 import { Hud } from '../hud/Hud.tsx';
+import { StickFlag } from '../hud/HudFlags.tsx';
 import { WayOut } from '../hud/WayOut.tsx';
 import { StreetHud } from '../hud/StreetHud.tsx';
 import { Footsteps } from '../audio/Footsteps.tsx';
@@ -96,9 +107,15 @@ import { useVenueSound } from '../audio/useVenueSound.ts';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
+import { RoomKey } from '../world/room/RoomKey.tsx';
+import { RoomLine } from '../world/room/RoomLine.tsx';
+import { leaveRoomThing, roomWalk, stepRoomWalk, useRoomKey } from '../world/room/roomThing.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
+import { fetched } from '../world/place/placeCode.ts';
+import { doorSaysNo } from '../world/place/doorSaysNo.ts';
 import { usePlace } from '../world/place/placeStore.ts';
+import { sceneFor } from './sceneFor.ts';
 import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
@@ -112,13 +129,17 @@ import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
+import { callOn } from '../world/visits/callOn.ts';
+import { HostAtHome } from '../world/visits/HostAtHome.tsx';
 import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
 import { DeskKiosks } from '../world/activity/DeskKiosks.tsx';
 import {
   AirportShell,
   AirportVisit,
   AirportWorld,
+  FernClosePlace,
   CommercePlace,
+  DeepEndHall,
   FlightBoards,
   KerbTravellers,
   MendVisit,
@@ -137,6 +158,8 @@ import { useStay } from '../state/stay.ts';
 import { OvernightLiftRide } from '../world/leisure/OvernightLiftRide.tsx';
 import { useLiftRide } from '../world/leisure/useLiftRide.ts';
 import { MARKET_ROW_LAYOUT } from '../world/marketRowLayout.ts';
+import { openViewAt } from '../scene/cameraView.ts';
+import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { landingFor } from '../world/place/arrive.ts';
 import { useTrip } from '../state/trip.ts';
 import { cabinSeatOf, useCabinRide } from '../state/cabinRide.ts';
@@ -160,6 +183,7 @@ import { StandSpot } from './StandSpot.tsx';
 import { FocusRing } from './FocusRing.tsx';
 import { PropAnimator } from './PropAnimator.tsx';
 import { TagProjector } from './TagProjector.tsx';
+import { ChoiceFrame } from '../comedy/ChoiceFrame.tsx';
 import { ReactionLayer } from '../hud/ReactionLayer.tsx';
 import { FloorMarks } from '../scene/feel/FloorMarks.tsx';
 import { DoorSpill } from '../scene/feel/DoorSpill.tsx';
@@ -172,6 +196,7 @@ import { pitch2ShotAsked } from '../film/asked.ts';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
+import { useWhereHeOpens } from './useWhereHeOpens.ts';
 import { useGameStore } from './store.ts';
 import { Live, useSceneHour } from './Live.tsx';
 import { useMess } from './useMess.ts';
@@ -186,12 +211,6 @@ import {
 import { StoryArc, storySteer, useStoryTravel } from '../story/cinema/index.ts';
 import { worldShotAsked } from '../film4/asked.ts';
 
-/* The Deep End's hall is fetched when somebody walks in, not on first load. */
-const DeepEndHall = lazy(async () => ({
-  default: (await loadChunk(() => import('../world/nightlife/deepEnd/DeepEndHall.tsx')))
-    .DeepEndHall,
-}));
-
 /**
  * Where the player lies in room 904: the bed as a rest object, through the
  * shared rest rules (`packages/sim/src/interact/rest.ts`), the same way a
@@ -204,24 +223,30 @@ const HOTEL_BED_REST = HOTEL_BED === undefined ? null : (restFrameFor(HOTEL_BED,
 const CAMERA_AIM_HEIGHT = 0.6;
 
 /* The cabin in the air, fetched only when a flight is boarded (`state/cabinRide.ts`). */
-const CabinRide = lazy(() =>
-  loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => ({
-    default: m.CabinRide,
-  })),
+const CabinRide = fetched(() =>
+  loadChunk(() => import('../world/airport/cabin/play/CabinRide.tsx')).then((m) => m.CabinRide),
+);
+
+/* The walking guide: the corner's small map and the prints on the ground (`nav/`). */
+const GuideCorner = lazy(() =>
+  loadChunk(() => import('../nav/GuideCorner.tsx')).then((m) => ({ default: m.GuideCorner })),
+);
+const GuideTrail = lazy(() =>
+  loadChunk(() => import('../nav/GuideTrail.tsx')).then((m) => ({ default: m.GuideTrail })),
 );
 
 /* The train ride, fetched only when a rail journey is paid for (`state/trainRide.ts`). */
-const TrainRide = lazy(() =>
-  loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => ({
-    default: m.TrainRide,
-  })),
+const TrainRide = fetched(() =>
+  loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => m.TrainRide),
 );
 
+/* The Green, the park and its lake (`world/theGreen`). */
+const GreenPlay = fetched(() =>
+  loadChunk(() => import('../world/theGreen/GreenPlay.tsx')).then((m) => m.GreenPlay),
+);
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
-const CoastPlay = lazy(() =>
-  loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => ({
-    default: m.CoastPlay,
-  })),
+const CoastPlay = fetched(() =>
+  loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => m.CoastPlay),
 );
 
 /** How many door-and-stair pills the prompt shows at once. Matches `MOST`. */
@@ -257,7 +282,6 @@ export function FlatGame({
   const playerIn = usePlayerIn(true);
   useEffect(() => (playerIn ? warmStreet() : undefined), [playerIn]);
   // Which thumb steers, from the player's own settings.
-  const stickSide = useProfile((s) => s.settings.stickSide);
 
   const place = usePlace((s) => s.place);
   const landing = usePlace((s) => s.landing);
@@ -275,11 +299,13 @@ export function FlatGame({
   const inFlat = place === HOME_UNIT;
   /* The night showcase (the 3am thief) owns the flat, the camera and the cast while it plays. */
   const showcaseOn = useShowcase((s) => s.run !== null) && inFlat;
-  const outside = place === SEED_DISTRICT;
+  const outside = sceneFor(place) === 'street';
+  const onGreen = sceneFor(place) === 'green';
   const inMend = place === HOSPITAL;
   const inOvernight = isOvernightPlace(place);
   const inAirport = place === AIRPORT;
   const inDeepEnd = place === DEEP_END_PLACE;
+  const inClose = place === LARKHILL_CLOSE;
   /* Pitch film 2 directs the roommates itself: no player of our own in its shots (dev only). */
   const filmShot = useMemo(() => pitch2ShotAsked() ?? worldShotAsked(), []);
   /* On holiday: a boarded flight to the coast flies in the cabin, then lands him at Gull Point. */
@@ -290,6 +316,8 @@ export function FlatGame({
   const trainPhase = useTrainRide((s) =>
     s.riding === null ? null : trainRideAt(s.seconds, s.riding.cruiseSeconds).phase,
   );
+  /** On the train or in the air: the place he left still counts as his, but its controls are not drawn. */
+  const carried = onTrain !== null || riding !== null;
   const seat = useMemo(() => (riding === null ? null : cabinSeatOf(riding)), [riding]);
   useEffect(() => {
     useCabinRide.getState().onTicket(useFlight.getState().ticket);
@@ -344,7 +372,10 @@ export function FlatGame({
 
   const obstacles = useMemo(() => buildObstacles(interior), [interior]);
 
-  const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
+  /* Opened again at home, his flat's day goes on from where he stood in it. */
+  const [spawn] = useState(() =>
+    inFlat ? { x: landing.x, z: landing.z } : (FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }),
+  );
   /*
    * Where the raccoon stands in the place being drawn: the landing whoever
    * put them here worked out.
@@ -355,24 +386,7 @@ export function FlatGame({
    * the map arrives at a different door on the same street, and forcing it
    * sent every street arrival to Number 14. (Lane J.)
    */
-  const here = landing;
-  /*
-   * Handed back from the night showcase: the player is where the thief
-   * ended, until the next crossing puts them somewhere else.
-   */
-  const resume = useShowcase((s) => s.resume);
-  const [resumed, setResumed] = useState<{ count: number; arrivals: number } | null>(null);
-  /* Only a new handback records where the arrivals stood; a crossing after it ends it. */
-  const arrivalsNow = useRef(arrivals);
-  arrivalsNow.current = arrivals;
-  useEffect(() => {
-    if (resume !== null) setResumed({ count: resume.count, arrivals: arrivalsNow.current });
-  }, [resume]);
-  const fromShowcase =
-    resume !== null && resumed?.count === resume.count && resumed.arrivals === arrivals;
-  const start: MoverState = fromShowcase
-    ? { x: resume.at[0], z: resume.at[1], facing: Math.PI, speed: 0 }
-    : { x: here.x, z: here.z, facing: here.facing, speed: 0 };
+  const { start, handback } = useWhereHeOpens();
 
   const game = useGame({
     spawn,
@@ -419,12 +433,15 @@ export function FlatGame({
           own,
           held,
           /* A knock is a walk to something he chose to use, like any other. */
-          approach: knock ?? (inFlat ? game.autoWalk() : null),
+          approach: knock ?? roomWalk() ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
-        if (held || drive.dropApproach) cancelKnock();
+        if (held || drive.dropApproach) {
+          cancelKnock();
+          leaveRoomThing();
+        }
         if (drive.dropApproach) game.cancelApproach();
         walkedByFlat.current = drive.driver === 'approach' && knock === null;
         driveNow.driver = drive.driver;
@@ -447,6 +464,12 @@ export function FlatGame({
   // The camera and the world tags read this every frame; it must not go
   // through React state.
   const focus = useRef<[number, number, number]>([start.x, CAMERA_AIM_HEIGHT, start.z]);
+  /* A new place, or a new spot in this one: the camera knows both before it draws (`openViewAt`). */
+  const opensAt = useRef(start);
+  opensAt.current = start;
+  useLayoutEffect(() => {
+    openViewAt(opensAt.current, focus.current);
+  }, [place, arrivals, handback]);
   /*
    * Where the raccoon is and how fast, for everything that listens rather
    * than draws: the footsteps, the room tone, and the reach test that offers
@@ -464,6 +487,7 @@ export function FlatGame({
   /* The chore's real body (`BODY_WORK`), phase by phase: one render per phase. */
   const actionClip = useGameStore((s) => s.action?.clip ?? null);
   const actionHeld = useGameStore((s) => s.action?.held ?? null);
+  const inHand = useGameStore((s) => s.inHand);
   /** The cushion the action in hand puts him on, when it is one you sit for. */
   const flatRest = useGameStore((s) => s.action?.rest ?? null);
   /* At the Mend the bed is the stay's, not the flat's: lying in bed one. */
@@ -489,11 +513,13 @@ export function FlatGame({
     [called],
   );
   const hotelAsleep = useStay((s) => s.asleep) && place === OVERNIGHT_ROOM_904;
+  /* In a chair in a public room (`world/room/roomThing.ts`). */
+  const roomSeat = useRoomKey((s) => s.rest);
   const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
   /* A pot on at the hob: his body cooks while the Larder's sheet counts it down. */
   const cooking = useKitchen((s) => s.cooking);
-  const playerAction = lying ? 'lie' : flatAction;
-  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
+  const playerAction = lying ? 'lie' : roomSeat !== null ? 'sit' : flatAction;
+  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : (roomSeat ?? flatRest);
   const playerGesture = useGameStore((s) => s.gesture);
   const playerFace = useGameStore((s) => s.expression);
   const onMove = useCallback(
@@ -514,6 +540,7 @@ export function FlatGame({
       perfStats.x = state.x;
       perfStats.z = state.z;
       game.onMove(state, walkedByFlat.current ? steppedSeconds : 0);
+      stepRoomWalk(state, steppedSeconds);
       walkedByFlat.current = false;
     },
     [game],
@@ -539,6 +566,8 @@ export function FlatGame({
     () => portals.filter((item) => item.portal.kind !== 'lift'),
     [portals],
   );
+  /** The pills in the thumb's column under the lift's own. */
+  const belowLift = Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1);
 
   /*
    * The counter the raccoon is standing at, and the panel it opens.
@@ -640,36 +669,24 @@ export function FlatGame({
     [buyAt],
   );
 
-  /** Taking a portal: the sound, then the store, which mounts the far side. */
+  /**
+   * Taking a portal: the sound, then the store, which mounts the far side.
+   * True once he is on his way; false when the door said no, and why is in
+   * the store for whoever asked to show.
+   */
   const onTake = useCallback(
-    (portal: PortalDef): void => {
+    (portal: PortalDef): boolean => {
       const { clock } = useGameStore.getState();
-      /*
-       * The Mend's door asks the stay first: an unpaid bill holds it, and a
-       * place in the queue is given up on the way out, out loud.
-       */
-      if (inMend) {
-        const leaving = useMend.getState().leave(simMinute(clock));
-        if (!leaving.ok) {
-          refuse(leaving.line);
-          return;
-        }
-        if (leaving.line !== '') pushToast(leaving.line, 'warning');
-      }
-      /*
-       * A hotel room's door asks the key card first: its own room, during
-       * the stay, and nothing else (`packages/sim/src/stay`). A refused card
-       * rattles the handle and says why; a live one lets the door open.
-       */
-      const keyed = OVERNIGHT_KEYED_DOORS[portal.id];
-      if (keyed !== undefined) {
-        const stays = useStay.getState();
-        const at = { day: clock.day, minuteOfDay: clock.minuteOfDay };
-        if (!stays.opens(keyed, at)) {
-          playSound('latch');
-          refuse(stays.live(at) === null ? OVERNIGHT_COPY.noStay : OVERNIGHT_COPY.noKey);
-          return;
-        }
+      const no = doorSaysNo(portal, {
+        inMend,
+        clock,
+        say: (line) => {
+          pushToast(line, 'warning');
+        },
+      });
+      if (no !== null) {
+        refuse(no);
+        return false;
       }
       if (portal.to === null) {
         /*
@@ -682,13 +699,13 @@ export function FlatGame({
          */
         const neighbour = neighbourAtDoor(portal.objectId);
         if (neighbour !== null) {
-          const line = knockLine(neighbour, clock.minuteOfDay / 60);
+          const line = knockLine(neighbour, useGameStore.getState().clock);
           const door = interior.objects.find((object) => object.id === portal.objectId);
           const spot = door === undefined ? null : knockSpot(door, characterId);
           if (spot === null) {
             playSound('knock');
             refuse(line);
-            return;
+            return false;
           }
           startKnock(
             spot,
@@ -699,13 +716,24 @@ export function FlatGame({
               refuse(line);
             },
           );
-          return;
+          return false;
         }
         // A shut door rattles; it does not beep.
         playSound('latch');
         take(portal, performance.now());
-        return;
+        return false;
       }
+      const cross = (): void => {
+        take(portal, performance.now(), landingFor(portal));
+      };
+      /* A friend's front door is knocked at, and opened by whoever lives there. */
+      const caller = {
+        who: characterId,
+        clock: () => useGameStore.getState().clock,
+        refuse,
+        enter: cross,
+      };
+      if (callOn(portal, interior, caller)) return true;
       // The crossing itself is heard in `PlaceTransition`: a door, a stair, a lift.
       /*
        * Where a crossing lands is `landingFor`'s business, street or not.
@@ -720,8 +748,9 @@ export function FlatGame({
        * the car moves and counts its floors first, and the crossing is taken
        * only when its doors open on the chosen floor (`OvernightLiftRide`).
        */
-      if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return;
-      take(portal, performance.now(), landingFor(portal));
+      if (portal.kind === 'lift' && useLiftRide.getState().begin(portal)) return true;
+      cross();
+      return true;
     },
     [take, refuse, inMend, pushToast, interior, characterId],
   );
@@ -749,16 +778,28 @@ export function FlatGame({
         data-worn={Object.values(outfit).join(' ')}
       >
         {onTrain !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <TrainRide characterId={characterId} worn={outfit} />
           </Suspense>
         ) : riding !== null && seat !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <CabinRide characterId={characterId} seat={seat} worn={outfit} />
           </Suspense>
         ) : away !== null ? (
-          <Suspense fallback={null}>
+          <Suspense key={tries} fallback={null}>
             <CoastPlay
+              characterId={characterId}
+              start={start}
+              arrivals={arrivals}
+              input={driver}
+              hours={sceneHour}
+              focusRef={focus}
+              motionRef={motion}
+            />
+          </Suspense>
+        ) : onGreen ? (
+          <Suspense key={tries} fallback={null}>
+            <GreenPlay
               characterId={characterId}
               start={start}
               arrivals={arrivals}
@@ -779,7 +820,11 @@ export function FlatGame({
               motionRef={motion}
             >
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               <PlayPresence motion={motion} projector />
+              <Suspense fallback={null}>
+                <GuideTrail />
+              </Suspense>
               <StoryArc from={motion} />
             </StreetScene>
           </Suspense>
@@ -791,30 +836,34 @@ export function FlatGame({
               interior={interior}
               extras={scenery}
               director={showcaseOn}
+              byClock={inFlat || interior.light !== undefined}
               {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
-              {...(inDeepEnd ? { outside: 'own' as const } : {})}
+              {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
             >
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
                 <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
-                  <LocalPlayer
-                    key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
-                    characterId={characterId}
-                    start={start}
-                    arrivals={arrivals}
-                    obstacles={walkable}
-                    input={driver}
-                    onMove={onMove}
-                    action={playerAction}
-                    rest={playerRest}
-                    gesture={playerGesture}
-                    expression={playerFace}
-                    worn={outfit}
-                    carrying={carrying}
-                    clip={cooking ? 'cook' : actionClip}
-                    held={actionHeld}
-                  />
+                  <LatePlayer>
+                    <LocalPlayer
+                      key={handback === null ? 'player' : `resume-${String(handback)}`}
+                      characterId={characterId}
+                      start={start}
+                      arrivals={arrivals}
+                      obstacles={walkable}
+                      input={driver}
+                      onMove={onMove}
+                      action={playerAction}
+                      rest={playerRest}
+                      gesture={playerGesture}
+                      expression={playerFace}
+                      worn={outfit}
+                      carrying={carrying}
+                      clip={cooking ? 'cook' : actionClip}
+                      held={actionHeld}
+                      inHand={inFlat ? inHand : null}
+                    />
+                  </LatePlayer>
                 </CharacterSunburn>
               ) : null}
               {showcaseOn ? (
@@ -836,6 +885,8 @@ export function FlatGame({
                   {/* The floor's own dirt, which the broom really moves (`clean/floorDirt.ts`). */}
                   {interior.id === FLAT_3B.id ? <FlatFloorCrumbs seed={FLOOR_SEED} /> : null}
                   {interior.id === FLAT_3B.id ? <FlatBreeze objects={interior.objects} /> : null}
+                  {/* Before the projector: the marks land in the picture he sees. */}
+                  <ChoiceFrame focusRef={focus} />
                   <TagProjector />
                   <PropAnimator objects={interior.objects} />
                   <FocusRing />
@@ -862,6 +913,7 @@ export function FlatGame({
             */}
               <AdaptiveQuality />
               <WorldWarmUp key={place} />
+              <RestWhenCovered />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so
               the flat — which is the game the founder tests — had silent floors
@@ -876,7 +928,7 @@ export function FlatGame({
               ) : inOvernight ? (
                 <>
                   {/* The Overnight's staff and the guests the hour puts there. */}
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<PlaceComing />}>
                     <OvernightPeople place={place} />
                     <OvernightPlanting place={place} />
                   </Suspense>
@@ -885,20 +937,26 @@ export function FlatGame({
               ) : (
                 <>
                   {commerceLight === undefined ? null : (
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <CommercePlace place={place} hour={commerceLight} />
                     </Suspense>
                   )}
                   {inDeepEnd ? (
                     /* The club draws its own hall, light and crowd, centred on its plan. */
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<PlaceComing />}>
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
-                        <DeepEndHall open />
+                        <DeepEndHall music />
                       </group>
                     </Suspense>
                   ) : null}
-                  {inAirport ? (
+                  {inClose ? (
+                    /* Fern Close draws its own lane, homes, light and sky, on the plan a body walks. */
                     <Suspense fallback={null}>
+                      <FernClosePlace focusRef={focus} />
+                    </Suspense>
+                  ) : null}
+                  {inAirport ? (
+                    <Suspense fallback={<PlaceComing />}>
                       <PlacePeople crowd={AIRPORT_CROWD} />
                       <KerbTravellers />
                       <FlightBoards minute={airportMinute} />
@@ -908,15 +966,17 @@ export function FlatGame({
                   ) : null}
                   <DeskKiosks place={place} />
                   <LandlordPeople place={place} />
+                  <HostAtHome key={arrivals} place={place} visitor={motion} />
                   <RoomTone motion={motion} />
                 </>
               )}
               <PlayPresence motion={motion} projector={!inFlat} />
+              {inFlat ? null : <RoomLine motion={motion} />}
               <FilmSlot stage="airport" />
             </HouseScene>
           </DressLate.Provider>
         )}
-        {inFlat ? (
+        {inFlat && !carried ? (
           <>
             <ActionFeedback />
             <DevicePanel game={game} />
@@ -954,44 +1014,50 @@ export function FlatGame({
         wants the brake under their thumb instead. Lane W's drive cluster
         takes that corner while they are driving.
       */}
-        {driving || showcaseOn ? null : (
-          <Live>
-            {(clock) => (
-              <WayOut
-                place={place}
-                portals={walkThrough}
-                hour={clock.minuteOfDay / 60}
-                extras={placed}
-                block={levelOf(place) !== null}
-                onTake={onTake}
-              />
-            )}
-          </Live>
+        {driving || carried || showcaseOn ? null : (
+          <WayOut
+            place={place}
+            portals={walkThrough}
+            extras={placed}
+            block={levelOf(place) !== null}
+            onTake={onTake}
+          />
         )}
         <LiftPanel
           place={place}
           portals={liftPortals}
-          below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
+          below={belowLift}
           busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
+        {isPublicPlace(place) && interiorAt(place) !== null && away === null ? (
+          <RoomKey
+            key={place}
+            room={interior}
+            obstacles={obstacles}
+            at={motion}
+            /* With two pills or more under the lift's there is room for it under the lift too. */
+            overLift={liftPortals.length > 0 && belowLift < 2}
+            enabled={crossing === null && !liftRiding && !driving && !carried && !lying}
+          />
+        ) : null}
         <OvernightLiftRide
           onArrive={(portal) => {
             /* The ride was the wait; stepping out is a door's beat. */
             take({ ...portal, seconds: PORTAL_TIMING.door }, performance.now(), landingFor(portal));
           }}
         />
-        {atCounter === null && !driving ? (
+        {atCounter === null && !driving && !carried ? (
           <Live>
             {(clock) => <CounterPrompt venue={counter} clock={clock} onOpen={openCounter} />}
           </Live>
         ) : null}
-        {ordering === null && !driving ? (
+        {ordering === null && !driving && !carried ? (
           <Live>
             {(clock) => <OrderPrompt slot={orderCounter} clock={clock} onOpen={setOrdering} />}
           </Live>
         ) : null}
-        {inMend && !driving ? (
+        {inMend && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock, needs) => (
@@ -1006,7 +1072,7 @@ export function FlatGame({
             </Live>
           </Suspense>
         ) : null}
-        {!driving ? (
+        {!driving && !carried ? (
           <Live>
             {(clock, needs) => (
               <ActivityDesk
@@ -1021,14 +1087,14 @@ export function FlatGame({
             )}
           </Live>
         ) : null}
-        {inAirport && !driving && riding === null ? (
+        {inAirport && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock) => <AirportVisit at={motion} clock={clock} coinsMinor={coinsMinor} />}
             </Live>
           </Suspense>
         ) : null}
-        {inOvernight && !driving ? (
+        {inOvernight && !driving && !carried ? (
           <Suspense fallback={null}>
             <Live>
               {(clock) => (
@@ -1068,14 +1134,18 @@ export function FlatGame({
             />
           )}
         </Live>
-        {/* Seated on a flight there is nowhere to walk. */}
-        {showcaseOn || riding !== null ? null : (
-          <Joystick onChange={input.setStick} side={stickSide} />
-        )}
+        {/* On a train or a flight there is nowhere to walk. */}
+        {showcaseOn || carried ? null : <Joystick onChange={input.setStick} />}
         {inFlat ? <ShowcaseOverlay /> : null}
         <PlayNetBar selfAt={focus} />
         <ContextTheme />
-        {inFlat ? (
+        <StickFlag />
+        {carried ? null : (
+          <Suspense fallback={null}>
+            <GuideCorner motion={motion} />
+          </Suspense>
+        )}
+        {inFlat && !carried ? (
           <Hud game={game} {...(onSettings === undefined ? {} : { onSettings })} />
         ) : (
           <StreetHud />

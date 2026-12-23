@@ -11,7 +11,6 @@ import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { Crowd } from '../../life/Crowd.tsx';
 import { isDark } from '../harbour/harbourLayout.ts';
 import { BoatBody } from './BoatBody.tsx';
-import type { BoatMaterials } from './boatMaterials.ts';
 import { YachtSaloon } from './YachtSaloon.tsx';
 import { yachtLayout, yachtParts, yachtSpec, type YachtLayout } from './yachtKit.ts';
 
@@ -25,6 +24,8 @@ interface Aboard {
   /** Radians from the bow, anticlockwise seen from above (pi/2 faces -z, to port). */
   readonly look: number;
   readonly seat: number | null;
+  /** On the sunpad, with their legs up on it. */
+  readonly along?: true;
 }
 
 function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboard[] {
@@ -32,11 +33,11 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
   const deck = design.freeboard;
   const aft = -0.47 * L + 0.6;
   const crew: Aboard[] = [
-    /* Drinks on the aft sofa, looking forward over the table. */
-    { x: aft, y: deck, z: 0.75, look: 0, seat: 0.45 },
-    { x: aft, y: deck, z: -0.75, look: 0, seat: 0.45 },
+    /* Drinks on the aft sofa, up at its front edge so their shins come down before it. */
+    { x: aft + 0.2, y: deck, z: 0.75, look: 0, seat: 0.48 },
+    { x: aft + 0.2, y: deck, z: -0.75, look: 0, seat: 0.48 },
     /* Sunbathing on the bow pad. */
-    { x: layout.sunpad.x, y: deck, z: 0.6, look: Math.PI, seat: 0.42 },
+    { x: layout.sunpad.x, y: deck, z: 0.6, look: Math.PI, seat: 0.45, along: true },
   ];
   if (hero) {
     const s = layout.saloon;
@@ -44,8 +45,8 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
     const len = s.toX - s.fromX;
     crew.push(
       /* A couple on the saloon sofa, and one at the galley. */
-      { x: mid - len * 0.2, y: s.floorY, z: s.halfWidth - 0.5, look: Math.PI / 2, seat: 0.44 },
-      { x: mid - len * 0.04, y: s.floorY, z: s.halfWidth - 0.5, look: Math.PI / 2, seat: 0.44 },
+      { x: mid - len * 0.2, y: s.floorY, z: s.halfWidth - 0.7, look: Math.PI / 2, seat: 0.44 },
+      { x: mid - len * 0.04, y: s.floorY, z: s.halfWidth - 0.7, look: Math.PI / 2, seat: 0.44 },
       { x: mid + len * 0.18, y: s.floorY, z: -s.halfWidth + 1.05, look: Math.PI / 2, seat: null },
     );
   } else {
@@ -61,13 +62,11 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
 export function Yachts({
   level,
   night,
-  materials,
   viewerRef,
   rolesRef,
 }: {
   readonly level: number;
   readonly night: number;
-  readonly materials: BoatMaterials;
   readonly viewerRef: { readonly current: { readonly x: number; readonly z: number } };
   readonly rolesRef: { readonly current: ReadonlyMap<string, string> };
 }): React.JSX.Element {
@@ -113,6 +112,7 @@ export function Yachts({
           look,
           workwear: null,
           seatY: a.seat,
+          ...(a.along === true ? { legsAlong: true as const } : {}),
           reason: null,
           floorY: level + a.y,
         });
@@ -131,7 +131,6 @@ export function Yachts({
           <group key={berth.name} position={[berth.x, level, berth.z]} rotation-y={berth.yaw}>
             <BoatBody
               parts={parts}
-              materials={materials}
               paint={{ hull: design.hull, canvas: CUSHION, accent: dark ? '#c9a45c' : '#2a5a8a' }}
               spec={yachtSpec(design)}
               plate={{

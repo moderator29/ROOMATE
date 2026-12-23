@@ -3,8 +3,12 @@ import type { ReactNode } from 'react';
 import { Sparkles, X } from './icons/index.ts';
 import { cx } from './cx.ts';
 import { tap } from './haptics.ts';
+import { usePresence } from './usePresence.ts';
 import { vars } from './style.ts';
 import styles from './RadialMenu.module.css';
+
+/** Must match `--motion-exit`, which the pills' way out runs on. */
+const EXIT_MS = 180;
 
 export interface RadialAction {
   readonly id: string;
@@ -22,11 +26,14 @@ export interface RadialMenuProps {
   readonly arcFrom?: number;
   readonly arcTo?: number;
   /**
-   * Stack the pills straight up from the centre, this many pixels apart,
-   * instead of fanning them. For a key standing on the bottom edge, where an
-   * arc squeezes its top pills onto each other.
+   * Stack them as one tidy column over the centre, this many pixels apart,
+   * instead of fanning them: all one width, along the edge the key is on
+   * (`--column-edge` is how far that edge is from the centre). For a key in
+   * a corner, where an arc squeezes its top pills onto each other.
    */
   readonly column?: number;
+  /** As many as stand over each other; the rest start a second column beside it. */
+  readonly rows?: number;
   readonly centreIcon?: ReactNode;
   readonly centreLabel?: string;
   /**
@@ -49,12 +56,14 @@ export function RadialMenu({
   arcFrom = 164,
   arcTo = 16,
   column,
+  rows = Number.POSITIVE_INFINITY,
   centreIcon,
   centreLabel = 'Actions',
   centreTone = 'gold',
   testId,
 }: RadialMenuProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
+  const { mounted } = usePresence(open, EXIT_MS);
   const last = Math.max(1, actions.length - 1);
 
   // Escape closes the wheel, the same key that closes the sheet and the modal.
@@ -70,7 +79,10 @@ export function RadialMenu({
   }, [open]);
 
   return (
-    <div className={cx(styles.wheel, open && styles.open)} data-testid={testId}>
+    <div
+      className={cx(styles.wheel, open && styles.open, column !== undefined && styles.column)}
+      data-testid={testId}
+    >
       {open ? (
         <div
           className={styles.scrim}
@@ -81,21 +93,27 @@ export function RadialMenu({
         />
       ) : null}
 
-      {open
+      {open || mounted
         ? actions.map((action, index) => {
             const degrees = arcFrom + ((arcTo - arcFrom) * index) / last;
             const radians = (degrees * Math.PI) / 180;
-            const x = column === undefined ? Math.cos(radians) * radius : 0;
-            const y = column === undefined ? -Math.sin(radians) * radius : -(index + 1) * column;
+            const x = Math.cos(radians) * radius;
+            const y =
+              column === undefined
+                ? -Math.sin(radians) * radius
+                : -((index % rows) + 1) * column - 8;
             return (
               <button
                 key={action.id}
                 type="button"
                 className={styles.item}
                 disabled={action.disabled ?? false}
+                data-leaving={open ? undefined : ''}
+                inert={!open}
                 style={vars({
                   '--x': `${x.toFixed(1)}px`,
                   '--y': `${y.toFixed(1)}px`,
+                  '--beside': String(Math.floor(index / rows)),
                   '--i': String(index),
                 })}
                 onClick={() => {

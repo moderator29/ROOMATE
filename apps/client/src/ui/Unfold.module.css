@@ -1,0 +1,70 @@
+/* The motion of `Unfold.tsx`, on the family's enter and exit. */
+
+.unfold {
+  transform-origin: 50% 0;
+  animation: unfold var(--motion-enter) var(--ease-enter) backwards;
+}
+
+.unfold[data-from='below'] {
+  transform-origin: 50% 100%;
+}
+
+.unfold[data-leaving] {
+  animation: fold var(--motion-exit) var(--ease-exit) forwards;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.94, 0.86);
+  }
+}
+
+@keyframes fold {
+  to {
+    opacity: 0;
+    transform: scale(0.96, 0.9);
+  }
+}
+
+/* The plate grows with it. One child, cut at the edge while it does. */
+.unfold[data-from='within'] {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation-name: grow;
+}
+
+.unfold[data-from='within'][data-leaving] {
+  grid-template-rows: 0fr;
+  animation-name: shrink;
+}
+
+.unfold[data-from='within'] > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes grow {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes shrink {
+  from {
+    grid-template-rows: 1fr;
+  }
+
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unfold,
+  .unfold[data-leaving] {
+    animation: none;
+  }
+}

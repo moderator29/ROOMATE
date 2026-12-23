@@ -1,9 +1,6 @@
 /**
- * The chat: a side sheet, never a bottom one.
- *
- * `CLAUDE.md` §3 — a phone on its side is 390 pixels tall and a sheet that
- * rose from the bottom would eat the whole game. The kit's `Sheet` is a side
- * panel on every screen the game is played on. Two views inside it, talking
+ * The chat, in the kit's `Sheet`: from the bottom edge held upright, at the
+ * side on a wider window. Two views inside it, talking
  * and safety, and a third that stands in for talking while one person's
  * options are open.
  */

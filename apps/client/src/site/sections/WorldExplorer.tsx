@@ -262,7 +262,7 @@ export function WorldExplorer(): React.JSX.Element {
                 <p>{spot.line}</p>
                 <p className={styles.things}>{spot.things.join('. ')}.</p>
                 {spot.status === 'available' ? (
-                  <PlayKey label={WORLD.explore} size="compact" />
+                  <PlayKey label={WORLD.explore} size="compact" tone="ink" />
                 ) : (
                   <p className={styles.building}>{WORLD.building}</p>
                 )}

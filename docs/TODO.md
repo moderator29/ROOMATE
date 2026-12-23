@@ -4,13 +4,55 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `t22-world` (23 December): the homes and the public rooms.
+
+- [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.
+- [x] Two of 3B's doors were blocked by the bed and a plant; a test holds every door clear
+- [x] Every door of every home a metre clear past its frame and its open leaf (`DOORWAY_M`)
+- [ ] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa
+- [ ] The ways still under their numbers (`WAYS`, `tools/rooms/measure-ways.ts`), Number 14's stairs, the Mend's queue, 84 dead ends
+- [ ] The five places, Keyhole first
+
+Lane `d21-upright` (23 December): cards and the hands that walk.
+
+- [x] No card opens on a walking thumb or a held key; what is still held walks on when it goes (`apps/client/src/input/walking.ts`)
+- [ ] The same for a gamepad: `heldToWalk('pad', ...)` from its stick, let go when the pad is unplugged, taken up when a card has gone
+      Lane `d22-still` (23 December): nothing built or sent in one lump while he walks. Check: `pnpm perf:walk --place <flat|row|shop|lobby|airport|beach>` (no shader after the door, 6 MB a frame at most).
+
+- [x] A passer-by is never drawn in his file's own material: one shader and a 4.2 MB picture less for each new kind (`CrowdNear.tsx`)
+- [x] Still shadows have every shader before the door opens (`StillShadows.ts`); Market Row went from 3 shaders after the door to 0 in a 64 s walk
+- [ ] First next: the towers' glass when the sky changes with the hour (`world/city/cityReflection.ts`). Measured 58 s into a walk on Market Row: 8.4 MB of sky sent, 13 MB with the rest of that frame, 2 shaders built, six views of the city drawn in one frame. One view a frame, the sky sent in a frame of its own and smaller, one kept filter (`prefilter.ts`) in place of a new one each time
+- [ ] The market hall: one shadow shader half a second after the door (`HouseShaders`' own, in the lamp's bake), and a passer-by's far level whose shader is let go with its last wearer and built again for the next
+- [ ] The Green Crate, the hotel lobby and the beach walked again after these cures; the Glasshouse's 8.7 MB frame on the first steps; the airport's many frames of 6 to 8 MB
+- [ ] The first load: what the first room does not need, out of the ten largest script files
+
+Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
+
+- [x] Audit of the 354 non-food, non-worn things by category, with route and order
+- [x] The goods kit: forms (lathe, bevelled block, rod, cut plate, pillow, leaf, wrapped label), a label sheet, tones, a measured registry, tests
+- [x] First proof: one bay, 28 facings of 32 distinct goods, old shelf beside new at 390x844 (scored 7.5 by the lane; waiting for the coordinator's ruling before the roll-out)
+- [x] Roll-out: 311 goods, every one looked at in the game's renderer near and far; 308 fit to sell, 3 held back with reasons
+- [x] Every good checked for loose pieces, buried labels and unreadable ink (`goods.sound.test.ts`)
+- [x] Ten named bays (`goodsBays.ts`); a shop's bays joined into five draw calls (`GoodsBays.tsx`)
+- [x] Goods load with the shop, behind its door; guarded
+- [x] Where a paw takes each good and its solid, measured from the model
+- [ ] Commerce sells them: `hasArt` ends `fitToSell(itemId) || hasGoodsModel(itemId)`, thumbnails fetch the goods' chunk (steps in `docs/team/handoff/d22-goods.md`)
+- [ ] The bay to 8: dark back, dark ticket rail, strip light under each shelf, one thing that moves
+- [ ] The mall and Market Row take named bays; the Green Crate once its till sells what a bay shows
+- [ ] A bay near him in full and the rest of the shop light, chosen as he walks
+- [ ] The paw builders joined up once `d22-everyday` is on the base; tools off their shop cards; a two-paw builder
+
 Priority A, the core experience:
 
 - [ ] `motion` (B): action audit with frame sequences; locomotion blending, starts, stops, turns, no foot slide; gait and idle life per personality; one action system for every object; sleep that looks like a person sleeping; sitting per furniture; chores that look like the chore
   - [x] Audit with pictures of sleep before and after (`docs/team/motion-audit.md`, on the lane)
   - [x] A standing clip of his own for each of the cast (`adcd813c`, on the lane)
   - [ ] Sleep: rebuilt in beats with the bed's own duvet (`84c6dd29`, on the lane); waiting to be accepted and merged (ledger A-024)
-  - [ ] Next, none started: walking without foot slide, starts, stops and turns (A-026, A-028); a gait per raccoon (A-027); chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
+  - [x] On `d22-walk`, not merged: walk-to reaches everything on the grid; feet held; weight in starts, stops and turns (A-026, A-028); a manner per raccoon (A-027); a notice queue; passing close; the body for heavy carrying
+  - [x] What he picks up stays in his paw while he walks (`TAKEN_ALONG`): the bin bag to the front door, a mug to the sink. Placeholder: put down early it eases away and leaves nothing on the floor, and only the player keeps things yet, not the roommates.
+  - [x] Kerbs, front steps, shadow discs on their owner's own ground (`marketRowGround`); a raccoon put somewhere new lets go of his feet at once (`walk/placed.ts`).
+  - [ ] Two-paw things (everyday's tray): arm swing off, set after the life layer. Tower Quay kerbs: no walkable scene to check them in yet.
+  - [ ] Next, none started: walk to stand onto `standClipFor` once motion's branch and the walk meet; chores (A-029); one action system that sends `claim` and `release` (A-030); sitting poses per seat (A-025); faces (A-032)
 - [ ] `controls` (B): the "moves by itself" report traced and fixed with tests; camera framing and distance per device; zoom; interior and exterior transitions; wall and roof fading
   - [x] "Moves by itself": ten causes fixed, on the base (`docs/team/controls-report.md`, `tests/e2e/controls-rest.spec.ts`, merge `2ab06c3b`)
   - [x] Gamepad and keyboard as first-class devices (`apps/client/src/input/gamepad.ts`)
@@ -96,6 +138,7 @@ The site and the standing review:
   - [ ] The flat's rooms rebuilt: bigger, different rooms, quality furnishings; no room anywhere left at the look he scored 1.2 (A-188, A-189)
   - [ ] Roads, malls, the train and the beach from his 2 to 8 or 9 (A-190)
   - [ ] Legs on the sofa as he pictured them (A-177); everyday actions with real hands, drinking from a bottle (A-182)
+    - Drinking, a mug, a sandwich and led kitchen tools are done; the two-paw tray, the step stool and the rest are open, with next steps, in `docs/team/handoff/everyday.md` (22 December).
   - [ ] A written plan for a world of thousands of places, each area with its own look (A-180, A-181)
   - [ ] Driving from inside the car (A-184); the car bug he sent (A-185)
   - [ ] An answer to "is this character too big" (A-178) and to "any questions for me" (A-175)
@@ -112,11 +155,77 @@ Paused or waiting on the founder:
 Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
 
 - [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
-- [ ] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] Kit parts with ROOMATE in them: `Portrait`, `Thumb`, `DayBar`, `Earned`; rows without tiles; raccoon empty states; prices in full
+- [x] The cast under light: rig and grade measured against the sheets for Boss, Bill-Payer, Freeloader (`SYSTEM.md` section 9)
+- [x] Token remap proposal on branch `t22-design-remap` with twelve before and after pairs
+- [ ] The stage's faces: eyes that read through the glasses, measured against the sheets
+- [ ] The other six of the cast measured and graded; portraits re-rendered
+- [ ] The same three raccoons shot in the flat before and after the grade, with patch numbers
+- [ ] Kit tests: arrow keys in `Tabs` and `Segmented`, the `Sheet` focus trap; motion shown as frame sequences; first load measured with the font
 - [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
 - [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
-- [ ] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
-- [ ] `docs/refs/library/`: reference library, one section per lane
+- [x] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [x] `docs/refs/library/`: reference library started, one section per lane (world and commerce sections are theirs to fill)
+- [ ] The menu shell regrouped to five places, Den and profile merged into Me (after the first journey; agree with the HUD lane)
+- [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
+- [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
+
+# WORLD (lane `t22-world`, from 22 December 2026)
+
+Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. Audit: `docs/team/world-audit.md`.
+
+- [ ] Loft 3B, the rebuilt home (`docs/design/LOFT-3B-PLAN.md`)
+  - [x] The kit: wall treatments per room, ceiling per interior, lamps by the hour, rooms drawn only in view
+  - [x] The living room's first view (6.5 from the lead and the coordinator), then reframed: two storeys, gallery, street outside, real fire, quiet rug (`docs/screens/t22-world/loft/`)
+  - [x] Three places in the living room: fire and sofa, puzzle table, games corner under a clock that tells the game's time; coats, mirror and bicycle in the hall; proof through the game's own camera at 20 percent
+  - [x] The kitchen's first view: range, hood, sink and washing-up, island, floor, clock (`docs/screens/t22-world/loft/kitchen-*`)
+  - [ ] The rest of the kitchen, to the reach rules in the plan (0.60 m tops, 0.08 m from the edge, a place for the step stool)
+  - [ ] Swap `outdoorHour` for the shared winter clock when it is on the base, and `LOFT_CUT` for lane bodies' table
+  - [ ] A stair and a second floor in the sim, so the gallery can be walked (needs a ruling)
+  - [ ] The rest of the living room (south and east sides), then the kitchen under the cooker rule, on the lead's word
+  - [ ] The leaning sofa pose from `t22-motion`; the seat figures from `REST` when `d21-bodies` lands
+- [x] Audit of the street, homes, shops and the flat, with pictures (`docs/screens/t22-world/audit/`)
+- [x] Prop builder: turned, bent and eased shapes; a triangle ceiling for the flat
+- [x] Flat 3B close-range props rebuilt: coat stand, stools, pouf, WC, basin, desk, mug, bottle
+- [x] TV shows the game's own footage
+- [x] Flat 3B: the horizon outside the windows is a baked still of our own lane, four lights of the day (not yet proved at the play camera)
+- [ ] Flat 3B: the near layer under the windows (the street three storeys down, in place of the slab and boxes)
+- [x] Flat 3B: wall art from the game's own places in place of the print models
+- [x] Flat 3B: glazing clear enough to see the street through; the baked lane in the windows (dev-camera pictures)
+- [x] Beds built with the duvet as a named node (`duvet`, `duvet-left`, `duvet-right`)
+- [ ] Shop furniture, the eight cheapest first (laundry basket, footstool, side table, dining chair, bar stool, folding table and the next two), then the rest of the 28 on sale
+- [ ] TV glow on the wall at night (needs a soft-edged decal)
+- [ ] Rides declared as data (`docs/team/rides-answer.md`), if the lead schedules it
+- [ ] Fern Close under the outdoor budget: tile the lane's merged homes by lot, chunk the trees, cull by distance
+- [x] Lane harness: the game's own sky by day in place of the photographed one (not yet pictured)
+- [ ] Flat 3B: slippers, baskets, laptop, books, bin bag, fan, air conditioners, curtains, pinboards; candle, alarm clock and dumbbell as themselves
+- [ ] Flat 3B: small props wait for the modelled piece under them
+- [ ] Doors: panelled leaf, frame, lever (after `bodies` merges `AutoDoors.tsx`)
+- [ ] Fern Close in the game: the bungalow whole (plot, exterior, real door, furnished rooms)
+- [ ] The duplex, the same way
+- [ ] Market Row: modelled street kit in place of box furniture; the avenue's shop identities
+- [ ] The map screen and layout
+- [ ] The airport: check-in, security, gate, seats, people
+
+# DESIGN LANE `t22-design` (from 22 December 2026)
+
+Brief: the shared look, then the first journey. Rule: `docs/design/SYSTEM.md`. Recommendations: `docs/recommendations/t22-design.md`.
+
+- [x] Milestone 1: tokens (`styles/system.css`), kit (`apps/client/src/kit/`), `SYSTEM.md`, dev gallery, `oneLook` guard, pictures in `docs/screens/t22-design/kit/`
+- [x] `RaccoonStage`: the real model, lit and posed, one canvas, never an empty box; handed to commerce
+- [x] Kit parts with ROOMATE in them: `Portrait`, `Thumb`, `DayBar`, `Earned`; rows without tiles; raccoon empty states; prices in full
+- [x] The cast under light: rig and grade measured against the sheets for Boss, Bill-Payer, Freeloader (`SYSTEM.md` section 9)
+- [x] Token remap proposal on branch `t22-design-remap` with twelve before and after pairs
+- [ ] The stage's faces: eyes that read through the glasses, measured against the sheets
+- [ ] The other six of the cast measured and graded; portraits re-rendered
+- [ ] The same three raccoons shot in the flat before and after the grade, with patch numbers
+- [ ] Kit tests: arrow keys in `Tabs` and `Segmented`, the `Sheet` focus trap; motion shown as frame sequences; first load measured with the font
+- [ ] Before pictures of loading, title, sign-in, character creation, first flat (`docs/screens/t22-design/before/`)
+- [ ] First journey rebuilt on the kit: loading, title, sign-in, character creation, first entry to the flat
+- [x] `docs/design/JOURNEYS.md`: first open to first night, buying and wearing, going outside, returning next day; five-place navigation; Den and profile merged
+- [x] `docs/refs/library/`: reference library started, one section per lane (world and commerce sections are theirs to fill)
+- [ ] The menu shell regrouped to five places, Den and profile merged into Me (after the first journey; agree with the HUD lane)
 - [ ] Sweep: pause, settings, dialogs, toasts onto the kit (agree with the HUD lane first)
 - [ ] Older `ui/` kit, `--c-*` tokens, Baloo 2 and Nunito deleted when the last screen has moved
 

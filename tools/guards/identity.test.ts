@@ -140,11 +140,23 @@ describe('one motion language', () => {
     const root = css.slice(0, css.indexOf('@media'));
     const tokens = [...root.matchAll(/(--motion-[\w-]+):/g)].map((m) => m[1]);
     expect(tokens.length).toBeGreaterThanOrEqual(6);
-    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    const attribute = css.slice(css.indexOf("html[data-motion='reduced']"));
+    /* A token that is the kit's under another name collapses where the kit's does. */
+    const kit = read(join(CLIENT, 'styles/system.css'));
+    const collapses = (sheet: string, token: string): void => {
+      for (const marker of [
+        '@media (prefers-reduced-motion: reduce)',
+        "html[data-motion='reduced']",
+      ]) {
+        const from = sheet.indexOf(marker);
+        expect(sheet.slice(from, sheet.indexOf('\n}\n', from)), `${token} in ${marker}`).toContain(
+          `${token}: 0ms`,
+        );
+      }
+    };
     for (const token of tokens) {
-      expect(reduced).toContain(`${token ?? ''}: 0ms`);
-      expect(attribute).toContain(`${token ?? ''}: 0ms`);
+      const alias = new RegExp(`${token ?? ''}: var\\((--rm-dur-[\\w-]+)\\)`).exec(root)?.[1];
+      if (alias === undefined) collapses(css, token ?? '');
+      else collapses(kit, alias);
     }
   });
 });

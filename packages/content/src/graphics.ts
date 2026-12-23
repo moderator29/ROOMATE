@@ -101,7 +101,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 4,
     vehicleDetail: 0.35,
     towerReliefM: 120,
-    crowdLiteM: 24,
+    crowdLiteM: 20,
   },
   mid: {
     shadows: true,
@@ -119,7 +119,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 8,
     vehicleDetail: 0.55,
     towerReliefM: 200,
-    crowdLiteM: 30,
+    crowdLiteM: 20,
   },
   high: {
     shadows: true,
@@ -137,7 +137,7 @@ export const GRAPHICS_TIERS: Readonly<Record<GraphicsTier, TierSettings>> = {
     crowdNear: 16,
     vehicleDetail: 1,
     towerReliefM: Infinity,
-    crowdLiteM: 46,
+    crowdLiteM: 30,
   },
 };
 
@@ -233,6 +233,13 @@ export const POST_FX = {
   aoColour: '#1a1a2a',
   /** Bloom only on what is really bright: lamps, lit signs, tail lights. */
   bloomThreshold: 0.92,
+  /**
+   * Out of doors by day it starts higher: this many times the light a white
+   * thing gives back in full sun. At 0.92 all the snow in the picture was a
+   * lamp, and its glow lay over the street like a veil (the square, 23
+   * December: snow measured 1.6, its brightest pixel 2.09).
+   */
+  bloomOverSunlitWhite: 1.45,
   bloomIntensity: 0.55,
   bloomSmoothing: 0.3,
   /** The grade: a touch of contrast and warmth, never a filter. */

@@ -522,7 +522,7 @@ export function JumpScene({
   readonly characterId: CharacterId;
 }): React.JSX.Element {
   const holder = useRef<Group>(null);
-  const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: 'sit' });
+  const motion = useRef<Motion>({ x: 0, z: 0, facing: 0, speed: 0, action: 'sit', aboard: true });
   const planeRef = useRef<Group>(null);
   const canopyRef = useRef<Group>(null);
   const opened = useRef(0);

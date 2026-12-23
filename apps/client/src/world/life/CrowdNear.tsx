@@ -14,8 +14,8 @@
  * on drawing that person, so nobody blinks out while a file loads.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { use, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
   AnimationMixer,
@@ -25,6 +25,8 @@ import {
   MeshLambertMaterial,
   type AnimationAction,
   type Group,
+  type Material,
+  type Object3D,
   Quaternion,
   Vector3,
 } from 'three';
@@ -33,8 +35,10 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BODY_FEEL,
   CROWD,
-  CROWD_MODEL_SPECIES,
+  CROWD_LOD_BANDS,
+  CROWD_LOD_WORTH_FETCHING,
   FACE_RIGS,
+  GATE_TIER,
   MOVEMENT,
   LOOK_SCALE,
   PASTIMES,
@@ -52,12 +56,14 @@ import {
   resolveLifeRig,
   type LifeRig,
 } from '../../scene/motionLife.ts';
+import { applyFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 import { useCharacterLods } from '../../perf/characterLod.ts';
+import { bodyReady } from '../../scene/bodyReady.ts';
 import { FurDriver, installFur, type FurUniforms } from '../../scene/furLife.ts';
 import { installFace, type FaceSlots } from '../../scene/face/faceMesh.ts';
 import { FaceDriver } from '../../scene/face/faceDriver.ts';
@@ -69,13 +75,14 @@ export interface NearSlot {
   model: CrowdModelId;
   x: number;
   y: number;
+  /** What is under his feet: `y` is lower than it when he sits on something low. */
+  floorY: number;
   z: number;
   facing: number;
   speed: number;
   activity: CrowdActivity;
   /** Metres, soles to crown. */
   height: number;
-  girth: number;
   /** A child: drawn with a child's proportions (`youngBody.ts`). */
   young: boolean;
   tint: Color;
@@ -97,6 +104,21 @@ interface CrowdNearProps {
   readonly model: CrowdModelId;
   readonly index: number;
   readonly near: NearCrowd;
+}
+
+/** How far up a body its chest is, as a share of its height. */
+const CHEST = 0.5;
+const chest = new Vector3();
+
+/** Everything a slot's body is wearing, its far levels' copies too. */
+function worn(scene: Object3D): readonly Material[] {
+  const found = new Set<Material>();
+  scene.traverse((child) => {
+    if (!(child instanceof Mesh)) return;
+    const material: Material | Material[] = (child as Mesh).material;
+    for (const one of Array.isArray(material) ? material : [material]) found.add(one);
+  });
+  return [...found];
 }
 
 /** Scratch for the seated legs: which way the body faces. */
@@ -125,6 +147,9 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
+  /** How solid the slot is drawn (`scene/nearFade.ts`). */
+  const solid = useRef(1);
+  const camera = useThree((state) => state.camera);
   const still = useRef(1);
   const sat = useRef(0);
   /* The tail and ears (`furLife.ts`), on this slot's own material. */
@@ -140,16 +165,20 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const laughs = useRef(0);
   const lastTalk = useRef<NearSlot['talk']>(null);
 
-  useEffect(() => {
+  /* Their skin is got ready between frames, not on the one they step up in. */
+  use(bodyReady(gltf.scene, 'passerby'));
+
+  /*
+   * Dressed before a frame can be drawn: a moment later and he was drawn once
+   * in his file's own material, a shader and four megabytes nobody wears.
+   */
+  useLayoutEffect(() => {
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
       child.material = material;
       child.frustumCulled = false;
     });
-    /* Townsfolk have no tail, and their hair is not ears. */
-    fur.current =
-      CROWD_MODEL_SPECIES[model] === 'raccoon' ? installFur(scene, `crowd-${model}`) : null;
-    /* Townsfolk models are not characters, and have no face rig. */
+    fur.current = installFur(scene);
     const rig = Object.entries(FACE_RIGS).find(([id]) => id === model)?.[1];
     face.current = rig === undefined ? null : installFace(scene, rig, `crowd-${model}`);
     faceDriver.current =
@@ -167,7 +196,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   }, [scene, material, mixer, near, index, model]);
 
   /* Far levels on this person's own bones (`perf/characterLod.ts`), wearing copies of the material above. */
-  useCharacterLods(scene, nearUrl(model), material);
+  useCharacterLods(
+    scene,
+    nearUrl(model),
+    material,
+    CROWD_LOD_BANDS[GATE_TIER],
+    CROWD_LOD_WORTH_FETCHING,
+  );
 
   useFrame((_, delta) => {
     const group = outer.current;
@@ -236,8 +271,15 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     body.rotation.y = (STAGE_FACING[model] ?? 0) * still.current;
 
     group.position.set(slot.x, slot.y, slot.z);
+    /* Whole, unless the lens is inside him (`scene/nearFade.ts`). */
+    chest.set(slot.x, slot.y + slot.height * CHEST, slot.z);
+    const fromLens = camera.position.distanceTo(chest);
+    const live = playCameraLive();
+    const before = solid.current;
+    solid.current = solidity(live, fromLens);
+    if (Math.abs(solid.current - before) > 0.002) applyFade(worn(scene), solid.current);
     group.rotation.y = slot.facing;
-    group.scale.set(slot.height * slot.girth, slot.height, slot.height * slot.girth);
+    group.scale.setScalar(slot.height);
     body.scale.setScalar(1 / measure.height);
     body.position.set(
       -measure.centre.x / measure.height,
@@ -261,7 +303,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     if (legs.length > 0 && sat.current > 0.001) {
       group.updateMatrixWorld(true);
       group.getWorldQuaternion(seatTurn);
-      bendLegs(legs, seatAhead.set(0, 0, 1).applyQuaternion(seatTurn), sat.current);
+      const floor = group.getWorldPosition(chest).y - slot.y + slot.floorY;
+      bendLegs(
+        legs,
+        seatAhead.set(0, 0, 1).applyQuaternion(seatTurn),
+        sat.current,
+        floor + measure.ankle * slot.height,
+      );
     }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */
     const beat = life.current.elapsed;

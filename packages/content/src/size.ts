@@ -28,6 +28,8 @@ export const CHARACTER_SIZE = {
   everyone: 0.82,
   /** What an adult's own height may be, times `everyone`. */
   adult: { min: 0.9, max: 1.05 },
+  /** The people in the background: this much smaller or bigger than the cast, the same every way. */
+  folk: { min: 0.95, max: 1.05 },
   /** A young person's height, times `everyone`, and the band round it. */
   young: { height: 0.72, min: 0.68, max: 0.76 },
   /**

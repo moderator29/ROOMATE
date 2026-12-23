@@ -225,3 +225,12 @@
     animation: none;
   }
 }
+
+/* Held upright the top row is the HUD's from edge to edge: under it. */
+@media (orientation: portrait) {
+  .chip {
+    top: calc(var(--safe-top) + 116px);
+    width: max-content;
+    max-width: min(360px, 88vw);
+  }
+}

@@ -14,10 +14,17 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
-import type { PlaceCrowdDef, QueueDef, RoundsDef, StanderDef } from '@roomate/content';
-import { restFrame } from '@roomate/sim';
+import {
+  strangerFor,
+  type InteriorObjectDef,
+  type PlaceCrowdDef,
+  type QueueDef,
+  type RoundsDef,
+  type StanderDef,
+} from '@roomate/content';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
-import { castFor, placeVisitors, type Placement } from './crowdPlan.ts';
+import { placeVisitors, type Placement } from './crowdPlan.ts';
+import { seatedFrame } from './visitorSeat.ts';
 import { useProfile } from '../../state/profile.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
 import { escortStep, type EscortState } from './escort.ts';
@@ -45,7 +52,8 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
   );
   return (
     <CharacterRig
-      characterId={castFor(def.model, player)}
+      unseen
+      characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
       worn={def.worn}
@@ -54,11 +62,17 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
 }
 
 /** A visitor where the plan put them: settled on a seat, or standing. */
-function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
+function Visitor({
+  place,
+  objects,
+}: {
+  readonly place: Placement;
+  readonly objects: readonly InteriorObjectDef[];
+}): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(() => {
     if (place.kind === 'seat') {
-      const frame = restFrame(place.anchor);
+      const frame = seatedFrame(place, objects);
       return {
         current: {
           x: place.anchor.x,
@@ -79,10 +93,11 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
         action: place.visitor.busy === true ? 'stand-use' : null,
       },
     };
-  }, [place]);
+  }, [place, objects]);
   return (
     <CharacterRig
-      characterId={castFor(place.visitor.model, player)}
+      unseen
+      characterId={strangerFor(place.visitor.model, player)}
       motion={motion}
       build={place.visitor.build}
     />
@@ -122,7 +137,12 @@ function Queuer({
   const who = def.people[index];
   if (who === undefined) return null;
   return (
-    <CharacterRig characterId={castFor(who.model, player)} motion={motion} build={who.build} />
+    <CharacterRig
+      unseen
+      characterId={strangerFor(who.model, player)}
+      motion={motion}
+      build={who.build}
+    />
   );
 }
 
@@ -192,7 +212,8 @@ function Walker({
 
   return (
     <CharacterRig
-      characterId={castFor(def.model, player)}
+      unseen
+      characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
       worn={def.worn}
@@ -211,14 +232,16 @@ export function PlacePeople({
   readonly crowd: PlaceCrowdDef;
   readonly lead?: LeadRequest | null;
 }): React.JSX.Element {
-  const placed = useMemo(() => placeVisitors(crowd), [crowd]);
+  /* Drawn with the passing crowd, all of them, where the place asks for it. */
+  const apart = crowd.together !== true;
+  const placed = useMemo(() => (apart ? placeVisitors(crowd) : []), [crowd, apart]);
   return (
     <>
-      {crowd.posted.map((def) => (
+      {(apart ? crowd.posted : []).map((def) => (
         <Posted key={def.id} def={def} />
       ))}
       {placed.map((place) => (
-        <Visitor key={place.visitor.id} place={place} />
+        <Visitor key={place.visitor.id} place={place} objects={crowd.interior.objects} />
       ))}
       {(crowd.queues ?? []).flatMap((queue) =>
         queue.people.map((who, i) => <Queuer key={who.id} def={queue} index={i} />),

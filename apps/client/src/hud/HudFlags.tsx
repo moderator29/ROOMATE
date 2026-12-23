@@ -17,6 +17,7 @@
  */
 
 import { useEffect } from 'react';
+import { useResting } from '../ui/leaving.ts';
 import { useProfile } from '../state/profile.ts';
 
 export interface HudFlagsProps {
@@ -25,21 +26,34 @@ export interface HudFlagsProps {
 }
 
 export function HudFlags({ panel }: HudFlagsProps): null {
-  const stickSide = useProfile((state) => state.settings.stickSide);
-
+  const resting = useResting();
   useEffect(() => {
-    document.documentElement.dataset.stick = stickSide;
-    return () => {
-      delete document.documentElement.dataset.stick;
-    };
-  }, [stickSide]);
-
-  useEffect(() => {
+    if (resting) return;
     if (panel) document.documentElement.dataset.panel = 'on';
     return () => {
       delete document.documentElement.dataset.panel;
     };
-  }, [panel]);
+  }, [panel, resting]);
+
+  return null;
+}
+
+/**
+ * Which side the stick is on, as `data-stick`. It goes with the stick, not
+ * with the flat's HUD: out of doors there is no HUD, and the keys and pills
+ * there still have to keep to the other thumb.
+ */
+export function StickFlag(): null {
+  const stickSide = useProfile((state) => state.settings.stickSide);
+
+  const resting = useResting();
+  useEffect(() => {
+    if (resting) return;
+    document.documentElement.dataset.stick = stickSide;
+    return () => {
+      delete document.documentElement.dataset.stick;
+    };
+  }, [stickSide, resting]);
 
   return null;
 }

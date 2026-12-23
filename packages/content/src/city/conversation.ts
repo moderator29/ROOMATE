@@ -109,6 +109,8 @@ export const PASTIMES = {
  * vertex shader.
  */
 export const FUR_LIFE = {
+  /** How bright the inside of his skin and sleeves is against the outside. */
+  insideShade: 0.55,
   /** The tail is looked for in this band round the hips: below, above. */
   tailBand: [0.32, 0.1] as const,
   /** It counts as a tail when it reaches this far past the small of the back. */
@@ -128,16 +130,68 @@ export const FUR_LIFE = {
   lift: 0.06,
   walkLift: 0.1,
   /**
-   * Sat down it stands up beside his hip like a cat's, off his back so the
-   * backrest is his: how much of its length, width and thickness shows, and
-   * where it stands to his left, up and forward of its root, shares of his height.
+   * Sat down it is folded in a short thick curl on the seat beside his left
+   * hip: below his waist, out of his back and his shirt, and narrow enough to
+   * fit between a plane seat's armrests (`tailClear.test.ts`). How much of its
+   * length, width and thickness shows, and where the curl is, to his left, up
+   * and ahead of its root, in shares of his height.
    */
-  tuckUp: 0.75,
-  tuckIn: 0.6,
-  tuckFlat: 0.45,
+  tuckUp: 0.3,
+  tuckIn: 0.35,
+  tuckFlat: 0.2,
   /** How sharply it folds at the root, so no fur is left half way, hanging through the seat. */
   tuckRoot: 1.6,
-  tuckTo: [0.11, -0.06, 0.07] as const,
+  tuckTo: [0.165, -0.04, -0.03] as const,
+  /**
+   * The tail on the move, on a spring: radians it is left behind per radian a
+   * second of turn, its swing and its bob with each step, and how far a push
+   * (metres a second a second) drops or throws it. The tip is on a softer
+   * spring of its own and goes `tipReach` as far.
+   */
+  trail: {
+    perTurn: 0.09,
+    stepSway: 0.3,
+    stepLift: 0.2,
+    perPush: 0.014,
+    most: 0.8,
+    rate: 13,
+    damping: 0.35,
+    tipReach: 1.5,
+    tipRate: 9,
+    tipDamping: 0.3,
+    /** Metres a second from which each step swings it in full. */
+    fullFrom: 0.5,
+    /** Seconds: a frame longer than this moves the tail no further than this one would. */
+    longestFrame: 0.1,
+  },
+  /**
+   * How far a tail may swing before it caves in, measured on each model
+   * (`tailRoom`): never past `most` radians, looked for in steps this big,
+   * and only while it keeps this share of its volume. The first `free` of
+   * that is untouched; the rest eases off.
+   */
+  room: { most: 1.2, step: 0.05, keeps: 0.88, free: 0.5 },
+  /**
+   * A big belly (`GaitManner.belly`), hung on a spring of its own: where its
+   * middle is off the hips (up, forward) and how far round it reaches (across,
+   * up, deep), then how far it goes to either side, up and down with a step
+   * and forward with a stop. All shares of his height.
+   */
+  belly: {
+    at: [0.04, 0.1] as const,
+    reach: [0.21, 0.2, 0.18] as const,
+    across: 0.034,
+    drop: 0.036,
+    /** Carried this far out ahead of him while he walks. */
+    ahead: 0.03,
+    /** Share of his height per metre a second a second of push. */
+    perPush: 0.0035,
+    most: 0.05,
+    /** How long after his hips the side to side goes, as a share of a stride. */
+    late: 0.12,
+    rate: 13,
+    damping: 0.28,
+  },
   /** An ear's twitch: how far, how quick, and how often each ear goes. */
   twitch: 0.45,
   twitchSeconds: 0.22,

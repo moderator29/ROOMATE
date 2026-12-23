@@ -29,7 +29,6 @@ const HOURS = [
 for (const shot of SHOTS) {
   for (const time of HOURS) {
     test(`${shot.tag} at ${time.tag}`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name === 'phone-upright', 'Upright shows the rotate card.');
       test.setTimeout(90_000);
       await mkdir(OUT, { recursive: true });
       await page.goto(`/?room&place=${shot.place}&focus=${shot.focus}&hours=${String(time.hours)}`);

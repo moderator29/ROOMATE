@@ -33,7 +33,9 @@ import { batchKeyOf, InstancedParts } from './InstancedParts.tsx';
 import { trianglesOfBatch, type Batch } from './districtMaterials.ts';
 import { tiledDetailMap } from './detailMap.ts';
 import { DISTRICT_LOD, DISTRICT_TILE_M, DISTRICT_WHOLE_UNDER } from './lodTuning.ts';
+import { wideGround } from '../render/wideGround.ts';
 import { batchOfTileKey, tiledGroups } from '../perf/tiles.ts';
+import { useReleased } from './landscape/useReleased.ts';
 import { districtRoads } from './road/districtRoads.ts';
 import { fixtureParts } from './road/RoadFixtures.tsx';
 import { RoadKit, useRoadLights, type RoadLight } from './road/RoadKit.tsx';
@@ -42,12 +44,19 @@ import { streetPieces } from './road/furnish.ts';
 import { StreetFurniture } from './road/StreetFurniture.tsx';
 import { roadLightsOf } from './road/Streetlights.tsx';
 import { streetlightSpots } from './road/streetlights.ts';
-import { districtDoors } from './road/doors.ts';
+import { furnitureDoors } from './road/doors.ts';
 import { StreetMotion, stallVents } from './life/StreetMotion.tsx';
 import { signalBodyParts, TrafficSignals } from './road/TrafficSignals.tsx';
 
 interface DistrictViewProps {
   readonly layout: DistrictLayout;
+  /**
+   * The whole street, when `layout` leaves out buildings something else
+   * draws. Their doors still keep lamps and trees off their steps, and their
+   * windows still light the pavement: without this a rebuilt shop had a lamp
+   * column on its doorstep and no light in front of its glass.
+   */
+  readonly street?: DistrictLayout;
   /** Where the player is standing, in district metres. */
   readonly viewer: { readonly x: number; readonly z: number };
   /** A moving viewer, read each frame. Wins over `viewer`. */
@@ -81,6 +90,7 @@ interface DistrictViewProps {
 
 export function DistrictView({
   layout,
+  street = layout,
   viewer,
   viewerRef,
   tuning = DISTRICT_LOD,
@@ -113,7 +123,7 @@ export function DistrictView({
     [poles, roads],
   );
   /* Doors are kept clear on the furniture line. */
-  const doors = useMemo(() => districtDoors(layout), [layout]);
+  const doors = useMemo(() => furnitureDoors(street), [street]);
   const lamps = useMemo(() => streetlightSpots(roads, doors), [roads, doors]);
   const pieces = useMemo(() => streetPieces(roads, doors), [roads, doors]);
   const lampLights = useMemo(() => roadLightsOf(lamps), [lamps]);
@@ -121,7 +131,7 @@ export function DistrictView({
   /* Lit shopfronts throw their own pools on the footway. */
   const pools = useMemo(
     (): readonly RoadLight[] =>
-      lightPools(layout, DISTRICT_ROAD_LIGHT.radius)
+      lightPools(street, DISTRICT_ROAD_LIGHT.radius)
         .filter((pool) => pool.id.startsWith('front-'))
         .map((pool) => ({
           x: pool.x,
@@ -129,10 +139,10 @@ export function DistrictView({
           z: pool.z,
           colour: DISTRICT_ROAD_LIGHT.colour,
           intensity: DISTRICT_ROAD_LIGHT.intensity * pool.strength,
-          range: pool.radius * 2.2,
-          coneCos: 0.05,
+          range: DISTRICT_ROAD_LIGHT.range,
+          coneCos: DISTRICT_ROAD_LIGHT.coneCos,
         })),
-    [layout],
+    [street],
   );
   const signalLights = useRef<readonly RoadLight[]>([]);
   useRoadLights(() => [
@@ -196,14 +206,14 @@ export function DistrictView({
     const depth = layout.bounds.maxZ - layout.bounds.minZ + margin;
     const across = Math.max(width, depth);
     return {
-      width,
-      depth,
+      shape: wideGround(width, depth),
       colour: new Color(layout.def.palette.ground).multiplyScalar(DISTRICT_SURROUND.shade),
       map: tiledDetailMap(
         Math.min(DISTRICT_SURROUND.maxTiles, across * SURFACE_DETAIL.tilesPerMetre),
       ),
     };
   }, [layout]);
+  useReleased(ground.shape, (gone) => gone.dispose());
 
   const draw = (groups: ReadonlyMap<string, readonly KitInstance[]>): React.JSX.Element[] =>
     [...groups.entries()].map(([key, instances]) => (
@@ -218,8 +228,12 @@ export function DistrictView({
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[ground.width, ground.depth]} />
+      <mesh
+        geometry={ground.shape}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.02, 0]}
+        receiveShadow
+      >
         <meshStandardMaterial color={ground.colour} map={ground.map} roughness={0.95} />
       </mesh>
       <RoadKit layout={roads} wetness={wetness} />

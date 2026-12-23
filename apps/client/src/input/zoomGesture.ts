@@ -61,6 +61,21 @@ export function settleAt(position: number, top: number): number {
   return Math.min(Math.round(clampPosition(position, top)), Math.max(top, 0));
 }
 
+/**
+ * Where the camera rests once the fingers are off.
+ *
+ * Up to `freeUpTo` (the room stop) it rests exactly where the player left
+ * it: he chose that zoom, and a camera that then eases to a stop he did not
+ * choose is a camera zooming by itself. Above it the stops are different
+ * cameras (the roof comes off, the walls stop fading), and half way between
+ * two of them is half of each, so there it still comes to the nearest whole
+ * stop.
+ */
+export function restAt(position: number, top: number, freeUpTo: number): number {
+  const held = clampPosition(position, top);
+  return held <= freeUpTo ? held : Math.max(settleAt(position, Math.floor(top)), freeUpTo);
+}
+
 /** The distance in pixels between the first two touches of an event. */
 export function touchSpan(touches: readonly { clientX: number; clientY: number }[]): number {
   const [a, b] = touches;

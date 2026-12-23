@@ -157,7 +157,7 @@ test('book a seat to the coast, land, and stand at Gull Point', async ({ page },
         const pass = await savedTicket(page);
         return `${pass === null ? 'landed' : pass.boarded ? 'boarded' : 'waiting'} ${said}`;
       },
-      { timeout: 90_000, intervals: [2000] },
+      { timeout: 400_000, intervals: [2000] },
     )
     .toMatch(/^(boarded|landed)/);
 

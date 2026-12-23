@@ -5,23 +5,18 @@
  * PMREM and kept, so every physically based surface lights and reflects from
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session and prefiltered once per canvas. Until it arrives, and if it
- * never does, a street is lit by a stand-in of the same colours (`standInSky.ts`) and an
- * interior by its own lamps. A sky that
+ * never does, a place is lit by a stand-in of the same colours (`standInSky.ts`). A sky that
  * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
  */
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import {
-  EquirectangularReflectionMapping,
-  PMREMGenerator,
-  type Texture,
-  type WebGLRenderer,
-} from 'three';
+import { useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { useThree } from '@react-three/fiber';
+import { EquirectangularReflectionMapping, type Texture, type WebGLRenderer } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { LATE_DRESSING, hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
 import { DressLate, useArriveLate } from '../../perf/arriveLate.ts';
+import { prefilter } from './prefilter.ts';
 import { standInSky } from './standInSky.ts';
 
 interface Sky {
@@ -65,10 +60,7 @@ export function loadSky(gl: WebGLRenderer, id: HdriId, size: HdriSize = '1k'): P
   const known = mine.get(key);
   if (known !== undefined) return known;
   const made = loadImage(id, size).then((image) => {
-    const pmrem = new PMREMGenerator(gl);
-    const light = pmrem.fromEquirectangular(image).texture;
-    pmrem.dispose();
-    return { light, image };
+    return { light: prefilter(gl, image), image };
   });
   made.catch(() => mine.delete(key));
   mine.set(key, made);
@@ -82,9 +74,8 @@ interface HdriEnvironmentProps {
   /** Also show the sky as the backdrop. Off for interiors and for scenes with their own sky. */
   readonly background?: boolean;
   /**
-   * Asked for after the player is in, like the home's dressing, and eased up
-   * from nothing when it lands: an interior is lit by its own lamps first,
-   * and the sky's 350 KB stays out of the first load.
+   * Asked for after the player is in, like the home's dressing: the sky's
+   * 350 KB stays out of the first load, and the stand-in lights until then.
    */
   readonly late?: boolean;
 }
@@ -123,12 +114,12 @@ export function HdriEnvironment({
   }, [gl, hdri, background, wanted]);
 
   /*
-   * Out of doors there is always a sky to reflect, from before the shaders
-   * are built. One layout effect for both, so no frame is drawn between the
+   * There is always a sky to reflect, from before the shaders are built: a
+   * home that gained one after the door opened had them built again as he
+   * walked. One layout effect for both, so no frame is drawn between the
    * stand-in going and the file's own light arriving.
    */
   useLayoutEffect(() => {
-    if (sky === null && late) return;
     const before = { environment: scene.environment, background: scene.background };
     scene.environment = sky === null ? standInSky(gl, hdri) : sky.light;
     if (background && sky !== null) scene.background = sky.image;
@@ -136,20 +127,12 @@ export function HdriEnvironment({
       scene.environment = before.environment;
       if (background && sky !== null) scene.background = before.background;
     };
-  }, [sky, scene, background, gl, hdri, late]);
+  }, [sky, scene, background, gl, hdri]);
 
-  /* A late sky eases in over `LATE_DRESSING.fadeSeconds`; any other is at full strength at once. */
-  const eased = useRef(late && dressLate ? 0 : 1);
   useEffect(() => {
-    scene.environmentIntensity = intensity * eased.current;
+    scene.environmentIntensity = intensity;
     scene.backgroundIntensity = Math.max(0.15, intensity * 4);
   }, [scene, intensity]);
-  useFrame((_, delta) => {
-    if (sky === null || eased.current >= 1) return;
-    eased.current = Math.min(1, eased.current + delta / LATE_DRESSING.fadeSeconds);
-    const k = eased.current;
-    scene.environmentIntensity = intensity * k * k * (3 - 2 * k);
-  });
 
   return null;
 }

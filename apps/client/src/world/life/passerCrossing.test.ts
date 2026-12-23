@@ -48,6 +48,8 @@ describe('passers-by at the lights', () => {
   const first = new Map<string, { crossing: string; walk: string }>();
   const waited = new Set<string>();
   let waitingFrames = 0;
+  /* The most people of different groups stood on one spot at a kerb at once. */
+  let piled = 0;
   const reached = new Set<string>();
   /* Who was waiting at a kerb last frame, and the moment each stepped off it. */
   const atKerb = new Set<string>();
@@ -92,6 +94,14 @@ describe('passers-by at the lights', () => {
         first.set(p.id, { crossing: c.id, walk: signalAt(c.nodeId, clock).walk });
       }
     }
+    const stood = passers.people.filter((p) => p.reason === 'crossing');
+    const groupOf = (p: CrowdPerson): string => p.id.split(':').slice(0, 3).join(':');
+    for (const p of stood) {
+      const on = stood.filter(
+        (q) => groupOf(q) !== groupOf(p) && Math.hypot(q.x - p.x, q.z - p.z) < 0.5,
+      );
+      piled = Math.max(piled, on.length);
+    }
     atKerb.clear();
     for (const id of nowAtKerb) atKerb.add(id);
   }
@@ -99,6 +109,10 @@ describe('passers-by at the lights', () => {
   it('waits at the kerb', () => {
     expect(waited.size).toBeGreaterThan(2);
     expect(waitingFrames).toBeGreaterThan(50);
+  });
+
+  it('never waits where another group already stands', () => {
+    expect(piled).toBe(0);
   });
 
   it('steps off the kerb at the lights only on the walking figure', () => {

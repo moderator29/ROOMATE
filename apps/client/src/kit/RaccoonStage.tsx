@@ -9,8 +9,8 @@ import {
 } from '@roomate/content';
 import { cx } from '../ui/cx.ts';
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
-import { RaccoonMark } from '../ui/RaccoonMark.tsx';
-import type { StageClip, StageTurn } from '../scene/studio/RaccoonStage.tsx';
+import type { StageBusiness, StageClip, StageTurn } from '../scene/studio/RaccoonStage.tsx';
+import { Portrait } from './Portrait.tsx';
 import { Progress } from './Progress.tsx';
 import type { Ground } from './Surface.tsx';
 import styles from './RaccoonStage.module.css';
@@ -47,6 +47,19 @@ export interface RaccoonStageProps {
    * the interface's palette. Off where the screen itself is the backdrop.
    */
   readonly plate?: boolean;
+  /** Stand him in a built place instead of on a set: `home` is the hall as he moves in. */
+  readonly place?: 'home' | undefined;
+  /** In the hall: what he is called, on the wall. */
+  readonly sign?: string | undefined;
+  /** In the hall: something for him to do, once for each new `key`. */
+  readonly business?: StageBusiness | undefined;
+  /** In the hall: he picks up his boxes and goes out at the door; `onLeft` once he has. */
+  readonly leaving?: boolean | undefined;
+  readonly onLeft?: (() => void) | undefined;
+  /** Who is likely to be picked next: fetched quietly once he stands, so the next one is quick. */
+  readonly soon?: readonly CharacterId[] | undefined;
+  /** Hold him on one frame: no idle, no blink. For a still picture or a measurement. */
+  readonly still?: boolean;
   /** Drag, or the arrow keys, turn him round. */
   readonly interactive?: boolean;
   readonly pose?: RaccoonPose;
@@ -54,6 +67,16 @@ export interface RaccoonStageProps {
   readonly facing?: number | undefined;
   /** Height and build, as the player set them. */
   readonly build?: CharacterBuild | undefined;
+  /**
+   * Keys the screen keeps over the top of the stage: the top of him stays
+   * this many pixels under the stage's top edge (read back as `data-top`).
+   */
+  readonly headroom?: number | undefined;
+  /**
+   * What the screen lays over the foot of the stage, in pixels: his feet
+   * stay above it and the floor runs on underneath.
+   */
+  readonly footroom?: number | undefined;
   /** Layout only: the stage fills whatever box this gives it. */
   readonly className?: string | undefined;
   readonly testId?: string | undefined;
@@ -77,10 +100,19 @@ export function RaccoonStage({
   worn,
   ground = 'day',
   plate = true,
+  place,
+  soon,
+  sign,
+  business,
+  leaving,
+  onLeft,
+  still: held = false,
   interactive = true,
   pose = 'idle',
   facing,
   build,
+  headroom,
+  footroom,
   className,
   testId,
 }: RaccoonStageProps): React.JSX.Element {
@@ -90,13 +122,21 @@ export function RaccoonStage({
   const startYaw = useRef(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  /*
+   * True once a raccoon has stood here. After that the stage never goes dark
+   * for a change of raccoon: the place stays up and the next one arrives in it.
+   */
+  const [arrived, setArrived] = useState(false);
+  const [top, setTop] = useState<number | undefined>(undefined);
+  const framed = useCallback((topPx: number) => {
+    setTop(Math.round(topPx));
+  }, []);
   const fail = useCallback(() => {
     setFailed(true);
   }, []);
   /* A raccoon with no model yet, or one that will not load: the portrait stays. */
   const still = failed || getCharacter(characterId).model === null;
   const [inView, setInView] = useState(true);
-  const [height, setHeight] = useState(320);
 
   const outfit = useMemo<Outfit>(() => (worn ?? []).reduce(equip, BARE), [worn]);
 
@@ -115,14 +155,9 @@ export function RaccoonStage({
     const seen = new IntersectionObserver(([entry]) => {
       setInView(entry?.isIntersecting ?? true);
     });
-    const sized = new ResizeObserver(([entry]) => {
-      if (entry !== undefined) setHeight(Math.round(entry.contentRect.height));
-    });
     seen.observe(element);
-    sized.observe(element);
     return () => {
       seen.disconnect();
-      sized.disconnect();
     };
   }, []);
   /* He is hidden until he is measured and seated. Two frames after that the
@@ -131,17 +166,17 @@ export function RaccoonStage({
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         setReady(true);
+        setArrived(true);
       });
     });
   }, []);
 
   const portrait = (
-    <span className={styles.portrait}>
-      <RaccoonMark
-        characterId={characterId}
-        variant="body"
-        size={Math.max(80, Math.round((height * 0.78) / 1.45))}
-      />
+    <span
+      className={styles.portrait}
+      style={footroom === undefined ? undefined : { paddingBottom: footroom }}
+    >
+      <Portrait characterId={characterId} cut="body" size="fill" label={name} />
     </span>
   );
 
@@ -151,6 +186,7 @@ export function RaccoonStage({
       className={cx(styles.stage, plate && styles.plate, interactive && styles.grab, className)}
       data-rm={ground}
       data-ready={ready}
+      data-top={top}
       role="img"
       aria-label={name}
       tabIndex={interactive ? 0 : undefined}
@@ -181,27 +217,41 @@ export function RaccoonStage({
           }
         : {})}
     >
-      {ready ? null : <div className={styles.layer}>{portrait}</div>}
+      {ready || arrived ? null : (
+        /* Keyed, so a change of raccoon steps in rather than popping. */
+        <div className={cx(styles.layer, styles.swap)} key={characterId}>
+          {portrait}
+        </div>
+      )}
       <div className={styles.layer}>
         <ErrorBoundary fallback={<Failed onFail={fail} />} resetKey={characterId}>
           <Suspense fallback={null}>
-            <div className={cx(styles.lit, ready && styles.litIn)}>
+            <div className={cx(styles.lit, (ready || arrived) && styles.litIn)}>
               <Studio
                 characterId={characterId}
-                animated={inView}
+                animated={inView && !held}
                 clip={pose}
                 turn={turn}
                 rock={false}
                 worn={outfit}
                 onSeated={landed}
+                headroom={headroom}
+                footroom={footroom}
+                onFramed={framed}
                 set={plate ? ground : undefined}
+                place={place}
+                soon={soon}
+                sign={sign}
+                business={business}
+                leaving={leaving}
+                onLeft={onLeft}
                 {...(build === undefined ? {} : { build })}
               />
             </div>
           </Suspense>
         </ErrorBoundary>
       </div>
-      {ready || still ? null : (
+      {ready || arrived || still ? null : (
         <div className={styles.wait}>
           <Progress label={name} bare />
         </div>

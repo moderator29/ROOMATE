@@ -11,14 +11,14 @@
   display: grid;
   place-items: center;
   padding: var(--rm-gutter);
-  background: color-mix(in srgb, var(--rm-ink-950) 95%, transparent);
+  background: var(--rm-scrim-deep);
   color: var(--rm-text);
   font-family: var(--rm-font);
-  animation: dim var(--rm-dur-base) var(--rm-ease-out) both;
+  animation: dim var(--rm-dur-enter) var(--rm-ease-out) both;
 }
 
 .leaving {
-  animation: lift var(--rm-dur-base) var(--rm-ease-in) both;
+  animation: lift var(--rm-dur-exit) var(--rm-ease-in) both;
 }
 
 .moment {

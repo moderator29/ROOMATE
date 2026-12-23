@@ -20,22 +20,22 @@
  * rather than draw calls.
  */
 
-import type { DistrictLayout, KitInstance } from '@roomate/world';
+import { type DistrictLayout, type KitInstance } from '@roomate/world';
+import { MARKET_STALL_BUILT } from '@roomate/content';
 import { streetCounters } from './stands.ts';
 
 /**
  * Heights in metres, measured against the raccoon's own 1.1 m.
  *
- * A counter at a raccoon's chest, an awning well clear of its ears, a
- * signboard above that on the shopfront. The first pass had all three a
- * third too big, which made every stall read as a shed and buried the
- * keeper behind its own counter.
+ * An awning well clear of its ears and a signboard above that on the
+ * shopfront; the counter at the market's own worktop.
  */
-const COUNTER_TOP = 0.86;
+const COUNTER_TOP = MARKET_STALL_BUILT.height;
 const AWNING_AT = 2.34;
 const SIGN_AT = 2.74;
-/** The legs that hold the canopy up, out at the kerb. */
-const LEG_HIGH = 2.2;
+/** The canopy hangs off the wall over the cart: its middle this far in from the entrance point, and its depth. */
+const CANOPY_IN = 0.68;
+const CANOPY_DEPTH = 0.84;
 
 /**
  * Every pavement counter in the district, as kit instances.
@@ -45,14 +45,18 @@ const LEG_HIGH = 2.2;
  * counter is a `stall`, an awning an `awning`, a keeper a `post` and a
  * `crown`, and all four are shapes the district is already drawing.
  */
-export function venueCounterInstances(layout: DistrictLayout): readonly KitInstance[] {
+export function venueCounterInstances(
+  layout: DistrictLayout,
+  /** Places whose counter is drawn elsewhere (the district kit's rebuilt shops). */
+  drawnElsewhere?: ReadonlySet<string>,
+): readonly KitInstance[] {
   const counters: KitInstance[] = [];
   const awnings: KitInstance[] = [];
   const signs: KitInstance[] = [];
 
   streetCounters(layout).forEach((counter, index) => {
-    const { venue, x, z, facing, entrance, out } = counter;
-    const width = venue.kind === 'market' ? 4.4 : 2.8;
+    const { venue, x, z, facing, entrance, out, width, depth } = counter;
+    if (drawnElsewhere?.has(venue.place) === true) return;
     const { outfit, trim } = venue.keeper.look;
     /*
      * The canopy takes the district's own awning palette rather than the
@@ -61,8 +65,6 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
      * to mud. The coat goes on the signboard instead, where it is small
      * and tells two shops apart up close.
      */
-    /** Along the shopfront, at right angles to the way out. */
-    const tangent = { x: -out.z, z: out.x };
     const canopies = layout.def.palette.awnings;
     const canopy = canopies[index % canopies.length] ?? trim;
 
@@ -91,19 +93,12 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
         tiltX: 0,
         sx: width,
         sy: COUNTER_TOP,
-        sz: 0.9,
+        sz: depth,
         colour: trim,
       });
 
-      /*
-       * A shallow canopy over the counter, not a roof over the whole stall.
-       * The first one reached from the facade out past the counter, and at
-       * this camera's angle it simply became a lid: the keeper stood under
-       * it and could not be seen at all, which left every shop reading as a
-       * painted slab with a name on it. It covers the goods now, and the
-       * person serving stands in daylight between it and his own shopfront.
-       */
-      const canopyAt = at(0.95);
+      /* A shallow canopy off the wall, over the cart and whoever is served. */
+      const canopyAt = at(-CANOPY_IN);
       awnings.push({
         part: 'awning',
         x: canopyAt.x,
@@ -111,9 +106,9 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
         z: canopyAt.z,
         rotationY: facing,
         tiltX: -0.16,
-        sx: width + 0.5,
+        sx: width + 1.4,
         sy: 0.14,
-        sz: 1.1,
+        sz: CANOPY_DEPTH,
         colour: canopy,
       });
 
@@ -126,33 +121,11 @@ export function venueCounterInstances(layout: DistrictLayout): readonly KitInsta
         z: boardAt.z,
         rotationY: facing,
         tiltX: 0,
-        sx: width - 0.2,
+        sx: 2.6,
         sy: 0.46,
         sz: 0.14,
         colour: outfit,
       });
-
-      /*
-       * Two legs at the canopy's front corners. Without them the canopy was
-       * a coloured plate hanging in the air over a counter, which is what
-       * made the whole row read as slabs rather than as shops.
-       */
-      const legOut = at(1.42);
-      for (const side of [-1, 1]) {
-        const half = ((width + 0.5) / 2 - 0.12) * side;
-        awnings.push({
-          part: 'post',
-          x: legOut.x + tangent.x * half,
-          y: LEG_HIGH / 2,
-          z: legOut.z + tangent.z * half,
-          rotationY: facing,
-          tiltX: 0,
-          sx: 0.12,
-          sy: LEG_HIGH,
-          sz: 0.12,
-          colour: canopy,
-        });
-      }
     }
   });
 

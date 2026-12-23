@@ -35,6 +35,23 @@ function triangles(setting: InteriorSetting, phase: ViewPhase): number {
 }
 
 describe('the world outside a room', () => {
+  it('has no kerb standing through the floor, which runs on past a ground-floor room', () => {
+    for (const setting of settings().filter(
+      ({ storey, street }) => storey === 0 && street === 'south',
+    )) {
+      const kerbs = surroundParts(FLAT, setting, 'day').filter(({ at }) =>
+        inFront(FLAT, at[0], at[2]),
+      );
+      expect(kerbs.length).toBeGreaterThan(0);
+      for (const { at, shape } of kerbs) {
+        const geometry = geometryFor(shape);
+        geometry.computeBoundingBox();
+        expect(at[1] + (geometry.boundingBox?.max.y ?? 0)).toBeLessThan(0);
+        geometry.dispose();
+      }
+    }
+  });
+
   it('keeps everything in front of the room down on the ground', () => {
     for (const setting of settings()) {
       for (const phase of PHASES) {

@@ -8,7 +8,7 @@
  * test each piece again.
  */
 
-import { BatchedMesh, type BufferGeometry, type Color, type Material, type Matrix4 } from 'three';
+import { BatchedMesh, type BufferGeometry, Color, type Material, type Matrix4 } from 'three';
 
 export interface KindBatch<K extends string> {
   readonly mesh: BatchedMesh;
@@ -20,6 +20,8 @@ export interface KindBatch<K extends string> {
   readonly end: () => void;
   readonly dispose: () => void;
 }
+
+const WHITE = new Color('#ffffff');
 
 /** The shapes are copied in; they stay the caller's to dispose. */
 export function kindBatch<K extends string>(
@@ -40,6 +42,8 @@ export function kindBatch<K extends string>(
     mesh.setVisibleAt(mesh.addInstance(ids.get(first[0]) ?? 0), false);
     kindAt.push(null);
   }
+  /* Coloured from the start: a shader built before the first colour is built again after it. */
+  mesh.setColorAt(0, WHITE);
   mesh.visible = false;
   let count = 0;
   let shown = 0;

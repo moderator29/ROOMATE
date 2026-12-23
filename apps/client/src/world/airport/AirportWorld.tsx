@@ -32,6 +32,7 @@ import { setAirfieldClock } from './airfieldClock.ts';
 import { AirfieldGround } from './field/AirfieldGround.tsx';
 import { FieldDressing } from './field/FieldDressing.tsx';
 import { disposeSurfaces } from './field/surfaces.ts';
+import { lightHour } from '../winter/light.ts';
 
 /** How far the airport is drawn, and where its haze starts and ends. */
 const VIEW = { near: 0.3, far: 6000, hazeNear: 260, hazeFar: 4200 } as const;
@@ -39,7 +40,7 @@ const VIEW = { near: 0.3, far: 6000, hazeNear: 260, hazeFar: 4200 } as const;
 export interface AirportWorldProps {
   /** The fractional sim minute to draw, read each frame. */
   readonly minute: () => number;
-  /** Hours since midnight, for the sky the foundation lends the airport. */
+  /** The clock, hours since midnight; the light runs by its own (`lightHour`). */
   readonly hour: number;
 }
 
@@ -57,6 +58,7 @@ const FOUNDATION_PARTS = { sky: true, backdrop: false, fog: false, sun: false } 
 export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Element {
   const camera = useThree((state) => state.camera);
   const scene = useThree((state) => state.scene);
+  const light = lightHour(hour);
 
   useEffect(() => {
     setAirfieldClock(minute);
@@ -105,7 +107,12 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
 
   return (
     <group name="airport-world">
-      <RenderFoundation district="airport" hour={hour} focusRef={CENTRE} parts={FOUNDATION_PARTS} />
+      <RenderFoundation
+        district="airport"
+        hour={light}
+        focusRef={CENTRE}
+        parts={FOUNDATION_PARTS}
+      />
       <FarGround level={-0.6} />
       <AirfieldGround />
       <FieldDressing />
@@ -118,9 +125,9 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
       <HallFittings />
       <HallDressing />
       <LandsideTraffic hour={hour} />
-      <KerbDownlights night={hour < 7 || hour >= 17.5} />
-      <AirportBrand hour={hour} />
-      <NightFront hour={hour} minute={minute} />
+      <KerbDownlights night={light < 7 || light >= 17.5} />
+      <AirportBrand hour={light} />
+      <NightFront hour={light} minute={minute} />
     </group>
   );
 }

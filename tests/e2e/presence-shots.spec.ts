@@ -22,6 +22,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { test, expect, type Page } from '@playwright/test';
 import { walkTo, type Where } from './helpers/walk';
 import { inReach, takeWay } from './helpers/go';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/presence';
 const PHASE = process.env['PRESENCE_PHASE'] ?? 'before';
@@ -168,7 +169,7 @@ async function openFlat(page: Page, query = ''): Promise<void> {
 async function runVerb(page: Page, wanted: RegExp): Promise<boolean> {
   const button = page.getByTestId('action-button');
   if (!(await button.isVisible().catch(() => false))) return false;
-  await button.click();
+  await openVerbs(page);
   const sheet = page.getByTestId('verb-sheet');
   if (!(await sheet.isVisible({ timeout: 5_000 }).catch(() => false))) {
     return page

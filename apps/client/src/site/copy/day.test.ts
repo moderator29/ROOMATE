@@ -1,6 +1,16 @@
-import { CHORES, CLOCK, ECONOMY, FLAT_WORK, NEED_KEYS, PURSE, coins } from '@roomate/content';
+import {
+  CHORES,
+  CLOCK,
+  ECONOMY,
+  FLATMATES,
+  FLAT_WORK,
+  INTERACTIONS,
+  NEED_KEYS,
+  PURSE,
+  coins,
+} from '@roomate/content';
 import { expect, it } from 'vitest';
-import { DAY, DAY_FACTS } from './day.ts';
+import { DAY, DAY_FACTS, FRIDGE, WRITERS } from './day.ts';
 
 it('a day on the landing is as long as a day in the game', () => {
   expect(DAY_FACTS.dayMinutes).toBe((CLOCK.secondsPerSimHour * 24) / 60);
@@ -30,8 +40,19 @@ it('the rota runs forwards through one day, a line to an hour', () => {
   expect(new Set(DAY.hours.map((hour) => hour.id)).size).toBe(DAY.hours.length);
   for (const hour of DAY.hours) {
     expect(hour.figure).toBeGreaterThan(0);
-    for (const line of [hour.title, hour.plan, hour.unit, hour.really]) {
+    for (const line of [hour.title, hour.plan, hour.unit, hour.note]) {
       expect(line.trim()).not.toBe('');
     }
   }
+});
+
+it('the notes are from the four who live in the flat', () => {
+  expect(Object.keys(WRITERS).sort()).toEqual(FLATMATES.map((mate) => mate.id).sort());
+});
+
+it('the fridge can be opened and stared into in the game, as the page says', () => {
+  expect(FRIDGE.inGame).toContain('in the game');
+  const does = INTERACTIONS.filter((one) => one.kinds.includes('fridge')).map((one) => one.id);
+  expect(does).toContain('fridge-open');
+  expect(does).toContain('fridge-raid');
 });

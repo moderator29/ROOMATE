@@ -13,7 +13,6 @@ import {
   COMEDY_BITS,
   FLAT_3B,
   HOLDS,
-  INTERACT,
   LIVE_VOICE,
   MOVEMENT,
   MULTIPLAYER,
@@ -33,7 +32,7 @@ import {
   isIncoming,
   type Txn,
   interactSpot,
-  interactionsForKind,
+  interactionsOf,
   restCapacity,
   wholeMinute,
   type Calendar,
@@ -57,6 +56,7 @@ import {
   stepFlatHold,
   tickComedyDesk,
   type WalletClock,
+  inReachOf,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -1145,7 +1145,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   protected holdable(objectId: string, verb: ClaimIntent['verb']): Holdable | 'not-that' | null {
     const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
     if (object === undefined) return null;
-    const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
+    const def = interactionsOf(object).find((candidate) => candidate.verb === verb);
     if (def === undefined && object.verbs?.some((allowed) => allowed === verb) !== true) {
       return 'not-that';
     }
@@ -1554,8 +1554,9 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     if (!player) return;
 
     // A deliberate leave goes straight away. A dropped connection gets a
-    // window to come back to the same raccoon, as the brief asks.
-    if (code === CloseCode.CONSENTED) {
+    // window to come back to the same raccoon, as the brief asks. Whoever the
+    // room itself put out, for a message the game does not have, gets none.
+    if (code === CloseCode.CONSENTED || code === CloseCode.WITH_ERROR) {
       this.#remove(client.sessionId);
       return;
     }
@@ -1784,10 +1785,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // verb with — hardcoding it here once meant the server refused at 1.2m
     // what the client had already shown the player at 1.3m, so the action
     // started on their screen and then quietly did nothing.
-    const point = object.interactAt;
-    if (!point) return;
-    const distance = Math.hypot(player.x - point.x, player.z - point.z);
-    if (distance > INTERACT.reachMetres) return;
+    if (!object.interactAt || !inReachOf(FLAT_3B, player, object)) return;
 
     // What he used lands on his needs in the held flat, where bits read them.
     if (this.#hold !== null) this.#hold = playerUsed(this.#hold, sessionId, object.kind, verb);

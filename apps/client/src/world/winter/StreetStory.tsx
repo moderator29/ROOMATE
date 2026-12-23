@@ -14,13 +14,14 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  Float32BufferAttribute,
   Matrix4,
   ShaderMaterial,
   SphereGeometry,
   type Points,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { STREET_SCENE, WINTER } from '@roomate/content';
+import { STREET_SCENE, WINTER, streetScenePassing, type CharacterId } from '@roomate/content';
 import { layBeats } from '@roomate/sim';
 import { blockScene, type StagePose } from '../../comedy/gate/blocking.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
@@ -41,7 +42,7 @@ const PILE_SQUASH = 0.42;
  * fixed ripple, so it reads as heaped snow rather than a smooth ball.
  */
 function lumpy(): SphereGeometry {
-  const geometry = new SphereGeometry(1, 36, 20);
+  const geometry = new SphereGeometry(1, 20, 12);
   const at = geometry.getAttribute('position');
   for (let i = 0; i < at.count; i += 1) {
     const x = at.getX(i);
@@ -110,6 +111,40 @@ export function SnowPile({
   );
 }
 
+/**
+ * A spill that froze where it ran: a lobed outline, clear at the rim. As a
+ * plain ellipse it read as a plate laid on the snow.
+ */
+function iceGeometry(): BufferGeometry {
+  const around = 40;
+  const rings = [0, 0.55, 0.85, 1] as const;
+  const alpha = [0.85, 0.75, 0.4, 0] as const;
+  const position: number[] = [];
+  const colour: number[] = [];
+  const index: number[] = [];
+  rings.forEach((ring, r) => {
+    for (let k = 0; k <= around; k += 1) {
+      const a = (k / around) * Math.PI * 2;
+      const lobes =
+        0.74 + 0.13 * Math.sin(a * 2 + 0.7) + 0.09 * Math.sin(a * 3 + 2.1) + 0.05 * Math.sin(a * 7);
+      position.push(Math.cos(a) * ring * lobes, Math.sin(a) * ring * lobes, 0);
+      colour.push(1, 1, 1, alpha[r] ?? 0);
+      if (r > 0 && k < around) {
+        const outer = r * (around + 1) + k;
+        const inner = outer - (around + 1);
+        index.push(inner, outer, outer + 1, inner, outer + 1, inner + 1);
+      }
+    }
+  });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(position, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colour, 4));
+  geometry.setIndex(index);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+const ICE = iceGeometry();
+
 /** The ice: a smooth, dark, glassy patch the sky shows in. */
 function IcePatch({ x, z }: { x: number; z: number }): React.JSX.Element {
   return (
@@ -120,13 +155,15 @@ function IcePatch({ x, z }: { x: number; z: number }): React.JSX.Element {
       receiveShadow
       userData={{ roomateNoSnow: true }}
     >
-      <circleGeometry args={[0.8, 28]} />
+      <primitive object={ICE} attach="geometry" />
       <meshStandardMaterial
-        color="#9fb4c6"
+        color="#8fa6ba"
         roughness={0.04}
         metalness={0.1}
+        vertexColors
         transparent
-        opacity={0.7}
+        depthWrite={false}
+        opacity={0.8}
       />
     </mesh>
   );
@@ -190,24 +227,25 @@ void main() {
 }
 
 export function StreetStory({
+  player,
   onPose,
   time,
 }: {
+  /** Whoever the player is: nobody on the pavement has their face, or their flatmates'. */
+  readonly player: CharacterId;
   readonly onPose?: (pose: StagePose, t: number) => void;
   /** The film's clock, when a film is being made; the story loops on its own otherwise. */
   readonly time?: () => number;
 }): React.JSX.Element {
-  const scene = STREET_SCENE;
+  const directed = time !== undefined;
+  const scene = useMemo(
+    () => (directed ? STREET_SCENE : streetScenePassing(player)),
+    [directed, player],
+  );
   const { blocking, fallAt, moments } = useMemo(() => {
     const laid = layBeats(scene.beats, { cast: scene.roles, level: 0 });
     const fall = laid.directions.find((d) => d.beat === 'fall');
-    const blocked = blockScene(
-      laid.directions,
-      scene,
-      { objects: [], rooms: [] },
-      laid.endMs,
-      scene.ice.slideM,
-    );
+    const blocked = blockScene(laid.directions, scene, null, laid.endMs, scene.ice.slideM);
     return {
       blocking: blocked,
       fallAt: fall === undefined ? -1 : fall.atMs + fall.ms * 0.45,
@@ -239,6 +277,7 @@ export function StreetStory({
       <StagedCast
         blocking={blocking}
         restMs={4000}
+        overGame={time === undefined}
         {...(time === undefined ? {} : { time })}
         onPose={(pose, t) => {
           holder.current.t = t;

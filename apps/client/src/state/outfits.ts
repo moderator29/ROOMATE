@@ -26,6 +26,7 @@ import {
   OUTFIT_TUNING,
   WEAR_SLOTS,
   nextOutfitName,
+  refiled,
   slotFor,
   type Outfit,
   type WearSlot,
@@ -79,7 +80,7 @@ export function parseOutfits(stored: unknown): PersistedOutfits {
       const itemId = entry.outfit[slot];
       if (itemId !== undefined) outfit[slot] = itemId;
     }
-    outfits.push({ id: entry.id, name: entry.name, outfit });
+    outfits.push({ id: entry.id, name: entry.name, outfit: refiled(outfit) });
   }
   const highest = outfits.reduce((top, entry) => Math.max(top, entry.id), 0);
   return { outfits, nextId: Math.max(result.data.nextId, highest + 1) };

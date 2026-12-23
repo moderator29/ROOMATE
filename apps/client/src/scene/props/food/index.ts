@@ -11,6 +11,7 @@ import type { Part } from '../shapes.tsx';
 import type { FoodMaker, Piece } from './piece.ts';
 import { apples, beans, eggs, jam, juice, loaf, milk, noodleBowl, pail } from './firstDay.ts';
 import * as week from './firstWeek.ts';
+import * as fresh from './produce.ts';
 
 const MAKERS = {
   'food-bread-loaf': loaf,
@@ -45,6 +46,26 @@ const MAKERS = {
   'food-fizz-can': week.fizz,
 } as const satisfies Record<string, FoodMaker>;
 
+/**
+ * Built, and drawn by the cooking game, but not claimed as art for the shop
+ * yet: their rows are in `PRODUCE_PROPS`, which nothing that sells reads.
+ */
+const PRODUCE = {
+  'food-carrot-bunch': fresh.carrots,
+  'food-white-onion': fresh.onions,
+  'food-mushroom-box': fresh.mushrooms,
+  'food-potato-sack': fresh.potatoes,
+  'food-sweet-potato': fresh.sweetPotatoes,
+  'food-spring-onion': fresh.springOnions,
+  'food-bell-pepper': fresh.peppers,
+  'food-sweet-banana': fresh.bananas,
+} as const satisfies Record<string, FoodMaker>;
+
+export type ProduceKind = keyof typeof PRODUCE;
+export const PRODUCE_KINDS = Object.keys(PRODUCE) as readonly ProduceKind[];
+
+const EVERY = { ...MAKERS, ...PRODUCE };
+
 export type FoodKind = keyof typeof MAKERS;
 export const FOOD_KINDS = Object.keys(MAKERS) as readonly FoodKind[];
 
@@ -55,11 +76,11 @@ interface Shaped {
 
 const shaped = new Map<string, Shaped>();
 
-function shapeOf(kind: FoodKind, fine: boolean): Shaped {
+function shapeOf(kind: FoodKind | ProduceKind, fine: boolean): Shaped {
   const key = `${kind}|${String(fine)}`;
   const known = shaped.get(key);
   if (known !== undefined) return known;
-  const pieces = MAKERS[kind](fine);
+  const pieces = EVERY[kind](fine);
   let tall = 0;
   for (const { shape } of pieces) {
     shape.computeBoundingBox();
@@ -71,7 +92,7 @@ function shapeOf(kind: FoodKind, fine: boolean): Shaped {
 }
 
 /** The parts of a food, `height` metres tall. */
-export function foodParts(kind: FoodKind, height: number, fine = true): Part[] {
+export function foodParts(kind: FoodKind | ProduceKind, height: number, fine = true): Part[] {
   const { pieces, tall } = shapeOf(kind, fine);
   const size = height / tall;
   return pieces.map(({ surface, colour, shape }) => ({

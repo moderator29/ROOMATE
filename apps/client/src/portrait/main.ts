@@ -36,9 +36,11 @@ import {
   Group,
   HemisphereLight,
   Material,
+  MathUtils,
   Mesh,
   MeshStandardMaterial,
   PerspectiveCamera,
+  Quaternion,
   Scene,
   SkinnedMesh,
   Vector3,
@@ -50,10 +52,13 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
   CHARACTERS,
+  EXPRESSION_POSTURE,
+  FACE_RIGS,
   STAGE_FACING,
   STAGE_LIGHTS,
   getCharacter,
   type CharacterId,
+  type FaceRig,
 } from '@roomate/content';
 import {
   CHARACTER_HEIGHT_M,
@@ -61,6 +66,9 @@ import {
   measureNormalisation,
   type Normalisation,
 } from '../scene/normaliseCharacter.ts';
+import { FaceDriver } from '../scene/face/faceDriver.ts';
+import { installFace } from '../scene/face/faceMesh.ts';
+import { MOOD_FACES, type MoodFace } from '../ui/moodFaces.ts';
 import { applyPose, findBone, resolvePose } from '../scene/studio/idlePose.ts';
 import { tuneCharacterMaterials } from '../scene/studio/characterMaterial.ts';
 import {
@@ -280,6 +288,67 @@ function measureLocalBox(root: Group): Box3 {
   return box;
 }
 
+/** Turns a bone about a world axis, on top of its pose, whatever its parents are doing. */
+function lean(bone: Object3D | undefined, axis: Vector3, degrees: number): void {
+  if (bone === undefined || bone.parent === null) return;
+  const local = axis
+    .clone()
+    .applyQuaternion(bone.parent.getWorldQuaternion(new Quaternion()).invert());
+  bone.quaternion.premultiply(
+    new Quaternion().setFromAxisAngle(local, MathUtils.degToRad(degrees)),
+  );
+  bone.updateMatrixWorld(true);
+}
+
+/** Frames the face is given to settle, and the longest it may sit in a blink after that. */
+const SETTLE = { frames: 60, step: 0.05, patience: 40, within: 0.02 } as const;
+
+/** How much of the room's posture the head keeps in a still. */
+const STILL_LEAN = { nod: 0.45, tilt: 0.8 } as const;
+
+/** How bright an eyelid is behind dark glass, against the fur of his muzzle. */
+const LID_BEHIND_GLASS = 0.24;
+
+/**
+ * Asleep behind dark glasses is only a raccoon in dark glasses. In a still
+ * his lids are lit enough to be seen through them, shut.
+ */
+function rigFor(characterId: CharacterId, mood: MoodFace): FaceRig | undefined {
+  const rig = FACE_RIGS[characterId];
+  if (rig === undefined || rig.lens === null || mood !== 'asleep') return rig;
+  const lid = new Color(rig.mouth.muzzle).multiplyScalar(LID_BEHIND_GLASS).getHex();
+  return {
+    ...rig,
+    eye: { ...rig.eye, style: rig.eye.style === 'hidden' ? 'tinted' : rig.eye.style },
+    lens: { ...rig.lens, colour: lid },
+  };
+}
+
+/**
+ * Puts a feeling on him, with the game's own face and the game's own posture,
+ * so the still is the face he is wearing in the room.
+ */
+function feel(characterId: CharacterId, root: Object3D, mood: MoodFace): void {
+  const rig = rigFor(characterId, mood);
+  const slots = rig === undefined ? null : installFace(root, rig, characterId);
+  if (rig !== undefined && slots !== null) {
+    if (mood === 'asleep') slots.style.y = 1;
+    const driver = new FaceDriver(rig, 1);
+    const ahead = { x: 0, y: 0 };
+    for (let i = 0; i < SETTLE.frames + SETTLE.patience; i += 1) {
+      driver.update(SETTLE.step, mood, slots, ahead);
+      /* Not in the middle of a blink. */
+      if (i >= SETTLE.frames && Math.abs(slots.a.x - driver.dials().lid) < SETTLE.within) break;
+    }
+  }
+  const posture = EXPRESSION_POSTURE[mood];
+  if (posture === undefined) return;
+  /* The head alone, and less of it: a bowed body hides the face the still is of. */
+  const head = findBone(root, 'mixamorig:Head');
+  lean(head, new Vector3(1, 0, 0), posture.head * STILL_LEAN.nod);
+  lean(head, new Vector3(0, 0, 1), posture.tilt * STILL_LEAN.tilt);
+}
+
 /**
  * Renders one shot and returns it as a PNG data URL.
  *
@@ -287,7 +356,11 @@ function measureLocalBox(root: Group): Box3 {
  * taken out again, so nineteen models can be driven from one page without
  * nineteen of them standing in frame.
  */
-async function shoot(characterId: CharacterId, variantName: PortraitVariantName): Promise<string> {
+async function shoot(
+  characterId: CharacterId,
+  variantName: PortraitVariantName,
+  mood: MoodFace | null = null,
+): Promise<string> {
   const variant = PORTRAIT_VARIANTS[variantName];
   const subject = await load(characterId);
 
@@ -297,6 +370,7 @@ async function shoot(characterId: CharacterId, variantName: PortraitVariantName)
   applyNormalisation(subject.root, subject.normalisation);
   scene.add(subject.root);
   poseAt(subject, subject.bestTime);
+  if (mood !== null) feel(characterId, subject.root, mood);
 
   const box = subject.localBox.clone().applyMatrix4(subject.root.matrixWorld);
   const size = box.getSize(new Vector3());
@@ -385,6 +459,8 @@ export interface PortraitPlan {
     readonly width: number;
     readonly height: number;
   }[];
+  /** Every raccoon's head again, once for each of these. */
+  readonly moods: readonly string[];
   readonly supersample: number;
 }
 
@@ -398,6 +474,7 @@ function plan(): PortraitPlan {
       width: PORTRAIT_VARIANTS[name].pixels.width,
       height: PORTRAIT_VARIANTS[name].pixels.height,
     })),
+    moods: MOOD_FACES,
     supersample: PORTRAIT_SUPERSAMPLE,
   };
 }
@@ -406,6 +483,8 @@ declare global {
   interface Window {
     /** What the renderer in `tools/portraits/` calls, once per shot. */
     roomatePortrait?: (id: string, variant: string) => Promise<string>;
+    /** The same, for his head in one mood. */
+    roomateMood?: (id: string, mood: string) => Promise<string>;
     /** What it calls first, to learn what to shoot. */
     roomatePortraitPlan?: () => PortraitPlan;
   }
@@ -417,3 +496,13 @@ window.roomatePortraitPlan = plan;
 
 window.roomatePortrait = async (id: string, variant: string): Promise<string> =>
   shoot(...askedFor(id, variant));
+
+window.roomateMood = async (id: string, mood: string): Promise<string> => {
+  const face = MOOD_FACES.find((one) => one === mood);
+  if (face === undefined) throw new Error(`Unknown mood: ${mood}`);
+  const [characterId, head] = askedFor(id, 'head');
+  /* A fresh raccoon each time: a face is put on a model once, and the lean stays. */
+  if (current !== null) release(current.subject);
+  current = null;
+  return shoot(characterId, head, face);
+};

@@ -6,7 +6,14 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { DAY_HOME, DEAD_OF_NIGHT_HOME, FLAT_3B, GLASSHOUSE, NIGHT_HOME } from '@roomate/content';
+import {
+  DAY_HOME,
+  DEAD_OF_NIGHT_HOME,
+  FLAT_3B,
+  GLASSHOUSE,
+  NIGHT_HOME,
+  eveningHome,
+} from '@roomate/content';
 import { setDoorOpen } from '../game/doorSwing.ts';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
@@ -26,7 +33,9 @@ export function FlatSet({ query }: { readonly query: URLSearchParams }): React.J
     setDoorOpen('fridge', open ? 1 : 0);
   }, [open]);
   const night = hour < 6 || hour >= 18;
-  const look = hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME;
+  const flat = hour >= 1 && hour < 5 ? DEAD_OF_NIGHT_HOME : night ? NIGHT_HOME : DAY_HOME;
+  /* A friend's home has its own lamps, every one on: a still sees more rooms than the player's one. */
+  const look = asked === GLASSHOUSE && night ? eveningHome(asked.objects) : flat;
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
       <HouseScene

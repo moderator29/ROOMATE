@@ -24,6 +24,7 @@
  */
 
 import { CROWD } from '@roomate/content';
+import { outOfBlocks, type CrowdBlock } from './ground.js';
 
 /** A vehicle on the road, as the crowd needs it: centre, heading, size. */
 export interface CrowdVehicle {
@@ -83,10 +84,12 @@ export function clearOfVehicles(
   return { x: outX, z: outZ };
 }
 
-/** Somebody the crowd walks round: a roommate playing a scene. */
+/** Somebody the crowd walks round: a roommate playing a scene, or a player. */
 export interface CrowdCastSpot {
   readonly x: number;
   readonly z: number;
+  /** The room they are given, metres. Left out, a scene's (`castClearMetres`). */
+  readonly room?: number;
 }
 
 /**
@@ -108,15 +111,57 @@ export function clearOfCast(
       const dx = outX - spot.x;
       const dz = outZ - spot.z;
       const d = Math.hypot(dx, dz);
-      if (d >= radius) continue;
+      const room = spot.room ?? radius;
+      if (d >= room) continue;
       pushed = true;
       /* Dead centre: out to the side the scene's x runs, a choice that never flickers. */
       const ux = d > 1e-6 ? dx / d : 1;
       const uz = d > 1e-6 ? dz / d : 0;
-      outX = spot.x + ux * radius;
-      outZ = spot.z + uz * radius;
+      outX = spot.x + ux * room;
+      outZ = spot.z + uz * room;
     }
     if (!pushed) break;
   }
   return { x: outX, z: outZ };
+}
+
+/**
+ * Where somebody at (`x`, `z`), already out of the blocks, stands once they
+ * are clear of the cast and the vehicles too.
+ *
+ * Giving a roommate room used to push a passer-by back over the counter the
+ * roommate was being served at, and there they stayed, beside the keeper
+ * (22 December). Pushed into a counter, they step along the front of it
+ * instead, far enough to leave the same room.
+ */
+export function standClear(
+  blocks: readonly CrowdBlock[] | undefined,
+  vehicles: readonly CrowdVehicle[],
+  cast: readonly CrowdCastSpot[],
+  x: number,
+  z: number,
+  radius: number = CROWD.spacing.castClearMetres,
+): { readonly x: number; readonly z: number } {
+  const round = clearOfCast(cast, x, z, radius);
+  const pushed = clearOfVehicles(vehicles, round.x, round.z);
+  const out = outOfBlocks(blocks, pushed.x, pushed.z, true);
+  const px = out.x - pushed.x;
+  const pz = out.z - pushed.z;
+  const depth = Math.hypot(px, pz);
+  if (depth < 1e-6) return pushed;
+  /* The way out of the counter, and the way along its front. */
+  const nx = px / depth;
+  const nz = pz / depth;
+  for (const spot of cast) {
+    const dx = out.x - spot.x;
+    const dz = out.z - spot.z;
+    const room = spot.room ?? radius;
+    if (Math.hypot(dx, dz) >= room) continue;
+    const off = dx * nx + dz * nz;
+    const along = dx * nz - dz * nx;
+    const need = Math.sqrt(Math.max(0, room * room - off * off)) * (along >= 0 ? 1 : -1);
+    const side = { x: spot.x + nx * off + nz * need, z: spot.z + nz * off - nx * need };
+    return outOfBlocks(blocks, side.x, side.z, true);
+  }
+  return out;
 }

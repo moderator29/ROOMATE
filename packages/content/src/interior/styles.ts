@@ -28,7 +28,7 @@ export interface FloorSurfaceDef {
    * `planks`: boards with staggered end joints. `tiles`: square tiles in a
    * grout. `flecks`: terrazzo. `cloud`: a trowelled or poured sheet.
    */
-  readonly pattern: 'planks' | 'tiles' | 'flecks' | 'cloud';
+  readonly pattern: 'planks' | 'tiles' | 'checks' | 'flecks' | 'cloud';
   /** One board's width and length, or one tile's side, in metres. */
   readonly module: readonly [number, number];
   /** How much the colour wanders board to board or across the sheet, 0..1. */
@@ -59,6 +59,11 @@ export const INTERIOR_TEXTURES = {
   'stone-floor': { metres: 2.4, grain: false },
   plaster: { metres: 2.2, grain: true },
   'oak-slats': { metres: 1.2, grain: false },
+  /* The rebuilt home's surfaces (`tools/textures/bake-home.ts`). */
+  'old-brick': { metres: 1.4, grain: false },
+  timber: { metres: 1.1, grain: true },
+  velvet: { metres: 0.55, grain: true },
+  leather: { metres: 0.7, grain: true },
 } as const;
 
 export type InteriorTextureId = keyof typeof INTERIOR_TEXTURES;
@@ -82,6 +87,25 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     roughness: MATERIAL_LIBRARY.oak.roughness,
     pbr: 'oak-floor',
     set: 'oak-boards',
+  },
+  'oak-wide': {
+    /* Loft 3B's boards: the one oak again, wide and long, its joints barely a shade. */
+    base: MATERIAL_LIBRARY.oak.colour,
+    detail: '#a98a66',
+    pattern: 'planks',
+    module: [0.25, 2],
+    variation: 0.07,
+    roughness: MATERIAL_LIBRARY.oak.roughness,
+    set: 'oak-wide',
+  },
+  checks: {
+    /* The loft kitchen's: big stone squares, cream and slate, worn by more feet than one flat's. */
+    base: '#dccfb4',
+    detail: '#5d7072',
+    pattern: 'checks',
+    module: [0.42, 0.42],
+    variation: 0.06,
+    roughness: 0.42,
   },
   walnut: {
     base: '#6f4b34',
@@ -125,6 +149,41 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     module: [0.03, 0.03],
     variation: 0.04,
     roughness: 0.42,
+  },
+  flagstone: {
+    /* A market's: big slabs, no two the same grey, worn by a hundred years of boots. */
+    base: '#a39a8a',
+    detail: '#5f594f',
+    pattern: 'tiles',
+    module: [0.8, 0.8],
+    variation: 0.2,
+    roughness: 0.7,
+  },
+  'hotel-tile': {
+    /* An old lobby's: ivory and bottle green, laid large. */
+    base: '#e6dcc4',
+    detail: '#3f5f59',
+    pattern: 'checks',
+    module: [0.62, 0.62],
+    variation: 0.05,
+    roughness: 0.36,
+  },
+  'polished-dark': {
+    /* A car gallery's: dark concrete polished until it shines. */
+    base: '#4a4f55',
+    detail: '#3a3e44',
+    pattern: 'cloud',
+    module: [1.8, 1.8],
+    variation: 0.12,
+    roughness: 0.3,
+  },
+  terracotta: {
+    base: '#b9785a',
+    detail: '#e0c9ab',
+    pattern: 'tiles',
+    module: [0.4, 0.4],
+    variation: 0.13,
+    roughness: 0.55,
   },
 };
 
@@ -174,6 +233,61 @@ export const INTERIOR_STYLES: Readonly<Record<InteriorStyleId, InteriorStyle>> =
     ceiling: '#f4f5f3',
     floors: { board: 'vinyl', tile: 'vinyl', stone: 'terrazzo', asphalt: 'concrete' },
     bumper: { at: 0.92, colour: '#c3c9cc' },
+  },
+  grocer: {
+    id: 'grocer',
+    wall: '#c3cdb0',
+    feature: '#f4e9da',
+    trim: '#4b5a42',
+    frame: '#2f3a2b',
+    curtain: '#e4dccd',
+    metal: '#3a3c3f',
+    ceiling: '#f2eee7',
+    floors: { board: 'oak', tile: 'checks', stone: 'terrazzo', asphalt: 'concrete' },
+  },
+  hall: {
+    id: 'hall',
+    wall: '#e2d8c6',
+    feature: '#f4e9da',
+    trim: '#3b3f42',
+    frame: '#26282b',
+    curtain: '#e4dccd',
+    metal: '#3a3c3f',
+    ceiling: '#f2eee7',
+    floors: { board: 'oak', tile: 'porcelain', stone: 'terrazzo', asphalt: 'concrete' },
+  },
+  bar: {
+    id: 'bar',
+    wall: '#5d4a52',
+    feature: '#d8b48c',
+    trim: '#2c2427',
+    frame: '#1f1b1d',
+    curtain: '#7a3f44',
+    metal: '#a98a52',
+    ceiling: '#f2eee7',
+    floors: { board: 'walnut', tile: 'checks', stone: 'terrazzo', asphalt: 'concrete' },
+  },
+  hotel: {
+    id: 'hotel',
+    wall: '#d9cdb9',
+    feature: '#e0bf98',
+    trim: '#5a4636',
+    frame: '#2b2622',
+    curtain: '#a5533f',
+    metal: '#a98a52',
+    ceiling: '#f2eee7',
+    floors: { board: 'walnut', tile: 'terrazzo', stone: 'terrazzo', asphalt: 'concrete' },
+  },
+  showroom: {
+    id: 'showroom',
+    wall: '#dfe1e1',
+    feature: '#d8c2a4',
+    trim: '#2f3335',
+    frame: '#1f2224',
+    curtain: '#cfd3d4',
+    metal: '#3a3c3f',
+    ceiling: '#f2eee7',
+    floors: { board: 'oak', tile: 'concrete', stone: 'terrazzo', asphalt: 'concrete' },
   },
 };
 

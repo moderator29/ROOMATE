@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, type InteriorObjectDef, type WallDef } from '@roomate/content';
-import { hiddenOnCutWalls, WALL_MOUNTED } from './wallMounts.ts';
+import { hiddenOnCutWalls, standingOn, WALL_MOUNTED } from './wallMounts.ts';
 
 const SOUTH: WallDef = { id: 'wall-south', from: [0, 9], to: [12, 9], kind: 'low', thickness: 0.2 };
 
@@ -54,6 +54,36 @@ describe('hiddenOnCutWalls', () => {
       solid: true,
     });
     expect(hiddenOnCutWalls([sofa], [SOUTH]).size).toBe(0);
+  });
+
+  it('takes a basket off a dropped shelf too: it goes by where a thing is, not by its kind', () => {
+    const shelf = object({ id: 'shelf', kind: 'shelf', width: 1.2, height: 0.05, elevation: 1.68 });
+    const basket = object({ id: 'bread-bin', kind: 'basket', width: 0.3, elevation: 1.73 });
+    expect(hiddenOnCutWalls([shelf, basket], [SOUTH])).toEqual(new Set(['shelf', 'bread-bin']));
+  });
+
+  it('turns the footprint with the thing it belongs to', () => {
+    /* A shelf 0.85 by 0.26 turned to run along Z, like the one in the kitchen. */
+    const shelf = object({
+      id: 'shelf',
+      kind: 'shelf',
+      x: 11.87,
+      z: 3.1,
+      width: 0.85,
+      depth: 0.26,
+      height: 0.3,
+      elevation: 1.68,
+      rotation: 270,
+    });
+    const jar = object({ id: 'jar', kind: 'bowl', width: 0.1, elevation: 1.98 });
+    expect(standingOn({ ...jar, x: 11.87, z: 3.45 }, [shelf])).toBe(shelf);
+    expect(standingOn({ ...jar, x: 11.5, z: 3.1 }, [shelf])).toBeUndefined();
+  });
+
+  it('is nothing for a lamp hung from the ceiling or a picture on the wall', () => {
+    const shelf = object({ id: 'shelf', kind: 'shelf', height: 0.05, elevation: 1.68 });
+    for (const kind of ['pendant-lamp', 'picture'] as const)
+      expect(standingOn(object({ id: 'it', kind, elevation: 1.73 }), [shelf])).toBeUndefined();
   });
 
   it('takes what was standing on a dropped shelf with it', () => {

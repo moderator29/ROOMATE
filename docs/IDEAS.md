@@ -2792,6 +2792,14 @@ These are taken from `docs/RECOMMENDATIONS.md`, which has the full list (260 ite
 4. **Bot check on sign-up only.** Cloudflare Turnstile or Vercel BotID on `signup-start` and `reset-start` before the per-address limits are ever reached. Small, but a new service: founder's yes.
 5. **"Signed in on a new phone" email.** A quiet heads-up from hello@getroomate.app when an account signs in from a new browser. Medium (needs a device stamp table).
 
+## 22 December: districts (districts lane)
+
+1. **A bridge you can walk.** Join Tower Quay to Market Row with a river bridge and a boulevard, so the map journey becomes a five-minute walk with the skyline growing. Needs district streaming (stage 2 of `docs/world/DISTRICTS-PLAN.md`). Large (a week).
+2. **The clock strikes.** On the hour the Meridian Clock chimes and the pigeons on the square lift; at rent hour it tolls once, slowly. Small (half a day, one sound).
+3. **Ledger Coffee sells coffee.** Make the kiosk a real counter with the commerce lane's `buyOnce`, a cup the raccoon carries and drinks, and an energy bump. Medium (two days, needs the cup prop and the drink clip).
+4. **Lunch hour.** At noon the lobbies empty onto the quay benches and the kiosk queue triples; at six the towers' windows go dark floor by floor. Medium (the crowd's timetable already exists on Market Row).
+5. **The viewer shows something.** Looking through the quay viewer pushes the camera in on the far bank for five seconds, where one window has a raccoon waving. Small (a day).
+
 ## 22 December 2026: recommendations lane, the top 5 of the upgrades list
 
 The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a top 30 and twenty small things. It was made from the pictures in `docs/screens/` and the code, and it cites this file where an idea was already here. These five change what the founder sees first.
@@ -2810,7 +2818,57 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
 5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.
 
+## The walk (22 December 2026, lane `d22-walk`)
+
+1. **Wet feet.** Out of the shower or in from rain he leaves prints that dry, and shakes one foot. The plants are known to the centimetre, so prints land where feet do. Small.
+2. **Sneaking.** The lightest stick at night walks on the toes, tail held still, ears turning to each room. Gives pranks a body. Medium.
+3. **Two on one heavy thing.** A sofa or a wardrobe carried by two roommates, one walking backwards. A joke and a reason to cooperate. Large.
+4. **Tiredness in the step.** Low energy shortens the bounce and drops the tail, so a need is seen before a bar is read. Small.
+5. **A bag left where he drops it.** Put down early, the bin bag stays on that spot for a roommate to trip over, complain about or quietly kick along. Medium.
+
+## Goods (22 December 2026, lane `d22-goods`)
+
+1. **The thing you bought is the thing you carry.** The same goods model in the raccoon's paws on the way home, by its `hold` (wrap, handle, pinch, tray, both). Adds proof that a purchase is real. Medium; needs the motion lane's carry poses.
+2. **Colourway as a choice at the shelf.** The registry already holds two to four for every good; let the buyer pick, and keep the pick in the flat. Adds ownership for almost no art. Small for commerce, plus one field in the save.
+3. **Shelves that empty.** A bay drawn from stock counts, with gaps where the last one went and a ticket that says so. Adds life and a reason to come back tomorrow. Medium; the bay already lays out by facings.
+4. **A label a flatmate can write on.** The storage box says MINE or NOT YOURS; let the owner choose the word from a short list. Adds comedy between roommates. Small.
+5. **A goods stage in the pipeline.** `goods.html?view=sheet` shot on every pull request that touches a maker, so nobody ships a model unseen. Small.
+
+Round two (22 December 2026, lane `d22-goods`):
+
+1. **The shelf notices him.** The thing nearest his paw leans out a centimetre and its ticket tips up. Adds life to a shop and says what can be picked up without a prompt. Small.
+2. **Reduced to clear.** One faded good a day at the end of the bottom shelf, marked down by hand on a yellow ticket, with a dent. Adds a reason to look at every bay. Small, plus a price rule for commerce.
+3. **A flatmate's facing.** Each bay turns one thing the wrong way round, and tidying it earns a nod from the keeper. Adds a joke that is also a thing to do. Small.
+
+## Everyday things (22 December 2026, lane `d22-everyday`)
+
+1. **He tastes it.** Now and then the wooden spoon goes from pan to mouth, and his face tells the flat how supper is going. The arm to the face and the spoon are both built. Small.
+2. **The last of the tea, carried.** A mug too full is walked across the room slowly, eyes on the rim; a roommate running past is the joke. Medium.
+3. **The tray with one thing too many.** Each extra plate makes him step more carefully, and the stack leans before it goes. Needs the two-paw hold. Medium.
+4. **The good knife.** One roommate owns it and notices from any room when somebody else picks it up. Small.
+
+## Seats (23 December 2026, lane `t23-seats`)
+
+1. **The other player sits down in the flat too.** In public rooms the room's `holds` say who is in which seat, and he is drawn in it. In the flat the game never asks for one, so a second player stands beside the sofa on your screen. The flat's own claim (`claimSeat` in `localGame.ts`) would have to be sent: the piece he is on, which place on it, the verb (sitting or lying), and the thing he is working at where that is another piece (the table, from chair 3); then the same hold drives the same frame. Until then he is drawn standing, never on the floor. Medium.
+2. **"Budge up."** With every place on the sofa taken, a press asks the nearest sitter to move, and he does or he does not, by temperament. Turns "Seat taken" into a joke. Small.
+3. **His chair.** Each roommate has one dining chair he believes is his, and says so when somebody else is in it. Small.
+
+## The train's picture (23 December 2026, lane `t23-smooth`)
+
+The five dearest things in the ride's dearest frame, 636 thousand triangles (`pnpm perf:late --places train --largest`):
+
+1. **Trees and fence along the line, 224 thousand.** Nearly all of it is tree crowns of 320 triangles each, out to 900 metres. A plainer crown beyond 135 metres should save over 100 thousand for one more draw. Small.
+2. **Raccoons in full, 164 thousand:** 82 in the picture and 82 again in the sun's shadow picture. A lighter body for the shadow alone should save about 40. Medium, and it would serve every place with a sun.
+3. **The station, 116 thousand:** 83 in the picture, 33 in the shadow. Only what stands near the platform needs a shadow. Small.
+4. **The train's inside, 99 thousand,** two cars whole. The hand straps are over a quarter of a whole car. Small.
+5. **The crowd on the platform, 9 thousand.** Leave it.
+
+And for the household: **the first jobs of the morning are few.** The laptop is the opening job a third of the time, so many mornings open alike. More things to be found doing, weighted by who it is and the hour. Small.
+
+And from the street that day: **other sheets as wide as a district** (the station's and Leafy Lane's 1,400 metres, the night quarter's 560, the airport's far ground) can cover what lies just above them as Market Row's did; `wideGround` is there for them. **The hard edge at the crossing** by -50, 24: the lane has wheel tracks and slush and the crossing none, and they meet in a straight line. Both small.
+
 ## 23 December 2026, session D
+
 - **People on the benches of Market Row.** The road kit's benches stand empty all day; the only outdoor seats used there are the square's four stools. Give each bench a sitter with a coffee, a phone or a nap, by hour. Small: seats and rule exist (`legsAlong`, `seating.ts`).
 - **Other players seen sitting online.** The network sends no action, so a second player in the flat is always drawn standing. Send the action and the seat id. Medium.
 - **The game loads while the landing page is read.** Code only, when idle, never with data saving on: about 2.6 s sooner from tap to door on 12 Mbps. Small to medium, planned for the next round.

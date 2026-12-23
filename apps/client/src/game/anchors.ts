@@ -30,6 +30,11 @@ export interface AnchorOptions {
    */
   readonly fadesWithMarks?: boolean;
   /**
+   * True for a point somebody only wants to read: nothing is drawn at it, so
+   * it reserves no room and pushes no mark aside.
+   */
+  readonly measures?: boolean;
+  /**
    * Called by the projector straight after it moves the element, with the
    * point it put it at. An element that keeps itself on the screen does it
    * here, in the same frame: done in its own animation frame it could run

@@ -11,6 +11,8 @@
  */
 
 import { coins } from './money.js';
+import { PROPS } from './palette.js';
+import { clipMinutes } from './handheld/flows.js';
 import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
@@ -28,6 +30,8 @@ export type InteractionVerb =
   | 'cook'
   | 'eat'
   | 'raid'
+  /** A drink in the paw: the bottle out of the fridge (`handheld/flows.ts`). */
+  | 'drink'
   | 'wash'
   | 'brew'
   | 'sleep'
@@ -64,7 +68,7 @@ export type AnimHint = (typeof ANIM_HINTS)[number];
  * `packages/sim/src/interact/rest.ts`.
  */
 export const REST = {
-  /** Seconds to lower onto a seat, and to get back up off one. */
+  /** Seconds to ease onto a seat his legs lie out on, and back up off it (`seat.sitDown` for the rest). */
   settleSeconds: 0.6,
   riseSeconds: 0.45,
   /**
@@ -98,8 +102,6 @@ export const REST = {
   sitHipOverSeatM: 0.14,
   /** A resting wrist over the thigh bone: the thigh's own thickness, and the paw's. */
   sitPawOverThighM: 0.12,
-  /** Sat on a bed's edge, how far in from it his hips are: a thigh less his calf. */
-  lieEdgeInM: 0.12,
   /**
    * How far the origin floats over a mattress while lying on it. The `lie`
    * clip lays the body out from the root, so this only lifts him clear of
@@ -108,32 +110,18 @@ export const REST = {
    */
   lieLift: 0.04,
   /**
-   * Lying down as a movement, 14 December. The founder put his raccoon to
-   * bed and watched him kneel: the generated `lie` clip is a sleep on the
-   * knees, not on the back. So a lie is staged: sit on the edge of the bed
-   * facing out, then swing round and lie back along it, the body tipped
-   * onto its back about its own feet. Shares of `lieSeconds`, in order.
-   */
-  lieSeconds: 2.6,
-  /** Getting up again, the same stages played backwards. */
-  lieRiseSeconds: 2,
-  /** Where the sit on the edge is done and the lie back begins, 0 to 1. */
-  lieEdgeShare: 0.4,
-  /** How far from the bed's centre line the edge sit is, in metres. */
-  lieEdgeM: 0.32,
-  /**
    * Feet to the middle of the head, as a share of height: how far from
    * the pillow the feet go, so a smaller body still has its head on it.
    */
   lieHeadShare: 0.86,
-  /** How far the back sits behind the feet' plane, as a share of height. */
-  lieBackShare: 0.075,
   /**
-   * Asleep: one slow breath, its depth as a share of the body's front-to-back
-   * size, and the cover that comes up over him once he is flat. The cover's
-   * sizes are shares of his height, so a young raccoon gets a smaller one.
+   * Asleep: one slow breath, how far it lifts his side and how deep it goes
+   * front to back, as shares of his size, and the cover that comes up over
+   * him once he is flat. The cover's sizes are shares of his height, so a
+   * young raccoon gets a smaller one.
    */
   breathSeconds: 4.2,
+  breathRise: 0.07,
   breathDepth: 0.035,
   /**
    * The duvet, draped over the body he actually is in bed: a heightfield
@@ -144,39 +132,188 @@ export const REST = {
     /** How flat he has to be before the cover starts to come up, 0 to 1. */
     from: 0.9,
     /** Fabric over the highest point of him: a breath's rise and a little air. */
-    clearance: 0.022,
+    clearance: 0.03,
+    /** Its own thickness where it lies flat on the made bed, over that bed's folds. */
+    thick: 0.04,
     /** Beyond his sides, before it tucks into the mattress. */
     sideMargin: 0.22,
     /** Past his toes, before it tucks in at the foot. */
     footMargin: 0.26,
     /** Feet to where it stops below his chin. */
-    reachShare: 0.6,
+    reachShare: 0.54,
     /** One cell of the drape. */
     cell: 0.035,
     /** Softening passes over the drape: more is a heavier, smoother duvet. */
-    smoothing: 20,
+    smoothing: 6,
     /**
      * How far the cloth drops per softening pass where nothing holds it up,
      * metres: its weight, so it sags between shoulder, hip and feet and lies
      * almost flat past his toes instead of standing over him like a loaf.
      */
-    sag: 0.012,
+    sag: 0.02,
     /** How fast the cloth falls away from the nearest part of him, metres per metre. */
-    fall: 1.6,
+    fall: 3,
     /**
      * The share of his depth the cloth follows below the turned-back edge.
      * What it no longer clears is not drawn (`bedClip.ts`), so a round
      * raccoon lies under low hills rather than a block his own depth.
      */
-    squash: 0.42,
+    squash: 0.85,
+    /** Passes that smooth it into one form where he is not drawn under it. */
+    settle: 1,
     /** Metres below the turned edge over which the cloth comes down to that share. */
-    edgeBlend: 0.08,
+    edgeBlend: 0.3,
     /** Seconds he is read for after lying down, so a moving clip is all under it. */
     readSeconds: 3,
     /** The sheet turned back over the top edge: how deep, and how far it rolls up. */
-    fold: { depth: 0.1, roll: 0.018 },
-    colour: '#e8dfcb',
-    sheetColour: '#f7f2e8',
+    /** `slope`: how far the turned edge runs out as it comes down, per metre of height. */
+    fold: { depth: 0.08, roll: 0.018, slope: 0.45 },
+    /**
+     * Its own shading, so white cloth on a white sheet still has a form: how
+     * much darker a steep side is, how much darker per metre down in a
+     * hollow, and the most either may take away.
+     */
+    shade: { slope: 0.3, valley: 2, most: 0.34 },
+    /**
+     * The part turned back towards the foot, lying doubled on the rest: no
+     * fold under `fromM` of turned cloth, `depthM` deep and `layers` of the
+     * duvet thick at its most, creased by `creaseM` so it is cloth, not a plank.
+     */
+    turned: { fromM: 0.05, depthM: 0.3, layers: 2.6, creaseM: 0.012 },
+    /**
+     * Getting up he pushes it right back to where it is turned back to get
+     * in, clear of his legs, and it is left there: a bed that was slept in.
+     * What is left lies this share of the height it had over him.
+     */
+    left: { rumple: 0.5 },
+    /**
+     * Its top edge is not a ruler: beside him, where nothing holds it up, it
+     * falls away this much more gently than the rest (`edgeFall`, metres per
+     * metre) and hangs this far back towards the foot (`edgeSagM`) over the
+     * last `edgeBandM` of it.
+     */
+    edgeFall: 2.4,
+    edgeSagM: 0.06,
+    edgeBandM: 0.2,
+    /**
+     * The duvet's colour, a prop colour from the room's palette: its muted
+     * bedding blue on top and its linen underneath, which is what shows
+     * where it is turned back. Sheet and pillow stay off-white. A made
+     * duvet is given the same tone when its bed is mounted (`sleptIn.ts`).
+     */
+    colour: PROPS.linenBlue,
+    sheetColour: PROPS.linen,
+    /** How much darker the stitched seam is where the turned sheet meets the duvet. */
+    seam: 0.8,
+  },
+  /**
+   * In bed, 22 December: where the body goes on each beat of `bed-in`
+   * (`BED_BEATS`), solved from the drawn bones (`scene/bedStage.ts`). Metres
+   * unless it says share; shares are of his height.
+   */
+  bed: {
+    /** Stood with his back to the bed: his hip bone this far outside its edge. */
+    standOffM: 0.26,
+    /** Sat on the edge: his hip bone this far in from it. */
+    edgeInM: -0.03,
+    /** Sat on the edge, how far his backside sinks into the mattress. */
+    seatSinkM: 0.04,
+    /** How far over he is when he rests on his elbow, nought upright to one lying. */
+    elbowLean: 0.56,
+    /** The kinds of thing with bedding to get under. On anything else he lies on top, uncovered. */
+    coveredKinds: ['bed', 'hotel-bed', 'hospital-bed'] as readonly string[],
+    /**
+     * His tail as the model holds it is no part of the form a cover lies
+     * over: what of him is further behind his hips than this is left out of
+     * the read the cover is draped on.
+     */
+    tailCutM: 0.11,
+    /**
+     * Lying down his tail is laid down too: turned about its root to run
+     * back and down along his legs on the mattress, by this much (metres down
+     * per metre out from its root). Sat or stood it stands up behind him.
+     */
+    tailLaid: -1.5,
+    /**
+     * Whose glasses come off in bed. A list of his glasses' triangles
+     * (`meshParts.ts`) is not enough: under some there is a whole face with
+     * eyes, and under others (the Boss, the Gym Bro) blank dark sockets.
+     * Only these have eyes underneath.
+     */
+    eyesUnderGlasses: [
+      'student',
+      'bosslady',
+      'billpayer',
+      'freeloader',
+      'landlord',
+    ] as readonly string[],
+    /**
+     * His head goes to the pillow as it is drawn, not to where the footprint
+     * says a pillow would be: the middle of his head this far down the bed
+     * from the pillow's middle, so it is his cheek that is in the middle of
+     * it. A pillow further than `pillowWithinM` from the frame's is another bed's.
+     */
+    cheekDownM: 0.1,
+    pillowWithinM: 1.2,
+    /**
+     * Where the mattress of a bed drawn in one piece ends inside its
+     * footprint: its share of the width, and how much of the length is frame
+     * past it at the foot (`bedCover.test.ts`). The cover is cut to that. A bed
+     * with a duvet of its own has the cover cut to that duvet instead.
+     */
+    mattressOf: { bed: { across: 0.8, footShare: 0.07 } } as Readonly<
+      Record<string, { readonly across: number; readonly footShare: number }>
+    >,
+    /** Half a bed's width where the frame does not say: a single. */
+    halfAcrossM: 0.5,
+    /** Where his hips lie, from the pillow down the bed: where he sits on the edge. */
+    hipFromHeadShare: 0.4,
+    /** How far onto his side he lies, degrees: under 90 keeps his face a little up. */
+    rollDegrees: 62,
+    /** The pillow's top over the mattress, squashed under a head. */
+    pillowM: 0.07,
+    /** How much of a pillow's height is left under a head: the rest is squashed. */
+    pillowSquash: 0.4,
+    /** Turned back, the duvet's edge is this far past where his feet will lie, towards the foot. */
+    turnBackM: 0.06,
+    /** How far a body sinks into bedding. */
+    sinkM: 0.02,
+    /** What is under each bone when he lies on his side, as shares of `SeatBody`. */
+    hipSideShare: 0.46,
+    chestSideShare: 0.5,
+    /** His cheek and its fur sink into the pillow, so less than his hips' share. */
+    headSideShare: 0.44,
+    /** Under a knee and under a foot, lying. */
+    kneeM: 0.06,
+    footM: 0.045,
+    /**
+     * The same with nothing drawn over him, on a sofa: each limb has its own
+     * thickness to clear the cushion by, which a duvet hides in a bed.
+     */
+    bare: { kneeM: 0.1, footM: 0.115, elbowM: 0.03, wristM: 0.05 },
+    /**
+     * Lying, his body slopes from his propped head down to his hips: where
+     * the rig starts from, radians, how fast it closes on what it measures
+     * each pass, and the most it may be.
+     */
+    slopeGuess: 0.3,
+    slopeGain: 0.6,
+    slopeMost: 0.6,
+    /** Stepping round to the bedside: how high a foot lifts, and how far his hips drop so his legs can reach. */
+    stepLiftM: 0.045,
+    stepDipM: 0.05,
+    /** How far along the bed from where his hips will lie he may sit down, to save steps. */
+    sitSlackM: 0.2,
+    /** How high the hop over the edge of the mattress goes. */
+    hopM: 0.07,
+    /** Lying, the middle of his head is this far from the pillow's point towards the side he faces. */
+    faceShiftM: 0,
+    /** The most he may be turned, seen from above, to lie straight down the bed. */
+    skewMost: 0.5,
+    /** The cover is pulled up over this share of getting in, ending at the end. */
+    coverShare: 0.17,
+    /** Of that pull, the share spent bringing it up to his hips, where his paw takes it. */
+    pull: { reachShare: 0.38 },
   },
   /** Nose to tail while lying down, in metres. */
   lieLength: 0.95,
@@ -208,6 +345,212 @@ export const REST = {
     >,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
     kneeClearM: 0.08,
+    /**
+     * How much of a seat's depth is behind his back: the backrest, and on
+     * the boucle sofa the scatter cushions he leans on. Asked by the piece of
+     * the kit that draws it, then its kind and look, then its kind; one not
+     * named has nothing to lean on. Read off the drawn furniture (`seatMeasure.test.ts`).
+     */
+    backShareOf: {
+      sofa: 0.595,
+      'sofa/open': 0.31,
+      'sofa/loft': 0.54,
+      'armchair/loft': 0.49,
+      'kit/luxe/rattan-sofa': 0.3,
+      'kit/luxe/lounge-chair-velvet': 0.3,
+      'kit/luxe/rattan-armchair': 0.36,
+      armchair: 0.175,
+      chair: 0.235,
+      'office-chair': 0.155,
+      'waiting-bench': 0.145,
+      banquette: 0.29,
+      'gate-seats': 0.16,
+      'park-bench': 0.26,
+      wheelchair: 0.28,
+    } as Readonly<Record<string, number>>,
+    /** How far over the cushion `backShareOf` is read, metres. */
+    backReadAtM: 0.15,
+    /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
+    backSlopeOf: { 'sofa/open': 0.55, 'sofa/loft': 0.2, 'armchair/loft': 0.4 } as Readonly<
+      Record<string, number>
+    >,
+    /**
+     * Leaning back on it (`scene/seatedSpine.ts`): his pelvis rolls back until
+     * his back is on the backrest, between `softLeast` and `softMost` degrees in
+     * upholstery and up to `hardMost` on anything firm. His chest gives back this share of the lean
+     * (`curl`) and his neck and head this one (`level`), so he looks at the room.
+     */
+    recline: {
+      softLeast: 20,
+      softMost: 50,
+      hardMost: 14,
+      /** How far his back presses into upholstery before it holds him. */
+      pressM: 0.03,
+      curl: 0.75,
+      level: 0.25,
+      /** Of the lean left while a clip has him doing something, and how fast he leans. */
+      busyShare: 0.4,
+      rate: 5,
+    },
+    /**
+     * The way down onto it (`scene/seatStage.ts`, beats in `clips/sit.ts`):
+     * its lengths are `ACTION_SECONDS.sit`. Where his hips are stood in front of it, past
+     * its front edge; how far they are back and down when he is bent; how far
+     * the cushion gives as he lands; and how much too far he leans back
+     * before he settles.
+     */
+    sitDown: {
+      standOffM: 0.08,
+      /** How far his hips drop while he steps round, so a planted leg reaches. */
+      stepDipM: 0.025,
+      crouchShare: { back: 0.18, down: 0.42 },
+      giveSoftM: 0.035,
+      giveHardM: 0.006,
+      springGain: 1.7,
+      overLean: 0.16,
+    },
+    /**
+     * His paws with nothing in them (`scene/seatedPaws.ts`): how far down the
+     * thigh each lies (the one that would be on the seat, when his arm is too
+     * short for it, nearer his hip), or on the seat beside him, clear of his
+     * hip and ahead of it. `bend` is how far the wrist lies along what it is on.
+     */
+    paws: {
+      farThigh: 0.66,
+      nearThigh: 0.4,
+      clearM: 0.03,
+      aheadM: -0.05,
+      /** With that arm out he sits a little over to it, degrees. */
+      overDegrees: 6,
+      overSeatM: 0.045,
+      /** Whose arms do not reach the seat beside them, leant back (`sofaSit.test.ts`). */
+      shortArms: ['boss', 'landlord', 'shopkeeper'],
+      bend: 0.75,
+    },
+    /**
+     * A table he is sat up to (`atTable` in the sim), metres: what counts as
+     * one, how far ahead of the seat it may begin, and how far over the seat
+     * its top may be. Then where a wrist lies on it: past the edge and out
+     * from his middle, left then right, and over the top. He sits up to it by
+     * `upright` of his lean back.
+     */
+    table: {
+      kinds: ['table', 'counter', 'desk'] as readonly string[],
+      nearMostM: 0.7,
+      overLeastM: 0.1,
+      overMostM: 0.42,
+      wrists: [
+        { inM: 0.11, outM: 0.06 },
+        { inM: 0.045, outM: 0.075 },
+      ],
+      overM: 0.035,
+      upright: 0.35,
+      /** Off until it has been looked at in the game: till then his paws lie on his thighs there too. */
+      armsOn: false as boolean,
+      /** Where he stands to get in: this far to the side of the seat. */
+      besideM: 0.4,
+    },
+    /**
+     * What gives under him (`scene/seatDent.ts`), metres: how deep his hips,
+     * a thigh, his back and a paw go in, how wide each is felt, and how much
+     * light each takes. `puff` is how much of the depth stands up round it.
+     */
+    dent: {
+      hips: { depth: 0.045, radius: 0.2, shade: 0.62 },
+      thigh: { depth: 0.025, radius: 0.13, shade: 0.55 },
+      back: { depth: 0.04, radius: 0.2, shade: 0.58 },
+      paw: { depth: 0.014, radius: 0.07, shade: 0.5 },
+      backUpM: 0.13,
+      puff: 0.3,
+      shadeMost: 0.62,
+    },
+    /** How much of its sway his tail keeps while it is folded up beside him. */
+    tailStirs: 0.08,
+    /**
+     * His feet (`scene/seatedFeet.ts`). Toes point this share of the way out
+     * they were built, and no further than `toesOutMost` degrees. Short legs
+     * hang: not under `fromM` of air, all the way at `fullM`, and toes that
+     * can touch the floor (`toeM` ahead of the ankle) only touch it. Short legs
+     * have a round belly over them, so the knees part (`apart`) to either side
+     * of it and the thighs are seen. Left then right, in degrees: how much higher that knee is, how far out its shin, its toes down, its sole
+     * rolled in; and whether that heel goes back to the front of the seat.
+     */
+    feet: {
+      toesOutShare: 0.55,
+      toesOutMost: 14,
+      hang: {
+        fromM: 0.03,
+        fullM: 0.07,
+        toeM: 0.13,
+        legs: [
+          { knee: 8, apart: 26, shin: 9, toes: 34, roll: 7, heel: true },
+          { knee: 14, apart: 22, shin: 22, toes: 26, roll: 4, heel: false },
+        ],
+        /** Of the way a knee is turned out, how much the shin and foot under it are. */
+        shinFollows: 0.6,
+        /** Modelled with their heels joined: their ankles stay together under open knees. */
+        heelsJoined: ['boss'] as readonly string[],
+        joinedFollows: -0.55,
+        /** From the ankle to the back of the heel, fur and all. */
+        heelM: 0.05,
+        /** Knees part only as far as they stay this much past the front edge: a firm one, and upholstery that gives. */
+        kneePastM: { firm: 0.075, soft: 0 },
+        swings: 1,
+        trail: 0.6,
+      },
+      /** The soft shadow on the floor under feet that hang, metres. */
+      shadow: { acrossM: 0.52, longM: 0.4, aheadM: 0.05, overM: 0.028, opacity: 0.4 },
+      swing: { everySeconds: 11, forSeconds: 3.6, beats: 2, degrees: 11 },
+    },
+    /** In upholstery his calf dents the front edge: how far past it his knee joint stops. */
+    kneeClearSoftM: 0.008,
+    /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
+    hipOverSoftM: 0.09,
+    soft: ['sofa', 'armchair'] as readonly string[],
+    /**
+     * A seat cut for a raccoon, metres: his knee is under 0.35 off the floor
+     * and his thigh 0.2 long. `cushionM` and `depthM` (backrest to lip) are
+     * what to build to; nothing may pass the `most` values except the kinds
+     * meant to be high or long.
+     */
+    cut: {
+      cushionM: 0.3,
+      depthM: 0.35,
+      /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
+      widthM: 0.75,
+      armrestM: 0.48,
+      mostCushionM: 0.34,
+      mostDepthM: 0.4,
+      except: [
+        'stool',
+        'bar-stool',
+        'lounger',
+        'exam-bed',
+        'deck-steps',
+        'wheelchair',
+      ] as readonly string[],
+    },
+  },
+  /**
+   * Everything else a body touches, cut for a raccoon like `seat.cut`:
+   * heights over the floor, metres. Measured off all twenty bodies on
+   * 22 December; elbows hang at 0.52 to 0.71 standing and 0.56 to 0.67 sat
+   * on a firm 0.30 seat.
+   */
+  cutFor: {
+    bedTopM: 0.34,
+    tableM: 0.56,
+    tableKneeRoomM: 0.5,
+    worktopM: 0.6,
+    /** How far in from the front edge a paw comes down: taps, hob and board belong within it. */
+    worktopReachM: 0.15,
+    stoolM: 0.45,
+    footrestM: 0.28,
+    doorHandleM: 0.62,
+    /** A bar drunk at from a `stoolM` stool. */
+    barM: 0.7,
+    coffeeTableM: 0.28,
+    sideTableM: 0.4,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,
@@ -537,7 +880,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'console-play',
-    tag: 'Play Games',
+    tag: 'Play games',
     verb: 'play',
     label: 'Lose badly to a stranger online.',
     kinds: ['laptop', 'tv'],
@@ -550,7 +893,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sofa-sit',
-    tag: 'Sit Down',
+    tag: 'Sit down',
     verb: 'sit',
     label: 'Sink into the sofa. Earn nothing.',
     kinds: ['sofa', 'chair', 'stool'],
@@ -620,7 +963,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'fridge-raid',
     residentsOnly: true,
-    tag: 'Take Food',
+    tag: 'Take food',
     verb: 'raid',
     label: "Eat a roommate's leftovers. Deny everything.",
     kinds: ['fridge'],
@@ -631,9 +974,26 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     cleanlinessDelta: -3,
     anim: 'reach',
   },
+  /*
+   * A bottle of water, drunk properly: taken, opened, tipped, swallowed,
+   * capped, put back (`drink-bottle`). Its length is its clip's; the sim
+   * may make it the one that goes down the wrong way (`HANDHELD_FLOWS`).
+   */
+  {
+    id: 'fridge-water',
+    tag: 'Drink Water',
+    verb: 'drink',
+    label: 'Cold water, straight from the bottle.',
+    kinds: ['fridge'],
+    durationMinutes: clipMinutes('drink-bottle'),
+    needDeltas: { hunger: 3, energy: 4, sanity: 3 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
+  },
   {
     id: 'fridge-open',
-    tag: 'Open Fridge',
+    tag: 'Open fridge',
     verb: 'open',
     label: 'Open the fridge. Stare. Close it.',
     kinds: ['fridge'],
@@ -659,7 +1019,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sink-wash-up',
-    tag: 'Wash Dishes',
+    tag: 'Wash dishes',
     verb: 'wash',
     label: 'Face the washing up. It will not face itself.',
     kinds: ['sink'],
@@ -670,9 +1030,22 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     anim: 'scrub',
     chore: true,
   },
+  /* A mug of tea drunk standing at the kettle, blown on first or regretted (`HANDHELD_FLOWS`). */
+  {
+    id: 'kettle-tea',
+    tag: 'Drink Tea',
+    verb: 'drink',
+    label: 'A mug of tea. Blow on it first.',
+    kinds: ['kettle'],
+    durationMinutes: clipMinutes('sip-mug'),
+    needDeltas: { energy: 6, sanity: 5, hunger: 1 },
+    moneyDelta: 0,
+    cleanlinessDelta: 0,
+    anim: 'eat',
+  },
   {
     id: 'make-coffee',
-    tag: 'Make Coffee',
+    tag: 'Make coffee',
     verb: 'brew',
     label: 'Coffee: the one roommate that never lets you down.',
     kinds: ['kettle', 'counter'],
@@ -702,7 +1075,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'wardrobe-change',
     residentsOnly: true,
-    tag: 'Get Changed',
+    tag: 'Get changed',
     verb: 'change',
     label: 'Change into something that smells clean.',
     kinds: ['wardrobe'],
@@ -715,7 +1088,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   {
     id: 'wardrobe-open',
     residentsOnly: true,
-    tag: 'Open Wardrobe',
+    tag: 'Open wardrobe',
     verb: 'open',
     label: 'Stare into the wardrobe. Decide nothing.',
     kinds: ['wardrobe'],
@@ -754,7 +1127,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'brush-teeth',
-    tag: 'Brush Teeth',
+    tag: 'Brush teeth',
     verb: 'brush',
     label: 'Brush your teeth. Two honest minutes.',
     kinds: ['basin', 'mirror'],
@@ -768,7 +1141,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Balcony ---
   {
     id: 'balcony-chill',
-    tag: 'Chill Out',
+    tag: 'Chill out',
     verb: 'chill',
     label: 'Watch the street. Judge everyone on it.',
     kinds: ['rail'],
@@ -780,7 +1153,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'balcony-lean',
-    tag: 'Lean on Rail',
+    tag: 'Lean on rail',
     verb: 'lean',
     label: 'Lean on the rail and sigh at the skyline.',
     kinds: ['rail'],
@@ -794,7 +1167,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Laundry ---
   {
     id: 'laundry-wash',
-    tag: 'Do Laundry',
+    tag: 'Do laundry',
     verb: 'wash',
     label: 'Wash the pile before it becomes a pet.',
     kinds: ['washer'],
@@ -807,7 +1180,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laundry-dry',
-    tag: 'Dry Washing',
+    tag: 'Dry washing',
     verb: 'dry',
     label: 'Dry the washing. Mostly dry will do.',
     kinds: ['drying-rack'],
@@ -820,7 +1193,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laundry-fold',
-    tag: 'Fold Washing',
+    tag: 'Fold washing',
     verb: 'fold',
     label: 'Fold it all. Nobody will ever notice.',
     kinds: ['basket'],
@@ -835,7 +1208,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   // --- Hall and the rest of the flat ---
   {
     id: 'check-post',
-    tag: 'Check Post',
+    tag: 'Check post',
     verb: 'check',
     label: 'Check the post. Bills, bills, a flyer.',
     kinds: ['door', 'sideboard'],
@@ -848,7 +1221,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bins-out',
-    tag: 'Take Bins Out',
+    tag: 'Take bins out',
     verb: 'tidy',
     label: 'Take the bins down. Hold your breath.',
     kinds: ['bin-bag'],
@@ -861,7 +1234,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tidy-surfaces',
-    tag: 'Tidy Up',
+    tag: 'Tidy up',
     verb: 'tidy',
     label: 'Clear the surfaces. Find three mugs and a sock.',
     kinds: ['coffee-table', 'counter', 'sideboard', 'cupboard'],
@@ -904,7 +1277,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'water-plant',
-    tag: 'Water Plant',
+    tag: 'Water plant',
     verb: 'water',
     label: 'Water the plant. Still alive, just.',
     kinds: ['plant'],
@@ -921,7 +1294,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
    */
   {
     id: 'sweep-floor',
-    tag: 'Sweep Floor',
+    tag: 'Sweep floor',
     verb: 'sweep',
     label: 'Sweep the crumbs into a pile. Bin the pile.',
     kinds: ['rug', 'counter'],
@@ -935,7 +1308,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tv-plug-in',
-    tag: 'Plug In TV',
+    tag: 'Plug in TV',
     verb: 'switch-on',
     label: 'Push the plug home. Civilisation returns.',
     kinds: ['socket'],
@@ -961,7 +1334,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fan-on',
-    tag: 'Fan On',
+    tag: 'Fan on',
     verb: 'switch-on',
     label: 'Turn the fan on. Watch the paperwork leave.',
     kinds: ['standing-fan'],
@@ -974,7 +1347,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fan-off',
-    tag: 'Fan Off',
+    tag: 'Fan off',
     verb: 'switch-off',
     label: 'Turn the fan off. The papers settle.',
     kinds: ['standing-fan'],
@@ -987,7 +1360,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'ac-on',
-    tag: 'AC On',
+    tag: 'AC on',
     verb: 'switch-on',
     label: 'Point the remote. Press. Press harder.',
     kinds: ['air-con', 'ac-split'],
@@ -1000,7 +1373,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'ac-off',
-    tag: 'AC Off',
+    tag: 'AC off',
     verb: 'switch-off',
     label: 'Off. Someone checked the bill.',
     kinds: ['air-con', 'ac-split'],
@@ -1025,7 +1398,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
    */
   {
     id: 'fridge-snack',
-    tag: 'Own Snack',
+    tag: 'Own snack',
     verb: 'eat',
     label: 'Eat your own food. Revolutionary.',
     kinds: ['fridge'],
@@ -1037,7 +1410,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-stock',
-    tag: 'Check Stock',
+    tag: 'Check stock',
     verb: 'check',
     label: 'Count what is left. Make a face.',
     kinds: ['fridge'],
@@ -1050,7 +1423,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'fridge-purge',
-    tag: 'Bin The Ancient',
+    tag: 'Bin the ancient',
     verb: 'tidy',
     label: 'Something in here has a birthday.',
     kinds: ['fridge'],
@@ -1063,7 +1436,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'hob-scrub',
-    tag: 'Scrub The Hob',
+    tag: 'Scrub the hob',
     verb: 'wash',
     label: 'Scrub last night off the hob.',
     kinds: ['cooker'],
@@ -1076,7 +1449,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'hob-check',
-    tag: 'Check The Hob',
+    tag: 'Check the hob',
     verb: 'check',
     label: 'Did you leave it on? You did not.',
     kinds: ['cooker'],
@@ -1089,7 +1462,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'drainer-clear',
-    tag: 'Clear Drainer',
+    tag: 'Clear drainer',
     verb: 'tidy',
     label: 'Put the dry things away. Finally.',
     kinds: ['sink'],
@@ -1102,7 +1475,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'counter-standing-work',
-    tag: 'Work Standing',
+    tag: 'Work standing',
     verb: 'work',
     label: 'Answer one email. Standing up. Briefly.',
     kinds: ['counter'],
@@ -1115,7 +1488,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'cupboard-survey',
-    tag: 'Survey Tins',
+    tag: 'Survey tins',
     verb: 'open',
     label: 'Four tins of beans. A plan forms.',
     kinds: ['cupboard'],
@@ -1128,7 +1501,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'cupboard-raid',
-    tag: 'Raid Cupboard',
+    tag: 'Raid cupboard',
     verb: 'raid',
     label: 'Whose pasta is this now? Yours.',
     residentsOnly: true,
@@ -1142,7 +1515,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'kettle-check',
-    tag: 'Reboil It',
+    tag: 'Reboil it',
     verb: 'check',
     label: 'It boiled. You forgot. Boil it again.',
     kinds: ['kettle'],
@@ -1155,7 +1528,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'table-spread-out',
-    tag: 'Spread Out',
+    tag: 'Spread out',
     verb: 'work',
     label: 'Take the whole table. Nobody objects.',
     kinds: ['table'],
@@ -1168,7 +1541,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'table-clear',
-    tag: 'Clear Table',
+    tag: 'Clear table',
     verb: 'tidy',
     label: 'Clear the table. Eat like people.',
     kinds: ['table'],
@@ -1181,7 +1554,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'stool-lean',
-    tag: 'Lean On Stool',
+    tag: 'Lean on stool',
     verb: 'lean',
     label: 'Lean. Survey the kitchen. Do nothing.',
     kinds: ['stool'],
@@ -1205,7 +1578,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'sofa-cushions',
-    tag: 'Dig In Cushions',
+    tag: 'Dig in cushions',
     verb: 'tidy',
     label: 'Coins. Crumbs. One sock. Worth it.',
     kinds: ['sofa'],
@@ -1219,7 +1592,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'tv-flick',
-    tag: 'Flick Channels',
+    tag: 'Flick channels',
     verb: 'check',
     label: 'Flick through everything. Watch nothing.',
     kinds: ['tv'],
@@ -1231,7 +1604,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'dust-shelves',
-    tag: 'Dust Shelves',
+    tag: 'Dust shelves',
     verb: 'tidy',
     label: 'Dust it. Watch it land somewhere else.',
     kinds: ['tv-stand', 'shelf', 'books'],
@@ -1243,20 +1616,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     chore: true,
   },
   {
-    id: 'coffee-table-perch',
-    tag: 'Perch',
-    verb: 'sit',
-    label: 'Sit on the coffee table. Chairs exist.',
-    kinds: ['coffee-table'],
-    durationMinutes: 8,
-    needDeltas: { energy: 3, sanity: 2, social: 1 },
-    moneyDelta: 0,
-    cleanlinessDelta: -1,
-    anim: 'sit',
-  },
-  {
     id: 'coffee-table-magazines',
-    tag: 'Old Magazines',
+    tag: 'Old magazines',
     verb: 'read',
     label: 'Read a magazine from two years ago.',
     kinds: ['coffee-table'],
@@ -1267,21 +1628,8 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     anim: 'sit',
   },
   {
-    id: 'rug-floor-nap',
-    tag: 'Floor Nap',
-    verb: 'nap',
-    label: 'The floor is fine. The floor is good.',
-    kinds: ['rug'],
-    durationMinutes: 30,
-    needDeltas: { energy: 16, hygiene: -5, sanity: 3 },
-    moneyDelta: 0,
-    cleanlinessDelta: 0,
-    requires: [{ need: 'energy', max: 70, refusal: 'Too awake to lie on a rug about it.' }],
-    anim: 'lie',
-  },
-  {
     id: 'rug-shake',
-    tag: 'Shake The Rug',
+    tag: 'Shake the rug',
     verb: 'tidy',
     label: 'Shake it out. Regret opening your eyes.',
     kinds: ['rug'],
@@ -1294,7 +1642,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'plant-pep-talk',
-    tag: 'Talk To Plant',
+    tag: 'Talk to plant',
     verb: 'check',
     label: 'Tell the plant about your week.',
     kinds: ['plant'],
@@ -1306,7 +1654,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'lamp-read',
-    tag: 'Read By Lamp',
+    tag: 'Read by lamp',
     verb: 'read',
     label: 'The good lamp. The good chapter.',
     kinds: ['lamp'],
@@ -1318,7 +1666,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'lamp-fiddle',
-    tag: 'Fix The Lamp',
+    tag: 'Fix the lamp',
     verb: 'check',
     label: 'Wiggle the switch. It works now. Somehow.',
     kinds: ['lamp'],
@@ -1330,7 +1678,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bed-nap',
-    tag: 'Quick Lie Down',
+    tag: 'Quick lie down',
     verb: 'nap',
     label: 'Twenty minutes. That is the deal.',
     kinds: ['bed'],
@@ -1343,7 +1691,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bed-make',
-    tag: 'Make The Bed',
+    tag: 'Make the bed',
     verb: 'fold',
     label: 'Make the bed. Feel briefly capable.',
     kinds: ['bed'],
@@ -1356,7 +1704,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'wardrobe-sort',
-    tag: 'Sort Clothes',
+    tag: 'Sort clothes',
     verb: 'tidy',
     label: 'Sort the pile into two smaller piles.',
     kinds: ['wardrobe'],
@@ -1369,7 +1717,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'desk-clear',
-    tag: 'Clear The Desk',
+    tag: 'Clear the desk',
     verb: 'tidy',
     label: 'Clear it. Work happens here, allegedly.',
     kinds: ['desk'],
@@ -1382,7 +1730,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'desk-read',
-    tag: 'Read At Desk',
+    tag: 'Read at desk',
     verb: 'read',
     label: 'Read properly. Upright. Like an adult.',
     kinds: ['desk'],
@@ -1394,7 +1742,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'toilet-scrub',
-    tag: 'Scrub The Loo',
+    tag: 'Scrub the loo',
     verb: 'wash',
     label: 'Somebody has to. It is you.',
     kinds: ['toilet'],
@@ -1407,7 +1755,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'shower-rinse',
-    tag: 'Quick Rinse',
+    tag: 'Quick rinse',
     verb: 'wash',
     label: 'Ninety seconds. Counts as a shower.',
     kinds: ['shower'],
@@ -1419,7 +1767,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'basin-splash',
-    tag: 'Splash Face',
+    tag: 'Splash face',
     verb: 'wash',
     label: 'Cold water. New raccoon. Briefly.',
     kinds: ['basin'],
@@ -1431,7 +1779,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'mirror-pep',
-    tag: 'Pep Talk',
+    tag: 'Pep talk',
     verb: 'check',
     label: 'Look yourself in the eye. Say something kind.',
     kinds: ['mirror'],
@@ -1443,7 +1791,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'washer-unload',
-    tag: 'Unload Washer',
+    tag: 'Unload washer',
     verb: 'open',
     label: 'It finished four hours ago. Sorry.',
     kinds: ['washer'],
@@ -1456,7 +1804,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'washer-check',
-    tag: 'Is It Done',
+    tag: 'Is it done',
     verb: 'check',
     label: 'Stare at the drum. Learn nothing.',
     kinds: ['washer'],
@@ -1468,7 +1816,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'rack-fold',
-    tag: 'Fold Off Rack',
+    tag: 'Fold off rack',
     verb: 'fold',
     label: 'Fold it straight off the rack. Efficient.',
     kinds: ['drying-rack'],
@@ -1481,7 +1829,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'picture-straighten',
-    tag: 'Straighten It',
+    tag: 'Straighten it',
     verb: 'tidy',
     label: 'Straighten the picture. Step back. Again.',
     kinds: ['picture'],
@@ -1493,7 +1841,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'clock-check',
-    tag: 'Check The Time',
+    tag: 'Check the time',
     verb: 'check',
     label: 'Later than that. Always later than that.',
     kinds: ['clock'],
@@ -1505,7 +1853,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'pinboard-read',
-    tag: 'Read The Notes',
+    tag: 'Read the notes',
     verb: 'check',
     label: 'Three notes. Two are about the bins.',
     kinds: ['pinboard'],
@@ -1517,7 +1865,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'pinboard-tidy',
-    tag: 'Clear The Board',
+    tag: 'Clear the board',
     verb: 'tidy',
     label: 'Take down the note about the bins.',
     kinds: ['pinboard'],
@@ -1529,7 +1877,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'window-open',
-    tag: 'Let Air In',
+    tag: 'Let air in',
     verb: 'open',
     label: 'Open a window. The flat exhales.',
     kinds: ['window', 'glazing'],
@@ -1541,7 +1889,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'window-watch',
-    tag: 'Watch The Street',
+    tag: 'Watch the street',
     verb: 'lean',
     label: 'Lean on the sill. Watch nothing happen.',
     kinds: ['window', 'glazing'],
@@ -1553,7 +1901,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'door-peek',
-    tag: 'Open The Door',
+    tag: 'Open the door',
     verb: 'open',
     label: 'Open it. Nobody. Close it. Again.',
     kinds: ['door'],
@@ -1575,7 +1923,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'collect-crockery',
-    tag: 'Collect Mugs',
+    tag: 'Collect mugs',
     verb: 'tidy',
     label: 'Carry six mugs in two hands. Expert.',
     kinds: ['mug', 'bowl', 'bottle'],
@@ -1588,7 +1936,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'bowl-wash',
-    tag: 'Rinse It',
+    tag: 'Rinse it',
     verb: 'wash',
     label: 'Rinse it now, not in four days.',
     kinds: ['bowl'],
@@ -1613,7 +1961,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'laptop-watch',
-    tag: 'One Episode',
+    tag: 'One episode',
     verb: 'watch',
     label: 'One episode. One. You have been warned.',
     kinds: ['laptop'],
@@ -1625,10 +1973,10 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'slippers-on',
-    tag: 'Slippers On',
+    tag: 'Slippers on',
     feet: {
       offerWhen: ['none', 'socks', 'sandals', 'shoes'],
-      tagWhen: { sandals: 'Swap Sandals', shoes: 'Swap Shoes' },
+      tagWhen: { sandals: 'Swap sandals', shoes: 'Swap shoes' },
     },
     verb: 'change',
     label: 'Slippers on. The day is over now.',
@@ -1642,7 +1990,7 @@ export const INTERACTIONS: readonly InteractionDef[] = [
   },
   {
     id: 'basket-sort',
-    tag: 'Sort The Basket',
+    tag: 'Sort the basket',
     verb: 'tidy',
     label: 'Sort darks from lights. Mostly guessing.',
     kinds: ['basket'],
@@ -1665,6 +2013,7 @@ export const VERB_LABEL: Readonly<Record<InteractionVerb, string>> = {
   cook: 'Cook',
   eat: 'Eat',
   raid: 'Raid',
+  drink: 'Drink',
   wash: 'Wash up',
   brew: 'Brew',
   sleep: 'Sleep',
@@ -1755,6 +2104,12 @@ export function objectLabel(kind: ObjectKind): string | undefined {
   return OBJECT_LABEL[kind];
 }
 
+/** The same name at the head of a list: `the cooker` as `The cooker`. */
+export function objectHeading(kind: ObjectKind): string | undefined {
+  const name = OBJECT_LABEL[kind];
+  return name === undefined ? undefined : name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** How close the raccoon has to be, in metres, for a verb to be offered. */
 export const INTERACT = {
   reachMetres: 1.3,
@@ -1776,12 +2131,60 @@ export const INTERACT = {
   greetMetres: 3.0,
 } as const;
 
+/**
+ * Where a sitting job finds its seat (`packages/sim/src/interact/seating.ts`),
+ * in metres and degrees.
+ */
+export const SEATING = {
+  /** Things that are what you sit or lie on: with no place on one, the verb is not offered. */
+  itself: ['sofa', 'chair', 'stool', 'bed', 'toilet'] as readonly ObjectKind[],
+  /** What a job at something else may be done in. Never a toilet, a ward's bed or a wheelchair. */
+  borrowed: [
+    'sofa',
+    'armchair',
+    'chair',
+    'stool',
+    'bar-stool',
+    'office-chair',
+    'pouf',
+    'ottoman',
+    'waiting-bench',
+  ] as readonly ObjectKind[],
+  /** The comfortable ones, looked at first. */
+  lounge: ['sofa', 'armchair'] as readonly ObjectKind[],
+  /**
+   * Kinds lain on where `KIND_POINTS` says, when a place writes no anchor of
+   * its own. Any kind with a seat in that table is sat on there.
+   */
+  lainOn: ['sofa', 'bed'] as readonly string[],
+  /** Cushions of pieces drawn from a model whose seat is not at its kind's height, metres. */
+  cushionOfKit: {
+    'kit/luxe/lounge-chair-velvet': 0.54,
+    'kit/luxe/rattan-armchair': 0.42,
+  } as Readonly<Record<string, number>>,
+  /** How high the pillow is drawn over what he lies on, a share of the piece's height. */
+  pillowShare: { sofa: 0.24, 'sofa/open': 0, bed: 0.17 } as Readonly<Record<string, number>>,
+  /** The least a piece runs for a body to lie along it. */
+  lieFitsM: 1.8,
+  /** How close the bottom of a thing is to the top it stands on. */
+  standsWithinM: 0.06,
+  /** Handicaps: a chair at the table beats a sofa, and a sofa any other chair, unless far nearer. */
+  loungeM: 10,
+  otherM: 20,
+  /** What is looked at from a seat, and how far off square it may be. */
+  watched: ['tv'] as readonly ObjectKind[],
+  watchWithinDeg: 60,
+  /** Metres further he would go for a seat a radian squarer to it. */
+  watchTurnM: 4,
+} as const;
+
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */
 export const REFUSAL = {
   outOfRange: 'Too far away. Walk right up to it.',
   unknownObject: 'Nothing there to use.',
   noSuchVerb: 'That is not something you can do here.',
   busy: 'One thing at a time.',
+  seatTaken: 'Taken. Somebody got there first.',
   broke: 'Not enough coins in the jar.',
   brokePocket: 'Not enough coins on you.',
   guest: 'Not yours to touch. You are a guest here.',
@@ -1789,6 +2192,13 @@ export const REFUSAL = {
   alreadySet: 'Already done. Look at it.',
   /* The TV on its socket, pulled out: the thing to do is in reach. */
   unplugged: 'Not plugged in. The socket is right there.',
+} as const;
+
+/** What a verb reads when every seat for it has somebody in it. */
+export const SEAT_COPY = {
+  taken: 'Seat taken',
+  /** Added to a job he can also do on his feet. */
+  standing: ', standing',
 } as const;
 
 /** Finding the way round a flat. */
@@ -1908,11 +2318,10 @@ export const ACTION_COPY = {
   doingKicker: 'Doing now',
   /** Over the ring while the raccoon is still walking over. */
   goingKicker: 'On the way',
-  walkingTo: 'Walking over',
+  walkingTo: 'Walking to',
   turningTo: 'Getting into position',
   /** Under the Stop button, and the sheet's own subtitle. */
   stopAnyTime: 'Stop any time',
-  optionalSheet: 'Optional. Pick one, or walk away.',
   /** When an automatic walk cannot get there. */
   cannotReach: 'Cannot get to it from here.',
   /** When the player takes the stick back mid-walk. */
@@ -1928,7 +2337,6 @@ export const ACTION_COPY = {
   /** The sheet's own title once it holds more than one thing. */
   aroundYou: 'Around you',
   /** Heads the half of the list he would have to walk to. */
-  aFewStepsAway: 'A few steps away',
 } as const;
 
 /**
@@ -2050,21 +2458,20 @@ export const PAIR = {
 } as const;
 
 /**
- * Why a chip is dimmed, in the flat's own voice.
+ * Why a row is locked: plainly, what is in the way or what to do first.
  *
  * Every one of these is a condition the simulation already holds, so none of
  * them is a guess: he was greeted a moment ago, he is asleep, there is
  * nothing of his to tidy, your paws are empty.
  */
 export const PAIR_REFUSAL = {
-  justDid: 'Just did that.',
-  asleep: 'Out cold.',
-  nothingOfTheirs: 'Nothing of theirs.',
-  emptyPaws: 'Paws empty.',
-  tooSour: 'Not now.',
+  justDid: 'Done. Try again later.',
+  asleep: 'Asleep. Wait until morning.',
+  nothingOfTheirs: 'They have nothing to tidy.',
+  emptyPaws: 'Pick up some food first.',
+  tooSour: 'Be kind to them first.',
 } as const;
 
-/** Copy for the chip stack itself. The voice, not the rules. */
 /**
  * The roster's own numbers: when a roommate reads as asleep, and how much
  * banked warmth counts as a bond without a single fond memory behind it.
@@ -2076,11 +2483,6 @@ export const PAIR_REFUSAL = {
 export const CAST = {
   asleepEnergyUnder: 8,
   warmEnough: 55,
-} as const;
-
-export const PAIR_COPY = {
-  /** The kicker over the stack, naming who it is about. */
-  kicker: 'With',
 } as const;
 
 /**

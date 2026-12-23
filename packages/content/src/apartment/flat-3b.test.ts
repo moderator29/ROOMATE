@@ -103,11 +103,18 @@ describe('Flat 3B', () => {
     expect(FLAT_3B.sleeps).toBe(FLAT_3B.spawnPoints.length);
   });
 
-  it('gives one spawn point per bed in the flat', () => {
+  it('gives one spawn point per bed in the flat, in the day rooms and apart', () => {
     expect(FLAT_3B.spawnPoints).toHaveLength(4);
+    const dayRooms = ['hall', 'living', 'kitchen'].map(roomOf);
     for (const p of FLAT_3B.spawnPoints) {
-      const hall = roomOf('hall');
-      expect(hall && inside(p.x, p.z, hall), 'spawns belong in the hall').toBe(true);
+      expect(
+        dayRooms.some((room) => room !== undefined && inside(p.x, p.z, room)),
+        `spawn ${String(p.x)},${String(p.z)} is in the hall, the living room or the kitchen`,
+      ).toBe(true);
+      /* A body's width from every other, so nobody starts inside a flatmate. */
+      for (const q of FLAT_3B.spawnPoints) {
+        if (q !== p) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(0.9);
+      }
     }
   });
 
@@ -180,7 +187,7 @@ describe('Flat 3B', () => {
 
   it('has a door from the corridor into every bedroom, the balcony and the bathroom', () => {
     const corridor = FLAT_3B.walls.find((w) => w.id === 'wall-corridor-south');
-    expect(corridor?.openings?.map((o) => o.at)).toEqual([2.3, 6, 8.25, 10.5, 12.9]);
+    expect(corridor?.openings?.map((o) => o.at)).toEqual([2.38, 5.86, 8.25, 10.64, 12.9]);
   });
 
   it('gives every roommate somewhere to sleep, the Boss Lady her own bed', () => {

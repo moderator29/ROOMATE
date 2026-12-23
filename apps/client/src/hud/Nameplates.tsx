@@ -21,10 +21,12 @@ import { useCallback, useEffect, useRef } from 'react';
 import { CHARACTERS, type CharacterId } from '@roomate/content';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
 import { applyAnchorFit, fitAnchor } from '../overlay/anchorFit.ts';
+import { playArea, underBar } from '../overlay/holdInside.ts';
 import { useGameStore } from '../game/store.ts';
 import { cx } from '../ui/cx.ts';
 import { Nameplate, vars } from '../ui/index.ts';
 import styles from './hud.module.css';
+import { screenSize, sizeOf } from '../overlay/measured.ts';
 
 /** How far above a raccoon's feet his plate floats, in metres. */
 const PLATE_HEIGHT = 1.75;
@@ -84,8 +86,7 @@ export function Nameplates(): React.JSX.Element {
     let frame = 0;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = screenSize();
       const span = Math.min(width, height);
       const aimX = width / 2;
       const aimY = height / 2;
@@ -101,6 +102,9 @@ export function Nameplates(): React.JSX.Element {
         // The projector writes the slide and the off flag in the frame it
         // places the element; this keeps them right if it has not.
         applyAnchorFit(element, fit.x, fit.y, width, height);
+        /* The bars are glass: a plate behind one shows through it as a ghost. */
+        const under = underBar(fit.x + fit.shift, fit.y, sizeOf(element), playArea().bands);
+        element.style.setProperty('--under', under ? '1' : '0');
         element.style.setProperty('--near', near.toFixed(2));
         element.style.setProperty('--thumb', inThumb);
       }
@@ -114,7 +118,7 @@ export function Nameplates(): React.JSX.Element {
   const cast = ids === '' ? [] : (ids.split(',') as CharacterId[]);
 
   return (
-    <div className={styles.plateLayer} data-testid="nameplates">
+    <div className={styles.plateLayer} data-testid="nameplates" data-world-rest="">
       {cast.map((id) => {
         const character = CHARACTERS.find((c) => c.id === id);
         const roommate = roommates.find((r) => r.id === id);
@@ -136,6 +140,7 @@ export function Nameplates(): React.JSX.Element {
               '--thumb': '0',
               '--shift': '0px',
               '--off': '0',
+              '--under': '0',
               '--accent': character.accentColour,
             })}
           >

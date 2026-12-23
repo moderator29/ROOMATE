@@ -1,0 +1,800 @@
+From a5d4f2fc6bcc2eebea95e56a2f882387ddc83d52 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:58:05 +0000
+Subject: [PATCH] The screen being left is the one the player was on, and
+ leaving the flat keeps its last moment
+
+The shell gave the outgoing screen a new key, so on every change of screen it was unmounted and mounted afresh while it faded: a form flashed back to its first step, a 3D stage was built again in the middle of the crossing, and a second copy of the flat saved an older day over the newer one. It keeps its key now. What must stop at once (an open sheet, Escape, the microphone, a key that belongs to that screen) listens for leaving instead of for being unmounted.
+
+The flat also writes the store as it stops: coming back is built from the store, and anything finished since the last write was lost.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ apps/client/src/app/Router.tsx                |  51 +++---
+ apps/client/src/copilot/Nosy.tsx              |   5 +-
+ apps/client/src/game/leavingFlat.test.ts      |  99 +++++++++++
+ apps/client/src/game/localGame.ts             |  10 +-
+ apps/client/src/hud/Curtain.tsx               |   4 +-
+ apps/client/src/hud/chat/useLiveVoice.ts      |   6 +-
+ apps/client/src/map/ui/CityMap.tsx            |   6 +-
+ .../screens/confrontation/Confrontation.tsx   |   6 +-
+ .../client/src/screens/lifekit/AboveSheet.tsx |  11 +-
+ apps/client/src/story/missions/StoryStage.tsx |   5 +-
+ apps/client/src/ui/leaving.test.ts            |  61 +++++++
+ apps/client/src/ui/leaving.ts                 |  20 +++
+ apps/client/src/ui/useDismissable.ts          |   7 +-
+ apps/client/src/ui/usePresence.ts             |   6 +-
+ apps/client/src/welcome/FrontDoor.tsx         |   5 +-
+ tests/e2e/leaving-screen.spec.ts              | 161 ++++++++++++++++++
+ 16 files changed, 429 insertions(+), 34 deletions(-)
+ create mode 100644 apps/client/src/game/leavingFlat.test.ts
+ create mode 100644 apps/client/src/ui/leaving.test.ts
+ create mode 100644 apps/client/src/ui/leaving.ts
+ create mode 100644 tests/e2e/leaving-screen.spec.ts
+
+diff --git a/apps/client/src/app/Router.tsx b/apps/client/src/app/Router.tsx
+index 696f9b42d..ac879c964 100644
+--- a/apps/client/src/app/Router.tsx
++++ b/apps/client/src/app/Router.tsx
+@@ -7,6 +7,7 @@ import { LightsOut } from '../screens/den/LightsOut.tsx';
+ import { useLifeInStep } from '../screens/life/lifeStore.ts';
+ import { rememberLastAction } from '../support/context.ts';
+ import { listenForWorldNotices } from '../audio/worldNotices.ts';
++import { Leaving } from '../ui/leaving.ts';
+ import { SceneLoading } from './SceneLoading.tsx';
+ import { GameReveal } from './GameReveal.tsx';
+ import { motionMs } from '../ui/motion.ts';
+@@ -230,7 +231,9 @@ const HEAVY: ReadonlySet<Route> = new Set<Route>(['play']);
+ /** How a screen change moves: a page sliding over, or a hand-over under a veil. */
+ type Crossing = 'slide' | 'veil';
+ 
+-interface Leaving {
++interface Crossed {
++  /** The visit that is ending: the same mounted screen, not another one of its kind. */
++  readonly visit: number;
+   readonly route: Route;
+   readonly kind: Crossing;
+   readonly ms: number;
+@@ -289,7 +292,9 @@ export function Router(): React.JSX.Element {
+    * between the two shows the shell's bare background.
+    */
+   const [shown, setShown] = useState(route);
+-  const [leaving, setLeaving] = useState<Leaving | null>(null);
++  /* One number a visit, so the screen being left stays the very one the player was on. */
++  const [visit, setVisit] = useState(0);
++  const [leaving, setLeaving] = useState<Crossed | null>(null);
+   /* How the current screen arrived. It outlives the crossing, so the screen
+      keeps its entrance class and never replays a different one. */
+   const [arrival, setArrival] = useState<Crossing>('slide');
+@@ -298,7 +303,8 @@ export function Router(): React.JSX.Element {
+     const kind: Crossing = HEAVY.has(shown) || HEAVY.has(route) ? 'veil' : 'slide';
+     setArrival(kind);
+     const ms = reducedMotion ? 0 : crossingMs(kind);
+-    setLeaving(ms === 0 ? null : { route: shown, kind, ms });
++    setLeaving(ms === 0 ? null : { visit, route: shown, kind, ms });
++    setVisit(visit + 1);
+   }
+ 
+   /*
+@@ -347,23 +353,28 @@ export function Router(): React.JSX.Element {
+ 
+   return (
+     <div className={styles.host}>
+-      {leaving === null ? null : (
+-        <div
+-          key={`leaving-${leaving.route}`}
+-          className={cx(styles.page, styles.under, outClass)}
+-          aria-hidden="true"
+-          inert
+-        >
+-          <Suspense fallback={null}>
+-            <Page route={leaving.route} />
+-          </Suspense>
+-        </div>
+-      )}
+-      <div key={route} className={cx(styles.page, inClass)}>
+-        <Suspense fallback={<SceneLoading />}>
+-          <Page route={route} />
+-        </Suspense>
+-      </div>
++      {/*
++        Both pages in one keyed list. The one being left keeps its key, so it
++        keeps everything the player did on it while it goes: given a new key
++        it was mounted afresh, and flashed back to how it first opened.
++      */}
++      {(leaving === null ? [] : [{ visit: leaving.visit, route: leaving.route, going: true }])
++        .concat({ visit, route, going: false })
++        .map((page) => (
++          <div
++            key={page.visit}
++            className={cx(styles.page, ...(page.going ? [styles.under, outClass] : [inClass]))}
++            aria-hidden={page.going || undefined}
++            inert={page.going}
++            data-page={page.going ? 'going' : 'here'}
++          >
++            <Leaving value={page.going}>
++              <Suspense fallback={page.going ? null : <SceneLoading />}>
++                <Page route={page.route} />
++              </Suspense>
++            </Leaving>
++          </div>
++        ))}
+       {veil ? (
+         <div
+           key={`veil-${route}`}
+diff --git a/apps/client/src/copilot/Nosy.tsx b/apps/client/src/copilot/Nosy.tsx
+index 7c6cd8e41..0794d7a12 100644
+--- a/apps/client/src/copilot/Nosy.tsx
++++ b/apps/client/src/copilot/Nosy.tsx
+@@ -45,6 +45,7 @@ import { useNosy, type NosyTurn } from './nosyStore.ts';
+ import { useNosySettings } from './settings.ts';
+ import styles from './nosy.module.css';
+ import { isTyping } from '../input/typing.ts';
++import { useLeaving } from '../ui/leaving.ts';
+ 
+ /** Must match the exit animation in nosy.module.css. */
+ const EXIT_MS = 220;
+@@ -120,7 +121,9 @@ export function Nosy(): React.JSX.Element | null {
+   }, [toggle]);
+ 
+   /* The slash key opens Nosy on a keyboard, when nothing is being typed. */
++  const leaving = useLeaving();
+   useEffect(() => {
++    if (leaving) return;
+     const onKey = (event: KeyboardEvent): void => {
+       if (event.key !== '/' || useNosy.getState().open || dismissHeld()) return;
+       if (isTyping(event.target)) return;
+@@ -131,7 +134,7 @@ export function Nosy(): React.JSX.Element | null {
+     return () => {
+       window.removeEventListener('keydown', onKey);
+     };
+-  }, [toggle]);
++  }, [toggle, leaving]);
+ 
+   /* "Smarter answers" decides the transport: off, nothing leaves the device. */
+   const smarter = useNosySettings((s) => s.smarter);
+diff --git a/apps/client/src/game/leavingFlat.test.ts b/apps/client/src/game/leavingFlat.test.ts
+new file mode 100644
+index 000000000..061649478
+--- /dev/null
++++ b/apps/client/src/game/leavingFlat.test.ts
+@@ -0,0 +1,99 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { FLAT_3B } from '@roomate/content';
++import { createHousehold, createNeeds } from '@roomate/sim';
++import { createLocalGame } from './localGame.ts';
++import { useGameStore } from './store.ts';
++import type { GameApi } from './types.ts';
++
++/* The flat's loop, stepped by hand: every game that is running gets each frame. */
++const FRAME_MS = 16;
++const waiting = new Map<number, (at: number) => void>();
++let nowMs = 1000;
++let nextFrame = 1;
++
++function run(frames: number): void {
++  for (let i = 0; i < frames; i += 1) {
++    nowMs += FRAME_MS;
++    const due = [...waiting.values()];
++    waiting.clear();
++    for (const step of due) step(nowMs);
++  }
++}
++
++beforeEach(() => {
++  waiting.clear();
++  vi.stubGlobal('requestAnimationFrame', (step: (at: number) => void) => {
++    nextFrame += 1;
++    waiting.set(nextFrame, step);
++    return nextFrame;
++  });
++  vi.stubGlobal('cancelAnimationFrame', (frame: number) => {
++    waiting.delete(frame);
++  });
++  vi.stubGlobal('window', { location: { search: '' } });
++  vi.stubGlobal('document', {
++    hidden: false,
++    addEventListener: () => undefined,
++    removeEventListener: () => undefined,
++  });
++  vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
++});
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++const AT_FRIDGE = { x: 8.55, z: 1.35 };
++const flat = (): GameApi =>
++  createLocalGame({ spawn: AT_FRIDGE, interior: FLAT_3B, seed: 'leaving' });
++const hunger = (): number => useGameStore.getState().needs.hunger;
++
++/** Hungry, at the fridge, with a snack just begun. */
++function eating(): GameApi {
++  useGameStore.setState({
++    clock: { day: 2, minuteOfDay: 600 },
++    needs: { ...createNeeds(), hunger: 40 },
++    household: createHousehold(),
++  });
++  const game = flat();
++  game.start();
++  run(3);
++  /* A roommate's opening bit holds the clock while it is read: sit it out. */
++  nowMs += 60_000;
++  run(8);
++  game.interact('fridge', 'eat');
++  return game;
++}
++
++/** Leaves so many frames into the snack and comes back: how fed he looked, and is. */
++function leaveAfter(frames: number): { readonly shown: number; readonly back: number } {
++  const game = eating();
++  run(frames);
++  const shown = hunger();
++  game.stop();
++  const again = flat();
++  again.start();
++  run(20);
++  const back = hunger();
++  again.stop();
++  return { shown, back };
++}
++
++describe('leaving the flat', () => {
++  it('keeps what was finished in the last moment before he left', () => {
++    /* The frame the store first shows the snack eaten; the game knew up to a push before. */
++    const watched = eating();
++    let first = 0;
++    while (hunger() < 45 && first < 2000) {
++      run(1);
++      first += 1;
++    }
++    watched.stop();
++    expect(first).toBeLessThan(2000);
++
++    const left = Array.from({ length: 12 }, (_, i) => leaveAfter(first - i));
++    const justEaten = left.filter(({ shown, back }) => shown < 45 && back > 45);
++    expect(justEaten.length, 'eaten, and then it had never happened').toBeGreaterThan(0);
++  });
++});
+diff --git a/apps/client/src/game/localGame.ts b/apps/client/src/game/localGame.ts
+index b49d21783..7e65d1283 100644
+--- a/apps/client/src/game/localGame.ts
++++ b/apps/client/src/game/localGame.ts
+@@ -1822,7 +1822,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+       frame = requestAnimationFrame(loop);
+     },
+     stop: () => {
+-      if (running) save();
++      if (running) {
++        /*
++         * The flat is rebuilt from the store when he comes back, and the
++         * store trails the game by up to one push: a meal finished in that
++         * gap was eaten and then had never happened.
++         */
++        push();
++        save();
++      }
+       running = false;
+       leaveTable();
+       delete window.__roomateQuestMoment;
+diff --git a/apps/client/src/hud/Curtain.tsx b/apps/client/src/hud/Curtain.tsx
+index a51007d13..5584ebf91 100644
+--- a/apps/client/src/hud/Curtain.tsx
++++ b/apps/client/src/hud/Curtain.tsx
+@@ -29,6 +29,7 @@
+ import { useEffect, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import { HUD_CURTAIN } from '@roomate/content';
++import { useLeaving } from '../ui/leaving.ts';
+ import { playerLoading } from '../perf/playerFirst.ts';
+ import { perfStats } from '../perf/stats.ts';
+ import { prefersReducedMotion } from '../ui/index.ts';
+@@ -41,6 +42,7 @@ function canvasPresent(): boolean {
+ }
+ 
+ export function Curtain(): React.JSX.Element | null {
++  const leaving = useLeaving();
+   // Decided once, on the first render: is the interface here before the
+   // scene? If the canvas already exists we would be covering a room the
+   // player can see, which is the very flash this is here to prevent.
+@@ -82,7 +84,7 @@ export function Curtain(): React.JSX.Element | null {
+     };
+   }, []);
+ 
+-  if (!up) return null;
++  if (!up || leaving) return null;
+ 
+   return createPortal(
+     <div
+diff --git a/apps/client/src/hud/chat/useLiveVoice.ts b/apps/client/src/hud/chat/useLiveVoice.ts
+index 78265ff18..9f23e1a95 100644
+--- a/apps/client/src/hud/chat/useLiveVoice.ts
++++ b/apps/client/src/hud/chat/useLiveVoice.ts
+@@ -10,6 +10,7 @@ import { useNetStore } from '../../net/store.ts';
+ import { useChatStore } from './chatStore.ts';
+ import { useLiveVoiceOn } from './livePrefs.ts';
+ import { LiveVoice } from './liveVoice.ts';
++import { useLeaving } from '../../ui/leaving.ts';
+ 
+ /** The live microphone stream, held here so the button and the manager share one. */
+ let micStream: MediaStream | null = null;
+@@ -50,8 +51,11 @@ export function useLiveVoice(selfAt: {
+   const enabled = useLiveVoiceOn();
+   const micOn = useChatStore((s) => s.micOn);
+   const manager = useRef<LiveVoice | null>(null);
++  const leaving = useLeaving();
+ 
+   useEffect(() => {
++    /* The microphone and the calls stop the moment he goes, not when the picture has faded. */
++    if (leaving) return;
+     const voice = new LiveVoice({
+       send: (signal) => net.connection.sendRtcSignal(signal),
+       spotOf: (id) => {
+@@ -76,7 +80,7 @@ export function useLiveVoice(selfAt: {
+       manager.current = null;
+       stopLiveMic();
+     };
+-  }, [net, selfAt]);
++  }, [net, selfAt, leaving]);
+ 
+   useEffect(() => {
+     manager.current?.setEnabled(enabled);
+diff --git a/apps/client/src/map/ui/CityMap.tsx b/apps/client/src/map/ui/CityMap.tsx
+index be6f1156d..5a689b086 100644
+--- a/apps/client/src/map/ui/CityMap.tsx
++++ b/apps/client/src/map/ui/CityMap.tsx
+@@ -62,6 +62,7 @@ import { PlaceList, type ListTab } from './PlaceList.tsx';
+ import { PlacePanel } from './PlacePanel.tsx';
+ import { useMapGestures } from './useMapGestures.ts';
+ import styles from './CityMap.module.css';
++import { useLeaving } from '../../ui/leaving.ts';
+ 
+ type SheetView = 'list' | 'place' | 'go';
+ 
+@@ -354,8 +355,9 @@ export function CityMap(): React.JSX.Element {
+   }, [view, back, clearDestination, toList]);
+ 
+   /* Escape belongs to the sheet while it is showing a place or a journey. */
++  const leaving = useLeaving();
+   useEffect(() => {
+-    if (view === 'list') return;
++    if (view === 'list' || leaving) return;
+     const release = holdDismiss();
+     const onKey = (event: KeyboardEvent): void => {
+       if (event.key === 'Escape') stepBack();
+@@ -365,7 +367,7 @@ export function CityMap(): React.JSX.Element {
+       release();
+       window.removeEventListener('keydown', onKey);
+     };
+-  }, [view, stepBack]);
++  }, [view, stepBack, leaving]);
+ 
+   const goLevel = (target: Exclude<MapLevelId, 'destination'>): void => {
+     if (target === 'city') flyTo(fitBounds(CITY_BOUNDS, viewport, CITY_MARGIN_PX, CITY_TOP_PX));
+diff --git a/apps/client/src/screens/confrontation/Confrontation.tsx b/apps/client/src/screens/confrontation/Confrontation.tsx
+index 65b053b9f..8ffe12036 100644
+--- a/apps/client/src/screens/confrontation/Confrontation.tsx
++++ b/apps/client/src/screens/confrontation/Confrontation.tsx
+@@ -17,6 +17,7 @@
+  */
+ 
+ import { createPortal } from 'react-dom';
++import { useLeaving } from '../../ui/leaving.ts';
+ import { ScrollText } from '../../ui/icons/index.ts';
+ import { formatCoinsFull, j, ODDS_HINT, type ConfrontationDef } from '@roomate/content';
+ import type { ChoiceOffer } from '@roomate/sim';
+@@ -59,8 +60,11 @@ export function Confrontation({
+   refusal,
+   onChoose,
+   onDismiss,
+-}: ConfrontationProps): React.JSX.Element {
++}: ConfrontationProps): React.JSX.Element | null {
+   const settled = outcome !== null;
++  const leaving = useLeaving();
++  /* On the body, so it would outlast the game it belongs to. */
++  if (leaving) return null;
+ 
+   /*
+    * Drawn into the document body, over everything. Inside the HUD it was
+diff --git a/apps/client/src/screens/lifekit/AboveSheet.tsx b/apps/client/src/screens/lifekit/AboveSheet.tsx
+index 4c390376a..2b04b53ae 100644
+--- a/apps/client/src/screens/lifekit/AboveSheet.tsx
++++ b/apps/client/src/screens/lifekit/AboveSheet.tsx
+@@ -11,7 +11,14 @@
+ 
+ import type { ReactNode } from 'react';
+ import { createPortal } from 'react-dom';
++import { useLeaving } from '../../ui/leaving.ts';
+ 
+-export function AboveSheet({ children }: { readonly children: ReactNode }): React.ReactPortal {
+-  return createPortal(children, document.body);
++export function AboveSheet({
++  children,
++}: {
++  readonly children: ReactNode;
++}): React.ReactPortal | null {
++  /* On the body, so it would outlast the screen it belongs to. */
++  const leaving = useLeaving();
++  return leaving ? null : createPortal(children, document.body);
+ }
+diff --git a/apps/client/src/story/missions/StoryStage.tsx b/apps/client/src/story/missions/StoryStage.tsx
+index 53443ee5f..b1d9c5354 100644
+--- a/apps/client/src/story/missions/StoryStage.tsx
++++ b/apps/client/src/story/missions/StoryStage.tsx
+@@ -33,6 +33,7 @@ import { StoryFace } from './StoryFace.tsx';
+ import { usePlace } from '../../world/place/placeStore.ts';
+ import { useStoryDirector } from '../cinema/director.ts';
+ import styles from './missions.module.css';
++import { useLeaving } from '../../ui/leaving.ts';
+ 
+ function decisionOf(id: string): DecisionDef | null {
+   for (const chapter of CHAPTERS) {
+@@ -284,13 +285,15 @@ export function StoryStage(): React.JSX.Element | null {
+    */
+   const speaking = stage !== null && stage.kind !== 'card';
+   const outdoors = usePlace((s) => s.place === SEED_DISTRICT);
++  const leaving = useLeaving();
+   useEffect(() => {
+     const director = useStoryDirector.getState();
+     if (speaking && outdoors) director.cue('scene');
+     else if (director.shot === 'scene') director.clear();
+   }, [speaking, outdoors]);
+ 
+-  if (stage === null) return null;
++  /* On the body, so it would outlast the screen it belongs to. */
++  if (stage === null || leaving) return null;
+   const deciding = stage.kind === 'decision';
+ 
+   /*
+diff --git a/apps/client/src/ui/leaving.test.ts b/apps/client/src/ui/leaving.test.ts
+new file mode 100644
+index 000000000..fea8dcb9b
+--- /dev/null
++++ b/apps/client/src/ui/leaving.test.ts
+@@ -0,0 +1,61 @@
++/**
++ * What belongs to a screen stops when the screen is left, not when its
++ * picture has finished fading.
++ */
++
++import { createElement as h } from 'react';
++import { act, createRoot, extend } from '@react-three/fiber';
++import { afterEach, beforeEach, expect, it, vi } from 'vitest';
++import { Group, type WebGLRenderer } from 'three';
++import { Leaving } from './leaving.ts';
++import { usePresence, type Presence } from './usePresence.ts';
++
++beforeEach(() => {
++  extend({ Group });
++  vi.useFakeTimers();
++  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
++  vi.stubGlobal('document', { documentElement: { dataset: {} } });
++  vi.stubGlobal('window', {
++    setTimeout,
++    clearTimeout,
++    matchMedia: () => ({ matches: false }),
++  });
++});
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.useRealTimers();
++});
++
++it('closes an open sheet as its screen is left, on the sheet’s own way out', async () => {
++  let sheet: Presence = { mounted: false, state: 'leaving' };
++  function Probe(): null {
++    sheet = usePresence(true, 240);
++    return null;
++  }
++  const root = createRoot({ addEventListener: () => undefined } as unknown as HTMLCanvasElement);
++  await root.configure({
++    gl: {
++      render: () => undefined,
++      setPixelRatio: () => undefined,
++      setSize: () => undefined,
++      shadowMap: {},
++      xr: { addEventListener: () => undefined, removeEventListener: () => undefined },
++    } as unknown as WebGLRenderer,
++    frameloop: 'never',
++    size: { width: 10, height: 10, top: 0, left: 0 },
++  });
++  const show = async (left: boolean): Promise<void> => {
++    await act(async () => {
++      root.render(h(Leaving, { value: left }, h(Probe)));
++      await Promise.resolve();
++    });
++  };
++  await show(false);
++  expect(sheet).toEqual({ mounted: true, state: 'entering' });
++  await show(true);
++  expect(sheet).toEqual({ mounted: true, state: 'leaving' });
++  await act(async () => {
++    await vi.advanceTimersByTimeAsync(260);
++  });
++  expect(sheet.mounted).toBe(false);
++});
+diff --git a/apps/client/src/ui/leaving.ts b/apps/client/src/ui/leaving.ts
+new file mode 100644
+index 000000000..912a7e34c
+--- /dev/null
++++ b/apps/client/src/ui/leaving.ts
+@@ -0,0 +1,20 @@
++import { createContext, useContext } from 'react';
++
++/**
++ * Whether the screen this is on is being left.
++ *
++ * The shell keeps a screen mounted for the length of the crossing to the next
++ * one (`app/Router.tsx`), so a clean-up that runs on unmount runs up to half
++ * a second after the player has gone. That is right for a picture that is
++ * fading and wrong for anything that must stop at once: a microphone, a
++ * sheet drawn over the whole page, a key that belongs to that screen. Those
++ * listen for this instead of waiting to be unmounted.
++ */
++const LeavingContext = createContext(false);
++
++/** The shell's: true round the screen that is on its way out. */
++export const Leaving = LeavingContext.Provider;
++
++export function useLeaving(): boolean {
++  return useContext(LeavingContext);
++}
+diff --git a/apps/client/src/ui/useDismissable.ts b/apps/client/src/ui/useDismissable.ts
+index e1712a9af..e841ce690 100644
+--- a/apps/client/src/ui/useDismissable.ts
++++ b/apps/client/src/ui/useDismissable.ts
+@@ -1,5 +1,6 @@
+ import { useEffect, useRef } from 'react';
+ import { holdDismiss } from './dismissStack.ts';
++import { useLeaving } from './leaving.ts';
+ 
+ /** Everything a keyboard can land on inside a dialog. */
+ const FOCUSABLE =
+@@ -18,9 +19,11 @@ export function useDismissable(
+   onClose: () => void,
+ ): React.RefObject<HTMLDivElement | null> {
+   const panel = useRef<HTMLDivElement | null>(null);
++  const leaving = useLeaving();
+ 
+   useEffect(() => {
+-    if (!open) return;
++    /* Escape goes to the screen arriving, never to a sheet of the one being left. */
++    if (!open || leaving) return;
+     /* While this is up, Escape belongs to it and not to the screen under
+      * it. See `dismissStack.ts`. */
+     const release = holdDismiss();
+@@ -64,7 +67,7 @@ export function useDismissable(
+       window.removeEventListener('keydown', onKey);
+       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+     };
+-  }, [open, onClose]);
++  }, [open, onClose, leaving]);
+ 
+   return panel;
+ }
+diff --git a/apps/client/src/ui/usePresence.ts b/apps/client/src/ui/usePresence.ts
+index 5aff07ad8..c07ef12b0 100644
+--- a/apps/client/src/ui/usePresence.ts
++++ b/apps/client/src/ui/usePresence.ts
+@@ -1,4 +1,5 @@
+ import { useEffect, useRef, useState } from 'react';
++import { useLeaving } from './leaving.ts';
+ import { prefersReducedMotion } from './useReducedMotion.ts';
+ 
+ export type PresenceState = 'entering' | 'leaving';
+@@ -21,7 +22,10 @@ export interface Presence {
+  * Reduced motion skips the wait entirely rather than animating at zero
+  * duration, so nothing lingers on screen for no reason.
+  */
+-export function usePresence(open: boolean, exitMs: number): Presence {
++export function usePresence(asked: boolean, exitMs: number): Presence {
++  /* Drawn over the whole page, so it goes as soon as its screen is left, not after it. */
++  const leaving = useLeaving();
++  const open = asked && !leaving;
+   const [mounted, setMounted] = useState(open);
+   const [state, setState] = useState<PresenceState>(open ? 'entering' : 'leaving');
+   const timer = useRef(0);
+diff --git a/apps/client/src/welcome/FrontDoor.tsx b/apps/client/src/welcome/FrontDoor.tsx
+index 28ba95e83..8010dc27e 100644
+--- a/apps/client/src/welcome/FrontDoor.tsx
++++ b/apps/client/src/welcome/FrontDoor.tsx
+@@ -43,6 +43,7 @@ import { startFrontDoor, useFrontDoor } from './frontDoorState.ts';
+ import { loadChunk } from '../platform/loadChunk.ts';
+ import type { TitleSceneProps } from './TitleScene.tsx';
+ import styles from './frontDoor.module.css';
++import { useLeaving } from '../ui/leaving.ts';
+ 
+ /**
+  * The live seafront brings three.js with it, so the still stands until it is
+@@ -133,7 +134,9 @@ function Intro(): React.JSX.Element {
+ /** The whole screen is the start key until it is pressed. */
+ function Press(): React.JSX.Element {
+   const pressed = useFrontDoor((s) => s.pressed);
++  const leaving = useLeaving();
+   useEffect(() => {
++    if (leaving) return;
+     const onKey = (event: KeyboardEvent): void => {
+       if (event.repeat) return;
+       pressed();
+@@ -142,7 +145,7 @@ function Press(): React.JSX.Element {
+     return () => {
+       window.removeEventListener('keydown', onKey);
+     };
+-  }, [pressed]);
++  }, [pressed, leaving]);
+   const coarse = window.matchMedia('(pointer: coarse)').matches;
+   return (
+     <button
+diff --git a/tests/e2e/leaving-screen.spec.ts b/tests/e2e/leaving-screen.spec.ts
+new file mode 100644
+index 000000000..4fc0be1a8
+--- /dev/null
++++ b/tests/e2e/leaving-screen.spec.ts
+@@ -0,0 +1,161 @@
++/**
++ * The screen being left is the one the player was on. It used to be mounted
++ * afresh as it went, so a form flashed back to its first step on the way out.
++ */
++
++import { expect, test } from '@playwright/test';
++
++/** The most canvases on the page at once, and the most screens, from now on. */
++const WATCH = `(() => {
++  const seen = (window.__crossing = { canvases: 0, pages: 0 });
++  const look = () => {
++    seen.canvases = Math.max(seen.canvases, document.querySelectorAll('canvas').length);
++    seen.pages = Math.max(seen.pages, document.querySelectorAll('[data-page]').length);
++  };
++  look();
++  new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
++})()`;
++
++test('a screen keeps what was done on it while it leaves', async ({ page }, info) => {
++  test.skip(info.project.name !== 'phone-upright', 'One size is enough: no layout is at stake.');
++  /* Time is stopped at the crossing, so the outgoing screen can be looked at. */
++  await page.clock.install();
++  await page.goto('/#/settings');
++  const here = page.locator('[data-page="here"]');
++  await expect(here.locator('button').first()).toBeVisible({ timeout: 60_000 });
++  await page.clock.pauseAt(new Date(Date.now() + 3_600_000));
++  await here.evaluate((node) => {
++    node.firstElementChild?.setAttribute('data-was-here', '');
++  });
++  await page.evaluate(`location.hash = '#/help'`);
++  const going = page.locator('[data-page="going"]');
++  await expect(going).toBeAttached();
++  await expect(going.locator('> [data-was-here]'), 'the screen was mounted again').toBeAttached();
++});
++
++test('there and back within one crossing leaves two screens and opens a fresh one', async ({
++  page,
++}, info) => {
++  test.skip(info.project.name !== 'phone-upright', 'One size is enough: no layout is at stake.');
++  await page.clock.install();
++  await page.goto('/#/settings');
++  const here = page.locator('[data-page="here"]');
++  await expect(here.locator('button').first()).toBeVisible({ timeout: 60_000 });
++  await page.clock.pauseAt(new Date(Date.now() + 3_600_000));
++  await here.evaluate((node) => {
++    node.firstElementChild?.setAttribute('data-was-here', '');
++  });
++  await page.evaluate(`location.hash = '#/help'`);
++  await expect(page.locator('[data-page="going"]')).toHaveCount(1);
++  await page.evaluate(`location.hash = '#/settings'`);
++  await expect(page.locator('[data-page]')).toHaveCount(2);
++  await expect(here.locator('button').first()).toBeVisible();
++  await expect(page.locator('[data-was-here]'), 'the first visit came back').toHaveCount(0);
++  await page.clock.runFor(1000);
++  await expect(page.locator('[data-page]')).toHaveCount(1);
++});
++
++test('with less motion asked for there is no crossing at all', async ({ page }, info) => {
++  test.skip(info.project.name !== 'phone-upright', 'One size is enough: no layout is at stake.');
++  await page.emulateMedia({ reducedMotion: 'reduce' });
++  await page.goto('/#/settings');
++  await expect(page.locator('[data-page="here"] button').first()).toBeVisible({ timeout: 60_000 });
++  await page.evaluate(WATCH);
++  await page.evaluate(`location.hash = '#/help'`);
++  await expect(page.locator('[data-page="here"] button').first()).toBeVisible();
++  const seen = await page.evaluate<{ pages: number }>('window.__crossing');
++  expect(seen.pages).toBe(1);
++});
++
++for (const [from, to] of [
++  ['create', 'play'],
++  ['play', 'home'],
++] as const) {
++  test(`${from} to ${to} never has a third 3D scene up`, async ({ page }, info) => {
++    test.skip(info.project.name !== 'phone-upright', 'One size is enough: no layout is at stake.');
++    test.setTimeout(170_000);
++    const errors: string[] = [];
++    page.on('pageerror', (error) => errors.push(error.message));
++    await page.goto(`/#/${from}`);
++    await expect(page.locator('[data-page="here"] canvas').first()).toBeVisible({
++      timeout: 90_000,
++    });
++    const before = await page.locator('canvas').count();
++    await page.evaluate(WATCH);
++    await page.evaluate(`location.hash = '#/${to}'`);
++    await expect(page.locator('[data-page]')).toHaveCount(1, { timeout: 60_000 });
++    if (to === 'play') {
++      await expect(page.locator('[data-page="here"] canvas').first()).toBeAttached({
++        timeout: 90_000,
++      });
++    }
++    const seen = await page.evaluate<{ canvases: number; pages: number }>('window.__crossing');
++    info.annotations.push({
++      type: 'canvases',
++      description: `${String(before)} before, at most ${String(seen.canvases)} crossing`,
++    });
++    console.log(`${from} to ${to}: ${String(before)} before, at most ${String(seen.canvases)}`);
++    expect(seen.pages, 'more than the two screens').toBeLessThanOrEqual(2);
++    /* The one being left keeps its own; only the one arriving may add to it. */
++    const arriving = await page.locator('[data-page="here"] canvas').count();
++    expect(seen.canvases, 'the screen being left built its scene again').toBeLessThanOrEqual(
++      before + arriving,
++    );
++    expect(errors).toEqual([]);
++  });
++}
++
++/**
++ * The day in the store trails the running game by up to an eighth of a
++ * second. A second copy of the flat, mounted as the first one went, started
++ * from the store and saved over the real last moment.
++ */
++test('leaving play never saves an older day over a newer one', async ({ page }, info) => {
++  test.skip(info.project.name !== 'phone-upright', 'A rule, checked once.');
++  test.setTimeout(170_000);
++  const profile = {
++    name: 'Maple',
++    characterId: 'boss',
++    personality: 'chill',
++    created: true,
++    coinsMinor: 32_000,
++    level: 1,
++    xp: 0,
++    settings: { muted: true, quality: 'low', reducedMotion: false },
++    welcome: { done: [], skipped: true },
++    coached: true,
++  };
++  await page.addInitScript(`
++    window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(JSON.stringify(profile))});
++    window.__days = [];
++    const put = Storage.prototype.setItem;
++    Storage.prototype.setItem = function (key, value) {
++      if (key === 'roomate.flat.v1') {
++        const { clock } = JSON.parse(value);
++        window.__days.push(clock.day * 1440 + clock.minuteOfDay);
++      }
++      return put.call(this, key, value);
++    };
++  `);
++  await page.clock.install();
++  await page.goto('/#play');
++  await expect(page.getByTestId('clock-pill')).toBeVisible({ timeout: 120_000 });
++  await page.clock.pauseAt(new Date(Date.now() + 3_600_000));
++
++  /* A roommate's opening bit holds the flat's clock while it is read: sit it out. */
++  await page.clock.fastForward(60_000);
++  await page.clock.runFor(50);
++  /* One long frame, so the store is written on it; five short ones after, and it is behind. */
++  await page.clock.fastForward(1_000);
++  await page.clock.runFor(80);
++  const before = await page.evaluate<number>('window.__days.length');
++  await page.evaluate(`location.hash = '#/home'`);
++  await expect(page.locator('[data-page="going"]')).toHaveCount(1);
++  await page.clock.runFor(1_000);
++  await expect(page.locator('[data-page]')).toHaveCount(1);
++
++  const days = await page.evaluate<number[]>('window.__days');
++  expect(days.length, 'the flat saved as he left').toBeGreaterThan(before);
++  expect(days.at(-1), 'the day was running').toBeGreaterThan(days[0] ?? 0);
++  expect(days, 'an older day was saved over a newer one').toEqual([...days].sort((a, b) => a - b));
++});
+-- 
+2.43.0
+

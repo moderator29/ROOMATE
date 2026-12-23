@@ -6,18 +6,21 @@
 
 import { useEffect } from 'react';
 import { THEME_BLEND_MS } from '@roomate/content';
+import { useResting } from '../ui/leaving.ts';
 import { prefersReducedMotion } from '../ui/useReducedMotion.ts';
 import { useContextTheme } from './contextTheme.ts';
 
 export function ContextTheme(): null {
   const theme = useContextTheme();
+  const resting = useResting();
 
   useEffect(() => {
+    if (resting) return;
     const root = document.documentElement;
     const blend = prefersReducedMotion() ? 0 : THEME_BLEND_MS;
     root.style.setProperty('--theme-blend', `${String(blend)}ms`);
     root.dataset.theme = theme;
-  }, [theme]);
+  }, [theme, resting]);
 
   useEffect(
     () => () => {
@@ -25,7 +28,7 @@ export function ContextTheme(): null {
       delete root.dataset.theme;
       root.style.removeProperty('--theme-blend');
     },
-    [],
+    [resting],
   );
 
   return null;

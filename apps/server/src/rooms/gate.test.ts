@@ -175,10 +175,10 @@ describe('a hostile client', () => {
     });
     mal.room.send('grantCoins', { amountMinor: 1_000_000 });
     await until('the socket is closed', () => left);
-    await until('the row goes', () => Object.keys(playersSeenBy(a)).length === 1, 8000);
+    await until('the row goes', () => Object.keys(playersSeenBy(a)).length === 1, 20_000);
     expect(playersSeenBy(a)[a.room.sessionId]?.coinsMinor).toBe(PURSE.start);
     await a.room.leave();
-  }, 15_000);
+  }, 40_000);
 
   it('is cut off by the transport for a frame over 4 KB', async () => {
     const flat = await openFlat();

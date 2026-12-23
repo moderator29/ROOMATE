@@ -13,6 +13,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { walkLeg } from './helpers/walk.ts';
+import { openVerbs } from './helpers/verbs.ts';
 
 const FRIDGE_AT = { x: 9.1, z: 1.5 };
 const TO_THE_KITCHEN = [{ x: 3.2, z: 1.8 }, { x: 6.0, z: 1.8 }, { x: 9.0, z: 1.8 }, FRIDGE_AT];
@@ -36,7 +37,7 @@ async function openFlat(page: Page): Promise<void> {
 
 /** Take food from the fridge once. True if the verb was there to take. */
 async function raid(page: Page): Promise<boolean> {
-  await page.getByTestId('action-button').dispatchEvent('click');
+  await openVerbs(page);
   await page.waitForTimeout(700);
   const take = page.locator('[data-testid="verb-sheet"] button', { hasText: 'Take Food' });
   if ((await take.count()) === 0) {

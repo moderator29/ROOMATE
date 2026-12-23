@@ -42,6 +42,12 @@
   user-select: none;
 }
 
+/* Its edges are feathered in the file, so the patch has no outline. */
+.visitor {
+  position: absolute;
+  user-select: none;
+}
+
 /* Held upright, the file is only the middle of the picture. `THRESHOLD_PICTURE`. */
 @media (max-aspect-ratio: 75/100) {
   .picture {
@@ -125,7 +131,7 @@
 
 .label {
   position: absolute;
-  bottom: calc(var(--rm-sp-4) + env(safe-area-inset-bottom));
+  bottom: calc(var(--rm-sp-2) + env(safe-area-inset-bottom));
   left: 50%;
   display: grid;
   gap: var(--rm-sp-1);
@@ -133,7 +139,7 @@
   box-sizing: border-box;
   width: max-content;
   max-width: calc(100% - 32px - env(safe-area-inset-left) - env(safe-area-inset-right));
-  padding: var(--rm-sp-3) var(--rm-sp-5);
+  padding: var(--rm-sp-2) var(--rm-sp-5);
   border-radius: var(--rm-r-m);
   background: var(--rm-ink-950);
   color: var(--rm-day-0);
@@ -168,6 +174,26 @@
 .fromRight {
   transform-origin: right;
   animation-name: swingRight;
+}
+
+/* A sliding leaf stays in its half of the doorway and its picture goes into the wall. */
+.slides {
+  animation: none;
+}
+
+.slides .whole {
+  animation: slide var(--motion-reveal) var(--rm-ease-move) forwards;
+}
+
+@keyframes slide {
+  12% {
+    transform: translateX(calc(var(--away) * 0.02));
+  }
+
+  66%,
+  to {
+    transform: translateX(var(--away));
+  }
 }
 
 @keyframes swing {
@@ -244,6 +270,7 @@
 @media (prefers-reduced-motion: reduce) {
   .open .plane,
   .leaf,
+  .slides .whole,
   .feet {
     animation: none;
   }

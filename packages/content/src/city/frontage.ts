@@ -50,18 +50,20 @@ export const FRONTAGE_AREAS: readonly FrontageArea[] = [
 export const FRONTAGE = {
   /** Pavement top: the district's slab. */
   surfaceY: 0.14,
-  /** Where the shop's strip sits, metres out from the entrance line. */
-  stripOutM: 0.75,
+  /** From the glass to the middle of what a shop puts by its door, metres. */
+  stripM: 0.38,
   /** Kept clear either side of a door, metres along the front. */
   doorClearM: 1.1,
+  /** And either side of a counter, with whoever serves, is served and waits. */
+  counterClearM: 3,
   /** One in this many shopfronts puts out a café terrace; the rest a board or crates. */
   terraceEvery: 3,
   terrace: {
     /** Tables along the front, and how far apart. */
     tables: 2,
     pitchM: 2.1,
-    /** Out from the glass. */
-    outM: 1.15,
+    /** Out from the glass: tucked against it, so the clear lane goes by outside (`PAVEMENT_ROOM`). */
+    outM: 0.5,
     /** The parasol: pole height and canopy radius, city metres. */
     parasolH: 1.9,
     parasolR: 1.05,
@@ -73,7 +75,7 @@ export const FRONTAGE = {
   },
   board: {
     /** The A-board stands this far out and beside the door. */
-    outM: 1.2,
+    outM: 0.4,
     sideM: 1.5,
   },
   crates: {
@@ -93,6 +95,8 @@ export const FRONTAGE = {
     door: '#5b636c',
     screen: '#9fd8e8',
   },
+  /** What stands along Number 14's own wall, metres from its door toward the Late Shelf. */
+  home: { potsM: 2.6, lockersM: -7.6 },
   bikes: {
     /** Bikes leant on the road kit's hoops: one or two each, some with snow on the saddle. */
     perHoop: 2,
@@ -109,6 +113,53 @@ export const FRONTAGE = {
   },
 } as const;
 
+/** How far over the pavement the light a lit window throws is laid, metres: under anybody's paw. */
+export const WINDOW_LIGHT_LIFT_M = 0.012;
+
+/**
+ * What lies in the snow outside Number 14 (`world/winter/snowRelief.ts`):
+ * the drift against the wall, the path swept from the door to the heap two
+ * neighbours keep brushing at each other (`SNOW_CREW.feud`), and the track of
+ * a sledge. District metres.
+ */
+export const SNOW_RELIEF = {
+  /** Off the pavement, so it never fights with it. */
+  liftM: 0.004,
+  drift: {
+    stepM: 0.3,
+    /** From the middle of the door: clear of the step, and as far as the front goes. */
+    doorM: 1.3,
+    reachM: 6.6,
+    heightM: [0.07, 0.3],
+    widthM: 0.5,
+    heapM: 1.7,
+  },
+  path: {
+    stepM: 0.22,
+    widthM: 0.72,
+    bermM: 0.05,
+    line: [
+      [-18.3, 17.1],
+      [-18.7, 17.6],
+      [-20.2, 17.75],
+      [-22.2, 17.55],
+      [-23.8, 17.3],
+    ],
+  },
+  sledge: {
+    stepM: 0.6,
+    apartM: 0.4,
+    lipM: 0.022,
+    line: [
+      [-11.5, 18.95],
+      [-16, 18.6],
+      [-20, 18.82],
+      [-25, 18.55],
+      [-31, 18.75],
+    ],
+  },
+} as const;
+
 /** The gutter in winter: the ridge of ploughed snow, and the slush beside it. */
 export const KERB_SNOW = {
   /**
@@ -119,27 +170,47 @@ export const KERB_SNOW = {
    */
   bank: {
     /** Sample spacing along the kerb, and rings across the bank. */
-    stepM: 0.3,
-    rings: 7,
+    stepM: 0.24,
+    rings: 8,
     /** Typical crest height and how far it reaches into the road. */
-    heightM: 0.42,
-    widthM: 0.95,
+    heightM: 0.31,
+    widthM: 0.8,
     /** Noise wavelengths along the kerb: the heaps, and the lumps on them. */
-    heapM: 2.7,
-    lumpM: 0.75,
+    heapM: 1.9,
+    lumpM: 0.6,
     /** Share of the crest the heaps and lumps add or take away. */
-    heapAmount: 1.15,
-    lumpAmount: 0.38,
+    heapAmount: 0.95,
+    lumpAmount: 0.3,
     /** Knobbles on the surface, metres, and their size. */
-    knobM: 0.055,
-    knobScale: 3.4,
+    knobM: 0.11,
+    knobScale: 3.1,
+    /** Finer crumbling over the knobbles, metres, and its size. */
+    crumbM: 0.04,
+    crumbScale: 8.5,
+    /** Clods the plough threw: how many a metre, and how big across, metres. */
+    clodsPerM: 4,
+    clodM: [0.05, 0.24],
     /** The lowest a dip goes, as a share of the crest: banks part, then rejoin. */
     floor: 0.06,
     /** How far it climbs over the kerb top towards the footway. */
     overKerbM: 0.32,
     /** Its ends taper over this length, at a crossing or a driveway. */
-    taperM: 1.4,
+    taperM: 2.2,
+    /** The steepest it rises along the kerb, metres up per metre along: loose snow slumps past this. */
+    steepest: 1.15,
   },
+  /**
+   * Dug through, besides the dropped kerbs: opposite every street door, and
+   * beside every parked car, wide enough to step out of it and onto the
+   * pavement. Metres clear, how far off the kerb can be, how steeply the
+   * snow falls to a gap, and how many of the player's own places are kept.
+   */
+  /**
+   * Beside parking the plough cuts the bank back to a steep edge: a parked
+   * car stands this far off the kerb, and the snow stays between the two.
+   */
+  bay: { carOffKerbM: 0.35 },
+  gap: { doorM: 1.5, doorReachM: 9, carM: 2.8, carReachM: 3, taperM: 1.2, ownCars: 3 },
   /** The wet slush on the road in front of the bank: dark, glossy, ragged. */
   slush: {
     widthM: 0.55,
@@ -154,9 +225,21 @@ export const KERB_SNOW = {
   /**
    * The skin up close: a fine noise bump (metres of wavelength, strength)
    * so it reads as packed crystals, not plaster, and the sparkle of the odd
-   * crystal catching the light (share of the surface, brightness).
+   * crystal catching the light: the share of crystals that do, how bright,
+   * how far apart crystals lie and how big one is, metres. A glint is a
+   * point of light, so it fades out before the lens is close enough to show
+   * it has a size (`clearM` gone, `fullM` all there).
    */
-  grain: { scale: 0.045, bump: 0.16, sparkle: 0.02, glint: 1.2 },
+  grain: {
+    scale: 0.045,
+    bump: 0.16,
+    sparkle: 0.04,
+    glint: 1.2,
+    everyM: 0.018,
+    radiusM: 0.0035,
+    clearM: 1.5,
+    fullM: 4,
+  },
   /** How high the tyre-grey foot reaches, metres. */
   dirtyToM: 0.12,
   /** A bank's light of its own, so it reads white in the shade and at dusk. */
@@ -240,7 +323,8 @@ export const DEEP_END_FRONT = {
     door: '#2a1c16',
     fanlight: '#ffbf73',
     arch: { halfWidthM: 1.5, springM: 3.0 },
-    steps: { count: 3, riseM: 0.12, treadM: 0.36 },
+    /** Each step is this much narrower than the one under it. */
+    steps: { count: 3, riseM: 0.12, treadM: 0.36, widthM: 4.4, narrowerM: 0.2 },
     windows: { offsetM: 3.1, halfWidthM: 0.6, sillM: 1.5, tallM: 2.3 },
     band: { yM: 6.15, heightM: 0.72, words: 'PUBLIC BATHS  ·  MCMIV' },
     wave: { yM: 8.35, widthM: 6.4, ampM: 0.42, waves: 2.5, thickM: 0.14 },
@@ -292,7 +376,7 @@ export const DEEP_END_FRONT = {
       facingDeg: 10,
       clip: 'pose-arms-folded',
     },
-    { id: 'door-2', model: 'bosslady', x: 1.6, z: 1.75, facingDeg: 50, clip: 'hands-hips' },
+    { id: 'door-2', model: 'nurse', x: 1.6, z: 1.75, facingDeg: 50, clip: 'hands-hips' },
     { id: 'q-1', model: 'influencer', x: 2.75, z: 1.1, facingDeg: 270, clip: 'phone-type' },
     { id: 'q-2', model: 'student', x: 3.5, z: 1.15, facingDeg: 265, clip: 'shiver' },
     { id: 'q-3', model: 'techbro', x: 4.25, z: 1.05, facingDeg: 300, clip: 'talk' },

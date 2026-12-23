@@ -109,21 +109,21 @@ export function setPictureSource(next: PictureSource): void {
 export function canPicture(kind: ThumbKind, id: string): boolean {
   switch (kind) {
     case 'prop':
-      return propShapeFor(id) !== undefined;
+      return bakedPictureFor(id) !== undefined;
   }
 }
 
-/** A picture already made this session, without asking for one. */
+/** A picture already asked for this session, without asking for one. */
 export function cachedPicture(kind: ThumbKind, id: string): string | null | undefined {
-  /* A picture baked ahead of time is used as it is: nothing to render. */
-  return bakedPictureFor(id) ?? pictures.get(keyOf(kind, id));
+  return pictures.get(keyOf(kind, id));
 }
 
 /** The picture of this thing, rendered once and then remembered. */
 export function renderPicture(kind: ThumbKind, id: string): Promise<string | null> {
-  const baked = bakedPictureFor(id);
-  if (baked !== undefined) return Promise.resolve(baked);
   const key = keyOf(kind, id);
+  /* A picture baked ahead of time is used as it is: nothing to render, and only now is it fetched. */
+  const baked = bakedPictureFor(id);
+  if (baked !== undefined) pictures.set(key, baked);
   const known = pictures.get(key);
   if (known !== undefined) return Promise.resolve(known);
   const waiting = pending.get(key);
@@ -139,6 +139,35 @@ export function renderPicture(kind: ThumbKind, id: string): Promise<string | nul
     });
   pending.set(key, settled);
   return settled;
+}
+
+/**
+ * Take a turn with the one renderer, after whatever is already queued: for a
+ * picture that is not a card, such as a good standing on a shop shelf. The
+ * renderer is handed over at this size and put back as it was. Null when the
+ * device gives no WebGL context.
+ */
+export function withPictureRenderer<T>(
+  width: number,
+  height: number,
+  take: (gl: WebGLRenderer) => T,
+): Promise<T | null> {
+  const job = queue.then(() => {
+    const gl = ensureRenderer();
+    if (gl === null) return null;
+    const mapping = gl.toneMapping;
+    gl.setSize(width, height, false);
+    try {
+      return take(gl);
+    } finally {
+      gl.toneMapping = mapping;
+      gl.shadowMap.enabled = false;
+      gl.setSize(SIZE, SIZE, false);
+      scheduleRelease();
+    }
+  });
+  queue = job.catch(() => null);
+  return job;
 }
 
 function draw(kind: ThumbKind, id: string): string | null {
@@ -245,12 +274,12 @@ function roomCorner(subject: Group): { readonly group: Group; readonly dispose: 
 const owned = new WeakMap<Group, readonly BufferGeometry[]>();
 
 /** Let the geometry go once the picture is taken; materials are shared. */
-function release(subject: Group): void {
+export function release(subject: Group): void {
   for (const geometry of owned.get(subject) ?? []) geometry.dispose();
 }
 
 /** A piece of furniture, as the flat builds it, minus the light it throws. */
-function buildProp(itemId: string): Group | null {
+export function buildProp(itemId: string): Group | null {
   const def = propShapeFor(itemId);
   if (def === undefined) return null;
 

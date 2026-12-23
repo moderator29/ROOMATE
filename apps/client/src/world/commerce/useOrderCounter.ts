@@ -12,7 +12,9 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   FORKYARD_COUNTERS,
   FORKYARD_PLACE,
+  greenCafeCounter,
   playerOrderSpot,
+  THE_GREEN,
   type UnitSlot,
 } from '@roomate/content';
 import { COUNTER_REACH } from '../venue/stands.ts';
@@ -29,6 +31,7 @@ const POLL_MS = 125;
 
 /** The counters a place takes orders at. */
 export function orderCountersAt(place: string): readonly UnitSlot[] {
+  if (place === THE_GREEN) return [greenCafeCounter()];
   return place === FORKYARD_PLACE ? FORKYARD_COUNTERS : [];
 }
 

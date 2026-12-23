@@ -14,6 +14,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { seated } from './seated.ts';
 
 const [base, outDir, ground = 'day', ids = 'boss,billpayer,freeloader'] = process.argv.slice(2);
 if (base === undefined || outDir === undefined) {
@@ -38,14 +39,7 @@ for (const id of ids.split(',')) {
   );
   const stage = page.getByTestId('kit-stage');
   await stage.waitFor();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('[data-testid="kit-stage"]')?.getAttribute('data-ready') === 'true',
-    undefined,
-    { timeout: 90_000 },
-  );
-  // The settle and the first shader compile, then a still frame.
-  await page.waitForTimeout(2500);
+  await seated(page, 'kit-stage');
   await stage.screenshot({ path: join(outDir, `${id}-${ground}.png`) });
   console.log(`saved ${id}-${ground}.png`);
   await page.close();

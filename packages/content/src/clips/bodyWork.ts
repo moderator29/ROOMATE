@@ -11,6 +11,7 @@
 
 import type { AuthoredClip, CharacterClip } from './authored.js';
 import type { HandTool } from './handTools.js';
+import type { ObjectKind } from '../apartment/types.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
 
 export interface BodyPhase {
@@ -58,6 +59,17 @@ export const PICKED_UP: Readonly<Record<string, HandTool>> = {
   'bins-out': 'bin-bag',
   'washer-unload': 'sock',
   'slippers-on': 'sock',
+};
+
+/** A thing that stays in his paws after the pick-up, and what he puts it down at. */
+export interface TakenAlong {
+  readonly tool: HandTool;
+  readonly downAt: ObjectKind;
+}
+
+export const TAKEN_ALONG: Readonly<Record<string, TakenAlong>> = {
+  'bins-out': { tool: 'bin-bag', downAt: 'door' },
+  'collect-crockery': { tool: 'mug', downAt: 'sink' },
 };
 
 /** The clip for an interaction at a share of its way through, or null for its hint. */

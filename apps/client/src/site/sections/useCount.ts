@@ -9,12 +9,6 @@ import { lessMotion } from '../day/useScene.ts';
 
 const RUN_MS = 420;
 
-/** `--digits` sizes the number, so it follows what is showing. */
-function write(node: HTMLElement, value: number): void {
-  node.textContent = String(value);
-  node.style.setProperty('--digits', String(node.textContent.length));
-}
-
 export function useCount(value: number): RefObject<HTMLSpanElement | null> {
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(value);
@@ -24,7 +18,7 @@ export function useCount(value: number): RefObject<HTMLSpanElement | null> {
     if (node === null) return;
     if (from === value || lessMotion()) {
       shown.current = value;
-      write(node, value);
+      node.textContent = String(value);
       return;
     }
     let frame = 0;
@@ -33,7 +27,7 @@ export function useCount(value: number): RefObject<HTMLSpanElement | null> {
       if (began === 0) began = now;
       const t = Math.min(1, (now - began) / RUN_MS);
       shown.current = Math.round(from + (value - from) * (1 - (1 - t) ** 3));
-      write(node, shown.current);
+      node.textContent = String(shown.current);
       if (t < 1) frame = window.requestAnimationFrame(step);
     };
     frame = window.requestAnimationFrame(step);

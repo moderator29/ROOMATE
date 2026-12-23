@@ -57,11 +57,11 @@ describe('every seat, every body', () => {
     expect(SEATS.length).toBeGreaterThan(20);
   });
 
-  it('lays both paws on his own thighs, sat with nothing to do', () => {
+  it('lays both paws on his own thighs on a chair, sat with nothing to do', () => {
     const wrong: string[] = [];
-    const sofa = SEATS.find(({ object }) => object.id === 'sofa');
-    const frame = sofa === undefined ? undefined : restFrameFor(sofa.object, 'sit', 0);
-    if (frame === undefined) throw new Error('No sofa to sit on.');
+    const chair = SEATS.find(({ object }) => object.kind === 'chair');
+    const frame = chair === undefined ? undefined : restFrameFor(chair.object, 'sit', 0);
+    if (frame === undefined) throw new Error('No chair to sit on.');
     for (const [id, loaded] of cast) {
       const body = loaded.sit(frame, 'seated');
       for (const side of ['Left', 'Right']) {
@@ -108,7 +108,8 @@ describe('every seat, every body', () => {
             said(`cushion drawn at ${String(top?.toFixed(2))}, content says ${surface.toFixed(2)}`);
           }
           const over = body.hip.y - surface;
-          if (over < 0.1 || over > 0.18) said(`hips ${over.toFixed(2)} over the cushion`);
+          const meant = frame.hipOver ?? REST.sitHipOverSeatM;
+          if (Math.abs(over - meant) > 0.04) said(`hips ${over.toFixed(2)} over the cushion`);
           for (const side of ['Left', 'Right']) {
             const knee = place(body, `${side}Leg`);
             const ankle = place(body, `${side}Foot`);

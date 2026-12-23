@@ -6,7 +6,6 @@
  * cell from a per-instance offset (`aCell`).
  */
 
-import { createContext } from 'react';
 import { boatEmblem, boatOwner, type BoatEmblem } from '@roomate/content';
 import {
   CanvasTexture,
@@ -23,7 +22,7 @@ const COLS = 4;
 /*
  * Big cells and big type, so a name reads crisp at a normal view distance
  * (founder, 16 December), in one atlas the whole harbour shares
- * (`LetteringContext`) so it costs one texture, not one per boat.
+ * so it costs one texture, not one per boat.
  */
 const CELL_W = 768;
 const CELL_H = 192;
@@ -146,9 +145,6 @@ function drawEmblem(g: CanvasRenderingContext2D, emblem: BoatEmblem, x: number, 
   }
   g.restore();
 }
-
-/** The harbour's one atlas, handed down to every boat that carries a name. */
-export const LetteringContext = createContext<Lettering | null>(null);
 
 export interface Lettering {
   readonly texture: Texture | null;

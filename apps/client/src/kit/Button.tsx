@@ -11,9 +11,10 @@ import styles from './Button.module.css';
  * primary      gold: the one important action on a screen. One per view.
  * secondary    the solid control: ink on daylight, white on ink.
  * quiet        a tint of the ground: anything that is not the point.
+ * glass        see-through ink: a key that stands over a stage or a picture.
  * destructive  red: it deletes, leaves or spends for good.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'destructive';
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'glass' | 'destructive';
 
 /** s is 36 to the eye and still 44 to the thumb; m is 44; l is 52. */
 export type ButtonSize = 's' | 'm' | 'l';

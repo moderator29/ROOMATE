@@ -7,6 +7,8 @@
  * would think to look.
  */
 
+import { coins } from './money.js';
+
 /**
  * The curtain the HUD holds up while three.js builds the flat.
  *
@@ -27,4 +29,36 @@ export const HUD_CURTAIN = {
   playerMaxMs: 25000,
   /** How long the room takes to fade up once the curtain starts lifting. */
   liftMs: 420,
+} as const;
+
+/**
+ * The first minute's HUD. A new player starts with the stick and the way out,
+ * and each part of the interface comes in when the tour reaches it, or after
+ * this many seconds in the room at the latest, so a tour that stalls never
+ * keeps a control from anybody. Everything is in by the last one.
+ */
+export const HUD_FIRST_MINUTE = {
+  /** The key that does things to things. */
+  act: 15,
+  /** How he is, the hour and the purse. */
+  self: 30,
+  /** What to do next, and the way to it. */
+  errand: 45,
+  /** The phone, and putting the buttons away. */
+  phone: 60,
+  /** Do and React. */
+  all: 75,
+} as const;
+
+/** Until he has finished this many missions, the flat's card offers him the story before the house's goals. */
+export const STORY_FIRST_MISSIONS = 2;
+
+/** The order of the Go sheet (`hud/go/goPlaces.ts`): what he needs now, then what is near. */
+export const GO_ORDER = {
+  /** Hunger under this, and somewhere to eat comes first. A little before his stomach says so. */
+  hungryBelow: 45,
+  /** Under this many Coins, and paid work comes first. */
+  poorBelowMinor: coins(150),
+  /** How many places each need may raise. */
+  raised: 2,
 } as const;

@@ -54,14 +54,6 @@ async function purse(page: Page): Promise<number> {
   });
 }
 
-/*
- * Landscape only. At 390x844 the rotate card is over the whole game — which
- * is the right answer there, and it is also an overlay, so every press in
- * this spec was being aimed at the back of a card asking the player to turn
- * the phone. The forecourt is not a screen anyone uses upright.
- */
-test.skip(({ viewport }) => (viewport?.width ?? 0) < (viewport?.height ?? 0), 'landscape only');
-
 async function buy(page: Page, id: string): Promise<void> {
   await page.getByTestId(`look-${id}`).click();
   await expect(page.getByTestId('yard-sheet')).toBeVisible();

@@ -7,7 +7,6 @@
  * `city/places.ts` imports this file.
  */
 
-import type { InteriorDef } from '../apartment/types.js';
 import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
 import type { DestinationEntry } from '../destinations.js';
@@ -48,11 +47,6 @@ export const LANDLORD_PLACES = [
     status: 'open',
   },
 ] as const;
-
-export const LANDLORD_INTERIORS: Readonly<Record<string, InteriorDef>> = {
-  [KEYHOLE_PLACE]: KEYHOLE_LETTINGS,
-  [LANDLORD_HOME_PLACE]: LANDLORD_HOME,
-};
 
 /** Neither street is walkable from inside yet, so each door says so and Go takes you out. */
 export const LANDLORD_PORTALS: readonly PortalDef[] = [

@@ -71,10 +71,6 @@ test.describe('every sound zone plays', () => {
   for (const { id, outside } of ZONES) {
     test(`${id}: its own beds, and its district through the walls`, async ({ page }) => {
       const viewport = page.viewportSize();
-      test.skip(
-        viewport !== null && viewport.height > viewport.width,
-        'The rotate card covers play on an upright phone.',
-      );
       await page.addInitScript(
         `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)});`,
       );

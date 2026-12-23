@@ -90,8 +90,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test('the Overnight by day and by night', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright shows the rotate card.');
+test('the Overnight by day and by night', async ({ page }) => {
   test.setTimeout(1_200_000);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
@@ -119,8 +118,7 @@ test('the Overnight by day and by night', async ({ page }, info) => {
   for (const frame of seen) expect(frame['errors'], String(frame['file'])).toEqual([]);
 });
 
-test('the whole tower from across the road, by day and by night', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright shows the rotate card.');
+test('the whole tower from across the road, by day and by night', async ({ page }) => {
   test.setTimeout(600_000);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
@@ -166,10 +164,7 @@ test('checking in moves the purse by exactly the quote, once', async ({ page }, 
   await expect(page.getByTestId('overnight-checkin-double')).toHaveCount(0);
 });
 
-test('the lift, from the lobby to the ninth floor and up to the roof pool', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright shows the rotate card.');
+test('the lift, from the lobby to the ninth floor and up to the roof pool', async ({ page }) => {
   test.setTimeout(900_000);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
@@ -205,12 +200,4 @@ test('the lift, from the lobby to the ninth floor and up to the roof pool', asyn
   await expect.poll(place, { timeout: 60_000 }).toMatch(/the-overnight\/roof$/u);
   await page.waitForTimeout(6000);
   await page.screenshot({ path: `${OUT}/lift-arrive-roof-${size}.jpg` });
-});
-
-test('held upright, the game asks to be turned', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone-upright', 'Only the upright phone shows the card.');
-  test.setTimeout(300_000);
-  await page.goto('/?at=the-overnight&hours=15#play');
-  await page.waitForTimeout(8000);
-  await page.screenshot({ path: `${OUT}/rotate-card-390x844.jpg` });
 });

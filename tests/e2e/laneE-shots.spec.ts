@@ -18,10 +18,17 @@ interface Shot {
   readonly file: string;
 }
 
+/** Sending Coin is shut unless the build opens it (`state/sendCoin.ts`). */
+const SENDING = process.env['VITE_SEND_COIN'] === '1';
+
 const SCREENS: readonly Shot[] = [
   { hash: '#jar', testId: 'jar-screen', file: 'jar' },
-  { hash: '#send', testId: 'send-screen', file: 'send' },
-  { hash: '#ask', testId: 'ask-screen', file: 'ask' },
+  ...(SENDING
+    ? [
+        { hash: '#send', testId: 'send-screen', file: 'send' },
+        { hash: '#ask', testId: 'ask-screen', file: 'ask' },
+      ]
+    : []),
   { hash: '#trail', testId: 'trail-screen', file: 'trail' },
   { hash: '#stash', testId: 'stash-screen', file: 'stash' },
   { hash: '#papers', testId: 'papers-screen', file: 'papers' },
@@ -50,20 +57,22 @@ test.describe('the money screens', () => {
       await page.screenshot({ path: `${OUT}/${screen.file}-${size}.png` });
     }
 
-    // The guard sheet, which is the one screen the founder has to read.
-    await page.goto('/#send');
-    await page.getByTestId('send-to').fill('freeloader');
-    await page.getByTestId('send-amount').fill('600');
-    await page.getByTestId('send-submit').click();
-    await expect(page.getByTestId('send-guard')).toBeVisible();
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `${OUT}/send-guard-${size}.png` });
+    if (SENDING) {
+      // The guard sheet, which is the one screen the founder has to read.
+      await page.goto('/#send');
+      await page.getByTestId('send-to').fill('freeloader');
+      await page.getByTestId('send-amount').fill('600');
+      await page.getByTestId('send-submit').click();
+      await expect(page.getByTestId('send-guard')).toBeVisible();
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${OUT}/send-guard-${size}.png` });
 
-    // And the receipt it leads to.
-    await page.getByTestId('send-confirm').click();
-    await expect(page.getByTestId('send-receipt')).toBeVisible();
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/send-receipt-${size}.png` });
+      // And the receipt it leads to.
+      await page.getByTestId('send-confirm').click();
+      await expect(page.getByTestId('send-receipt')).toBeVisible();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/send-receipt-${size}.png` });
+    }
 
     // A line of the Trail, opened.
     await page.goto('/#trail');

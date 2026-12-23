@@ -42,13 +42,20 @@ import { CoastPlace } from './CoastPlace.tsx';
 import { GullBeach } from './beach/GullBeach.tsx';
 import { coastPeople } from './coastPeople.ts';
 import { useCoastDetail } from './coastTier.ts';
+import { lightHour } from '../winter/light.ts';
 
 const DAY = 1440;
 const L = COAST_LAYOUT;
 const FAR = 1e5;
 
-function Scene({ minuteOfDay, frozen, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+function Scene({
+  minuteOfDay,
+  frozen,
+  viewer,
+  raccoon,
+  lightAt: staged,
+}: DistrictSceneProps): React.JSX.Element {
+  const hours = staged ?? lightHour(minuteOfDay / 60);
   const night = hours < 5.5 || hours > 19.6;
   const minuteRef = useRef(DAY + minuteOfDay);
   const crossingRef = useRef<CrossingState>(coastCrossingState(DAY + minuteOfDay));

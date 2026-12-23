@@ -11,8 +11,14 @@
 
 import { Suspense, useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { KITCHEN_3AM_FREEZE, kitchen3amPlay, type InteriorObjectDef } from '@roomate/content';
+import {
+  FLAT_3B,
+  KITCHEN_3AM_FREEZE,
+  kitchen3amPlay,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
+import { stageCast } from '../directed/stager.ts';
 import { useShowcase } from './useShowcase.ts';
 import { simHeldNow } from '../../state/pause.ts';
 
@@ -37,6 +43,9 @@ export function Kitchen3amStage({
     () => (run === null ? null : kitchen3amPlay(run.cast, ending)),
     [run, ending],
   );
+
+  /* The scene is written for this flat, with whatever the player has moved about in it. */
+  const room = useMemo(() => ({ ...FLAT_3B, objects }), [objects]);
 
   useEffect(() => {
     sceneClock.time = 0;
@@ -66,7 +75,7 @@ export function Kitchen3amStage({
   return (
     /* Its own boundary: a raccoon still loading must not take the flat with it. */
     <Suspense fallback={null}>
-      <DirectedStage scene={play.scene} objects={objects} driven />
+      <DirectedStage scene={play.scene} room={room} driven />
     </Suspense>
   );
 }
@@ -75,5 +84,6 @@ export function Kitchen3amStage({
 export function handbackPoint(): readonly [number, number] | null {
   const { run, ending } = useShowcase.getState();
   if (run === null) return null;
-  return kitchen3amPlay(run.cast, ending).thiefEnds;
+  const { scene, thiefEnds } = kitchen3amPlay(run.cast, ending);
+  return stageCast(scene, FLAT_3B).at(run.cast.thief, scene.seconds) ?? thiefEnds;
 }

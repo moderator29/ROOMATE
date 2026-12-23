@@ -157,14 +157,11 @@ export const DISTRICT_CHASE_CAMERA = {
 } as const;
 
 /**
- * How a district is lit against the coastal sky's own numbers
- * (`DistrictLight.tsx`): a harder sun, a lighter fill and lighter sky
- * reflections than the seafront's even light, for long shadows and cool
- * shade; and fog from far out, metres.
+ * What a district adds to the city's light (`DistrictLight.tsx`): how much
+ * of its light comes from what the sky reflects, and fog from far out,
+ * metres. Its sun and fill are the city's own (`OUTDOOR_SUN`).
  */
 export const DISTRICT_LIGHT = {
-  sun: 1.45,
-  fill: 0.42,
   environment: 0.62,
   fogNear: 320,
   fogFar: 4600,

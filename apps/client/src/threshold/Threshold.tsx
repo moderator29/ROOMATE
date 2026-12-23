@@ -9,15 +9,18 @@
  * building the place.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   THRESHOLD_PICTURE,
   THRESHOLDS,
   t,
   thresholdPicture,
   type ThresholdScene,
+  THRESHOLD_VISITOR,
   type ThresholdId,
+  visitorPicture,
 } from '@roomate/content';
+import { visitorToday } from './fetchPictures.ts';
 import { cx, vars } from '../ui/index.ts';
 import styles from './threshold.module.css';
 
@@ -54,6 +57,26 @@ function Picture({ door }: { readonly door: ThresholdId }): React.JSX.Element {
   );
 }
 
+/** Whatever has turned up on the floor today, laid over its own patch of the picture. */
+function Visitor({ door }: { readonly door: ThresholdId }): React.JSX.Element | null {
+  const [visitor] = useState(() => visitorToday(door));
+  if (visitor === null) return null;
+  const { x, y, width, height } = THRESHOLD_VISITOR;
+  return (
+    <img
+      className={styles.visitor}
+      src={visitorPicture(door, visitor)}
+      style={{ left: percent(x), top: percent(y), width: percent(width), height: percent(height) }}
+      alt=""
+      draggable={false}
+      /* The picture under it is whole without it. */
+      onError={(event) => {
+        event.currentTarget.hidden = true;
+      }}
+    />
+  );
+}
+
 /** One leaf: the picture again, seen through the leaf's own rectangle. */
 function Leaf({
   door,
@@ -62,23 +85,32 @@ function Leaf({
   width,
   height,
   hinge,
+  slides,
 }: ThresholdScene['opening'] & {
   readonly door: ThresholdId;
   readonly hinge: 'left' | 'right';
+  readonly slides: boolean;
 }): React.JSX.Element {
   return (
     <span
-      className={cx(styles.leaf, hinge === 'right' && styles.fromRight)}
+      className={cx(styles.leaf, slides ? styles.slides : hinge === 'right' && styles.fromRight)}
       style={{ left: percent(x), top: percent(y), width: percent(width), height: percent(height) }}
     >
       <span
         className={styles.whole}
-        style={{
-          left: percent(-x / width),
-          top: percent(-y / height),
-          width: percent(1 / width),
-          height: percent(1 / height),
-        }}
+        style={vars(
+          { '--away': percent(hinge === 'left' ? -width : width) },
+          {
+            left: percent(-x / width),
+            top: percent(-y / height),
+            width: percent(1 / width),
+            height: percent(1 / height),
+            /* A sliding picture takes only its own leaf along, not the one beside it. */
+            clipPath: slides
+              ? `inset(${percent(y)} ${percent(1 - x - width)} ${percent(1 - y - height)} ${percent(x)})`
+              : undefined,
+          },
+        )}
       >
         <Picture door={door} />
       </span>
@@ -93,7 +125,8 @@ export function Threshold({
   named = false,
   children,
 }: ThresholdProps): React.JSX.Element {
-  const { opening, leaves, ground, someoneIn } = THRESHOLDS[door];
+  const { opening, leaves, opens, ground, someoneIn } = THRESHOLDS[door];
+  const slides = opens === 'slide';
   const { x, y, width, height } = opening;
   const right = x + width;
   const foot = y + height;
@@ -124,13 +157,30 @@ export function Threshold({
       >
         <span className={styles.wall} style={open ? { clipPath: hole } : undefined}>
           <Picture door={door} />
+          <Visitor door={door} />
         </span>
         {!open ? null : leaves === 1 ? (
-          <Leaf door={door} {...opening} hinge="left" />
+          <Leaf door={door} {...opening} hinge="left" slides={slides} />
         ) : (
           <>
-            <Leaf door={door} x={x} y={y} width={half} height={height} hinge="left" />
-            <Leaf door={door} x={x + half} y={y} width={half} height={height} hinge="right" />
+            <Leaf
+              door={door}
+              x={x}
+              y={y}
+              width={half}
+              height={height}
+              hinge="left"
+              slides={slides}
+            />
+            <Leaf
+              door={door}
+              x={x + half}
+              y={y}
+              width={half}
+              height={height}
+              hinge="right"
+              slides={slides}
+            />
           </>
         )}
         <span

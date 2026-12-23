@@ -1,0 +1,513 @@
+clip,who,deepest_cm,share_buried,at_seconds,what,also
+sleep-bed,boss,25.5,1.00,0.00,right hand in head,right forearm in head 21.8; right elbow in head 14.5
+crouch-hide,shopkeeper,24.6,0.53,1.50,left hand in torso,left forearm in head 14.5; right forearm in head 8.0; left elbow in head 1.4
+sleep-bed,caretaker,23.0,1.00,0.00,right hand in head,right forearm in head 22.2; right elbow in head 16.3
+sleep-bed,shopkeeper,22.6,0.97,0.00,right hand in head,right forearm in head 21.2; right elbow in head 13.2
+crouch-hide,caretaker,22.3,0.64,0.00,left hand in torso,right hand in torso 21.8; left forearm in head 12.6; right forearm in head 11.3; left elbow in head 2.8
+sleep-bed,server,21.2,1.00,0.00,right hand in head,right forearm in head 16.5; right elbow in head 12.7
+sleep-bed,musician,20.5,1.00,0.00,right forearm in head,right hand in head 16.5; right elbow in head 9.9
+receive,caretaker,19.6,0.68,1.05,left hand in torso,right hand in torso 18.7; left hand in head 10.4; right hand in head 10.2
+crouch-hide,server,19.6,0.51,0.00,left hand in torso,left forearm in head 11.2
+sleep-bed,rider,19.1,1.00,0.00,right forearm in head,right hand in head 17.8; right elbow in head 8.0
+sleep-bed,influencer,18.7,1.00,0.00,right hand in head,right forearm in head 17.8; right elbow in head 5.7
+crouch-hide,musician,18.7,0.52,0.45,right hand in torso,right forearm in head 7.1; left forearm in head 6.5
+sleep-bed,cook,18.4,1.00,0.00,right hand in head,right forearm in head 17.3; right elbow in head 9.5
+receive,shopkeeper,18.2,0.54,1.05,left hand in torso,right hand in head 14.8; left hand in head 11.7; right forearm in head 4.1; left forearm in head 3.8
+pose-arms-folded,boss,18.0,0.62,0.90,left hand in head,right hand in head 12.7
+receive,boss,17.9,0.67,1.05,left hand in torso,right hand in torso 15.7; left hand in head 15.3; right hand in head 15.3
+seated-argue,boss,17.7,0.88,0.74,right hand in head,left hand in head 6.7
+marshal,shopkeeper,17.6,0.91,0.70,right forearm in head,right hand in head 16.5; left hand in head 15.1; left forearm in head 13.5; right elbow in head 6.4
+sock-sniff,cook,17.4,0.78,1.30,right hand in head,right forearm in torso 7.1; right forearm in head 7.0
+sock-sniff,boss,17.1,0.70,1.44,right hand in torso,left forearm in torso 15.6; right hand in head 8.8
+eye-roll,landlord,17.0,0.52,1.61,right forearm in torso,left forearm in torso 15.4
+shrug,landlord,17.0,0.68,0.00,left forearm in torso,right forearm in torso 15.9
+hand-over,landlord,17.0,0.68,0.00,left forearm in torso,
+shrug,boss,16.8,0.58,0.00,left forearm in torso,right forearm in torso 15.7
+hand-over,boss,16.8,0.60,0.60,left forearm in torso,right forearm in torso 15.3
+argue-point,boss,16.8,0.90,0.15,right hand in head,pointing paw over the chin 13.9; left hand in head 13.8
+eye-roll,boss,16.7,0.84,1.61,left forearm in torso,right forearm in torso 16.4
+car-exit,boss,16.5,0.63,1.86,left forearm in torso,left forearm in head 8.7; left elbow in head 4.2
+press-remote,landlord,16.2,0.68,1.05,left forearm in torso,
+argue,landlord,16.1,0.79,0.45,left forearm in torso,right forearm in torso 15.0; right hand in head 5.9
+pose-wink,landlord,15.9,0.56,0.00,right forearm in torso,pointing paw over the chin 10.1
+facepalm,bosslady,15.7,0.92,0.59,right forearm in head,right elbow in head 6.0
+pose-wink,boss,15.7,0.61,0.00,right forearm in torso,pointing paw over the chin 5.9; right elbow in head 2.4
+receive,billpayer,15.6,0.94,0.90,right hand in head,left hand in head 14.9
+sleep-bed,cryptodegen,15.6,0.94,0.00,right forearm in head,right hand in head 15.3; right elbow in head 10.9
+facepalm,student,15.6,0.92,0.59,right forearm in head,right elbow in head 6.0
+argue,server,15.6,0.82,0.45,left forearm in torso,right forearm in torso 12.7; right hand in head 10.1
+double-take,boss,15.6,0.60,1.01,left forearm in torso,right forearm in torso 14.0; left hand in torso 12.3
+seat-slide,landlord,15.6,0.61,0.44,left forearm in torso,
+facepalm,boss,15.5,0.63,1.62,right forearm in head,left forearm in torso 15.0; right forearm in torso 14.8
+facepalm,caretaker,15.5,0.78,1.92,right forearm in head,right elbow in head 8.8
+sleep-bed,nurse,15.5,1.00,0.00,right forearm in head,right hand in head 13.7; right elbow in head 10.4
+sock-sniff,musician,15.4,0.63,1.44,right hand in torso,right hand in head 10.5
+pick-up,boss,15.4,0.58,2.10,left forearm in torso,
+plug-in,boss,15.4,0.58,2.17,left forearm in torso,right forearm in torso 14.0; right forearm in head 6.2; left elbow in head 2.0
+facepalm,musician,15.4,0.90,0.74,right forearm in head,right elbow in head 8.0
+receive,rider,15.3,1.00,0.90,left hand in head,right hand in head 11.3; left forearm in head 4.5
+sleep-bed,bosslady,15.3,0.97,0.00,right forearm in head,right hand in head 14.8; right elbow in head 9.8
+facepalm,cook,15.3,0.91,1.03,right forearm in head,right elbow in head 9.4
+sleep-bed,student,15.3,0.97,0.00,right forearm in head,right hand in head 13.9; right elbow in head 9.9
+argue,shopkeeper,15.1,0.68,0.30,left forearm in torso,right forearm in torso 14.0; right hand in head 8.1
+argue,caretaker,15.1,0.87,0.30,left forearm in torso,right forearm in torso 12.7; right hand in torso 12.6; right hand in head 9.5
+talk,boss,15.1,0.60,0.29,left forearm in torso,
+shiver,caretaker,15.1,1.00,1.02,left hand in head,right hand in head 12.1; left forearm in head 12.1; right forearm in head 11.8; right elbow in head 3.5
+receive,cryptodegen,15.1,0.87,0.90,left hand in head,right hand in head 13.0
+receive,musician,15.1,0.89,0.75,right hand in head,right hand in torso 14.2; left hand in head 13.9
+argue,meterreader,15.0,1.00,0.45,left forearm in torso,right forearm in torso 14.7; right hand in head 6.4
+seat-slide,boss,15.0,0.54,0.29,right forearm in torso,left forearm in torso 14.7
+pose-nod,landlord,15.0,0.52,0.30,right forearm in torso,
+eye-roll,shopkeeper,15.0,0.50,1.61,right forearm in torso,left forearm in torso 14.7
+eye-roll,server,15.0,0.61,1.61,right forearm in torso,left forearm in torso 15.0
+hug,boss,15.0,0.51,0.00,left forearm in torso,right hand in head 9.9; left hand in head 8.0; right elbow in head 4.1
+pose-nod,boss,15.0,0.61,0.60,right forearm in torso,
+eye-roll,musician,15.0,0.58,1.61,left forearm in torso,
+caught-freeze,caretaker,15.0,0.64,0.15,left hand in head,right hand in head 13.5
+sock-sniff,nurse,14.8,0.57,1.44,right hand in torso,right hand in head 8.0
+listen,boss,14.7,0.56,0.00,left forearm in torso,
+car-enter,boss,14.7,0.56,0.00,left forearm in torso,left forearm in torso 14.7; right forearm in head 6.6; right forearm in head 6.6
+pose-flex,boss,14.7,0.56,0.00,left forearm in torso,right hand in head 8.7; right forearm in head 5.9; left hand in head 5.7
+door-knock,boss,14.7,0.63,0.45,left forearm in torso,
+press-remote,boss,14.7,0.56,0.00,left forearm in torso,
+bed-in,boss,14.7,0.56,0.00,left forearm in torso,right forearm in torso 14.4; right forearm in head 13.5; right hand in torso 11.4; left hand in head 10.4; right elbow in head 9.5; right hand in head 6.3
+seat-in,boss,14.7,0.56,0.00,left forearm in torso,right forearm in torso 13.7
+argue,boss,14.7,0.65,0.15,left forearm in torso,right forearm in torso 14.0; right hand in torso 12.4; left hand in head 11.5; right hand in head 10.5
+argue,cook,14.7,0.80,0.30,left forearm in torso,right hand in torso 13.0; right forearm in torso 12.6; right hand in head 10.1
+marshal,caretaker,14.6,0.45,0.56,left forearm in head,right hand in head 13.9; right forearm in head 12.9; left hand in head 11.4; right elbow in head 7.7
+stand-boss,boss,14.4,0.53,0.00,left forearm in torso,
+facepalm,landlord,14.4,0.61,0.74,left forearm in torso,right forearm in head 9.3; right elbow in head 4.1
+receive,cook,14.3,1.00,0.75,right hand in head,left hand in head 13.9; left forearm in head 7.0
+hand-over,caretaker,14.1,0.50,0.45,left forearm in torso,
+door-knock,landlord,14.1,0.57,1.35,left forearm in torso,
+bed-in-right,landlord,14.1,0.82,3.50,left forearm in torso,
+bed-in-right,cook,14.1,0.51,3.50,left forearm in torso,left elbow in head 7.6; left forearm in head 6.6
+eye-roll,caretaker,14.1,0.50,1.61,left forearm in torso,
+seated-argue,cook,14.1,0.99,0.88,right hand in head,right forearm in head 7.2; left hand in head 6.7
+sleep-bed,billpayer,14.0,0.89,0.55,right forearm in head,right hand in head 13.5; right elbow in head 9.9
+argue,billpayer,14.0,0.91,0.30,left forearm in torso,right forearm in torso 11.4; right hand in head 10.0; right hand in torso 10.0
+shrug,shopkeeper,14.0,0.55,0.00,left forearm in torso,
+hand-over,shopkeeper,14.0,0.55,0.00,left forearm in torso,
+press-remote,shopkeeper,14.0,0.52,1.05,left forearm in torso,
+caught-freeze,shopkeeper,14.0,0.64,0.15,left hand in head,right hand in head 13.5
+pose-nod,meterreader,14.0,0.66,0.60,right forearm in torso,
+receive,server,13.9,0.51,1.05,right hand in torso,left hand in head 12.8; right hand in head 10.1
+receive,bosslady,13.9,0.99,0.90,left hand in head,right hand in head 12.9; left forearm in head 4.2; right forearm in head 3.5
+sneak,shopkeeper,13.9,0.91,0.87,left hand in head,left forearm in head 12.6; right hand in head 11.9; right forearm in head 7.1; left elbow in head 1.4
+caught-freeze,cook,13.9,0.71,1.50,left hand in head,right hand in head 11.4
+sneak,caretaker,13.9,1.00,0.87,left hand in head,right hand in head 12.1; left forearm in head 9.7; left elbow in head 4.5
+sock-sniff,billpayer,13.9,0.59,1.44,right hand in head,right hand in torso 13.4
+shrug,billpayer,13.8,0.73,0.00,left forearm in torso,
+hand-over,billpayer,13.8,0.75,0.45,left forearm in torso,
+fake-call,boss,13.8,0.75,1.20,left hand in torso,left hand in head 6.9
+press-remote,billpayer,13.8,0.70,1.05,left forearm in torso,
+hand-over,nightowl,13.7,0.53,2.40,right forearm in torso,
+shrug,server,13.7,0.50,0.00,left forearm in torso,
+hand-over,server,13.7,0.50,0.00,left forearm in torso,
+shrug,musician,13.7,0.53,0.00,left forearm in torso,
+receive,techbro,13.7,0.94,1.05,left hand in head,right hand in head 13.5
+caught-freeze,billpayer,13.7,0.61,1.65,left hand in head,right hand in head 10.3
+eye-roll,billpayer,13.7,0.75,1.61,left forearm in torso,
+press-remote,server,13.7,0.53,1.05,left forearm in torso,
+press-remote,musician,13.7,0.55,1.35,left forearm in torso,
+high-five,boss,13.7,0.56,0.73,left forearm in torso,right forearm in head 10.4; right hand in head 7.3
+shiver,shopkeeper,13.7,0.98,1.16,left hand in head,left forearm in head 12.9; right forearm in head 10.0; right hand in head 9.7; right elbow in head 2.4
+pose-nod,nightowl,13.6,0.50,0.45,right forearm in torso,
+receive,banker,13.6,0.93,1.05,right hand in head,left hand in head 13.0
+argue-point,cook,13.6,0.65,0.73,right hand in head,right forearm in head 8.0; pointing paw over the chin 7.1
+sock-sniff,cryptodegen,13.6,0.89,1.44,right hand in head,
+high-five-left,boss,13.6,0.56,2.05,left forearm in torso,
+facepalm,rider,13.5,0.91,0.88,right forearm in head,right elbow in head 3.8
+receive,nurse,13.5,0.98,0.90,left hand in head,right hand in head 12.7
+sock-sniff,server,13.5,0.84,1.30,right hand in torso,right hand in head 13.0
+caught-freeze,server,13.5,0.79,0.60,right hand in head,left hand in head 13.2
+receive,student,13.5,1.00,0.90,right hand in head,left hand in head 13.3; left forearm in head 4.2; right forearm in head 4.1
+crouch-hide,cook,13.5,0.69,0.60,left forearm in head,right forearm in head 8.2
+shrug,meterreader,13.4,0.52,0.00,right forearm in torso,left forearm in torso 11.2
+crouch-hide,student,13.4,0.62,0.00,left forearm in head,right forearm in head 9.1
+pose-wink,meterreader,13.4,0.52,0.00,right forearm in torso,pointing paw over the chin 5.2
+argue,nightowl,13.3,0.78,1.05,right forearm in torso,left forearm in torso 13.0
+crouch-hide,bosslady,13.3,0.65,0.30,left forearm in head,right forearm in head 9.5
+facepalm,cryptodegen,13.3,0.91,0.59,right forearm in head,right elbow in head 2.0
+press-remote,influencer,13.3,0.54,1.05,left forearm in torso,
+caught-freeze,boss,13.1,0.66,0.15,left hand in head,right hand in head 11.7
+double-take,caretaker,13.0,0.63,1.59,left hand in torso,
+argue,banker,13.0,0.74,1.05,right forearm in torso,left forearm in torso 12.5; right hand in head 9.9
+shrug,banker,13.0,0.58,0.00,left forearm in torso,right forearm in torso 10.4
+hand-over,banker,13.0,0.61,0.30,left forearm in torso,right forearm in torso 11.4
+bed-in-right,billpayer,13.0,0.70,3.17,left forearm in torso,left elbow in head 6.4; left forearm in head 4.8
+bed-in,shopkeeper,13.0,0.50,3.50,right forearm in torso,right elbow in head 9.0; right forearm in head 8.3
+eye-roll,banker,13.0,0.63,1.61,left forearm in torso,right forearm in torso 12.7
+press-remote,banker,13.0,0.58,1.05,left forearm in torso,
+sock-sniff,freeloader,13.0,0.45,1.44,right hand in head,right hand in torso 8.1
+seated-argue,shopkeeper,12.9,0.81,0.74,right hand in head,left hand in head 8.9
+sock-sniff,rider,12.9,0.68,1.30,right hand in head,
+bed-sleep-right,boss,12.9,0.82,0.00,left hand in torso,
+double-take,cook,12.9,0.55,1.59,left hand in torso,left hand in head 10.4
+eye-roll,techbro,12.8,0.53,1.61,left forearm in torso,
+bed-in,landlord,12.8,0.74,3.50,right forearm in torso,right elbow in head 2.0
+facepalm,billpayer,12.7,0.54,0.00,left forearm in torso,right forearm in head 12.7; right elbow in head 9.8
+facepalm,shopkeeper,12.7,0.81,0.44,right forearm in head,right elbow in head 2.4
+facepalm,nurse,12.7,0.90,1.62,right forearm in head,right elbow in head 5.8
+hand-over,musician,12.7,0.57,0.45,left forearm in torso,
+bed-in,server,12.7,0.58,3.50,right forearm in torso,right elbow in head 6.9
+bed-in-right,server,12.7,0.59,3.50,left forearm in torso,left elbow in head 3.4
+bed-in-right,caretaker,12.7,0.58,3.67,left forearm in torso,left elbow in head 9.7; left forearm in head 9.0; left hand in head 8.2
+sock-sniff,techbro,12.7,0.45,1.44,right hand in head,right hand in torso 8.9
+sock-sniff,banker,12.7,0.57,1.44,right hand in head,right hand in torso 8.9
+bed-in,nightowl,12.6,0.58,3.50,right forearm in torso,right elbow in head 2.7
+bed-in-right,nightowl,12.6,0.67,3.67,left forearm in torso,left elbow in head 2.4
+marshal,server,12.6,0.88,0.70,right forearm in head,left forearm in head 10.6; right elbow in head 9.2; right hand in head 8.7
+bed-in-right,boss,12.6,0.72,3.67,left forearm in torso,left hand in torso 11.4; right hand in head 9.7; left forearm in head 8.6; left hand in head 6.9; left elbow in head 2.7
+sock-sniff,gymbro,12.6,0.86,1.16,right hand in torso,right hand in head 9.6
+shiver,boss,12.5,0.99,1.16,left hand in head,right hand in head 11.9; left forearm in head 11.4; right forearm in head 9.5; right elbow in head 1.7
+hand-over,techbro,12.4,0.57,0.75,left forearm in torso,
+bed-in-right,meterreader,12.4,0.89,3.50,left forearm in torso,
+sock-sniff,caretaker,12.4,0.89,1.30,right hand in torso,right hand in head 6.2
+sock-sniff,landlord,12.4,0.91,1.16,right hand in torso,right hand in head 8.7
+receive,influencer,12.3,0.89,0.75,left hand in head,right hand in head 11.9
+bed-sleep,boss,12.3,0.77,0.00,right hand in torso,
+bed-in,caretaker,12.3,0.50,3.67,right forearm in torso,right elbow in head 11.2; right forearm in head 10.9
+seated-argue,server,12.3,0.89,0.88,right hand in head,
+receive,gymbro,12.3,0.92,1.05,right hand in head,left hand in head 10.5; left forearm in head 4.9
+argue,rider,12.3,0.55,0.15,left forearm in torso,right hand in head 8.1
+bed-in,meterreader,12.3,0.76,3.50,right forearm in torso,right elbow in head 4.1
+marshal,boss,12.1,0.68,1.26,right forearm in head,right hand in head 11.0; left hand in head 9.4; left forearm in head 7.1
+marshal,cook,12.1,0.48,0.84,right forearm in head,right elbow in head 9.5; right hand in head 4.2
+seated-argue,caretaker,12.1,0.95,0.59,right hand in head,left hand in head 5.7
+argue,influencer,12.0,0.73,0.30,left forearm in torso,right forearm in torso 11.8; right hand in head 6.6
+bed-in-right,shopkeeper,12.0,0.52,3.17,left forearm in torso,left forearm in head 8.4; left elbow in head 3.8
+eye-roll,meterreader,12.0,0.63,1.91,left forearm in torso,
+sock-sniff,bosslady,12.0,0.55,1.16,right hand in head,
+facepalm,server,11.9,0.79,0.88,right forearm in head,right elbow in head 5.1
+sock-sniff,student,11.9,0.66,1.16,right hand in head,right forearm in head 6.8
+argue,musician,11.8,0.81,0.30,left forearm in torso,right forearm in torso 11.6; right hand in head 8.0
+pose-nod,banker,11.8,0.55,0.30,right forearm in torso,
+cheer,caretaker,11.8,0.50,0.84,right forearm in head,right elbow in head 7.6
+caught-freeze,bosslady,11.8,0.96,0.60,left hand in head,right hand in head 11.4; left forearm in head 5.1; right forearm in head 3.7
+shiver,cook,11.8,0.60,0.58,left forearm in head,left hand in head 11.5; right forearm in head 10.6; right hand in head 10.3; right elbow in head 5.1
+argue,cryptodegen,11.8,0.57,0.30,left forearm in torso,right hand in head 6.4
+caught-freeze,rider,11.7,0.76,1.80,left hand in head,right hand in head 11.3; left forearm in head 5.5
+dance-party,shopkeeper,11.6,0.41,1.57,right forearm in head,
+react-jump,server,11.5,0.37,0.90,left hand in head,
+sock-sniff,influencer,11.5,0.31,1.44,right hand in head,right hand in torso 10.1
+bed-sleep-right,landlord,11.4,0.73,4.72,left hand in torso,
+sneak,boss,11.4,0.94,0.58,left hand in head,right hand in head 8.8; left forearm in head 7.7
+sleep-bed,freeloader,11.3,1.00,0.00,right hand in head,right forearm in head 11.3; right elbow in head 6.6
+argue,gymbro,11.3,0.53,0.30,left forearm in torso,right forearm in torso 10.2; right hand in head 5.9
+react-jump,shopkeeper,11.3,0.30,0.75,left hand in head,right hand in head 6.6
+seat-slide,caretaker,11.3,0.50,0.29,left forearm in torso,
+caught-freeze,student,11.3,0.90,1.20,right hand in head,left hand in head 11.1; left forearm in head 5.2
+bed-in-right,rider,11.2,0.55,3.50,left forearm in torso,left elbow in head 2.4
+dance-party,caretaker,11.2,0.50,1.57,right forearm in head,right elbow in head 6.9
+hand-over,meterreader,11.2,0.70,0.00,left forearm in torso,
+bed-sleep,landlord,11.2,0.64,0.53,right hand in torso,
+bed-in,cryptodegen,11.2,0.63,3.50,right forearm in torso,right elbow in head 5.2
+press-remote,meterreader,11.2,0.70,1.05,left forearm in torso,
+cheer,shopkeeper,11.2,0.25,0.84,right forearm in head,
+sock-sniff,shopkeeper,11.2,0.71,1.16,right hand in torso,right forearm in head 7.1; right hand in head 5.5
+facepalm,influencer,10.9,0.65,0.88,right forearm in head,right elbow in head 2.8
+bed-in-right,cryptodegen,10.9,0.65,3.50,left forearm in torso,left elbow in head 2.0
+shiver,musician,10.9,0.77,1.45,right hand in head,left hand in head 10.1; left forearm in head 9.5; right forearm in head 5.2; left elbow in head 2.0
+crouch-hide,rider,10.9,0.58,0.00,left forearm in head,right forearm in head 8.2
+argue-point,caretaker,10.9,0.75,0.87,right hand in head,pointing paw over the chin 6.6
+marshal,musician,10.9,0.65,0.70,right forearm in head,right elbow in head 6.3; left forearm in head 5.6
+sneak,server,10.8,0.82,0.73,left hand in head,left forearm in head 10.0; right hand in head 7.9; left elbow in head 2.0
+sleep-bed,banker,10.7,0.82,1.47,right forearm in head,right hand in head 8.5; right elbow in head 4.2
+argue,freeloader,10.5,0.75,0.30,left forearm in torso,right hand in head 7.1
+marshal,billpayer,10.5,0.62,0.70,right forearm in head,right elbow in head 9.8; left forearm in head 8.8
+react-jump,rider,10.4,0.44,1.05,left hand in head,right hand in head 7.4
+argue,nurse,10.4,0.63,0.45,left forearm in torso,right hand in head 7.3
+pose-wink,banker,10.4,0.63,0.00,right forearm in torso,pointing paw over the chin 6.7
+argue-point,server,10.4,0.56,0.87,right hand in head,
+facepalm,banker,10.4,0.76,1.03,right forearm in head,right elbow in head 3.5
+dance-party,server,10.3,0.71,0.57,right elbow in head,right forearm in head 7.1
+seated-argue,musician,10.2,0.90,1.03,right hand in head,left hand in head 3.1
+facepalm,freeloader,10.2,0.78,1.03,right forearm in head,right elbow in head 4.4
+high-five-left,landlord,10.2,0.50,1.91,left forearm in torso,
+argue,student,10.2,0.69,0.15,right hand in head,
+shiver,billpayer,10.2,0.48,1.16,left hand in head,left forearm in head 9.8; right hand in head 7.6; left elbow in head 4.9
+caught-freeze,freeloader,10.2,0.61,0.30,left hand in head,right hand in head 7.7
+marshal,bosslady,10.2,0.71,0.70,right forearm in head,left forearm in head 9.1; right elbow in head 5.6
+crouch-hide,nurse,10.2,0.47,0.60,left forearm in head,right forearm in head 7.8
+cheer,billpayer,10.1,0.73,0.70,right elbow in head,
+caught-freeze,nurse,10.1,0.87,0.45,left hand in head,right hand in head 9.1; left forearm in head 3.5
+crouch-hide,freeloader,10.1,0.39,0.75,left forearm in head,right forearm in head 6.7
+seated-sip,cook,10.1,1.00,1.95,right elbow in head,
+facepalm,techbro,10.1,0.67,0.59,right forearm in head,right elbow in head 2.4
+facepalm,meterreader,10.0,0.52,1.92,left forearm in torso,right forearm in head 6.9; right elbow in head 6.9
+argue-point,musician,10.0,0.39,0.87,right hand in head,
+crouch-hide,cryptodegen,10.0,0.65,0.75,left forearm in head,right forearm in head 3.1
+seated-argue,rider,10.0,0.80,0.88,right hand in head,
+argue,bosslady,9.9,0.69,2.10,right hand in head,
+react-jump,bosslady,9.9,0.60,0.90,right hand in head,left hand in head 9.8
+hand-over,nurse,9.9,0.53,0.45,left forearm in torso,
+marshal,rider,9.9,0.56,0.70,right forearm in head,right elbow in head 7.9; right hand in head 5.6; left elbow in head 1.7
+eye-roll,student,9.9,0.71,1.61,right forearm in torso,
+eye-roll,nurse,9.8,0.63,2.05,left forearm in torso,
+facepalm,gymbro,9.8,0.71,0.59,right forearm in head,right elbow in head 4.4
+react-jump,student,9.8,0.57,0.90,right hand in head,left hand in head 9.1
+sweep-floor,boss,9.8,0.54,0.70,right forearm in torso,left forearm in head 7.1
+crouch-hide,banker,9.8,0.74,2.25,left forearm in head,right forearm in head 8.3
+receive,landlord,9.8,0.80,1.05,left hand in head,right hand in head 8.7
+cheer,server,9.7,0.57,0.98,right elbow in head,left forearm in head 6.6
+seated-sip,bosslady,9.7,1.00,1.95,right elbow in head,right forearm in head 5.9
+bed-in,cook,9.7,0.42,2.83,right forearm in head,right elbow in head 8.1
+caught-freeze,cryptodegen,9.7,0.67,1.65,right hand in head,left hand in head 9.4
+sleep-bed,techbro,9.7,0.91,1.47,right hand in head,right forearm in head 8.0; right elbow in head 3.8
+aisle-walk,boss,9.7,0.53,0.00,left forearm in torso,
+argue,techbro,9.6,0.72,1.05,right forearm in torso,right hand in head 7.3
+load-bag,boss,9.5,0.56,0.00,right forearm in torso,
+eye-roll,bosslady,9.5,0.50,1.61,right forearm in torso,
+sock-sniff,nightowl,9.5,0.54,1.30,right hand in torso,right hand in head 8.3
+marshal,student,9.4,0.68,0.70,right forearm in head,left forearm in head 8.5; right elbow in head 3.7
+double-take,gymbro,9.4,0.70,1.30,left hand in head,
+seated-argue,bosslady,9.4,0.85,0.88,right hand in head,right forearm in head 4.0
+cheer,boss,9.3,0.39,0.84,right forearm in head,right elbow in head 4.8
+react-jump,billpayer,9.3,0.43,0.90,left hand in head,right hand in head 7.2
+react-jump,cook,9.3,0.43,0.90,left hand in head,right hand in head 8.9
+double-take,billpayer,9.3,0.26,1.30,left hand in head,
+seated-argue,techbro,9.3,0.58,0.88,right hand in head,
+argue-point,shopkeeper,9.3,0.55,0.87,right hand in head,pointing paw over the chin 3.2
+receive,freeloader,9.2,0.89,0.90,left hand in head,right hand in head 8.3
+bed-in,rider,9.2,0.56,3.50,right forearm in torso,right elbow in head 4.9
+seated-sip,billpayer,9.2,0.87,1.73,right elbow in head,
+receive,meterreader,9.2,0.75,1.05,right hand in head,left hand in head 8.3
+crouch-hide,meterreader,9.2,0.41,0.60,left forearm in head,
+seated-argue,billpayer,9.1,0.70,1.03,right hand in head,left forearm in torso 7.1; left hand in head 5.7
+react-jump,boss,9.1,0.56,0.90,left hand in torso,left hand in head 8.2; right hand in head 6.9
+high-five,cook,9.1,0.36,0.73,right forearm in head,right elbow in head 7.4
+shiver,server,9.1,0.70,1.16,left hand in head,right hand in head 8.7; left forearm in head 7.7
+crouch-hide,gymbro,9.1,0.47,0.00,left forearm in head,right forearm in head 4.1
+crouch-hide,techbro,9.1,0.80,0.90,left forearm in head,right forearm in head 5.9
+react-jump,caretaker,9.0,0.33,0.30,left hand in head,right hand in head 8.4
+caught-freeze,meterreader,9.0,0.40,0.30,left hand in head,right hand in head 8.3
+sleep-bed,landlord,9.0,0.62,0.00,right hand in head,right forearm in head 8.8; right elbow in head 3.0
+eye-roll,freeloader,9.0,0.54,1.61,left forearm in torso,
+double-take,rider,9.0,0.48,1.44,left hand in head,
+seated-argue,nightowl,9.0,0.69,0.88,right hand in head,
+caught-freeze,musician,8.8,0.56,1.50,right hand in head,left hand in head 8.3
+caught-freeze,banker,8.7,0.99,1.80,left hand in head,right hand in head 8.7; left forearm in head 2.8
+seated-sip,student,8.7,1.00,1.95,right elbow in head,right forearm in head 5.9
+dance-party,billpayer,8.6,0.80,1.57,right elbow in head,
+pose-wink,gymbro,8.5,,1.31,pointing paw over the chin,
+shiver,rider,8.5,0.47,0.00,left hand in head,left forearm in head 8.3; right hand in head 6.6; right forearm in head 5.7; left elbow in head 1.4
+sneak,cook,8.5,0.40,0.44,left forearm in head,right forearm in head 7.7; left hand in head 6.3; right hand in head 5.7
+crouch-hide,billpayer,8.5,0.39,0.00,left forearm in head,left elbow in head 2.4
+argue-point,rider,8.5,0.32,0.73,right hand in head,pointing paw over the chin 2.9
+sock-sniff,meterreader,8.5,0.61,1.44,right hand in head,right hand in torso 8.0
+hand-over,student,8.4,0.50,0.45,left forearm in torso,
+seated-argue,student,8.4,0.90,0.88,right hand in head,right forearm in head 4.0
+sleep-sofa,caretaker,8.4,1.00,0.00,right elbow in head,
+crouch-hide,boss,8.4,0.30,1.05,left forearm in head,right forearm in head 5.9
+argue-point,gymbro,8.4,,0.87,pointing paw over the chin,
+cheer,cook,8.3,0.71,0.00,right elbow in head,
+high-five,caretaker,8.3,0.28,0.73,right forearm in head,right elbow in head 6.9
+argue-point,meterreader,8.3,0.29,0.73,right hand in head,pointing paw over the chin 4.7
+marshal,cryptodegen,8.3,0.51,0.84,right forearm in head,right elbow in head 4.9
+dance-party,cook,8.3,1.00,0.57,right elbow in head,left elbow in head 6.0
+marshal,nurse,8.3,0.75,0.70,right elbow in head,right forearm in head 8.0; left forearm in head 4.9; left elbow in head 4.4
+seated-argue,gymbro,8.3,0.47,0.88,right hand in head,
+scrub-pot,cook,8.3,0.42,0.00,left hand in head,
+caught-freeze,influencer,8.2,0.64,1.65,left hand in head,right hand in head 6.9
+car-seated,boss,8.1,0.53,9.00,left forearm in torso,right forearm in torso 6.9
+car-seated-rear,boss,8.1,0.53,9.00,left forearm in torso,right forearm in torso 6.9
+seated-argue,meterreader,8.1,0.59,0.88,left forearm in torso,right hand in head 6.4
+crouch-hide,influencer,8.1,0.42,0.00,left forearm in head,
+car-seated,shopkeeper,8.0,0.52,9.50,left forearm in torso,
+car-seated-rear,shopkeeper,8.0,0.52,9.50,left forearm in torso,
+scrub-pot,caretaker,8.0,0.73,0.00,left hand in head,
+react-jump,freeloader,8.0,0.26,0.90,left hand in head,
+argue-point,bosslady,8.0,0.41,0.73,right hand in head,pointing paw over the chin 7.0
+argue-point,student,8.0,0.49,0.87,right hand in head,pointing paw over the chin 6.5
+seated-sip,rider,8.0,1.00,1.95,right elbow in head,
+seated-argue,nurse,8.0,0.63,0.88,right hand in head,right forearm in head 3.5
+marshal,influencer,8.0,0.32,0.70,right forearm in head,right hand in head 3.7; right elbow in head 2.4; left elbow in head 1.4
+bed-in,musician,8.0,1.00,2.50,right elbow in head,right forearm in head 5.4
+react-jump,banker,7.9,0.52,0.90,right hand in head,left hand in head 7.9
+dance-party,boss,7.9,0.44,1.57,right forearm in head,right elbow in head 5.2
+bed-in,billpayer,7.9,0.87,2.50,right elbow in head,
+react-jump,influencer,7.7,0.33,0.90,left hand in head,
+seated-argue,influencer,7.7,0.63,0.88,right hand in head,
+seated-argue,banker,7.7,0.31,1.03,right hand in head,right forearm in head 3.1
+pose-wink,bosslady,7.7,,1.31,pointing paw over the chin,
+sleep-bed,meterreader,7.7,0.98,0.00,right hand in head,right forearm in head 6.1
+seated-argue,freeloader,7.7,0.59,0.88,right hand in head,
+argue-point,billpayer,7.7,0.32,0.73,right hand in head,pointing paw over the chin 2.4
+bed-in-right,nurse,7.7,0.63,3.17,left forearm in torso,left elbow in head 3.0
+scrub-pot,server,7.7,0.49,0.00,left hand in head,
+shiver,cryptodegen,7.6,0.42,0.00,left forearm in head,left hand in head 6.9; right hand in head 5.0
+argue-point,nightowl,7.6,0.50,0.73,right hand in head,pointing paw over the chin 2.5
+seated-phone,boss,7.6,0.51,2.37,right hand in head,
+bed-in,nurse,7.4,0.50,3.17,right forearm in torso,right elbow in head 5.6
+react-jump,nurse,7.4,0.69,0.90,left hand in head,right hand in head 6.6
+car-enter,cook,7.4,0.30,0.75,right forearm in head,right forearm in head 7.4
+seated-sip,boss,7.4,1.00,1.30,right elbow in head,
+car-exit,caretaker,7.4,0.29,1.00,left forearm in head,
+sleep-bed,gymbro,7.3,0.58,0.92,right hand in head,right forearm in head 7.1; right elbow in head 3.8
+marshal,freeloader,7.1,0.59,0.70,right elbow in head,left forearm in head 6.0; right forearm in head 4.6
+sneak,rider,7.1,0.61,0.29,left hand in head,left forearm in head 6.6
+marshal,meterreader,7.1,0.52,0.70,right elbow in head,left forearm in head 3.0
+scrub-pot,shopkeeper,7.1,0.48,0.88,left hand in head,right elbow in head 1.4
+sneak,bosslady,7.0,0.53,0.87,left forearm in head,left hand in head 4.1; left elbow in head 1.7
+double-take,nurse,6.9,0.46,1.59,left hand in head,
+crouch-hide,landlord,6.9,0.43,2.55,left forearm in head,
+double-take,student,6.9,0.27,1.30,left hand in head,
+facepalm,nightowl,6.8,0.47,1.92,right forearm in head,right elbow in head 4.1
+receive,nightowl,6.7,0.54,0.90,left hand in head,right hand in head 5.4
+stand-nurse,nurse,6.7,0.77,1.83,right hand in torso,left hand in torso 6.2; left forearm in torso 5.2; right forearm in torso 5.2
+sneak,student,6.7,0.53,0.73,left forearm in head,left hand in head 3.8
+shiver,influencer,6.7,0.27,0.00,left forearm in head,left hand in head 6.3; right hand in head 4.2
+seated-phone,billpayer,6.7,0.55,1.63,left forearm in torso,
+cheer,nurse,6.6,0.57,0.84,right elbow in head,
+argue-point,techbro,6.6,0.32,0.73,right hand in head,pointing paw over the chin 4.4
+sneak,billpayer,6.6,0.36,0.44,left forearm in head,left elbow in head 3.5
+sneak,cryptodegen,6.6,0.25,0.58,left forearm in head,
+sneak,musician,6.6,0.36,0.44,left forearm in head,left hand in head 6.0; right hand in head 5.4
+scrub-pot,boss,6.6,0.55,0.88,left hand in head,
+seated-doze,boss,6.6,1.00,3.79,right elbow in head,right forearm in head 6.6; left hand in head 5.4; right hand in head 4.9
+seated-sip,meterreader,6.6,0.74,2.38,right elbow in head,
+seated-sip,techbro,6.6,0.55,1.95,right elbow in head,
+double-take,cryptodegen,6.4,0.33,1.44,left hand in head,
+cheer,meterreader,6.3,0.30,0.70,right elbow in head,
+sneak,nurse,6.3,0.53,0.73,left forearm in head,left elbow in head 3.7; left hand in head 3.5; right forearm in head 2.7
+seated-sip,caretaker,6.3,1.00,1.30,right elbow in head,
+react-jump,musician,6.2,0.58,0.90,left hand in head,right hand in head 6.0
+pose-wink,student,6.2,,1.31,pointing paw over the chin,
+cheer,rider,6.2,1.00,0.70,right elbow in head,left elbow in head 1.4
+fake-call,cook,6.2,0.28,1.05,left hand in head,
+dance-party,nurse,6.2,0.68,1.57,right elbow in head,
+seated-sip,nurse,6.2,0.75,1.95,right elbow in head,
+dance-party,rider,6.1,0.25,1.57,right forearm in head,right elbow in head 5.5
+argue-point,banker,6.1,,0.87,pointing paw over the chin,
+caught-freeze,nightowl,6.0,0.42,1.35,left hand in head,right hand in head 5.8
+shiver,nightowl,6.0,0.52,1.16,left hand in head,right hand in head 5.7; right forearm in head 4.8; left forearm in head 4.8
+react-jump,techbro,6.0,0.25,0.75,left hand in head,
+seated-sip,influencer,6.0,0.33,1.95,right elbow in head,
+cheer,freeloader,5.9,0.45,0.70,right elbow in head,left elbow in head 2.7
+sneak,nightowl,5.7,0.58,0.00,right hand in head,left hand in head 4.6; left forearm in head 4.4
+car-enter,shopkeeper,5.7,0.25,0.75,right forearm in head,right forearm in head 5.7
+sweep-floor,cook,5.7,0.26,0.00,left forearm in head,
+bed-in,techbro,5.7,0.50,3.50,right forearm in torso,
+sleep-sofa,boss,5.7,1.00,0.00,right elbow in head,
+hug,caretaker,5.7,0.75,2.07,right elbow in head,
+react-jump,meterreader,5.7,0.29,0.90,left hand in head,
+argue-point,nurse,5.7,0.38,0.87,right hand in head,pointing paw over the chin 2.9
+shiver,bosslady,5.7,0.27,1.45,right hand in head,left forearm in head 4.1; right forearm in head 3.8; left elbow in head 1.4
+seat-unbelt,boss,5.7,0.54,0.73,right forearm in torso,
+car-unbelt,boss,5.7,0.54,0.73,right forearm in torso,
+car-unbelt-rear,boss,5.7,0.54,0.73,right forearm in torso,
+seated-sip,nightowl,5.7,1.00,1.95,right elbow in head,
+cheer,bosslady,5.6,0.75,0.00,right elbow in head,
+cheer,student,5.6,0.75,0.00,right elbow in head,
+caught-freeze,gymbro,5.4,0.44,1.80,left hand in head,right hand in head 5.2
+shiver,nurse,5.4,0.69,1.16,left hand in head,left forearm in head 5.2; right hand in head 5.0; right forearm in head 3.4; left elbow in head 3.1
+dance-party,freeloader,5.2,0.32,0.57,right elbow in head,
+dance-party,bosslady,5.2,0.75,0.43,right elbow in head,
+dance-party,student,5.2,0.75,0.43,right elbow in head,
+high-five,shopkeeper,5.2,0.28,0.73,right forearm in head,right elbow in head 1.4
+bar-serve,boss,5.2,0.29,1.83,right forearm in head,
+caught-freeze,techbro,5.2,0.53,1.65,right hand in head,left hand in head 5.2
+seated-doze,musician,5.2,0.67,4.08,right elbow in head,
+car-exit,cook,5.2,0.29,0.71,left forearm in head,left elbow in head 3.7
+pose-wink,freeloader,5.1,,1.31,pointing paw over the chin,
+cheer,cryptodegen,4.9,0.88,0.70,right elbow in head,
+cheer,musician,4.9,1.00,0.98,right elbow in head,
+marshal,gymbro,4.9,0.30,0.70,right elbow in head,left elbow in head 3.1
+marshal,techbro,4.9,0.70,0.70,right elbow in head,right forearm in head 2.7
+seated-sip,shopkeeper,4.9,1.00,1.30,right elbow in head,
+marshal,banker,4.8,0.50,0.56,right elbow in head,right forearm in head 4.0; left elbow in head 2.7
+car-exit,billpayer,4.8,0.31,1.00,left elbow in head,
+argue-point,cryptodegen,4.8,,0.87,pointing paw over the chin,
+sneak,freeloader,4.7,0.25,0.73,left forearm in head,
+seated-sip,musician,4.7,0.50,1.95,right elbow in head,
+react-jump,cryptodegen,4.6,0.39,1.05,left hand in head,
+hug,cook,4.6,0.86,2.22,right elbow in head,
+phone-type,boss,4.6,0.34,1.65,left hand in head,
+dance-party,musician,4.6,0.25,1.57,right forearm in head,right elbow in head 4.5
+sleep-sofa,server,4.4,0.57,0.18,right elbow in head,
+marshal,nightowl,4.4,0.30,0.56,left forearm in head,right forearm in head 3.8
+sleep-sofa,billpayer,4.2,0.33,1.47,right elbow in head,
+high-five,server,4.2,0.29,0.44,right elbow in head,
+bed-in,bosslady,4.2,0.62,2.83,right elbow in head,
+caught-freeze,landlord,4.2,0.35,1.65,right hand in head,
+bed-in,student,4.2,0.75,2.83,right elbow in head,
+pick-up,billpayer,4.2,0.38,0.75,left elbow in head,
+seated-doze,billpayer,4.2,0.53,3.79,right elbow in head,
+seated-argue,cryptodegen,4.2,0.37,0.88,right hand in head,
+seated-sip,gymbro,4.2,0.70,1.73,right elbow in head,
+argue-point,landlord,4.2,,0.87,pointing paw over the chin,
+car-enter,bosslady,4.1,0.50,0.75,right elbow in head,right elbow in head 4.1
+seated-doze,cook,4.1,0.57,1.17,right elbow in head,
+high-five,student,4.1,0.50,0.73,right elbow in head,
+cheer,techbro,4.1,0.55,0.70,right elbow in head,
+slip-fall,shopkeeper,4.1,0.26,0.38,left forearm in head,
+shiver,student,4.1,0.37,1.45,right forearm in head,left forearm in head 3.8; left elbow in head 2.4
+double-take,musician,4.1,0.25,1.44,left hand in head,
+bed-in-right,musician,4.1,0.75,2.67,left elbow in head,left forearm in head 3.5
+argue-point,influencer,4.1,,0.87,pointing paw over the chin,
+bed-in,gymbro,4.0,0.40,2.83,right elbow in head,
+shiver,freeloader,3.8,0.33,1.16,left hand in head,
+plug-in,musician,3.8,0.50,1.30,right elbow in head,
+pose-flex,shopkeeper,3.8,0.25,0.59,right forearm in head,
+slip-fall,student,3.8,0.29,0.38,left elbow in head,
+dance-party,influencer,3.8,0.67,0.43,right elbow in head,left elbow in head 1.4
+crouch-hide,nightowl,3.8,0.28,0.00,right forearm in head,
+pose-wink,shopkeeper,3.7,,1.31,pointing paw over the chin,right elbow in head 1.4
+pose-wink,influencer,3.5,,1.31,pointing paw over the chin,
+pose-wink,techbro,3.5,,1.31,pointing paw over the chin,
+car-enter,billpayer,3.5,0.33,0.60,right elbow in head,right elbow in head 3.5
+sweep-floor,billpayer,3.5,0.38,1.12,left elbow in head,
+dance-party,cryptodegen,3.5,0.88,0.43,right elbow in head,
+water-plant,boss,3.5,1.00,2.40,right elbow in head,
+seated-doze,caretaker,3.5,0.50,0.00,right elbow in head,
+sneak,influencer,3.4,0.49,0.58,left hand in head,
+pose-wink,cryptodegen,3.4,,1.31,pointing paw over the chin,
+sleep-sofa,nightowl,3.1,0.75,0.92,right elbow in head,
+high-five,nurse,3.1,0.32,0.44,right elbow in head,right forearm in head 3.1
+cheer,influencer,3.1,1.00,0.56,right elbow in head,
+marshal,landlord,3.1,0.50,0.70,right elbow in head,
+sneak,gymbro,3.1,0.50,0.58,left elbow in head,
+car-exit,shopkeeper,3.1,0.33,1.14,left elbow in head,
+pose-wink,cook,3.1,0.57,0.58,right elbow in head,
+high-five,billpayer,2.8,0.40,0.44,right elbow in head,
+sleep-sofa,cook,2.8,0.71,2.38,right elbow in head,
+sweep-floor,shopkeeper,2.8,0.33,0.28,left elbow in head,
+sweep-floor,caretaker,2.8,0.40,0.42,left elbow in head,
+shiver,meterreader,2.8,0.25,0.58,left elbow in head,
+car-enter,student,2.8,0.50,0.60,right elbow in head,right elbow in head 2.8
+bed-in-right,student,2.8,0.43,2.83,left elbow in head,
+dance-party,techbro,2.8,0.40,0.57,right elbow in head,
+sneak,banker,2.8,0.47,0.58,left hand in head,
+plug-in,billpayer,2.8,0.31,1.30,left elbow in head,right elbow in head 2.7
+seated-doze,student,2.8,0.29,4.08,left elbow in head,
+pose-wink,caretaker,2.8,0.50,0.58,right elbow in head,
+sleep-sofa,shopkeeper,2.7,1.00,1.28,right elbow in head,
+pick-up,bosslady,2.7,0.57,1.20,left elbow in head,
+car-exit,bosslady,2.7,0.43,1.00,left elbow in head,
+pick-up,meterreader,2.7,0.25,0.75,left elbow in head,
+car-exit,nurse,2.7,0.30,1.00,left elbow in head,
+pick-up,student,2.7,0.71,1.20,left elbow in head,
+car-exit,student,2.7,0.43,1.00,left elbow in head,
+cheer,gymbro,2.4,0.33,0.70,left elbow in head,
+high-five,influencer,2.4,0.67,0.44,right elbow in head,
+bed-in-right,bosslady,2.4,0.43,2.83,left elbow in head,
+shiver,gymbro,2.4,0.33,0.15,left elbow in head,
+plug-in,bosslady,2.4,0.38,1.30,right elbow in head,
+plug-in,shopkeeper,2.4,1.00,1.16,right elbow in head,left elbow in head 1.4
+seated-doze,shopkeeper,2.4,1.00,0.00,right elbow in head,
+water-plant,cook,2.4,0.29,1.35,right elbow in head,
+plug-in,caretaker,2.4,0.25,0.87,right elbow in head,
+plug-in,student,2.4,0.38,1.30,right elbow in head,
+high-five,bosslady,2.0,0.50,0.59,right elbow in head,
+sleep-sofa,cryptodegen,2.0,0.25,1.83,right elbow in head,
+bed-in,influencer,2.0,0.33,2.50,right elbow in head,
+plug-in,gymbro,2.0,0.40,1.30,right elbow in head,
+seated-doze,server,2.0,0.29,3.79,right elbow in head,
+high-five,banker,1.7,0.25,0.73,right elbow in head,
+bed-in-right,gymbro,1.7,0.33,2.83,left elbow in head,
+water-plant,caretaker,1.7,0.25,1.20,right elbow in head,
+high-five,rider,1.4,0.40,0.44,right elbow in head,
+sneak,landlord,1.4,0.25,0.87,left elbow in head,
+shiver,landlord,1.4,0.25,0.29,left elbow in head,
+water-plant,shopkeeper,1.4,0.50,1.65,right elbow in head,

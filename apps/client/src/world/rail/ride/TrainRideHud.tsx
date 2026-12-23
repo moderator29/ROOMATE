@@ -7,8 +7,7 @@
 import { TRAIN_RIDE_COPY } from '@roomate/content';
 import type { TrainRidePhase } from '@roomate/sim';
 import { TrainFront } from '../../../ui/icons/index.ts';
-import { tap } from '../../../ui/index.ts';
-import promptStyles from '../../venue/prompt.module.css';
+import { PromptPill } from '../../venue/PromptPill.tsx';
 import styles from '../../airport/airport.module.css';
 import ride from '../../airport/cabin/play/cabinRide.module.css';
 
@@ -66,23 +65,13 @@ export function TrainRideHud({
         <span className={styles.chipLine}>{rideLine(phase, toName)}</span>
       </div>
       {onSkip !== undefined && riding ? (
-        <button
-          type="button"
-          className={`${promptStyles.prompt} ${ride.skip}`}
-          data-testid="train-skip"
-          onClick={() => {
-            tap();
-            onSkip();
-          }}
-        >
-          <span className={promptStyles.icon}>
-            <TrainFront size={20} strokeWidth={2.6} aria-hidden />
-          </span>
-          <span className={promptStyles.text}>
-            <span>{TRAIN_RIDE_COPY.skip}</span>
-            <span className={promptStyles.note}>{TRAIN_RIDE_COPY.skipNote}</span>
-          </span>
-        </button>
+        <PromptPill
+          icon={<TrainFront size={20} strokeWidth={2.6} aria-hidden />}
+          label={TRAIN_RIDE_COPY.skip}
+          note={TRAIN_RIDE_COPY.skipNote}
+          testId="train-skip"
+          onPress={onSkip}
+        />
       ) : null}
     </>
   );

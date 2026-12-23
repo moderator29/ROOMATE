@@ -9,7 +9,14 @@
  */
 
 import { COMEDY_BITS, COMEDY_TUNING, type BitDef, type ChoiceKind } from '@roomate/content';
-import { chance, createRng, pickWeighted, seedFromString, type RngState } from '../core/rng.js';
+import {
+  chance,
+  createRng,
+  nextInt,
+  pickWeighted,
+  seedFromString,
+  type RngState,
+} from '../core/rng.js';
 import { scarUp, timesDone, type FlatMemory } from '../ai/memory.js';
 import { castBit, type Casting } from './cast.js';
 import { layBeats } from './stage.js';
@@ -112,6 +119,15 @@ export function startBit(
   };
 }
 
+/**
+ * How long after the arrival the director first looks, in sim minutes: drawn
+ * from the flat's seed alone, so waiting takes nothing from its dice.
+ */
+export function firstLookMinutes(seed: number): number {
+  const spread = nextInt(createRng(seed), COMEDY_TUNING.checkEveryMinutes).value;
+  return COMEDY_TUNING.arrival.settleMinutes + spread;
+}
+
 export interface ComedyTick {
   readonly director: ComedyDirector;
   /** A bit that started on this tick. Its setup goes to the clients. */
@@ -132,6 +148,12 @@ export function tickComedy(
   let next: ComedyDirector =
     scene.day === director.day ? director : { ...director, day: scene.day, firedToday: 0 };
   const idle = { director: next, started: null };
+  if (scene.arriving === true) {
+    const due = now + firstLookMinutes(next.seed);
+    return due <= next.nextCheckAt
+      ? idle
+      : { director: { ...next, nextCheckAt: due }, started: null };
+  }
   if (now < next.nextCheckAt) return idle;
   next = { ...next, nextCheckAt: now + COMEDY_TUNING.checkEveryMinutes };
   if (scene.critical || next.running !== null) return { director: next, started: null };

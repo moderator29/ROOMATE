@@ -19,6 +19,9 @@ const N = COAST_BEACH_PEOPLE;
 /** Facing the sea: 0 is +z, and the sea is toward -z. */
 const SEA = Math.PI;
 
+/** From the middle of a towel back to where he sits on it, metres. */
+const ON_TOWEL_M = 0.45;
+
 interface Spot {
   readonly x: number;
   readonly z: number;
@@ -26,6 +29,7 @@ interface Spot {
   readonly facing: number;
   readonly activity: CrowdActivity;
   readonly seatY?: number;
+  readonly legsAlong?: true;
   /** Drawn at every tier: the ice-cream queue and the ball game are jokes, not filler. */
   readonly always?: true;
 }
@@ -37,20 +41,28 @@ function spots(layout: BeachLayout): Spot[] {
   /* Sitting up on the loungers, backs against the raised end, looking out. */
   layout.loungers.forEach((l, i) => {
     if (!l.taken || !keep(hash2(i, 21.3), N.onLoungers / 0.62)) return;
-    out.push({ x: l.x, z: l.z + 0.05, floorY: l.y, facing: SEA, activity: 'sitting', seatY: 0.42 });
+    out.push({
+      x: l.x,
+      z: l.z + 0.05,
+      floorY: l.y,
+      facing: SEA,
+      activity: 'sitting',
+      seatY: 0.42,
+      legsAlong: true,
+    });
   });
 
-  /* On the towels, sitting at the landward end, a few facing each other. */
+  /* On the towels, sitting at the landward end. */
   layout.towels.forEach((t, i) => {
     if (!t.taken || !keep(hash2(i, 22.7), N.onTowels)) return;
-    const turn = hash2(i, 23.1) < 0.2 ? Math.PI / 2 : 0;
+    /* On the cloth, as it lies: his legs go down the length of it, and none of him is on the sand. */
     out.push({
-      x: t.x,
-      z: t.z + 0.45,
+      x: t.x - Math.sin(t.turn) * ON_TOWEL_M,
+      z: t.z - Math.cos(t.turn) * ON_TOWEL_M,
       floorY: t.y,
-      facing: SEA + turn + (hash2(i, 24.4) - 0.5) * 0.5,
+      facing: t.turn + (hash2(i, 24.4) - 0.5) * 0.3,
       activity: 'sitting',
-      seatY: 0.06,
+      seatY: 0.03,
     });
   });
 
@@ -158,6 +170,7 @@ export function beachPeople(layout: BeachLayout, share = 1): CrowdPerson[] {
       workwear: null,
       seatY: spot.seatY ?? null,
       reason: null,
+      ...(spot.legsAlong === undefined ? {} : { legsAlong: spot.legsAlong }),
       floorY: spot.floorY,
     });
   });

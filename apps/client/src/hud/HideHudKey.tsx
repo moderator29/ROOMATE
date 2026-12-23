@@ -14,16 +14,16 @@
 import { useEffect } from 'react';
 import { Eye, EyeOff } from '../ui/icons/index.ts';
 import { matchesControl, t } from '@roomate/content';
-import { cx } from '../ui/cx.ts';
-import { tap } from '../ui/index.ts';
+import { IconButton } from '../kit/index.ts';
 import { useHudHidden } from './hudHidden.ts';
-import styles from './hud.module.css';
 import { isTyping } from '../input/typing.ts';
+import { useLeaving } from '../ui/leaving.ts';
 
 export function HideHudKey(): React.JSX.Element {
   const hidden = useHudHidden((s) => s.hidden);
   const toggle = useHudHidden((s) => s.toggle);
 
+  const leaving = useLeaving();
   useEffect(() => {
     const root = document.documentElement;
     if (hidden) root.dataset.hud = 'hidden';
@@ -33,6 +33,7 @@ export function HideHudKey(): React.JSX.Element {
   }, [hidden]);
 
   useEffect(() => {
+    if (leaving) return;
     const onKey = (event: KeyboardEvent): void => {
       if (!matchesControl('hideHud', event) || event.repeat || isTyping(event.target)) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -42,25 +43,24 @@ export function HideHudKey(): React.JSX.Element {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [toggle]);
+  }, [toggle, leaving]);
 
   /* Leaving the flat with the buttons away must not strand the next screen. */
-  useEffect(() => () => useHudHidden.getState().show(), []);
+  useEffect(() => {
+    if (leaving) useHudHidden.getState().show();
+    return () => {
+      useHudHidden.getState().show();
+    };
+  }, [leaving]);
 
   return (
-    <button
-      type="button"
-      className={cx(styles.iconButton, hidden && styles.hideKeyOn)}
-      aria-label={hidden ? t('hud.show') : t('hud.hide')}
-      aria-pressed={hidden}
-      title={hidden ? t('hud.show') : t('hud.hide')}
-      onClick={() => {
-        tap();
-        toggle();
-      }}
-      data-testid="hud-hide"
-    >
-      {hidden ? <Eye size={18} aria-hidden /> : <EyeOff size={18} aria-hidden />}
-    </button>
+    <IconButton
+      icon={hidden ? Eye : EyeOff}
+      size="s"
+      label={hidden ? t('hud.show') : t('hud.hide')}
+      pressed={hidden}
+      onClick={toggle}
+      testId="hud-hide"
+    />
   );
 }

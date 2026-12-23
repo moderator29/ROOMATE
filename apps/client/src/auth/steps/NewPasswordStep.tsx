@@ -59,6 +59,7 @@ export function NewPasswordStep(): React.JSX.Element {
           loading={busy === 'save'}
           loadingLabel={t('account.busy.save')}
           feedback="confirm"
+          size="l"
           testId="account-submit"
         >
           {t('account.action.save')}

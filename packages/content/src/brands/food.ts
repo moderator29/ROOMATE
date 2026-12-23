@@ -29,6 +29,7 @@ const PEARLWELL = 'pearlwell';
 const PULPMILL = 'pulp-mill';
 const FORKYARD = 'forkyard';
 const NINTH = 'ninth-course';
+const BISCUIT = 'damp-biscuit';
 
 export const FOOD_BRANDS: readonly Brand[] = [
   {
@@ -1382,6 +1383,72 @@ export const FOOD_BRANDS: readonly Brand[] = [
         24,
         'Tiny cakes with the bill, to soften it.',
       ),
+    ],
+  },
+  {
+    id: BISCUIT,
+    name: 'The Damp Biscuit',
+    sector: 'food',
+    category: 'bakery',
+    tagline: 'Dunked with care since the leak.',
+    packaging: 'Green paper bags, already a little soft at the corners.',
+    interior: 'An old boathouse: wood, glass, a stove, biscuits pegged out to dry.',
+    mark: {
+      idea: 'A biscuit going into a cup, one drip going back.',
+      shapes: [
+        { shape: 'circle', cx: 52, cy: 36, r: 25, fill: 'secondary' },
+        { shape: 'circle', cx: 44, cy: 28, r: 3.5, fill: 'ink' },
+        { shape: 'circle', cx: 58, cy: 24, r: 3.5, fill: 'ink' },
+        { shape: 'circle', cx: 62, cy: 37, r: 3.5, fill: 'ink' },
+        { shape: 'ring', cx: 78, cy: 66, r: 13, width: 6, fill: 'paper' },
+        { shape: 'rect', x: 20, y: 46, w: 58, h: 42, rx: 14, fill: 'paper' },
+        { shape: 'circle', cx: 34, cy: 38, r: 4, fill: 'accent' },
+      ],
+    },
+    palette: {
+      primary: '#254a40',
+      secondary: '#cf8f47',
+      accent: '#bf4a36',
+      ink: '#2b2118',
+      paper: '#f8edd2',
+    },
+    signage: {
+      kind: 'fascia-letters',
+      secondary: 'blade',
+      lettering: 'rounded-heavy',
+      letterCase: 'title',
+      letters: 'paper',
+      light: 'spot-lit',
+      finish: 'timber',
+      front: 'A green board over open doors, on a deck above the lake.',
+    },
+    format: 'counter-and-tables',
+    district: 'the-green',
+    hours: { opens: at(8), closes: at(18) },
+    staff: [
+      {
+        id: 'keeper',
+        title: 'Keeper',
+        count: 1,
+        duty: 'Pours, dunks, pegs the biscuits back up.',
+      },
+    ],
+    uniform: {
+      pieces: ['shirt', 'apron'],
+      main: 'paper',
+      trim: 'primary',
+      note: 'Cream shirt, green apron, a tea towel over one shoulder.',
+    },
+    menu: [
+      dish(BISCUIT, 'tea', 'Tea, hot', 'drink', 6, 'It is hot. That is the whole promise.'),
+      dish(BISCUIT, 'cocoa', 'Tea, regretted', 'drink', 9, 'Cocoa, for those who chose tea.'),
+      dish(BISCUIT, 'biscuit', 'Biscuit, damp', 'dessert', 5, 'As the name over the door says.'),
+      dish(BISCUIT, 'very', 'Biscuit, very', 'dessert', 7, 'Comes with a spoon.'),
+      dish(BISCUIT, 'stew', 'Stove stew', 'main', 19, 'On since Tuesday. Ask which one.'),
+      dish(BISCUIT, 'thaw', 'The thaw', 'combo', 22, 'Stew and tea, for feeling your feet.', [
+        'stew',
+        'tea',
+      ]),
     ],
   },
 ];

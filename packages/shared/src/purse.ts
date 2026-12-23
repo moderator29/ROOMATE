@@ -118,13 +118,16 @@ const ownedSchema = z.record(z.string(), z.number().int().positive());
 
 /**
  * Where a worn thing sits. Literal here because the wire must not depend on
- * content data; `purse.test.ts` fails if it drifts from `WEAR_SLOTS`.
+ * content data. `ledger.test.ts` fails if `WEAR_SLOTS` has a slot this does
+ * not; `outer` is here first, so a jacket can be saved the day it is sold.
  */
 export const PURSE_WEAR_SLOTS = [
   'head',
   'face',
   'neck',
   'body',
+  /** Over a top: a jacket, a coat. */
+  'outer',
   'back',
   'legs',
   'hands',

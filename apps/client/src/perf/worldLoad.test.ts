@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { beginWorld, useWorldLoad, worldPending, worldProgress, worldReady } from './worldLoad.ts';
+import {
+  beginWorld,
+  useWorldLoad,
+  worldFailed,
+  worldPending,
+  worldProgress,
+  worldReady,
+} from './worldLoad.ts';
 
 const fraction = (): number => useWorldLoad.getState().fraction;
 
@@ -28,5 +35,36 @@ describe('the loading bar', () => {
   it('counts nothing asked for as nothing done', () => {
     worldProgress('files', 0, 0);
     expect(fraction()).toBeLessThan(0.3);
+  });
+});
+
+describe('what counts as something arriving', () => {
+  const news = (): number => useWorldLoad.getState().news;
+
+  it('is a file or a shader more, even when the bar cannot move for it', () => {
+    beginWorld('files');
+    worldProgress('files', 5, 10);
+    const { fraction } = useWorldLoad.getState();
+    const before = news();
+    worldProgress('files', 6, 20);
+    expect(useWorldLoad.getState().fraction).toBe(fraction);
+    expect(news()).toBe(before + 1);
+  });
+
+  it('is not the same count said again', () => {
+    beginWorld('files');
+    worldProgress('files', 5, 10);
+    const before = news();
+    worldProgress('files', 5, 10);
+    worldProgress('files', 5, 12);
+    expect(news()).toBe(before);
+  });
+
+  it('remembers a failed file until the next try', () => {
+    beginWorld('files');
+    worldFailed();
+    expect(useWorldLoad.getState().failed).toBe(true);
+    beginWorld('code');
+    expect(useWorldLoad.getState().failed).toBe(false);
   });
 });

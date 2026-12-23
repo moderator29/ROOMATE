@@ -194,10 +194,12 @@ function rowAlongX(
 /** A road along X between two kerb lines, with its centre dashes and kerbs. */
 function roadAlongX(fromX: number, toX: number, z0: number, ground: number): Part[] {
   const z1 = z0 + S.road;
+  /* Under a ground floor's own level: the floor runs on over the street for the low lens, and the kerb stood through it as a white stripe. */
+  const kerb = ground > -1 ? Math.min(S.kerb, -ground - 0.03) : S.kerb;
   const parts: Part[] = [
     box(P.road, [(fromX + toX) / 2, ground + 0.01, (z0 + z1) / 2], [toX - fromX, 0.02, S.road]),
-    box(P.trim, [(fromX + toX) / 2, ground + S.kerb / 2, z0], [toX - fromX, S.kerb, 0.22]),
-    box(P.trim, [(fromX + toX) / 2, ground + S.kerb / 2, z1], [toX - fromX, S.kerb, 0.22]),
+    box(P.trim, [(fromX + toX) / 2, ground + kerb / 2, z0], [toX - fromX, kerb, 0.22]),
+    box(P.trim, [(fromX + toX) / 2, ground + kerb / 2, z1], [toX - fromX, kerb, 0.22]),
   ];
   for (let x = fromX; x < toX; x += S.dash.length + S.dash.gap) {
     parts.push(
@@ -226,10 +228,23 @@ function tree(x: number, z: number, ground: number, index: number): Part[] {
  * pavement and road on the street side, the back lane on the other, the
  * terrace continuing west, and a row of blocks behind.
  */
+/** What the room looks out on, beyond what the setting says. */
+export interface Outlook {
+  /**
+   * The far side of the road is a baked still of the real street
+   * (`outside/ViewHorizon.tsx`): no houses are built there and the ground
+   * stops at the far pavement, so the photograph is what the windows see.
+   */
+  readonly baked?: boolean;
+  /** Sides with a window in them: no neighbour is built against a window. */
+  readonly windows?: { readonly west: boolean; readonly east: boolean };
+}
+
 export function surroundParts(
   bounds: PlanBounds,
   setting: InteriorSetting,
   phase: ViewPhase = 'day',
+  outlook: Outlook = {},
 ): Part[] {
   const ground = groundLevel(setting);
   const def = windowViewFor(setting.view);
@@ -248,11 +263,28 @@ export function surroundParts(
   const left = bounds.minX - S.rowReach;
   const right = bounds.maxX + S.rowReach;
 
-  /* The ground: pavement as far as the haze, under everything. */
+  /* The street: on the side the door is, a pavement's width out. */
+  const streetNorth = setting.street === 'north';
+  const kerbZ = streetNorth ? north - S.pavement - S.road : south + S.pavement;
+  const nearKerb = streetNorth ? kerbZ + S.road : north - S.lane * 0.25;
+  const viewWidth = streetNorth ? S.road : S.lane * 0.75;
+  const bakedBeyond = outlook.baked === true && def !== null;
+
+  /*
+   * The ground: pavement as far as the haze, under everything. Where the far
+   * side of the road is a baked still, it stops at the far pavement instead:
+   * seen from a window three storeys up, ground running on to the haze would
+   * lie across the very houses the still is of.
+   */
+  const groundNorth = bakedBeyond ? nearKerb - viewWidth - S.farPavement : cz - S.groundSize / 2;
+  const groundSouth = cz + S.groundSize / 2;
   parts.push(
-    box(P.pavement, [cx, ground - 0.05, cz], [S.groundSize, 0.1, S.groundSize], {
-      surface: 'floor',
-    }),
+    box(
+      P.pavement,
+      [cx, ground - 0.05, (groundNorth + groundSouth) / 2],
+      [S.groundSize, 0.1, groundSouth - groundNorth],
+      { surface: 'floor' },
+    ),
   );
 
   /* The storeys under the room, down to the pavement, with their windows. */
@@ -272,9 +304,15 @@ export function surroundParts(
     }
   }
 
-  /* The street: on the side the door is, a pavement's width out. */
-  const streetNorth = setting.street === 'north';
-  const kerbZ = streetNorth ? north - S.pavement - S.road : south + S.pavement;
+  /* A neighbour either side, unless a window looks that way. */
+  const neighbours = [
+    ...(outlook.windows?.west === true
+      ? []
+      : terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5, litShare)),
+    ...(outlook.windows?.east === true
+      ? []
+      : terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9, litShare)),
+  ];
   if (def !== null) {
     /*
      * A home with a window view looks out on it instead of the generic row:
@@ -282,13 +320,10 @@ export function surroundParts(
      * lane when the street is in front of it.
      */
     if (!streetNorth) parts.push(...roadAlongX(left, right, kerbZ, ground));
-    const nearKerb = streetNorth ? kerbZ + S.road : north - S.lane * 0.25;
-    const width = streetNorth ? S.road : S.lane * 0.75;
     parts.push(
-      ...viewParts(def, phase, bounds, ground, left, right, nearKerb, width, high),
-      ...kerbLife(bounds, ground, left, right, nearKerb - width + 1.1, glowing, def.glow),
-      ...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5, litShare),
-      ...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9, litShare),
+      ...viewParts(def, phase, bounds, ground, left, right, nearKerb, viewWidth, high, bakedBeyond),
+      ...kerbLife(bounds, ground, left, right, nearKerb - viewWidth + 1.1, glowing, def.glow),
+      ...neighbours,
     );
     return parts;
   }
@@ -323,10 +358,7 @@ export function surroundParts(
   }
 
   /* The terrace either side of the building, on its own frontage line. */
-  parts.push(...terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5, litShare));
-  parts.push(
-    ...terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9, litShare),
-  );
+  parts.push(...neighbours);
 
   return parts;
 }

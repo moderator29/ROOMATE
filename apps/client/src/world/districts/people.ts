@@ -13,6 +13,10 @@ export interface PersonSpot {
   readonly activity: CrowdActivity;
   /** Seat height for someone sitting, metres above their ground. */
   readonly seatY?: number;
+  /** The seat is long enough to have their legs up on (`CrowdPerson.legsAlong`). */
+  readonly legsAlong?: true;
+  /** The floor under their feet, where it is not the district's own ground. */
+  readonly floorY?: number;
 }
 
 export function placePeople(seed: string, spots: readonly PersonSpot[]): CrowdPerson[] {
@@ -38,6 +42,8 @@ export function placePeople(seed: string, spots: readonly PersonSpot[]): CrowdPe
       workwear: null,
       seatY: spot.seatY ?? null,
       reason: null,
+      ...(spot.legsAlong === undefined ? {} : { legsAlong: spot.legsAlong }),
+      ...(spot.floorY === undefined ? {} : { floorY: spot.floorY }),
     });
   });
   return out;

@@ -74,7 +74,6 @@ export interface CitizenLook {
   readonly hair: string;
   readonly coat: string;
   readonly height: number;
-  readonly girth: number;
 }
 
 export interface Citizen {
@@ -171,8 +170,8 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     rng = coatRoll.state;
     const heightRoll = nextRandom(rng);
     rng = heightRoll.state;
-    const girthRoll = nextRandom(rng);
-    rng = girthRoll.state;
+    /* Once a girth: nobody is stretched now, and the roll keeps every seeded crowd as it was. */
+    rng = nextRandom(rng).state;
     const paceRoll = nextRandom(rng);
     rng = paceRoll.state;
     const personRoll = nextInt(rng, PERSONALITIES.length);
@@ -184,17 +183,7 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
     const kind = kindPick.value ?? CROWD_KINDS[0];
     if (kind === undefined) break;
 
-    /*
-     * Fur or skin, off the same roll.
-     *
-     * The browns and greys that make a raccoon read as an animal make a
-     * person read as stone, so the townsfolk take their colour from the
-     * skin list instead. The roll itself is untouched — the same index,
-     * folded into whichever list is shorter — so the dice, and therefore
-     * every seeded crowd, are exactly what they were.
-     */
-    const palette = kind.species === 'townsfolk' ? CROWD_LOOKS.skins : CROWD_LOOKS.fur;
-    const colour = palette[furRoll.value % palette.length];
+    const colour = CROWD_LOOKS.fur[furRoll.value % CROWD_LOOKS.fur.length];
 
     const look: CitizenLook = {
       kind,
@@ -213,9 +202,6 @@ export function makeCitizens(seed: string, ground: CrowdGround, count: number): 
         lerp(CROWD_LOOKS.height.min, CROWD_LOOKS.height.max, heightRoll.value) *
         kind.heightScale *
         PERSON_SCALE,
-      girth:
-        lerp(CROWD_LOOKS.girth.min, CROWD_LOOKS.girth.max, girthRoll.value) *
-        (kind.girthScale ?? 1),
     };
 
     out.push({

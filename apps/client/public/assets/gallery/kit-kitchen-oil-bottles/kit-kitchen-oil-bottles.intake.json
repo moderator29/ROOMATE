@@ -18,7 +18,7 @@
         "materials": 3,
         "meshes": 1,
         "textures": 5,
-        "textureSize": 512,
+        "textureSize": 256,
         "skinned": false,
         "animations": 0
       },
@@ -26,7 +26,7 @@
         "triangles": 1200,
         "textureSize": 512
       },
-      "bytes": 76464,
+      "bytes": 30372,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.glb"
@@ -72,7 +72,7 @@
       "file": "apps/client/public/assets/gallery/kit-kitchen-oil-bottles/kit-kitchen-oil-bottles.lod2.glb"
     }
   ],
-  "totalBytes": 117104,
+  "totalBytes": 71012,
   "downloadBudget": 250000,
   "pass": true,
   "date": "2026-12-15"

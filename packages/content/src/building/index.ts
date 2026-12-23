@@ -23,6 +23,7 @@ import {
   GROUND_FLOOR,
   HOME_FLOOR,
   HOME_UNIT,
+  LOFT_UNIT,
   MARKET_BUILDING,
   OVERNIGHT_FLOOR_9,
   OVERNIGHT_LOBBY,
@@ -57,8 +58,12 @@ import {
   OVERNIGHT_ROOF_INTERIOR,
   OVERNIGHT_ROOM_904_INTERIOR,
 } from '../leisure/index.js';
-import { HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
-import { LANDLORD_INTERIORS, LANDLORD_PORTALS } from '../landlord/places.js';
+import { HOME_FLAG, LOFT_3B } from '../homes/loft-3b.js';
+import { HOME_GROUNDS, HOME_INTERIORS, HOME_PORTALS } from '../homes/places.js';
+import { withEvening } from '../homes/homeEvening.js';
+import { KEYHOLE_LETTINGS } from '../landlord/office.js';
+import { LANDLORD_HOME } from '../landlord/home.js';
+import { KEYHOLE_PLACE, LANDLORD_HOME_PLACE, LANDLORD_PORTALS } from '../landlord/places.js';
 
 export * from './types.js';
 export * from './timing.js';
@@ -70,12 +75,24 @@ export * from './vertical.js';
 export * from './designs/index.js';
 export { NUMBER_14_FIFTH, NUMBER_14_GROUND, NUMBER_14_THIRD } from './number-14.js';
 
-/** The interior standing at a place, if the place has one built. */
-export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
+/**
+ * Every home a player can walk into, with its stairs and its landings, lit
+ * by the hour (`homes/homeEvening.ts`). A new one belongs here and nowhere
+ * else, and has its lamps by being here.
+ */
+export const HOMES_TO_ENTER: Readonly<Record<string, InteriorDef>> = withEvening({
   [HOME_UNIT]: FLAT_3B,
   [GROUND_FLOOR]: NUMBER_14_GROUND,
   [HOME_FLOOR]: NUMBER_14_THIRD,
   [TOP_FLOOR]: NUMBER_14_FIFTH,
+  /* The showcase homes, Lane 26: `homes/places.ts`. */
+  ...HOME_INTERIORS,
+  [LANDLORD_HOME_PLACE]: LANDLORD_HOME,
+});
+
+/** The interior standing at a place, if the place has one built. */
+export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
+  ...HOMES_TO_ENTER,
   /* The first venue with an inside. Lane K. */
   [GROCER]: GREEN_CRATE,
   /* The market hall on the Row: its shell here, its stalls Lane G's. */
@@ -98,9 +115,10 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [FORKYARD_PLACE]: FORKYARD,
   [KEYTURN_PLACE]: KEYTURN_SHOWROOM.interior,
   [SHORT_LEASE_SHOWROOM_PLACE]: SHORT_LEASE_SHOWROOM.interior,
-  /* The showcase homes, Lane 26: `homes/places.ts`. */
-  ...HOME_INTERIORS,
-  ...LANDLORD_INTERIORS,
+  /* The rebuilt home, behind its flag (`homes/loft-3b.ts`). */
+  ...(HOME_FLAG.live !== 'flat' ? { [LOFT_UNIT]: LOFT_3B } : {}),
+  ...HOME_GROUNDS,
+  [KEYHOLE_PLACE]: KEYHOLE_LETTINGS,
 };
 
 /**
@@ -441,16 +459,16 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
-  // ---- Glasswharf: the plaza's lift to the food court, and the escalator down ----
+  // ---- Glasswharf: the escalator inside the doors, up to the food court and down again ----
   {
     id: 'glasswharf-up',
     from: GLASSWHARF,
     objectId: 'gw-doors',
-    kind: 'lift',
+    kind: 'stair',
     to: FORKYARD_PLACE,
     label: 'Up to Forkyard',
     note: 'Top floor, the food court',
-    seconds: lift(2),
+    seconds: flights(2),
   },
   {
     id: 'forkyard-down',

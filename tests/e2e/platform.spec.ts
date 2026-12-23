@@ -6,11 +6,10 @@
  * the page must not scroll or bounce, a double tap must not zoom, text must
  * not select, the manifest and its icons must really be served so the game
  * can be installed, the renderer must cap the pixel ratio at 2 and stop
- * drawing while the tab is hidden, and a phone held upright must be asked to
- * turn.
+ * drawing while the tab is hidden, and turning the phone must keep the game
+ * (`upright.spec.ts` measures every screen's layout held upright).
  *
- * It runs at all five sizes in the config, so the landscape sizes prove the
- * rotate card stays away and the upright size proves it arrives.
+ * It runs at every size in the config, the upright phone first.
  *
  * What this spec cannot prove, and does not pretend to:
  *
@@ -61,11 +60,6 @@ function sizeOf(page: Page): { label: string; width: number; height: number } {
   if (!viewport) throw new Error('This spec needs a fixed viewport.');
   return { label: `${viewport.width}x${viewport.height}`, ...viewport };
 }
-
-const upright = (page: Page): boolean => {
-  const { width, height } = sizeOf(page);
-  return height > width;
-};
 
 test.describe('the page itself', () => {
   test.setTimeout(120_000);
@@ -270,7 +264,6 @@ test.describe('sound', () => {
     // no context at all, which is precisely the state this test runs in, so
     // it passed while the unlock did nothing. If no context exists by the
     // time this asserts, it now reads false.
-    test.skip(upright(page), 'The rotate card is over the title screen on an upright phone.');
     await seed(page);
     await page.goto('/?debug=1#title');
     await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
@@ -290,33 +283,6 @@ test.describe('sound', () => {
   });
 });
 
-test.describe('held the wrong way', () => {
-  test.setTimeout(120_000);
-
-  test('the rotate card is on an upright phone and nowhere else', async ({ page }, testInfo) => {
-    const { label } = sizeOf(page);
-    testInfo.annotations.push({ type: 'size', description: label });
-    await seed(page);
-    await page.goto('/#play');
-
-    const card = page.getByTestId('rotate-card');
-    if (upright(page)) {
-      await expect(card).toBeVisible({ timeout: 20_000 });
-      // Not a dead end: the way to play upright is on the card itself.
-      await expect(page.getByTestId('play-upright')).toBeVisible();
-      await page.waitForTimeout(600);
-      await page.screenshot({ path: `${OUT}/rotate-${label}.png` });
-
-      // And it goes the moment the phone turns, with nothing to dismiss.
-      await page.setViewportSize({ width: 844, height: 390 });
-      await expect(card).toBeHidden({ timeout: 10_000 });
-    } else {
-      await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
-      await expect(card).toBeHidden();
-    }
-  });
-});
-
 test.describe('the playing sizes', () => {
   // Two screens with live raccoons on them, each waiting for its models.
   test.setTimeout(120_000);
@@ -332,14 +298,6 @@ test.describe('the playing sizes', () => {
 
     await seed(page);
     await page.goto('/#play');
-
-    if (upright(page)) {
-      // Not a playing size. The rotate card is the whole screen, and the
-      // shot that proves it is taken above.
-      await expect(page.getByTestId('rotate-card')).toBeVisible({ timeout: 20_000 });
-      expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
-      return;
-    }
 
     await expect(page.getByTestId('hud')).toBeVisible({ timeout: 30_000 });
     await page.waitForTimeout(4000);
@@ -365,5 +323,26 @@ test.describe('the playing sizes', () => {
     await page.screenshot({ path: `${OUT}/title-${label}.png` });
 
     expect(errors, `console errors: ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('turning the phone keeps the game and never reloads it', async ({ page }) => {
+    await seed(page);
+    await page.goto('/?debug=1#play');
+    await expect(page.getByTestId('hud')).toBeVisible({ timeout: 60_000 });
+    await page.evaluate('window.__sameGame = document.querySelector("canvas")');
+    const { width, height } = sizeOf(page);
+    for (const size of [
+      { width: height, height: width },
+      { width, height },
+    ]) {
+      await page.setViewportSize(size);
+      await expect
+        .poll(() => page.evaluate('document.querySelector("canvas").getBoundingClientRect().width'))
+        .toBeGreaterThanOrEqual(size.width - 1);
+      await expect(page.getByTestId('hud')).toBeVisible();
+      expect(await page.evaluate('window.__sameGame === document.querySelector("canvas")')).toBe(
+        true,
+      );
+    }
   });
 });

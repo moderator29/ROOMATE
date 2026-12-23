@@ -46,8 +46,8 @@ export function crowdBuild(
   look: CitizenLook,
 ): { readonly back: number; readonly head: number } {
   const known = SEAT_BODY[model as CharacterId] ?? SEAT_BODY_DEFAULT;
-  /* Drawn at the street's size (`CrowdNear`), as thick and wide as his girth. */
-  const scale = (FIGURE_HEIGHT_M * look.height * look.girth) / CHARACTER_HEIGHT_M;
+  /* Drawn at the street's size (`CrowdNear`). */
+  const scale = (FIGURE_HEIGHT_M * look.height) / CHARACTER_HEIGHT_M;
   return { back: known.back * scale, head: known.head * scale };
 }
 

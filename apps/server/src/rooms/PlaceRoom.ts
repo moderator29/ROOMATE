@@ -17,7 +17,8 @@
  */
 
 import { MULTIPLAYER, isPublicPlace } from '@roomate/content';
-import { areaIdSchema } from '@roomate/shared';
+import { areaIdSchema, type ClaimIntent } from '@roomate/shared';
+import { publicSeats } from '@roomate/sim';
 import { HouseRoom } from './HouseRoom.js';
 import type { Holdable } from './holds.js';
 import type { Bounds } from './pose.js';
@@ -66,11 +67,25 @@ export class PlaceRoom extends HouseRoom {
   }
 
   /**
-   * Nor its furniture. One holder to a seat is still kept: the asker names
-   * the seat, and where they stand on arrival is what the leash is
-   * measured from. See `holds.ts`.
+   * Indoors its furniture is in the same content the client draws, so the
+   * seats are counted and the distance checked here; the asker names the one
+   * they walked up to. Out of doors the server does not hold the furniture:
+   * one holder to a seat is still kept, and where they stand on arrival is
+   * what the leash is measured from. See `holds.ts`.
    */
-  protected override holdable(): Holdable {
-    return { kind: 'unlisted' };
+  protected override holdable(
+    objectId: string,
+    verb: ClaimIntent['verb'],
+  ): Holdable | 'not-that' | null {
+    const found = publicSeats(this.#area, objectId);
+    if (found === 'no-room') return { kind: 'unlisted' };
+    if (found === null) return null;
+    if (verb !== 'sit' || found.seats.length === 0) return 'not-that';
+    return {
+      kind: 'known',
+      capacity: found.seats.length,
+      near: found.seats.flatMap((seat) => [{ x: seat.x, z: seat.z }, ...seat.approaches]),
+      named: true,
+    };
   }
 }

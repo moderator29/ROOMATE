@@ -4,7 +4,7 @@ import { locatorOpacity } from './PlayerLocator.tsx';
 import { characterFraction } from './cameraFraming.ts';
 import { framingAt } from './cameraLadder.ts';
 
-/** Phone landscape, the main target from `CLAUDE.md` §3. */
+/** A phone held sideways. */
 const PHONE_ASPECT = 844 / 390;
 
 /**

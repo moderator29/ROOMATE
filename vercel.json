@@ -48,11 +48,20 @@
       ]
     },
     {
-      "source": "/(fonts|basis|vehicles|media|brand)/(.*)",
+      "source": "/(fonts|basis|vehicles|media|brand|invest/films|invest/img|invest/cast)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
+      "source": "/invest/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },

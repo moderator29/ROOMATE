@@ -17,7 +17,6 @@ import {
   type CharacterId,
   socialRefusedSchema,
   type EmoteMark,
-  type GiftId,
   type InteractVerb,
   type PhraseId,
   type Reach,
@@ -54,7 +53,14 @@ import {
   PLACE_ROOM,
   PRESENCE_MESSAGE,
   coinReceivedSchema,
+  HOLD_MESSAGE,
+  claimResultSchema,
   coinResultSchema,
+  holdEndedSchema,
+  type ClaimIntent,
+  type ClaimResult,
+  type HoldEnded,
+  type HoldView,
   counterRefusedSchema,
   counterServedSchema,
   ticketBoughtSchema,
@@ -80,7 +86,11 @@ import {
   type ComedyChoiceIntent,
   type ComedyStageMessage,
 } from '@roomate/shared';
+import { MULTIPLAYER } from '@roomate/content';
 import { serverUrl } from './config.ts';
+import { inTime } from './inTime.ts';
+import { canSendCoin } from '../state/sendCoin.ts';
+import type { GiftPress } from '../state/giftPress.ts';
 
 const ROOM_NAME = 'house';
 
@@ -120,6 +130,12 @@ export interface HouseView {
   readonly code: string;
   readonly players: readonly NetPlayer[];
   readonly fridge: FridgeView;
+  /**
+   * Who has which seat, as the server holds it. Null from a server too old to
+   * give seats: it must not be asked for one, because it hangs up on a
+   * message it does not know.
+   */
+  readonly holds: readonly HoldView[] | null;
 }
 
 /**
@@ -154,6 +170,9 @@ export interface ConnectionHandlers {
   readonly onRtcSignal: (signal: RtcSignal) => void;
   /** Which ICE servers live voice should use. */
   readonly onIceServers: (servers: IceServers) => void;
+  /** The answer to this player asking for a seat, and the server taking one back. */
+  readonly onClaimResult?: (result: ClaimResult) => void;
+  readonly onHoldEnded?: (ended: HoldEnded) => void;
   /** The answer to this player's own Coin send. */
   readonly onCoinResult?: (result: CoinResult) => void;
   /** Somebody sent this player Coin. */
@@ -276,6 +295,7 @@ interface RawState {
   code: string;
   players: { forEach: (cb: (player: RawPlayer, key: string) => void) => void };
   fridge: { open: boolean; openedBy: string };
+  holds?: { forEach: (cb: (hold: HoldView, slot: string) => void) => void };
 }
 
 const CHARACTER_IDS: readonly string[] = ['boss', 'billpayer', 'freeloader', 'landlord'];
@@ -388,6 +408,13 @@ function describe(error: unknown, joiningExisting: boolean): Failure {
   };
 }
 
+/** A room that answers in time; one that answers later is left again, with nobody in it. */
+function walkIn(joining: Promise<Room>): Promise<Room> {
+  return inTime(joining, MULTIPLAYER.answerSeconds, (room) => {
+    void room.leave(true);
+  });
+}
+
 export class HouseConnection {
   readonly #client: Client;
   readonly #endpoint: string;
@@ -456,7 +483,7 @@ export class HouseConnection {
   async #joinPlace(area: string, request: JoinFields): Promise<void> {
     try {
       await this.#settle(
-        await this.#client.joinOrCreate(PLACE_ROOM, { area, ...joinOptions(request) }),
+        await walkIn(this.#client.joinOrCreate(PLACE_ROOM, { area, ...joinOptions(request) })),
       );
     } catch (error) {
       this.#setStatus('failed', describe(error, false));
@@ -467,7 +494,7 @@ export class HouseConnection {
   async #joinExisting(code: string, request: JoinFields): Promise<void> {
     const options = { code, ...joinOptions(request) };
     try {
-      await this.#settle(await this.#client.join(ROOM_NAME, options));
+      await this.#settle(await walkIn(this.#client.join(ROOM_NAME, options)));
     } catch (error) {
       let failure = describe(error, true);
       // Matchmaking hides a full room rather than reporting it, so "no such
@@ -492,14 +519,14 @@ export class HouseConnection {
   async #openNew(request: JoinFields & { readonly house: Promise<OpenHouse> }): Promise<void> {
     let opened: OpenHouse;
     try {
-      opened = await request.house;
+      opened = await inTime(request.house, MULTIPLAYER.answerSeconds);
     } catch (error) {
       this.#setStatus('failed', houseRefused(error));
       return;
     }
     const options = { code: opened.code, ...joinOptions(request) };
     try {
-      await this.#settle(await this.#client.joinById(opened.roomId, options));
+      await this.#settle(await walkIn(this.#client.joinById(opened.roomId, options)));
     } catch (error) {
       this.#setStatus('failed', describe(error, false));
     }
@@ -572,8 +599,18 @@ export class HouseConnection {
           worn: player.worn === undefined ? [] : [...player.worn],
         });
       });
+      const holds: HoldView[] = [];
+      const givesSeats = typeof state.holds?.forEach === 'function';
+      state.holds?.forEach(({ objectId, seat, by, verb, phase }) => {
+        holds.push({ objectId, seat, by, verb, phase });
+      });
       this.#handlers.onState(
-        { code: state.code, players, fridge: { ...state.fridge } },
+        {
+          code: state.code,
+          players,
+          fridge: { ...state.fridge },
+          holds: givesSeats ? holds : null,
+        },
         performance.now(),
       );
       return true;
@@ -705,6 +742,15 @@ export class HouseConnection {
       const parsed = drinkRefusedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onDrinkRefused?.(parsed.data);
     });
+    room.onMessage(HOLD_MESSAGE.claimResult, (payload: unknown) => {
+      const parsed = claimResultSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onClaimResult?.(parsed.data);
+    });
+    room.onMessage(HOLD_MESSAGE.holdEnded, (payload: unknown) => {
+      const parsed = holdEndedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onHoldEnded?.(parsed.data);
+    });
+
     room.onMessage(PRESENCE_MESSAGE.coinResult, (payload: unknown) => {
       const parsed = coinResultSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onCoinResult?.(parsed.data);
@@ -812,11 +858,22 @@ export class HouseConnection {
     this.#room?.send(PRESENCE_MESSAGE.pose, intent);
   }
 
+  /** Ask for a seat, or to keep one: the server answers with `claimResult`. */
+  claim(intent: ClaimIntent): void {
+    this.#room?.send(HOLD_MESSAGE.claim, intent);
+  }
+
+  /** Get up: whatever this player holds is free again. */
+  release(): void {
+    this.#room?.send(HOLD_MESSAGE.release, {});
+  }
+
   /**
    * Send Coin to the raccoon in front of you: who and how much. Who is
    * paying is this connection; the server's purse moves the coins.
    */
   sendCoin(intent: { requestId: string; to: string; amountMinor: number }): void {
+    if (!canSendCoin()) return;
     this.#room?.send(PRESENCE_MESSAGE.coinSend, intent);
   }
 
@@ -861,12 +918,15 @@ export class HouseConnection {
   /**
    * Ask the server to give somebody a gift.
    *
+   * The id is the press's own, the same on every try (`state/giftPress.ts`).
    * Note what is not here: an amount. The server reads the price out of its
    * own table, which is the whole point. See `docs/FEEL.md` section 12 and
    * `apps/server/src/rooms/social.ts`.
    */
-  sendGift(to: string, giftId: GiftId): void {
-    this.#room?.send(CLIENT_MESSAGE.gift, { to, giftId });
+  sendGift({ to, giftId, requestId }: GiftPress): void {
+    /* A gift is Coin with a name on it, so it is shut with the rest. */
+    if (!canSendCoin()) return;
+    this.#room?.send(CLIENT_MESSAGE.gift, { to, giftId, requestId });
   }
 
   /** Tell the server who this player will hear from. */

@@ -67,6 +67,7 @@ export function SigninStep(): React.JSX.Element {
           loading={busy === 'signin'}
           loadingLabel={t('account.busy.signin')}
           feedback="confirm"
+          size="l"
           testId="account-submit"
         >
           {t('account.action.signin')}

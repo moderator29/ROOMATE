@@ -1,65 +1,46 @@
 import { describe, expect, it } from 'vitest';
-import { SEA_SHORE, SEA_SKY_KEYS, SEA_SOLAR_ARC } from '@roomate/content';
-import {
-  keySegment,
-  moonArc,
-  seaSkyAt,
-  sunArc,
-  swashPhase,
-  swashReachAt,
-  wrapHour,
-} from './seaSkyState.ts';
+import { SEA_SHORE, SEA_WATER_KEYS } from '@roomate/content';
+import { outdoorSun } from '../../scene/lighting/outdoorSun.ts';
+import { citySkyAt } from '../city/citySky.ts';
+import { seaSkyAt, swashPhase, swashReachAt } from './seaSkyState.ts';
 
 describe('seaSkyAt', () => {
-  it('lands exactly on a key at its hour', () => {
-    for (const key of SEA_SKY_KEYS) {
-      const sky = seaSkyAt(key.hour);
-      expect(sky.zenith.getHexString()).toBe(key.zenith.slice(1));
-      expect(sky.cloudCover).toBeCloseTo(key.cloudCover, 6);
-    }
+  it.each([7, 12, 15, 18, 22])('is the light and the sky of Market Row at %i', (hour) => {
+    const [sea, sun, city] = [seaSkyAt(hour), outdoorSun(hour), citySkyAt(hour, true)];
+    expect(sea.keyIntensity).toBeCloseTo(sun.strength * 2, 6);
+    expect(sea.fill).toBeCloseTo(sun.fill, 6);
+    expect(sea.keyColour.getHex()).toBe(sun.colour.getHex());
+    expect(sea.keyDirection.y).toBeCloseTo(sun.toLight[1], 6);
+    expect(sea.keyDirection.length()).toBeCloseTo(1, 6);
+    expect(sea.zenith.getHex()).toBe(city.zenith.getHex());
+    expect(sea.horizon.getHex()).toBe(city.horizon.getHex());
   });
 
-  it('wraps round midnight without running backwards', () => {
-    const late = keySegment(23.5);
-    const early = keySegment(0.0);
-    expect(late.t).toBeGreaterThan(0);
-    expect(late.t).toBeLessThan(1);
-    expect(early.from.hour).toBe(0);
-    expect(wrapHour(-1)).toBe(23);
+  it('is under the same cloud as Market Row in the rain', () => {
+    const [sea, sun, city] = [seaSkyAt(12, 1), outdoorSun(12, 1), citySkyAt(12, false)];
+    expect(sea.keyIntensity).toBeCloseTo(sun.strength * 2, 6);
+    expect(sea.keyIntensity).toBeLessThan(seaSkyAt(12).keyIntensity / 2);
+    expect(sea.fill).toBeGreaterThan(seaSkyAt(12).fill);
+    expect(sea.horizon.getHex()).toBe(city.horizon.getHex());
   });
 
-  it('puts the sun low over the sea at the golden hour of the reference', () => {
-    const sky = seaSkyAt(18.9);
-    expect(sky.sunElevation).toBeGreaterThan(3);
-    expect(sky.sunElevation).toBeLessThan(14);
-    // Seaward is -Z in the review scene, so the setting sun has a negative z.
-    expect(sky.sunDirection.z).toBeLessThan(-0.9);
-    expect(sky.keyIsSun).toBe(1);
-    expect(sky.keyIntensity).toBeGreaterThan(1);
+  it('sets the sun over the sea, which lies at -Z, and brings it up over the land', () => {
+    const evening = seaSkyAt(18);
+    expect(evening.sunElevation).toBeGreaterThan(3);
+    expect(evening.sunElevation).toBeLessThan(14);
+    expect(evening.sunDirection.z).toBeLessThan(-0.9);
+    expect(seaSkyAt(7).sunDirection.z).toBeGreaterThan(0.8);
   });
 
-  it('sets the sun at the end of its arc and hands the key light to the moon', () => {
-    expect(sunArc(SEA_SOLAR_ARC.set).elevation).toBeCloseTo(0, 5);
-    const night = seaSkyAt(23);
-    expect(night.sunElevation).toBeLessThan(0);
-    expect(night.moonElevation).toBeGreaterThan(10);
-    expect(night.keyIsSun).toBe(0);
-    expect(night.keyIntensity).toBeGreaterThan(0);
-    expect(night.night).toBe(1);
+  it('lands on the water of each key at its hour, and goes on round midnight', () => {
+    for (const key of SEA_WATER_KEYS)
+      expect(seaSkyAt(key.hour).waterDeep.getHexString()).toBe(key.deep.slice(1));
+    expect(seaSkyAt(-1).waterDeep.getHex()).toBe(seaSkyAt(23).waterDeep.getHex());
   });
 
-  it('keeps the moon down at noon', () => {
-    expect(moonArc(12.5).elevation).toBeLessThan(0);
-    expect(seaSkyAt(12.5).sunElevation).toBeGreaterThan(55);
-  });
-
-  it('never gives a key light brighter than the brightest key', () => {
-    const max = Math.max(...SEA_SKY_KEYS.map((k) => k.sunIntensity));
-    for (let h = 0; h < 24; h += 0.25) {
-      const sky = seaSkyAt(h);
-      expect(sky.keyIntensity).toBeLessThanOrEqual(max);
-      expect(sky.keyIntensity).toBeGreaterThanOrEqual(0);
-    }
+  it('keeps the night as dark under cloud, so the lamps still show', () => {
+    expect(seaSkyAt(23).night).toBe(1);
+    expect(seaSkyAt(23, 1).night).toBe(1);
   });
 });
 

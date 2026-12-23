@@ -1,0 +1,62 @@
+{
+  "sheet": "docs/refs/characters/boss.png",
+  "note": "Mean colour, in linear light, of the same patch of him on his approved sheet and on his baked texture drawn unlit. Patches are x0, y0, x1, y1 with each picture brought to 600 by 640.",
+  "spots": {
+    "forehead": {
+      "on": [240, 50, 360, 90],
+      "sheet": "754b39",
+      "baked": "866659"
+    },
+    "ear": {
+      "on": [190, 60, 205, 85],
+      "sheet": "835c48",
+      "baked": "a28574"
+    },
+    "mask": {
+      "on": [138, 152, 160, 172],
+      "sheet": "442e25",
+      "baked": "534742"
+    },
+    "cheek": {
+      "on": [200, 205, 240, 235],
+      "sheet": "512f21",
+      "baked": "694c40"
+    },
+    "chin": {
+      "on": [270, 208, 330, 225],
+      "sheet": "85563e",
+      "baked": "9d7862"
+    },
+    "chest": {
+      "on": [230, 385, 370, 480],
+      "sheet": "5c3627",
+      "baked": "765747"
+    },
+    "arm": {
+      "on": [100, 300, 180, 340],
+      "sheet": "4a2b1f",
+      "baked": "5f4538"
+    },
+    "paw": {
+      "on": [30, 315, 50, 330],
+      "sheet": "644133",
+      "baked": "71574c"
+    },
+    "lens": {
+      "on": [185, 145, 230, 165],
+      "sheet": "221610",
+      "baked": "2d241e"
+    }
+  },
+  "glassesArms": {
+    "note": "The arms are gold on the bake from end to end; on the sheet only the hinge is. Forward (z) in the model's own units.",
+    "frame": "262121",
+    "hingeFrom": 0.315,
+    "soft": 0.008
+  },
+  "face": {
+    "lens": "302520",
+    "brow": "2a211e",
+    "muzzle": "b08c77"
+  }
+}

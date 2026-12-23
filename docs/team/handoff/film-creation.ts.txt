@@ -1,0 +1,29 @@
+import { chromium } from '@playwright/test';
+import { mkdirSync, rmSync } from 'node:fs';
+const out = process.argv[2]!; rmSync(out,{recursive:true,force:true});
+const b = await chromium.launch({ executablePath:'/opt/pw-browsers/chromium', args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const page = await b.newPage({viewport:{width:390,height:844}});
+page.on('pageerror',e=>console.log('pageerror',e.message.slice(0,500)));
+page.on('console',m=>{const t=m.text(); if(m.type()==='error'&&!/ERR_CONN|Failed to load/.test(t)) console.log('error',t.slice(0,700));});
+const T0=Date.now(); const say=(s:string)=>console.log(((Date.now()-T0)/1000).toFixed(0)+'s',s);
+await page.clock.install(); await page.goto('http://localhost:5303/#/create');
+const ready=`document.querySelector('[data-testid="hero-preview"]')?.getAttribute('data-ready')==='true'`;
+const nap=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+let n=0; while(!(await page.evaluate(ready))) { await page.clock.runFor(33); await nap(80); if(++n>600) throw new Error('never ready'); }
+await page.clock.pauseAt(new Date(Date.now()+3600_000));
+for (let i=0;i<14;i++) { await page.clock.runFor(100); await nap(200); }
+say('ready');
+let t=0; const go=async(ms:number)=>{ await page.clock.runFor(ms); t+=ms; await nap(12); };
+const film=async(name:string,frames:number,step:number,h=844)=>{ const dir=`${out}/${name}`; mkdirSync(dir,{recursive:true}); t=0;
+  for(let i=0;i<frames;i++){ await page.screenshot({path:`${dir}/${String(t).padStart(5,'0')}.jpg`,type:'jpeg',quality:82,clip:{x:0,y:0,width:390,height:h}}); await go(step); } say(name); };
+const tap=(id:string)=>page.getByTestId(id).evaluate((e: any) => e.click());
+const only=(process.env.ONLY??'open,swap,name,vibe,leave').split(',');
+if (only.includes('open')) await film('open',1,50);
+if (only.includes('swap')) { await tap('pedestal-freeloader'); await film('swap',26,45,560); }
+if (only.includes('name')) { await page.getByRole('tab',{name:'Name'}).click(); await go(300); for (const [i,nm] of ['WWWWWWWWWWWWWW','Bartholomewski','Mo','Biscuit'].entries()) { await page.getByTestId('name-field').fill(nm); await go(500); await film(`plate-${i}`,1,50); } await film('name',3,400); }
+if (only.includes('vibe')) { await page.getByRole('tab',{name:'Vibe'}).click(); await go(2700); for (const [id,at] of [['hustler',500],['nightowl',500],['bossy',500]] as const) { await tap(`personality-${id}`); await go(at-250); await film(`vibe-${id}`,6,330); await go(2700); } }
+if (only.includes('leave')) { await tap('start-button'); await film('leave',26,90); say(await page.evaluate('location.hash')); }
+if (only.includes('flick')) { if(only.includes('leave')) { await page.goto('about:blank'); await page.goto('http://localhost:5303/#/create'); await page.getByTestId('create-screen').waitFor({timeout:20000}).catch(async()=>{ for(let i=0;i<60;i++){ await page.clock.runFor(100); await nap(50);} }); }
+  let k=0; while(!(await page.evaluate(ready))) { await page.clock.runFor(33); await nap(60); if(++k>400) break; } for (let i=0;i<12;i++) { await page.clock.runFor(100); await nap(150); }
+  const ids=['billpayer','freeloader','cryptodegen','nightowl']; for (const id of ids) { await tap(`pedestal-${id}`); await film(`flick-${ids.indexOf(id)}`,1,130,560); } await film('flick-9',14,90,560); }
+await b.close();

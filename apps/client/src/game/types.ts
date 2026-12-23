@@ -52,6 +52,8 @@ export interface GameApi {
   ) => void;
   /** Drop an automatic walk. The player taking the stick back sends this. */
   readonly cancelApproach: () => void;
+  /** Walk over to a roommate, wherever he is in the flat, and say hello if you never have. */
+  readonly walkTo: (characterId: CharacterId) => void;
   /** Say hello to a roommate standing within reach. Counts him as met. */
   readonly greet: (characterId: CharacterId) => void;
   /**
@@ -130,6 +132,11 @@ export interface GameApi {
    */
   readonly chooseConfrontation: (choiceId: string) => void;
   readonly dismissConfrontation: () => void;
+  /**
+   * Back from a screen that was over the game. The day went on under it (the
+   * map lives the minutes, a shift is worked), so the day is read again.
+   */
+  readonly catchUp: () => void;
   /** Starts and stops the loop. The hook owns these. */
   readonly start: () => void;
   readonly stop: () => void;

@@ -310,7 +310,11 @@ export function flatCritical(hold: FlatHold, clock: SimClock): boolean {
 export function holdScene(
   hold: FlatHold,
   clock: SimClock,
-  players: readonly { readonly id: string; readonly character: CharacterId }[],
+  players: readonly {
+    readonly id: string;
+    readonly character: CharacterId;
+    readonly busy?: boolean;
+  }[],
   facts: readonly FlatFact[],
   mates: readonly RoommateDef[] = ROOMMATES,
 ): ComedyScene {

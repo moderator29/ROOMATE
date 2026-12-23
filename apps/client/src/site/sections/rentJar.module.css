@@ -1,0 +1,155 @@
+/* Glass standing in the same low sun as the table: bright on the left, green at the edges. */
+
+.jar {
+  position: relative;
+  display: block;
+  /* The moth never takes a tap meant for somebody. */
+  pointer-events: none;
+}
+
+.jar > svg:first-child {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.back {
+  fill: color-mix(in srgb, var(--site-ink-warm) 34%, transparent);
+}
+
+.glass {
+  fill: color-mix(in srgb, var(--site-noon) 24%, transparent);
+  stroke: color-mix(in srgb, var(--site-snow) 74%, var(--site-noon));
+  stroke-width: 3;
+}
+
+.floor {
+  fill: color-mix(in srgb, var(--site-snow) 30%, transparent);
+}
+
+.shine {
+  fill: var(--site-snow);
+  opacity: 0.86;
+}
+
+.edge {
+  fill: var(--site-pearl-light);
+  opacity: 0.5;
+}
+
+.rim {
+  fill: color-mix(in srgb, var(--site-snow) 80%, var(--site-noon));
+}
+
+.mouth {
+  fill: color-mix(in srgb, var(--site-ink-warm) 74%, var(--site-dusk));
+}
+
+.paper {
+  fill: var(--site-pearl-light);
+}
+
+.line {
+  fill: none;
+}
+
+.word {
+  fill: var(--site-ink);
+  font-family: var(--site-font-display);
+  font-size: 20px;
+  font-stretch: var(--site-wide);
+  font-weight: 900;
+}
+
+.button {
+  fill: var(--site-evening);
+}
+
+.button circle {
+  fill: var(--site-snow);
+}
+
+.moth {
+  position: absolute;
+  top: -6%;
+  left: 24%;
+  width: 50%;
+  opacity: 0;
+}
+
+.wing {
+  fill: var(--site-snow-shade);
+  stroke: var(--site-ink-warm);
+  stroke-width: 1.5;
+}
+
+.body {
+  fill: none;
+  stroke: var(--site-ink-warm);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rattle {
+    transform-origin: 50% 100%;
+    animation: rattle 620ms var(--ease-smooth) 260ms;
+  }
+
+  .moth {
+    animation: flits 2600ms var(--ease-smooth) 460ms;
+  }
+
+  .wing {
+    transform-origin: 20px 15px;
+    animation: flap 110ms linear infinite alternate;
+  }
+}
+
+@keyframes rattle {
+  20% {
+    transform: rotate(-6deg);
+  }
+
+  45% {
+    transform: rotate(5deg);
+  }
+
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes flits {
+  0% {
+    opacity: 0;
+    transform: translateY(60%) scale(0.5);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  35% {
+    transform: translate(60%, -160%) rotate(16deg);
+  }
+
+  60% {
+    transform: translate(-50%, -300%) rotate(-14deg);
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(120%, -560%) rotate(18deg);
+  }
+}
+
+@keyframes flap {
+  to {
+    transform: scaleX(0.3);
+  }
+}

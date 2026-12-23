@@ -1,8 +1,8 @@
 /**
- * Levels, streaks and the road behind the player.
+ * Levels, nights in and the road behind the player.
  *
  * The profile screen in the references carries three things that are really
- * one thing: a level, a streak of days, and a road of milestones already
+ * one thing: a level, a count of nights, and a road of milestones already
  * passed. They answer "what have I actually done here", which is the only
  * question a profile screen exists to answer.
  *
@@ -11,11 +11,9 @@
  * - **A level is a square curve.** Each one costs a little more than the
  *   last, so level four arrives in the first session and level twenty is a
  *   real thing to have. One formula, no table to keep in step with itself.
- * - **A streak counts sim days, not real ones.** Nothing here reads the wall
- *   clock, so a streak replays identically and cannot be farmed by changing
- *   a phone's date.
- * - **A streak forgives the same day twice and nothing else.** Playing twice
- *   on day nine does not make it day ten.
+ * - **Nights are sim days, not real ones, and only add up.** Nothing here
+ *   reads the wall clock, so the count replays identically. The same night
+ *   twice counts once, and a night missed takes nothing away.
  */
 
 import { XP_BASE } from '@roomate/content';
@@ -89,64 +87,30 @@ export function addXp(progress: Progress, amount: number): ProgressChange {
   return { progress: { ...progress, xp } };
 }
 
-/* ---------------------------------------------------------------- streaks */
+/* ----------------------------------------------------------------- nights */
 
-/** Days in a row, and the best run there has been. */
-export interface Streak {
-  readonly days: number;
-  readonly best: number;
-  /** The last sim day that counted. Below zero means it has never run. */
+/** Nights the player has seen out in the flat. */
+export interface Nights {
+  readonly count: number;
+  /** The last sim day that counted. Below zero means none has. */
   readonly lastDay: number;
 }
 
-export function newStreak(): Streak {
-  return { days: 0, best: 0, lastDay: -1 };
-}
-
-export interface StreakChange {
-  readonly streak: Streak;
-  /**
-   * True when this call made the run longer.
-   *
-   * False on the day a run is lost and starts again at one, so a "+1 night"
-   * toast cannot fire on the night the player actually broke their streak.
-   */
-  readonly grew: boolean;
-  /** True when a run ended and started over, so the screen can be gentle. */
-  readonly broke: boolean;
+export function newNights(): Nights {
+  return { count: 0, lastDay: -1 };
 }
 
 /**
- * Mark today played.
+ * Mark a day seen out.
  *
  * Called once a day, from wherever the day turns over. Calling it twice on
  * the same day changes nothing, which is what makes it safe to call from a
- * screen that may mount more than once.
+ * screen that may mount more than once. A day that is not the next one, or
+ * is an earlier one because the flat began again, counts like any other.
  */
-export function touchStreak(streak: Streak, today: number): StreakChange {
-  if (today === streak.lastDay) return { streak, grew: false, broke: false };
-  if (today === streak.lastDay + 1) {
-    const days = streak.days + 1;
-    return {
-      streak: { days, best: Math.max(days, streak.best), lastDay: today },
-      grew: true,
-      broke: false,
-    };
-  }
-  // A run that existed at all and is now back to one was broken, including
-  // a run of one: the player still missed a day.
-  const broke = streak.days >= 1;
-  return {
-    streak: { days: 1, best: Math.max(1, streak.best), lastDay: today },
-    grew: !broke,
-    broke,
-  };
-}
-
-/** Whether a run is still alive on this day, or has already lapsed. */
-export function streakAlive(streak: Streak, today: number): boolean {
-  if (streak.lastDay < 0) return false;
-  return today - streak.lastDay <= 1;
+export function touchNight(nights: Nights, today: number): Nights {
+  if (today === nights.lastDay) return nights;
+  return { count: nights.count + 1, lastDay: today };
 }
 
 /* ------------------------------------------------------------------- road */

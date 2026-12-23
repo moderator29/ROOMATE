@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { cx } from '../ui/cx.ts';
 import { motionMs } from '../ui/motion.ts';
 import { beginWorld, useWorldLoad } from '../perf/worldLoad.ts';
+import { isBack } from '../platform/comeBack.ts';
 import { useDoorPhase } from '../threshold/doorPhase.ts';
 import { SceneLoading } from './SceneLoading.tsx';
 import styles from './GameReveal.module.css';
@@ -46,12 +47,21 @@ export function GameReveal({ children }: { readonly children: ReactNode }): Reac
   useEffect(() => {
     if (!opened) return;
     const timer = window.setTimeout(() => {
+      isBack();
       setDone(true);
     }, motionMs('--motion-reveal'));
     return () => {
       window.clearTimeout(timer);
     };
   }, [opened]);
+
+  /* For whoever must know the world cannot be seen yet: the camera's first look reads it. */
+  useLayoutEffect(() => {
+    useWorldLoad.setState({ veilUp: !done });
+    return () => {
+      useWorldLoad.setState({ veilUp: false });
+    };
+  }, [done]);
 
   const phase = done ? 'done' : opened ? 'revealing' : 'holding';
 

@@ -9,8 +9,8 @@ export interface IconButtonProps {
   /** What it does, for a screen reader and a long press. Always given. */
   readonly label: string;
   readonly onClick?: (() => void) | undefined;
-  /** quiet is the default: most icon buttons are not the point. */
-  readonly variant?: 'primary' | 'secondary' | 'quiet';
+  /** quiet is the default: most icon buttons are not the point. glass stands over a stage. */
+  readonly variant?: 'primary' | 'secondary' | 'quiet' | 'glass';
   /** s is 36 to the eye and still 44 to the thumb. */
   readonly size?: 's' | 'm';
   readonly disabled?: boolean;

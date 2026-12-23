@@ -28,6 +28,11 @@ export interface ComedyActor {
   readonly awake: boolean;
   /** Whether they are in the flat at all. Out at work is not in the scene. */
   readonly home: boolean;
+  /**
+   * In the middle of something they chose to do. They finish it first: a busy
+   * actor is cast in nothing, and no bit starts while every player is busy.
+   */
+  readonly busy?: boolean;
   readonly needs: Needs;
 }
 
@@ -43,6 +48,11 @@ export interface ComedyScene {
    * The caller says so; the engine does not guess.
    */
   readonly critical: boolean;
+  /**
+   * The player is still arriving (`COMEDY_TUNING.arrival`): the director does
+   * not look, and does not roll. Left out by a caller with no such moment.
+   */
+  readonly arriving?: boolean;
 }
 
 /** The sim minute since day one began. */

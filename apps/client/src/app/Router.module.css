@@ -2,7 +2,7 @@
   position: relative;
   height: 100%;
   width: 100%;
-  overflow: hidden;
+  overflow: clip;
   background: var(--c-night-deep);
 }
 
@@ -20,6 +20,14 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+}
+
+/*
+ * The game, waiting under a screen the player opened from it. Its size is
+ * kept, so its canvas is not made again when he comes back.
+ */
+.resting {
+  visibility: hidden;
 }
 
 .inForward {

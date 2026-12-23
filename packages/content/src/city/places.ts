@@ -19,6 +19,9 @@ import {
   districtPlot,
   type DistrictPlot,
 } from './riverside-layout.js';
+import { GREEN_PLAN } from '../districts/kit/theGreen.js';
+import { HOME_FLAG, LOFT_3B } from '../homes/loft-3b.js';
+import { MERIDIAN_SQUARE, QUAY_PLAN, QUAY_WALK } from '../districts/kit/towerQuay.js';
 import { HOME_PLACES } from '../homes/places.js';
 import { LANDLORD_PLACES } from '../landlord/places.js';
 
@@ -70,6 +73,8 @@ export const GROUND_FLOOR = `${HOME_BUILDING}/f0`;
 export const HOME_FLOOR = `${HOME_BUILDING}/f3`;
 export const TOP_FLOOR = `${HOME_BUILDING}/f5`;
 export const HOME_UNIT = `${HOME_FLOOR}/flat-3b`;
+/** The rebuilt home's address: the same landing. Its last part is the id every link uses. */
+export const LOFT_UNIT = `${HOME_FLOOR}/${LOFT_3B.id}`;
 /** The neighbours. Drawn, addressed, and shut — each with a reason given. */
 export const NEIGHBOUR_3A = `${HOME_FLOOR}/flat-3a`;
 export const NEIGHBOUR_3C = `${HOME_FLOOR}/flat-3c`;
@@ -262,7 +267,7 @@ export const SHOP_LOTS = {
   grocer: { x: -14.5, z: 0, width: 11.3, depth: 10.3 },
   clothingStall: { x: -41.2, z: 11.5, width: 8.8, depth: 10.3 },
   hardwareStall: { x: 14.5, z: 0, width: 11.3, depth: 10.3 },
-  showroom: { x: 45.3, z: -11.5, width: 19.3, depth: 10.3 },
+  showroom: { x: 43, z: -11.5, width: 19.3, depth: 10.3 },
   dealer: { x: 47.5, z: 0, width: 11.3, depth: 10.3 },
 } as const;
 
@@ -278,7 +283,16 @@ export const SHOP_LOTS = {
  * place drift apart again.
  */
 export const HOME_LOT = { x: -18.3, z: 11.5, width: 17.9, depth: 10.3 } as const;
-export const MARKET_LOT = { x: 43.9, z: 11.5, width: 23.3, depth: 10.3 } as const;
+
+/**
+ * Where a raccoon first stands on Market Row, however he came: on the
+ * pavement outside Number 14, a few steps along from its door so the
+ * crossing's posts are behind the lens and not in it, looking west along the shops to Fairlight
+ * Square. It looked north until 22 December, straight at the wall, and half
+ * the first picture of the district was bare road.
+ */
+export const ROW_ARRIVAL = { x: HOME_LOT.x - 3, z: HOME_LOT.z + 6.5, facing: WEST } as const;
+export const MARKET_LOT = { x: 41, z: 11.5, width: 23.3, depth: 10.3 } as const;
 
 /**
  * The rest of the city, and the next city.
@@ -330,6 +344,52 @@ const LISTED_DISTRICTS: readonly SeedPlace[] = RIVERSIDE_DISTRICTS.filter(
   (plot) => plot.status === 'listed',
 ).map(listedDistrict);
 
+/**
+ * Tower Quay, built from the district kit (`districts/kit/towerQuay.ts`). While
+ * its plot is `listed` it is one listed district like the others above; the
+ * plot turning `open` opens the district, its square and its quay walk. A
+ * journey there puts a raccoon down on Quay Street, looking at the towers.
+ */
+const TOWER_QUAY_PLOT = districtPlot('tower-quay');
+const SQUARE = QUAY_PLAN.plaza;
+const BUILT_DISTRICTS: readonly SeedPlace[] =
+  TOWER_QUAY_PLOT?.status !== 'open'
+    ? []
+    : [
+        { ...listedDistrict(TOWER_QUAY_PLOT), arrival: QUAY_PLAN.arrival, status: 'open' },
+        {
+          id: MERIDIAN_SQUARE,
+          name: 'Meridian Square',
+          line: 'Granite, a clock that is never wrong, and coffee.',
+          position: {
+            x: (SQUARE.minX + SQUARE.maxX) / 2,
+            y: 0,
+            z: (SQUARE.minZ + SQUARE.maxZ) / 2,
+          },
+          size: { width: SQUARE.maxX - SQUARE.minX, depth: SQUARE.maxZ - SQUARE.minZ },
+          /* By the tables, looking at the clock. */
+          arrival: { x: 10, z: 14, facing: -Math.PI * 0.75 },
+          status: 'open',
+        },
+        {
+          id: QUAY_WALK,
+          name: 'The Quay Walk',
+          line: 'Benches, a railing, the river and the far bank.',
+          position: { x: 8, y: 0, z: (QUAY_PLAN.quay.fromZ + QUAY_PLAN.quay.edgeZ) / 2 },
+          size: { width: 300, depth: QUAY_PLAN.quay.fromZ - QUAY_PLAN.quay.edgeZ },
+          /* At the viewer, looking over the water. */
+          arrival: { x: 0, z: -3, facing: Math.PI },
+          status: 'open',
+        },
+      ];
+
+/** The Green: open, the park and the lake (`districts/kit/theGreen.ts`). */
+const GREEN_PLOT = districtPlot('the-green');
+const OPEN_GREEN: readonly SeedPlace[] =
+  GREEN_PLOT === undefined
+    ? []
+    : [{ ...listedDistrict(GREEN_PLOT), arrival: GREEN_PLAN.arrival, status: 'open' }];
+
 /** Market Row's own plot: its size on the map is the layout's. */
 const MARKET_ROW_PLOT = districtPlot('market-row');
 /** Airport Edge's plot, for Lane 1's terminal district. */
@@ -351,6 +411,22 @@ const FLAT_ROOMS: readonly SeedPlace[] = FLAT_3B.rooms.map((room) => ({
   arrival: { x: 0, z: 0, facing: SOUTH },
   status: 'open' as const,
 }));
+
+/**
+ * The rebuilt home's row in the world, ready for the day `HOME_FLAG` is
+ * turned: the map and any link look it up by `LOFT_UNIT`.
+ */
+export const LOFT_PLACE: SeedPlace = {
+  id: LOFT_UNIT,
+  name: LOFT_3B.name,
+  line: 'Home. Five raccoons, one fire, too many books.',
+  position: { x: -LOFT_3B.width / 2, y: 0, z: -LOFT_3B.depth / 2 },
+  size: { width: LOFT_3B.width, depth: LOFT_3B.depth },
+  /* Just inside the front door, looking into the hall. */
+  arrival: { x: 1, z: 10.4, facing: EAST },
+  status: 'open',
+  venue: { kind: 'home', ref: LOFT_3B.id },
+};
 
 /**
  * Every place a player can address today. The flat slots in as a unit on the
@@ -382,9 +458,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Shops below, flats above, stalls at the end.',
     position: { x: MARKET_ROW_PLOT?.centre.x ?? 0, y: 0, z: MARKET_ROW_PLOT?.centre.z ?? 0 },
     size: { width: MARKET_ROW_PLOT?.size.width ?? 236, depth: MARKET_ROW_PLOT?.size.depth ?? 150 },
-    /* On the pavement outside Number 14's street door, where its block's own
-       arrival is: the district is arrived at home. */
-    arrival: { x: HOME_LOT.x, z: HOME_LOT.z + 7, facing: NORTH },
+    /* Outside Number 14's street door: the district is arrived at home. */
+    arrival: ROW_ARRIVAL,
     status: 'open',
     districtRef: 'market-row',
   },
@@ -394,7 +469,11 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Four streets round a courtyard nobody sweeps.',
     position: { x: HOME_LOT.x, y: 0, z: HOME_LOT.z },
     size: { width: HOME_LOT.width, depth: HOME_LOT.depth },
-    arrival: { x: 0, z: 7, facing: NORTH },
+    arrival: {
+      x: ROW_ARRIVAL.x - HOME_LOT.x,
+      z: ROW_ARRIVAL.z - HOME_LOT.z,
+      facing: ROW_ARRIVAL.facing,
+    },
     status: 'open',
   },
   {
@@ -462,6 +541,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     venue: { kind: 'home', ref: FLAT_3B.id },
   },
   ...FLAT_ROOMS,
+  /* Behind the flag: no map, search or taxi can offer the loft until it is whole. */
+  ...(HOME_FLAG.live !== 'flat' ? [LOFT_PLACE] : []),
   /*
    * The neighbours. Their doors are real, drawn on the landing, and shut.
    * `closed` is the status that lets them exist honestly: the map draws them
@@ -523,6 +604,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
    * `listed`, so the map draws them dimmed and travel never offers them.
    */
   ...LISTED_DISTRICTS,
+  ...BUILT_DISTRICTS,
+  ...OPEN_GREEN,
   {
     id: GLASSWHARF_DISTRICT,
     name: 'Glasswharf',
@@ -726,7 +809,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'A club in the old baths. Dance in the drained pool.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 26, depth: 17 },
-    arrival: { x: 1.4, z: 8.5, facing: EAST },
+    /* Its own walls do not fade: far enough in for the lens to stand inside them (`arrival.test.ts`). */
+    arrival: { x: 4, z: 9, facing: EAST },
     status: 'open',
   },
   /*
@@ -775,7 +859,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Check in, drop the bag, sit at the gate.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 44, depth: 34 },
-    arrival: { x: 7, z: 32.4, facing: NORTH },
+    /* Its own walls do not fade: far enough in for the lens to stand inside them (`arrival.test.ts`). */
+    arrival: { x: 7, z: 27.6, facing: NORTH },
     status: 'open',
   },
   {

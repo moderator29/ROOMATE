@@ -46,6 +46,13 @@ export interface StillActor {
     readonly thing: string;
     readonly seat: number;
   };
+  /**
+   * Both paws under an armful, whatever his legs do: how far ahead of him,
+   * how high off his floor and how far apart they are, metres.
+   */
+  readonly armful?: { readonly ahead: number; readonly up: number; readonly apart: number };
+  /** What he has picked up, by item id, as the game puts it on him. */
+  readonly carrying?: readonly string[];
   /** What his paw is closed on. */
   readonly held?: HandTool;
   /** Things from the wardrobe, by where they are worn. */
@@ -83,8 +90,18 @@ export interface StillSpec {
   readonly without?: readonly string[];
   /** The photographer's light: how bright the sky is shown, how thick the air, how strong the bounce on the cast. */
   readonly light?: { readonly sky?: number; readonly haze?: number; readonly fill?: number };
-  /** Under a sky rather than a room's lamps: softer reflections on the fur. */
-  readonly outdoor?: boolean;
+  /** A low sun of the photographer's own, over the hour's: which way it comes from, how strong, and round which spot. */
+  readonly sun?: {
+    /** Degrees round from the camera's side, and up from the road. */
+    readonly from: readonly [number, number];
+    readonly at: Vec3;
+    readonly power: number;
+    readonly color: string;
+    /** Metres each way that it throws shadows. */
+    readonly reach: number;
+  };
+  /** Leave out every raccoon the page itself stands there. */
+  readonly alone?: boolean;
 }
 
 /** What is standing in the scene, for aiming a shot. */
@@ -103,6 +120,8 @@ declare global {
       matte: () => string;
       /** The box round each staged raccoon as drawn, in per cent: left, top, right, bottom. */
       boxes: () => { id: string; box: readonly [number, number, number, number] }[];
+      /** Along x, metres: the hips of the first of the cast, then the ball of each foot, along x and up. */
+      feet: () => readonly number[];
       /** How far along the game's own world is; `ready` once two real frames are drawn. */
       world: () => WorldStage;
       /** Shader programs the renderer has built, and how many of the cast have arrived. */

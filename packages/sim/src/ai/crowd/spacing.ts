@@ -23,7 +23,8 @@
  */
 
 import { CROWD } from '@roomate/content';
-import { outOfBlocks, type CrowdBlock } from './ground.js';
+import { outOfBlocks, type CrowdBlock, type CrowdWay } from './ground.js';
+import { shortOfWalls } from './pavement.js';
 import { buildGrid, forEachNear } from './grid.js';
 import type { CrowdPerson } from './crowd.js';
 
@@ -85,6 +86,8 @@ function moving(person: CrowdPerson): boolean {
 interface Body {
   x: number;
   z: number;
+  /** Where they would be with nobody near: no push takes them from there through a wall. */
+  readonly plan: { readonly x: number; readonly z: number };
   readonly fixed: boolean;
   readonly hold: number;
   /**
@@ -95,12 +98,16 @@ interface Body {
   readonly hash: number;
 }
 
-function bodiesOf(people: readonly CrowdPerson[]): Body[] {
-  return people.map((person) => {
+function bodiesOf(
+  people: readonly CrowdPerson[],
+  planned: readonly CrowdPerson[] = people,
+): Body[] {
+  return people.map((person, i) => {
     const fixed = isFixed(person);
     return {
       x: person.x,
       z: person.z,
+      plan: planned[i] ?? person,
       fixed,
       hold: holdOf(person),
       /* A queue is a formation already spaced by `CROWD.queue`; pushed to the full gap it buckles into a knot. */
@@ -146,7 +153,7 @@ function separate(
   moved: boolean[],
   even = false,
 ): boolean {
-  const { minGapMetres, passingGapMetres, partSkewRadians } = CROWD.spacing;
+  const { minGapMetres, passingGapMetres, partSkewRadians, settledMetres } = CROWD.spacing;
   const grid = buildGrid(bodies, minGapMetres);
   let touched = false;
   for (let i = 0; i < bodies.length; i += 1) {
@@ -161,7 +168,8 @@ function separate(
       let dz = b.z - a.z;
       const d2 = dx * dx + dz * dz;
       const gap = a.loose || b.loose ? passingGapMetres : minGapMetres;
-      if (d2 >= gap * gap) return;
+      const enough = gap - settledMetres;
+      if (d2 >= enough * enough) return;
       touched = true;
       const d = Math.sqrt(d2);
       if (d < 1e-4) {
@@ -201,15 +209,22 @@ function separate(
   return touched;
 }
 
-/** Steps anybody a push has moved back out of the stalls. Nobody else can have walked into one. */
+/** What nobody may be pushed into: the stalls and counters, and the buildings the pavements go round. */
+interface Solid {
+  readonly blocks: readonly CrowdBlock[] | undefined;
+  readonly ways: readonly CrowdWay[];
+}
+
+/** Steps anybody a push has moved back out of the stalls and the walls. Nobody else can have walked into one. */
 function clearBlocks(
   bodies: Body[],
-  moved: boolean[],
-  blocks: readonly CrowdBlock[] | undefined,
+  moved: boolean[] | null,
+  { blocks, ways }: Solid,
+  staffedOnly = false,
 ): void {
   bodies.forEach((body, i) => {
-    if (!moved[i] || body.fixed) return;
-    const clear = outOfBlocks(blocks, body.x, body.z);
+    if ((moved !== null && !moved[i]) || body.fixed) return;
+    const clear = shortOfWalls(ways, body.plan, outOfBlocks(blocks, body.x, body.z, staffedOnly));
     body.x = clear.x;
     body.z = clear.z;
   });
@@ -219,17 +234,12 @@ function clearBlocks(
  * Rounds of separating and clearing the stalls, until nobody is too close
  * or the rounds run out. A quiet street pays for one.
  */
-function settle(
-  bodies: Body[],
-  blocks: readonly CrowdBlock[] | undefined,
-  skew: boolean,
-  passes: number,
-): void {
+function settle(bodies: Body[], solid: Solid, skew: boolean, passes: number): void {
   let active: boolean[] | null = null;
   for (let pass = 0; pass < passes; pass += 1) {
     const moved = bodies.map(() => false);
     const touched = separate(bodies, skew, active, moved);
-    clearBlocks(bodies, moved, blocks);
+    clearBlocks(bodies, moved, solid);
     if (!touched) break;
     active = moved;
   }
@@ -238,10 +248,11 @@ function settle(
 export function spaceOut(
   people: readonly CrowdPerson[],
   blocks: readonly CrowdBlock[] | undefined,
+  ways: readonly CrowdWay[] = [],
 ): CrowdPerson[] {
   const { preferencePasses, knotMetres, idleTurnRadians } = CROWD.spacing;
   const bodies = bodiesOf(people);
-  settle(bodies, blocks, true, preferencePasses);
+  settle(bodies, { blocks, ways }, true, preferencePasses);
 
   /* Knots and loners: who is standing about, and which way they look. */
   const knot2 = knotMetres * knotMetres;
@@ -294,6 +305,7 @@ export function easeSpread(
   previous: Readonly<Record<string, SpreadOffset>>,
   dtSeconds: number,
   blocks?: readonly CrowdBlock[],
+  ways: readonly CrowdWay[] = [],
 ): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
   const most = CROWD.spacing.easeMetresPerSecond * Math.max(0, dtSeconds);
   const spread: Record<string, SpreadOffset> = {};
@@ -312,7 +324,7 @@ export function easeSpread(
     if (offset.x !== 0 || offset.z !== 0) spread[person.id] = offset;
     return { ...person, x: plan.x + offset.x, z: plan.z + offset.z };
   });
-  return keepApart(people, planned, spread, blocks);
+  return keepApart(people, planned, spread, { blocks, ways });
 }
 
 /**
@@ -339,10 +351,10 @@ function keepApart(
   people: readonly CrowdPerson[],
   planned: readonly CrowdPerson[],
   spread: Record<string, SpreadOffset>,
-  blocks: readonly CrowdBlock[] | undefined,
+  solid: Solid,
 ): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
-  const bodies = bodiesOf(people);
-  settle(bodies, blocks, false, CROWD.spacing.passes);
+  const bodies = bodiesOf(people, planned);
+  settle(bodies, solid, false, CROWD.spacing.passes);
   /*
    * Separation has the last word over the stalls, not the other way round.
    * Clearing a block afterwards can put two people back on the same metre
@@ -350,11 +362,17 @@ function keepApart(
    * smaller lie than two heads in the same place. A few rounds, because a
    * push in a knot of three can close another gap; each stops the moment
    * nobody is too close.
+   *
+   * The staff side of a shop counter is the exception: nobody may be left
+   * there, so those are cleared between the rounds and the gap is found
+   * along the front.
    */
+  clearBlocks(bodies, null, solid, true);
   let active: boolean[] | null = null;
   for (let pass = 0; pass < CROWD.spacing.settlePasses; pass += 1) {
     const moved = bodies.map(() => false);
     if (!separate(bodies, false, active, moved, true)) break;
+    clearBlocks(bodies, moved, solid, true);
     active = moved;
   }
   const out = people.map((person, i) => {

@@ -20,7 +20,6 @@ import {
   crownSvg,
   iconSvg,
   loaderSvg,
-  ogSvg,
   wordmarkMonoSvg,
   wordmarkSvg,
 } from './brand.ts';
@@ -44,7 +43,6 @@ const SVGS: ReadonlyArray<readonly [string, string]> = [
   ['coin.svg', coinSvg()],
   ['coin-stack.svg', coinStackSvg()],
   ['coin-plus.svg', coinPlusSvg()],
-  ['og.svg', ogSvg()],
 ];
 
 interface PngJob {
@@ -60,7 +58,6 @@ const PNGS: readonly PngJob[] = [
   { svg: ICON_MASKABLE, out: join(PUBLIC, 'icon-512-maskable.png'), width: 512 },
   { svg: ICON_ANY, out: join(PUBLIC, 'apple-touch-icon.png'), width: 180 },
   { svg: ICON_ANY, out: join(PUBLIC, 'favicon.png'), width: 32 },
-  { svg: ogSvg(), out: join(PUBLIC, 'og.png'), width: 1200, height: 630 },
   { svg: coinSvg(), out: join(BRAND, 'coin-32.png'), width: 32 },
   { svg: coinSvg(), out: join(BRAND, 'coin-64.png'), width: 64 },
   { svg: coinStackSvg(), out: join(BRAND, 'coin-stack-32.png'), width: 32 },

@@ -87,11 +87,11 @@ describe('object names', () => {
  */
 describe('the object subtitle under an action name', () => {
   it('drops the name when the tag already says it', () => {
-    expect(objectSubtitle('Slippers On', 'slippers')).toBeUndefined();
+    expect(objectSubtitle('Slippers on', 'slippers')).toBeUndefined();
   });
 
   it('keeps the name when the tag does not say it', () => {
-    expect(objectSubtitle('Wash Dishes', 'sink')).toBe('the sink');
+    expect(objectSubtitle('Wash dishes', 'sink')).toBe('the sink');
   });
 
   it('ignores the article in front of the name', () => {

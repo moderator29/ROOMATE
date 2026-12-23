@@ -24,6 +24,7 @@
  * from +Z.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
 
@@ -105,7 +106,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       to: [WIDTH, DEPTH],
       kind: 'exterior',
       thickness: 0.2,
-      openings: [{ at: TERN_12A_DOOR.x, width: 1 }],
+      openings: [{ at: TERN_12A_DOOR.x, width: DOORWAY_M.front }],
     },
     { id: 'east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
     /*
@@ -119,7 +120,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       to: [1.6, 4],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 3.5, width: 0.85 }],
+      openings: [{ at: 3.38, width: DOORWAY_M.inner }],
     },
     {
       id: 'shower-wall',
@@ -127,7 +128,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       to: [1.6, DEPTH],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.9, width: 0.8 }],
+      openings: [{ at: 1.78, width: DOORWAY_M.inner }],
     },
     { id: 'balcony-shower', from: [0, 4], to: [1.6, 4], kind: 'partition', thickness: 0.12 },
     /* A fin wall between the kitchen run and the bed, making the bed a nook. */
@@ -224,8 +225,8 @@ export const TERN_HOUSE_12A: InteriorDef = {
       kind: 'glazing',
       room: 'living',
       x: 1.6,
-      z: 2.0,
-      width: 2.0,
+      z: 1.9,
+      width: 1.76,
       depth: 0.12,
       height: 2.35,
       elevation: MOUNT.glazing,
@@ -470,7 +471,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
         { x: 3.99, z: 4.15, surfaceY: 0.43, facing: 270, pose: 'sit' },
         { x: 3.99, z: 5.05, surfaceY: 0.43, facing: 270, pose: 'sit' },
         // The nap, head on the far arm, as `KIND_POINTS.sofa` lays it.
-        { x: 3.99, z: 5.4, surfaceY: 0.43, facing: 180, pose: 'lie' },
+        { x: 3.99, z: 5.4, surfaceY: 0.43, facing: 180, pose: 'lie', pillowM: 0.19 },
       ],
     },
     {
@@ -541,8 +542,8 @@ export const TERN_HOUSE_12A: InteriorDef = {
       kind: 'tv-stand',
       room: 'living',
       x: 1.86,
-      z: 4.75,
-      width: 1.4,
+      z: 4.58,
+      width: 1.2,
       depth: 0.36,
       height: MOUNT.tvStand,
       rotation: 90,
@@ -553,7 +554,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       kind: 'tv',
       room: 'living',
       x: 1.9,
-      z: 4.75,
+      z: 4.58,
       width: 1.05,
       depth: 0.08,
       height: 0.62,
@@ -568,8 +569,8 @@ export const TERN_HOUSE_12A: InteriorDef = {
       kind: 'books',
       room: 'living',
       x: 1.88,
-      z: 4.2,
-      width: 0.28,
+      z: 4.14,
+      width: 0.2,
       depth: 0.2,
       height: 0.16,
       elevation: MOUNT.tvStand,
@@ -581,7 +582,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       kind: 'picture',
       room: 'living',
       x: 1.68,
-      z: 4.75,
+      z: 4.58,
       width: 0.62,
       depth: 0.04,
       height: 0.42,
@@ -592,12 +593,13 @@ export const TERN_HOUSE_12A: InteriorDef = {
     {
       id: 'fig',
       kind: 'potted-tree',
+      kit: 'kit/living/plant-money-tree',
       room: 'living',
       x: 2.0,
-      z: 2.8,
-      width: 0.45,
-      depth: 0.45,
-      height: 1.8,
+      z: 2.45,
+      width: 0.69,
+      depth: 0.6,
+      height: 1.5,
       rotation: 0,
       solid: true,
     },
@@ -643,7 +645,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       solid: true,
       verbs: ['use'],
       interactAt: { x: 6.25, z: 2.65, facing: 180 },
-      restAt: [{ x: 6.25, z: 0.53, surfaceY: 0.56, facing: 0, pose: 'lie' }],
+      restAt: [{ x: 6.25, z: 0.53, surfaceY: 0.56, facing: 0, pose: 'lie', pillowM: 0.13 }],
     },
     {
       id: 'bedside-west',
@@ -745,7 +747,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       x: TERN_12A_DOOR.x,
       z: 6.32,
       width: 0.1,
-      depth: 1,
+      depth: DOORWAY_M.frontLeaf,
       height: 2.1,
       rotation: 90,
       solid: true,
@@ -917,8 +919,8 @@ export const TERN_HOUSE_12A: InteriorDef = {
       kind: 'curtains',
       room: 'living',
       x: 1.7,
-      z: 2.0,
-      width: 2.6,
+      z: 1.75,
+      width: 2.06,
       depth: 0.1,
       height: 2.6,
       elevation: 0.05,

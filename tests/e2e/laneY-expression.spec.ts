@@ -16,6 +16,8 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { walkLeg } from './helpers/walk.ts';
+import { openPair } from './helpers/pair.ts';
+import { openVerbs } from './helpers/verbs.ts';
 
 const OUT = 'docs/screens/expression';
 const GALLERY = '/src/ui/gallery/index.html';
@@ -138,11 +140,13 @@ test('the chips stand beside the pair, and one of them is answered', async ({ pa
   ];
 
   const hello = page.getByTestId('pair-chip-greet');
-  const shown = async (): Promise<boolean> =>
-    hello
+  const shown = async (): Promise<boolean> => {
+    await openPair(page);
+    return hello
       .first()
       .isVisible()
       .catch(() => false);
+  };
 
   let tall = 0;
   let framed = false;
@@ -328,7 +332,7 @@ test('an open fridge throws light on the kitchen floor', async ({ page }) => {
   const chore = page.locator('[data-testid="verb-sheet"] button', { hasText: 'Bin The Ancient' });
   let offered = false;
   for (let attempt = 0; attempt < 3 && !offered; attempt += 1) {
-    await page.getByTestId('action-button').dispatchEvent('click');
+    await openVerbs(page);
     await page.waitForTimeout(700);
     offered = (await chore.count()) > 0;
     if (!offered) {

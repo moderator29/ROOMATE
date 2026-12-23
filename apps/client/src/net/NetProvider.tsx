@@ -12,6 +12,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { CharacterId } from '@roomate/shared';
 import type { MoverState } from '@roomate/sim';
 import { useCounterOrder } from '../state/counterOrder.ts';
+import { useGiftPress } from '../state/giftPress.ts';
+import { plugTills, unplugTills } from './tills.ts';
 import { useComedy } from '../state/comedy.ts';
 import type {
   EmoteMark,
@@ -30,6 +32,7 @@ import { HouseConnection, openHouse, type NetPlayer, type OpenHouse } from './co
 import { SnapshotBuffer } from './snapshots.ts';
 import type { PendingInput } from './reconcile.ts';
 import { useNetStore } from './store.ts';
+import { seatDesk, type SeatLine } from './seatDesk.ts';
 import { rememberRoomInUrl } from './config.ts';
 import { forgetChat, hearLine, hearVoice } from '../hud/chat/feed.ts';
 import { usePhoneBook } from '../state/phoneBook.ts';
@@ -75,6 +78,9 @@ export interface NetSender {
   readonly sendPose: (intent: PoseIntent) => void;
   /** Coin to the raccoon in front of you, through the server's purse. */
   readonly sendCoin: (intent: { requestId: string; to: string; amountMinor: number }) => void;
+  /** A seat in a public room, from the server that keeps them. */
+  readonly claim: SeatLine['claim'];
+  readonly release: SeatLine['release'];
 }
 
 export interface NetHandle {
@@ -201,10 +207,7 @@ export function NetProvider({
       onStatus: (status, failure) => {
         if (live.current !== connection) return;
         if (failure?.kind === 'roomNotFound') joined.current = null;
-        // The counters order through the room only while there is one to answer.
-        useCounterOrder
-          .getState()
-          .setSender(status === 'connected' ? (intent) => connection.orderAtCounter(intent) : null);
+        plugTills(connection, { status, area });
         // A bit waiting on this player is answered through the room while there is one.
         useComedy
           .getState()
@@ -266,6 +269,7 @@ export function NetProvider({
         const state = useNetStore.getState();
         state.setRoom(view.code, selfId);
         state.setFridgeOpen(view.fridge.open);
+        state.setHolds(view.holds);
         state.setRoommates(
           view.players.map((player: NetPlayer) => ({
             sessionId: player.sessionId,
@@ -290,6 +294,9 @@ export function NetProvider({
       onSimEvent: (event) => {
         if (live.current !== connection) return;
         for (const listener of listeners.current) listener(event);
+        if (event.kind === 'gift' && event.from === connection.sessionId) {
+          useGiftPress.getState().answered();
+        }
       },
       onPing: (ms) => {
         if (live.current !== connection) return;
@@ -298,6 +305,7 @@ export function NetProvider({
       onSocialRefused: (refused) => {
         if (live.current !== connection) return;
         useNetStore.getState().setRefused(refused);
+        if (refused.of === 'gift') useGiftPress.getState().answered();
       },
       onChat: (line) => {
         if (live.current !== connection) return;
@@ -314,6 +322,14 @@ export function NetProvider({
       onIceServers: (servers) => {
         if (live.current !== connection) return;
         liveSignals.setIceServers(servers);
+      },
+      onClaimResult: (result) => {
+        if (live.current !== connection) return;
+        seatDesk.answered(result);
+      },
+      onHoldEnded: (ended) => {
+        if (live.current !== connection) return;
+        seatDesk.ended(ended);
       },
       onCoinResult: (result) => {
         if (live.current !== connection) return;
@@ -448,7 +464,7 @@ export function NetProvider({
       // Each mount owns its own connection, so React's development
       // double-mount can never close the one that is actually playing.
       if (live.current === connection) live.current = null;
-      useCounterOrder.getState().setSender(null);
+      unplugTills();
       ticketWire.plug(null);
       remotes.current.clear();
       pending.current = [];
@@ -471,7 +487,9 @@ export function NetProvider({
         sendInteract: (objectId, verb) => live.current?.sendInteract(objectId, verb),
         sendEmote: (mark) => live.current?.sendEmote(mark),
         sendSay: (phraseId) => live.current?.sendSay(phraseId),
-        sendGift: (to, giftId) => live.current?.sendGift(to, giftId),
+        sendGift: (to, giftId) => {
+          useGiftPress.getState().press(to, giftId);
+        },
         sendReach: (openTo) => live.current?.sendReach(openTo),
         sendReport: (about, reasonId) => live.current?.sendReport(about, reasonId),
         sendChat: (text) => live.current?.sendChat(text),
@@ -490,6 +508,8 @@ export function NetProvider({
         sendRtcSignal: (signal) => live.current?.sendRtcSignal(signal),
         sendPose: (intent) => live.current?.sendPose(intent),
         sendCoin: (intent) => live.current?.sendCoin(intent),
+        claim: (intent) => live.current?.claim(intent),
+        release: () => live.current?.release(),
       },
       authoritative,
       pending,

@@ -1,28 +1,17 @@
 /**
- * A character standing between the camera and the player is faded, and
- * nobody else is.
+ * Whether a body is drawn: always whole, unless the lens is inside it.
  *
- * The founder's photos of 14 December showed the raccoons nearest the
- * camera broken into heavy dots: every character within five metres of the
- * lens was alpha-hashed out, whether or not it hid anything. Now the test
- * is occlusion, not distance: a body fades while its chest is near the line
- * from the camera to the player, and the fade is a plain blend to a ghost,
- * so it reads as a deliberate see-through rather than broken rendering. A
- * body with the lens inside it is not drawn at all.
+ * The world is solid (23 December 2026). Nobody is faded or taken out of the
+ * picture for standing between the lens and the player: the follow camera
+ * goes round them (`camera/followLens.ts`).
  *
- * The flat's furniture has its own cutaway tube (`props/materials.ts`);
- * this is the same line, read for characters.
- *
- * 16 December: the founder's Film 2 stills showed a raccoon close to a film
- * camera gone half see-through, the one behind him showing through: two
- * bodies blended into a ghost. A fade is for the player's own camera, which
- * swings where it must and can end up behind somebody. A director's camera
- * is placed on purpose, so with no play camera running (`registerPlayCamera`),
- * or with a film's camera over it (`registerDirectorCamera`), every body is drawn solid, and keeping a lens out of a body is the framer's
- * job.
+ * 16 December: a director's camera is placed on purpose, so with no play
+ * camera running (`registerPlayCamera`), or with a film's camera over it
+ * (`registerDirectorCamera`), the distance is smaller still, and keeping a
+ * lens out of a body is the framer's job.
  */
 
-import { Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { Mesh, MeshStandardMaterial, type Material, type Object3D } from 'three';
 import { NEAR_FADE } from '@roomate/content';
 
 /** Live play cameras (the game's third-person `CameraRig`) and directors' cameras (a film's shot). */
@@ -56,25 +45,10 @@ export function playCameraLive(): boolean {
   return cameras.play > 0 && cameras.director === 0;
 }
 
-/**
- * How solid a body is drawn, 0 to 1. Under a play camera, a body that may
- * fade takes the less solid of being in the way (`occlusionFade`) and being
- * behind a thumb (`cornerFade`); the player, a film's actor and a sleeper
- * never fade. Under any other camera a body is all or nothing: solid, or not
- * drawn while the lens is inside him (`NEAR_FADE.directorInsideM` from his
- * chest), never a half-alpha ghost. `fromCameraM` is his chest's distance
- * from the lens.
- */
-export function solidity(
-  fadeable: boolean,
-  playCamera: boolean,
-  fromCameraM: number,
-  occlusion: () => number,
-  corner: () => number,
-): number {
-  if (!playCamera) return fromCameraM < NEAR_FADE.directorInsideM ? 0 : 1;
-  if (!fadeable) return 1;
-  return Math.min(occlusion(), corner());
+/** 1 for a body that is drawn and 0 for one the lens is inside, by how far his chest is from it. */
+export function solidity(playCamera: boolean, fromCameraM: number): 0 | 1 {
+  const { insideM, directorInsideM } = NEAR_FADE;
+  return fromCameraM < (playCamera ? insideM : directorInsideM) ? 0 : 1;
 }
 
 /**
@@ -100,60 +74,8 @@ export function ownMaterials(root: Object3D): readonly MeshStandardMaterial[] {
   return mine;
 }
 
-interface Point3 {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-}
-
-/**
- * How solid a body with its chest at `chest` should be, 0 to 1, with the
- * camera at `camera` looking at the player's chest `player`. Null `player`
- * (no player in the scene) leaves everybody solid unless the lens is in them.
- */
-export function occlusionFade(camera: Point3, chest: Point3, player: Point3 | null): number {
-  const toChest = Math.hypot(chest.x - camera.x, chest.y - camera.y, chest.z - camera.z);
-  if (toChest < NEAR_FADE.insideM) return 0;
-  if (player === null) return 1;
-  const lx = player.x - camera.x;
-  const ly = player.y - camera.y;
-  const lz = player.z - camera.z;
-  const length2 = lx * lx + ly * ly + lz * lz;
-  if (length2 < 1e-6) return 1;
-  const besideX = chest.x - player.x;
-  const besideY = chest.y - player.y;
-  const besideZ = chest.z - player.z;
-  if (Math.hypot(besideX, besideY, besideZ) < NEAR_FADE.besidePlayerM) return 1;
-  const t =
-    ((chest.x - camera.x) * lx + (chest.y - camera.y) * ly + (chest.z - camera.z) * lz) / length2;
-  /* Behind the camera, or past the player: not in the way. */
-  if (t <= 0 || t >= 1) return 1;
-  const off = Math.hypot(
-    camera.x + lx * t - chest.x,
-    camera.y + ly * t - chest.y,
-    camera.z + lz * t - chest.z,
-  );
-  return off < NEAR_FADE.occludeRadius ? NEAR_FADE.occludedOpacity : 1;
-}
-
-/**
- * How solid a body should be for the thumbs: faded when it is near the
- * camera and drawn in a bottom corner of the screen, where the stick and
- * the action keys are. `ndc` is its chest on screen, -1 to 1 with y up.
- */
-export function cornerFade(
-  ndc: { readonly x: number; readonly y: number },
-  distanceM: number,
-  thumbsOnGlass = true,
-): number {
-  /* With the buttons put away there is no thumb in the corner to keep clear. */
-  if (!thumbsOnGlass || distanceM > NEAR_FADE.cornerNearM) return 1;
-  const inCorner = Math.abs(ndc.x) > NEAR_FADE.cornerX && ndc.y < NEAR_FADE.cornerY;
-  return inCorner ? NEAR_FADE.cornerOpacity : 1;
-}
-
 /** Puts an opacity on a body's materials, blending only while it is see-through. */
-export function applyFade(materials: readonly MeshStandardMaterial[], opacity: number): void {
+export function applyFade(materials: readonly Material[], opacity: number): void {
   const blended = opacity < 0.995;
   for (const material of materials) {
     material.opacity = opacity;

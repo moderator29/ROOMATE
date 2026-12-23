@@ -10,13 +10,19 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import type { Group, Texture } from 'three';
+import { useFrame, useThree, type RootState } from '@react-three/fiber';
+import type { Camera, Group, Mesh, Object3D, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
+import { fromShare, shareLeft } from '../perf/arrivalShare.ts';
+import { buildSome, type Build } from '../perf/buildInTurn.ts';
 import { sendSome, texturesUnder } from '../perf/sendTextures.ts';
+import { startSome } from '../perf/startShaders.ts';
 import { perfStats } from '../perf/stats.ts';
+import { worldPending } from '../perf/worldLoad.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
+import { lastTouches } from '../render/lastTouches.ts';
 import { drawWith, seeThrough, wear, type Swap } from './arriveSwap.ts';
+import { inView } from './inView.ts';
 
 export interface ModelBoundaryProps {
   /** What is loading, for the one dev warning if it fails. */
@@ -29,8 +35,21 @@ export interface ModelBoundaryProps {
   /**
    * Whether a late arrival fades in. Off for a boundary around a whole room:
    * fading every material in a flat at once costs more than the pop it hides.
+   * `'once open'` is for what the door waits for: it is simply there when the
+   * door opens, and fades in only if the door had to open without it.
    */
-  readonly fade?: boolean;
+  readonly fade?: boolean | 'once open';
+  /** Asked for after the scene is up: it fades in even when its file is already here. */
+  readonly late?: boolean;
+  /**
+   * Whether he would see this come. A late piece he would not is simply there,
+   * with no fade to build. Left out, whatever is in the picture is seen.
+   */
+  readonly inSight?: ((camera: Camera) => boolean) | undefined;
+  /** It waits, ready, until he would not see it come, and never fades in. */
+  readonly unseen?: boolean;
+  /** Called once the model can be seen, however late it came; never, if it does not come. */
+  readonly onShown?: (() => void) | undefined;
 }
 
 /**
@@ -52,8 +71,12 @@ export function ModelBoundary({
   fallback = null,
   broken = null,
   fade = true,
+  late = false,
+  inSight,
+  unseen = false,
+  onShown,
 }: ModelBoundaryProps): React.JSX.Element {
-  const waited = useRef(false);
+  const waited = useRef(late);
   return (
     <Catch name={name} broken={broken}>
       <Suspense
@@ -64,7 +87,20 @@ export function ModelBoundary({
           </>
         }
       >
-        {fade ? <ArriveFade waited={waited}>{children}</ArriveFade> : children}
+        {fade === false ? (
+          children
+        ) : (
+          <ArriveFade
+            waited={waited}
+            onlyOnceOpen={fade === 'once open'}
+            late={late}
+            inSight={inSight}
+            unseen={unseen}
+            onShown={onShown}
+          >
+            {children}
+          </ArriveFade>
+        )}
       </Suspense>
     </Catch>
   );
@@ -136,11 +172,26 @@ function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Where a late model is: just here, having its shaders built, its pictures sent, or fading up. */
+interface Asking {
+  readonly at: 'asking';
+  readonly queue: Build[];
+  readonly asked: Promise<void>[];
+  swaps: readonly Swap[];
+  /** Whether he was in the picture, or near it, and so has a fade to be built. */
+  readonly seen: boolean;
+}
+
+/** Where a late model is: just here, its shaders being asked for, being built, its pictures sent, or fading up. */
 type Arrival =
   | { readonly at: 'landed' }
+  | Asking
   | { readonly at: 'compiling' }
-  | { readonly at: 'sending'; readonly queue: Texture[]; readonly swaps: readonly Swap[] }
+  | {
+      readonly at: 'sending';
+      readonly queue: Texture[];
+      readonly swaps: readonly Swap[];
+      readonly seen: boolean;
+    }
   | { readonly at: 'fading'; faded: number; readonly swaps: readonly Swap[] };
 
 /**
@@ -164,20 +215,32 @@ export const ShownAtOnce = createContext(false);
  */
 function ArriveFade({
   waited,
+  onlyOnceOpen,
+  late,
+  inSight,
+  unseen,
+  onShown,
   children,
 }: {
   readonly waited: RefObject<boolean>;
+  readonly onlyOnceOpen: boolean;
+  readonly late: boolean;
+  readonly inSight: ((camera: Camera) => boolean) | undefined;
+  readonly unseen: boolean;
+  readonly onShown: (() => void) | undefined;
   readonly children: ReactNode;
 }): React.JSX.Element {
   const filmed = useContext(ShownAtOnce);
   const get = useThree((state) => state.get);
   const group = useRef<Group>(null);
   const arrival = useRef<Arrival | null>(null);
+  const shown = useRef(onShown);
   const stopFading = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
     const root = group.current;
     if (filmed || !waited.current || root === null) return;
+    if (onlyOnceOpen && worldPending()) return;
     /*
      * Nor on a page whose clock is stepped by hand: no shader is ready between
      * its frames. Asked once, as he lands: a tab put away stops its clock too,
@@ -191,7 +254,7 @@ function ArriveFade({
       arrival.current = null;
       root.visible = true;
     };
-  }, [waited, filmed, get]);
+  }, [waited, onlyOnceOpen, filmed, get]);
 
   /*
    * After the model's own effects, which is where a raccoon is given his own
@@ -200,39 +263,96 @@ function ArriveFade({
    */
   useEffect(() => {
     if (group.current?.visible === false) arrival.current = { at: 'landed' };
+    else shown.current?.();
   }, [waited, filmed, get]);
+
+  const seesIt = (root: Object3D, camera: Camera): boolean =>
+    inSight === undefined ? inView(root, camera) : inSight(camera);
+
+  /** The next piece of getting him ready to be seen. */
+  function arrive(root: Object3D, by: Pick<RootState, 'gl' | 'camera' | 'scene'>, hurry: boolean) {
+    const { gl, camera, scene } = by;
+    let now = arrival.current;
+
+    if (now?.at === 'landed') {
+      /* Before the copies are made, which copy what it did. */
+      lastTouches(scene, root);
+      const queue: Build[] = [];
+      root.traverse((object) => {
+        if ((object as Partial<Mesh>).material !== undefined)
+          queue.push(() => compileQuietly(gl, object, camera, scene, perfStats.postPasses > 0));
+      });
+      /* A fade is a second shader for everything he wears: not for a plant nobody is looking at. */
+      const seen = !unseen && (!late || seesIt(root, camera));
+      now = { at: 'asking', queue, asked: [], swaps: [], seen };
+      if (seen) toFade(root, by, now);
+      arrival.current = now;
+    }
+
+    if (now?.at === 'asking') {
+      const { swaps, seen } = now;
+      if (!buildSome(now.queue, now.asked, performance.now(), hurry)) return;
+      const compiling: Arrival = { at: 'compiling' };
+      arrival.current = compiling;
+      const send = (): void => {
+        /* Gone, or landed again, while the shaders were building. */
+        if (arrival.current !== compiling) return;
+        arrival.current = { at: 'sending', queue: texturesUnder(root), swaps, seen };
+      };
+      /* A build that fails is shown anyway: the draw reports it as it always has. */
+      Promise.allSettled(now.asked).then(send, send);
+      return;
+    }
+
+    if (now?.at !== 'sending') return;
+    const at = performance.now();
+    if (!startSome(gl, at) || !sendSome(gl, now.queue, at, hurry)) return;
+    if (unseen && seesIt(root, camera)) return;
+    if (!unseen && !now.seen && seesIt(root, camera)) {
+      /* Somebody turned round meanwhile: he fades up after all. */
+      const again: Asking = { at: 'asking', queue: [], asked: [], swaps: [], seen: true };
+      toFade(root, by, again);
+      arrival.current = again;
+      return;
+    }
+    root.visible = true;
+    shown.current?.();
+    arrival.current = now.swaps.length === 0 ? null : { at: 'fading', faded: 0, swaps: now.swaps };
+  }
+
+  /** Makes the copies he fades in on, and asks for their shaders too. */
+  function toFade(
+    root: Object3D,
+    { gl, camera, scene }: Pick<RootState, 'gl' | 'camera' | 'scene'>,
+    asking: Asking,
+  ) {
+    if (reducedMotion()) return;
+    const swaps = seeThrough(root);
+    if (swaps.length === 0) return;
+    stopFading.current = drawWith(scene, swaps);
+    asking.swaps = swaps;
+    for (const swap of swaps) {
+      asking.queue.push(() => {
+        const takeOff = wear([swap]);
+        const built = compileQuietly(gl, swap.mesh, camera, scene, perfStats.postPasses > 0);
+        takeOff();
+        return built;
+      });
+    }
+  }
 
   useFrame(({ gl, camera, scene }, delta) => {
     const now = arrival.current;
     const root = group.current;
     if (now === null || root === null || now.at === 'compiling') return;
 
-    if (now.at === 'landed') {
-      const compiling: Arrival = { at: 'compiling' };
-      arrival.current = compiling;
-      const build = (): Promise<void> =>
-        compileQuietly(gl, root, camera, scene, perfStats.postPasses > 0);
-      const solid = build();
-      const swaps = reducedMotion() ? [] : seeThrough(root);
-      const takeOff = wear(swaps);
-      const clear = swaps.length === 0 ? null : build();
-      takeOff();
-      if (swaps.length > 0) stopFading.current = drawWith(scene, swaps);
-      const send = (): void => {
-        /* Gone, or landed again, while the shaders were building. */
-        if (arrival.current !== compiling) return;
-        arrival.current = { at: 'sending', queue: texturesUnder(root), swaps };
-      };
-      /* A build that fails is shown anyway: the draw reports it as it always has. */
-      Promise.all([solid, clear]).then(send, send);
-      return;
-    }
-
-    if (now.at === 'sending') {
-      if (!sendSome(gl, now.queue, performance.now())) return;
-      root.visible = true;
-      arrival.current =
-        now.swaps.length === 0 ? null : { at: 'fading', faded: 0, swaps: now.swaps };
+    /* Behind the door there is no frame to hold up; in front of it all arrivals share one. */
+    const hurry = worldPending();
+    if (now.at !== 'fading') {
+      if (!hurry && !shareLeft(gl.info.render.frame)) return;
+      fromShare(() => {
+        arrive(root, { gl, camera, scene }, hurry);
+      });
       return;
     }
 

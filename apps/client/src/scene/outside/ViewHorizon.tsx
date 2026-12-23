@@ -14,13 +14,28 @@
  * true from every window. One draw call, no lights, no fog.
  */
 
-import { useEffect, useMemo } from 'react';
-import { BackSide, CanvasTexture, Color, RepeatWrapping, SRGBColorSpace } from 'three';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  BackSide,
+  CanvasTexture,
+  Color,
+  MirroredRepeatWrapping,
+  RepeatWrapping,
+  SRGBColorSpace,
+  type Texture,
+  TextureLoader,
+} from 'three';
 import type { ViewSky } from '@roomate/content';
+import { fillingComing } from '../../perf/worldLoad.ts';
 import type { PlanBounds } from '../surround.ts';
 
 /** Metres out to the painted horizon, and how tall the band is. */
-const RADIUS = 110;
+/*
+ * Inside the indoor camera's far plane (100 m, `HouseScene`) from anywhere in
+ * a home: at 110 m the horizon was cut away whenever the camera stood in the
+ * room, and the windows looked out on the flat background colour.
+ */
+const RADIUS = 84;
 const HEIGHT = 160;
 /** The eye height the horizon is painted at, above the room's floor. */
 const EYE = 1.6;
@@ -104,7 +119,7 @@ function cloud(
   }
 }
 
-function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
+function paint(sky: ViewSky, glow: string, high: boolean, skyOnly: boolean): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -139,6 +154,27 @@ function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
       cloud(g, cx, cy, size, c);
     }
   }
+  if (!skyOnly) roofs(g, sky, glow, high, horizon);
+  else {
+    g.fillStyle = mix(sky.horizon, sky.skyline, 0.35);
+    g.fillRect(0, horizon, W, H - horizon);
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.repeat.set(REPEATS, 1);
+  return texture;
+}
+
+/** The town cut against the sky, for a view with no picture of its own. */
+function roofs(
+  g: CanvasRenderingContext2D,
+  sky: ViewSky,
+  glow: string,
+  high: boolean,
+  horizon: number,
+): void {
   if (high) towers(g, sky, glow, horizon);
 
   /* A far, hazier skyline behind the near one: depth by aerial perspective. */
@@ -184,12 +220,63 @@ function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
       if (noise(n + 977) < sky.litWindows * 0.5) g.fillRect(lx, ly, 2, 2);
     });
   }
+}
 
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.repeat.set(REPEATS, 1);
-  return texture;
+/**
+ * A baked still's field of view, top to bottom, in degrees: the lens the lane
+ * was photographed with (`tools/world/bake-window-view.ts`). The still covers
+ * the height that lens sees at the horizon's distance, so nothing is stretched.
+ */
+const BAKED_FOV = 55;
+/**
+ * Where the horizon lies in a baked still, as a share of its height from the
+ * bottom. The lane is photographed looking 7.6 degrees down, so the horizon
+ * is above the middle; it is laid on the band's own eye line.
+ */
+const BAKED_HORIZON =
+  0.5 + Math.tan(7.6 * (Math.PI / 180)) / (2 * Math.tan((BAKED_FOV / 2) * (Math.PI / 180)));
+const BAKED_HEIGHT = 2 * RADIUS * Math.tan((BAKED_FOV / 2) * (Math.PI / 180));
+
+/**
+ * The baked still for a view, once it has arrived: a photograph of our own
+ * lane from the home's storey, mirrored at each repeat so its edges meet.
+ * Until then the painted sky stands in, and for a view with no still the painted town too.
+ */
+function useBakedView(url: string | undefined): Texture | null {
+  const [baked, setBaked] = useState<Texture | null>(null);
+  useEffect(() => {
+    if (url === undefined) return undefined;
+    let live = true;
+    /* It fills the room's windows: the door waits for it, so it never appears by itself. */
+    const came = fillingComing();
+    const loading = new TextureLoader().load(
+      url,
+      (texture) => {
+        came();
+        if (!live) return;
+        texture.colorSpace = SRGBColorSpace;
+        texture.wrapS = MirroredRepeatWrapping;
+        /* The still fills the middle of the band; its top and bottom rows run on to the band's edges. */
+        texture.repeat.set(REPEATS, HEIGHT / BAKED_HEIGHT);
+        /*
+         * Half a tile round, so the middle of the still faces north, south,
+         * east and west: unshifted, the seams between its mirrored copies lay
+         * on those bearings and every window looked at the still's edge.
+         */
+        texture.offset.set(0.5, BAKED_HORIZON - HEIGHT / BAKED_HEIGHT / 2);
+        setBaked(texture);
+      },
+      undefined,
+      came,
+    );
+    return () => {
+      live = false;
+      came();
+      loading.dispose();
+      setBaked(null);
+    };
+  }, [url]);
+  return baked;
 }
 
 export function ViewHorizon({
@@ -197,7 +284,10 @@ export function ViewHorizon({
   glow,
   high,
   bounds,
+  baked,
 }: {
+  /** A baked still of the real street for this view and hour, if there is one. */
+  readonly baked?: string | undefined;
   readonly sky: ViewSky;
   /** The warm of the view's lit windows. */
   readonly glow: string;
@@ -205,15 +295,17 @@ export function ViewHorizon({
   readonly high: boolean;
   readonly bounds: PlanBounds;
 }): React.JSX.Element {
-  const map = useMemo(() => paint(sky, glow, high), [sky, glow, high]);
+  /* Waiting for its picture a view is open sky: a cut-out town first, then the real one, was a jolt. */
+  const map = useMemo(() => paint(sky, glow, high, baked !== undefined), [sky, glow, high, baked]);
   useEffect(() => () => map.dispose(), [map]);
+  const still = useBakedView(baked);
   const cx = (bounds.minX + bounds.maxX) / 2;
   const cz = (bounds.minZ + bounds.maxZ) / 2;
   return (
     <mesh name="view-horizon" position={[cx, EYE, cz]} renderOrder={-1}>
       <cylinderGeometry args={[RADIUS, RADIUS, HEIGHT, 48, 1, true]} />
       <meshBasicMaterial
-        map={map}
+        map={still ?? map}
         side={BackSide}
         fog={false}
         toneMapped={false}

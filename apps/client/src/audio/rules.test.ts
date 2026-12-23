@@ -65,6 +65,8 @@ const REVIEWED: Readonly<Record<string, RegExp>> = {
   // The Overnight's desk and bar: only a sale the sim made, never a repeat.
   'world/leisure/OvernightVisit.tsx': /!done\.repeat/,
   'story/missions/runner.ts': /!spent\.ok/,
+  // The slip exists only once the shift is settled, and only a paid one strikes.
+  'screens/work/PlayedSlip.tsx': /slip\.payMinor <= 0/,
   'game/FlatGame.tsx': /!done\.ok/,
   'screens/life/LifeScreen.tsx': /done\.ok/,
   'screens/yard/ForecourtScreen.tsx': /done\.ok/,

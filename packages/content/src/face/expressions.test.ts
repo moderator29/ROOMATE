@@ -31,6 +31,7 @@ const RANGE: Readonly<Record<keyof FaceDials, readonly [number, number]>> = {
   sweat: [0, 1],
   sauce: [0, 1],
   tears: [0, 1],
+  cheeksIn: [0, 1],
   sparkle: [0, 1],
 };
 

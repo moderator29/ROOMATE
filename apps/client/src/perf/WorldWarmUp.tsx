@@ -7,9 +7,10 @@
  * after another and every texture sent to the card, with the phone deaf to
  * the thumb throughout. Here the scene is not drawn at all until:
  *
- *  1. the player's model is in and the files the scene asked for have
- *     arrived (or the player has waited `STRAGGLERS_MS` for the rest, which
- *     then arrive as late models always have);
+ *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is
+ *     in and the files the scene asked for, with whatever else fills the
+ *     place (`fillingComing`), have arrived (or none has for `STRAGGLERS_MS`
+ *     and the rest are given up, to arrive as late models always have);
  *  2. the shaders are built, side by side where the browser can
  *     (`KHR_parallel_shader_compile`), with the page still alive;
  *  3. the textures are on the card, a few milliseconds' worth a frame;
@@ -18,7 +19,8 @@
  *
  * Only then is the world `ready` (`worldLoad.ts`), and whatever covers it
  * may lift. `GIVE_UP_MS` ends the wait for stragglers: a scene that will not
- * settle is shown as it is. One with nothing in it is not shown at all.
+ * settle is shown as it is. One with nothing in it, or whose place has not
+ * come, is not shown at all.
  *
  * One per canvas, keyed by the place it draws, so walking from the flat to
  * the landing in the same canvas gets the same treatment.
@@ -35,22 +37,41 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
+import { lastTouches } from '../render/lastTouches.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
+import { isBuilt } from './isBuilt.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
-import { beginWorld, holdDrawing, setWarming, worldProgress, worldReady } from './worldLoad.ts';
+import {
+  beginWorld,
+  fillingOnItsWay,
+  holdDrawing,
+  placeOnItsWay,
+  setWarming,
+  worldFailed,
+  worldMoved,
+  worldProgress,
+  worldReady,
+} from './worldLoad.ts';
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
-/** How long files may keep coming once the player's own model is in. */
+/**
+ * How long nothing may arrive, once the player's own model is in, before the
+ * door opens without the rest. While files still come it stays shut: on a slow
+ * line four seconds in all opened it on half a room, and the other half came in
+ * round him (the founder's recording, 23 December).
+ */
 const STRAGGLERS_MS = 4_000;
+/** And the longest it stays shut for files that do keep coming: what is not here by then comes unseen. */
+const FILES_MS = 10_000;
 /** The longest a world is held back for anything at all. */
 const GIVE_UP_MS = 20_000;
 /** Frames drawn behind the card before it lifts. */
 const FRAMES_FIRST = 2;
 
 /* What the loading manager has been asked for, all canvases together: it has one listener each. */
-const files = { loaded: 0, total: 0, quietSince: 0, loading: false };
+const files = { loaded: 0, total: 0, quietSince: 0, cameAt: 0, loading: false };
 let listening = false;
 
 function listen(): void {
@@ -58,7 +79,7 @@ function listen(): void {
   listening = true;
   const manager = DefaultLoadingManager;
   /* Whoever listened first still hears. three's types call these set; they start out undefined. */
-  const { onStart, onProgress, onLoad }: Partial<typeof manager> = manager;
+  const { onStart, onProgress, onLoad, onError }: Partial<typeof manager> = manager;
   manager.onStart = (url, loaded, total): void => {
     files.loading = true;
     onStart?.(url, loaded, total);
@@ -66,6 +87,7 @@ function listen(): void {
   manager.onProgress = (url, loaded, total): void => {
     files.loaded = loaded;
     files.total = total;
+    files.cameAt = performance.now();
     onProgress?.(url, loaded, total);
   };
   manager.onLoad = (): void => {
@@ -73,17 +95,12 @@ function listen(): void {
     files.quietSince = performance.now();
     onLoad?.();
   };
+  manager.onError = (url): void => {
+    worldFailed();
+    onError?.(url);
+  };
 }
 listen();
-
-/** three's own program has this and its types do not say so: built, asked without stalling. */
-interface Buildable {
-  readonly isReady?: () => boolean;
-}
-
-function isBuilt(program: object): boolean {
-  return (program as Buildable).isReady?.() ?? true;
-}
 
 function hasSomething(scene: Object3D): boolean {
   let found = false;
@@ -102,11 +119,16 @@ interface Using {
   at: number;
 }
 
-export function WorldWarmUp(): null {
+interface WorldWarmUpProps {
+  /** False in a canvas with no post stack: a shader is built for where it is drawn. */
+  readonly post?: boolean;
+}
+
+export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
-  const { settings } = useGraphicsTier();
+  const throughPost = useGraphicsTier().settings.post && post;
   const step = useRef<Step>('files');
   const startedAt = useRef(0);
   const playerAt = useRef<number | null>(null);
@@ -118,6 +140,7 @@ export function WorldWarmUp(): null {
 
   const using = useRef<Using | null>(null);
   const shaders = useRef(0);
+  const textures = useRef(0);
 
   const letGo = useRef<() => void>(() => undefined);
 
@@ -129,6 +152,8 @@ export function WorldWarmUp(): null {
   useEffect(() => {
     startedAt.current = performance.now();
     filesBefore.current = { loaded: files.loaded, total: files.total };
+    /* What came for the last world says nothing about this one. */
+    files.cameAt = 0;
     beginWorld('files');
     holdDrawing(true);
     setWarming(true);
@@ -148,6 +173,8 @@ export function WorldWarmUp(): null {
     () => {
       const now = performance.now();
       if (step.current === 'done') return;
+      /* Giving up is for stragglers. Without the place there is nothing to show: its door stays shut. */
+      if (placeOnItsWay()) startedAt.current = now;
       /* Drawing is the last of it, and has to be done whatever happens. */
       const drawing = step.current === 'first use' || step.current === 'frames';
       if (now - startedAt.current > GIVE_UP_MS && !drawing) step.current = 'first use';
@@ -174,10 +201,16 @@ export function WorldWarmUp(): null {
   function waitForFiles(now: number): void {
     const before = filesBefore.current;
     worldProgress('files', files.loaded - before.loaded, files.total - before.total);
-    if (playerLoading()) return;
+    /* The place before its files: the time allowed for a file starts when both are in. */
+    if (playerLoading() || placeOnItsWay()) return;
     playerAt.current ??= now;
-    const quiet = !files.loading && now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
-    if (!quiet && now - playerAt.current < STRAGGLERS_MS) return;
+    const quiet =
+      !files.loading &&
+      !fillingOnItsWay() &&
+      now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
+    const waited = now - playerAt.current;
+    const silent = now - Math.max(files.cameAt, playerAt.current);
+    if (!quiet && silent < STRAGGLERS_MS && waited < FILES_MS) return;
     step.current = 'shaders';
     void build();
   }
@@ -188,7 +221,8 @@ export function WorldWarmUp(): null {
    * three.js writes a different program for each.
    */
   async function build(): Promise<void> {
-    const target = settings.post ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null;
+    lastTouches(scene, scene);
+    const target = throughPost ? new WebGLRenderTarget(1, 1, { type: HalfFloatType }) : null;
     const before = gl.getRenderTarget();
     gl.setRenderTarget(target);
     const built = gl.compileAsync(scene, camera);
@@ -204,11 +238,14 @@ export function WorldWarmUp(): null {
     target?.dispose();
     if (step.current !== 'shaders') return;
     queue.current = texturesUnder(scene);
+    textures.current = queue.current.length;
     step.current = 'textures';
   }
 
   function upload(now: number): void {
-    if (!sendSome(gl, queue.current, now)) return;
+    const all = sendSome(gl, queue.current, now, true);
+    worldMoved('textures', textures.current - queue.current.length);
+    if (!all) return;
     step.current = 'first use';
   }
 
@@ -224,6 +261,7 @@ export function WorldWarmUp(): null {
     if (batch.drawn !== null) {
       if (!batch.drawn()) return;
       batches.took(now - batch.at);
+      worldMoved('first use', batches.used());
       worldProgress('shaders', shaders.current + batches.used(), shaders.current * 2);
       if (batches.complete() || now - startedAt.current > GIVE_UP_MS * 3) {
         batches.end();
@@ -236,12 +274,12 @@ export function WorldWarmUp(): null {
     batch.drawn = null;
     batch.at = now;
     batches.nextBatch();
-    if (settings.post) holdDrawing(false);
+    if (throughPost) holdDrawing(false);
     else gl.render(scene, camera);
   }
 
   function countFrame(): void {
-    if (held) return;
+    if (held || placeOnItsWay()) return;
     if (drawnAtRelease.current < 0) drawnAtRelease.current = gl.info.render.frame;
     /* Frames of nothing are not a place: a scene that never filled stays behind its door. */
     if (gl.info.render.frame - drawnAtRelease.current >= FRAMES_FIRST && hasSomething(scene))

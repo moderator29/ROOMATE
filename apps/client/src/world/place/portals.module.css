@@ -122,7 +122,7 @@
  * block pill and below the actions wheel. The ladder and the reason for it
  * are in `hud/hud.module.css`. SHORT_QUERY in ui/useMediaQuery.ts.
  */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .raised {
     bottom: calc(var(--safe-bottom) + 132px);
   }

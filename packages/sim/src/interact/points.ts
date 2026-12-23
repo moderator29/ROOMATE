@@ -42,6 +42,8 @@ export interface PlacedPiece {
    * table is reached from the side somebody chose, not from under the table.
    */
   readonly interactAt?: { readonly x: number; readonly z: number };
+  /** The seats and places to lie its author gave it: their heights are the piece's own, the kind's only a rule. */
+  readonly restAt?: readonly RestAnchor[];
 }
 
 export interface PlacedPoint {
@@ -87,6 +89,9 @@ function acrossFor(def: KindPointDef, width: number): readonly number[] {
   return Array.from({ length: count }, (_, i) => -usable / 2 + pitch * (i + 0.5) + (def.du ?? 0));
 }
 
+/** An authored seat this near one of the kind's is that seat. */
+const SAME_SEAT_M = 0.1;
+
 function isHeld(use: PointUse): boolean {
   return use === 'seat' || use === 'lie';
 }
@@ -127,6 +132,9 @@ export function pointsFrom(
        * seat, and off the side for a bed, where the mattress would be in
        * the way of the feet.
        */
+      const authored = piece.restAt?.find(
+        (rest) => isHeld(def.use) && Math.hypot(rest.x - x, rest.z - z) < SAME_SEAT_M,
+      );
       let approach = { x, z };
       let sides: { x: number; z: number }[] = [];
       if (def.use === 'seat') {
@@ -157,7 +165,7 @@ export function pointsFrom(
         clip: def.clip,
         x,
         z,
-        y: isHeld(def.use) ? round3(base + surface) : base,
+        y: isHeld(def.use) ? round3(base + (authored?.surfaceY ?? surface)) : base,
         facing,
         approach,
         approaches: [approach, ...sides],

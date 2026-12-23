@@ -2,15 +2,15 @@
  * The phone's notice history (PHONE-AND-STREAKS.md §7).
  *
  * Only real events write here, from the place each is known to be true: a
- * message or invite the server delivered (`useArrivalNotice`), and the
- * streak's answers from the account server (`useStreakKeeper`). Nothing is
+ * message or invite the server delivered (`useArrivalNotice`), and a
+ * reward the account server paid (`useStreakKeeper`). Nothing is
  * written from a button. One toast still shows the moment it lands; this is
  * where the player finds it afterwards. Kept for the session only.
  */
 
 import { create } from 'zustand';
 
-export type NoticeKind = 'message' | 'invite' | 'streak' | 'reward';
+export type NoticeKind = 'message' | 'invite' | 'reward';
 
 export interface Notice {
   readonly id: number;

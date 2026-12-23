@@ -82,8 +82,7 @@ declare global {
 
 test.describe.configure({ timeout: 600_000 });
 
-test('the Boss: reference, full model, LOD1, LOD2', async ({ page }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright only proves the rotate prompt.');
+test('the Boss: reference, full model, LOD1, LOD2', async ({ page }) => {
   mkdirSync(OUT, { recursive: true });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

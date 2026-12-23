@@ -62,7 +62,14 @@ import {
   type CitizenLook,
 } from './citizens.js';
 import { conversationId, conversationSpot } from './conversation.js';
-import { outOfBlocks, stationOpenAt, type CrowdGround, type CrowdStation } from './ground.js';
+import {
+  outOfBlocks,
+  stationOpenAt,
+  type CrowdBlock,
+  type CrowdWay,
+  type CrowdGround,
+  type CrowdStation,
+} from './ground.js';
 import {
   buildDayPlan,
   isOutdoors,
@@ -75,8 +82,9 @@ import {
 import { weatherOnDay } from './weather.js';
 import { easeSpread, spaceOut, type SpreadOffset } from './spacing.js';
 import { assignPosts, stationArrival, waitArrival, type Arrival, type CrowdPost } from './posts.js';
-import { clearOfCast, clearOfVehicles, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
+import { standClear, type CrowdCastSpot, type CrowdVehicle } from './vehicles.js';
 import type { Pastime } from './pastime.js';
+import { headingBack, partWayBack, shortOfWalls } from './pavement.js';
 
 export type CrowdTier = 'near' | 'middle' | 'far';
 export type CrowdActivity = 'walking' | 'standing' | 'queuing' | 'talking' | 'sitting';
@@ -120,6 +128,11 @@ export interface CrowdPerson {
    * travels with the person instead.
    */
   readonly seatY: number | null;
+  /**
+   * The seat is as long as a person (a lounger, a sunbed), and their legs lie
+   * along it: without this the shins go down to the floor, through the cushion.
+   */
+  readonly legsAlong?: true;
   /**
    * Why this person is standing still on their way somewhere, or null.
    *
@@ -301,13 +314,11 @@ function stationById(ground: CrowdGround, id: string | null): CrowdStation | und
   return id === null ? undefined : ground.stations.find((station) => station.id === id);
 }
 
-/** Where the nth person in a queue stands: behind the one in front. */
+/** Where the nth person in a queue stands: behind the one in front, along the station's line. */
 export function queueSpot(station: CrowdStation, place: number): { x: number; z: number } {
   const back = place * CROWD.queue.spacingMetres;
-  return {
-    x: station.x - Math.sin(station.facing) * back,
-    z: station.z - Math.cos(station.facing) * back,
-  };
+  const line = station.line ?? station.facing + Math.PI;
+  return { x: station.x + Math.sin(line) * back, z: station.z + Math.cos(line) * back };
 }
 
 function driftFor(personality: Citizen['personality']): Partial<Record<keyof Needs, number>> {
@@ -431,7 +442,17 @@ function chooseFor(
     other.id !== mind.id &&
     other.activity === 'walking' &&
     Math.hypot(other.x - mind.x, other.z - mind.z) <= CROWD.talk.metres;
-  const partner = neighbours.find(free);
+  /*
+   * Two may stop to talk where nobody else has. A second pair stopping beside
+   * the first made a knot of four on a corner that neither had chosen.
+   */
+  const room = !neighbours.some(
+    (other) =>
+      other.id !== mind.id &&
+      other.activity === 'talking' &&
+      Math.hypot(other.x - mind.x, other.z - mind.z) < CROWD.talk.roomMetres,
+  );
+  const partner = room ? neighbours.find(free) : undefined;
   const third =
     partner === undefined || CONVERSATION.groupMax < 3
       ? undefined
@@ -552,12 +573,13 @@ function advanceMind(
               ? spot
               : { x: next.x, z: next.z };
       // The queue shuffles forward; nobody jumps to their place in it.
-      const walked = moveToward(next, place, CROWD.pace.stroll * 1.2, dtSeconds);
+      const towards = headingBack(state.ground.ways, next, place);
+      const walked = moveToward(next, towards, CROWD.pace.stroll * 1.2, dtSeconds);
       const facing =
         spot !== null && walked.speed <= 0.05
           ? spot.facing
           : walked.speed > 0.05
-            ? faceTowards(next.x, next.z, place.x, place.z, next.facing)
+            ? faceTowards(next.x, next.z, towards.x, towards.z, next.facing)
             : (station?.facing ?? next.facing);
       return { ...next, x: walked.x, z: walked.z, facing, speed: walked.speed };
     }
@@ -587,14 +609,17 @@ function advanceMind(
   // middle tier would have drawn. A little faster than the routine itself,
   // so somebody who stopped for a chat catches up rather than lagging all day.
   const pace = paceOf(citizen, pose, context.weather.pace);
-  const moved = moveToward(next, pose, Math.max(pace, CROWD.pace.stroll) * 1.35, dtSeconds);
+  const towards = headingBack(state.ground.ways, next, pose);
+  const moved = moveToward(next, towards, Math.max(pace, CROWD.pace.stroll) * 1.35, dtSeconds);
   next = {
     ...next,
     x: moved.x,
     z: moved.z,
     speed: pose.activity === 'walking' ? Math.max(moved.speed, pace * 0.4) : moved.speed,
     facing:
-      moved.speed > 0.05 ? faceTowards(next.x, next.z, pose.x, pose.z, next.facing) : pose.facing,
+      moved.speed > 0.05
+        ? faceTowards(next.x, next.z, towards.x, towards.z, next.facing)
+        : pose.facing,
   };
 
   if (minute < next.nextDecisionMinute) return next;
@@ -718,8 +743,8 @@ interface Candidate {
  * same seed with the same steps hold the same crowd.
  */
 /**
- * Anybody the spacing left inside a vehicle or in a roommate playing a
- * scene, stepped out, with the step folded into their stored offset so it
+ * Anybody the spacing left inside a vehicle or in a roommate
+ * playing a scene, stepped out, with the step folded into their stored offset so it
  * eases back once the way is clear. Seated people and keepers are never in
  * the road, and stay put.
  */
@@ -728,16 +753,21 @@ function stepAsideFor(
   planned: readonly CrowdPerson[],
   vehicles: readonly CrowdVehicle[] | undefined,
   cast: readonly CrowdCastSpot[] | undefined,
+  blocks: readonly CrowdBlock[] | undefined,
+  ways: readonly CrowdWay[],
 ): { people: CrowdPerson[]; spread: Record<string, SpreadOffset> } {
   const noVehicles = vehicles === undefined || vehicles.length === 0;
   const noCast = cast === undefined || cast.length === 0;
   if (noVehicles && noCast) return spaced;
   const people = spaced.people.map((person, i) => {
     if (person.activity === 'sitting' || person.index === KEEPER_INDEX) return person;
-    const round = noCast ? person : clearOfCast(cast, person.x, person.z);
-    const clear = noVehicles ? round : clearOfVehicles(vehicles, round.x, round.z);
-    if (clear.x === person.x && clear.z === person.z) return person;
     const plan = planned[i];
+    const clear = shortOfWalls(
+      ways,
+      plan ?? person,
+      standClear(blocks, vehicles ?? [], cast ?? [], person.x, person.z),
+    );
+    if (clear.x === person.x && clear.z === person.z) return person;
     if (plan !== undefined) spaced.spread[person.id] = { x: clear.x - plan.x, z: clear.z - plan.z };
     return { ...person, x: clear.x, z: clear.z };
   });
@@ -940,8 +970,7 @@ export function stepCrowd(
     const k = Math.min(1, input.dtSeconds / entry.secondsLeft);
     const next: Rejoin = {
       id: entry.id,
-      x: entry.x + (candidate.pose.x - entry.x) * k,
-      z: entry.z + (candidate.pose.z - entry.z) * k,
+      ...partWayBack(state.ground.ways, entry, candidate.pose, k),
       facing: candidate.pose.facing,
       secondsLeft: entry.secondsLeft - input.dtSeconds,
     };
@@ -950,7 +979,7 @@ export function stepCrowd(
   }
 
   const people: CrowdPerson[] = [];
-  const blocks = state.ground.blocks;
+  const { blocks, ways } = state.ground;
   for (const mind of minds) {
     const candidate = byId.get(mind.id);
     if (candidate === undefined) continue;
@@ -1064,7 +1093,6 @@ export function stepCrowd(
           hair: hairColour(seedFromString(keeper.id)),
           coat: keeper.outfit,
           height: 1,
-          girth: 1,
         },
         /*
          * A keeper is at work by definition — they are standing behind
@@ -1079,10 +1107,12 @@ export function stepCrowd(
   }
 
   const spaced = stepAsideFor(
-    easeSpread(people, spaceOut(people, blocks), spreadIn, input.dtSeconds, blocks),
+    easeSpread(people, spaceOut(people, blocks, ways), spreadIn, input.dtSeconds, blocks, ways),
     people,
     input.vehicles,
     input.cast,
+    blocks,
+    ways,
   );
   const snapshot: CrowdSnapshot = {
     people: spaced.people,

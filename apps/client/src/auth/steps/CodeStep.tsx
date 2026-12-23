@@ -72,6 +72,7 @@ export function CodeStep(): React.JSX.Element {
           loading={busy === 'verify'}
           loadingLabel={t('account.busy.verify')}
           feedback="confirm"
+          size="l"
           testId="account-submit"
         >
           {t('account.action.verify')}

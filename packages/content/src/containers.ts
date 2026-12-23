@@ -29,6 +29,7 @@
  */
 
 import type { CatalogueCategory } from './catalogue/types.js';
+import { FOOD_PROPS } from './props/food.js';
 
 /** What a container is filled from. One source, named, never guessed. */
 export type ContainerStock =
@@ -142,6 +143,15 @@ const BOTH_ARMS: readonly CatalogueCategory[] = [
 
 export function carryStyleFor(category: CatalogueCategory): CarryStyle {
   return BOTH_ARMS.includes(category) ? 'both-arms' : 'one-hand';
+}
+
+/** Food wider than this, in metres, no paw closes round: a box of cereal, a loaf, a tray of eggs. */
+const ARMFUL_FOOD_M = 0.2;
+
+/** How one item is carried: by its size where the food has a real one, else by what kind of thing it is. */
+export function carryStyleOf(itemId: string, category: CatalogueCategory): CarryStyle {
+  const food = FOOD_PROPS[itemId];
+  return food !== undefined && food.width > ARMFUL_FOOD_M ? 'both-arms' : carryStyleFor(category);
 }
 
 /** The socket each carry style rides, in the language `wearables.ts` uses. */

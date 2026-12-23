@@ -16,8 +16,9 @@ import { useNetStore } from './store.ts';
 import { Nameplate } from './Nameplate.tsx';
 import { useChatStore } from '../hud/chat/chatStore.ts';
 import { useLiveVoiceOn } from '../hud/chat/livePrefs.ts';
-import { getCharacter } from '@roomate/content';
-import { outfitOfWorn } from '@roomate/sim';
+import { getCharacter, interiorAt } from '@roomate/content';
+import { outfitOfWorn, seatFrameIn } from '@roomate/sim';
+import { usePlace } from '../world/place/placeStore.ts';
 import { reportCharacters, useCharacterSource } from '../world/presence/characterSpots.ts';
 
 function RemoteRaccoonView({
@@ -38,10 +39,18 @@ function RemoteRaccoonView({
     z: latest?.z ?? 0,
     facing: latest?.facing ?? 0,
     speed: 0,
-    // The movement snapshot carries no action yet, so a remote raccoon
-    // stands and walks. Added with the networked interaction state.
     action: null,
   });
+  /* In a seat the server says is theirs: drawn in it, as they see themselves. */
+  const place = usePlace((state) => state.place);
+  const hold = useNetStore((state) =>
+    state.holds?.find((one) => one.by === raccoon.sessionId && one.phase === 'settled'),
+  );
+  const rest = useMemo(() => {
+    const room = interiorAt(place);
+    if (room === null || hold?.verb !== 'sit') return null;
+    return seatFrameIn(room, hold.objectId, hold.seat);
+  }, [place, hold]);
   /* Where this raccoon is drawn, so no vehicle drives through them either. */
   const presence = useCharacterSource('remote');
   const standing = useMemo(() => [motion.current], []);
@@ -54,13 +63,15 @@ function RemoteRaccoonView({
     motion.current.x = sample.x;
     motion.current.z = sample.z;
     motion.current.facing = sample.facing;
-    motion.current.speed = sample.speed;
+    motion.current.speed = rest === null ? sample.speed : 0;
+    motion.current.action = rest === null ? null : 'sit';
+    motion.current.rest = rest;
     reportCharacters(presence, standing);
   });
 
   return (
     <>
-      <CharacterRig characterId={raccoon.characterId} motion={motion} worn={outfit} />
+      <CharacterRig characterId={raccoon.characterId} motion={motion} worn={outfit} makesWay />
       <Nameplate
         motion={motion}
         name={raccoon.name}

@@ -1,7 +1,6 @@
 /*
  * Two arcs rather than one, so the ring reads as a turning object and not as
- * a dash sliding round a circle. Reduced motion stops the spin, which is why
- * the faint track is drawn at all: a still spinner must still look like one.
+ * a dash sliding round a circle.
  */
 
 .spinner {
@@ -25,6 +24,23 @@
   border-color: color-mix(in srgb, currentcolor 22%, transparent);
   border-top-color: currentcolor;
   border-right-color: color-mix(in srgb, currentcolor 45%, transparent);
+}
+
+/*
+ * Less motion still turns: a wait has to show it is alive, and a small ring
+ * turning on the spot moves nothing across the screen. `global.css` stops
+ * every animation with `!important`, so this has to say so as loudly.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: var(--dur-spin) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+:global(html[data-motion='reduced']) .spinner {
+  animation-duration: var(--dur-spin) !important;
+  animation-iteration-count: infinite !important;
 }
 
 @keyframes spin {

@@ -65,8 +65,10 @@ function Body({
     /* A feeling's posture reads in profile, so a mood cell turns side-on. */
     facing: cell.expression === undefined ? 0 : Math.PI / 2,
     speed: cell.speed ?? 0,
+    onTheSpot: cell.speed !== undefined,
     action: cell.sit === true ? 'sit' : null,
     clip: cell.clip,
+    aboard: true,
     expression: cell.expression ?? null,
   });
   return <CharacterRig characterId={cell.characterId} motion={motion} />;
@@ -125,8 +127,14 @@ export function ClipSheet({ query }: { readonly query: URLSearchParams }): React
   const cells = useMemo<Cell[]>(() => {
     const ids = Object.keys(FACE_RIGS) as CharacterId[];
     if (who === 'all') {
-      const clip = AUTHORED_CLIPS.find((c) => c === query.get('clip')) ?? 'talk';
-      return ids.map((id) => ({ characterId: id, clip, label: id }));
+      /* `&clip=idle` stands the cast at rest, as the game draws them when nothing is asked of them. */
+      const named = query.get('clip');
+      const clip = named === 'idle' ? null : (AUTHORED_CLIPS.find((c) => c === named) ?? 'talk');
+      /* `&cast=a,b,c` picks who, in that order. */
+      const cast = query.get('cast')?.split(',');
+      const picked =
+        cast === undefined ? ids : cast.flatMap((id) => ids.find((c) => c === id) ?? []);
+      return picked.map((id) => ({ characterId: id, clip, label: id }));
     }
     const id = ids.find((c) => c === who) ?? 'billpayer';
     const moods = query.get('moods');

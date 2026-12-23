@@ -24,7 +24,6 @@ import {
   RAIL_STOP_X,
   TRAIN_RIDE,
   TRAIN_RIDE_SHOTS,
-  type CharacterBuild,
   type CharacterId,
   type GraphicsTier,
   type Outfit,
@@ -47,10 +46,10 @@ import { Train, type TrainDrive } from '../Train.tsx';
 import { Lineside, type LinesideFrame } from './Lineside.tsx';
 import { RideCast } from './RideCast.tsx';
 import { rideShot } from './rideDirector.ts';
+import { SUN, SUN_HALF_M } from './rideSun.ts';
 import { StationNames } from './StationNames.tsx';
 
 const R = TRAIN_RIDE;
-const SUN: readonly [number, number, number] = [-70, 95, 60];
 /** Keep the waiting crowd clear of the way he walks: this far from his doorway, nobody stands. */
 const CLEAR_OF_DOOR_M = 6;
 
@@ -61,7 +60,6 @@ export interface TrainRideSceneProps {
   readonly fromName: string;
   readonly toName: string;
   readonly characterId: CharacterId;
-  readonly build?: CharacterBuild | undefined;
   readonly worn?: Outfit | undefined;
   /** The sim hour: a sunny midday by default. */
   readonly hour?: number;
@@ -92,10 +90,10 @@ function Light({
         shadow-mapSize={[shadowMapSize, shadowMapSize]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
-        shadow-camera-left={-70}
-        shadow-camera-right={70}
-        shadow-camera-top={70}
-        shadow-camera-bottom={-70}
+        shadow-camera-left={-SUN_HALF_M}
+        shadow-camera-right={SUN_HALF_M}
+        shadow-camera-top={SUN_HALF_M}
+        shadow-camera-bottom={-SUN_HALF_M}
         shadow-camera-far={300}
       />
       {/* The carriage's own ceiling light, so faces inside are never in shadow. */}
@@ -215,17 +213,22 @@ function Lens({
 function Rider({
   frameRef,
   characterId,
-  build,
   worn,
 }: {
   readonly frameRef: { readonly current: TrainRideFrame };
   readonly characterId: CharacterId;
-  readonly build?: CharacterBuild | undefined;
   readonly worn?: Outfit | undefined;
 }): React.JSX.Element {
   const motion = useMemo<MotionRef>(
     () => ({
-      current: { x: R.places.wait[0], z: R.places.wait[1], facing: 0, speed: 0, action: null },
+      current: {
+        x: R.places.wait[0],
+        z: R.places.wait[1],
+        facing: 0,
+        speed: 0,
+        action: null,
+        aboard: true,
+      },
     }),
     [],
   );
@@ -244,16 +247,7 @@ function Rider({
   });
   /* Where his body really is, for the debug read-out (`?debug=1`): hips and toes off the floor. */
   const body = useMemo(() => ({ x: 0, y: 0, z: 0 }), []);
-  return (
-    <CharacterRig
-      characterId={characterId}
-      motion={motion}
-      build={build}
-      worn={worn}
-      body={body}
-      player
-    />
-  );
+  return <CharacterRig characterId={characterId} motion={motion} worn={worn} body={body} player />;
 }
 
 export function TrainRideScene({
@@ -262,7 +256,6 @@ export function TrainRideScene({
   fromName,
   toName,
   characterId,
-  build,
   worn,
   hour = 13,
   tier = 'high',
@@ -362,11 +355,12 @@ export function TrainRideScene({
             materials={materials}
             tier={tier}
             drive={drive}
+            whole={R.wholeCars}
           />
           <group ref={castGroup}>
             <RideCast secondsRef={secondsRef} insideRef={insideRef} />
           </group>
-          <Rider frameRef={frameRef} characterId={characterId} build={build} worn={worn} />
+          <Rider frameRef={frameRef} characterId={characterId} worn={worn} />
         </group>
       </group>
       <Lens

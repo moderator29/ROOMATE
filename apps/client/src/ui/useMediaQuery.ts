@@ -42,25 +42,53 @@ export function useIsRoomy(): boolean {
 }
 
 /**
- * A short screen: a phone held sideways, which is the game's main target.
- * 390 pixels of height is less than half what the portrait layouts were
- * drawn against, so the shell answers it by moving the navigation off the
+ * A short screen: a phone held sideways. 390 pixels of height is less than
+ * half what an upright phone has, so the shell answers it by moving the navigation off the
  * bottom edge and onto a side rail, tightening the type scale, and turning
  * every sheet into a side sheet.
  *
- * Height rather than width, because height is what ran out. The same 560px
+ * Height rather than width, because height is what ran out, and landscape
+ * said out loud: a small phone held upright inside a browser's own bars is
+ * under 560 pixels tall too, and it is not this. The same 560px
  * is written in styles/tokens.css, Screen.module.css, TabBar.module.css and
  * Sheet.module.css, each pointing back at this line.
  */
-export const SHORT_QUERY = '(max-height: 560px)';
+export const SHORT_QUERY = '(max-height: 560px) and (orientation: landscape)';
 
 export function useIsShort(): boolean {
   return useMediaQuery(SHORT_QUERY);
 }
 
-/** A phone or small tablet held upright: the way most players start. */
-export const UPRIGHT_QUERY = '(orientation: portrait) and (max-width: 860px)';
+/**
+ * Taller than it is wide: a phone or a tablet held upright, the main way the
+ * game is played. The stylesheets write the same query out, for the HUD's
+ * arc (`hud/hud.module.css`) and for every sheet that stands on the bottom
+ * edge there (`ui/SheetHandle.tsx`).
+ */
+export const UPRIGHT_QUERY = '(orientation: portrait)';
 
 export function useIsUpright(): boolean {
   return useMediaQuery(UPRIGHT_QUERY);
+}
+
+/**
+ * A small phone held upright. Its screen is the smallest the game is played
+ * on, so the HUD draws its arc a size down and folds the reactions into the
+ * actions wheel. The same query is in `styles/tokens.css`,
+ * `hud/hud.module.css` and `ui/QuestCard.module.css`.
+ */
+export const SMALL_UPRIGHT_QUERY = '(orientation: portrait) and (max-width: 379px)';
+
+export function useIsSmallUpright(): boolean {
+  return useMediaQuery(SMALL_UPRIGHT_QUERY);
+}
+
+/**
+ * The same small phone, turned by whoever holds it: the reactions fold into the
+ * wheel here too. The same query is in `ui/QuestCard.module.css`.
+ */
+export const SMALL_SIDEWAYS_QUERY = '(orientation: landscape) and (max-height: 379px)';
+
+export function useIsSmallSideways(): boolean {
+  return useMediaQuery(SMALL_SIDEWAYS_QUERY);
 }

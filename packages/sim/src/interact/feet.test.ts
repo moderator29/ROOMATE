@@ -67,21 +67,21 @@ describe('slippers, by what is already on his feet', () => {
   });
 
   /*
-   * "Swap Shoes" over "your slippers": the action button fits about sixteen
+   * "Swap shoes" over "your slippers": the action button fits about sixteen
    * letters at 844x390, and "Change Into Slippers" was cut to "Change Into
    * Sli…". The second line already names the slippers.
    */
   it('in shoes, offers a swap for the slippers, never plain "Slippers On"', () => {
-    expect(slipperTags('shoes')).toEqual(['Swap Shoes']);
+    expect(slipperTags('shoes')).toEqual(['Swap shoes']);
   });
 
   it('in sandals, the same change', () => {
-    expect(slipperTags('sandals')).toEqual(['Swap Sandals']);
+    expect(slipperTags('sandals')).toEqual(['Swap sandals']);
   });
 
   it('barefoot or in socks, slippers on', () => {
-    expect(slipperTags('none')).toEqual(['Slippers On']);
-    expect(slipperTags('socks')).toEqual(['Slippers On']);
+    expect(slipperTags('none')).toEqual(['Slippers on']);
+    expect(slipperTags('socks')).toEqual(['Slippers on']);
   });
 
   it('already in slippers, offers nothing for the slippers at all', () => {

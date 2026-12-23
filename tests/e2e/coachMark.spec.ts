@@ -1,7 +1,7 @@
 /**
  * The coach card has to be on the screen it is teaching.
  *
- * The flow walk found the first card the game ever shows — "Learn to move",
+ * The flow walk found the first card the game ever shows — "Find your feet",
  * over the joystick — with its heading off the top edge on the main target
  * size, measured at y = -29.2px. The cause was a width-only media query:
  * `min-width: 820px` meant "tablet or bigger" and an 844px landscape phone
@@ -29,6 +29,8 @@ async function enterFlatAt(page: Page, step: keyof typeof BEFORE): Promise<void>
   await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${profile})`);
   await page.goto('/#play');
   await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 90_000 });
+  /* The first card waits for the door to open, and a CPU opens it slowly. */
+  await expect(page.getByTestId('scene-loading')).toHaveCount(0, { timeout: 120_000 });
 }
 
 test.describe('the coach card', () => {

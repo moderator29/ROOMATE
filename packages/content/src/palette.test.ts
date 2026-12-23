@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA, CAMERA_ZOOM, LIGHT_POOL, PALETTE, PROPS, TIME_OF_DAY } from './palette.js';
+import { CAMERA, CAMERA_ZOOM } from './camera.js';
+import { LIGHT_POOL, PALETTE, PROPS, TIME_OF_DAY } from './palette.js';
 import { KIT_COLOURS } from './interior/kit.js';
 import { MARKET_ROW } from './city/market-row.js';
 

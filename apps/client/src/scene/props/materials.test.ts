@@ -18,7 +18,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 
 /** What `mergeParts` keys its batches on. */
 const groupsOfFlat = (): ReadonlySet<string> => {

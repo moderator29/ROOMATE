@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLeaving } from './leaving.ts';
 import { prefersReducedMotion } from './useReducedMotion.ts';
 
 export type PresenceState = 'entering' | 'leaving';
@@ -21,7 +22,10 @@ export interface Presence {
  * Reduced motion skips the wait entirely rather than animating at zero
  * duration, so nothing lingers on screen for no reason.
  */
-export function usePresence(open: boolean, exitMs: number): Presence {
+export function usePresence(asked: boolean, exitMs: number): Presence {
+  /* Drawn over the whole page, so it goes as soon as its screen is left, not after it. */
+  const leaving = useLeaving();
+  const open = asked && !leaving;
   const [mounted, setMounted] = useState(open);
   const [state, setState] = useState<PresenceState>(open ? 'entering' : 'leaving');
   const timer = useRef(0);

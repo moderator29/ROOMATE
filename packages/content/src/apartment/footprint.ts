@@ -24,7 +24,9 @@ type StandSpot = { readonly x: number; readonly z: number };
 export const FLOOR_FURNITURE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'armchair',
   'bar-stool',
+  'basket',
   'beanbag',
+  'bin-bag',
   'cafe-table',
   'chair',
   'coffee-table',
@@ -32,17 +34,24 @@ export const FLOOR_FURNITURE: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
   'drying-rack',
   'exam-stool',
   'floor-lamp',
+  'gel-stand',
   'lamp',
   'lounger',
   'luggage-trolley',
+  'mirror',
   'plant',
+  'queue-belt',
   'rope-barrier',
   'stool',
+  'suitcase',
   'ward-curtain',
 ]);
 
 /** Above this, a thing is on a shelf, a counter or a wall, not on the floor. */
 const ON_THE_FLOOR = 0.05;
+
+/** Under this he steps over it: a laundry basket, a pile of post. Metres. */
+export const STEP_OVER_M = 0.35;
 
 /**
  * Whether this object blocks a raccoon walking: its own flag, or the
@@ -61,6 +70,7 @@ export function blocksWalking(
 ): boolean {
   if (object.solid) return true;
   if (!FLOOR_FURNITURE.has(object.kind) || (object.elevation ?? 0) >= ON_THE_FLOOR) return false;
+  if (object.kind === 'basket' && object.height < STEP_OVER_M) return false;
   const turned = Math.round(object.rotation / 90) % 2 !== 0;
   const halfX = (turned ? object.depth : object.width) / 2 + reach;
   const halfZ = (turned ? object.width : object.depth) / 2 + reach;
@@ -72,4 +82,33 @@ export function blocksWalking(
 /** Every interaction point in a set of objects. */
 export function standSpots(objects: readonly InteriorObjectDef[]): StandSpot[] {
   return objects.flatMap((o) => (o.interactAt === undefined ? [] : [o.interactAt]));
+}
+
+/** A post under something held overhead: where it stands and half its width, metres. */
+interface Post {
+  readonly x: number;
+  readonly z: number;
+  readonly halfM: number;
+}
+
+/**
+ * The posts of the things a raccoon walks under: a parasol's pole and stone
+ * base, a pergola's two front posts (its back rests on the wall). The rest
+ * of the piece is over his head.
+ */
+export function overheadPosts(object: InteriorObjectDef): readonly Post[] {
+  const { kind, x, z, width, depth, rotation } = object;
+  if (kind === 'parasol') return [{ x, z, halfM: 0.2 }];
+  if (kind !== 'pergola') return [];
+  const turn = (rotation * Math.PI) / 180;
+  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  const forward = depth / 2 - 0.1;
+  return [-1, 1].map((side) => {
+    const across = (side * (width - 0.16)) / 2;
+    return {
+      x: x + across * cos + forward * sin,
+      z: z - across * sin + forward * cos,
+      halfM: 0.08,
+    };
+  });
 }

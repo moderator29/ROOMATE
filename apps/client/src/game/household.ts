@@ -36,5 +36,6 @@ export function startingRoommates(
     doing: '',
     /* A stranger until the flat has run a tick and said otherwise. */
     mark: 'question',
+    met: false,
   }));
 }

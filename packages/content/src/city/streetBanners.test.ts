@@ -39,7 +39,6 @@ describe('the banner art', () => {
     expect(new Set(BANNER_ART.map((art) => art.id)).size).toBe(BANNER_ART.length);
     const named = [
       ...STREET_BANNERS.lamp.streets.flatMap((street) => street.sequence),
-      ...STREET_BANNERS.overhead.sequence,
       ...STREET_BANNERS.facade.sequence,
       ...STREET_BANNERS.rooftop.sequence,
       ...STREET_BANNERS.billboards.map((board) => board.art),

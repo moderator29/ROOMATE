@@ -3,7 +3,7 @@
  * is shown by the receipt itself, and only when money really moved.
  */
 
-import { NEED_DISPLAY, buyable, t, type RippleChip } from '@roomate/content';
+import { buyable, t, type RippleChip } from '@roomate/content';
 import {
   Heart,
   HeartCrack,
@@ -15,7 +15,7 @@ import {
   TrendingUp,
   type IconComponent,
 } from '../ui/icons/index.ts';
-import { actorName } from './names.ts';
+import { actorName, isSelf } from './names.ts';
 
 export interface ChipLook {
   readonly text: string;
@@ -29,18 +29,19 @@ export function chipLook(who: string, chip: RippleChip): ChipLook {
   switch (chip.kind) {
     case 'need':
       return {
-        text: t(chip.up ? 'comedy.chip.up' : 'comedy.chip.down', {
-          who: name,
-          what: NEED_DISPLAY[chip.need].label,
-        }),
+        text: t(
+          `comedy.need.${isSelf(who) ? 'you' : 'them'}.${chip.need}.${chip.up ? 'up' : 'down'}`,
+          { who: name },
+        ),
         icon: chip.up ? TrendingUp : TrendingDown,
         mood: chip.up ? 'up' : 'down',
       };
     case 'bond':
       return {
         text: t(chip.up ? 'comedy.chip.bond.up' : 'comedy.chip.bond.down', {
-          who: name,
-          other: actorName(chip.withId),
+          /* "You and the other one", whichever way round it was told. */
+          who: isSelf(chip.withId) ? actorName(chip.withId) : name,
+          other: isSelf(chip.withId) ? name : actorName(chip.withId),
         }),
         icon: chip.up ? Heart : HeartCrack,
         mood: chip.up ? 'up' : 'down',

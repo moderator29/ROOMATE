@@ -320,7 +320,7 @@ function fragmentShader(detailLayers: number, far: boolean): string {
     vec3 N = normalize(vNormal + vec3(ripple.x, 0.0, ripple.y));
 
     float NdotV = max(dot(N, V), 0.0);
-    float fresnel = 0.02 + 0.9 * pow(1.0 - NdotV, 5.0);
+    float fresnel = 0.02 + 0.9 * pow(max(1.0 - NdotV, 0.0), 5.0);
     vec3 R = reflect(-V, N);
     R.y = abs(R.y);
     vec3 reflected = roomateSkyBase(normalize(R));
@@ -501,9 +501,9 @@ export function Ocean({
     uniforms.uShallow.value.copy(sky.waterShallow);
     uniforms.uKeyDir.value.copy(sky.keyDirection);
     uniforms.uKeyColour.value.copy(sky.keyColour);
-    uniforms.uKeyIntensity.value = sky.keyIntensity;
-    uniforms.uFillSky.value.copy(sky.fillSky);
-    uniforms.uFill.value = sky.fill;
+    uniforms.uKeyIntensity.value = sky.keyIntensity * SEA_SURFACE.sunShare;
+    uniforms.uFillSky.value.copy(sky.horizon);
+    uniforms.uFill.value = sky.daylight;
     // Lamps only show once the light has gone; rain brings them on sooner.
     lampOn.current = Math.min(1, Math.max(0, (sky.night + rain * 0.35 - 0.2) / 0.5));
     lampPick.current = LAMP_PICK_S;

@@ -11,7 +11,8 @@
 
 import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import type { Group } from 'three';
+import { OverHead } from '../../scene/OverHead.tsx';
 import { SpeechBubble } from '../../ui/SpeechBubble.tsx';
 import styles from './TalkBubbles.module.css';
 
@@ -26,6 +27,7 @@ export interface SaidNow {
 }
 
 const EVERY_S = 0.25;
+const AT_HEAD = [0, 0, 0] as const;
 
 export function TalkBubbles({
   talkRef,
@@ -35,7 +37,11 @@ export function TalkBubbles({
   const [said, setSaid] = useState<readonly SaidNow[]>([]);
   const since = useRef(0);
   const shown = useRef('');
+  const heads = useRef(new Map<string, Group>());
   useFrame((_, delta) => {
+    /* A bubble goes along with whoever is saying it. */
+    for (const one of talkRef.current)
+      heads.current.get(one.key)?.position.set(one.x, one.y, one.z);
     since.current += delta;
     if (since.current < EVERY_S) return;
     since.current = 0;
@@ -48,14 +54,19 @@ export function TalkBubbles({
   return (
     <>
       {said.map((one) => (
-        <group key={one.key} position={[one.x, one.y, one.z]}>
-          <Html zIndexRange={[20, 10]} style={{ pointerEvents: 'none' }}>
-            <div className={styles.anchor}>
-              <div className={styles.card}>
-                <SpeechBubble text={one.text} tail="centre" tone={one.murmur ? 'whisper' : 'say'} />
-              </div>
+        <group
+          key={one.key}
+          position={[one.x, one.y, one.z]}
+          ref={(head) => {
+            if (head === null) heads.current.delete(one.key);
+            else heads.current.set(one.key, head);
+          }}
+        >
+          <OverHead position={AT_HEAD}>
+            <div className={styles.card}>
+              <SpeechBubble text={one.text} tail="centre" tone={one.murmur ? 'whisper' : 'say'} />
             </div>
-          </Html>
+          </OverHead>
         </group>
       ))}
     </>

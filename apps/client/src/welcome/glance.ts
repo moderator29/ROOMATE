@@ -59,11 +59,8 @@ function nextUp(save: FlatSave): string {
 
 export function frontGlance({ name, created, save, streak }: GlanceInput): FrontGlance {
   const nights =
-    streak.current > 0
-      ? [
-          frontLine('front.streak.count', { days: streak.current }),
-          frontLine('front.streak.best', { best: Math.max(streak.best, streak.current) }),
-        ]
+    streak.days > 0
+      ? [frontLine('front.streak.count', { days: streak.days })]
       : [frontLine('front.streak.none')];
 
   if (save === null) {
@@ -87,6 +84,6 @@ export function frontGlance({ name, created, save, streak }: GlanceInput): Front
       frontLine('front.flat.balance', { amount: formatCoins(save.household.balance) }),
     ],
     rentWarning: rent.warning,
-    nights: streak.current > 0 ? nights : [nights[0] ?? '', nextUp(save)],
+    nights: [...nights, nextUp(save)],
   };
 }

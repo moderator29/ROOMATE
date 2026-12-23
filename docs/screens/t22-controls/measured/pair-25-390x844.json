@@ -1,0 +1,154 @@
+[
+  {
+    "id": "hall",
+    "heightPx": 212.1,
+    "share": 25.1,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "blocked": 0,
+    "feetPx": 529,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:12Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 32.30696142925707,
+      "top": 316.9496464613776,
+      "right": 159.21910172417014,
+      "bottom": 529.0007358906562,
+      "metres": 1.34
+    }
+  },
+  {
+    "id": "living-a",
+    "heightPx": 219.8,
+    "share": 26,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.35,
+    "blocked": 0,
+    "feetPx": 538,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:13Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 95.12499180597084,
+      "top": 318.65802469475506,
+      "right": 237.10534881152788,
+      "bottom": 538.4158064883126,
+      "metres": 1.35
+    }
+  },
+  {
+    "id": "living-b",
+    "heightPx": 214.9,
+    "share": 25.5,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "blocked": 0,
+    "feetPx": 538,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:15Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 118.59298955436782,
+      "top": 323.1579914687095,
+      "right": 258.47433899258897,
+      "bottom": 538.0965548087839,
+      "metres": 1.34
+    }
+  },
+  {
+    "id": "kitchen",
+    "heightPx": 215.3,
+    "share": 25.5,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "blocked": 0,
+    "feetPx": 536,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:17Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 120.58631006365432,
+      "top": 321.16030744849775,
+      "right": 257.49726665992904,
+      "bottom": 536.4175374410324,
+      "metres": 1.34
+    }
+  },
+  {
+    "id": "bathroom",
+    "heightPx": 216.4,
+    "share": 25.6,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.35,
+    "blocked": 0,
+    "feetPx": 535,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:12Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 120.28017569785177,
+      "top": 318.1104551436867,
+      "right": 264.26353098788394,
+      "bottom": 534.5312583405548,
+      "metres": 1.35
+    }
+  },
+  {
+    "id": "bedroom-a",
+    "heightPx": 214.9,
+    "share": 25.5,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "blocked": 0,
+    "feetPx": 534,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:13Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 34.74001313776462,
+      "top": 319.4898605094042,
+      "right": 165.6546052917581,
+      "bottom": 534.411654418692,
+      "metres": 1.34
+    }
+  },
+  {
+    "id": "bedside",
+    "heightPx": 215.9,
+    "share": 25.6,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.33,
+    "blocked": 0,
+    "feetPx": 535,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:15Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 76.77430414557806,
+      "top": 319.5103031993822,
+      "right": 217.20293048641253,
+      "bottom": 535.3994547861137,
+      "metres": 1.33
+    }
+  },
+  {
+    "id": "bedroom-c",
+    "heightPx": 219.6,
+    "share": 26,
+    "inFrame": true,
+    "measured": "drawn",
+    "metres": 1.34,
+    "blocked": 0,
+    "feetPx": 539,
+    "cameraDistance": 3.78,
+    "clock": "Day 114:17Afternoon \u00b7 Snow320",
+    "box": {
+      "left": 118.16785919768972,
+      "top": 319.4075437569069,
+      "right": 259.23309848756105,
+      "bottom": 538.9962103204413,
+      "metres": 1.34
+    }
+  }
+]

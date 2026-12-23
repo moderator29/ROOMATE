@@ -8,6 +8,8 @@
  * shows cannot hold the flat for ever.
  */
 
+import { CLOCK } from '@roomate/content';
+
 export interface ChoiceHold {
   /** When the waiting bit was first seen, in page milliseconds. */
   readonly seenMs: number | null;
@@ -21,6 +23,21 @@ export interface ChoiceHoldStep {
   readonly hold: ChoiceHold;
   /** True while the flat's clock must stand still. */
   readonly held: boolean;
+}
+
+/**
+ * Seconds until the game answers for the player: what is left of the reading
+ * time, then what is left of the desk's own wait on the flat's clock.
+ */
+export function secondsToAnswer(
+  hold: ChoiceHold,
+  nowMs: number,
+  readMs: number,
+  deskMinutesLeft: number,
+): number {
+  const reading = hold.openedMs === null ? readMs : Math.max(0, hold.openedMs + readMs - nowMs);
+  const waiting = (Math.max(0, deskMinutesLeft) * CLOCK.secondsPerSimHour) / 60;
+  return Math.ceil(reading / 1000 + waiting);
 }
 
 export function stepChoiceHold(

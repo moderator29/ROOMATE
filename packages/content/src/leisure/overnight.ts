@@ -22,6 +22,8 @@
  * chunky low-poly kit.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
+import { frontWindows } from '../interior/frontWindows.js';
 import type {
   InteriorDef,
   InteriorObjectDef,
@@ -30,6 +32,7 @@ import type {
   RestAnchor,
   WallDef,
 } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 import { OVERNIGHT_ROOF_FINISH, OVERNIGHT_WALL_FINISH } from './colours.js';
 
 /** One object, with the fields every entry repeats filled in. */
@@ -142,11 +145,17 @@ const LOBBY_WALLS: readonly WallDef[] = [
     id: 'lobby-south',
     from: [0, LOBBY_D],
     to: [LOBBY_W, LOBBY_D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.22,
     openings: [{ at: OVERNIGHT_DOOR_AT, width: 2.6 }],
   },
-  { id: 'lobby-east', from: [LOBBY_W, 0], to: [LOBBY_W, LOBBY_D], kind: 'low', thickness: 0.22 },
+  {
+    id: 'lobby-east',
+    from: [LOBBY_W, 0],
+    to: [LOBBY_W, LOBBY_D],
+    kind: 'exterior',
+    thickness: 0.22,
+  },
   {
     id: 'lobby-lift-stub',
     from: [LIFT_HALL_X, 0],
@@ -157,8 +166,11 @@ const LOBBY_WALLS: readonly WallDef[] = [
 ];
 
 const LOBBY_ROOMS: readonly InteriorRoomDef[] = [
-  room('lobby-hall', 'Lobby', [0, LIFT_HALL_X], [0, LOBBY_D], 'tile'),
-  room('lobby-lifts', 'Lifts', [LIFT_HALL_X, LOBBY_W], [0, 5.5], 'tile', 'cool'),
+  { ...room('lobby-hall', 'Lobby', [0, LIFT_HALL_X], [0, LOBBY_D], 'tile'), surface: 'hotel-tile' },
+  {
+    ...room('lobby-lifts', 'Lifts', [LIFT_HALL_X, LOBBY_W], [0, 5.5], 'tile', 'cool'),
+    surface: 'hotel-tile',
+  },
   room('lobby-lounge', 'Lounge', [LIFT_HALL_X, LOBBY_W], [5.5, LOBBY_D], 'board'),
 ];
 
@@ -286,7 +298,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     x: 6.4,
     z: 6.6,
     size: [1.3, 1.3, 0.55],
-    elevation: 1.95,
+    elevation: 3.0,
   },
   {
     id: 'overnight-mat',
@@ -302,7 +314,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     room: 'lobby-hall',
     x: OVERNIGHT_DOOR_AT,
     z: LOBBY_D - 0.16,
-    size: [0.12, 2.4, 2.1],
+    size: [0.12, 2.55, 2.1],
     rotation: 90,
     interactAt: { x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.3, facing: 0 },
   },
@@ -351,10 +363,10 @@ const LOBBY_PIECES: readonly Piece[] = [
     id: 'overnight-coffee-table',
     kind: 'coffee-table',
     room: 'lobby-hall',
-    x: 2.3,
+    /* Its long side to the sofa, with room to get between the two. */
+    x: 2.45,
     z: 7.2,
     size: [1.0, 1.4, 0.4],
-    rotation: 90,
     solid: true,
   },
   seat({
@@ -401,18 +413,20 @@ const LOBBY_PIECES: readonly Piece[] = [
     id: 'overnight-window-west-a',
     kind: 'window',
     room: 'lobby-hall',
-    x: 0.11,
+    x: 0.1,
     z: 3.6,
-    size: [0.1, 1.7, 1.7],
+    size: [1.7, 0.1, 1.7],
+    rotation: 90,
     elevation: SILL,
   },
   {
     id: 'overnight-window-west-b',
     kind: 'window',
     room: 'lobby-hall',
-    x: 0.11,
+    x: 0.1,
     z: 10.4,
-    size: [0.1, 1.7, 1.7],
+    size: [1.7, 0.1, 1.7],
+    rotation: 90,
     elevation: SILL,
   },
   {
@@ -482,11 +496,12 @@ const LOBBY_PIECES: readonly Piece[] = [
     interactAt: { x: 16.3, z: 1.4, facing: 180 },
   },
   {
+    /* In the far corner: beside the way in, its leaves filled the picture as he turned for the lift. */
     id: 'overnight-lift-tree',
     kind: 'potted-tree',
     room: 'lobby-lifts',
-    x: 12.6,
-    z: 4.6,
+    x: 17.4,
+    z: 4.3,
     size: [0.8, 0.8, 1.8],
     solid: true,
   },
@@ -602,16 +617,25 @@ const LOBBY_PIECES: readonly Piece[] = [
 ];
 
 /** The ground floor: street doors, the desk, the lifts and the lounge. */
+const LOBBY_PANE = { width: 2.4, height: 1.9, sill: 0.6 } as const;
+
 export const OVERNIGHT_LOBBY_INTERIOR: InteriorDef = {
   id: 'overnight-lobby',
   name: 'The Overnight lobby',
+  style: 'hotel',
+  ceiling: 3.8,
+  paint: { wall: '#4f6a68', ceiling: '#e3d3b4' },
   finish: OVERNIGHT_WALL_FINISH,
   width: LOBBY_W,
   depth: LOBBY_D,
   cellSize: 0.25,
   rooms: LOBBY_ROOMS,
   walls: LOBBY_WALLS,
-  objects: LOBBY_PIECES.map(piece),
+  objects: cutToSize([
+    ...LOBBY_PIECES.map(piece),
+    ...frontWindows('overnight', 'lobby-hall', { z: LOBBY_D }, [2.4, 10.4], LOBBY_PANE),
+    ...frontWindows('overnight', 'lobby-lounge', { z: LOBBY_D }, [15], LOBBY_PANE),
+  ]),
   spawnPoints: [{ x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.6 }],
 };
 
@@ -624,8 +648,8 @@ const CORE_X = 4.6;
 const FLOOR_WALLS: readonly WallDef[] = [
   { id: 'f9-north', from: [0, 0], to: [FLOOR_W, 0], kind: 'exterior', thickness: 0.2 },
   { id: 'f9-west', from: [0, 0], to: [0, FLOOR_D], kind: 'exterior', thickness: 0.2 },
-  { id: 'f9-south', from: [0, FLOOR_D], to: [FLOOR_W, FLOOR_D], kind: 'low', thickness: 0.2 },
-  { id: 'f9-east', from: [FLOOR_W, 0], to: [FLOOR_W, FLOOR_D], kind: 'low', thickness: 0.2 },
+  { id: 'f9-south', from: [0, FLOOR_D], to: [FLOOR_W, FLOOR_D], kind: 'exterior', thickness: 0.2 },
+  { id: 'f9-east', from: [FLOOR_W, 0], to: [FLOOR_W, FLOOR_D], kind: 'exterior', thickness: 0.2 },
   { id: 'f9-core', from: [CORE_X, 0], to: [CORE_X, 1.2], kind: 'low', thickness: 0.15 },
 ];
 
@@ -786,13 +810,14 @@ const FLOOR_PIECES: readonly Piece[] = [
 export const OVERNIGHT_FLOOR_9_INTERIOR: InteriorDef = {
   id: 'overnight-floor-9',
   name: 'Ninth floor',
+  style: 'hotel',
   finish: OVERNIGHT_WALL_FINISH,
   width: FLOOR_W,
   depth: FLOOR_D,
   cellSize: 0.25,
   rooms: FLOOR_ROOMS,
   walls: FLOOR_WALLS,
-  objects: FLOOR_PIECES.map(piece),
+  objects: cutToSize(FLOOR_PIECES.map(piece)),
   spawnPoints: [{ x: 8, z: 2.6 }],
 };
 
@@ -813,11 +838,11 @@ const ROOM_WALLS: readonly WallDef[] = [
     id: 'r904-south',
     from: [0, ROOM_D],
     to: [ROOM_W, ROOM_D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
-    openings: [{ at: ROOM_DOOR_AT, width: 1.1 }],
+    openings: [{ at: ROOM_DOOR_AT, width: DOORWAY_M.front }],
   },
-  { id: 'r904-east', from: [ROOM_W, 0], to: [ROOM_W, ROOM_D], kind: 'low', thickness: 0.2 },
+  { id: 'r904-east', from: [ROOM_W, 0], to: [ROOM_W, ROOM_D], kind: 'exterior', thickness: 0.2 },
   /* The partition: the bathroom's east wall, then the bed's head wall. */
   { id: 'r904-partition', from: [PART_X, 0], to: [PART_X, 5.0], kind: 'exterior', thickness: 0.14 },
   {
@@ -826,7 +851,7 @@ const ROOM_WALLS: readonly WallDef[] = [
     to: [PART_X, BATH_Z],
     kind: 'exterior',
     thickness: 0.14,
-    openings: [{ at: 1.6, width: 0.9 }],
+    openings: [{ at: 1.6, width: DOORWAY_M.inner }],
   },
 ];
 
@@ -852,7 +877,7 @@ const ROOM_PIECES: readonly Piece[] = [
     solid: true,
     interactAt: { x: BED_X + 0.3, z: BED_Z + 1.45, facing: 180 },
     /* Head on the pillow at the partition end, body running east. */
-    restAt: [{ x: BED_X - 0.62, z: BED_Z, surfaceY: 0.56, facing: 90, pose: 'lie' }],
+    restAt: [{ x: BED_X - 0.62, z: BED_Z, surfaceY: 0.56, facing: 90, pose: 'lie', pillowM: 0.13 }],
   },
   ...[BED_Z - 1.3, BED_Z + 1.3].flatMap((z, i): Piece[] => [
     {
@@ -1126,13 +1151,14 @@ const ROOM_PIECES: readonly Piece[] = [
 export const OVERNIGHT_ROOM_904_INTERIOR: InteriorDef = {
   id: 'overnight-room-904',
   name: 'Room 904',
+  style: 'hotel',
   finish: OVERNIGHT_WALL_FINISH,
   width: ROOM_W,
   depth: ROOM_D,
   cellSize: 0.25,
   rooms: ROOM_ROOMS,
   walls: ROOM_WALLS,
-  objects: ROOM_PIECES.map(piece),
+  objects: cutToSize(ROOM_PIECES.map(piece)),
   spawnPoints: [{ x: ROOM_DOOR_AT, z: ROOM_D - 1.2 }],
 };
 
@@ -1210,8 +1236,8 @@ const ROOF_WALLS: readonly WallDef[] = [
     kind: 'exterior',
     thickness: 0.16,
     openings: [
-      { at: 1.5, width: 0.95 },
-      { at: 4.5, width: 0.95 },
+      { at: 1.5, width: DOORWAY_M.inner },
+      { at: 4.5, width: DOORWAY_M.inner },
     ],
   },
 ];
@@ -1680,8 +1706,8 @@ const ROOF_PIECES: readonly Piece[] = [
     size: [1.8, 0.6, 0.8],
     rotation: 180,
     solid: true,
-    /* Three to the bench, the park bench's own row (`KIND_POINTS`). */
-    restAt: [-0.547, 0, 0.547].map((dx): RestAnchor => ({
+    /* Two to the bench: three put the wide heads through each other. */
+    restAt: [-0.41, 0.41].map((dx): RestAnchor => ({
       x: 2.25 + dx,
       z: 17.2,
       surfaceY: 0.4,
@@ -1720,7 +1746,7 @@ export const OVERNIGHT_ROOF_INTERIOR: InteriorDef = {
   cellSize: 0.25,
   rooms: ROOF_ROOMS,
   walls: ROOF_WALLS,
-  objects: ROOF_PIECES.map(piece),
+  objects: cutToSize(ROOF_PIECES.map(piece)),
   spawnPoints: [{ x: 2.2, z: 5.8 }],
 };
 

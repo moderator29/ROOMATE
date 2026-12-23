@@ -28,18 +28,28 @@ import {
   type Object3D,
 } from 'three';
 import { FUR_LIFE } from '@roomate/content';
-import { bindPlace, mendWeights } from './tailWeights.ts';
+import { joinFamily } from '../render/foundation/shaderFamily.ts';
+import { tailRoom, withinRoom, type TailRoom } from './tailRoom.ts';
+import { bindPlace, hangsWithTail, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
 
 export interface FurUniforms {
   readonly roomateFurTail: { value: number };
   readonly roomateFurLift: { value: number };
+  /** Read by the driver alone: how far this body's tail can go. */
+  readonly roomateFurRoom: { value: TailRoom };
+  /** The tip's own turn over the root's, radians: it lags, then whips past. */
+  readonly roomateFurTip: { value: number };
   /** 0 hanging behind him, 1 pressed up his back: he is on a seat. */
   readonly roomateFurTuck: { value: number };
   /** Where the folded tail's root goes, off its own hinge, in the mesh's units. */
   readonly roomateFurTuckTo: { value: Vector3 };
   readonly roomateFurEarL: { value: number };
+  /** Where his belly is, how far round it reaches, and where it has swung to: the mesh's units. */
+  readonly roomateBellyAt: { value: Vector3 };
+  readonly roomateBellyReach: { value: Vector3 };
+  readonly roomateBellyBy: { value: Vector3 };
   readonly roomateFurEarR: { value: number };
   readonly roomateFurPivot: { value: Vector3 };
   readonly roomateFurEarY: { value: number };
@@ -49,6 +59,7 @@ export interface FurUniforms {
 const VERTEX_HEAD = /* glsl */ `
 attribute vec2 ${ATTRIBUTE};
 uniform float roomateFurTail;
+uniform float roomateFurTip;
 uniform float roomateFurLift;
 uniform float roomateFurTuck;
 uniform vec3 roomateFurTuckTo;
@@ -57,14 +68,21 @@ uniform float roomateFurEarR;
 uniform vec3 roomateFurPivot;
 uniform float roomateFurEarY;
 uniform float roomateFurEarX;
+uniform vec3 roomateBellyAt;
+uniform vec3 roomateBellyReach;
+uniform vec3 roomateBellyBy;
 `;
 
 const VERTEX_BODY = /* glsl */ `
 {
+  /* The belly: most at its middle, none at its edge, so nothing creases. */
+  vec3 fromBelly = (position - roomateBellyAt) / roomateBellyReach;
+  float belly = max(0.0, 1.0 - dot(fromBelly, fromBelly));
+  transformed += roomateBellyBy * belly * belly;
   float tailW = ${ATTRIBUTE}.x;
   if (tailW > 0.001) {
     vec3 fromRoot = transformed - roomateFurPivot;
-    float a = roomateFurTail * tailW;
+    float a = (roomateFurTail + roomateFurTip * tailW) * tailW;
     float c = cos(a);
     float s = sin(a);
     fromRoot = vec3(c * fromRoot.x + s * fromRoot.z, fromRoot.y, -s * fromRoot.x + c * fromRoot.z);
@@ -102,13 +120,22 @@ export interface FurShape {
   readonly earY: number;
   readonly earX: number;
   readonly hasEars: boolean;
+  /** How far its tail can swing before it caves in. */
+  readonly room: TailRoom;
+  /** Metres of the mesh's own, sole to crown. */
+  readonly height: number;
 }
+
+const marked = new WeakMap<BufferGeometry, FurShape>();
 
 /**
  * Marks each vertex with how much it is tail and how much (and which side)
  * it is ear, from the bind pose. Returns where the hinges are.
  */
 export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 | null): FurShape {
+  /* One shape however many raccoons wear it. */
+  const known = marked.get(geometry);
+  if (known !== undefined) return known;
   const position = geometry.getAttribute('position');
   const count = position.count;
   let minY = Infinity;
@@ -156,7 +183,11 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
       /* Past the root behind him, or round to one side of it: a curled tail is all tail. */
       const past = Math.max(rootZ - z, Math.abs(x - hips.x) - height * 0.2);
       const behind = smooth(hips.z - height * 0.06, hips.z - height * 0.12, z);
-      const tail = band * behind * smooth(0, reach * 0.35, past);
+      /* Or it hangs with the tail, however near his legs it lies. */
+      const tail = Math.max(
+        band * behind * smooth(0, reach * 0.35, past),
+        hangsWithTail(geometry, i),
+      );
       values[i * 2] = tail;
       across += tail * (x - hips.x);
       fur += tail;
@@ -171,13 +202,22 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
   const tuckTo = new Vector3(...FUR_LIFE.tuckTo).multiplyScalar(height);
   if (fur > 0) tuckTo.x -= (across / fur) * FUR_LIFE.tuckIn;
-  return {
-    pivot: tailed ? new Vector3(hips.x, hips.y, rootZ) : null,
+  const pivot = tailed ? new Vector3(hips.x, hips.y, rootZ) : null;
+  const { most } = FUR_LIFE.room;
+  const shape: FurShape = {
+    pivot,
+    room:
+      pivot === null
+        ? { minus: most, plus: most }
+        : tailRoom(geometry, (i) => values[i * 2] ?? 0, pivot),
     tuckTo,
     earY,
     earX: headX,
     hasEars: ears > 0,
+    height,
   };
+  marked.set(geometry, shape);
+  return shape;
 }
 
 /**
@@ -198,11 +238,25 @@ export function injectFur(
 }
 
 /**
+ * The inside of him is in shade. His skin is drawn on both sides, so up a
+ * sleeve the back of the cloth was as bright as its front, and a gaping hem
+ * read as a torn flap.
+ */
+export function shadeInside(shader: { fragmentShader: string }): void {
+  const shade = `if (!gl_FrontFacing) diffuseColor.rgb *= ${FUR_LIFE.insideShade.toFixed(2)};`;
+  if (shader.fragmentShader.includes(shade)) return;
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <map_fragment>',
+    `#include <map_fragment>\n  ${shade}`,
+  );
+}
+
+/**
  * Installs the tail and ears on every skinned mesh under `root`, chaining
  * whatever the material already does (the face, the near fade). Returns
  * the uniforms a `FurDriver` writes, or null when there is nothing to move.
  */
-export function installFur(root: Object3D, key: string): FurUniforms | null {
+export function installFur(root: Object3D): FurUniforms | null {
   let uniforms: FurUniforms | null = null;
   mendWeights(root);
   root.traverse((node) => {
@@ -217,9 +271,19 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
     if (hips === null) return;
     const shape = markFur(child.geometry, hips, bindPlace(child, /Head$/));
     if (shape.pivot === null && !shape.hasEars) return;
+    const [up, out] = FUR_LIFE.belly.at;
     const made: FurUniforms = {
+      roomateBellyAt: {
+        value: new Vector3(hips.x, hips.y + up * shape.height, hips.z + out * shape.height),
+      },
+      roomateBellyReach: {
+        value: new Vector3(...FUR_LIFE.belly.reach).multiplyScalar(shape.height),
+      },
+      roomateBellyBy: { value: new Vector3() },
       roomateFurTail: { value: 0 },
+      roomateFurTip: { value: 0 },
       roomateFurLift: { value: 0 },
+      roomateFurRoom: { value: shape.room },
       roomateFurTuck: { value: 0 },
       roomateFurTuckTo: { value: shape.tuckTo },
       roomateFurEarL: { value: 0 },
@@ -228,24 +292,21 @@ export function installFur(root: Object3D, key: string): FurUniforms | null {
       roomateFurEarY: { value: shape.earY },
       roomateFurEarX: { value: shape.earX },
     };
-    chainFur(material, made, key);
-    installed.set(material, { uniforms: made, key });
+    chainFur(material, made);
+    installed.set(material, made);
     uniforms = made;
   });
   return uniforms;
 }
 
 /** What each material's tail and ears are driven by, for his far levels to follow. */
-const installed = new WeakMap<Material, { readonly uniforms: FurUniforms; readonly key: string }>();
+const installed = new WeakMap<Material, FurUniforms>();
 
-function chainFur(material: Material, made: FurUniforms, key: string): void {
-  const before = material.onBeforeCompile.bind(material);
-  const beforeKey = material.customProgramCacheKey.bind(material);
-  material.onBeforeCompile = (shader, renderer) => {
-    before(shader, renderer);
+function chainFur(material: Material, made: FurUniforms): void {
+  joinFamily(material, 'fur', (shader) => {
     injectFur(shader, made);
-  };
-  material.customProgramCacheKey = () => `${beforeKey()}-fur-${key}`;
+    shadeInside(shader);
+  });
   material.needsUpdate = true;
 }
 
@@ -263,13 +324,13 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
   if (lead === undefined || hips === null || material === undefined) return;
   const shape = markFur(far.geometry, hips, bindPlace(far, /Head$/));
   const made: FurUniforms = {
-    ...lead.uniforms,
-    roomateFurPivot: { value: shape.pivot ?? lead.uniforms.roomateFurPivot.value },
+    ...lead,
+    roomateFurPivot: { value: shape.pivot ?? lead.roomateFurPivot.value },
     roomateFurTuckTo: { value: shape.tuckTo },
     roomateFurEarY: { value: shape.earY },
     roomateFurEarX: { value: shape.earX },
   };
-  chainFur(material, made, `${lead.key}-far`);
+  chainFur(material, made);
 }
 
 /**
@@ -303,6 +364,20 @@ export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
   return out;
 }
 
+/** What his body is doing, for the tail to follow. */
+export interface FurBody {
+  /** Radians a second he is turning, to his left. */
+  readonly turn: number;
+  /** Metres a second. */
+  readonly speed: number;
+  /** How far through a stride he is, 0 to 1, the left foot landing at 0. */
+  readonly phase: number;
+  /** Counts things noticed: each rise twitches both ears at once. */
+  readonly pricks: number;
+  /** How big his belly is (`GaitManner.belly`). */
+  readonly belly: number;
+}
+
 /** Times the tail's sway and flicks and the ears' twitches for one body. */
 export class FurDriver {
   private seed: number;
@@ -312,6 +387,17 @@ export class FurDriver {
   private nextFlick: number;
   private readonly twitch = [0, 0];
   private readonly nextTwitch: [number, number];
+  private pricks = 0;
+  /** The tail on its spring, and the tip on its own behind it: where, and how fast. */
+  private readonly root = { at: 0, speed: 0 };
+  private readonly tip = { at: 0, speed: 0 };
+  private readonly rise = { at: 0, speed: 0 };
+  private readonly belly = [
+    { at: 0, speed: 0 },
+    { at: 0, speed: 0 },
+    { at: 0, speed: 0 },
+  ] as const;
+  private lastSpeed = 0;
 
   constructor(seed: number) {
     this.seed = (Math.abs(Math.floor(seed)) % 2147483646) + 1;
@@ -333,7 +419,13 @@ export class FurDriver {
    * One frame. `moving` is 0 standing to 1 walking; `lively` is a talker
    * or somebody excited, whose tail goes more.
    */
-  step(uniforms: FurUniforms, delta: number, moving: number, lively = false): void {
+  step(
+    uniforms: FurUniforms,
+    delta: number,
+    moving: number,
+    lively = false,
+    body: FurBody | null = null,
+  ): void {
     const f = FUR_LIFE;
     this.elapsed += delta;
     const t = this.elapsed;
@@ -349,8 +441,20 @@ export class FurDriver {
     const sway =
       Math.sin((t / f.swaySeconds) * Math.PI * 2) * f.sway * (0.35 + 0.65 * still) +
       flickShape * f.flick * this.flickSign;
-    uniforms.roomateFurTail.value = sway;
-    uniforms.roomateFurLift.value = f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still);
+    this.follow(delta, body);
+    const room = uniforms.roomateFurRoom.value;
+    const root = withinRoom(sway + this.root.at, room);
+    uniforms.roomateFurTail.value = root;
+    uniforms.roomateFurTip.value = withinRoom(sway + this.tip.at, room) - root;
+    uniforms.roomateFurLift.value =
+      f.lift * (0.4 + 0.6 * flickShape) + f.walkLift * (1 - still) + this.rise.at;
+    const tall = uniforms.roomateBellyReach.value.y / f.belly.reach[1];
+    const [across, up, out] = this.belly;
+    uniforms.roomateBellyBy.value
+      .set(across.at, up.at, out.at)
+      .multiplyScalar(tall * (body?.belly ?? 0));
+    if (body !== null && body.pricks > this.pricks) this.twitch.fill(1);
+    this.pricks = body?.pricks ?? this.pricks;
     for (const side of [0, 1] as const) {
       const left = (this.nextTwitch[side] ?? 0) - delta;
       this.nextTwitch[side] = left;
@@ -363,4 +467,55 @@ export class FurDriver {
     uniforms.roomateFurEarL.value = Math.sin((this.twitch[0] ?? 0) * Math.PI) * f.twitch;
     uniforms.roomateFurEarR.value = Math.sin((this.twitch[1] ?? 0) * Math.PI) * f.twitch;
   }
+
+  /**
+   * The tail is hung on him, not part of him: it stays behind when he turns,
+   * swings with each step, drops back when he sets off and comes up when he
+   * stops, and the tip does all of it a beat after the root and further.
+   */
+  private follow(frame: number, body: FurBody | null): void {
+    const f = FUR_LIFE.trail;
+    /* A tab come back to is one very long frame: it is not a push, and not a thousand steps. */
+    const delta = Math.min(frame, f.longestFrame);
+    const speed = body?.speed ?? this.lastSpeed;
+    const push = delta > 0 ? (speed - this.lastSpeed) / delta : 0;
+    this.lastSpeed = speed;
+    const moving = Math.min(1, speed / f.fullFrom);
+    const step = (body?.phase ?? 0) * Math.PI * 2;
+    const swing = body === null ? 0 : Math.sin(step) * f.stepSway * moving;
+    const turn = Math.min(f.most, Math.max(-f.most, -(body?.turn ?? 0) * f.perTurn));
+    const lift =
+      (body === null ? 0 : Math.sin(step * 2) * f.stepLift * moving) -
+      Math.min(f.most, Math.max(-f.most, push * f.perPush));
+    const steps = Math.max(1, Math.ceil(delta * 120));
+    const dt = delta / steps;
+    for (let i = 0; i < steps; i += 1) {
+      spring(this.root, turn + swing, f.rate, f.damping, dt);
+      spring(this.tip, this.root.at * f.tipReach, f.tipRate, f.tipDamping, dt);
+      spring(this.rise, lift, f.rate, f.damping, dt);
+    }
+    if ((body?.belly ?? 0) <= 0) return;
+    /* The belly goes where his hips went, a beat after them; stopped, it arrives after he has. */
+    const b = FUR_LIFE.belly;
+    const [across, up, out] = this.belly;
+    const side = -Math.sin(step - b.late * Math.PI * 2) * b.across * moving;
+    const fall = -Math.cos(step * 2) * b.drop * moving;
+    const on = b.ahead * moving + Math.min(b.most, Math.max(-b.most, -push * b.perPush));
+    for (let i = 0; i < steps; i += 1) {
+      spring(across, side, b.rate, b.damping, dt);
+      spring(up, fall, b.rate, b.damping, dt);
+      spring(out, on, b.rate, b.damping, dt);
+    }
+  }
+}
+
+function spring(
+  one: { at: number; speed: number },
+  to: number,
+  rate: number,
+  damping: number,
+  dt: number,
+): void {
+  one.speed += ((to - one.at) * rate - 2 * damping * one.speed) * rate * dt;
+  one.at += one.speed * dt;
 }

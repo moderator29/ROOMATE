@@ -16,4 +16,14 @@ venv/bin/python tools/render/thresholds/crop.py $THRESHOLD_WORK/home.png home
 
 - `set.py`: materials, boxes, turned shapes, letters, light and the straight-on camera.
 - `bits.py`: the umbrella and the plant. `look.py`: a roommate's own shoes.
-- `door3b.py`, `door14.py`: one file a door. Copy the nearer one to start yours.
+- `door3b.py`, `door14.py`: the two house doors.
+- `away.py`: the doors away from home, `python away.py <door> <share> <out.png> <samples> <threads>`. `THRESHOLD_SEASON=summer` draws Gull Point's summer door. Start a new one here.
+
+Name a surprise as the last argument and only its patch of floor is drawn, for another day at that door:
+
+```sh
+venv/bin/python tools/render/thresholds/door3b.py 1 $THRESHOLD_WORK/cat.png 44 3 cat
+venv/bin/python tools/render/thresholds/crop.py $THRESHOLD_WORK/cat.png home cat
+```
+
+Draw the patch from the same script as the picture it lies on, or its edges will show.

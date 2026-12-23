@@ -22,6 +22,7 @@ import { FRESH_QUALITY, nextQuality } from './qualitySteps.ts';
 import { reliefAllowed, useRelief } from './relief.ts';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useBudgetProbe } from './useBudgetProbe.ts';
+import { timesCovered } from './worldCovered.ts';
 import { useProfile } from '../state/profile.ts';
 
 /*
@@ -44,6 +45,7 @@ export function AdaptiveQuality(): null {
   const state = useRef(FRESH_QUALITY);
   const frames = useRef(0);
   const sampleStart = useRef(performance.now());
+  const covered = useRef(timesCovered());
 
   useBudgetProbe();
 
@@ -110,6 +112,14 @@ export function AdaptiveQuality(): null {
     perfStats.nearestRaccoonM = Infinity;
     perfStats.nearFadeMin = 1;
     const now = performance.now();
+    /* It rested under another screen since the last count: that is not a slow frame. */
+    if (covered.current !== timesCovered()) {
+      covered.current = timesCovered();
+      frames.current = 0;
+      sampleStart.current = now;
+      state.current = { ...state.current, slowSince: null };
+      return;
+    }
     const elapsed = now - sampleStart.current;
     if (elapsed < SAMPLE_MS) return;
 

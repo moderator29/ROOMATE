@@ -49,7 +49,6 @@ for (const route of ROUTES) {
     test.setTimeout(60_000);
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    test.skip(view.height > view.width, 'Upright gets the rotate card.');
     await page.addInitScript(
       `window.localStorage.setItem('roomate.profile.v2', ${JSON.stringify(PROFILE)})`,
     );

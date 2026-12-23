@@ -92,9 +92,9 @@ export const HERO_CAR = {
   seats: {
     driver: { x: 0.38, y: 0.41, z: -0.26, door: 'fl' },
     front: { x: -0.38, y: 0.41, z: -0.16, door: 'fr' },
-    rearLeft: { x: 0.42, y: 0.49, z: -1.04, door: 'rl' },
+    rearLeft: { x: 0.53, y: 0.49, z: -1.04, door: 'rl' },
     rearMiddle: { x: 0, y: 0.52, z: -1.06, door: 'rl' },
-    rearRight: { x: -0.42, y: 0.49, z: -1.04, door: 'rr' },
+    rearRight: { x: -0.53, y: 0.49, z: -1.04, door: 'rr' },
   } satisfies Readonly<Record<HeroSeat, HeroSeatDef>>,
   /**
    * The camera mounts the films shoot from.

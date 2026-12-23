@@ -9,6 +9,10 @@
  *
  * Merged per material (`batch.ts`): a whole street is about fifteen draw
  * calls. Fixed by `noise.ts`, so every visit is the same street.
+ *
+ * Built twice. Beside the camera a window is five bars, a sill and a pane;
+ * past a few strides it is a white border round the room, 6 triangles for
+ * 78, and the street is the same street (`levelTiles.ts`).
  */
 
 import { useEffect, useMemo } from 'react';
@@ -20,6 +24,8 @@ import {
   MeshStandardMaterial,
   type Material,
 } from 'three';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
+import type { LevelTile } from '../../render/levelTiles.ts';
 import { Batch } from './batch.ts';
 import { hash2 } from './noise.ts';
 import {
@@ -42,6 +48,8 @@ export interface Lot {
   readonly storeys: number;
   readonly shop: boolean;
   readonly roof: 'flat' | 'tile';
+  /** A row nobody comes near, seen over the rows in front: only what faces the street, and only in outline. */
+  readonly far?: boolean;
   /** Varies colours and details. */
   readonly seed: number;
 }
@@ -143,7 +151,10 @@ function gable(
   return g;
 }
 
-function addLot(b: Batches, lot: Lot, look: StreetLook): void {
+/** What a lot is built to: its bars and brackets, or its outline for a street away. */
+type BlockDetail = 'full' | 'plain';
+
+function addLot(b: Batches, lot: Lot, look: StreetLook, detail: BlockDetail): void {
   const { x0, x1, front, face, depth, storeys, seed } = lot;
   const w = x1 - x0;
   const cx = (x0 + x1) / 2;
@@ -153,6 +164,7 @@ function addLot(b: Batches, lot: Lot, look: StreetLook): void {
   const turn = face === 1 ? 0 : Math.PI;
   const render = new Color(pick(look.renders, hash2(seed, 1.1), '#d8cdb8'));
   const accent = new Color(pick(look.accents, hash2(seed, 2.2), '#9a8f80'));
+  const plain = detail === 'plain';
 
   b.walls.box([cx, height / 2, out(-depth / 2)], [w - 0.05, height, depth], render);
   /* Pilasters at the party walls, and the cornice. */
@@ -171,7 +183,7 @@ function addLot(b: Batches, lot: Lot, look: StreetLook): void {
     b.glass.quad([cx, 0.25 + glassH / 2, out(0.04)], w - 1.0, glassH, turn);
     b.frames.box([cx, 0.2, out(0.06)], [w - 0.9, 0.4, 0.1], FRAME_DARK);
     b.frames.box([cx, 0.25 + glassH, out(0.06)], [w - 0.9, 0.1, 0.1], FRAME_DARK);
-    for (let k = 1; k < Math.max(2, Math.round(w / 3)); k++) {
+    for (let k = 1; !plain && k < Math.max(2, Math.round(w / 3)); k++) {
       const x = x0 + 0.5 + ((w - 1) * k) / Math.max(2, Math.round(w / 3));
       b.frames.box([x, 0.25 + glassH / 2, out(0.06)], [0.08, glassH, 0.08], FRAME_DARK);
     }
@@ -231,13 +243,27 @@ function addLot(b: Batches, lot: Lot, look: StreetLook): void {
       const ww = Math.min(bayW - 0.9, tall ? 1.8 : 1.5);
       const variant = Math.floor(hash2(key, 3.1) * 4);
       const lit = hash2(key, 7.7) > 0.6;
-      (lit ? b.roomsLit : b.roomsDark).quad([x, y, out(0.015)], ww, wh, turn, [
+      (lit ? b.roomsLit : b.roomsDark).quad([x, y, out(plain ? 0.05 : 0.015)], ww, wh, turn, [
         variant / 4,
         0,
         (variant + 1) / 4,
         1,
       ]);
-      b.glass.quad([x, y, out(0.03)], ww, wh, turn);
+      b.glass.quad([x, y, out(plain ? 0.08 : 0.03)], ww, wh, turn);
+      if (plain) {
+        /* The frame is a border behind the room. */
+        b.frames.quad([x, y, out(0.02)], ww + 0.18, wh + 0.18, turn, undefined, WHITE);
+        if (tall && s > 0 && lot.far !== true) {
+          b.accents.box([x, floor + 0.08, out(0.6)], [ww + 0.6, 0.16, 1.2], accent);
+          b.railings.quad([x, floor + 0.65, out(1.18)], ww + 0.6, 1.0, turn, [
+            0,
+            0,
+            (ww + 0.6) / 1.2,
+            1,
+          ]);
+        }
+        continue;
+      }
       b.frames.box([x, y + wh / 2, out(0.05)], [ww + 0.1, 0.07, 0.08], WHITE);
       b.frames.box([x, y - wh / 2, out(0.05)], [ww + 0.1, 0.07, 0.08], WHITE);
       b.frames.box([x - ww / 2, y, out(0.05)], [0.07, wh, 0.08], WHITE);
@@ -261,7 +287,7 @@ function addLot(b: Batches, lot: Lot, look: StreetLook): void {
 
   /* The back and the two ends: plainer windows, room and glass, a sill under each. */
   const back = out(-depth);
-  const plain = (
+  const side = (
     at: (u: number, y: number, d: number) => [number, number, number],
     turn: number,
     length: number,
@@ -278,22 +304,26 @@ function addLot(b: Batches, lot: Lot, look: StreetLook): void {
         if (hash2(id, 0.7) > 0.82) continue;
         const variant = Math.floor(hash2(id, 3.1) * 4);
         const lit = hash2(id, 7.7) > 0.6;
-        (lit ? b.roomsLit : b.roomsDark).quad(at(u, sill + 0.7, 0.015), 1.2, 1.4, turn, [
-          variant / 4,
-          0,
-          (variant + 1) / 4,
-          1,
-        ]);
-        b.glass.quad(at(u, sill + 0.7, 0.03), 1.2, 1.4, turn);
+        (lit ? b.roomsLit : b.roomsDark).quad(
+          at(u, sill + 0.7, plain ? 0.05 : 0.015),
+          1.2,
+          1.4,
+          turn,
+          [variant / 4, 0, (variant + 1) / 4, 1],
+        );
+        b.glass.quad(at(u, sill + 0.7, plain ? 0.08 : 0.03), 1.2, 1.4, turn);
+        if (plain) continue;
         const p = at(u, sill - 0.04, 0.07);
         const along = Math.abs(Math.sin(turn)) < 0.5;
         b.accents.box(p, along ? [1.4, 0.08, 0.14] : [0.14, 0.08, 1.4], accent);
       }
     }
   };
-  plain((u, y, d) => [x0 + u, y, back - face * d], face === 1 ? Math.PI : 0, w, seed * 3 + 1);
-  plain((u, y, d) => [x0 - d, y, front - face * u], -Math.PI / 2, depth, seed * 3 + 2);
-  plain((u, y, d) => [x1 + d, y, front - face * u], Math.PI / 2, depth, seed * 3 + 3);
+  /* Nobody is ever behind a far row, so it has no back windows. */
+  if (lot.far !== true)
+    side((u, y, d) => [x0 + u, y, back - face * d], face === 1 ? Math.PI : 0, w, seed * 3 + 1);
+  side((u, y, d) => [x0 - d, y, front - face * u], -Math.PI / 2, depth, seed * 3 + 2);
+  side((u, y, d) => [x1 + d, y, front - face * u], Math.PI / 2, depth, seed * 3 + 3);
 
   /* The roof. */
   if (lot.roof === 'tile') {
@@ -306,7 +336,7 @@ function addLot(b: Batches, lot: Lot, look: StreetLook): void {
     if (hash2(seed, 12.1) > 0.45) {
       b.walls.box([x0 + w * 0.3, height + 1.2, out(-depth * 0.6)], [2.6, 2.4, 2.8], render);
     }
-    for (let v = 0; v < 2; v++) {
+    for (let v = 0; !plain && v < 2; v++) {
       b.metal.box(
         [x0 + w * (0.35 + v * 0.3), height + 0.4, out(-depth * 0.35)],
         [0.9, 0.7, 0.7],
@@ -374,16 +404,69 @@ export interface StreetBlocksProps {
   readonly night: boolean;
 }
 
+/** Lots change level together by the tile their middle falls in, metres. */
+const LOT_TILE_M = 24;
+
+/** Every attribute the batches carry and no picture: what a tile shows of a part it lacks from afar. */
+function nothing(): BufferGeometry {
+  const g = new BufferGeometry();
+  for (const [name, size] of [
+    ['position', 3],
+    ['normal', 3],
+    ['uv', 2],
+    ['color', 3],
+  ] as const)
+    g.setAttribute(name, new BufferAttribute(new Float32Array(size * 3), size));
+  return g;
+}
+
+function builtFrom(
+  lots: readonly Lot[],
+  look: StreetLook,
+  detail: BlockDetail,
+): Record<Key, BufferGeometry | null> {
+  const b = Object.fromEntries(KEYS.map((k) => [k, new Batch()])) as Batches;
+  for (const lot of lots) addLot(b, lot, look, detail);
+  return Object.fromEntries(KEYS.map((k) => [k, b[k].build()])) as Record<
+    Key,
+    BufferGeometry | null
+  >;
+}
+
+/** Every part of a street in tiles, each as built and plain (`stationQuarter/quarterCost.test.ts` counts them). */
+export function streetTiles(
+  lots: readonly Lot[],
+  look: StreetLook,
+): ReadonlyMap<string, readonly LevelTile[]> {
+  const squares = new Map<string, Lot[]>();
+  for (const lot of lots) {
+    const at = `${String(Math.floor((lot.x0 + lot.x1) / 2 / LOT_TILE_M))}:${String(lot.front)}`;
+    squares.set(at, [...(squares.get(at) ?? []), lot]);
+  }
+  const out = new Map<Key, LevelTile[]>(KEYS.map((k) => [k, []]));
+  for (const square of squares.values()) {
+    const plain = builtFrom(square, look, 'plain');
+    const distant = square.every((lot) => lot.far === true);
+    const full = distant ? plain : builtFrom(square, look, 'full');
+    for (const key of KEYS) {
+      const near = full[key];
+      if (near === null) continue;
+      out.get(key)?.push({ near, far: plain[key] ?? nothing() });
+    }
+  }
+  return out;
+}
+
 export function StreetBlocks({ lots, look, night }: StreetBlocksProps): React.JSX.Element {
-  const built = useMemo(() => {
-    const b = Object.fromEntries(KEYS.map((k) => [k, new Batch()])) as Batches;
-    for (const lot of lots) addLot(b, lot, look);
-    return KEYS.map((k) => [k, b[k].build()] as const);
-  }, [lots, look]);
+  const built = useMemo(() => streetTiles(lots, look), [lots, look]);
   const m = useMemo(() => materials(night), [night]);
   useEffect(
     () => () => {
-      for (const [, g] of built) g?.dispose();
+      for (const tiles of built.values())
+        for (const { near, far } of tiles) {
+          near.dispose();
+          far.dispose();
+        }
     },
     [built],
   );
@@ -396,17 +479,18 @@ export function StreetBlocks({ lots, look, night }: StreetBlocksProps): React.JS
   const solid = new Set<Key>(['walls', 'accents', 'metal', 'awnings', 'tiles']);
   return (
     <group name="street-blocks">
-      {built.map(([key, g]) =>
-        g === null ? null : (
-          <mesh
+      {KEYS.map((key) => {
+        const tiles = built.get(key) ?? [];
+        return tiles.length === 0 ? null : (
+          <LevelTileBatch
             key={key}
-            geometry={g}
+            tiles={tiles}
             material={m[key]}
             castShadow={solid.has(key)}
             receiveShadow
           />
-        ),
-      )}
+        );
+      })}
     </group>
   );
 }

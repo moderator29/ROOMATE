@@ -230,3 +230,25 @@ describe('a face that flows', () => {
     expect(out.g.x).toBeLessThan(0.1);
   });
 });
+
+describe('something at his lips', () => {
+  const settled = (sip: number): FaceSlots => {
+    const rig = FACE_RIGS.boss;
+    if (rig === undefined) throw new Error('no face rig for boss');
+    const driver = new FaceDriver(rig, 1);
+    const out = slots();
+    for (let i = 0; i < 120; i += 1)
+      driver.update(1 / 30, 'smug', out, null, 0, { talk: 0, burst: 0, sip });
+    return out;
+  };
+
+  it('parts and rounds the mouth to it, whatever he feels', () => {
+    const drinking = settled(1);
+    const not = settled(0);
+    const { open, gulp, width } = FACE_FEEL.sip;
+    expect(drinking.c.z).toBeGreaterThanOrEqual(open - gulp - 0.06);
+    expect(drinking.c.z).toBeGreaterThan(not.c.z + 0.1);
+    expect(drinking.c.w).toBeCloseTo(width, 2);
+    expect(drinking.c.w).toBeLessThan(not.c.w);
+  });
+});

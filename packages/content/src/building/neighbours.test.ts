@@ -9,18 +9,10 @@
 
 import { describe, expect, it } from 'vitest';
 import type { InteriorDef } from '../apartment/types.js';
-import { HOME_FLOOR, HOME_UNIT, NEIGHBOUR_3C, SEED_PLACES, TOP_FLOOR } from '../city/places.js';
+import { HOME_FLOOR, HOME_UNIT, SEED_PLACES, TOP_FLOOR } from '../city/places.js';
 import { NUMBER_14_BLOCK, BLOCK_VIEW, levelOf } from './block.js';
 import { NUMBER_14_STOPS } from './lift.js';
-import {
-  DOOR_PLATES,
-  NEIGHBOURS,
-  isHomeAt,
-  knockLine,
-  neighbourAt,
-  neighbourAtDoor,
-  neighboursOn,
-} from './neighbours.js';
+import { DOOR_PLATES, NEIGHBOURS, neighbourAtDoor, neighboursOn } from './neighbours.js';
 import { NUMBER_14_THIRD, NUMBER_14_FIFTH } from './number-14.js';
 import { PORTALS } from './index.js';
 
@@ -57,19 +49,6 @@ describe('the neighbours', () => {
       const place = SEED_PLACES.find((candidate) => candidate.id === neighbour.place);
       expect(place?.status, neighbour.plate).toBe('closed');
     }
-  });
-
-  it('is in or out by the hour, and says something either way', () => {
-    const nurse = neighbourAt(NEIGHBOUR_3C);
-    expect(nurse).not.toBeNull();
-    if (nurse === null) return;
-    // On a shift at three in the morning, home and awake in the afternoon.
-    expect(isHomeAt(nurse, 3)).toBe(false);
-    expect(isHomeAt(nurse, 15)).toBe(true);
-    expect(knockLine(nurse, 15)).toBe(nurse.knock);
-    expect(knockLine(nurse, 3)).toBe(nurse.away);
-    // The clock wraps rather than falling off either end of the day.
-    expect(isHomeAt(nurse, 27)).toBe(isHomeAt(nurse, 3));
   });
 
   it('answers the door on your own floor, and only there', () => {

@@ -31,6 +31,7 @@ import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
 import type { PlaceCrowdDef, StanderDef, VisitorDef } from '../city/people.js';
 import { frontPoint, type UnitSlot } from './slots.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 48;
 const DEPTH = 32;
@@ -126,8 +127,8 @@ const WALLS: readonly WallDef[] = [
 
 /** The seat of a park bench, as `KIND_POINTS['park-bench']` measures the prop. */
 const BENCH_Y = 0.4;
-/** Five to a three-metre bench: the park bench's own row, a body every 0.57 m. */
-const BENCH_SEATS = [-1.136, -0.568, 0, 0.568, 1.136] as const;
+/** Four to a three-metre bench. Five put the wide heads through each other. */
+const BENCH_SEATS = [-1.08, -0.36, 0.36, 1.08] as const;
 
 /** A raised planter with a young tree, and a long stone bench built into its south side. */
 function planter(x: number, z: number, n: number): InteriorObjectDef[] {
@@ -311,7 +312,7 @@ export const GLASSWHARF_PLAZA: InteriorDef = {
   cellSize: 0.25,
   rooms: [{ id: ROOM, name: 'Glasswharf Plaza', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
   walls: WALLS,
-  objects: TAGGED,
+  objects: cutToSize(TAGGED),
   /* Off the crossing, looking up at the fronts. */
   spawnPoints: [{ x: 24, z: DEPTH - 1.6 }],
 };
@@ -348,6 +349,12 @@ export const GLASSWHARF_STANDERS: readonly StanderDef[] = [
         busy: false,
       };
     }),
+  /* Two who have met by chance on the way in, and one who is lost. */
+  { id: 'gw-met-a', model: 'server', x: 19.6, z: 25.2, facing: 110, busy: false },
+  { id: 'gw-met-b', model: 'techbro', x: 20.7, z: 24.8, facing: 290, busy: false },
+  { id: 'gw-waiting', model: 'cook', x: 27.4, z: 25.6, facing: 200, busy: true },
+  { id: 'gw-late', model: 'student', x: 28.6, z: 24.4, facing: 250, busy: false },
+  { id: 'gw-lost', model: 'rider', x: 22.2, z: 24.2, facing: 200, busy: true },
   {
     id: 'gw-guard',
     model: 'meterreader',

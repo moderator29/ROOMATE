@@ -1,7 +1,7 @@
 /*
- * The choices for the roommate in front of you, docked at the right edge
- * (`PairChips.tsx` says why they left the middle of the room). The layer
- * itself takes no touches; the chips do.
+ * What there is to do with the roommate in front of you (`PairChips.tsx`):
+ * one chip above the action bar, and the list it opens. The layer itself
+ * takes no touches; the chip and the rows do.
  */
 
 .layer {
@@ -11,218 +11,190 @@
   /* Under the bubbles at 5, over the nameplates: a choice should never sit
      on top of a line somebody is saying. */
   z-index: 4;
+  transition: opacity var(--dur-base) var(--ease);
 }
 
-/*
- * The dock: the right edge, under the top line and the Nosy key below pause
- * (`copilot/copilot.module.css` .key), and above the action bar, inside the
- * outer quarter of the screen so it never stands over the room's middle or
- * the raccoons in it. It is laid out by the page, not the camera. It began
- * one row higher and its "With …" line ran under the Nosy key at every size.
- */
+/* On the move, the room is the game. */
+:global(html):has([data-testid='joystick'][data-held]) .layer {
+  opacity: 0;
+}
+
 .dock {
   position: absolute;
-  top: calc(
-    var(--safe-top) + var(--s-2) + var(--key) + var(--s-2) + var(--key-reach) + var(--key) +
-      var(--s-2)
-  );
   right: calc(var(--safe-right) + var(--s-3));
-  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-3));
-  width: min(240px, calc(25vw - var(--s-3)));
-  min-width: 176px;
+  bottom: calc(var(--safe-bottom) + var(--s-4) + var(--bar-key) + var(--s-4));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  overflow: hidden;
-  pointer-events: none;
+  gap: var(--s-2);
+  max-width: calc(50vw - var(--s-3));
   animation: chipsIn var(--dur-base) var(--ease);
 }
 
-.hold {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  align-items: flex-end;
-  max-width: 100%;
-  pointer-events: auto;
+:global(html[data-stick='right']) .dock {
+  right: auto;
+  left: calc(var(--safe-left) + var(--s-3));
+  align-items: flex-start;
 }
 
-.kicker {
-  margin: 0;
-  padding: 2px var(--s-2);
-  border: 1px solid var(--id-line);
-  border-radius: var(--radius-s);
-  background: var(--id-glass);
-  color: var(--id-text);
-  font-family: var(--font-display);
-  font-size: var(--t-small);
-  letter-spacing: 0.02em;
-}
-
-.kicker strong {
-  color: var(--c-gold-ink);
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  align-items: flex-end;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  composes: chip chipPressable from '../ui/family.module.css';
-  display: flex;
-  gap: var(--s-2);
-  align-items: center;
+.head {
   position: relative;
-  width: 100%;
-  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
-  font-size: var(--t-small);
-  text-align: left;
-}
-
-.mark {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: var(--id-ink-3);
-  color: var(--id-text);
+  gap: var(--s-2);
+  height: 32px;
+  min-height: 0;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--hud-glass);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+  color: var(--hud-ink);
+  font-family: var(--font-display);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.label {
+/* Drawn at 32, pressed at 44. */
+.head::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.head:active {
+  background: var(--hud-raised);
+}
+
+.head:focus-visible,
+.row:focus-visible {
+  outline: 2px solid var(--hud-ink);
+  outline-offset: 2px;
+}
+
+.who {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.why {
-  color: var(--id-text-faint);
-  font-family: var(--font-text);
-  font-weight: 600;
+.caret {
+  flex: none;
+  color: var(--hud-quiet);
+  transition: transform var(--dur-fast) var(--ease);
 }
 
-/* Hover is a bonus on a desktop; the press is what a thumb gets. */
-
-.shut {
-  composes: shut from '../ui/family.module.css';
+.caretOpen {
+  transform: rotate(180deg);
 }
 
-/*
- * The quality bar, 14 December, and the neutral base at 19:00: no slab of
- * cream with gold circles, and no list repainted per place either. The
- * chips are the HUD's quiet charcoal plate everywhere; the place speaks
- * through the mark and the rule down the chip's edge (`--theme-accent`,
- * styles/themes.css).
- */
-.chip {
-  border: 1px solid var(--hud-edge);
-  border-left: 3px solid var(--theme-accent);
-  border-radius: var(--hud-radius);
-  background: var(--hud-glass);
-  backdrop-filter: var(--hud-blur);
-  box-shadow: var(--shadow-ambient);
+/* Out of the layout as it folds, so the key under it never jumps. */
+.sheet {
+  max-width: 100%;
+}
+
+/* One plate for the whole list, not one per row. */
+.stack {
+  width: 208px;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--s-1);
+  border-radius: 14px;
+  background: var(--hud-glass-press);
+  box-shadow: var(--hud-rim), var(--hud-shadow);
+  list-style: none;
+  pointer-events: auto;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 2px var(--s-2);
+  border: 0;
+  border-radius: 10px;
+  background: none;
   color: var(--hud-ink);
+  font-size: var(--t-small);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.row:active:not(:disabled) {
+  background: var(--hud-raised);
+}
+
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: var(--hud-raised);
+  }
 }
 
 .mark {
-  background: none;
-  color: var(--theme-accent);
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+}
+
+.label {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* Locked: a lock, its name, and why. Quiet, and still readable. */
+.shut {
+  color: var(--hud-quiet);
+  cursor: default;
+}
+
+.shut .label {
+  grid-row: auto;
+  align-self: end;
+  font-weight: 600;
 }
 
 .why {
+  grid-column: 2;
+  align-self: start;
   color: var(--hud-quiet);
-}
-
-.kicker {
-  border: 1px solid var(--hud-edge);
-  background: var(--hud-glass);
-  color: var(--hud-quiet);
-}
-
-.kicker strong {
-  color: var(--hud-ink);
-}
-
-/*
- * A phone held sideways (D-001): the stack was four 44 pixel rows and a
- * kicker, two hundred pixels of cream standing in the middle of a room 390
- * tall. So the chips run in rows instead, and a dimmed chip folds to its
- * mark: its reason is still its name for a screen reader, and it keeps its
- * place, so nothing moves under a thumb. Lighter, too: a charcoal plate
- * rather than a slab of cream, so the room shows through.
- */
-@media (max-height: 560px) {
-  .stack {
-    flex-flow: row wrap;
-    justify-content: flex-end;
-  }
-
-  .stack > li {
-    flex: none;
-  }
-
-  /*
-   * Only what can be done (wave 53, UI-185): a greyed chip ("Nothing of
-   * theirs.", "Paws empty.") is left out on a short screen, so the right
-   * edge stacks two deep at most beside the scene, not four.
-   */
-  .stack > li:has(.shut) {
-    display: none;
-  }
-
-  .chip {
-    position: relative;
-    width: auto;
-    padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1);
-  }
-
-  .mark {
-    width: 24px;
-    height: 24px;
-  }
-
-  .shut {
-    composes: shut from '../ui/family.module.css';
-    justify-content: center;
-    width: var(--key);
-    padding: 0;
-  }
-
-  .why {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .kicker {
-    padding: 0 var(--s-2);
-  }
+  font-family: var(--font-text);
 }
 
 @keyframes chipsIn {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.94);
+    transform: translateY(6px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
-/* Drawn at `--key`, pressed at 44 (design system v2). */
-.chip::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--key-reach));
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    animation: none;
+  }
+}
+
+/* Held upright it stands over the action arc (`hud.module.css`). */
+@media (orientation: portrait) {
+  .dock {
+    bottom: calc(
+      var(--safe-bottom) + var(--arc-c) + var(--arc-r) + var(--bar-key) / 2 + var(--s-4)
+    );
+  }
 }

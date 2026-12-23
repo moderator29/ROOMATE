@@ -27,6 +27,7 @@ import { cx } from '../ui/cx.ts';
 import { dismissHeld } from '../ui/dismissStack.ts';
 import { feedback } from '../ui/feedback.ts';
 import { usePresence } from '../ui/usePresence.ts';
+import { SheetHandle } from '../ui/SheetHandle.tsx';
 import { useDismissable } from '../ui/useDismissable.ts';
 import {
   askNosy,
@@ -45,6 +46,7 @@ import { useNosy, type NosyTurn } from './nosyStore.ts';
 import { useNosySettings } from './settings.ts';
 import styles from './nosy.module.css';
 import { isTyping } from '../input/typing.ts';
+import { useLeaving } from '../ui/leaving.ts';
 
 /** Must match the exit animation in nosy.module.css. */
 const EXIT_MS = 220;
@@ -120,7 +122,9 @@ export function Nosy(): React.JSX.Element | null {
   }, [toggle]);
 
   /* The slash key opens Nosy on a keyboard, when nothing is being typed. */
+  const leaving = useLeaving();
   useEffect(() => {
+    if (leaving) return;
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== '/' || useNosy.getState().open || dismissHeld()) return;
       if (isTyping(event.target)) return;
@@ -131,7 +135,7 @@ export function Nosy(): React.JSX.Element | null {
     return () => {
       window.removeEventListener('keydown', onKey);
     };
-  }, [toggle]);
+  }, [toggle, leaving]);
 
   /* "Smarter answers" decides the transport: off, nothing leaves the device. */
   const smarter = useNosySettings((s) => s.smarter);
@@ -142,7 +146,9 @@ export function Nosy(): React.JSX.Element | null {
     };
   }, [smarter]);
 
-  useQuietHint(hintsOn && !open && !away);
+  /* The room's comfort chip stands where the hint would: the hint waits. */
+  const atDevice = useGameStore((s) => s.deviceNear);
+  useQuietHint(hintsOn && !open && !away && !atDevice);
   useHudStepsBack(open);
 
   useEffect(() => {
@@ -416,6 +422,7 @@ function NosySheet({
       ref={panel}
       data-testid="nosy-sheet"
     >
+      <SheetHandle onClose={onClose} />
       <header className={styles.head}>
         {view === 'privacy' ? (
           <button

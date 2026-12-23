@@ -219,32 +219,6 @@ export function ottoman(o: InteriorObjectDef): Part[] {
   ];
 }
 
-export function pouf(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  // Which pouf it is decides its colour: the games sheet's is blue with a
-  // cream top, the venue sheet's is green all over.
-  const blue = o.id.includes('blue');
-  const body = blue ? PROPS.linenBlue : PROPS.leaf;
-  const top = blue ? PROPS.linen : PROPS.leafDeep;
-  const parts: Part[] = [
-    cylinder(body, [0, h * 0.45, 0], [w * 0.5, w * 0.48, h * 0.9], { scale: [1, 1, 1] }),
-    ball(body, [0, h * 0.86, 0], w * 0.5, { scale: [1, 0.24, 1] }),
-    cylinder(top, [0, h * 0.97, 0], [w * 0.3, w * 0.3, 0.02]),
-  ];
-  // Seams down the side, so it reads as stitched panels and not a drum.
-  for (let i = 0; i < 6; i += 1) {
-    const a = (i / 6) * Math.PI * 2;
-    parts.push(
-      box(
-        blue ? PROPS.linenDeep : PROPS.leafDeep,
-        [Math.cos(a) * w * 0.5, h * 0.48, Math.sin(a) * w * 0.5],
-        [0.015, h * 0.8, 0.015],
-      ),
-    );
-  }
-  return parts;
-}
-
 /**
  * Games sheet cell 16 — the side table: a drawer, a shelf under it and a
  * plant on top, on four square legs.

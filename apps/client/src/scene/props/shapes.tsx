@@ -8,13 +8,17 @@
  * once the geometry is baked into world space every part sharing a material
  * can be merged into one mesh. That is what keeps a phone at frame rate.
  *
- * References 03 to 06 and the isometric boards 20 to 25: chunky, matte,
- * softened edges, flat colour, no image maps anywhere.
+ * The locked look (`docs/ART-DIRECTION.md`) is real proportions with softened
+ * forms, so beside the plain box and cylinder there are turned shapes
+ * (`lathe`), bent rods (`tube`) and boxes eased on every edge (`soft`): a
+ * prop seen close by the upright camera is built from those, not from two
+ * recoloured primitives.
  */
 
 import {
   BoxGeometry,
   BufferAttribute,
+  CatmullRomCurve3,
   CircleGeometry,
   BufferGeometry,
   Color,
@@ -22,14 +26,18 @@ import {
   CylinderGeometry,
   ExtrudeGeometry,
   Euler,
+  LatheGeometry,
   Matrix3,
   Matrix4,
   PlaneGeometry,
   Quaternion,
   Shape,
   SphereGeometry,
+  TubeGeometry,
+  Vector2,
   Vector3,
 } from 'three';
+import { PIECE_ATTRIBUTE } from '../camera/pieceTable.ts';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -58,11 +66,24 @@ export type Surface =
   | 'pool'
   | 'gloss'
   | 'glass'
+  /** A home's window pane: glass clear enough to see the street through. */
+  | 'pane'
   /** Real plaster and oak slats (`INTERIOR_TEXTURES`), tiled in world metres. */
   | 'plaster'
   /** Printed paper: the foods' shared label sheet (`food/labels.ts`). */
   | 'print'
-  | 'oak-slats';
+  /** Printed paper: the shop goods' own label sheet (`goods/labels.ts`). */
+  | 'goods-print'
+  | 'oak-slats'
+  /** The rebuilt home's surfaces: real brick and timber, in world metres. */
+  | 'old-brick'
+  | 'timber'
+  /** Upholstery and hung cloth: a velvet weave on the shape's own UVs, in metres. */
+  | 'cloth'
+  /** Worn hide, on the shape's own UVs as well. */
+  | 'leather'
+  /** Fire: painted light that licks upwards, pinned at the foot of its own shape. */
+  | 'flame';
 
 export type PartShape =
   | { readonly form: 'box'; readonly size: Vec3 }
@@ -80,6 +101,36 @@ export type PartShape =
   | { readonly form: 'decal'; readonly size: readonly [number, number] }
   /** A round patch lying on the floor: the pool a lamp paints. */
   | { readonly form: 'disc'; readonly radius: number }
+  /**
+   * A turned shape: a profile of [radius, height] points spun about the
+   * upright axis. A stool seat with a soft edge, a basin, a lamp foot, a mug.
+   */
+  | {
+      readonly form: 'lathe';
+      readonly profile: readonly (readonly [number, number])[];
+      readonly sides?: number;
+      /**
+       * Folds down its length: how many, and how deep as a share of the
+       * radius. Hanging cloth is a turned shape that pleats: a coat, a curtain.
+       */
+      readonly folds?: readonly [number, number];
+    }
+  /** A bent rod through the given points: a hook, a tap, a handle, a rail. */
+  | {
+      readonly form: 'tube';
+      readonly path: readonly Vec3[];
+      readonly radius: number;
+      readonly sides?: number;
+      readonly closed?: boolean;
+    }
+  /** A box with every edge eased: a cushion, a cistern, an appliance case. */
+  | {
+      readonly form: 'soft';
+      readonly size: Vec3;
+      readonly radius: number;
+      /** A rounder ease, for cloth seen close: a pillow, a rolled sheet. */
+      readonly smooth?: boolean;
+    }
   /** Shaped once by its own builder and kept; every use of it is a copy. */
   | { readonly form: 'made'; readonly geometry: BufferGeometry };
 
@@ -142,6 +193,67 @@ export const cone = (
 export const ball = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
   part({ form: 'ball', radius }, colour, at, extra);
 
+/** A turned shape from a [radius, height] profile, bottom to top. */
+export const lathe = (
+  colour: string,
+  at: Vec3,
+  profile: readonly (readonly [number, number])[],
+  extra: PartExtra & { readonly sides?: number; readonly folds?: readonly [number, number] } = {},
+): Part => {
+  const { sides, folds, ...rest } = extra;
+  return part(
+    {
+      form: 'lathe',
+      profile,
+      ...(sides === undefined ? {} : { sides }),
+      ...(folds === undefined ? {} : { folds }),
+    },
+    colour,
+    at,
+    rest,
+  );
+};
+
+/** A rod bent smoothly through `path`, in metres from the part's `at`. */
+export const tube = (
+  colour: string,
+  at: Vec3,
+  path: readonly Vec3[],
+  radius: number,
+  extra: PartExtra & { readonly sides?: number; readonly closed?: boolean } = {},
+): Part => {
+  const { sides, closed, ...rest } = extra;
+  return part(
+    {
+      form: 'tube',
+      path,
+      radius,
+      ...(sides === undefined ? {} : { sides }),
+      ...(closed === undefined ? {} : { closed }),
+    },
+    colour,
+    at,
+    rest,
+  );
+};
+
+/** A box with every edge eased by `radius`. */
+export const soft = (
+  colour: string,
+  at: Vec3,
+  size: Vec3,
+  radius: number,
+  extra: PartExtra & { readonly smooth?: boolean } = {},
+): Part => {
+  const { smooth, ...rest } = extra;
+  return part(
+    smooth === true ? { form: 'soft', size, radius, smooth } : { form: 'soft', size, radius },
+    colour,
+    at,
+    rest,
+  );
+};
+
 export const disc = (colour: string, at: Vec3, radius: number, extra: PartExtra = {}): Part =>
   part({ form: 'disc', radius }, colour, at, extra);
 
@@ -162,15 +274,14 @@ export const decal = (
  * at once, faint at noon and warm at night.
  */
 export function lightPool(colour: string, at: Vec3, radius: number): Part[] {
-  return [
-    disc(colour, at, radius, { surface: 'pool', opacity: 0.09 }),
-    disc(colour, [at[0], at[1] + 0.002, at[2]], radius * 0.6, { surface: 'pool', opacity: 0.13 }),
-  ];
+  return [disc(colour, at, radius * 1.15, { surface: 'pool', opacity: 0.24 })];
 }
 /** Corner radius of a rounded box, held under a quarter of the short side. */
 const CORNER = 0.06;
 /** Round shapes are low-poly on purpose; this is the budget for a full turn. */
 const SIDES = 10;
+/** A turned shape is seen close and by its outline, so it gets a rounder turn. */
+const LATHE_SIDES = 12;
 
 function roundedGeometry(size: Vec3): BufferGeometry {
   const [w, h, d] = size;
@@ -195,6 +306,77 @@ function roundedGeometry(size: Vec3): BufferGeometry {
   return geometry;
 }
 
+/** A box eased on all twelve edges: a rounded plan, extruded with a bevel. */
+function softGeometry(size: Vec3, wanted: number, smooth = false): BufferGeometry {
+  const [w, h, d] = size;
+  const radius = Math.max(0.002, Math.min(wanted, w / 2.2, h / 2.2, d / 2.2));
+  const iw = w - radius * 2;
+  const id = d - radius * 2;
+  const corner = Math.min(radius, iw / 2, id / 2);
+  const shape = new Shape();
+  const x = -iw / 2;
+  const z = -id / 2;
+  shape.moveTo(x + corner, z);
+  shape.lineTo(x + iw - corner, z);
+  shape.quadraticCurveTo(x + iw, z, x + iw, z + corner);
+  shape.lineTo(x + iw, z + id - corner);
+  shape.quadraticCurveTo(x + iw, z + id, x + iw - corner, z + id);
+  shape.lineTo(x + corner, z + id);
+  shape.quadraticCurveTo(x, z + id, x, z + id - corner);
+  shape.lineTo(x, z + corner);
+  shape.quadraticCurveTo(x, z, x + corner, z);
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: h - radius * 2,
+    bevelEnabled: true,
+    bevelSize: radius,
+    bevelThickness: radius,
+    bevelSegments: smooth ? 3 : 1,
+    curveSegments: smooth ? 4 : 1,
+  });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, -h / 2 + radius, 0);
+  return geometry;
+}
+
+function tubeGeometry(
+  path: readonly Vec3[],
+  radius: number,
+  sides: number,
+  closed: boolean,
+): BufferGeometry {
+  const curve = new CatmullRomCurve3(
+    path.map(([x, y, z]) => new Vector3(x, y, z)),
+    closed,
+    'catmullrom',
+    0.35,
+  );
+  const spans = path.length - (closed ? 0 : 1);
+  return new TubeGeometry(curve, Math.max(1, spans * 2), radius, sides, closed);
+}
+
+/** A turned shape, pleated if it has folds: each fold pulls the wall in and lets it out again. */
+function latheGeometry(
+  profile: readonly (readonly [number, number])[],
+  sides: number,
+  folds: readonly [number, number] | undefined,
+): BufferGeometry {
+  const geometry = new LatheGeometry(
+    profile.map(([radius, y]) => new Vector2(radius, y)),
+    sides,
+  );
+  if (folds === undefined) return geometry;
+  const [count, depth] = folds;
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i += 1) {
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    const pleat = 1 + depth * Math.cos(Math.atan2(z, x) * count);
+    position.setXYZ(i, x * pleat, position.getY(i), z * pleat);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 export function geometryFor(shape: PartShape): BufferGeometry {
   switch (shape.form) {
     case 'box':
@@ -207,6 +389,12 @@ export function geometryFor(shape: PartShape): BufferGeometry {
       return new ConeGeometry(shape.radius, shape.height, 5);
     case 'ball':
       return new SphereGeometry(shape.radius, 8, 6);
+    case 'lathe':
+      return latheGeometry(shape.profile, shape.sides ?? LATHE_SIDES, shape.folds);
+    case 'tube':
+      return tubeGeometry(shape.path, shape.radius, shape.sides ?? 5, shape.closed ?? false);
+    case 'soft':
+      return softGeometry(shape.size, shape.radius, shape.smooth);
     case 'decal': {
       const plane = new PlaneGeometry(shape.size[0], shape.size[1]);
       plane.rotateX(-Math.PI / 2);
@@ -222,10 +410,68 @@ export function geometryFor(shape: PartShape): BufferGeometry {
   }
 }
 
+/** Points round a soft patch, and how far out it is still at full strength, as a share. */
+const SOFT_PATCH = { around: 12, full: 0.45 } as const;
+
+/** Light and shade lying on the floor: they have no edge. */
+const fadesOut = ({ shape, surface }: Part): boolean =>
+  (surface === 'soft' || surface === 'pool') && (shape.form === 'decal' || shape.form === 'disc');
+
+/**
+ * A patch at full strength in its middle and nothing at its rim: a drawn edge
+ * on a shadow or a pool of light reads as a sheet of card from close by.
+ */
+function softPatch(shape: PartShape): Template {
+  const { around, full } = SOFT_PATCH;
+  const [w, d] =
+    shape.form === 'decal'
+      ? shape.size
+      : shape.form === 'disc'
+        ? [shape.radius * 2, shape.radius * 2]
+        : [0, 0];
+  /* A shadow keeps the corners of what casts it, eased; light is round. */
+  const square = shape.form === 'decal' ? 0.6 : 1;
+  const at = (i: number, out: number): readonly [number, number, number, number] => {
+    const turn = (i / around) * Math.PI * 2;
+    const bend = (v: number): number => Math.sign(v) * Math.abs(v) ** square;
+    return [
+      (bend(Math.cos(turn)) * w * out) / 2,
+      0,
+      (bend(Math.sin(turn)) * d * out) / 2,
+      out === 1 ? 0 : 1,
+    ];
+  };
+  const corners = Array.from({ length: around }, (_, i) => [
+    [0, 0, 0, 1] as const,
+    at(i + 1, full),
+    at(i, full),
+    at(i, full),
+    at(i + 1, full),
+    at(i + 1, 1),
+    at(i, full),
+    at(i + 1, 1),
+    at(i, 1),
+  ]).flat();
+  return {
+    count: corners.length,
+    position: corners.flatMap(([x, y, z]) => [x, y, z]),
+    normal: corners.flatMap(() => [0, 1, 0]),
+    uv: corners.flatMap(() => [0, 0]),
+    shade: null,
+    strength: corners.map(([, , , strength]) => strength),
+  };
+}
+
 /** A part with the world transform of the object it belongs to already in it. */
 export interface PlacedPart {
   readonly part: Part;
   readonly matrix: Matrix4;
+  /**
+   * The slot of the piece this part belongs to (`camera/pieceTable.ts`), so a
+   * whole piece of merged furniture can be cleared from in front of the
+   * lens. Left out, the part is never cleared.
+   */
+  readonly piece?: number;
 }
 
 export interface MergedMesh {
@@ -247,6 +493,8 @@ interface Template {
   readonly uv: ArrayLike<number>;
   /** Red, green and blue a vertex, where a made shape comes shaded: the part's colour is laid over it. */
   readonly shade: ArrayLike<number> | null;
+  /** How much of its opacity each vertex keeps, where a patch fades out. */
+  readonly strength: ArrayLike<number> | null;
 }
 
 /**
@@ -260,17 +508,19 @@ const MAX_TEMPLATES = 4_000;
 /** Made shapes are told apart by the geometry itself: writing one out as text costs more than building it. */
 const madeTemplates = new WeakMap<BufferGeometry, Template>();
 
-function templateFor(shape: PartShape): Template {
+function templateFor(part: Part, fading: boolean): Template {
+  const { shape } = part;
   if (shape.form === 'made') {
     const kept = madeTemplates.get(shape.geometry) ?? templateOf(shape);
     madeTemplates.set(shape.geometry, kept);
     return kept;
   }
-  const key = JSON.stringify(shape);
+  const soft = fading && fadesOut(part);
+  const key = `${soft ? 'soft' : ''}${JSON.stringify(shape)}`;
   const known = templates.get(key);
   if (known !== undefined) return known;
   if (templates.size >= MAX_TEMPLATES) templates.clear();
-  const made = templateOf(shape);
+  const made = soft ? softPatch(shape) : templateOf(shape);
   templates.set(key, made);
   return made;
 }
@@ -291,6 +541,7 @@ function templateOf(shape: PartShape): Template {
         : Float32Array.from({ length: shaded.count * 3 }, (_, i) =>
             shaded.getComponent(Math.floor(i / 3), i % 3),
           ),
+    strength: null,
   };
 }
 
@@ -324,7 +575,7 @@ function bakeGroups(
   >();
   for (const one of placed) {
     const { part } = one;
-    const template = templateFor(part.shape);
+    const template = templateFor(part, paint !== null);
     const key = keyFor(part.surface ?? 'solid', part.colour, part.opacity ?? 1);
     const group = groups.get(key);
     if (group === undefined) groups.set(key, { first: part, items: [{ placed: one, template }] });
@@ -345,7 +596,8 @@ function bakeGroups(
       const from = one.matrix.elements;
       const n = turn.getNormalMatrix(one.matrix).elements;
       if (channels > 0) colour.set(one.part.colour);
-      const alpha = one.part.opacity ?? 1;
+      /* A pool's own strength is the material's, which the hour dims. */
+      const alpha = first.surface === 'pool' ? 1 : (one.part.opacity ?? 1);
       uv.set(template.uv, at * 2);
       for (let v = 0; v < template.count; v += 1, at += 1) {
         const x = template.position[v * 3] ?? 0;
@@ -368,11 +620,22 @@ function bakeGroups(
           painted[at * channels] = colour.r * (template.shade?.[v * 3] ?? 1);
           painted[at * channels + 1] = colour.g * (template.shade?.[v * 3 + 1] ?? 1);
           painted[at * channels + 2] = colour.b * (template.shade?.[v * 3 + 2] ?? 1);
-          if (channels === 4) painted[at * channels + 3] = alpha;
+          if (channels === 4) painted[at * channels + 3] = alpha * (template.strength?.[v] ?? 1);
         }
       }
     }
+    const pieces = items.some(({ placed: one }) => (one.piece ?? 0) > 0)
+      ? new Float32Array(total)
+      : null;
+    if (pieces !== null) {
+      let from = 0;
+      for (const { placed: one, template } of items) {
+        pieces.fill(one.piece ?? 0, from, from + template.count);
+        from += template.count;
+      }
+    }
     const geometry = new BufferGeometry();
+    if (pieces !== null) geometry.setAttribute(PIECE_ATTRIBUTE, new BufferAttribute(pieces, 1));
     geometry.setAttribute('position', new BufferAttribute(position, 3));
     geometry.setAttribute('normal', new BufferAttribute(normal, 3));
     geometry.setAttribute('uv', new BufferAttribute(uv, 2));
@@ -427,8 +690,8 @@ export interface PaintedMesh {
   readonly geometry: BufferGeometry;
 }
 
-/** `soft` is the one surface whose opacity varies part by part. */
-const paintsAlpha = (surface: Surface): boolean => surface === 'soft';
+/** `soft` has its opacity part by part, and both fade out towards their rims. */
+const paintsAlpha = (surface: Surface): boolean => surface === 'soft' || surface === 'pool';
 
 const paintKeyOf = (surface: Surface, opacity: number): string =>
   surface === 'pool' ? `pool|${opacity}` : surface;

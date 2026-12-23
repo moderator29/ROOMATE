@@ -11,8 +11,8 @@ import { IconButton } from './IconButton.tsx';
 import { useGround, type GroundAsk } from './useGround.ts';
 import styles from './Sheet.module.css';
 
-/** Must match `--rm-dur-slow`, the exit in Sheet.module.css. */
-const EXIT_MS = 360;
+/** Must match `--rm-dur-exit-tall`, which the way out runs on. */
+const EXIT_MS = 240;
 
 /** How far down a drag has to go before letting go closes the sheet. */
 const DRAG_CLOSE_PX = 96;

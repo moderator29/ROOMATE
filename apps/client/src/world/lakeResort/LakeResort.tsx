@@ -13,16 +13,29 @@ import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
 import { SkyDome } from '../sea/SkyDome.tsx';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
 import { DistrictSea } from '../districts/DistrictSea.tsx';
-import { Landforms } from '../districts/Landforms.tsx';
+import { Landforms, type CrownDraw } from '../districts/Landforms.tsx';
 import { hash2 } from '../districts/noise.ts';
 import { placePeople, type PersonSpot } from '../districts/people.ts';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { StageRaccoon } from '../recs/StageRaccoon.tsx';
 import { Resort, TERRACE_TOP } from './Resort.tsx';
+import { lightHour } from '../winter/light.ts';
 
 const R = LAKE_RESORT;
 const D = R.deck;
 const LO = R.lodge;
+
+/**
+ * The woods on the ridges round the lake: every tree that shows from the
+ * grounds or the lodge's terrace, and none behind a crest. The nearest are
+ * under a hundred metres off, so each tree stays a tree.
+ */
+export const WOODS: CrownDraw = {
+  share: 1,
+  detail: 1,
+  groundStep: 9,
+  eyes: [-150, 0, LO.x1].flatMap((x) => [R.lake.shoreZ, 60].map((z) => [x, 12, z] as const)),
+};
 
 function clearOfBuilt(x: number, z: number, margin: number): boolean {
   const onDeck = x > D.x0 - margin && x < D.x1 + margin && z > D.z0 - margin && z < D.z1 + margin;
@@ -108,9 +121,11 @@ function deckSpots(): PersonSpot[] {
         out.push({
           x,
           z: row.z,
-          facing: row.z < R.pool.z ? 0 : Math.PI,
+          /* Away from the raised end, which is the pool's side (`lounger` in `Resort.tsx`). */
+          facing: row.z < R.pool.z ? Math.PI : 0,
           activity: 'sitting',
           seatY: 0.3,
+          legsAlong: true,
         });
       }
     }
@@ -145,9 +160,10 @@ function terraceSpots(): PersonSpot[] {
       out.push({
         x: x - 1.6,
         z: LO.front + LO.wing / 2 + 0.3,
-        facing: 0,
+        facing: Math.PI,
         activity: 'sitting',
         seatY: 0.3,
+        legsAlong: true,
       });
     }
     if (hash2(x, 11) > 0.6) {
@@ -158,7 +174,7 @@ function terraceSpots(): PersonSpot[] {
 }
 
 function Scene({ minuteOfDay, viewer, raccoon }: DistrictSceneProps): React.JSX.Element {
-  const hours = minuteOfDay / 60;
+  const hours = lightHour(minuteOfDay / 60);
   const night = hours < 5.5 || hours > 20;
   const plantList = useMemo(() => lifted(plants()), []);
   const deckRef = useRef(useMemo(() => placePeople('stillwater-deck', deckSpots()), []));
@@ -179,7 +195,7 @@ function Scene({ minuteOfDay, viewer, raccoon }: DistrictSceneProps): React.JSX.
         deep={R.lake.deep}
         calm={1}
       />
-      <Landforms specs={LAKE_RESORT_LAND} />
+      <Landforms specs={LAKE_RESORT_LAND} crowns={WOODS} />
       <Resort night={night} />
       <Planting plants={plantList} wind={0.15} />
       <group position-y={D.height}>

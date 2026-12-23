@@ -28,7 +28,9 @@ import {
 import { STREET_MOTION } from '@roomate/content';
 import type { DistrictLayout, KitInstance } from '@roomate/world';
 import { perfStats } from '../../perf/stats.ts';
+import { InViewInstances } from '../../render/inViewInstances.ts';
 import { PLANT_WIND } from '../landscape/windMaterial.ts';
+import { wearsBanners } from '../city/bannerPlan.ts';
 import { stableRoll } from './stableRoll.ts';
 import type { StreetlightSpot } from '../road/streetlights.ts';
 
@@ -171,9 +173,12 @@ export interface Placed {
   readonly tints?: Float32Array;
 }
 
-/** A banner on every `everyLamp`th streetlight, hung beside the column under its arm. */
+/**
+ * A banner on every `everyLamp`th streetlight that has no printed pair on it
+ * already (`wearsBanners`), hung beside the column under its arm.
+ */
 export function bannersFor(lamps: readonly StreetlightSpot[]): Placed {
-  const chosen = lamps.filter((_, i) => i % B.everyLamp === 0);
+  const chosen = lamps.filter(({ id }, i) => i % B.everyLamp === 0 && !wearsBanners(id));
   const matrices: Matrix4[] = [];
   const phases = new Float32Array(chosen.length);
   const tints = new Float32Array(chosen.length * 3);
@@ -295,13 +300,18 @@ export function StreetMotion({
     };
   }, [banners]);
 
-  useFrame((_, delta) => {
+  /* A street's flags hang on both sides of the camera: only those in the frame are drawn. */
+  const flying = useMemo(() => (banners === null ? null : new InViewInstances(banners)), [banners]);
+  useEffect(() => () => flying?.dispose(), [flying]);
+
+  useFrame(({ camera }, delta) => {
     time.value += Math.min(delta, 0.1);
+    flying?.look(camera);
   });
 
   return (
     <group>
-      {banners === null ? null : <primitive object={banners} />}
+      {flying === null ? null : <primitive object={flying.mesh} />}
       {cold && steam !== null ? <primitive object={steam} renderOrder={8} /> : null}
     </group>
   );

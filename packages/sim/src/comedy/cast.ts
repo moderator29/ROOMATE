@@ -28,6 +28,7 @@ function inState(role: RoleDef, actor: ComedyActor): boolean {
 
 /** Whether an actor could play this role in this bit right now. */
 function canPlay(def: BitDef, role: RoleDef, actor: ComedyActor): boolean {
+  if (actor.busy === true) return false;
   if (!actor.home || !inState(role, actor) || fitOf(role, actor) <= 0) return false;
   const low = def.when.culpritLow;
   if (role.role === 'culprit' && low !== undefined && actor.needs[low.need] >= low.below) {
@@ -68,7 +69,7 @@ export function castBit(
     cast[role.role] = picked.value.id;
   }
   const bystanders = scene.actors
-    .filter((actor) => actor.home && actor.awake && !taken.has(actor.id))
+    .filter((actor) => actor.home && actor.awake && actor.busy !== true && !taken.has(actor.id))
     .map((actor) => actor.id);
   return { casting: { cast, bystanders }, rng: state };
 }

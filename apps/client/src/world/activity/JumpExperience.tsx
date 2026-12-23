@@ -36,6 +36,7 @@ import { useActivityTheme } from '../../theme/contextTheme.ts';
 import { useJump } from './jumpStore.ts';
 import { JumpScene } from './JumpScene.tsx';
 import styles from './jump.module.css';
+import { useCoversWorld } from '../../perf/worldCovered.ts';
 import { isTyping } from '../../input/typing.ts';
 
 const COPY = ACTIVITY_COPY.jump;
@@ -130,6 +131,7 @@ export function JumpExperience({
   const [view, setView] = useState<JumpState | null>(start);
   const handed = useRef(false);
   useActivityTheme('airport', true);
+  useCoversWorld(start !== null);
 
   /*
    * Touchdown: let the moment land, then hand the landing back once. The
@@ -184,6 +186,7 @@ export function JumpExperience({
   return (
     <div className={styles.experience} data-testid="jump-experience" data-phase={view.phase}>
       <Canvas
+        resize={{ offsetSize: true }}
         className={styles.canvas}
         dpr={[1, 2]}
         gl={{

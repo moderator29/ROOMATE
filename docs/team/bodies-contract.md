@@ -15,6 +15,9 @@ const frame = seat === undefined ? undefined : restFrameFor(object, 'sit', seat)
 - `frame.head` (x, z): the seat's own point on the cushion. `frame.facing`: out of the furniture.
 - Cushion height: `frame.origin.y + REST.sitSink`. Data: `RestAnchor.surfaceY` in content; it matches the drawn cushion within 5.5 cm for every seat, held by `scene/clips/seatSweep.test.ts`.
 - `frame.front`: metres from that point to the front edge, or `'along'` for a seat the legs lie out on. The knees must pass it.
+- `frame.back`: metres from that point back to what his back rests on; absent with nothing there. `seatOrigin` puts his back on it, and moves him forward only as far as his knees need.
+- `frame.hipOver`: how high his hip bone rides over a soft cushion (0.09, dented). Absent on a hard seat, which is `REST.sitHipOverSeatM`.
+- `seatMeasure(object, seat)`: a seat's cushion height, back and lip in one call. The sizes to build to are `REST.seat.cut` and `REST.cutFor`.
 - `frame.exact`: a car or cabin seat. The clip carries the hips; do not refit.
 - Never place a sitter from a clip's own root. `seatOrigin(frame, hip)` in `scene/restFit.ts` gives the origin that puts these hips on this cushion, for any body and any clip.
 - After the mixer, in this order: `bendLegs` (`scene/seatedLegs.ts`), then `restPaws` (`scene/pawGrip.ts`) when the paws are empty. `CharacterRig` does this already. A new sitting clip needs `seat: true` and gets both.
@@ -34,7 +37,15 @@ To approach: walk to `interactSpot(object)`, turn until the back is to the seat,
 
 ## A bed
 
-`restFrameFor(object, 'lie', 0)`: `head` is the pillow, `facing` runs from head to feet, `across` is the mattress width, and the mattress top is `origin.y - REST.lieLift`. One sleeper to a bed (`restCapacity`).
+`restFrameFor(object, 'lie', 0)`, the same for a bed and a sofa, whichever way it is turned:
+
+- `head`: the pillow's point. `facing`: from head to feet. The surface top is `origin.y - REST.lieLift`.
+- `front`: metres from the pillow to the foot of the mattress (on a sofa, to its far end).
+- `across`: the width under him, square to `facing`, twice the way to the nearer side. On a sofa that is its depth, never its length. `across / 2` out from his line is the edge he sits on to get in.
+- `pillowM`: how high the drawn pillow or cushion stands over that surface, before a head squashes it. Data: `RestAnchor.pillowM`.
+- `scene/clips/bedSweep.test.ts` holds all of these to the drawn furniture, in every interior.
+
+One sleeper to a bed (`restCapacity`). On a sofa the back stands on one side of him, so he gets in from the front only.
 
 How they get in, sleep, turn over and get up is yours: `lieStage` in `scene/restFit.ts`, `scene/duvet.ts`, `scene/bedClip.ts` and the `lie*`, `breath*` and `cover` numbers in `REST`. I am not editing any of those. Keep the body inside `across`, the head on `head`, and the feet inside the mattress.
 

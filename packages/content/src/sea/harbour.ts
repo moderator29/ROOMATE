@@ -498,21 +498,8 @@ export const SEA_RAIN = {
   reach: 45,
 } as const;
 
-/**
- * A wet sky over the coast: what rain does to the coastal sky state
- * (`seaSkyAt(hours, wet)`), blended in by the wetness 0 to 1.
- */
+/** The water under rain; the sky's cloud and the light under it are the city's (`CITY_SKY_VEIL`). */
 export const SEA_WET = {
-  zenith: '#6f7983',
-  horizon: '#a7adb2',
-  glow: '#b5b2aa',
-  cloudLit: '#9aa1a8',
-  cloudShade: '#5c636b',
-  cloudCover: 1,
-  /** The sun's light under cloud, as a share. */
-  keyScale: 0.32,
-  fillScale: 0.9,
-  haze: 2.1,
   waterDeep: '#1f3440',
   waterShallow: '#3d6a6e',
 } as const;

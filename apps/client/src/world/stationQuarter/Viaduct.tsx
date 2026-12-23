@@ -120,8 +120,9 @@ function viaduct(b: Batches): void {
   for (const s of [-1, 1] as const) {
     const z = s * Q.trackZ;
     b.ballast.box([mid, DECK_TOP + 0.12, z], [len, 0.24, 3.4]);
-    for (let x = Q.viaductFrom + 0.4; x < Q.viaductTo; x += 0.65) {
-      b.sleepers.box([x, R - 0.24, z], [0.26, 0.16, 2.5]);
+    /* Bedded in the ballast: no underside, and none past where the rails close up in the haze. */
+    for (let x = -Q.sleepersTo; x < Q.sleepersTo; x += 0.65) {
+      b.sleepers.sides([x, R - 0.24, z], [0.26, 0.16, 2.5], ['+y', '+x', '-x']);
     }
     for (const r of [-0.72, 0.72]) {
       b.rails.box([mid, R - 0.08, z + r], [len, 0.15, 0.07]);
@@ -298,7 +299,8 @@ function overhead(b: Batches): void {
   }
 }
 
-function build(): [Key, BufferGeometry | null][] {
+/** The line on its viaduct, by material. */
+export function viaductParts(): [Key, BufferGeometry | null][] {
   const b = Object.fromEntries(KEYS.map((k) => [k, new Batch()])) as Batches;
   viaduct(b);
   platform(b);
@@ -363,7 +365,7 @@ function materials(night: boolean): Record<Key, Material> {
 }
 
 export function Viaduct({ night }: { readonly night: boolean }): React.JSX.Element {
-  const built = useMemo(build, []);
+  const built = useMemo(viaductParts, []);
   const m = useMemo(() => materials(night), [night]);
   useEffect(
     () => () => {

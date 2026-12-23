@@ -110,7 +110,9 @@ export function loadStreetCars(): Promise<StreetCars> {
     gltf.scene.traverse((object) => {
       if (!isPartMesh(object)) return;
       const mesh = object;
-      const parts = object.name.split('.');
+      /* `ace11.far.paint` as the file wrote it: the loader takes the dots out of `name`. */
+      const written: unknown = object.userData['name'];
+      const parts = (typeof written === 'string' ? written : object.name).split('.');
       const car = parts[0];
       if (car === undefined) return;
       const far = parts[1] === 'far';

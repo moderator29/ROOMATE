@@ -8,20 +8,33 @@
  * and the one place that knows which places the renderer can actually mount.
  */
 
-import { INTERIORS, SEED_DISTRICT, TRAVEL_LANDING } from '@roomate/content';
+import {
+  INTERIORS,
+  SEED_DISTRICT,
+  THE_GREEN,
+  TOWER_QUAY,
+  TRAVEL_LANDING,
+  hostOf,
+  interiorAt,
+} from '@roomate/content';
 import { travelTarget, type PlaceFacts, type TravelTarget } from '@roomate/sim';
-import { ancestryOf, clearLanding, type PlaceNode } from '@roomate/world';
+import { ancestryOf, clearLanding, radiansFromDegrees, type PlaceNode } from '@roomate/world';
 import { marketRowObstacles } from '../world/marketRowSolid.ts';
 import { WORLD } from '../world/place/arrive.ts';
 import { asPlaceId } from './mapSource.ts';
-import { DOORS } from './registry.ts';
+import { DOORS, REGISTRY } from './registry.ts';
 
 /**
  * Every place the game can put a player in: the interiors that are built,
  * and the street itself. A place that is not one of these is still a real
  * destination — you arrive at its door, on the street outside.
  */
-export const DRAWABLE: readonly string[] = [...Object.keys(INTERIORS), SEED_DISTRICT];
+export const DRAWABLE: readonly string[] = [
+  ...Object.keys(INTERIORS),
+  SEED_DISTRICT,
+  ...(REGISTRY.places.get(TOWER_QUAY)?.status === 'open' ? [TOWER_QUAY] : []),
+  THE_GREEN,
+];
 
 /**
  * The doorstep of every building the street generator placed, in district
@@ -63,6 +76,16 @@ export function targetFor(to: string): TravelTarget | null {
   }
   const id = asPlaceId(to);
   if (id === null) return null;
+  /* Somebody lives there: the journey ends on the step, and he knocks. */
+  const door = hostOf(to)?.door;
+  const step =
+    door === undefined
+      ? undefined
+      : interiorAt(door.place)?.objects.find((object) => object.id === door.objectId)?.interactAt;
+  if (door !== undefined && step !== undefined) {
+    const landing = { x: step.x, z: step.z, facing: radiansFromDegrees(step.facing) };
+    return { place: door.place, landing, inside: false };
+  }
   const target = travelTarget([...ancestryOf(id)], FACTS);
   if (target === null || target.place !== SEED_DISTRICT) return target;
   /*
@@ -80,5 +103,6 @@ export function targetFor(to: string): TravelTarget | null {
 export function reachable(to: string): boolean {
   const node = nodeOf(to);
   if (node === null || node.status !== 'open') return false;
+  if (REGISTRY.places.get(to)?.status === 'listed') return false;
   return targetFor(to) !== null;
 }

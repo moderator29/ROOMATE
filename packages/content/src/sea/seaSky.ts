@@ -14,260 +14,48 @@
 
 import type { DeviceTier } from '../perf/budgets.js';
 
-/** One stop of the coastal sky, at one hour. Colours are sRGB hex. */
-export interface SeaSkyKey {
+/** One stop of the water's own colour, at one hour. Colours are sRGB hex. */
+export interface SeaWaterKey {
   readonly hour: number;
-  /** Straight up. */
-  readonly zenith: string;
-  /** At the horizon, looking away from the sun. */
-  readonly horizon: string;
-  /** The halo round the sun and the warm band on the horizon beneath it. */
-  readonly glow: string;
-  /** The sun's light, and the colour of its disc. */
-  readonly sunColour: string;
-  /** The sun's light at this hour, before the elevation fade at the horizon. */
-  readonly sunIntensity: number;
-  /** Hemisphere fill strength. */
-  readonly fill: number;
-  readonly fillSky: string;
-  readonly fillGround: string;
   /** Open water far out, and over the shallows near the beach. */
-  readonly waterDeep: string;
-  readonly waterShallow: string;
-  /** The sunlit and the shaded side of a cloud. */
-  readonly cloudLit: string;
-  readonly cloudShade: string;
-  /** How much of the sky the cirrus covers, 0 to 1. */
-  readonly cloudCover: number;
-  /** How thick the air is: 1 is the reference golden hour. */
-  readonly haze: number;
-  /** 0 by day, 1 at full night: stars, the moon, lamp reflections. */
-  readonly night: number;
+  readonly deep: string;
+  readonly shallow: string;
 }
 
-export const SEA_SKY_KEYS: readonly SeaSkyKey[] = [
-  {
-    hour: 0,
-    zenith: '#070d24',
-    horizon: '#1f2a48',
-    glow: '#2d3b63',
-    sunColour: '#ff9a5a',
-    sunIntensity: 0,
-    fill: 0.32,
-    fillSky: '#4a5a86',
-    fillGround: '#1c2030',
-    waterDeep: '#040b1e',
-    waterShallow: '#0d2a3a',
-    cloudLit: '#3a4466',
-    cloudShade: '#141a30',
-    cloudCover: 0.42,
-    haze: 0.8,
-    night: 1,
-  },
-  {
-    hour: 5.3,
-    zenith: '#1a2650',
-    horizon: '#6a6480',
-    glow: '#c98a78',
-    sunColour: '#ff8a5a',
-    sunIntensity: 0,
-    fill: 0.42,
-    fillSky: '#6e7aa2',
-    fillGround: '#2c2c36',
-    waterDeep: '#0b1a38',
-    waterShallow: '#1e4652',
-    cloudLit: '#c98f8a',
-    cloudShade: '#3b3f5c',
-    cloudCover: 0.45,
-    haze: 1,
-    night: 0.7,
-  },
-  {
-    hour: 6.4,
-    zenith: '#5a76a8',
-    horizon: '#f0b48a',
-    glow: '#ffb070',
-    sunColour: '#ffa868',
-    sunIntensity: 1.4,
-    fill: 0.6,
-    fillSky: '#b4bed8',
-    fillGround: '#5a5048',
-    waterDeep: '#123058',
-    waterShallow: '#2f7d8c',
-    cloudLit: '#ffc8a0',
-    cloudShade: '#7a7a98',
-    cloudCover: 0.45,
-    haze: 1.1,
-    night: 0.1,
-  },
-  {
-    hour: 8.5,
-    zenith: '#4f86c6',
-    horizon: '#cfe0ea',
-    glow: '#fff0d4',
-    sunColour: '#ffe7c4',
-    sunIntensity: 2.4,
-    fill: 0.85,
-    fillSky: '#cfe0f0',
-    fillGround: '#8a7f6a',
-    waterDeep: '#0d3565',
-    waterShallow: '#2fa6b0',
-    cloudLit: '#ffffff',
-    cloudShade: '#b8c4d6',
-    cloudCover: 0.4,
-    haze: 0.7,
-    night: 0,
-  },
-  {
-    hour: 12.5,
-    zenith: '#3f7cc4',
-    horizon: '#c6dcea',
-    glow: '#fff8ea',
-    sunColour: '#fff6e6',
-    sunIntensity: 2.8,
-    fill: 0.95,
-    fillSky: '#d6e6f4',
-    fillGround: '#94886e',
-    waterDeep: '#0b3668',
-    waterShallow: '#33b4b8',
-    cloudLit: '#ffffff',
-    cloudShade: '#c2ccda',
-    cloudCover: 0.38,
-    haze: 0.6,
-    night: 0,
-  },
-  {
-    hour: 16.8,
-    zenith: '#4a7cb8',
-    horizon: '#e2dccc',
-    glow: '#ffe6b8',
-    sunColour: '#ffe2b0',
-    sunIntensity: 2.5,
-    fill: 0.82,
-    fillSky: '#d8dcde',
-    fillGround: '#8c7e66',
-    waterDeep: '#0e3563',
-    waterShallow: '#2c9aa6',
-    cloudLit: '#fff4e0',
-    cloudShade: '#aab4c8',
-    cloudCover: 0.42,
-    haze: 0.85,
-    night: 0,
-  },
-  {
-    // The founder's frame: video1-07 and the level crossing.
-    hour: 18.9,
-    zenith: '#6d8cba',
-    horizon: '#f3c98a',
-    glow: '#ffd88a',
-    sunColour: '#ffc27a',
-    sunIntensity: 2.6,
-    fill: 0.62,
-    fillSky: '#c9c6cc',
-    fillGround: '#7a6448',
-    waterDeep: '#11305e',
-    waterShallow: '#2a7f9a',
-    cloudLit: '#ffe2b2',
-    cloudShade: '#a59aaa',
-    cloudCover: 0.5,
-    haze: 1,
-    night: 0,
-  },
-  {
-    hour: 19.7,
-    zenith: '#4a5c8e',
-    horizon: '#f0956a',
-    glow: '#ff9a58',
-    sunColour: '#ff8a4c',
-    sunIntensity: 1.2,
-    fill: 0.46,
-    fillSky: '#9a8eaa',
-    fillGround: '#4c3e3c',
-    waterDeep: '#132e5c',
-    waterShallow: '#2a5c78',
-    cloudLit: '#ff9c78',
-    cloudShade: '#5e5878',
-    cloudCover: 0.5,
-    haze: 1.1,
-    night: 0.15,
-  },
-  {
-    // Blue hour: the sky's last light, lamps on.
-    hour: 20.5,
-    zenith: '#1e2a5a',
-    horizon: '#6c6a92',
-    glow: '#b0728a',
-    sunColour: '#ff7a4a',
-    sunIntensity: 0,
-    fill: 0.36,
-    fillSky: '#5e6894',
-    fillGround: '#26242e',
-    waterDeep: '#0a1a3c',
-    waterShallow: '#1a3c52',
-    cloudLit: '#8e6a86',
-    cloudShade: '#2a2c48',
-    cloudCover: 0.46,
-    haze: 0.95,
-    night: 0.65,
-  },
-  {
-    hour: 21.8,
-    zenith: '#081028',
-    horizon: '#222c4a',
-    glow: '#303e66',
-    sunColour: '#ff9a5a',
-    sunIntensity: 0,
-    fill: 0.32,
-    fillSky: '#4a5a86',
-    fillGround: '#1c2030',
-    waterDeep: '#040b1e',
-    waterShallow: '#0d2a3a',
-    cloudLit: '#3a4466',
-    cloudShade: '#141a30',
-    cloudCover: 0.42,
-    haze: 0.8,
-    night: 1,
-  },
+/**
+ * The sky, the sun and the moon over the sea are the city's (`OUTDOOR_SUN`,
+ * `CITY_SKY_KEYS`), so the coast, the parks and the quay stand under the same
+ * light as Market Row. Only the water's own colour is kept here.
+ */
+export const SEA_WATER_KEYS: readonly SeaWaterKey[] = [
+  { hour: 0, deep: '#040b1e', shallow: '#0d2a3a' },
+  { hour: 5.3, deep: '#0b1a38', shallow: '#1e4652' },
+  { hour: 6.4, deep: '#123058', shallow: '#2f7d8c' },
+  { hour: 8.5, deep: '#0d3565', shallow: '#2fa6b0' },
+  { hour: 12.5, deep: '#0b3668', shallow: '#33b4b8' },
+  { hour: 16.8, deep: '#0e3563', shallow: '#2c9aa6' },
+  { hour: 18.9, deep: '#11305e', shallow: '#2a7f9a' },
+  { hour: 19.7, deep: '#132e5c', shallow: '#2a5c78' },
+  { hour: 20.5, deep: '#0a1a3c', shallow: '#1a3c52' },
+  { hour: 21.8, deep: '#040b1e', shallow: '#0d2a3a' },
 ];
 
 /**
- * The sun's path. Unlike `TIME_OF_DAY`, which is a lighting design for rooms
- * and never lets the sun below 18 degrees, this is an arc that rises out of
- * the land behind a seafront and sets into the sea, so the disc touches the
- * horizon at dusk. `bearing` follows `TIME_OF_DAY`'s convention: degrees,
- * 0 towards +Z, 90 towards +X.
+ * Which way round the coast's places lie. Market Row's evening sun goes down
+ * at the end of its street, on the -X side; the coast is laid out with its
+ * sea at -Z, and there the sun goes down over the water. A bearing on
+ * Market Row, taken from this, is the bearing at the coast (and in the parks
+ * and quarters built on the coast's axes).
  */
-export const SEA_SOLAR_ARC = {
-  rise: 6.2,
-  set: 19.75,
-  riseBearing: 20,
-  setBearing: 196,
-  /** At the top of the arc. */
-  peakElevation: 64,
-  /** Degrees of elevation over which the sun's light fades out at the horizon. */
-  horizonFade: 3.5,
-} as const;
-
-/** The moon: up while the sun is down, crossing the sea's side of the sky. */
-export const SEA_MOON_ARC = {
-  rise: 19.2,
-  /** Hours after midnight. */
-  set: 6.6,
-  riseBearing: 128,
-  setBearing: 250,
-  peakElevation: 38,
-  colour: '#a9bce8',
-  intensity: 0.55,
-  /** Angular radius of the disc, in degrees (enlarged, as games do). */
-  discDegrees: 1.6,
-} as const;
+export const COAST_BEARING = 112;
 
 /** The sky dome and its sun. */
 export const SEA_SKY_DOME = {
   /** Radius of the dome around the camera, metres; inside every camera's far plane. */
   radius: 1800,
-  /** Angular radius of the sun disc, degrees (enlarged from the real 0.27). */
+  /** Angular radius of the sun disc and the moon's, degrees (enlarged from the real 0.27). */
   sunDiscDegrees: 1.25,
+  moonDiscDegrees: 1.6,
   /** How bright the disc is drawn before tone mapping. */
   sunDiscBrightness: 9,
   /** The tight halo and the wide one round the sun, as cosine powers and strengths. */
@@ -303,6 +91,8 @@ export const SEA_WAVES: readonly SeaWave[] = [
 
 /** The water's surface away from the waves. */
 export const SEA_SURFACE = {
+  /** How much of the sun that lights the land is in the water's glitter, which has a glare of its own. */
+  sunShare: 0.7,
   /** World metres one tile of the detail normal texture covers, near and far layers. */
   detailTiles: [9, 31] as const,
   /** Scroll of each detail layer, metres a second. */

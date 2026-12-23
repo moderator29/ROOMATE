@@ -98,12 +98,14 @@ function build(root: Object3D, pose: readonly PoseBone[]): PosedBone[] {
  * empty list for a character with no pose of its own, which costs nothing to
  * apply.
  */
-export function resolvePose(root: Object3D, characterId: string): Stance {
+export function resolvePose(root: Object3D, characterId: string, steadyHead = false): Stance {
   const pose = STAGE_POSES[characterId];
   // Resolved before the mixer has ever run, so what each bone holds now is
   // the rotation the file was authored with: the anchor to pull back to.
   const spine: RestBone[] = [];
-  const held = STEADY_NECK[characterId] === true ? [...SPINE, ...NECK] : SPINE;
+  // On a stage he faces whoever is looking: the head is held with the body,
+  // so the idle cannot lift his chin or turn him away.
+  const held = steadyHead || STEADY_NECK[characterId] === true ? [...SPINE, ...NECK] : SPINE;
   for (const name of held) {
     const bone = findBone(root, name);
     if (bone) spine.push({ bone, rest: bone.quaternion.clone() });

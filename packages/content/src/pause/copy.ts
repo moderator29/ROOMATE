@@ -16,26 +16,13 @@ export const PAUSE_COPY = {
   'pause.title': 'Paused',
   'pause.open': 'Pause',
   'pause.resume': 'Back to it',
-  'pause.lead': 'Where you stand, and everywhere you can go.',
+  'pause.day': 'Day {day}, {clock}',
 
   /* -------------------------------------------------------------- the rent */
-  'pause.rent.title': 'The rent',
-  'pause.rent.due': 'Due in {days} days',
-  'pause.rent.due.one': 'Due tomorrow',
-  'pause.rent.due.today': 'Due today',
-  'pause.rent.late': 'Late. The landlord has noticed.',
-  'pause.rent.jar': 'House jar',
-  'pause.rent.short': 'Still to find',
-  'pause.rent.covered': 'Covered. The jar can take it.',
-  'pause.rent.meter': 'Towards the rent',
-  'pause.rent.go': 'Open the Jar',
-
-  /* -------------------------------------------------------------- the day */
-  'pause.today.title': 'Due today',
-  'pause.today.none': 'Nothing is owed today. Rare. Enjoy it.',
-  'pause.today.due': 'By day {day}',
-  'pause.today.progress': 'Done so far',
-  'pause.today.go': 'See the week',
+  'pause.rent.due': 'Rent due in {days} days',
+  'pause.rent.due.one': 'Rent due tomorrow',
+  'pause.rent.due.today': 'Rent due today',
+  'pause.rent.late': 'Rent is late. The landlord has noticed.',
 
   /* ------------------------------------------------- what to do next */
   'pause.next.title': 'If you are stuck',
@@ -45,18 +32,9 @@ export const PAUSE_COPY = {
   'pause.next.rent': 'Take a shift. The rent will not pay itself.',
   'pause.next.none': 'Nothing is burning. Go and enjoy the flat.',
 
-  /* ------------------------------------------------------------- the flat */
-  'pause.flat.title': 'Who lives here',
-  'pause.flat.alone': 'Nobody else is home. Enjoy the quiet.',
-  'pause.flat.go': 'See the flat',
-
-  /* --------------------------------------------------------- where to go */
-  'pause.ways.title': 'Everywhere you can go',
-
   /* ------------------------------------------------------------ the rest */
   'pause.settings': 'Settings',
   'pause.hide': 'Hide the buttons',
-  'pause.nosy': 'Ask Nosy',
   'pause.help': 'How to play',
   'pause.help.back': 'Back to the menu',
   /*

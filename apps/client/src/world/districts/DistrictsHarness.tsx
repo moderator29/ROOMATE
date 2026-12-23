@@ -7,6 +7,7 @@
  * `game` for the game's own street camera behind a raccoon; `?hour=` and
  * `?minute=` the sim time (default the district's best hour); `?freeze=1`
  * holds the clock for a still; `?tier=` low, mid or high (default high);
+ * `?eye=` and `?look=` stand the camera anywhere (`devEye`);
  * `?panel=off` hides the read-out of draw calls, triangles and textures.
  */
 
@@ -17,6 +18,7 @@ import { GRAPHICS_TIERS, type GraphicsTier } from '@roomate/content';
 import { clockAt } from '@roomate/sim';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { PostStack } from '../../render/PostStack.tsx';
+import { devEye } from '../preview/devEye.ts';
 import { gameShot, type DistrictModule, type DistrictShot } from './types.ts';
 import '../transit/harness.css';
 import { WorldLens } from '../../film4/WorldLens.tsx';
@@ -28,6 +30,7 @@ const LOADERS: Readonly<Record<string, () => Promise<DistrictModule>>> = {
   lake: () => import('../lakeResort/LakeResort.tsx').then((m) => m.lakeResort),
   park: () => import('../podiumPark/PodiumPark.tsx').then((m) => m.podiumPark),
   corner: () => import('../duskCorner/DuskCorner.tsx').then((m) => m.duskCorner),
+  green: () => import('../theGreen/GreenScene.tsx').then((m) => m.theGreen),
 };
 
 function query(name: string): string | null {
@@ -64,9 +67,14 @@ function DistrictView({ district }: { readonly district: DistrictModule }): Reac
   const tier: GraphicsTier = isTier(asked) ? asked : 'high';
   const settings = GRAPHICS_TIERS[tier];
   const isGame = view === 'game';
-  const shot: DistrictShot = isGame
+  const [close] = useState(devEye);
+  const framed: DistrictShot = isGame
     ? gameShot(district.raccoon)
     : (district.shots[view] ?? district.shots['street'] ?? gameShot(district.raccoon));
+  const shot = useMemo(
+    () => (close === null ? framed : { ...framed, ...close, fov: 24 }),
+    [close, framed],
+  );
   const minuteOfDay =
     query('hour') !== null && Number.isFinite(hour)
       ? hour * 60 + (Number.isFinite(minute) ? minute : 0)

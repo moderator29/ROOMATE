@@ -25,11 +25,11 @@
   color: var(--rm-text);
   font-family: var(--rm-font);
   pointer-events: auto;
-  animation: arrive var(--rm-dur-base) var(--rm-ease-out) both;
+  animation: arrive var(--rm-dur-enter) var(--rm-ease-out) both;
 }
 
 .leaving {
-  animation: leave var(--rm-dur-base) var(--rm-ease-in) both;
+  animation: leave var(--rm-dur-exit) var(--rm-ease-in) both;
 }
 
 .words {

@@ -14,9 +14,12 @@
  *     component are both read: an inline `textTransform` or a
  *     `.toUpperCase()` on a label is the same capital letters.
  *
- * When a screen moves onto the kit, run this file: it prints the folder's
- * new numbers when they have fallen, and `oneLook.baseline.json` is lowered
- * to match. Raising a number there is never the fix.
+ * The numbers are ceilings. A lane that removes one does not have to touch
+ * the baseline for the build to stay green (an earlier version failed when a
+ * count fell, which broke every branch that had improved a screen); whoever
+ * moves a screen onto the kit lowers that folder's numbers in
+ * `oneLook.baseline.json` in the same piece of work. Raising one is never
+ * the fix.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -137,18 +140,5 @@ describe('one look', () => {
       }
     }
     expect(risen).toEqual([]);
-  });
-
-  it('the baseline is lowered when a folder improves', () => {
-    const stale: string[] = [];
-    for (const [folder, limits] of Object.entries(allowed)) {
-      for (const name of NAMES) {
-        const limit = limits[name] ?? 0;
-        const now = found.get(folder)?.[name] ?? 0;
-        if (now < limit)
-          stale.push(`${folder}: ${name} is now ${String(now)}, baseline says ${String(limit)}`);
-      }
-    }
-    expect(stale).toEqual([]);
   });
 });

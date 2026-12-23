@@ -14,7 +14,7 @@ export const BRAND = {
   markLabel: 'ROOMATE',
   homeLabel: 'ROOMATE home',
   motto: 'Slow is smooth. Smooth is fast.',
-  mottoTwist: 'But living with these raccoons is never smooth.',
+  mottoTwist: 'But living with these raccoons is never smooth!',
   studio: 'EBEN STUDIO',
 } as const;
 
@@ -30,8 +30,9 @@ export interface Stop {
 export const STOPS = [
   { id: 'top', at: 7 * 60, label: 'Good morning' },
   { id: 's-flat', at: 7 * 60 + 30, label: 'The flat' },
-  { id: 's-characters', at: 8 * 60 + 30, label: 'The flatmates' },
+  { id: 's-characters', at: 8 * 60 + 30, label: 'The file' },
   { id: 's-day', at: 10 * 60, label: 'A day, in theory' },
+  { id: 's-race', at: 11 * 60, label: 'The shop run' },
   { id: 's-world', at: 12 * 60, label: 'The city' },
   { id: 's-gameplay', at: 15 * 60, label: 'Things that happen' },
   { id: 's-together', at: 18 * 60, label: 'Rent day' },
@@ -68,19 +69,32 @@ export const NAV = {
   play: 'Play',
   continue: 'Continue',
   dock: 'The day so far',
+  /** At the top of the page: the street in the picture. */
+  street: 'Market Row',
   dial: 'Time of day. Drag to move through the page',
 } as const;
 
 export const HERO = {
-  /** Two lines across the whole street, by the visitor's own hour. */
+  /** The first line of the headline, at any hour, for somebody who has not moved in yet. */
+  greeting: ['Good', 'morning.'],
+  /**
+   * The rest of it, across the sky: the story, a word at a time. Where it breaks
+   * is the stylesheet's business, three lines on a tall screen and two on a
+   * squat one.
+   */
+  title: ['Someone', 'ate', 'your', 'breakfast.'],
+  /** Under the headline: what you are about to move into. */
+  pitch: ['Your flat.', 'Your roommates.', 'Your problem.'],
+  /** The first line for somebody who lives here already, by their own clock. */
   hours: {
     morning: ['Good', 'morning.'],
     afternoon: ['Good', 'grief.'],
     evening: ['Good', 'evening.'],
     night: ['Go to', 'bed.'],
   },
-  turn: 'Someone ate your breakfast.',
-  lede: 'A raccoon life sim about sharing a flat, paying the rent and surviving the day. Free in your browser.',
+  /** Under the picture, for somebody who has not moved in yet. */
+  turn: 'Everybody is a suspect.',
+  lede: 'Share a flat, pay the rent, survive the day. One of them has crumbs on.',
   /** For somebody whose flat is on this device: the true day and the true rent. */
   back: {
     today: 'Rent is due today.',
@@ -91,7 +105,7 @@ export const HERO = {
     quiet: 'Nobody has mentioned it.',
     landlord: 'The Landlord is already on your street.',
   },
-  play: 'Play now',
+  play: 'Play ROOMATE',
   continue: 'Keep playing',
   signedInAs: 'Signed in as',
   castLabel: 'Your flatmates. Tap one.',
@@ -130,6 +144,8 @@ export const FOOTER = {
       ],
     },
   ],
+  /** For whoever read this far and still wonders how to get in. */
+  way: 'It opens in your browser, with nothing to install, and it is free to play.',
   copyright: '© 2026 EBEN STUDIO',
   top: 'Start the day again',
 } as const;

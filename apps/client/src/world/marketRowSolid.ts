@@ -13,7 +13,10 @@ import {
   districtPlanting,
   districtTowers,
   plantObstacles,
+  servesOutside,
   skylineRing,
+  streetCounterOf,
+  streetHeight,
   streetRunOuts,
   towerObstacles,
   type Bounds,
@@ -21,7 +24,10 @@ import {
 } from '@roomate/world';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
+import { furnitureDoors } from './road/doors.ts';
+import { frontSteps, withSteps } from './road/frontSteps.ts';
 import { districtRoads } from './road/districtRoads.ts';
+import { pedCrossings } from './road/pedCrossings.ts';
 import { streetPieces } from './road/furnish.ts';
 
 /** Works a value out the first time it is read, and keeps it. */
@@ -86,17 +92,32 @@ export const marketRowTowers = once((): readonly CityTower[] => [
 /** The Row's roads, laid out once: the shops' pavement and the streetlights both start from them. */
 export const marketRowRoads = once(() => districtRoads(MARKET_ROW_LAYOUT));
 
+/** How high the Row is at a point: the road, its pavements, the ground behind them, and the steps up to its doors. */
+export const marketRowGround = once(() =>
+  withSteps(streetHeight(marketRowRoads(), MARKET_ROW_LAYOUT), frontSteps(MARKET_ROW_LAYOUT)),
+);
+
+/** A wall this near to where people wait to cross stays bare, metres. */
+const WAITERS_ACROSS_M = 4;
+/** Nothing is hung over the pavement this near to a counter: the lens stands behind whoever is served, metres. */
+const LENS_ROOM_M = 7;
+
 /**
  * What the shops on the film streets put out on their own pavement: café
  * terraces, boards, crates, planters and lockers, and bikes on the road
  * kit's hoops (`frontage/plan.ts`). Worked out once, like the layout.
  */
 export const marketRowFrontage = once((): FrontagePlan => {
-  const doors = MARKET_ROW_LAYOUT.buildings.map((b) => ({ x: b.entrance.x, z: b.entrance.z }));
+  const doors = furnitureDoors(MARKET_ROW_LAYOUT);
+  const waits = pedCrossings(marketRowRoads()).flatMap(({ a, b }) => [a, b]);
+  const served = MARKET_ROW_LAYOUT.buildings
+    .filter(({ place }) => servesOutside(place))
+    .map((building) => streetCounterOf(building).stand);
   return planFrontage(
     MARKET_ROW_LAYOUT,
     streetPieces(marketRowRoads(), doors).filter((piece) => piece.kind === 'hoops'),
-    undefined,
+    (x, z) => waits.some((at) => Math.hypot(at.x - x, at.z - z) < WAITERS_ACROSS_M),
+    (x, z) => served.some((at) => Math.hypot(at.x - x, at.z - z) < LENS_ROOM_M),
     new Set([DEEP_END_LOT]),
   );
 });

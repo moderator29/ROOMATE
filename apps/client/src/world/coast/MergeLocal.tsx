@@ -10,9 +10,10 @@
  * or changes on its own, like a crossing's boom), are left as they are.
  */
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
+  BatchedMesh,
   BufferAttribute,
   Color,
   DirectionalLight,
@@ -30,9 +31,11 @@ import {
   type Object3D,
   Vector3,
 } from 'three';
+import { batchTiles } from '../../render/TileBatch.tsx';
 import { fuseGeometry } from '../../scene/mergeParts.ts';
+import { useReleased } from '../landscape/useReleased.ts';
 
-interface Batch {
+export interface Batch {
   readonly material: Material;
   readonly geometry: BufferGeometry;
   readonly castShadow: boolean;
@@ -51,6 +54,41 @@ interface Batch {
 export const SHADOW_ONLY_LAYER = 5;
 
 const centre = new Vector3();
+
+/** One draw call: a mesh, and the strips it is made of in the order it holds them. */
+interface Drawn {
+  readonly mesh: Mesh;
+  readonly strips: readonly Batch[];
+}
+
+/** The batches as few calls as they can be: one for every look, however many strips it runs through. */
+export function gathered(batches: readonly Batch[]): readonly Drawn[] {
+  const byLook = new Map<string, Batch[]>();
+  for (const batch of batches) {
+    const { material, castShadow, receiveShadow, layer, thin } = batch;
+    const key = [material.uuid, castShadow, receiveShadow, layer, thin].join('|');
+    const list = byLook.get(key);
+    if (list === undefined) byLook.set(key, [batch]);
+    else list.push(batch);
+  }
+  return [...byLook.values()].flatMap((strips) => {
+    const [first] = strips;
+    if (first === undefined) return [];
+    const mesh =
+      strips.length === 1
+        ? new Mesh(first.geometry, first.material)
+        : batchTiles(
+            strips.map(({ geometry }) => geometry),
+            first.material,
+          );
+    for (const { geometry } of strips)
+      if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
+    mesh.castShadow = first.castShadow;
+    mesh.receiveShadow = first.receiveShadow;
+    mesh.layers.set(first.layer);
+    return [{ mesh, strips }];
+  });
+}
 
 /* The shadow pass draws depth with its own material; these only carry the side to cull by. */
 const SHADOW_FRONT = new MeshBasicMaterial({ side: FrontSide });
@@ -430,35 +468,31 @@ export function MergeLocal({
     };
   }, []);
 
-  const drawn = useRef<(Mesh | null)[]>([]);
+  /* Strips that share a look are one call listing the strips in view (`batchTiles`). */
+  const drawn = useMemo(() => gathered(batches), [batches]);
+  useReleased(drawn, (gone) => {
+    for (const { mesh } of gone) if (mesh instanceof BatchedMesh) mesh.dispose();
+  });
   const camera = useThree((state) => state.camera);
   useFrame(() => {
     if (thinFrom === undefined) return;
-    batches.forEach((batch, i) => {
-      const mesh = drawn.current[i];
-      if (!batch.thin || mesh === undefined || mesh === null) return;
-      const sphere = batch.geometry.boundingSphere;
-      if (sphere === null) return;
-      centre.copy(sphere.center).applyMatrix4(mesh.matrixWorld);
-      mesh.visible = centre.distanceTo(camera.position) - sphere.radius < thinFrom;
-    });
+    for (const { mesh, strips } of drawn) {
+      strips.forEach((strip, i) => {
+        const sphere = strip.geometry.boundingSphere;
+        if (!strip.thin || sphere === null) return;
+        centre.copy(sphere.center).applyMatrix4(mesh.matrixWorld);
+        const near = centre.distanceTo(camera.position) - sphere.radius < thinFrom;
+        if (mesh instanceof BatchedMesh) mesh.setVisibleAt(i, near);
+        else mesh.visible = near;
+      });
+    }
   });
 
   return (
     <>
       <group ref={source}>{children}</group>
-      {batches.map((batch, i) => (
-        <mesh
-          ref={(mesh) => {
-            drawn.current[i] = mesh;
-          }}
-          key={`merged-${String(i)}`}
-          geometry={batch.geometry}
-          material={batch.material}
-          castShadow={batch.castShadow}
-          receiveShadow={batch.receiveShadow}
-          layers={batch.layer}
-        />
+      {drawn.map(({ mesh }) => (
+        <primitive key={mesh.id} object={mesh} />
       ))}
     </>
   );

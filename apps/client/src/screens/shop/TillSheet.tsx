@@ -1,5 +1,6 @@
 /**
- * The till: one thing, on your raccoon if it is worn, its price, and Buy.
+ * The till for a thing that is worn: on your own raccoon, its price, and Buy.
+ * Everything else is bought on the counter (`ShopCounter.tsx`).
  *
  * Built on the design kit (docs/design/SYSTEM.md): a sheet on daylight, one
  * gold action, the price written by `Price`. It decides nothing. Whether the
@@ -12,7 +13,6 @@ import { useEffect, useState } from 'react';
 import {
   SLOT_LABEL,
   buyable,
-  fillsOf,
   formatCoinsFull,
   showsOn,
   t,
@@ -23,17 +23,8 @@ import {
   type Outfit,
 } from '@roomate/content';
 import { priceOf, type ItemPlace } from '@roomate/sim';
-import {
-  Button,
-  ErrorState,
-  List,
-  Price,
-  RaccoonStage,
-  Row,
-  Sheet,
-  Thumb,
-} from '../../kit/index.ts';
-import { Backpack, Home, Shirt, Utensils } from '../../ui/icons/index.ts';
+import { Button, ErrorState, List, Price, RaccoonStage, Row, Sheet } from '../../kit/index.ts';
+import { Backpack, Shirt } from '../../ui/icons/index.ts';
 import styles from './till.module.css';
 
 /**
@@ -72,7 +63,6 @@ export interface TillSheetProps {
   readonly onBuy: () => void;
   readonly onClose: () => void;
   readonly onWear: (lineId: number) => void;
-  readonly onPlace: () => void;
   readonly onSee: () => void;
 }
 
@@ -87,7 +77,6 @@ export function TillSheet({
   onBuy,
   onClose,
   onWear,
-  onPlace,
   onSee,
 }: TillSheetProps): React.JSX.Element | null {
   const receiptFor = view?.stage === 'receipt' ? view.lineId : null;
@@ -120,9 +109,7 @@ export function TillSheet({
   const bought = shown.stage === 'receipt';
   const cannotAfford = !bought && shortByMinor > 0;
   const failure = shown.stage === 'ask' ? shown.failure : undefined;
-  const placeable = thing?.placeable === true;
   const priceMinor = priceOf(item.id) ?? item.priceMinor;
-  const fills = fillsOf(item.id);
 
   const footer =
     shown.stage === 'receipt' ? (
@@ -140,15 +127,6 @@ export function TillSheet({
             testId="shop-receipt-wear"
           >
             {t('till.wear')}
-          </Button>
-        ) : shown.place === 'flat' ? (
-          <Button
-            variant="primary"
-            disabled={!settled}
-            onClick={onPlace}
-            testId="shop-receipt-place"
-          >
-            {t('till.place')}
           </Button>
         ) : (
           <Button variant="secondary" disabled={!settled} onClick={onSee} testId="shop-receipt-bag">
@@ -185,11 +163,7 @@ export function TillSheet({
       testId={bought ? 'shop-receipt' : 'shop-confirm-modal'}
     >
       <div className={styles.till}>
-        {slot === undefined ? (
-          <div className={styles.picture} aria-hidden="true">
-            <Thumb itemId={item.id} size="l" />
-          </div>
-        ) : (
+        {slot === undefined ? null : (
           <div className={styles.stage}>
             <RaccoonStage
               characterId={characterId}
@@ -216,12 +190,6 @@ export function TillSheet({
         ) : (
           <div className={styles.priceRow}>
             <Price amountMinor={priceMinor} size="l" testId="shop-till-price" />
-            {fills === undefined ? null : (
-              <span className={styles.have}>
-                <Utensils size={16} aria-hidden />
-                {t('shop.fills', { amount: String(fills) })}
-              </span>
-            )}
             <span className={styles.have}>
               {t('till.youHave')} <Price amountMinor={purseMinor} size="s" />
             </span>
@@ -261,11 +229,7 @@ export function TillSheet({
                 }
               />
             )}
-            <Row
-              icon={placeable ? Home : Backpack}
-              title={t('till.kept.in')}
-              detail={placeable ? t('till.kept.flat') : t('till.kept.bag')}
-            />
+            <Row icon={Backpack} title={t('till.kept.in')} detail={t('till.kept.bag')} />
           </List>
         )}
       </div>

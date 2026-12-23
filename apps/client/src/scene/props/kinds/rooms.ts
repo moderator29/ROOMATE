@@ -67,40 +67,6 @@ export function wardrobe(o: InteriorObjectDef): Part[] {
   ];
 }
 
-export function desk(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  return [
-    round(PROPS.woodPale, [0, h - 0.03, 0], [w, 0.06, d]),
-    round(PALETTE.woodWarm, [-w / 2 + 0.16, (h - 0.06) / 2, 0], [0.3, h - 0.06, d - 0.06]),
-    box(PROPS.woodPale, [-w / 2 + 0.16, h * 0.62, d / 2 + 0.008], [0.26, 0.14, 0.015]),
-    ...[w / 2 - 0.06].flatMap((x) => [
-      box(PALETTE.woodWarm, [x, (h - 0.06) / 2, -d / 2 + 0.06], [0.05, h - 0.06, 0.05]),
-      box(PALETTE.woodWarm, [x, (h - 0.06) / 2, d / 2 - 0.06], [0.05, h - 0.06, 0.05]),
-    ]),
-  ];
-}
-
-export function toilet(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  return [
-    round(PROPS.porcelain, [0, h * 0.22, d * 0.1], [w, h * 0.44, d * 0.72]),
-    round(PROPS.porcelain, [0, h * 0.48, d * 0.1], [w * 0.96, 0.08, d * 0.68]),
-    round(PROPS.porcelain, [0, h * 0.72, -d / 2 + 0.11], [w * 0.92, h * 0.56, 0.22]),
-    box(PROPS.steel, [w * 0.26, h * 1.02, -d / 2 + 0.11], [0.07, 0.02, 0.05]),
-  ];
-}
-
-export function basin(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d, height: h } = o;
-  return [
-    cylinder(PROPS.porcelain, [0, h * 0.4, 0], [w * 0.16, w * 0.24, h * 0.8]),
-    round(PROPS.porcelain, [0, h - 0.06, 0], [w, 0.12, d]),
-    box(PROPS.water, [0, h - 0.015, 0], [w * 0.64, 0.02, d * 0.58]),
-    cylinder(PROPS.steel, [0, h + 0.1, -d * 0.3], [0.016, 0.018, 0.2]),
-    box(PROPS.steel, [0, h + 0.19, -d * 0.18], [0.028, 0.028, 0.16]),
-  ];
-}
-
 export function mirror(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   return [

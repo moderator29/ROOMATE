@@ -120,29 +120,46 @@ const standAt = (use: PointUse, clip: ClipSlot, u = 0): KindPointDef => ({
   clip,
 });
 
+/** How far up the sofa's own height the top of its cushion is drawn. */
+const SOFA_CUSHION_SHARE = 0.545;
+
 export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPointDef[]>>> = {
   /* Seats. Heights are the surfaces the props draw, measured, not guessed. */
   chair: [seat(SEAT_Y)],
   'park-chair': [seat(SEAT_Y)],
+  'office-chair': [seat(SEAT_Y, { dv: 0.02 })],
   wheelchair: [seat(0.5)],
   stool: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   'bar-stool': [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   'exam-stool': [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   armchair: [seat(SOFT_SEAT_Y, { dv: 0.05 })],
   'egg-chair': [seat(SOFT_SEAT_Y, { dv: 0.05 })],
-  beanbag: [seat(0.3)],
+  beanbag: [seat(0, { surfaceOfHeight: 0.84 })],
   ottoman: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   pouf: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
-  toilet: [seat(0.42, { dv: 0.05 })],
+  toilet: [seat(0.3, { dv: 0.05 })],
   sofa: [
-    /* Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. */
-    seat(0.43, { dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
+    /*
+     * Two cushions on the flat's sofa: 2.2 m wide, and a sitter keeps clear of its arms and the pillows by them. The
+     * model is fitted to the piece's height, so its cushion is a share of it.
+     */
+    seat(0, { surfaceOfHeight: SOFA_CUSHION_SHARE, dv: 0.08, row: { pitch: 0.96, inset: 0.16 } }),
     /* A nap runs along it, head on one arm. */
-    { use: 'lie', u: 1, du: -0.25, v: 0, dv: 0.06, surfaceY: 0.43, facing: 270, clip: 'lie' },
+    {
+      use: 'lie',
+      u: 1,
+      du: -0.25,
+      v: 0,
+      dv: 0.06,
+      surfaceOfHeight: SOFA_CUSHION_SHARE,
+      facing: 270,
+      clip: 'lie',
+    },
   ],
-  banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
-  'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],
-  'park-bench': [seatRow(PARK_BENCH_Y, 0.62, 0.08)],
+  /* Both are drawn to the piece's own height, so their seats are too: on a low wall bench he hung in the air. */
+  banquette: [seat(0.125, { surfaceOfHeight: 0.46, row: { pitch: 0.62, inset: 0.1 } })],
+  'waiting-bench': [seat(0.04, { surfaceOfHeight: 0.52, row: { pitch: 0.62, inset: 0 } })],
+  'park-bench': [seatRow(PARK_BENCH_Y, 0.72, 0.08)],
   /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
   'gate-seats': [seatRow(0.46, 0.6, 0)],
   'picnic-table': [
@@ -292,6 +309,7 @@ export const PROPOSED_POINTS: Readonly<Record<ProposedPiece, readonly KindPointD
  */
 export const KINDS_WITH_A_SEAT: readonly ObjectKind[] = [
   'chair',
+  'office-chair',
   'stool',
   'sofa',
   'toilet',

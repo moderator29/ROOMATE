@@ -24,7 +24,7 @@ export function wire(
   sag: number,
   thickness = 0.022,
 ): void {
-  const steps = 10;
+  const steps = 6;
   const p = new Vector3();
   const q = new Vector3();
   const dir = new Vector3();
@@ -45,7 +45,7 @@ export function wire(
     const length = dir.length();
     const mid = p.clone().add(q).multiplyScalar(0.5);
     /* A rod along y, laid along z, then pointed along the span. */
-    const rod = new CylinderGeometry(thickness, thickness, length, 4, 1, true);
+    const rod = new CylinderGeometry(thickness, thickness, length, 3, 1, true);
     rod.rotateX(Math.PI / 2);
     rod.lookAt(dir);
     rod.translate(mid.x, mid.y, mid.z);
@@ -69,7 +69,9 @@ export function pole(b: PoleBatches, x: number, z: number, height: number, key: 
   ] as const) {
     b.steel.box([x, y, z], [0.09, 0.09, w]);
     for (const dz of [-w / 2 + 0.12, 0, w / 2 - 0.12]) {
-      b.insulators.add(new CylinderGeometry(0.05, 0.07, 0.18, 8).translate(x, y + 0.13, z + dz));
+      b.insulators.add(
+        new CylinderGeometry(0.05, 0.07, 0.18, 6, 1, true).translate(x, y + 0.13, z + dz),
+      );
       arms.push([x, y + 0.22, z + dz]);
     }
   }

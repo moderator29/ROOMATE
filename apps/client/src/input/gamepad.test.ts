@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GAMEPAD } from '@roomate/content';
-import { PAD_REST, PadMachine, type PadSnapshot } from './gamepad.ts';
+import { PAD_REST, PadMachine, watchPads, type PadSnapshot } from './gamepad.ts';
 
 function pad(axes: readonly number[], triggers: readonly [number, number] = [0, 0]): PadSnapshot {
   const buttons = Array.from({ length: 16 }, () => ({ value: 0 }));
@@ -79,5 +79,54 @@ describe('a gamepad', () => {
 
   it('skips a dead slot and reads the first live pad', () => {
     expect(armed().read([null, pad([0, 1, 0, 0])]).move.z).toBeCloseTo(1);
+  });
+});
+
+describe('asking the browser for pads', () => {
+  function host(plugged: readonly (PadSnapshot | null)[] = []): {
+    asked: number;
+    fire: (type: string) => void;
+    addEventListener: (type: string, listener: () => void) => void;
+    getGamepads: () => readonly (PadSnapshot | null)[];
+  } {
+    const listeners = new Map<string, () => void>();
+    let here = plugged;
+    const made = {
+      asked: 0,
+      fire: (type: string) => {
+        here = type === 'gamepadconnected' ? [REST] : [];
+        listeners.get(type)?.();
+      },
+      addEventListener: (type: string, listener: () => void) => {
+        listeners.set(type, listener);
+      },
+      getGamepads: () => {
+        made.asked += 1;
+        return here;
+      },
+    };
+    return made;
+  }
+
+  it('never asks while no pad is plugged in: most players have none, and the game asks every frame', () => {
+    const h = host();
+    const read = watchPads(h);
+    for (let frame = 0; frame < 600; frame += 1) expect(read()).toHaveLength(0);
+    expect(h.asked, 'once, as the game opens').toBe(1);
+  });
+
+  it('knows a pad that already spoke on the page before the game', () => {
+    expect(watchPads(host([null, REST]))()).toEqual([null, REST]);
+  });
+
+  it('asks once a pad arrives and stops when the last one leaves', () => {
+    const h = host();
+    const read = watchPads(h);
+    h.fire('gamepadconnected');
+    expect(read()).toEqual([REST]);
+    h.fire('gamepaddisconnected');
+    const before = h.asked;
+    expect(read()).toHaveLength(0);
+    expect(h.asked).toBe(before);
   });
 });

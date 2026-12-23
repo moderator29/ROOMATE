@@ -55,7 +55,6 @@ async function shoot(page: Page, name: string, size: string): Promise<void> {
 test('home to Studio 12A: the lobby, the lift to twelve, the corridor, the door', async ({
   page,
 }, info) => {
-  test.skip(info.project.name === 'phone-upright', 'Upright shows the rotate card.');
   test.setTimeout(600_000);
   await mkdir(OUT, { recursive: true });
   const size = info.project.name;

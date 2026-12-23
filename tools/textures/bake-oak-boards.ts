@@ -5,7 +5,10 @@
  * 20 cm by 1 m boards with staggered ends, a small tone change board to
  * board and a fine shadowed joint between them.
  *
- *   NODE_USE_ENV_PROXY=1 pnpm textures:oak-boards
+ *   NODE_USE_ENV_PROXY=1 pnpm textures:oak-boards [oak-boards|oak-wide]
+ *
+ * `oak-wide` is Loft 3B's own floor off the same veneer: boards 25 cm wide
+ * and 2 m long, nearly one tone, with joints you find only if you look.
  *
  * Writes `color`, `normal` and `orm` at 1k and 2k as WebP, one 2 m tile,
  * like every other set in `PBR_SETS`. The veneer is CC0
@@ -24,8 +27,25 @@ const SLUG = 'oak_veneer_01';
 const USER_AGENT = 'roomate-asset-research/1.0';
 /** Metres the veneer image covers (its page's real-world size), and the tile the boards fill. */
 const VENEER_METRES = 1.83;
+type Laid = 'oak-boards' | 'oak-wide';
 const TILE_METRES = PBR_SETS['oak-boards'].tileMetres;
-const BOARD = { width: 0.2, length: 1 };
+/** How each floor is laid: its boards, how far their tones wander, and how dark and deep a joint is. */
+const LAID: Readonly<
+  Record<
+    Laid,
+    {
+      readonly width: number;
+      readonly length: number;
+      readonly tone: number;
+      readonly jointShade: number;
+      readonly groove: number;
+      readonly seed: number;
+    }
+  >
+> = {
+  'oak-boards': { width: 0.2, length: 1, tone: 0.08, jointShade: 0.55, groove: 0.5, seed: 2468 },
+  'oak-wide': { width: 0.25, length: 2, tone: 0.045, jointShade: 0.8, groove: 0.2, seed: 1357 },
+};
 /** As the kit's oak: a little less saturated, a little brighter, its scan roughness eased. */
 const WARMTH = { saturation: 0.92, brightness: 1.06 };
 const ROUGHNESS_SCALE = 0.85;
@@ -94,20 +114,22 @@ function seeded(start: number): () => number {
 }
 
 async function bake(
+  id: Laid,
   px: number,
   size: TextureSize,
   veneer: { colour: Raw; normal: Raw; rough: Raw },
 ): Promise<void> {
+  const BOARD = LAID[id];
   const perMetre = px / TILE_METRES;
   const scale = veneer.colour.size / VENEER_METRES / perMetre;
   const columns = Math.round(TILE_METRES / BOARD.width);
   const rows = Math.round(TILE_METRES / BOARD.length);
-  const random = seeded(2468);
+  const random = seeded(BOARD.seed);
   // Each board: where its piece of veneer comes from, its tone, and the stagger of its column.
   const boards = Array.from({ length: columns * rows }, () => ({
     u: random() * veneer.colour.size,
     v: random() * veneer.colour.size,
-    tone: 0.92 + random() * 0.16,
+    tone: 1 - BOARD.tone + random() * BOARD.tone * 2,
   }));
   const stagger = Array.from({ length: columns }, () => random());
   const colour = Buffer.alloc(px * px * 3);
@@ -129,7 +151,7 @@ async function bake(
       // The joint: distance to the nearest board edge, in pixels.
       const edge = Math.min(inX, boardPx.w - 1 - inX, inY, boardPx.h - 1 - inY);
       const inJoint = edge < joint;
-      const shade = inJoint ? 0.55 : 1;
+      const shade = inJoint ? BOARD.jointShade : 1;
       const o = (y * px + x) * 3;
       for (let c = 0; c < 3; c += 1) {
         colour[o + c] = Math.min(
@@ -139,8 +161,8 @@ async function bake(
       }
       if (inJoint) {
         // A groove: the normal leans away from the board's edge.
-        const nx = inX < joint ? -0.5 : boardPx.w - 1 - inX < joint ? 0.5 : 0;
-        const ny = inY < joint ? 0.5 : boardPx.h - 1 - inY < joint ? -0.5 : 0;
+        const nx = inX < joint ? -BOARD.groove : boardPx.w - 1 - inX < joint ? BOARD.groove : 0;
+        const ny = inY < joint ? BOARD.groove : boardPx.h - 1 - inY < joint ? -BOARD.groove : 0;
         const length = Math.hypot(nx, ny, 1);
         normal.set(
           [
@@ -174,11 +196,11 @@ async function bake(
     }),
   };
   for (const map of ['color', 'normal', 'orm'] as const) {
-    const target = repoFile(`apps/client/public${pbrUrl('oak-boards', size, map)}`);
+    const target = repoFile(`apps/client/public${pbrUrl(id, size, map)}`);
     mkdirSync(join(target, '..'), { recursive: true });
     writeFileSync(target, await files[map].toBuffer());
   }
-  console.log(`oak-boards: ${size} baked`);
+  console.log(`${id}: ${size} baked`);
 }
 
 async function main(): Promise<void> {
@@ -188,8 +210,12 @@ async function main(): Promise<void> {
     raw(join(dir, 'nor.jpg'), 3),
     raw(join(dir, 'rough.jpg'), 1),
   ]);
-  await bake(1024, '1k', { colour, normal, rough });
-  await bake(2048, '2k', { colour, normal, rough });
+  const asked = process.argv[2];
+  for (const id of ['oak-boards', 'oak-wide'] as const) {
+    if (asked !== undefined && asked !== id) continue;
+    await bake(id, 1024, '1k', { colour, normal, rough });
+    await bake(id, 2048, '2k', { colour, normal, rough });
+  }
 }
 
 await main();

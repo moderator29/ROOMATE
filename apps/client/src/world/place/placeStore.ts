@@ -14,10 +14,20 @@
  */
 
 import { create } from 'zustand';
-import { HOME_UNIT, MARKET_ROW, portalById, type PortalDef } from '@roomate/content';
+import {
+  FLAT_START,
+  HOME_UNIT,
+  MARKET_ROW,
+  portalById,
+  type PortalDef,
+  type ThresholdRide,
+} from '@roomate/content';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { beginWorld } from '../../perf/worldLoad.ts';
-import { landingFor } from './arrive.ts';
+import { placeId } from '@roomate/world';
+import { sentBackTo } from '../../platform/comeBack.ts';
+import { WORLD, landingFor } from './arrive.ts';
+import { standingSince } from './standing.ts';
 import { standingAt } from '../venue/stands.ts';
 
 export interface Crossing {
@@ -30,6 +40,13 @@ export interface Crossing {
   readonly seconds: number;
   /** Page milliseconds it began, for the overlay's own progress. */
   readonly startedAt: number;
+}
+
+/** A scene drawn instead of the place (`rides.ts`). */
+export interface Aboard {
+  readonly kind: ThresholdRide;
+  /** Where it is taking him, if it is taking him anywhere. */
+  readonly name: string | null;
 }
 
 export interface PlaceState {
@@ -48,11 +65,14 @@ export interface PlaceState {
   readonly placing: boolean;
   /** Where the player was before this place, for a door that turns out to be stuck. */
   readonly from: { readonly place: string; readonly landing: Landing } | null;
+  readonly aboard: Aboard | null;
   /** Bumped to build the same place again from nothing. */
   readonly tries: number;
   /** The line a shut door answers with, until it is dismissed. */
   readonly refused: { readonly id: number; readonly line: string } | null;
   readonly take: (portal: PortalDef, now: number, landing?: Landing) => void;
+  /** On to a train or a plane, or off it: another scene comes, and has a door of its own. */
+  readonly board: (aboard: Aboard | null) => void;
   readonly settle: () => void;
   /** The place would not come: build it again. */
   readonly retry: () => void;
@@ -62,10 +82,18 @@ export interface PlaceState {
   readonly clearRefusal: () => void;
   /** Put the player somewhere outright. The shell uses it to start at home. */
   readonly placeAt: (place: string, landing: Landing) => void;
+  /**
+   * The game is being left for another screen: it opens again where he stands
+   * now. No arrival, so nobody is moved by it. Between two places he stands
+   * nowhere, and the landing he is on his way to holds.
+   */
+  readonly holdSpot: () => void;
+  /** Another raccoon's first day: at home, on the spot everybody starts on. */
+  readonly startOver: () => void;
 }
 
-/** Where a session starts: home, just inside the front door. */
-const START: Landing = { x: 2, z: 2.6, facing: 0 };
+/** Where a session starts: at home, on the spot content names (`FLAT_START`). */
+const START: Landing = FLAT_START;
 
 /**
  * `?at=<venue>` starts the session at that shop's counter.
@@ -89,10 +117,23 @@ function asked(): { readonly place: string; readonly landing: Landing } | null {
   if (typeof window === 'undefined') return null;
   const venue = new URLSearchParams(window.location.search).get('at');
   if (venue === null || venue === '') return null;
-  return standingAt(generateDistrict(MARKET_ROW), venue);
+  const stood = standingAt(generateDistrict(MARKET_ROW), venue);
+  /* `&spot=x,z,degrees` puts him down there instead, facing that way: an arrival like any other. */
+  const [x, z, turn] = (new URLSearchParams(window.location.search).get('spot') ?? '')
+    .split(',')
+    .map(Number);
+  if (stood === null || x === undefined || z === undefined || turn === undefined) return stood;
+  return { ...stood, landing: { x, z, facing: (turn * Math.PI) / 180 } };
 }
 
-const OPENED = asked();
+/* A place this build does not have is no place to stand: he starts at home. */
+function kept(): { readonly place: string; readonly landing: Landing } | null {
+  const spot = sentBackTo();
+  if (spot === null) return null;
+  return WORLD.nodes.has(placeId(...spot.place.split('/'))) ? spot : null;
+}
+
+const OPENED = asked() ?? kept();
 
 export const usePlace = create<PlaceState>((set, get) => ({
   place: OPENED?.place ?? HOME_UNIT,
@@ -101,6 +142,7 @@ export const usePlace = create<PlaceState>((set, get) => ({
   crossing: null,
   placing: false,
   from: null,
+  aboard: null,
   tries: 0,
   refused: null,
 
@@ -127,6 +169,12 @@ export const usePlace = create<PlaceState>((set, get) => ({
       },
       refused: null,
     });
+  },
+
+  board: (aboard) => {
+    if (aboard?.kind === get().aboard?.kind) return;
+    beginWorld('code');
+    set({ aboard, placing: true, refused: null });
   },
 
   settle: () => {
@@ -162,6 +210,24 @@ export const usePlace = create<PlaceState>((set, get) => ({
       arrivals: get().arrivals + 1,
       crossing: null,
       placing,
+      refused: null,
+    });
+  },
+
+  holdSpot: () => {
+    const { crossing, placing, arrivals } = get();
+    const spot = crossing === null && !placing ? standingSince(arrivals) : null;
+    if (spot !== null) set({ landing: spot });
+  },
+
+  startOver: () => {
+    set({
+      place: HOME_UNIT,
+      landing: START,
+      arrivals: get().arrivals + 1,
+      crossing: null,
+      placing: false,
+      from: null,
       refused: null,
     });
   },

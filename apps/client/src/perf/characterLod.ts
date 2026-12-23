@@ -11,14 +11,15 @@
  * file.
  *
  * The far files are fetched only when a raccoon first stands far enough
- * away to want one, and nothing waits for them: until they arrive he is
- * drawn in full, so a raccoon never pops in or waits on a download, and a
- * flat where everybody stands close fetches nothing at all.
+ * away to want one, in company (`LOD_WORTH_FETCHING`), and nothing waits for
+ * them: until they arrive he is drawn in full, so a raccoon never pops in or
+ * waits on a download, and a flat with a few of them fetches nothing at all.
  *
  * Under a street's sun the lightest level also throws his shadow at every
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
  */
 
+import { handNameOf, jointMesh } from '../scene/handheld/pawJoints.ts';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
@@ -34,11 +35,18 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CHARACTER_LOD_BANDS, GATE_TIER, lodLevelFor } from '@roomate/content';
+import {
+  CHARACTER_LOD_BANDS,
+  GATE_TIER,
+  LOD_WORTH_FETCHING,
+  lodLevelFor,
+  type LodBands,
+} from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
 import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
+import { bodyReady } from '../scene/bodyReady.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
 
@@ -97,6 +105,8 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
       mesh.scale.copy(lod.scale);
       mesh.bindMode = lod.bindMode;
       mesh.bind(skeleton, lod.bindMatrix.clone());
+      /* His fingers, where the near mesh has them: a far paw left open would let go of its bottle. */
+      if ([...bones.keys()].some((name) => handNameOf(name) !== name)) jointMesh(mesh);
       followFur(mesh, base.material);
       mesh.castShadow = base.castShadow;
       mesh.receiveShadow = base.receiveShadow;
@@ -167,10 +177,13 @@ const BANDS = CHARACTER_LOD_BANDS[GATE_TIER];
  * run, so it does not matter which raccoon counts first.
  */
 let countedFrame = -1;
+/** How many there were in the last whole frame. */
+let together = 0;
 
 function count(frame: number, level: 0 | 1 | 2): void {
   if (frame !== countedFrame) {
     countedFrame = frame;
+    together = perfStats.characterLods.reduce((sum, one) => sum + one, 0);
     perfStats.characterLods = [0, 0, 0];
   }
   perfStats.characterLods[level] += 1;
@@ -185,7 +198,10 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
   const loader = new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .setKTX2Loader(ktx2LoaderFor(gl));
-  const promise = loader.loadAsync(url).then((gltf) => gltf.scene);
+  const promise = loader.loadAsync(url).then(async ({ scene }) => {
+    await bodyReady(scene, 'far');
+    return scene;
+  });
   fetched.set(url, promise);
   return promise;
 }
@@ -194,9 +210,16 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
  * Shows the level for the raccoon's distance from the camera every frame,
  * fetching the far files the first time he wants one. Call it after the
  * raccoon's materials are tuned and made his own, with a value that changes
- * when they are (the far meshes copy them).
+ * when they are (the far meshes copy them). `company` is how many raccoons
+ * there must be in the picture before the files are worth fetching.
  */
-export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): void {
+export function useCharacterLods(
+  scene: Object3D,
+  url: string,
+  tuned: unknown,
+  bands: LodBands = BANDS,
+  company: number = LOD_WORTH_FETCHING,
+): void {
   const camera = useThree((state) => state.camera);
   const gl = useThree((state) => state.gl);
   const root = useThree((state) => state.scene);
@@ -237,8 +260,9 @@ export function useCharacterLods(scene: Object3D, url: string, tuned: unknown): 
 
   useFrame(() => {
     scene.getWorldPosition(where);
-    const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, BANDS);
-    if (!asked.current && (wanted > 0 || (casts.current && takesShadowOnly(root)))) {
+    const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, bands);
+    const worth = wanted > 0 && together >= company;
+    if (!asked.current && (worth || (casts.current && takesShadowOnly(root)))) {
       asked.current = true;
       const [one, two] = characterLodUrls(url);
       const mine = generation.current;

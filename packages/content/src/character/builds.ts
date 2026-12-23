@@ -34,20 +34,3 @@ export const BUILD_PRESETS: readonly BuildPreset[] = [
 ] as const;
 
 export const DEFAULT_BUILD_PRESET_ID = 'average';
-
-/** The preset a build is, or the nearest one when it came from a slider. */
-export function buildPresetFor(build: CharacterBuild): BuildPreset {
-  let best = BUILD_PRESETS[0];
-  if (best === undefined) throw new Error('No build presets are defined.');
-  let bestGap = Number.POSITIVE_INFINITY;
-  for (const preset of BUILD_PRESETS) {
-    if ((preset.build.young === true) !== (build.young === true)) continue;
-    const gap =
-      Math.abs(preset.build.height - build.height) + Math.abs(preset.build.girth - build.girth);
-    if (gap < bestGap) {
-      bestGap = gap;
-      best = preset;
-    }
-  }
-  return best;
-}

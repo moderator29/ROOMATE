@@ -6,7 +6,7 @@
  */
 
 import { BELT_OVER_HIP_M, LAP_OUTLINE_DEGREES, SEAT_BACK_LEAN } from '@roomate/content';
-import type { PosedBody } from './posedBody.testkit.ts';
+import type { LoadedBody, PosedBody } from './posedBody.testkit.ts';
 
 /** Metres from the hip bone back to the fur a reclined backrest meets. */
 export function backDepth(body: PosedBody): number {
@@ -42,4 +42,46 @@ export function lapOutline(body: PosedBody): readonly number[] {
     }
     return far;
   });
+}
+
+/** Tail enough to be left out of what his back is: less is his own backside. */
+const TAIL = 0.3;
+
+/**
+ * How far his back reaches at one height, towards the room's +z or -z (`way`), sliced through his
+ * skin's own triangles, over the middle `halfM` metres either side of his hip
+ * bone. His tail is left out. A coarse mesh has no corner in a thin band, but
+ * a slice always meets it.
+ */
+export function backReach(
+  loaded: LoadedBody,
+  body: PosedBody,
+  y: number,
+  way: 1 | -1 = 1,
+  halfM = 0.1,
+): number {
+  const { points } = body;
+  const { triangles, tail } = loaded;
+  let far = -Infinity;
+  const cut: { x: number; z: number }[] = [];
+  for (let t = 0; t + 2 < triangles.length; t += 3) {
+    cut.length = 0;
+    for (let e = 0; e < 3; e += 1) {
+      const i = triangles[t + e] ?? 0;
+      const j = triangles[t + ((e + 1) % 3)] ?? 0;
+      const [a, b] = [points[i], points[j]];
+      if (a === undefined || b === undefined || (tail[i] ?? 0) > TAIL) continue;
+      if (a.y > y === b.y > y) continue;
+      const k = (y - a.y) / (b.y - a.y);
+      cut.push({ x: a.x + (b.x - a.x) * k - body.hip.x, z: a.z + (b.z - a.z) * k });
+    }
+    const [p, q] = cut;
+    if (p === undefined || q === undefined) continue;
+    /* Only the part of the cut that is across the middle of him. */
+    for (let k = 0; k <= 1; k += 0.25) {
+      if (Math.abs(p.x + (q.x - p.x) * k) <= halfM)
+        far = Math.max(far, way * (p.z + (q.z - p.z) * k));
+    }
+  }
+  return far;
 }

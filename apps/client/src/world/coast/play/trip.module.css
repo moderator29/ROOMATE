@@ -132,14 +132,3 @@
     animation: none;
   }
 }
-
-/*
- * The prompt pill sits in the action bar's corner by `position: absolute`,
- * but it composes `surface.module.css`'s `.reach`, which is
- * `position: relative`; whichever sheet loads later wins, and with the coast
- * loaded lazily that is `.reach`, which drops the pill into the page flow
- * off the bottom-left. Doubled class, so this holds in any load order.
- */
-.flyHome.flyHome {
-  position: absolute;
-}

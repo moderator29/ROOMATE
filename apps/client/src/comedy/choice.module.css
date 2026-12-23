@@ -1,0 +1,181 @@
+/*
+ * The answer to a scene (docs/design/COMEDY.md §3.2), in the kit's language:
+ * daylight by day and ink at night, like every sheet over the game.
+ *
+ * Held upright it stands along the bottom edge, in reach of the thumb, and
+ * the two of them keep the top of the screen (`ChoiceFrame.tsx`). Sideways it
+ * takes the right edge. Each answer is a whole sentence on a key as wide as
+ * the sheet; its tone is only the mark beside it.
+ */
+.sheet {
+  position: fixed;
+  z-index: 30;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-3);
+  max-width: 560px;
+  max-height: 45dvh;
+  margin: 0 auto;
+  padding: var(--rm-sp-4) var(--rm-sp-3) calc(var(--safe-bottom) + var(--rm-sp-3));
+  overflow: hidden auto;
+  border-radius: var(--rm-r-l) var(--rm-r-l) 0 0;
+  background: var(--rm-surface);
+  box-shadow: var(--rm-e-2);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  animation: sheetUp var(--rm-dur-enter) var(--rm-ease-out) both;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rm-sp-3);
+  padding: 0 var(--rm-sp-1);
+}
+
+.ask {
+  margin: 0;
+  font-size: var(--rm-fs-heading);
+  font-stretch: var(--rm-wide);
+  font-weight: var(--rm-fw-display);
+  line-height: var(--rm-lh-heading);
+}
+
+.wait {
+  font-size: var(--rm-fs-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--rm-text-soft);
+}
+
+/* What happened, before what he does about it. */
+.line {
+  margin: 0;
+  padding: 0 var(--rm-sp-1);
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-body);
+  line-height: var(--rm-lh-text);
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rm-sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answers > li {
+  animation: answerIn var(--rm-dur-enter) var(--rm-ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--rm-stagger));
+}
+
+.answer {
+  composes: own from '../ui/family.module.css';
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--rm-sp-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--rm-sp-1) var(--rm-sp-3);
+  border: 0;
+  border-radius: var(--rm-r-m);
+  background: var(--rm-surface-raised);
+  box-shadow: var(--rm-card-shadow);
+  color: var(--rm-text);
+  font-family: var(--rm-font);
+  font-size: var(--rm-fs-body);
+  font-weight: var(--rm-fw-strong);
+  line-height: 1.25;
+  text-align: start;
+  text-wrap: pretty;
+  transition: transform var(--rm-dur-press) var(--rm-ease-out);
+}
+
+.answer svg {
+  color: var(--rm-text-soft);
+}
+
+/* The odds, where an answer is a gamble. */
+.end {
+  color: var(--rm-text-soft);
+  font-size: var(--rm-fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .answer:hover:not(:disabled) {
+    background: var(--rm-surface-sunken);
+  }
+}
+
+.answer:active:not(:disabled) {
+  background: var(--rm-surface-sunken);
+  transform: scale(0.98);
+}
+
+/* The rest of the answers, one press away. */
+.answer.quiet {
+  background: transparent;
+  box-shadow: none;
+  color: var(--rm-text-soft);
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes answerIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+/* Sideways: the right edge, beside the column of keys there and never over them. */
+@media (orientation: landscape) {
+  .sheet {
+    top: calc(var(--safe-top) + var(--s-2));
+    right: calc(var(--safe-right) + var(--s-2) + var(--key) + var(--s-2));
+    bottom: calc(var(--safe-bottom) + var(--s-2));
+    left: auto;
+    width: min(336px, 42vw);
+    height: fit-content;
+    max-height: calc(100% - var(--safe-top) - var(--safe-bottom) - 2 * var(--s-2));
+    margin-block: auto 0;
+    padding: var(--rm-sp-3);
+    border-radius: var(--rm-r-l);
+    animation-name: sheetIn;
+  }
+
+  .answer {
+    min-height: var(--rm-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .answers > li {
+    animation: none;
+  }
+
+  .answer:active:not(:disabled) {
+    transform: none;
+  }
+}

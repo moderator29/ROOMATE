@@ -912,6 +912,13 @@ export const VEHICLE_LOOK = {
   rims: { alloy: '#c3c6ca', graphite: '#3a3d42', steel: '#8e9298', spoked: '#c9ccd0' },
   /** Past this, in metres, a vehicle is drawn with its coarse shell. */
   detailM: 38,
+  /**
+   * A wheel is drawn as built this near the lens, and past it without its
+   * tread, its sidewall's rib or what is behind its spokes: at eight metres it
+   * is forty points across on a phone. Two scooters' wheels were ten thousand
+   * triangles.
+   */
+  wheelM: 8,
   /** Past this it is not drawn at all. */
   farM: 160,
   /** The soft shadow on the road under every vehicle, as a share of its size. */

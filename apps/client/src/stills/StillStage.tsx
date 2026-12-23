@@ -19,7 +19,7 @@ import {
   type Material,
   Mesh,
   MeshBasicMaterial,
-  type Object3D,
+  Object3D,
   PerspectiveCamera,
   Raycaster,
   type Scene,
@@ -31,8 +31,6 @@ import { useWorldLoad } from '../perf/worldLoad.ts';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import type { Motion } from '../scene/motion.ts';
-import { CharacterEnvIntensity, OUTDOOR_ENV_INTENSITY } from '../scene/lighting/characterEnv.ts';
-import { ROOM_ENV_INTENSITY } from '../scene/lighting/roomEnvironment.ts';
 import { FoodStage } from './food/FoodStage.tsx';
 import { SnowBank } from './SnowBank.tsx';
 import type { StillActor, StillSpec, Vec3 } from './stillStage.ts';
@@ -143,6 +141,18 @@ function restOf({ on, seat, x, z, facing }: StillActor): RestFrame | null {
   };
 }
 
+/** Left paw then right, either side of what he carries. */
+function armful(actor: StillActor): readonly [Vector3, Vector3] | null {
+  if (actor.armful === undefined) return null;
+  const { ahead, up, apart } = actor.armful;
+  const turn = (actor.facing * Math.PI) / 180;
+  const paw = (side: number): Vector3 =>
+    new Vector3(side * (apart / 2), (actor.y ?? 0) + up, ahead)
+      .applyAxisAngle(new Vector3(0, 1, 0), turn)
+      .add(new Vector3(actor.x, 0, actor.z));
+  return [paw(1), paw(-1)];
+}
+
 function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
   const motion = useMemo<{ current: Motion }>(
     () => ({ current: { x: actor.x, z: actor.z, facing: 0, speed: 0, action: null } }),
@@ -162,13 +172,53 @@ function Actor({ actor }: { readonly actor: StillActor }): React.JSX.Element {
     m.talk = actor.talk ?? 0;
     m.held = actor.held ?? null;
     m.rest = rest;
+    m.grip = armful(actor);
     m.lookAt =
       actor.look === undefined ? null : { x: actor.look[0], y: actor.look[1], z: actor.look[2] };
   }, [actor, motion]);
   return (
     <group name={`still-${actor.id}`} position-y={actor.y ?? 0}>
-      <CharacterRig characterId={actor.id} motion={motion} framed worn={actor.worn} />
+      <CharacterRig
+        carrying={actor.carrying}
+        characterId={actor.id}
+        motion={motion}
+        framed
+        worn={actor.worn}
+      />
     </group>
+  );
+}
+
+/** The photographer's own low sun. Only this stage ever mounts it. */
+function LowSun({ sun }: { readonly sun: NonNullable<StillSpec['sun']> }): React.JSX.Element {
+  const target = useMemo(() => {
+    const spot = new Object3D();
+    spot.position.set(...sun.at);
+    spot.updateMatrixWorld();
+    return spot;
+  }, [sun.at]);
+  const [round, up] = sun.from.map((degrees) => (degrees * Math.PI) / 180) as [number, number];
+  const far = 40;
+  return (
+    <directionalLight
+      position={[
+        sun.at[0] + Math.sin(round) * Math.cos(up) * far,
+        sun.at[1] + Math.sin(up) * far,
+        sun.at[2] + Math.cos(round) * Math.cos(up) * far,
+      ]}
+      target={target}
+      color={sun.color}
+      intensity={sun.power}
+      castShadow
+      shadow-mapSize={[4096, 4096]}
+      shadow-camera-left={-sun.reach}
+      shadow-camera-right={sun.reach}
+      shadow-camera-top={sun.reach}
+      shadow-camera-bottom={-sun.reach}
+      shadow-camera-far={90}
+      shadow-bias={-0.0005}
+      shadow-normalBias={0.03}
+    />
   );
 }
 
@@ -208,6 +258,17 @@ export function StillStage(): React.JSX.Element {
           id: one.name.replace('still-', ''),
           box: boxOf(one, camera),
         })),
+      feet: () => {
+        const at = (name: RegExp): Vector3 => {
+          const spot = new Vector3();
+          cast.current?.children[0]?.traverse((node) => {
+            if (node instanceof Bone && name.test(node.name)) node.getWorldPosition(spot);
+          });
+          return spot;
+        };
+        const [left, right] = [at(/LeftToeBase$/), at(/RightToeBase$/)];
+        return [at(/Hips$/).x, left.x, left.y, right.x, right.y];
+      },
       world: () => useWorldLoad.getState().stage,
       tally: () => {
         let arrived = 0;
@@ -248,6 +309,16 @@ export function StillStage(): React.JSX.Element {
       for (const part of hidden) part.visible = true;
     };
   }, [scene, spec.without]);
+  useFrame(() => {
+    if (spec.alone !== true) return;
+    /* The player and the neighbours load when they like, so this looks each frame. */
+    scene.traverseVisible((node) => {
+      if (!(node instanceof SkinnedMesh)) return;
+      for (let up: Object3D | null = node; up !== null; up = up.parent)
+        if (up === cast.current) return;
+      node.visible = false;
+    });
+  });
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera: lens }) => {
     if (spec.cam === undefined) return;
@@ -273,14 +344,13 @@ export function StillStage(): React.JSX.Element {
     if (internal.priority === 1) gl.render(scene, lens);
   }, 0.5);
   return (
-    <CharacterEnvIntensity
-      value={spec.outdoor === true ? OUTDOOR_ENV_INTENSITY : ROOM_ENV_INTENSITY}
-    >
+    <>
       {(spec.banks ?? []).map((bank, i) => (
         <SnowBank key={`bank-${String(i)}`} bank={bank} />
       ))}
       {/* The photographer's bounce: it reaches the cast and dies before the houses. */}
       <pointLight ref={fill} color="#fff3e2" distance={7} decay={2} intensity={0} />
+      {spec.sun === undefined ? null : <LowSun sun={spec.sun} />}
       {spec.food === undefined ? null : <FoodStage foods={spec.food} />}
       <group ref={cast}>
         <Suspense fallback={null}>
@@ -289,6 +359,6 @@ export function StillStage(): React.JSX.Element {
           ))}
         </Suspense>
       </group>
-    </CharacterEnvIntensity>
+    </>
   );
 }

@@ -8,9 +8,16 @@
 import { useEffect } from 'react';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
+import { paintSkyAt } from '../vehicle/paintSky.ts';
 import type { LeafyLane } from '@roomate/world';
 
-export function LaneCars({ lane }: { readonly lane: LeafyLane }): React.JSX.Element {
+export function LaneCars({
+  lane,
+  hour,
+}: {
+  readonly lane: LeafyLane;
+  readonly hour: number;
+}): React.JSX.Element {
   const handle = useFleetHandle();
   const kinds = [...new Set(lane.cars.map((car) => car.kindId))];
 
@@ -34,6 +41,11 @@ export function LaneCars({ lane }: { readonly lane: LeafyLane }): React.JSX.Elem
   }, [handle, lane]);
 
   return (
-    <VehicleFleetMesh capacity={Math.max(1, lane.cars.length)} handle={handle} prepare={kinds} />
+    <VehicleFleetMesh
+      capacity={Math.max(1, lane.cars.length)}
+      handle={handle}
+      prepare={kinds}
+      sky={paintSkyAt(hour)}
+    />
   );
 }

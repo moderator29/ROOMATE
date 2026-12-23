@@ -12,18 +12,19 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import {
   TRAIN_LINES,
   TRAIN_LINES_LOOP,
   TRAIN_PASSENGERS,
   trainSeatAt,
+  RIDER_LOD_BANDS,
   type CharacterClip,
   type TrainLine,
   type TrainPassenger,
 } from '@roomate/content';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
 import { LOOK_HEIGHT_M } from '../../../scene/motion.ts';
+import { OverHead } from '../../../scene/OverHead.tsx';
 import { SpeechBubble } from '../../../ui/SpeechBubble.tsx';
 
 /** Seated eyes sit this much lower than standing ones. */
@@ -90,6 +91,7 @@ function Passenger({
         speed: 0,
         action: null,
         clip: clipAt(p, 0),
+        aboard: placed.seated,
         expression: p.expression ?? null,
         lookAt,
       },
@@ -116,22 +118,18 @@ function Passenger({
       <CharacterRig
         characterId={p.who}
         motion={motion}
+        bands={RIDER_LOD_BANDS}
         carrying={p.holding === undefined ? undefined : [p.holding]}
       />
       {line === null ? null : (
-        <Html
-          position={[placed.x, head, placed.z]}
-          center
-          zIndexRange={[20, 10]}
-          style={{ pointerEvents: 'none' }}
-        >
+        <OverHead position={[placed.x, head, placed.z]}>
           <SpeechBubble
             text={line.text}
             tail="centre"
             tone={line.tone}
             testId={`ride-line-${p.id}`}
           />
-        </Html>
+        </OverHead>
       )}
     </group>
   );

@@ -110,7 +110,7 @@ test.describe('welcome journey', () => {
     await page.goto('/#play');
     const coach = page.getByTestId('flat-coach');
     await expect(coach).toBeVisible({ timeout: 45_000 });
-    await expect(coach).toContainText('Learn to move');
+    await expect(coach).toContainText('Find your feet');
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${OUT}/welcome-6-move-${size}.png` });
 
@@ -127,7 +127,7 @@ test.describe('welcome journey', () => {
     await second.goto('/#play');
     const secondCoach = second.getByTestId('flat-coach');
     await expect(secondCoach).toBeVisible({ timeout: 45_000 });
-    await expect(secondCoach).toContainText('Learn to interact');
+    await expect(secondCoach).toContainText('Paws on things');
     await second.waitForTimeout(900);
     await second.screenshot({ path: `${OUT}/welcome-7-interact-${size}.png` });
     await second.close();
@@ -137,8 +137,8 @@ test.describe('welcome journey', () => {
     await seed(third, [...SHELL_STEPS, 'move', 'interact'], true);
     await third.goto('/#play');
     const rest = [
-      { text: 'Watch your needs', file: 'welcome-8-needs' },
-      { text: 'Your first job', file: 'welcome-9-quest' },
+      { text: 'How you are doing', file: 'welcome-8-needs' },
+      { text: 'Something to do', file: 'welcome-9-quest' },
       { text: 'The way out', file: 'welcome-10-interface' },
       { text: 'You are on your own', file: 'welcome-11-freeplay' },
     ];

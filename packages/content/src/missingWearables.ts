@@ -19,6 +19,7 @@ import { catalogueItem } from './catalogue/index.js';
 import { sellableWithoutArt } from './foodWithoutArt.js';
 import { fitToSell } from './placeables.js';
 import { FOOD_PROPS } from './props/food.js';
+import { soldAsGood } from './shopGoods.js';
 import { wearableFor, type WearSlot } from './wearables.js';
 import { isReleased } from './wornModels.js';
 
@@ -72,28 +73,28 @@ export const MISSING_WEARABLES: readonly MissingWearable[] = [
    * on all nine rigs. Added 15 December: anything not drawn is not sold.
    */
   { id: 'boiler-suit', slot: 'body' },
-  { id: 'bomber-jacket', slot: 'body' },
-  { id: 'denim-jacket', slot: 'body' },
+  { id: 'bomber-jacket', slot: 'outer' },
+  { id: 'denim-jacket', slot: 'outer' },
   { id: 'denim-shirt', slot: 'body' },
-  { id: 'dressing-gown', slot: 'body' },
+  { id: 'dressing-gown', slot: 'outer' },
   { id: 'dungarees', slot: 'body' },
   { id: 'faded-tee', slot: 'body' },
   { id: 'full-suit', slot: 'body' },
   { id: 'gym-vest', slot: 'body' },
   { id: 'hi-vis-vest', slot: 'body' },
   { id: 'hooded-top', slot: 'body' },
-  { id: 'leather-jacket', slot: 'body' },
+  { id: 'leather-jacket', slot: 'outer' },
   { id: 'linen-shirt', slot: 'body' },
   { id: 'plain-tee', slot: 'body' },
-  { id: 'poncho-wrap', slot: 'body' },
-  { id: 'puffer-coat', slot: 'body' },
-  { id: 'rain-coat', slot: 'body' },
+  { id: 'poncho-wrap', slot: 'outer' },
+  { id: 'puffer-coat', slot: 'outer' },
+  { id: 'rain-coat', slot: 'outer' },
   { id: 'rubber-apron', slot: 'body' },
-  { id: 'smart-blazer', slot: 'body' },
+  { id: 'smart-blazer', slot: 'outer' },
   { id: 'striped-tee', slot: 'body' },
   { id: 'track-top', slot: 'body' },
   { id: 'waistcoat', slot: 'body' },
-  { id: 'wool-overcoat', slot: 'body' },
+  { id: 'wool-overcoat', slot: 'outer' },
   { id: 'work-shirt', slot: 'body' },
   { id: 'zip-hoodie', slot: 'body' },
   { id: 'cargo-trousers', slot: 'legs' },
@@ -125,12 +126,15 @@ function isWornThing(itemId: string): boolean {
  * - Food and drink with a model are sold with their picture; food without
  *   one is the one exception to "no art, no sale" (`foodWithoutArt.ts`).
  * - Everything else needs an object that is truly it good enough to
- *   charge for (`fitToSell`).
+ *   charge for: a piece that stands in a room (`fitToSell`), or one of the
+ *   shops' own goods (`soldAsGood`).
  *
  * `onSale` in `art.ts` is the same answer for the till, and adds the meals a
  * brand serves; `art.test.ts` holds the two together.
  */
 export function forSale(itemId: string): boolean {
   if (isWornThing(itemId)) return isReleased(itemId);
-  return sellableWithoutArt(itemId) || itemId in FOOD_PROPS || fitToSell(itemId);
+  return (
+    sellableWithoutArt(itemId) || itemId in FOOD_PROPS || fitToSell(itemId) || soldAsGood(itemId)
+  );
 }

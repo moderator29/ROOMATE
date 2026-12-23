@@ -47,9 +47,13 @@ test('the fan and the AC in Flat 3B work', async ({ page }) => {
   await walkLeg(page, { x: 1.8, z: 2.9 });
   await walkLeg(page, { x: 2.0, z: 2.3 });
   await walkLeg(page, { x: 3.4, z: 2.3 });
+  await walkLeg(page, { x: 3.7, z: 1.4 });
   const panel = page.getByTestId('device-panel');
   await expect(panel).toHaveAttribute('data-room', 'living', { timeout: 10_000 });
+  // One chip until it is asked for: the rows open on a tap.
   const fan = page.getByTestId('device-fan-living');
+  await expect(fan).toHaveCount(0);
+  await page.getByTestId('comfort-word').click();
   await expect(fan).toHaveAttribute('data-setting', '0');
   const word = page.getByTestId('comfort-word');
   const before = Number(await word.getAttribute('data-felt'));
@@ -69,6 +73,8 @@ test('the fan and the AC in Flat 3B work', async ({ page }) => {
   await walkLeg(page, { x: 2.4, z: 7.2 });
   await expect(panel).toHaveAttribute('data-room', 'bedroom-a', { timeout: 10_000 });
   const ac = page.getByTestId('device-aircon-bedroom-a');
+  await expect(ac).toHaveCount(0);
+  await page.getByTestId('comfort-word').click();
   await page.getByTestId('device-aircon-bedroom-a-power').click();
   await expect(ac).toHaveAttribute('data-setting', '1');
   await page.getByTestId('device-aircon-bedroom-a-down').click();

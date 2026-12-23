@@ -135,6 +135,8 @@ export interface Roommate {
    * remember about you, so the roster cannot invent a feeling.
    */
   readonly mark: EmoteMark;
+  /** Whether the player has said hello to them yet. */
+  readonly met: boolean;
 }
 
 /** Where a roommate is standing, for the scene to draw. */
@@ -235,6 +237,8 @@ export interface GameState {
   readonly landlord: LandlordState;
   /** Every device in the home and what it is set to. */
   readonly devices: readonly DeviceState[];
+  /** A fan or an AC of this room is within his reach. */
+  readonly deviceNear: boolean;
   /** Each room's air, how it feels with the people and the fans in it, and the word. */
   readonly climate: readonly RoomAir[];
   /** The room the player is standing in, by id, or null in a doorway. */
@@ -255,6 +259,8 @@ export interface GameState {
   /** Roommates within saying-hello distance who have not been met yet. */
   readonly greetable: readonly CharacterId[];
   readonly action: RunningAction | null;
+  /** What he picked up and is walking about with (`TAKEN_ALONG`). */
+  readonly inHand: HandTool | null;
   /** The walk up to an action, while one is in progress. */
   readonly approach: ApproachView | null;
   readonly actionEvent: ActionEvent | null;
@@ -302,6 +308,8 @@ export interface GameState {
   readonly pair: PairView | null;
   /** The flat's answer to the last item the player tried to use. */
   readonly itemUse: ItemUse | null;
+  /** The roommate he last spoke to, and when (`performance.now()`): the lens turns to them. */
+  readonly spokeTo: { readonly id: CharacterId; readonly at: number } | null;
   /** The small idle motion the player's own raccoon is in the middle of. */
   readonly gesture: Gesture | null;
   /** The face a game event has put on the player's own raccoon, or null for his own. */
@@ -344,6 +352,7 @@ const INITIAL_GAME_STATE: GameState = {
   },
   landlord: createLandlord(),
   devices: [],
+  deviceNear: false,
   climate: [],
   roomId: null,
   roomName: null,
@@ -351,6 +360,7 @@ const INITIAL_GAME_STATE: GameState = {
   within: [],
   greetable: [],
   action: null,
+  inHand: null,
   approach: null,
   actionEvent: null,
   bubbles: [],
@@ -372,6 +382,7 @@ const INITIAL_GAME_STATE: GameState = {
   reaction: null,
   pair: null,
   itemUse: null,
+  spokeTo: null,
   gesture: null,
   expression: null,
   humour: [],

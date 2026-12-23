@@ -51,6 +51,8 @@ export const TRAIN_RIDE = {
   /** The station every ride leaves from, on its running-in boards. */
   fromStation: 'Riverside Central',
   car: CAR,
+  /** Drawn with all of their inside however far off: his own, and the front one that passes him. */
+  wholeCars: [0, CAR] as readonly number[],
   /** Seconds on the platform before the train is first seen coming in. */
   waitSeconds: 1.5,
   /** The run in: metres out when first seen, and seconds to stop, braking evenly. */

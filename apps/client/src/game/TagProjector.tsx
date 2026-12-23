@@ -57,7 +57,8 @@ export function TagProjector(): null {
       const [x, y, z] = point();
       PROJECTED.set(x, y, z).project(camera);
       const behind = PROJECTED.z > 1;
-      element.style.visibility = behind ? 'hidden' : 'visible';
+      const shown = behind ? 'hidden' : 'visible';
+      if (element.style.visibility !== shown) element.style.visibility = shown;
       if (behind) {
         publishPlacement(id, 0, 0, true);
         return;
@@ -65,7 +66,7 @@ export function TagProjector(): null {
       const left = (PROJECTED.x * 0.5 + 0.5) * size.width;
       let top = (-PROJECTED.y * 0.5 + 0.5) * size.height;
 
-      const reserves = !(marksOff && options.fadesWithMarks === true);
+      const reserves = options.measures !== true && !(marksOff && options.fadesWithMarks === true);
       for (let step = 0; reserves && step < MAX_STEPS; step += 1) {
         const clash = placed.some(
           (other) => Math.abs(other.left - left) < CLEAR_X && Math.abs(other.top - top) < CLEAR_Y,

@@ -36,7 +36,7 @@ const DAY: DaySummary = {
 
 const PROFILE = {
   xp: 400,
-  streak: { days: 4, best: 4, lastDay: 3 },
+  nights: { count: 4, lastDay: 3 },
 };
 
 describe('the day as the sim reads it', () => {

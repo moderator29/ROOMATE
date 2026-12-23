@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, MESS_STATES, messObjects, type MessId, type ObjectDef } from '@roomate/content';
-import { BUILDERS } from './registry.ts';
+import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 
 /** What `mergeParts` keys its batches on. */
 const batchesOf = (objects: readonly ObjectDef[]): ReadonlySet<string> => {

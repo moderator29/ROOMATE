@@ -46,7 +46,8 @@ export interface PlayerFact {
 
 /** Presence of one roommate, off what the flat says he is doing. */
 export function castPresence(doing: string): Presence {
-  return doing === GOAL_LABEL.sleep ? 'asleep' : 'online';
+  /* The flat says what, then where: "Asleep · Bedroom". */
+  return doing.startsWith(GOAL_LABEL.sleep) ? 'asleep' : 'online';
 }
 
 /**
@@ -67,7 +68,7 @@ export function buildContacts(
       name: mate.name,
       characterId: mate.id,
       presence: castPresence(mate.doing),
-      doing: mate.doing === GOAL_LABEL.sleep ? null : mate.doing,
+      doing: castPresence(mate.doing) === 'asleep' ? null : mate.doing,
     });
   }
   for (const player of players) {

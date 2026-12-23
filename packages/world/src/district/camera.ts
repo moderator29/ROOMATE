@@ -27,6 +27,8 @@ export interface CameraBlocker {
   readonly maxZ: number;
   /** Metres above the ground. Above this the camera is over the roof. */
   readonly top: number;
+  /** Where it starts, for what hangs out over the pavement: a canopy is a roof to walk under. Left out, the ground. */
+  readonly base?: number;
 }
 
 /**
@@ -65,10 +67,27 @@ function inside(blocker: CameraBlocker, point: Point3, margin: number, headroom:
   );
 }
 
+/**
+ * How much air there is between him and a building, metres; under nought by as
+ * much as he is inside its eaves. The lens is asked for no more than that:
+ * somebody at a shop front stood nearer to it than the margin, so every way
+ * out was shut from its first step, and the lens came down onto his head.
+ */
+function airAt(blocker: CameraBlocker, { x, z }: Point3): number {
+  return Math.max(blocker.minX - x, x - blocker.maxX, blocker.minZ - z, z - blocker.maxZ);
+}
+
 /** How far from a footprint a camera has to stay, and how finely to look. */
 export const CAMERA_CLEARANCE = {
   /** Metres of air between the lens and a wall. */
   margin: 0.6,
+  /**
+   * Metres of air between the lens and the front he stands at: past the
+   * hanging signs over his head and the awnings beside them, which reach
+   * 1.35 m out from the wall. One distance for every front, so the lens is
+   * still while he walks along a row of awnings and bare walls.
+   */
+  signs: 2,
   /**
    * Metres of air the lens needs **above** a roof before flying over it
    * counts as clear.
@@ -129,6 +148,10 @@ export function clearCameraFraction(
   );
   if (near.length === 0) return 1;
 
+  /* One for the whole front: the shop next door stands in the same line. */
+  const air = Math.min(...near.map((one) => airAt(one, look))) - 1e-6;
+  const margin = Math.min(clearance.margin, air);
+
   let clear = 1;
   for (let step = 1; step <= clearance.samples; step += 1) {
     const t = step / clearance.samples;
@@ -137,7 +160,7 @@ export function clearCameraFraction(
       y: look.y + offset.y * t,
       z: look.z + offset.z * t,
     };
-    if (near.some((blocker) => inside(blocker, at, clearance.margin, clearance.roofHeadroom))) {
+    if (near.some((blocker) => inside(blocker, at, margin, clearance.roofHeadroom))) {
       clear = (step - 1) / clearance.samples;
       break;
     }
@@ -145,77 +168,68 @@ export function clearCameraFraction(
   return Math.max(clearance.leastFraction, clear);
 }
 
-const DEG = Math.PI / 180;
-
-/** Where a camera at this bearing and pitch sits, relative to its subject. */
-export function yawOffset(distance: number, pitchDegrees: number, yawDegrees: number): Point3 {
-  const pitch = pitchDegrees * DEG;
-  const yaw = yawDegrees * DEG;
-  const flat = Math.cos(pitch) * distance;
-  return { x: Math.sin(yaw) * flat, y: Math.sin(pitch) * distance, z: Math.cos(yaw) * flat };
-}
-
-/** How readily the camera gives up the house bearing for an open one. */
-export const CAMERA_SWING = {
-  /**
-   * How much further than the lens itself the bearing is judged on.
-   *
-   * Not whether the camera fits — whether the *view* opens. A bearing with
-   * a facade eight metres behind the lens passes a test of the lens alone
-   * and still fills half a landscape frame with wall; probed to twice the
-   * distance, the bearing that looks along the street wins instead.
-   */
-  probe: 2.4,
-  /** The margin a different bearing has to win by. Hysteresis, in short. */
-  gain: 0.3,
-} as const;
-
 /**
- * Which way round the camera should stand, out of doors.
- *
- * The flat is shot at one fixed bearing and must be: its walls are modelled
- * cut for that one angle. A street is not. Standing on the wrong side of it,
- * the house bearing puts a six-storey facade between the lens and the
- * raccoon — a frame of wall — and no amount of pulling the lens in fixes a
- * bearing that is pointed at a building.
- *
- * So out of doors the camera scores the four quarters of the district's own
- * grid on how far the view opens behind the lens, and keeps the one it has
- * unless another is clearly better. The hysteresis is the whole of the
- * design: walking down a pavement must not be a camera that swings at every
- * doorway.
+ * The way back from somebody standing at a shop front, swung out from the
+ * wall: he may be nose to the glass, and the lens still looks past the signs
+ * that hang over the pavement and not into the back of one. Nothing for
+ * anybody further from the wall than the lens has to be.
  */
-export function openCameraYaw(
+export function outFromWall(
   blockers: readonly CameraBlocker[],
   look: Point3,
-  distance: number,
-  pitchDegrees: number,
-  candidates: readonly number[],
-  current: number,
-  swing: typeof CAMERA_SWING = CAMERA_SWING,
-): number {
-  if (candidates.length === 0) return current;
-  const clearAt = (yaw: number, reach: number): number =>
-    clearCameraFraction(blockers, look, yawOffset(reach, pitchDegrees, yaw));
-  /*
-   * Two questions, and the first one outranks the second: can the lens
-   * stand there at all, and does the view open behind it? Weighted rather
-   * than ranked, so a bearing that is merely a little tight never beats one
-   * that is clear — a bearing scored on the long probe alone put the lens
-   * inside a shop front and filled the frame with its back wall.
-   */
-  const score = (yaw: number): number =>
-    clearAt(yaw, distance) * 2 + clearAt(yaw, distance * swing.probe);
-
-  let best = current;
-  let bestScore = score(current);
-  if (bestScore >= 3) return current;
-  for (const yaw of candidates) {
-    const next = score(yaw);
-    if (next > bestScore + swing.gain) {
-      best = yaw;
-      bestScore = next;
-    }
+  offset: Point3,
+  signs: number = CAMERA_CLEARANCE.signs,
+): Point3 {
+  let front: CameraBlocker | undefined;
+  let air = signs;
+  for (const blocker of blockers) {
+    if (look.y >= blocker.top) continue;
+    const here = airAt(blocker, look);
+    if (here < air) [front, air] = [blocker, here];
   }
-  return best;
+  if (front === undefined) return offset;
+  const { x, z } = look;
+  /* The side of it he is on: the wall runs on that way past the last shop. */
+  if (air === front.minX - x) return { ...offset, x: Math.min(offset.x, air - signs) };
+  if (air === x - front.maxX) return { ...offset, x: Math.max(offset.x, signs - air) };
+  if (air === front.minZ - z) return { ...offset, z: Math.min(offset.z, air - signs) };
+  return { ...offset, z: Math.max(offset.z, signs - air) };
+}
+
+const DEG = Math.PI / 180;
+
+/**
+ * How far a level look goes before it meets a building, in metres, up to
+ * `reach`: whether a view is a view, or a wall. `heading` is the way it
+ * looks, in degrees, 0 towards +Z.
+ */
+export function openView(
+  blockers: readonly CameraBlocker[],
+  from: Point3,
+  heading: number,
+  reach: number,
+): number {
+  const dx = Math.sin(heading * DEG);
+  const dz = Math.cos(heading * DEG);
+  let open = reach;
+  for (const box of blockers) {
+    if (from.y >= box.top) continue;
+    let near = 0;
+    let far = open;
+    for (const [at, way, low, high] of [
+      [from.x, dx, box.minX, box.maxX],
+      [from.z, dz, box.minZ, box.maxZ],
+    ] as const) {
+      if (Math.abs(way) < 1e-9) {
+        if (at < low || at > high) far = -1;
+        continue;
+      }
+      const a = (low - at) / way;
+      const b = (high - at) / way;
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
+    }
+    if (near <= far) open = near;
+  }
+  return open;
 }

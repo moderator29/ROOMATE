@@ -4,8 +4,7 @@
  *   pnpm asset:character-lods            # every model
  *   pnpm asset:character-lods nurse boss # some
  *
- * Each model in `apps/client/public/assets/raccoon/` and the townsfolk in
- * `apps/client/public/assets/city/` gets `lod/<id>.lod1.glb` and
+ * Each model in `apps/client/public/assets/raccoon/` gets `lod/<id>.lod1.glb` and
  * `lod/<id>.lod2.glb` beside it: simplified, KTX2, meshopt, no clips (the
  * game binds them to the full model's bones, `apps/client/src/perf/
  * characterLod.ts`). The full model, the approved look, is never rewritten.
@@ -23,10 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 
-export const CHARACTER_MODEL_DIRS = [
-  'apps/client/public/assets/raccoon',
-  'apps/client/public/assets/city',
-] as const;
+export const CHARACTER_MODEL_DIRS = ['apps/client/public/assets/raccoon'] as const;
 
 /** Every character model file, as repository paths: the `.glb` files directly in the two folders. */
 export function characterModels(root: string = ROOT): string[] {

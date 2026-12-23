@@ -1,6 +1,6 @@
 /**
  * The light of the coast, from the hour: one shadowing key light along the
- * real sun (the moon after dusk), a hemisphere fill graded by the sky keys,
+ * city's sun (the moon after dusk), a hemisphere fill from the open sky,
  * and the background and fog set to the horizon colour so buildings fade
  * into the same haze as the sea.
  *
@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Object3D, Vector3, type DirectionalLight } from 'three';
-import { SEA_TIERS, type DeviceTier } from '@roomate/content';
+import { SEA_TIERS, SKY_FILL, type DeviceTier } from '@roomate/content';
 import { seaSkyAt } from './seaSkyState.ts';
 
 export interface CoastLightProps {
@@ -75,7 +75,7 @@ export function CoastLight({
     <>
       <color attach="background" args={[sky.horizon]} />
       {fog ? <fog attach="fog" args={[sky.horizon.getHex(), fog.near, fog.far]} /> : null}
-      <hemisphereLight args={[sky.fillSky, sky.fillGround, sky.fill]} />
+      <hemisphereLight args={[SKY_FILL.sky, SKY_FILL.ground, sky.fill]} />
       <directionalLight
         ref={light}
         color={sky.keyColour}

@@ -289,3 +289,19 @@
     right: 40%;
   }
 }
+
+@media (max-width: 700px) and (max-aspect-ratio: 1/1) {
+  .kitchen {
+    padding-top: 44px;
+    padding-bottom: 28px;
+  }
+
+  .question {
+    min-height: 50px;
+    padding: 9px 0;
+  }
+
+  .list {
+    margin-bottom: 14px;
+  }
+}

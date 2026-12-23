@@ -29,23 +29,30 @@ import {
   BLOCK_COPY,
   BLOCK_VIEW,
   LIGHTING,
+  NEIGHBOURS,
   PALETTE,
   type InteriorObjectDef,
+  type PortalDef,
 } from '@roomate/content';
+import { neighbourIsHome, type SimClock } from '@roomate/sim';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
+import { Button } from '../../kit/index.ts';
 import { IconButton, cx, tap } from '../../ui/index.ts';
 import { Scenery } from '../../scene/props/Prop.tsx';
 import { placeParts } from '../../scene/props/shapes.tsx';
 import { blockModel, type LevelBox } from './blockModel.ts';
+import { wayToFloor } from './blockWay.ts';
 import styles from './block.module.css';
 
 export interface BlockViewProps {
-  /** The hour of the game's day, 0 to 24. */
-  readonly hour: number;
+  /** The game's clock: who is in. */
+  readonly clock: SimClock;
   /** Where the player is standing, as a place id. */
   readonly here: string;
   /** What the player bought and put down in the flat. */
   readonly extras?: readonly InteriorObjectDef[];
+  /** False when it was refused; `WayOut` then says why. */
+  readonly onTake: (portal: PortalDef) => boolean;
   readonly onClose: () => void;
 }
 
@@ -146,10 +153,25 @@ function FloorTargets({
   );
 }
 
-export function BlockView({ hour, here, extras, onClose }: BlockViewProps): React.JSX.Element {
+export function BlockView({
+  clock,
+  here,
+  extras,
+  onTake,
+  onClose,
+}: BlockViewProps): React.JSX.Element {
+  /* The block is built again when somebody comes or goes, not when the clock ticks. */
+  const inNow = NEIGHBOURS.filter((neighbour) => neighbourIsHome(neighbour, clock))
+    .map(({ place }) => place)
+    .join(' ');
   const model = useMemo(
-    () => blockModel({ hour, here, ...(extras === undefined ? {} : { extras }) }),
-    [hour, here, extras],
+    () =>
+      blockModel({
+        inNow: new Set(inNow.split(' ')),
+        here,
+        ...(extras === undefined ? {} : { extras }),
+      }),
+    [inNow, here, extras],
   );
   const structure = useMemo(() => placeParts(model.parts, new Matrix4()), [model.parts]);
 
@@ -167,6 +189,8 @@ export function BlockView({ hour, here, extras, onClose }: BlockViewProps): Reac
   }, [yours]);
 
   const shown = model.levels.find((level) => level.level.level === picked) ?? model.levels[0];
+
+  const way = shown === undefined ? null : wayToFloor(here, shown.level.landing);
 
   return (
     <div className={styles.view} data-testid="block-view">
@@ -234,6 +258,19 @@ export function BlockView({ hour, here, extras, onClose }: BlockViewProps): Reac
               </li>
             ))}
           </ul>
+          {way === null ? null : (
+            <Button
+              variant="primary"
+              block
+              onClick={() => {
+                onClose();
+                onTake(way.portal);
+              }}
+              testId="block-go"
+            >
+              {way.direct ? BLOCK_COPY.go : BLOCK_COPY.goByLift}
+            </Button>
+          )}
         </section>
       )}
     </div>

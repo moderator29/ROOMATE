@@ -50,18 +50,3 @@ export function gaitForSpeed(speed: number, from: Gait = 'idle'): Gait {
 export function poseGait(pose: Pose | CharacterClip): Gait {
   return pose === 'walk' || pose === 'run' ? pose : 'idle';
 }
-
-/**
- * What the body plays before it has been measured (`normaliseCharacter`):
- * only its gait. The model is scaled to a raccoon's height from the pose it
- * stands in when it is measured, so a seated clip playing by then made the
- * body read short and come out scaled up and lifted back onto its feet. Every
- * rider on the train stood at his seat until this (found 16 December).
- */
-export function poseBeforeMeasured<P extends Pose | CharacterClip>(
-  measured: boolean,
-  chosen: P,
-  gait: Gait,
-): P | Gait {
-  return measured ? chosen : gait;
-}

@@ -1,0 +1,93 @@
+/**
+ * The queue at a pavement counter: one waiting to be next, or two in the
+ * busy hours, while the shop is open. The player's own place, the first at
+ * the counter, is always left free, with room round it (`STREET_COUNTER`).
+ *
+ * They only stand; the crowd's own shoppers still come and go through
+ * the simulation. This is only so that a shop with fruit out has somebody
+ * wanting it.
+ */
+
+import { COUNTER_QUEUE, CROWD_DENSITY_BY_HOUR } from '@roomate/content';
+import {
+  createRng,
+  makeCitizens,
+  nextRandom,
+  seedFromString,
+  stationOpenAt,
+  type CrowdGround,
+  type CrowdPerson,
+} from '@roomate/sim';
+import { servesOutside } from '@roomate/world';
+
+const Q = COUNTER_QUEUE;
+const BUSIEST = Math.max(...CROWD_DENSITY_BY_HOUR);
+
+export interface CounterQueue {
+  readonly capacity: number;
+  /** Everybody queuing near `viewer` at this hour, written into `out` (cleared first). */
+  near(
+    input: {
+      readonly viewer: { readonly x: number; readonly z: number };
+      readonly hour: number;
+      readonly density: number;
+    },
+    out: CrowdPerson[],
+  ): void;
+}
+
+/** The counters' own stations: a door the crowd shops at whose place serves outside. */
+export function createCounterQueue(
+  seed: string,
+  ground: CrowdGround,
+  placeOf: ReadonlyMap<string, string>,
+): CounterQueue {
+  const counters = ground.stations.filter((station) =>
+    servesOutside(placeOf.get(station.id) ?? null),
+  );
+  const looks = makeCitizens(`${seed}:queue`, ground, Math.max(1, counters.length * Q.most));
+  const lines = counters.map((station, c) => {
+    const roll = nextRandom(createRng(seedFromString(`${seed}:queue:${station.id}`))).value;
+    /* Along the wall, behind the player's own place. */
+    const line = station.line ?? station.facing + Math.PI;
+    const along = { x: Math.sin(line), z: Math.cos(line) };
+    const people = Array.from({ length: Q.most }, (_, i): CrowdPerson | null => {
+      const look = looks[c * Q.most + i]?.look;
+      if (look === undefined) return null;
+      const at = Q.fromM + i * Q.spacingM;
+      return {
+        id: `queue:${station.id}:${String(i)}`,
+        index: 32_000 + c * Q.most + i,
+        tier: 'middle',
+        x: station.x + along.x * at,
+        z: station.z + along.z * at,
+        /* Both watch the counter; whoever is further back leans out to see what takes so long. */
+        facing: Math.atan2(-along.x, -along.z) + i * 0.35,
+        speed: 0,
+        activity: 'standing',
+        look,
+        workwear: null,
+        seatY: null,
+        reason: null,
+      };
+    }).filter((person): person is CrowdPerson => person !== null);
+    return { station, roll, people };
+  });
+  return {
+    capacity: lines.reduce((sum, line) => sum + line.people.length, 0),
+    near({ viewer, hour, density }, out) {
+      out.length = 0;
+      const share = ((CROWD_DENSITY_BY_HOUR[Math.floor(hour) % 24] ?? 0) / BUSIEST) * density;
+      for (const { station, roll, people } of lines) {
+        if (!stationOpenAt(station, hour * 60)) continue;
+        if (Math.hypot(station.x - viewer.x, station.z - viewer.z) > Q.drawWithinM) continue;
+        /* One at least while it trades: a lit shop with nobody at it looks shut. */
+        const count = Math.max(1, Math.round(share * Q.most + roll * 0.9));
+        for (let i = 0; i < Math.min(count, people.length); i += 1) {
+          const person = people[i];
+          if (person !== undefined) out.push(person);
+        }
+      }
+    },
+  };
+}

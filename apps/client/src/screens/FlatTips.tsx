@@ -5,6 +5,7 @@ import { useGameStore } from '../game/store.ts';
 import { useProfile } from '../state/profile.ts';
 import styles from './FlatTips.module.css';
 import { isTyping } from '../input/typing.ts';
+import { useLeaving } from '../ui/leaving.ts';
 
 /** A drag has to go somewhere before it counts as steering. */
 const DRAG_PX = 14;
@@ -45,11 +46,14 @@ export interface FlatTipsProps {
  */
 export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
   /* Read once: remembering the lesson mid-session must not cut it short. */
-  const [coached] = useState(() => useProfile.getState().coached);
+  const [remembered] = useState(() => useProfile.getState().coached);
+  /* The tour has taught it already: the stick was walked with, or something used. */
+  const coached = useProfile((s) => s.welcome.done.includes('move')) || remembered;
   const setCoached = useProfile((s) => s.setCoached);
   const stickSide = useProfile((s) => s.settings.stickSide);
   const action = useGameStore((s) => s.action);
 
+  const leaving = useLeaving();
   const [moved, setMoved] = useState(false);
   const [acted, setActed] = useState(false);
   const [gone, setGone] = useState(false);
@@ -57,7 +61,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
   const [moveGone, setMoveGone] = useState(false);
 
   useEffect(() => {
-    if (coached || hidden || moved) return;
+    if (coached || hidden || moved || leaving) return;
     let from: { x: number; y: number } | null = null;
     const down = (e: PointerEvent): void => {
       from = { x: e.clientX, y: e.clientY };
@@ -82,7 +86,7 @@ export function FlatTips({ hidden }: FlatTipsProps): React.JSX.Element | null {
       window.removeEventListener('pointerup', up);
       window.removeEventListener('keydown', key);
     };
-  }, [coached, hidden, moved]);
+  }, [coached, hidden, moved, leaving]);
 
   useEffect(() => {
     if (action !== null) setActed(true);

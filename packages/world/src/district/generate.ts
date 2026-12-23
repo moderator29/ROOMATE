@@ -10,6 +10,7 @@
  * Nothing here knows about three.js or about a country.
  */
 
+import { MARKINGS } from '@roomate/content';
 import { createRng, nextRandom, seedFromString, type RngState } from '@roomate/sim';
 import type {
   Bounds,
@@ -254,10 +255,22 @@ function widenLot(lots: LotRecord[], lot: LotRecord, want: number): LotRecord {
   const alongX = lot.facing === 0 || lot.facing === 2;
   const have = alongX ? lot.width : lot.depth;
   if (have >= want) return lot;
-  const grow = (want - have) / 2;
+  /*
+   * It grows both ways, but never past the ends of its own side of the block:
+   * a lot on a corner takes all of it from its neighbours. Grown evenly, the
+   * market hall stood across the pavement with its east wall 12 cm out in the
+   * road (22 December).
+   */
+  const side = lots.filter((other) => other.blockId === lot.blockId && other.facing === lot.facing);
+  const from = Math.min(...side.map((other) => (alongX ? other.x : other.z)));
+  const to = Math.max(
+    ...side.map((other) => (alongX ? other.x + other.width : other.z + other.depth)),
+  );
+  const start = alongX ? lot.x : lot.z;
+  const at = Math.max(from, Math.min(start - (want - have) / 2, to - want));
   const widened: LotRecord = alongX
-    ? { ...lot, x: lot.x - grow, width: want }
-    : { ...lot, z: lot.z - grow, depth: want };
+    ? { ...lot, x: at, width: want }
+    : { ...lot, z: at, depth: want };
 
   for (let i = lots.length - 1; i >= 0; i -= 1) {
     const other = lots[i];
@@ -393,6 +406,21 @@ export function perimeter(block: Rect, offset: number, step: number): RingPoint[
  */
 const PARKED_HALF_LENGTH = 2.6;
 const ZONE_ACROSS = 4;
+
+/**
+ * How far from the middle of a block's side a parked car's middle stands. The
+ * zebra is there (`districtNetwork.ts` in the client paints it): half its
+ * length, half a car, and a pace for whoever waits at its kerb.
+ */
+const ZEBRA_CLEAR = MARKINGS.zebra.length / 2 + PARKED_HALF_LENGTH + 0.6;
+
+/** The same kerb point, moved along its kerb until the zebra is free of it. */
+function offTheZebra(block: Rect, point: RingPoint): RingPoint {
+  const middle = point.axis === 'x' ? block.x + block.width / 2 : block.z + block.depth / 2;
+  const from = point[point.axis] - middle;
+  if (Math.abs(from) >= ZEBRA_CLEAR) return point;
+  return { ...point, [point.axis]: middle + (from < 0 ? -ZEBRA_CLEAR : ZEBRA_CLEAR) };
+}
 
 /** True when a parked car at this kerb point would stand in the zone. */
 function inKerbZone(zone: KerbZone, point: RingPoint): boolean {
@@ -551,8 +579,9 @@ function dressBlocks(
       const step = run / count;
       const ring = perimeter(block, entry.offset, step);
       for (let i = 0; i < Math.min(count, ring.length); i += 1) {
-        const point = ring[i];
-        if (point === undefined) continue;
+        const rolled = ring[i];
+        if (rolled === undefined) continue;
+        const point = entry.kind === 'car' ? offTheZebra(block, rolled) : rolled;
         const jitter = between(rng, -0.6, 0.6);
         rng = jitter.state;
         const scale = between(rng, 0.85, 1.2);

@@ -153,11 +153,6 @@ const sizeOf = (page: Page): string => {
   return view === null ? 'unknown' : `${String(view.width)}x${String(view.height)}`;
 };
 
-const upright = (page: Page): boolean => {
-  const view = page.viewportSize();
-  return view !== null && view.height > view.width;
-};
-
 async function still(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(450);
   await page.screenshot({
@@ -167,19 +162,7 @@ async function still(page: Page, name: string): Promise<void> {
   });
 }
 
-test('upright, the gate asks the phone to be turned', async ({ page }) => {
-  test.skip(!upright(page), 'Only the upright size.');
-  await stand(page);
-  await page.goto('/');
-  await expect(page.getByTestId('rotate-card')).toBeVisible({ timeout: 30_000 });
-  await still(page, 'rotate');
-});
-
 test.describe('at the playing sizes', () => {
-  test.beforeEach(({ page }) => {
-    test.skip(upright(page), 'Upright gets the rotate card.');
-  });
-
   test('a new player signs up, types the code and picks a name', async ({ page }) => {
     test.setTimeout(120_000);
     const state = await stand(page);

@@ -82,7 +82,7 @@
   }
 }
 
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .card {
     padding: var(--s-4);
     gap: var(--s-2);

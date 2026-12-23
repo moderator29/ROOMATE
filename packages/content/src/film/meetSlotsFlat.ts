@@ -18,6 +18,7 @@ import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
 import { CEILING_FIXTURES } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
 import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
+import type { InteriorObjectDef } from '../apartment/types.js';
 import type { MeetSlotTake } from './meetSlots.js';
 import { sweepBeats } from './sweepBlocking.js';
 
@@ -82,18 +83,18 @@ const BEDROOM_BOSS: readonly Blocking[] = [
 const IN_BED = { rest: 'bed-b', restPose: 'lie' } as const;
 
 const BEDROOM_FREELOADER: readonly Blocking[] = [
-  { from: 0, to: 6.6, at: [6.8, 7.5], ...IN_BED, expression: 'asleep' },
-  { from: 6.6, to: 10.4, at: [6.8, 7.5], ...IN_BED, expression: 'sleepy' },
+  { from: 0, to: 6.6, at: [6.8, 7.78], ...IN_BED, expression: 'asleep' },
+  { from: 6.6, to: 10.4, at: [6.8, 7.78], ...IN_BED, expression: 'sleepy' },
   {
     from: 10.4,
     to: 15.0,
-    at: [6.8, 7.5],
+    at: [6.8, 7.78],
     ...IN_BED,
     action: 'eat',
     expression: 'smug',
     sauce: 0.6,
   },
-  { from: 15.0, to: BED_END, at: [6.8, 7.5], ...IN_BED, expression: 'asleep', sauce: 0.6 },
+  { from: 15.0, to: BED_END, at: [6.8, 7.78], ...IN_BED, expression: 'asleep', sauce: 0.6 },
 ];
 
 export const MEET_BEDROOM: MeetSlotTake = {
@@ -112,8 +113,8 @@ export const MEET_BEDROOM: MeetSlotTake = {
     lines: [],
     doors: [],
     props: [
-      { id: 'bed-box', kind: 'pizza-box', at: [6.95, 0.56, 8.1], turn: 20 },
-      { id: 'bed-slice', kind: 'pizza-slice', at: [6.55, 0.58, 7.6], turn: -30, takenAt: 10.6 },
+      { id: 'bed-box', kind: 'pizza-box', at: [6.95, 0.56, 8.38], turn: 20 },
+      { id: 'bed-slice', kind: 'pizza-slice', at: [6.55, 0.58, 7.88], turn: -30, takenAt: 10.6 },
     ],
     fridge: [],
     dressing: [],
@@ -377,7 +378,20 @@ export const MEET_LAUNDRY: MeetSlotTake = {
 const HALL_BOSS: PlanPoint = [1.55, 2.75];
 const BOSS_HIDE: PlanPoint = [0.75, 1.3];
 const TAIL_HIDE: PlanPoint = [5.15, 4.62];
-const FAN_HIDE: PlanPoint = [7.0, 2.58];
+const FAN_HIDE: PlanPoint = [7.35, 2.3];
+/** The flat's standing fan, pulled out from the table so there is room to hide behind it. */
+const FAN: InteriorObjectDef = {
+  id: 'fan-standing',
+  kind: 'standing-fan',
+  room: 'living',
+  x: 7.35,
+  z: 1.6,
+  width: 0.42,
+  depth: 0.42,
+  height: 1.25,
+  rotation: 0,
+  solid: true,
+};
 const STAND_HIDE: PlanPoint = [3.75, 0.62];
 const ON_MAT: PlanPoint = [0.6, 2.7];
 /** At arm's length off the leaf, so his knuckles land on it. */
@@ -457,7 +471,7 @@ const LANDLORD_FREELOADER: readonly Blocking[] = [
 
 const LANDLORD_GYM: readonly Blocking[] = [
   { from: 0, to: 1.0, at: [6.3, 1.7], facing: 270, expression: 'surprised' },
-  { from: 1.0, to: HIDDEN, path: [[6.3, 1.7], [6.5, 2.9], FAN_HIDE] },
+  { from: 1.0, to: HIDDEN, path: [[6.3, 1.7], [6.6, 1.95], FAN_HIDE] },
   {
     from: HIDDEN,
     to: SHUT,
@@ -545,9 +559,9 @@ export const MEET_LANDLORD: MeetSlotTake = {
     doors: [{ objectId: 'door-front', opens: DOOR_OPENS, shuts: SHUT - 0.3 }],
     props: [],
     fridge: [],
-    dressing: [],
+    dressing: [FAN],
     /* The lamp is the crash in the laundry: it is not where it stood. */
-    struck: [...CEILING_FIXTURES, 'lamp-floor'],
+    struck: ['plant-corner', ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
     camera: [
       /* The whisper, close. */
       face(0, HALL_BOSS, 90, 0.86, 1.8),

@@ -16,7 +16,8 @@ test.skip(({ viewport }) => (viewport?.width ?? 0) !== 390, 'phone only');
 /** The board, standing at a job, at an hour of its own choosing. */
 async function openWork(page: Page, job: string, clock: string): Promise<void> {
   await page.goto(`/?work=${job}&clock=${clock}#work`);
-  await expect(page.getByTestId('work-screen')).toBeVisible();
+  /* The first load of a cold dev server is longer than an assertion waits. */
+  await expect(page.getByTestId('work-screen')).toBeVisible({ timeout: 60_000 });
 }
 
 /** Work the three beats of whatever shift is running, picking one answer. */
@@ -60,9 +61,9 @@ test('a shift pays, and the Trail says what it was for', async ({ page }) => {
   });
   await seedWork(page);
 
-  await openWork(page, 'hall-porter', '1:6:0');
-  await expect(page.getByTestId('shift-hall-porter')).toBeVisible();
-  await page.getByTestId('start-hall-porter').click();
+  await openWork(page, 'crate-sort', '1:12:0');
+  await expect(page.getByTestId('shift-crate-sort')).toBeVisible();
+  await page.getByTestId('start-crate-sort').click();
 
   await workTheShift(page, 'first');
 
@@ -72,14 +73,14 @@ test('a shift pays, and the Trail says what it was for', async ({ page }) => {
   await expect(page.getByTestId('slip-punctuality')).toContainText(/on time/i);
   const total = await page.getByTestId('slip-total').innerText();
   const paid = Number.parseInt(total.replace(/[^0-9]/g, ''), 10);
-  // The hall porter pays 210 before shares; a good run pays more.
-  expect(paid).toBeGreaterThanOrEqual(210);
+  // The crate sorter pays 170 before shares; a good run pays more.
+  expect(paid).toBeGreaterThanOrEqual(170);
 
   await page.getByTestId('slip-done').click();
 
   // The coins are in the Jar, and the Trail names the shift.
   await hashTo(page, 'trail');
-  await expect(page.getByText('Hall porter at Market hall')).toBeVisible();
+  await expect(page.getByText('Crate sorter at The Green Crate')).toBeVisible();
 
   expect(errors).toEqual([]);
 });
@@ -88,8 +89,8 @@ test('turning up late pays less, and says so', async ({ page }) => {
   await seedWork(page);
 
   // On time, at the top of the hour.
-  await openWork(page, 'hall-porter', '1:6:0');
-  await page.getByTestId('start-hall-porter').click();
+  await openWork(page, 'crate-sort', '1:12:0');
+  await page.getByTestId('start-crate-sort').click();
   await workTheShift(page, 'first');
   const onTime = Number.parseInt(
     (await page.getByTestId('slip-total').innerText()).replace(/[^0-9]/g, ''),
@@ -97,9 +98,9 @@ test('turning up late pays less, and says so', async ({ page }) => {
   );
 
   // The same shift, the next hour, half an hour after the call.
-  await page.goto('/?work=hall-porter&clock=1:7:30#work');
-  await expect(page.getByTestId('shift-hall-porter')).toContainText(/late/i);
-  await page.getByTestId('start-hall-porter').click();
+  await openWork(page, 'crate-sort', '1:13:30');
+  await expect(page.getByTestId('shift-crate-sort')).toContainText(/late/i);
+  await page.getByTestId('start-crate-sort').click();
   await workTheShift(page, 'first');
 
   await expect(page.getByTestId('slip-punctuality')).toContainText(/30 minutes late/i);
@@ -140,14 +141,14 @@ test('an odd job needs no paperwork at all', async ({ page }) => {
 
 test('the Roster can be signed on to, and shows what it expects', async ({ page }) => {
   await seedWork(page);
-  await openWork(page, 'hall-porter', '1:6:0');
+  await openWork(page, 'night-counter', '1:18:0');
 
-  await page.getByTestId('sign-on-hall-books').click();
+  await page.getByTestId('sign-on-shelf-books').click();
   await expect(page.getByTestId('roster-signed')).toBeVisible();
   await expect(page.getByTestId('roster-misses')).toContainText(/0 of 2/);
 
   // On the books here, so the shift pays its sixth more.
-  await page.getByTestId('start-hall-porter').click();
+  await page.getByTestId('start-night-counter').click();
   await workTheShift(page, 'first');
   await expect(page.getByTestId('slip-roster')).toBeVisible();
 });
@@ -161,10 +162,10 @@ test('the level-gated shift says what it wants', async ({ page }) => {
 
 test('walking out pays nothing, and is said out loud', async ({ page }) => {
   await seedWork(page);
-  await openWork(page, 'hall-porter', '1:6:0');
+  await openWork(page, 'crate-sort', '1:12:0');
   const before = await jarBalance(page);
   await hashTo(page, 'work');
-  await page.getByTestId('start-hall-porter').click();
+  await page.getByTestId('start-crate-sort').click();
   await expect(page.getByTestId('beat-prompt')).toBeVisible();
   await page.getByTestId('shift-walk-out').click();
 

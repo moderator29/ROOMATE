@@ -34,6 +34,7 @@ function lotsAlong(
   shops: number,
   seedBase: number,
   storeys: readonly [number, number] = Q.storeys,
+  far = false,
 ): Lot[] {
   const out: Lot[] = [];
   let x = Q.lotsFrom;
@@ -53,6 +54,7 @@ function lotsAlong(
         storeys: storeys[0] + Math.floor(hash2(seedBase + k, 2.9) * (storeys[1] - storeys[0] + 1)),
         shop: hash2(seedBase + k, 4.1) < shops,
         roof: 'flat',
+        far,
         seed: seedBase + k,
       });
     }
@@ -69,8 +71,8 @@ export function quarterLots(): Lot[] {
     ...lotsAlong(Q.backFrontZ, -1, 0.3, 500),
     ...lotsAlong(-Q.backFrontZ, 1, 0.3, 700),
     ...Q.farRows.flatMap((z, i) => [
-      ...lotsAlong(z, -1, 0.2, 900 + i * 200, [4, 9]),
-      ...lotsAlong(-z, 1, 0.2, 1000 + i * 200, [4, 9]),
+      ...lotsAlong(z, -1, 0.2, 900 + i * 200, [4, 9], true),
+      ...lotsAlong(-z, 1, 0.2, 1000 + i * 200, [4, 9], true),
     ]),
   ];
 }
@@ -103,7 +105,8 @@ const KEYS: readonly Key[] = [
   'bikes',
 ];
 
-function build(): [Key, BufferGeometry | null][] {
+/** Everything of the quarter that is not a building, a plant or a person, by material. */
+export function quarterParts(): [Key, BufferGeometry | null][] {
   const b = Object.fromEntries(KEYS.map((k) => [k, new Batch()])) as Record<Key, Batch>;
   const white = new Color('#ecebe4');
   /* The land the quarter stands on, out to the ridges. */
@@ -160,7 +163,7 @@ function build(): [Key, BufferGeometry | null][] {
     const z = s * (Q.streetZ + Q.streetHalf + 0.6);
     let last: PoleTop | null = null;
     let k = 0;
-    for (let x = -SPAN / 2 + 10; x < SPAN / 2; x += 28 + hash2(x, s) * 6) {
+    for (let x = Q.lotsFrom - 4; x < Q.lotsTo + 4; x += 28 + hash2(x, s) * 6) {
       if (Math.abs(x - Q.crossStreetX) < Q.crossStreetHalf + 1) continue;
       const top = pole(b, x, z, 9.5 + hash2(k, s) * 1.2, k + (s === 1 ? 0 : 500));
       if (last !== null) {
@@ -227,7 +230,7 @@ function trees(): PlantRecord[] {
 }
 
 export function Quarter({ night }: { readonly night: boolean }): React.JSX.Element {
-  const built = useMemo(build, []);
+  const built = useMemo(quarterParts, []);
   const m = useMemo(materials, []);
   const lots = useMemo(quarterLots, []);
   const plants = useMemo(trees, []);

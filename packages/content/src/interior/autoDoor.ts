@@ -25,6 +25,10 @@ export const AUTO_DOOR = {
    * open this far past its own length, having started this much sooner.
    */
   inward: { clear: 0.45, runUp: 1.1 },
+  /** A lens this near the doorway's middle opens it: he may be about to run back through. */
+  lensOpens: 1.25,
+  /** And an open one stays open while the view of him, lens to raccoon, goes by this near it: no leaf swings across it. */
+  lensHolds: 2,
   /** Narrower than this is a hatch, not a doorway: no leaf. */
   minWidth: 0.6,
   /** Up to this wide, one leaf; up to `doubleUpTo`, a pair; wider is an open arch. */
@@ -35,8 +39,25 @@ export const AUTO_DOOR = {
   /** The leaf: its thickness, and the gap left round it in the frame. */
   thickness: 0.04,
   gap: 0.008,
-  /** How far it swings, in degrees. */
+  /**
+   * The lever, metres: a round rose on the leaf, a neck out of it and a bar
+   * back towards the hinge. `edge` is from the leaf's free edge to the rose.
+   * Its height is a raccoon's elbow, `REST.cutFor.doorHandleM`.
+   */
+  lever: {
+    edge: 0.08,
+    rose: { radius: 0.03, deep: 0.01 },
+    neck: { radius: 0.01, out: 0.05 },
+    bar: { radius: 0.012, length: 0.13 },
+  },
+  /** How far it swings, in degrees, where something stands behind it. */
   swing: 95,
+  /**
+   * Where nothing does, it folds right back beside the opening, this far off
+   * the wall's face, in metres: a leaf standing straight out filled a metre
+   * of corridor from wall to wall, between the player and his raccoon.
+   */
+  foldsOff: 0.05,
   /** Seconds to open, to close, and to stand open after the last person has gone. */
   openSeconds: 0.5,
   closeSeconds: 0.85,

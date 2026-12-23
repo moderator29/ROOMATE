@@ -207,3 +207,9 @@
 .stageTall {
   height: 640px;
 }
+
+/* The cut-out's frame, 768 by 1114 at twice the pixels (`tools/design/cut-outs.ts`). */
+.stageCut {
+  width: 384px;
+  height: 557px;
+}

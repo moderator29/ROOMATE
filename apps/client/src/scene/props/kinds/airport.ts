@@ -358,30 +358,32 @@ export function securityArch(o: InteriorObjectDef): Part[] {
  * rest anchors in `terminal.ts` use, so a sitter sits on a seat.
  */
 export function gateSeats(o: InteriorObjectDef): Part[] {
-  const { width: w, depth: d } = o;
+  const { width: w, depth: d, height: h } = o;
+  const seatY = o.restAt?.[0]?.surfaceY ?? GATE_SEAT_Y;
+  const back = h * 0.51;
   const seats = Math.max(1, Math.round(w / GATE_SEAT_PITCH));
   const pitch = w / seats;
   const parts: Part[] = [
-    box(C.steel, [0, GATE_SEAT_Y - 0.12, -0.04], [w, 0.06, 0.08], { surface: 'gloss' }),
+    box(C.steel, [0, seatY - 0.12, -0.04], [w, 0.06, 0.08], { surface: 'gloss' }),
     ...[-w / 2 + 0.25, w / 2 - 0.25].flatMap((x) => [
-      post([x, 0, -0.04], GATE_SEAT_Y - 0.12, 0.03),
+      post([x, 0, -0.04], seatY - 0.12, 0.03),
       box(C.steel, [x, 0.02, -0.04], [0.08, 0.04, d * 0.8], { surface: 'gloss' }),
     ]),
   ];
   for (let i = 0; i < seats; i += 1) {
     const x = -w / 2 + pitch * (i + 0.5);
     parts.push(
-      round(C.seat, [x, GATE_SEAT_Y - 0.03, 0.02], [pitch - 0.06, 0.07, d * 0.72], {
+      round(C.seat, [x, seatY - 0.03, 0.02], [pitch - 0.06, 0.07, d * 0.72], {
         surface: 'gloss',
       }),
-      round(C.seatDeep, [x, GATE_SEAT_Y + 0.2, -d / 2 + 0.07], [pitch - 0.06, 0.42, 0.06], {
+      round(C.seatDeep, [x, seatY + back / 2 - 0.01, -d / 2 + 0.07], [pitch - 0.06, back, 0.06], {
         turn: [-0.12, 0, 0],
         surface: 'gloss',
       }),
     );
     if (i > 0) {
       parts.push(
-        box(C.steel, [x - pitch / 2, GATE_SEAT_Y + 0.12, 0], [0.04, 0.04, d * 0.6], {
+        box(C.steel, [x - pitch / 2, seatY + 0.12, 0], [0.04, 0.04, d * 0.6], {
           surface: 'gloss',
         }),
       );

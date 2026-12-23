@@ -54,7 +54,7 @@ import {
 } from './heroTextures.ts';
 import { snowCap } from './snowCap.ts';
 import { heroSurfaces } from './heroSurfaces.ts';
-import { TileBatch } from '../../render/TileBatch.tsx';
+import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 import { useReleased } from '../landscape/useReleased.ts';
 
 /** A unit plane whose UVs show one cell of the room atlas. */
@@ -258,7 +258,11 @@ export function HeroCorner({
     return heroSurfaces(pieces, kit.geometry);
   }, [layout, winter, door, kit]);
   useReleased(surfaces, (gone) => {
-    for (const { tiles } of gone) for (const tile of tiles) tile.dispose();
+    for (const { tiles } of gone)
+      for (const { near, far } of tiles) {
+        near.dispose();
+        far.dispose();
+      }
   });
 
   /* Materials are made as the surfaces ask for them, so set the glow after. */
@@ -278,7 +282,7 @@ export function HeroCorner({
   return (
     <group>
       {surfaces.map(({ key, tiles, casts }) => (
-        <TileBatch
+        <LevelTileBatch
           key={key}
           tiles={tiles}
           material={kit.material(key)}

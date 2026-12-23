@@ -149,9 +149,8 @@ function withinWorkingHours(workplace: WorkplaceDef, postId: string, minute: num
 }
 
 function sameBody(a: WorkerDef, b: WorkerDef): boolean {
-  const first = a.build ?? DEFAULT_BUILD;
-  const second = b.build ?? DEFAULT_BUILD;
-  return a.model === b.model && first.height === second.height && first.girth === second.girth;
+  const [first, second] = [a.build ?? DEFAULT_BUILD, b.build ?? DEFAULT_BUILD];
+  return a.model === b.model && first.height === second.height;
 }
 
 /**

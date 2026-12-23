@@ -24,12 +24,15 @@ interface Shot {
   readonly tile?: string;
 }
 
+/** Sending Coin is shut unless the build opens it (`state/sendCoin.ts`). */
+const SENDING = process.env['VITE_SEND_COIN'] === '1';
+
 const SHOTS: readonly Shot[] = [
   { name: 'jar', route: 'jar', testId: 'jar-screen', tile: '[data-testid^="request-"]' },
   { name: 'trail', route: 'trail', testId: 'trail-screen' },
   { name: 'stash', route: 'stash', testId: 'stash-screen' },
   { name: 'papers', route: 'papers', testId: 'papers-screen' },
-  { name: 'send', route: 'send', testId: 'send-screen' },
+  ...(SENDING ? [{ name: 'send', route: 'send', testId: 'send-screen' } as const] : []),
   {
     name: 'inventory',
     route: 'inventory',
@@ -62,7 +65,6 @@ for (const shot of SHOTS) {
     test.setTimeout(90_000);
     const view = page.viewportSize();
     if (!view) throw new Error('This spec needs a fixed viewport.');
-    test.skip(view.height > view.width, 'Upright gets the rotate card.');
     const size = `${String(view.width)}x${String(view.height)}`;
     await seedLane36(page);
     await page.goto(`/#${shot.route}`);

@@ -37,6 +37,16 @@
   transition: transform var(--motion-smooth) var(--ease-smooth);
 }
 
+/* The quiet one: the same slab in ink, and the gold stays with the dock. */
+.ink {
+  background: var(--site-ink);
+  color: var(--site-snow);
+}
+
+.ink::before {
+  background: var(--site-evening);
+}
+
 .label {
   position: relative;
 }
@@ -44,6 +54,10 @@
 @media (hover: hover) {
   .key:hover {
     color: var(--site-gold);
+  }
+
+  .ink:hover {
+    color: var(--site-snow);
   }
 
   .key:hover::before {

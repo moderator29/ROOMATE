@@ -29,6 +29,7 @@ import {
   KEYTURN_PLACE,
   SHORT_LEASE_SHOWROOM_PLACE,
   MEND_DESK_ID,
+  ROW_ARRIVAL,
   SOCIAL_VENUE,
   VENUES,
   interiorAt,
@@ -42,6 +43,7 @@ import { overnightStand } from '../leisure/overnightStands.ts';
 import {
   facingRadians,
   radiansFromDegrees,
+  streetCounterOf,
   type BuildingRecord,
   type DistrictLayout,
   type Landing,
@@ -55,15 +57,6 @@ const AIRPORT_COUNTERS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(AIRPORT_GATES.map((g) => [`airport-board-${g.gate}`, g.deskId])),
 };
 
-/**
- * How far a counter sits out from the entrance, in metres.
- *
- * The generator already puts an entrance a little over a metre clear of the
- * building face, so this is measured from there, out towards the road.
- */
-const COUNTER_OUT = 0.95;
-/** And how far out again the raccoon stands to be served. */
-const STAND_OUT = 2.3;
 /**
  * Metres from the Deep End's door to the far pavement across the road: the
  * road's centre is 8.25 m out and its kerbs 6.6 m either side of it.
@@ -79,8 +72,13 @@ export interface Counter {
   readonly z: number;
   /** Radians about Y: the way the keeper looks, out over the counter. */
   readonly facing: number;
-  /** Where the raccoon stands to be served. */
-  readonly stand: { readonly x: number; readonly z: number };
+  /** The shop's own doorway with a counter across it, or a cart against its wall. */
+  readonly kind: 'hatch' | 'cart';
+  /** The counter along the front and through it, metres. */
+  readonly width: number;
+  readonly depth: number;
+  /** Where the raccoon stands to be served, and the way he faces (radians). */
+  readonly stand: { readonly x: number; readonly z: number; readonly facing: number };
   /**
    * The shop's own door, and the unit vector from it towards the road.
    *
@@ -138,16 +136,16 @@ export function streetCounters(layout: DistrictLayout): readonly Counter[] {
      */
     const inward = facingRadians(building.entrance.facing);
     const out = { x: -Math.sin(inward), z: -Math.cos(inward) };
+    const { at, kind, width, depth, facing, stand } = streetCounterOf(building);
     return [
       {
         venue,
-        x: building.entrance.x + out.x * COUNTER_OUT,
-        z: building.entrance.z + out.z * COUNTER_OUT,
-        facing: inward + Math.PI,
-        stand: {
-          x: building.entrance.x + out.x * STAND_OUT,
-          z: building.entrance.z + out.z * STAND_OUT,
-        },
+        ...at,
+        kind,
+        width,
+        depth,
+        facing,
+        stand,
         entrance: { x: building.entrance.x, z: building.entrance.z },
         out,
       },
@@ -215,10 +213,44 @@ function streetStand(
   };
 }
 
+/** `in:<interior id>`: just inside the door of any place with a room, as somebody walks in. */
+function doorStand(
+  interiorId: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const entry = SEED_PLACES.find(({ id }) => interiorAt(id)?.id === interiorId);
+  if (entry?.arrival === undefined) return null;
+  const { x, z, facing } = entry.arrival;
+  return { place: entry.id, landing: { x, z, facing } };
+}
+
+/** `spot:<x>:<z>:<degrees>`: anywhere on the Row's ground, for a repeatable still of one view. */
+function spotStand(
+  layout: DistrictLayout,
+  id: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const [x, z, degrees] = id.split(':').slice(1).map(Number);
+  if (x === undefined || z === undefined || degrees === undefined) return null;
+  if (![x, z, degrees].every(Number.isFinite)) return null;
+  return { place: layout.def.id, landing: { x, z, facing: radiansFromDegrees(degrees) } };
+}
+
 function openPlace(
   layout: DistrictLayout,
   id: string,
 ): { readonly place: string; readonly landing: Landing } | null {
+  if (id.startsWith('place:')) {
+    /* Any open place by its id, at its own arrival: `?at=place:<id>&x=&z=&f=<radians>`. */
+    const place = SEED_PLACES.find((row) => row.id === id.slice(6));
+    if (place === undefined || interiorAt(place.id) === null) return null;
+    const query = new URLSearchParams(window.location.search);
+    const x = Number(query.get('x') ?? 'NaN');
+    const z = Number(query.get('z') ?? 'NaN');
+    if (!Number.isFinite(x) || !Number.isFinite(z))
+      return { place: place.id, landing: place.arrival };
+    const turned = Number(query.get('f') ?? 'NaN');
+    const facing = Number.isFinite(turned) ? turned : place.arrival.facing;
+    return { place: place.id, landing: { x, z, facing } };
+  }
   if (id === 'square') {
     const pavilion = layout.buildings.find((building) => building.landmarkId === 'the-long-night');
     if (pavilion === undefined) return null;
@@ -232,6 +264,8 @@ function openPlace(
       },
     };
   }
+  /* Where a player first stands on the Row, looking along it. */
+  if (id === 'row') return { place: layout.def.id, landing: ROW_ARRIVAL };
   if (id === 'home-kerb') {
     /* The pavement outside Number 14, beside the kerb a bought vehicle
        stands at: where Lane 30's vehicle proof begins its walk. */
@@ -276,6 +310,8 @@ function openPlace(
     };
   }
   if (id.startsWith('street:')) return streetStand(layout, id);
+  if (id.startsWith('spot:')) return spotStand(layout, id);
+  if (id.startsWith('in:')) return doorStand(id.slice('in:'.length));
   if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);
@@ -418,7 +454,6 @@ export function standingAt(
   if (counter === undefined) return null;
   return {
     place: layout.def.id,
-    /* The keeper's facing, turned around: the customer looks back at him. */
-    landing: { x: counter.stand.x, z: counter.stand.z, facing: counter.facing + Math.PI },
+    landing: { ...counter.stand },
   };
 }

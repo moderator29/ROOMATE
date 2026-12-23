@@ -75,6 +75,14 @@ describe('the save file', () => {
     expect(read.outfits[0]?.outfit).toEqual({ head: CAP });
   });
 
+  it('finds a coat saved before jackets had a slot of their own', () => {
+    const read = parseOutfits({
+      outfits: [{ id: 1, name: 'Wet day', outfit: { body: 'rain-coat' } }],
+      nextId: 2,
+    });
+    expect(read.outfits[0]?.outfit).toEqual({ outer: 'rain-coat' });
+  });
+
   it('drops a slot this build has never heard of, and keeps the rest', () => {
     const read = parseOutfits({
       outfits: [{ id: 1, name: 'Old', outfit: { head: CAP, antennae: 'who-knows' } }],

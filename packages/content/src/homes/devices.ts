@@ -116,6 +116,8 @@ export const HOME_COMFORT = {
    * day, so the fan and the AC have something to do.
    */
   startRoomC: 28,
+  /** How near its fan or its AC he stands to be offered it, in metres. */
+  reachMetres: 1.7,
   placeholderOutsideC: 30,
 } as const;
 
@@ -171,8 +173,6 @@ export const DEVICE_FEEL = {
 export const SOCKET_LEAD = {
   /** Metres from the wall to the back of what it powers (Flat 3B's TV stand). */
   runM: 0.95,
-  /** Metres up the back of the stand to the set. */
-  riseM: 0.5,
 } as const;
 
 export const BREEZE = {
@@ -185,9 +185,9 @@ export const BREEZE = {
   reachM: 4.5,
   /** The bills on the table: where they lie, and where the fan sends them. */
   bills: [
-    { x: 6.8, z: 3.05, turn: 0.2, floorX: 6.1, floorZ: 4.3, floorTurn: 1.3 },
-    { x: 7.05, z: 3.35, turn: -0.35, floorX: 6.45, floorZ: 4.7, floorTurn: -0.6 },
-    { x: 7.3, z: 3.1, turn: 0.6, floorX: 6.9, floorZ: 4.55, floorTurn: 2.2 },
+    { x: 7.15, z: 2.97, turn: 0.2, floorX: 6.45, floorZ: 4.3, floorTurn: 1.3 },
+    { x: 7.4, z: 3.27, turn: -0.35, floorX: 6.8, floorZ: 4.7, floorTurn: -0.6 },
+    { x: 7.65, z: 3.02, turn: 0.6, floorX: 7.25, floorZ: 4.55, floorTurn: 2.2 },
   ],
   billTableY: 0.755,
   /** Seconds the fan has to run before the first bill goes, and each one's flight. */

@@ -18,7 +18,7 @@ it('builds the same place again, from nothing, when asked to try again', () => {
   usePlace.getState().retry();
   expect(usePlace.getState()).toMatchObject({ place: SEED_DISTRICT, placing: true, landing: STEP });
   expect(usePlace.getState().tries).toBe(tries + 1);
-  expect(useWorldLoad.getState()).toEqual({ stage: 'code', fraction: 0 });
+  expect(useWorldLoad.getState()).toMatchObject({ stage: 'code', fraction: 0 });
 });
 
 it('goes back to where the player stood, and waits at that door too', () => {

@@ -174,3 +174,64 @@ describe('a bit buys only through the real purse', () => {
     expect(done.bought).toEqual([]);
   });
 });
+
+describe('a player who is still arriving', () => {
+  it('is never rolled for, and the dice are untouched by the wait', () => {
+    const opened = openComedyDesk(11);
+    let desk = opened;
+    for (let m = 0; m < 300; m += 1) {
+      const turn = tickComedyDesk(desk, { ...scene(1, 600 + m), arriving: true });
+      desk = turn.desk;
+      expect(turn.stages).toEqual([]);
+    }
+    expect(desk.director.rng).toEqual(opened.director.rng);
+    expect(desk.director.nextCheckAt).toBeGreaterThan(1440 + 600 + 299);
+  });
+});
+
+describe('a player in the middle of a job', () => {
+  const at = (minute: number, busy: boolean): ComedyScene => {
+    const flat = scene(1, minute);
+    return { ...flat, actors: flat.actors.map((a) => (a.isPlayer ? { ...a, busy } : a)) };
+  };
+
+  it('is left to finish, with the dice untouched, and gets his scene after', () => {
+    const opened = openComedyDesk(11);
+    let desk = opened;
+    for (let m = 0; m < 300; m += 1) {
+      const turn = tickComedyDesk(desk, at(600 + m, true));
+      desk = turn.desk;
+      expect(turn.stages).toEqual([]);
+    }
+    expect(desk.director.rng).toEqual(opened.director.rng);
+    let started = false;
+    for (let m = 300; m < 600 && !started; m += 1) {
+      const turn = tickComedyDesk(desk, at(600 + m, false));
+      desk = turn.desk;
+      started = turn.stages.length > 0;
+    }
+    expect(started).toBe(true);
+  });
+
+  it('is cast in nothing while his friend plays on', () => {
+    const friends = [
+      { id: PLAYER, character: 'freeloader' as const, busy: true },
+      { id: 'p2', character: 'boss' as const },
+    ];
+    let bits = 0;
+    for (let seed = 1; seed < 60; seed += 1) {
+      let desk = openComedyDesk(seed);
+      for (let m = 0; m < 1440; m += 10) {
+        const turn = tickComedyDesk(desk, scene(1, m, { players: friends }));
+        const run = turn.desk.director.running;
+        if (run !== null && desk.director.running === null) {
+          bits += 1;
+          expect(Object.values(run.cast)).not.toContain(PLAYER);
+          expect(run.bystanders).not.toContain(PLAYER);
+        }
+        desk = turn.desk;
+      }
+    }
+    expect(bits).toBeGreaterThan(0);
+  });
+});

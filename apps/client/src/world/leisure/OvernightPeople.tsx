@@ -88,7 +88,7 @@ function Swimmer({ slot }: { readonly slot: GuestSlotDef }): React.JSX.Element |
   return (
     <group position={[x, 0, z]} rotation={[0, facing * DEG, 0]}>
       <group position={[0, SWIM_SINK, -0.35]} rotation={[SWIM_TILT, 0, 0]}>
-        <CharacterRig characterId={slot.model} motion={motion} build={slot.build} />
+        <CharacterRig unseen characterId={slot.model} motion={motion} build={slot.build} />
       </group>
       <mesh position={[0, SWIM_RING_Y, 0.25]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.32, 0.46, 20]} />

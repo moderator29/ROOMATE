@@ -157,6 +157,11 @@ export const ROOMMATES: readonly RoommateDef[] = FLATMATES.filter(
   (mate) => CHARACTERS.find((character) => character.id === mate.id)?.model !== null,
 );
 
+/** One of the people the player lives with: never the face of a stranger. */
+export function isFlatmate(id: string): boolean {
+  return FLATMATES.some((mate) => mate.id === id);
+}
+
 /** Which verbs satisfy a goal. The AI asks the player's own catalogue. */
 export const GOAL_VERBS: Readonly<Record<GoalId, readonly string[]>> = {
   sleep: ['sleep', 'nap'],
@@ -183,10 +188,40 @@ export const GOAL_NEED: Readonly<
 
 /** How the household AI is paced and how strongly each term pulls. */
 export const AI = {
+  /**
+   * How the household gets on with its day behind the loading door
+   * (`packages/sim/src/ai/getOn.ts`): each step's length in seconds, how long
+   * a job must still last in sim minutes, and how far ahead they may live
+   * before he is let in whatever they are at.
+   */
+  gettingOn: { stepSeconds: 0.1, leftMinutes: 5, mostMinutes: 40 },
   /** A raccoon re-decides at least this often, in sim minutes. */
   decisionFloorMinutes: 20,
   /** Two bodies using two things are never nearer than this, in metres: a body is 0.3 round. */
   elbowRoomM: 0.55,
+  /**
+   * Where two bodies do not fit abreast, and how they take turns
+   * (`packages/sim/src/ai/passage.ts`). Metres, but for the patience.
+   */
+  passage: {
+    /** A room no wider than this and at least this long is a passage. */
+    narrowM: 1.3,
+    longM: 3,
+    /** He makes way for somebody coming at him from this near. */
+    seesM: 3.6,
+    /** How far beyond the wall he waits, so his head is out of the way as well. */
+    recessM: 0.85,
+    /** The other one's way comes no nearer than this to where he waits. */
+    clearM: 0.6,
+    /** A doorway nearer the other one is used only within this share of the way to him. */
+    shareAhead: 0.35,
+    /** At a door this near its recess he waits before going in, for anybody this near it. */
+    atDoorM: 0.35,
+    crossM: 0.95,
+    arrivedM: 0.12,
+    /** Sim minutes he waits at the most: six seconds. */
+    patienceMinutes: 4,
+  },
   /** Added per roommate index, so the three never re-decide on the same tick. */
   staggerMinutes: 7,
   /**

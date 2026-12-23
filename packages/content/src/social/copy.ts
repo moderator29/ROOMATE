@@ -76,6 +76,7 @@ export const SOCIAL_COPY = {
   'give.blocked': 'You muted them. Nothing goes either way.',
   'give.gone': 'They left the flat.',
   'give.self': 'That is you.',
+  'give.unavailable': 'Coin cannot move between players right now.',
   'give.failed': 'That did not go through. Try again.',
 
   /* --------------------------------------------------- muting, reporting */

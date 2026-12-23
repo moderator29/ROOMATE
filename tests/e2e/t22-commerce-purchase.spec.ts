@@ -9,8 +9,7 @@
  * how many coins are missing and moves nothing. Nothing worn is on the
  * shelf: no worn thing has a fitted model yet.
  *
- * Run: flock -w 1500 /tmp/roomate-render.lock tools/dev/heavy.sh \
- *   pnpm exec playwright test tests/e2e/t22-commerce-purchase.spec.ts --project=phone-upright --trace off
+ * Run: render pnpm exec playwright test tests/e2e/t22-commerce-purchase.spec.ts --project=phone-upright --trace off
  */
 
 import { mkdir } from 'node:fs/promises';
@@ -120,11 +119,11 @@ test('a basket is charged once and survives a reload; an owned cap is worn in th
   test.setTimeout(420_000);
   await seed(page, START);
   await page.goto('/#shop');
-  await expect(page.getByTestId('shop-screen')).toBeVisible();
+  await expect(page.getByTestId('shop-screen')).toBeVisible({ timeout: 30_000 });
 
   /* It opens on Food. Nothing worn has a fitted model, so nothing worn is on any shelf. */
   await expect(page.getByTestId('shop-item-instant-noodles')).toBeVisible();
-  await page.getByRole('tab', { name: 'All' }).click();
+  await page.getByRole('tab', { name: 'For the flat' }).click();
   await expect(page.getByTestId('shop-item-laundry-basket')).toBeVisible();
   await expect(page.getByTestId('shop-item-flat-cap')).toHaveCount(0);
   /* Nor a lamp that is a faceted cone: withdrawn until its model is raised. */
@@ -144,14 +143,15 @@ test('a basket is charged once and survives a reload; an owned cap is worn in th
   expect(held.coinsMinor).toBe(START - BASKET_PRICE);
   expect(held.lines.filter((line) => line.itemId === 'laundry-basket')).toHaveLength(1);
   expect(held.ledger.filter((line) => line.note === 'Laundry basket')).toHaveLength(1);
-  await expect(page.getByTestId('shop-receipt')).toBeVisible();
-  await expect(page.getByTestId('shop-receipt-paid')).toContainText('120');
-  await expect(page.getByTestId('shop-receipt-left')).toContainText('1,130');
+  /* On the screen: the purse has counted down, and the basket wants a spot. */
+  await expect(page.getByTestId('shop-purse')).toHaveText('1,130');
+  await expect(page.getByTestId('shop-receipt-place')).toBeVisible();
+  await expect(page.getByTestId('shop-flight')).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByTestId('shop-screen')).toBeVisible();
-  await page.getByRole('tab', { name: 'All' }).click();
-  await expect(page.getByTestId('shop-item-laundry-basket')).toContainText('Owned');
+  await page.getByRole('tab', { name: 'For the flat' }).click();
+  await expect(page.getByTestId('shop-buy-laundry-basket')).toHaveAccessibleName(/Owned/);
   held = await save(page);
   expect(held.coinsMinor).toBe(START - BASKET_PRICE);
   expect(held.receipts).toHaveLength(1);
@@ -183,10 +183,11 @@ test('a basket is charged once and survives a reload; an owned cap is worn in th
 test('a thing the player cannot afford says how short, and moves nothing', async ({ page }) => {
   await seed(page, 10_000);
   await page.goto('/#shop');
-  await page.getByRole('tab', { name: 'All' }).click();
+  await page.getByRole('tab', { name: 'For the flat' }).click();
   await page.getByTestId('shop-buy-laundry-basket').click();
-  await expect(page.getByTestId('shop-till-short')).toContainText('20');
+  await expect(page.getByTestId('shop-confirm')).toHaveText('Need 20 more');
   await expect(page.getByTestId('shop-confirm')).toBeDisabled();
+  await expect(page.getByTestId('shop-buy-laundry-basket')).toContainText('20 short');
   const held = await save(page);
   expect(held.coinsMinor).toBe(10_000);
   expect(held.receipts).toHaveLength(0);
@@ -218,7 +219,7 @@ for (const [width, height] of [
   [390, 844],
   [844, 390],
 ] as const) {
-  test(`the shop, the till and the receipt hold still at ${String(width)}x${String(height)}`, async ({
+  test(`the shop holds still through a pick and a purchase at ${String(width)}x${String(height)}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -227,7 +228,7 @@ for (const [width, height] of [
     await expect(page.getByTestId('shop-screen')).toBeVisible({ timeout: 30_000 });
     expect(await moved(page, 'shop-screen')).toEqual([]);
 
-    /* Each counter in turn: picking one moves the focus to it. */
+    /* Each tab in turn: picking one moves the focus to it. */
     const tabs = page.getByRole('tab');
     const count = await tabs.count();
     for (let index = 0; index < count; index += 1) {
@@ -235,7 +236,7 @@ for (const [width, height] of [
       expect(await moved(page, 'shop-screen'), `tab ${String(index)}`).toEqual([]);
     }
 
-    await page.getByRole('tab', { name: 'All' }).click();
+    await page.getByRole('tab', { name: 'For the flat' }).click();
     await page.getByTestId('shop-buy-laundry-basket').click();
     await expect(page.getByTestId('shop-confirm')).toBeVisible();
     await page.getByTestId('shop-confirm').focus();
@@ -243,9 +244,9 @@ for (const [width, height] of [
     expect(await moved(page, 'shop-screen')).toEqual([]);
 
     await page.getByTestId('shop-confirm').click();
-    await expect(page.getByTestId('shop-receipt')).toBeVisible();
-    await page.getByTestId('shop-receipt-keep').focus();
-    expect(await moved(page, 'shop-receipt-keep')).toEqual([]);
+    await expect(page.getByTestId('shop-receipt-place')).toBeVisible();
+    await page.getByTestId('shop-receipt-place').focus();
+    expect(await moved(page, 'shop-receipt-place')).toEqual([]);
     expect(await moved(page, 'shop-screen')).toEqual([]);
   });
 }

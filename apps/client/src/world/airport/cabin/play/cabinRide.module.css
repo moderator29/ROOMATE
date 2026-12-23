@@ -9,13 +9,3 @@
 .chip.chip {
   top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2));
 }
-
-/*
- * The prompt composes `surface.module.css`'s `.reach` (position: relative);
- * with the cabin loaded lazily that sheet can land last and drop the pill
- * into the page flow off the bottom-left, as at Gull Point
- * (`coast/play/trip.module.css`). Doubled class, so this holds in any order.
- */
-.skip.skip {
-  position: absolute;
-}

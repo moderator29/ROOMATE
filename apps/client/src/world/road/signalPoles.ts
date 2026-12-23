@@ -2,7 +2,9 @@
  * Where the traffic signals stand at a signalled junction.
  *
  * At each end of every signalled crossing, a pole on each kerb, on the
- * furniture line between the zebra and the stop line. The pole on the
+ * furniture line, on the junction's side of the zebra: at the corner, where
+ * nobody stands before a shop with a pole between him and the lens (it stood
+ * on the shops' side until 22 December). The pole on the
  * approaching driver's near-side kerb is the primary: on a multi-lane
  * approach it carries a mast arm out over the lanes. Both poles carry a
  * traffic head facing the approach and a walking-figure head facing across
@@ -17,6 +19,9 @@ import { CROSSING, DRIVE_SIDE, FURNITURE_LINE, MARKINGS } from '@roomate/content
 import { approachGroups } from '@roomate/sim';
 import { add, p2, resample, rightOf, scale, type P2 } from './geometry2d.ts';
 import type { RoadLayout } from './layout.ts';
+
+/** From the zebra's near edge to the middle of the pole, metres. */
+const POLE_FROM_ZEBRA_M = 0.6;
 
 export interface SignalPole {
   readonly id: string;
@@ -45,14 +50,14 @@ export function signalPoles(layout: RoadLayout): readonly SignalPole[] {
       const def = layout.network.segments.find((s) => s.id === arm.segmentId);
       if (!seg || !def) return;
       const atStart = def.from === junction.id;
-      /* The crossing at this end, and the pole a stride beyond it. */
+      /* The crossing at this end, and the pole at its corner. */
       const crossing = seg.crossings.find((c) =>
         atStart
           ? Math.abs(c.from - CROSSING.fromMouth) < 0.01
           : Math.abs(c.to - (seg.length - CROSSING.fromMouth)) < 0.01,
       );
       if (!crossing) return;
-      const s = atStart ? crossing.to + 0.6 : crossing.from - 0.6;
+      const s = atStart ? crossing.from - POLE_FROM_ZEBRA_M : crossing.to + POLE_FROM_ZEBRA_M;
       const { points, dirs } = resample(seg.centre, s, s + 0.01, 1);
       const centre = points[0] ?? p2(0, 0);
       const dir = dirs[0] ?? p2(1, 0);

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { TriangleAlert } from './icons/index.ts';
-import { NEEDS, SHELL_COPY } from '@roomate/content';
+import { NEEDS, SHELL_COPY, formatPercent } from '@roomate/content';
 import { cx } from './cx.ts';
 import styles from './NeedBar.module.css';
 
@@ -76,6 +76,9 @@ export function NeedBar({ label, value, tone, icon, testId }: NeedBarProps): Rea
       {level === 'ok' ? null : (
         <TriangleAlert className={styles.warnMark} size={12} strokeWidth={3} aria-hidden />
       )}
+      <span className={styles.figure} aria-hidden="true">
+        {formatPercent(percent)}
+      </span>
       <div
         className={styles.track}
         role="progressbar"

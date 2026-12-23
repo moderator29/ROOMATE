@@ -179,3 +179,36 @@ describe('movement in Flat 3B', () => {
     }
   });
 });
+
+describe('coming back on himself', () => {
+  const RUN_BACK = { x: 0, z: -1, run: true };
+  it('brakes before he comes round, and is back at a run inside half a second', () => {
+    let state: MoverState = { x: 0, z: 0, facing: 0, speed: MOVEMENT.runSpeed };
+    const open = { boxes: [], arena: { minX: -50, maxX: 50, minZ: -50, maxZ: 50 } };
+    let slowest = state.speed;
+    let facingThen = 0;
+    let frames = 0;
+    while (frames < 30) {
+      state = stepMovement(state, RUN_BACK, 1 / 60, open);
+      frames += 1;
+      if (state.speed < slowest) {
+        slowest = state.speed;
+        facingThen = Math.abs(state.facing);
+      }
+    }
+    expect(slowest).toBeLessThan(MOVEMENT.runSpeed / 2);
+    /* Planted: still mostly facing the way he was going when he is slowest. */
+    expect(facingThen).toBeLessThan(Math.PI / 3);
+    expect(state.speed).toBeCloseTo(MOVEMENT.runSpeed, 5);
+    expect(Math.abs(state.facing)).toBeCloseTo(Math.PI, 5);
+  });
+
+  it('takes an ordinary corner at full pace', () => {
+    let state: MoverState = { x: 0, z: 0, facing: 0, speed: MOVEMENT.runSpeed };
+    const open = { boxes: [], arena: { minX: -50, maxX: 50, minZ: -50, maxZ: 50 } };
+    for (let i = 0; i < 30; i += 1) {
+      state = stepMovement(state, { x: 0.9, z: 0.43, run: true }, 1 / 60, open);
+      expect(state.speed).toBeGreaterThan(MOVEMENT.runSpeed * 0.98);
+    }
+  });
+});

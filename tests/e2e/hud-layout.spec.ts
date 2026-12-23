@@ -17,6 +17,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy';
+import { playTogether } from './helpers/together.ts';
 
 /** A rectangle on screen, in CSS pixels. */
 interface Box {
@@ -209,7 +210,12 @@ const HUD_PARTS: readonly string[] = [
 ];
 
 /** Everything kept out of the middle of the room: the chrome and its neighbours. */
-const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick', 'counter-prompt'];
+const EDGE_PARTS: readonly string[] = [
+  ...HUD_PARTS,
+  'hud-actions',
+  'joystick-pad',
+  'counter-prompt',
+];
 
 /**
  * The founder's "about 15%", now held at every size (D-001, 14 December).
@@ -220,6 +226,19 @@ const EDGE_PARTS: readonly string[] = [...HUD_PARTS, 'hud-actions', 'joystick', 
  * 44. Measured 14 December: 780x360 alone about 14%.
  */
 const MOST_COVER = { short: 0.1, tall: 0.1 } as const;
+
+/**
+ * While the objective stands unfolded as news (23 December): a new player is
+ * told what to do first, so for those four seconds the HUD may cover more.
+ * It is never in the middle of the room, and it folds by itself on time.
+ */
+const NEWS = {
+  cover: 0.14,
+  /** `NEWS_MS` in `hud/useNewsOpen.ts`. */
+  ms: 4000,
+  /** Late or early by this much on a page that never stalls. */
+  slackMs: 500,
+} as const;
 
 /**
  * The same ruling once the online row is on screen, which the 9 December
@@ -322,12 +341,54 @@ const PROFILE = (stickSide: 'left' | 'right'): string =>
     coached: true,
   });
 
+/** Stands him at the fan and offers a clip, whatever the running flat says. */
+async function showEdgeKeys(page: Page): Promise<void> {
+  await page.evaluate(
+    async ([game, comedy]) => {
+      interface Flat {
+        readonly roomId: string | null;
+        readonly deviceNear: boolean;
+        readonly devices: readonly { readonly room: string; readonly kind: string }[];
+      }
+      const { useGameStore } = (await import(game)) as {
+        useGameStore: {
+          getState: () => Flat;
+          setState: (next: Partial<Flat>) => void;
+          subscribe: (then: () => void) => void;
+        };
+      };
+      const { useComedyView } = (await import(comedy)) as {
+        useComedyView: {
+          getState: () => { readonly clipOffer: boolean };
+          setState: (next: { readonly clipOffer: boolean }) => void;
+          subscribe: (then: () => void) => void;
+        };
+      };
+      const hold = (): void => {
+        const now = useGameStore.getState();
+        const room = now.devices.find((one) => one.kind !== 'tv')?.room ?? null;
+        if (room !== null && (now.roomId !== room || !now.deviceNear)) {
+          useGameStore.setState({ roomId: room, deviceNear: true });
+        }
+        if (!useComedyView.getState().clipOffer) useComedyView.setState({ clipOffer: true });
+      };
+      useGameStore.subscribe(hold);
+      useComedyView.subscribe(hold);
+      hold();
+    },
+    ['/src/game/store.ts', '/src/comedy/useComedyView.ts'] as const,
+  );
+}
+
 async function openFlat(page: Page, stickSide: 'left' | 'right'): Promise<void> {
   const json = JSON.stringify(PROFILE(stickSide));
   await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${json})`);
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
+  /* The HUD is laid out behind the loading door already, with half its keys not due yet. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
+  await answerAnyBeat(page);
   // The roommates walk off, the tags settle and the cards animate in.
   await page.waitForTimeout(4000);
 }
@@ -339,15 +400,6 @@ test.describe('HUD layout', () => {
     test(`nothing collides with the stick on the ${stickSide}`, async ({ page }) => {
       const viewport = page.viewportSize();
       if (!viewport) throw new Error('This spec needs a fixed viewport.');
-      /*
-       * A phone held upright gets the card asking for it to be turned
-       * (CLAUDE.md §3: portrait proves the rotate card and is never a
-       * layout), so there is no arrangement behind it to hold to a ruling.
-       * The sibling test below has skipped it for this reason all along;
-       * these two did not, and were quietly measuring a screen the game
-       * never shows.
-       */
-      test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
       const view: Box = { x: 0, y: 0, width: viewport.width, height: viewport.height };
 
       await openFlat(page, stickSide);
@@ -375,6 +427,50 @@ test.describe('HUD layout', () => {
       expect(collisions, collisions.join('\n')).toEqual([]);
     });
   }
+
+  /*
+   * The keys down the right edge, together. Nosy's key, the comfort of the
+   * room and the clip chip come and go by three different rules, so each was
+   * right by itself while two of them shared a slot (23 December).
+   */
+  test('the keys down the right edge each have their own place', async ({ page }) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+    await showEdgeKeys(page);
+    for (const id of ['comfort-word', 'comedy-clip-it']) {
+      await expect(page.getByTestId(id)).toBeVisible();
+    }
+    /* The chips slide in. */
+    await page.waitForTimeout(1000);
+
+    const sizes = viewport.width === 1440 ? [viewport, { width: 1280, height: 720 }] : [viewport];
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      await page.waitForTimeout(600);
+      const boxes = await readBoxes(page);
+      const EDGE = ['pause-button', 'hud-corner', 'nosy-key', 'comfort-word', 'comedy-clip-it'];
+      const there = EDGE.flatMap((id) => {
+        const box = boxes[id];
+        return box === undefined ? [] : [{ id, box }];
+      });
+      const shared = there.flatMap((a, i) =>
+        there.slice(i + 1).flatMap((b) => {
+          if (a.id === 'pause-button' && b.id === 'hud-corner') return [];
+          const hit = overlap(a.box, b.box);
+          return hit === null ? [] : [`${a.id} ${say(a.box)} and ${b.id} ${say(b.box)}`];
+        }),
+      );
+      expect(shared, `${String(size.width)}x${String(size.height)}`).toEqual([]);
+      expect(there.map(({ id }) => id)).toEqual(
+        expect.arrayContaining(
+          size.width > size.height && size.height > 560
+            ? ['nosy-key', 'comfort-word', 'comedy-clip-it']
+            : ['comfort-word', 'comedy-clip-it'],
+        ),
+      );
+    }
+  });
 
   test('every nameplate standing still is on screen whole', async ({ page }) => {
     const viewport = page.viewportSize();
@@ -576,6 +672,62 @@ test.describe('HUD layout', () => {
 
     expect(small, small.join('\n')).toEqual([]);
   });
+  /* Six rows in one stack stood on the clock, the coins and the phone at 780x360. */
+  for (const side of ['left', 'right'] as const) {
+    test(`the open Do menu stands on no other key, stick on the ${side}`, async ({
+      page,
+    }, info) => {
+      await openFlat(page, side);
+      await page.getByTestId('radial-centre').dispatchEvent('click');
+      const rows = page.locator(
+        'button[data-testid^="radial-"]:not([data-testid="radial-centre"])',
+      );
+      await expect(rows.first()).toBeVisible({ timeout: 20_000 });
+      /* In one look: a machine that draws slowly answers one question a frame. */
+      const look = () =>
+        page.evaluate(() => {
+          const boxOf = (key: Element) => {
+            const { x, y, width, height } = key.getBoundingClientRect();
+            return { id: key.getAttribute('data-testid') ?? '', x, y, width, height };
+          };
+          const all = [...document.querySelectorAll('[data-testid]')].filter((key) =>
+            key.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+          );
+          const ids =
+            /^(hud-clock|phone-key|pause-button|greet-button|action-button|go-slot|joystick-pad)$/;
+          return {
+            menu: all.filter((key) => key.matches('button[data-testid^="radial-"]')).map(boxOf),
+            keys: all.filter((key) => ids.test(key.getAttribute('data-testid') ?? '')).map(boxOf),
+            wide: window.innerWidth,
+          };
+        });
+      await expect(async () => {
+        const { menu, keys, wide } = await look();
+        const said = menu.filter((row) => row.id !== 'radial-centre');
+        expect(said.length).toBeGreaterThanOrEqual(5);
+        expect(keys.map((key) => key.id)).toEqual(
+          expect.arrayContaining(['hud-clock', 'phone-key', 'pause-button', 'joystick-pad']),
+        );
+        const hits = said.flatMap((row, at) =>
+          [...said.slice(at + 1), ...keys]
+            .filter((other) => overlap(row, other) !== null)
+            .map((other) => `${row.id} at ${say(row)} on ${other.id} at ${say(other)}`),
+        );
+        expect(hits).toEqual([]);
+        for (const row of said) {
+          expect(row.height, row.id).toBeGreaterThanOrEqual(43.5);
+          expect(row.x, row.id).toBeGreaterThanOrEqual(0);
+          expect(row.x + row.width, row.id).toBeLessThanOrEqual(wide);
+        }
+      }).toPass({ timeout: 40_000 });
+      await page.screenshot({
+        path: info.outputPath(`menu-${side}.jpg`),
+        type: 'jpeg',
+        quality: 80,
+      });
+    });
+  }
+
   /*
    * The founder's ruling, measured: the HUD lives in the corners and the
    * room is the game. Two numbers. Nothing the HUD draws may reach into the
@@ -591,17 +743,85 @@ test.describe('HUD layout', () => {
   test('the HUD keeps to the corners and leaves the middle alone', async ({ page }) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
-    /*
-     * A phone held upright gets the card asking for it to be turned
-     * (CLAUDE.md §3: portrait proves the rotate card and is never a
-     * layout), so there is no arrangement behind it to hold to a ruling.
-     * The sibling test below has skipped it for this reason all along;
-     * these two did not, and were quietly measuring a screen the game
-     * never shows.
-     */
-    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
+  });
+
+  test('the objective as news covers a little more, for four seconds, never the middle', async ({
+    page,
+  }, info) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    /*
+     * When it unfolds and when it folds, by the page's own clock, and the
+     * longest the page stood still meanwhile: a timer cannot fire in a stall,
+     * so that, and nothing else, is what a slow machine is forgiven.
+     */
+    await page.addInitScript(() => {
+      const times: { open: boolean; at: number }[] = [];
+      const beats: number[] = [];
+      Object.assign(window, { __objective: times, __beats: beats });
+      setInterval(() => beats.push(performance.now()), 50);
+      new MutationObserver(() => {
+        const line = document.querySelector('[data-testid="quest-toggle"]');
+        if (line === null) return;
+        const open = line.getAttribute('aria-expanded') === 'true';
+        if (times.at(-1)?.open !== open) times.push({ open, at: performance.now() });
+      }).observe(document, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['aria-expanded'],
+      });
+    });
+    await openFlat(page, 'left');
+    await objectiveFolded(page);
+    const { stood, stall } = await page.evaluate(() => {
+      const seen = window as unknown as {
+        __objective: { open: boolean; at: number }[];
+        __beats: number[];
+      };
+      const first = seen.__objective.findIndex((one) => one.open);
+      const from = seen.__objective[first]?.at ?? 0;
+      const to = seen.__objective[first + 1]?.at ?? Infinity;
+      const gaps = seen.__beats
+        .map((at, n) => ({ at, gap: at - (seen.__beats[n - 1] ?? at) }))
+        .filter(({ at, gap }) => at >= from && at - gap <= to)
+        .map(({ gap }) => gap);
+      return { stood: to - from, stall: Math.max(0, ...gaps) };
+    });
+    const times = `stood ${stood.toFixed(0)} ms, longest stall ${stall.toFixed(0)} ms`;
+    info.annotations.push({ type: 'news', description: times });
+    /* One stall may hold the timer back, and one more the drawing of it. */
+    expect(stood, times).toBeLessThan(NEWS.ms + NEWS.slackMs + 2 * stall);
+    expect(stood, times).toBeGreaterThan(NEWS.ms - NEWS.slackMs - stall);
+
+    /* The same card, opened by hand: it stands still to be measured. */
+    const line = page.getByTestId('quest-toggle');
+    await line.dispatchEvent('click');
+    await expect(line).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
+    await page.waitForTimeout(700);
+    const boxes = await readBoxes(page);
+    const card = boxes['hud-cards'];
+    if (card === undefined) throw new Error('No objective on the screen.');
+    expect(card.height, 'unfolded as it is measured').toBeGreaterThan(60);
+    const middle = {
+      x: viewport.width / 4,
+      y: viewport.height / 4,
+      width: viewport.width / 2,
+      height: viewport.height / 2,
+    };
+    expect(overlap(card, middle), say(card)).toBeNull();
+    const drawn = Object.entries(boxes).filter(([id]) => HUD_PARTS.includes(id));
+    const share = shareOf(
+      drawn.map(([, box]) => box),
+      viewport,
+    );
+    info.annotations.push({ type: 'cover', description: `${(share * 100).toFixed(1)}%` });
+    expect(share, drawn.map(([id, box]) => `${id} ${say(box)}`).join(', ')).toBeLessThanOrEqual(
+      NEWS.cover,
+    );
   });
 
   /**
@@ -619,15 +839,9 @@ test.describe('HUD layout', () => {
   test('the connected bar keeps to the corners too', async ({ page }) => {
     const viewport = page.viewportSize();
     if (!viewport) throw new Error('This spec needs a fixed viewport.');
-    /*
-     * A phone held upright gets the card asking for it to be turned
-     * (CLAUDE.md §3), and that card takes the taps this test needs. There
-     * is no layout to measure behind it.
-     */
-    test.skip(viewport.height > viewport.width, 'Upright gets the rotate card.');
     await openFlat(page, 'left');
     await answerAnyBeat(page);
-    await page.getByTestId('play-together').click();
+    await playTogether(page);
     const chip = page.getByTestId('net-here');
     // The chip is there at once, reading "Connecting"; what matters is
     // whether it gets to "connected", so this is polled rather than read.
@@ -640,9 +854,42 @@ test.describe('HUD layout', () => {
       );
     test.skip(!connected, 'Needs the game server: none answered on the client’s own port.');
     await expect(page.getByTestId('play-net-keys')).toBeVisible();
+    await objectiveFolded(page);
     await cornerRuling(page, viewport);
   });
 });
+
+/**
+ * The 10% is the standing HUD's. The objective unfolds for a few seconds when
+ * it is news, and `NEWS` holds that moment in a test of its own.
+ */
+async function objectiveFolded(page: Page): Promise<void> {
+  await expect(page.getByTestId('quest-toggle')).toHaveAttribute('aria-expanded', 'false', {
+    timeout: 30_000,
+  });
+  await expect
+    .poll(async () => (await readBoxes(page))['hud-cards']?.height, { timeout: 20_000 })
+    .toBeLessThan(45);
+}
+
+/** How much of the screen these cover together, sampled on a 4px grid. */
+function shareOf(
+  drawn: readonly Box[],
+  { width, height }: { readonly width: number; readonly height: number },
+): number {
+  const STEP = 4;
+  let covered = 0;
+  let cells = 0;
+  for (let y = STEP / 2; y < height; y += STEP) {
+    for (let x = STEP / 2; x < width; x += STEP) {
+      cells += 1;
+      if (drawn.some((b) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)) {
+        covered += 1;
+      }
+    }
+  }
+  return covered / cells;
+}
 
 /** The founder's ruling as numbers, measured against whatever is on screen. */
 async function cornerRuling(
@@ -666,20 +913,10 @@ async function cornerRuling(
           `the middle ${say(middle)}`,
       );
 
-    const STEP = 4;
-    let covered = 0;
-    let cells = 0;
-    for (let y = STEP / 2; y < height; y += STEP) {
-      for (let x = STEP / 2; x < width; x += STEP) {
-        cells += 1;
-        if (
-          drawn.some(([, b]) => x >= b.x && x < b.x + b.width && y >= b.y && y < b.y + b.height)
-        ) {
-          covered += 1;
-        }
-      }
-    }
-    const share = covered / cells;
+    const share = shareOf(
+      drawn.map(([, box]) => box),
+      viewport,
+    );
     /*
      * Is the online row on screen?
      *

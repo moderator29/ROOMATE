@@ -23,7 +23,6 @@ for (const [name, at, opens] of [
   ['mid-room', '7,7.5', false],
 ] as const) {
   test(`auto doors: ${name}`, async ({ page }, info) => {
-    test.skip(info.project.name === 'phone-upright', 'Upright is only the rotate card.');
     test.setTimeout(180_000);
     await mkdir(OUT, { recursive: true });
     await page.goto(`/?room&debug=1&${PLACE}&at=${at}`);

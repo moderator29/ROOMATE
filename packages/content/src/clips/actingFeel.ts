@@ -1,3 +1,5 @@
+import type { CharacterClip } from './authored.js';
+
 /**
  * How a raccoon acts with the others in a scene, as numbers: looking at
  * whoever speaks, nodding on a punchline, the ripple of heads turning when
@@ -13,13 +15,73 @@ export const LOOK_AT = {
   eyes: 0.2,
   /** The most the neck and head turn, radians either way: past it the body should turn. */
   maxYaw: 1.1,
+  /**
+   * The furthest a face is ever turned from its own chest, radians, by
+   * everything together: the clip, the look and the feeling. Each was inside
+   * its own limit and the sum went right round (the Freeloader, 22 December).
+   */
+  mostYaw: 1.13,
+  /**
+   * The furthest his chin is ever up, radians over level: past it a lens at
+   * his own height sees the underside of his jaw. A drink may tip it further.
+   */
+  mostUp: 0.35,
+  /** And the furthest it is down: past it he is the top of a head with no face (the Bill-Payer reading, 22 December). */
+  mostDown: 0.6,
+  /**
+   * What is further round than the head goes, his shoulders turn towards: this
+   * share of the rest, no more than `most` radians, and after the head has
+   * (a slower damping rate). Only on his feet and standing still.
+   */
+  shoulders: { share: 0.5, most: 0.4, rate: 3.5 },
+  /** The share of any look his head still makes with something at his lips: his eyes do the rest. */
+  sippingShare: 0.1,
+  /** The same for the feeling's own lean of his back. */
+  sippingBack: 0.25,
+  /**
+   * Lying down his head stays on the cushion and his eyes do the looking: it
+   * makes this share of a turn. He is lying when his chest is nearer flat than
+   * `to`, upright past `from` (1 is straight up).
+   */
+  lying: { share: 0.15, from: 0.75, to: 0.4 },
   maxPitch: 0.45,
   /** The eye turn, radians, that puts the iris at the edge of its travel. */
   eyeReach: 0.4,
   /** How quickly the head gets there: a damping rate, per second. The eyes lead it. */
   rate: 7,
+  /** And how quickly it lets go of a look that is over: slower, or it springs back. */
+  release: 3,
   /** His eyes, as a share of his height above his feet. */
   eyeShareOfHeight: 0.86,
+} as const;
+
+/**
+ * Clips whose head turn is the act itself. In any other, a look he is given
+ * replaces the clip's own turn of the head: added to it, his eye line slid
+ * off whoever he was looking at as the clip went round (22 December).
+ */
+export const HEAD_ACTS: readonly CharacterClip[] = [
+  'double-take',
+  'eye-roll',
+  'look-around',
+  'sneak',
+  'hide-behind-back',
+  'caught-freeze',
+  'facepalm',
+  'react-jump',
+];
+
+/**
+ * Sat or stood with nobody to look at, his face stays this near to straight
+ * ahead, degrees either way: the clip that listens looked 59 degrees off, past
+ * whoever was talking (23 December). Clips whose head is the act are left
+ * alone, and so are these: a driver has mirrors, a dozer's chin is down.
+ */
+export const HEAD_AHEAD = {
+  degrees: 30,
+  /** How quickly it takes over from a look, and gives way to one: a damping rate, per second. */
+  rate: 3,
+  except: ['drive', 'seated-doze'] as readonly CharacterClip[],
 } as const;
 
 /** A nod on the punchline (`Motion.nod`): down, and back up. */
@@ -42,6 +104,41 @@ export const RIPPLE = {
   bodyAfterSeconds: 0.35,
   /** A bystander nearer than this, metres, turns the whole body; further, only the head. */
   bodyWithinMetres: 6,
+} as const;
+
+/**
+ * Two who talk look at each other. Who listens looks at who speaks (`RIPPLE`);
+ * who speaks looks at whoever he last listened to, or else the nearest he can
+ * see without turning round. Neither stares: now and then he glances aside.
+ */
+export const TALK_EYES = {
+  /** Seconds a line he heard makes the next thing he says an answer to it. */
+  answerSeconds: 10,
+  /** How far round somebody may be and still be told something, radians from the way he faces. */
+  withinYaw: 1.9,
+  /** Seconds from one glance to the next, how long it is, and how far off, radians. */
+  glance: { everySeconds: 3.8, seconds: 0.7, yaw: 0.35 },
+} as const;
+
+/**
+ * What a raccoon notices with nobody talking: somebody coming close, and
+ * somebody near him starting something. His ears prick, his eyes go, his
+ * head follows, and then he leaves it be.
+ */
+export const NOTICE = {
+  /** Metres: this near he is noticed coming, and past this he has gone again. */
+  comesWithinMetres: 2.2,
+  goesBeyondMetres: 3,
+  /** Metres: this near, something started is noticed. */
+  startsWithinMetres: 4,
+  /** Seconds before the head goes, and how long it stays on a passer-by and on something started. */
+  afterSeconds: 0.18,
+  passerSeconds: 1.2,
+  startSeconds: 1.7,
+  /** Seconds before the same body is worth another look. */
+  againSeconds: 14,
+  /** Radians off straight ahead: further round than this he hears it and does not turn. */
+  behind: 2.1,
 } as const;
 
 /** How a feeling sits in the body, degrees laid over whatever he is doing. */
@@ -134,7 +231,44 @@ export const EXPRESSION_POSTURE: Readonly<Record<string, MoodPosture>> = {
   sulking: POSE(12, 10, 16, -16, 16, 18, 35, 4),
   deadpan: POSE(0, 0, 2, 0, 0, 0, 0, 0),
   starstruck: POSE(-10, -12, -12, 10, 4, 20, 95, 0, 22),
+  /* Chin up to the bottle and nothing else: the arm is the drink clip's. */
+  drinking: POSE(-2, -4, -10, 3, 0, 0, 0, 0),
 };
+
+/**
+ * When an arm is his mood's to move: how near straight down its upper half
+ * and its forearm hang, as a cosine, from none of the mood to all of it. A
+ * clip that has raised or bent an arm keeps it (`motionLife.ts`), and the
+ * mood is in his back, his head and his face.
+ */
+export const MOOD_ARMS = {
+  upperFrom: 0.75,
+  upperFull: 0.9,
+  lowerFrom: 0.8,
+  lowerFull: 0.94,
+  /** Degrees an arm that hangs may go in: his side is there already. */
+  inMost: 0,
+  /** Of a bent elbow, how much its arm comes away from his side to clear his belly. */
+  outWithElbow: 0.16,
+  /**
+   * Where a busy paw is, as a share of the way from his waist (0) to his neck
+   * (1). Under `restsTo` it rests on him, and `restsShare` of his back's bend is
+   * taken back at the shoulder so it stays where it is while his back
+   * bends; from `faceFrom` it is at his face, and his head holds still for it.
+   */
+  restsTo: [0.35, 0.8],
+  restsShare: 0.45,
+  faceFrom: [0.7, 1],
+  headStill: 0.85,
+  /**
+   * A mood that throws the paws up, by its bent elbows in degrees, takes them
+   * off his hips or out of his apron first, if all he was doing was standing.
+   */
+  letGo: [40, 70],
+  /** How they hang then, degrees: the arm away from his side, the forearm ahead. */
+  hangsOut: 16,
+  hangsAhead: 12,
+} as const;
 
 /** Seconds for the body to settle into a new feeling. */
 export const POSTURE_SECONDS = 0.45;

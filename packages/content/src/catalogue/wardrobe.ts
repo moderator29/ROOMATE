@@ -21,7 +21,8 @@ import { item, type CatalogueItem } from './types.js';
  *
  * One garment per slot, so a tee and a pair of jeans are worn at the same
  * time and a boiler suit takes the place of both. Trousers, shorts and
- * skirts name `legs`; everything that covers the chest names `body`.
+ * skirts name `legs`; what covers the chest names `body`; jackets, coats, a
+ * dressing gown and a poncho name `outer`, so a tee stays on under them.
  */
 export const CLOTHING: readonly CatalogueItem[] = [
   item('plain-tee', 'Plain tee', 'clothing', 45, 'Goes with everything. Says nothing.', {
@@ -59,16 +60,16 @@ export const CLOTHING: readonly CatalogueItem[] = [
     wearSlot: 'body',
   }),
   item('denim-jacket', 'Denim jacket', 'clothing', 260, 'Gets better the worse it looks.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item('bomber-jacket', 'Bomber jacket', 'clothing', 310, 'Zipped to the chin or not at all.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item('rain-coat', 'Rain coat', 'clothing', 280, 'Rustles. Keeps you dry. Fair trade.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item('puffer-coat', 'Puffer coat', 'clothing', 420, 'Warm enough to sleep in. Some do.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item(
     'wool-overcoat',
@@ -76,7 +77,7 @@ export const CLOTHING: readonly CatalogueItem[] = [
     'clothing',
     620,
     'Makes any outfit underneath look deliberate.',
-    { wearSlot: 'body' },
+    { wearSlot: 'outer' },
   ),
   item(
     'leather-jacket',
@@ -84,10 +85,10 @@ export const CLOTHING: readonly CatalogueItem[] = [
     'clothing',
     780,
     'An investment in a version of yourself.',
-    { wearSlot: 'body' },
+    { wearSlot: 'outer' },
   ),
   item('smart-blazer', 'Blazer', 'clothing', 540, 'Turns a tee into an outfit.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item('full-suit', 'Suit', 'clothing', 1_400, 'For weddings, court and very good news.', {
     wearSlot: 'body',
@@ -142,7 +143,7 @@ export const CLOTHING: readonly CatalogueItem[] = [
     wearSlot: 'body',
   }),
   item('dressing-gown', 'Dressing gown', 'clothing', 165, 'The most honest thing you own.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item('swim-shorts', 'Swim shorts', 'clothing', 95, 'Optimistic, most of the year.', {
     wearSlot: 'legs',
@@ -154,7 +155,7 @@ export const CLOTHING: readonly CatalogueItem[] = [
     wearSlot: 'body',
   }),
   item('poncho-wrap', 'Poncho', 'clothing', 190, 'Weather gear that reads as a choice.', {
-    wearSlot: 'body',
+    wearSlot: 'outer',
   }),
   item('fleece-top', 'Fleece', 'clothing', 155, 'Unglamorous. Unbeatable.', { wearSlot: 'body' }),
   item('party-shirt', 'Party shirt', 'clothing', 225, 'Visible across a dark room.', {

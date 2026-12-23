@@ -6,12 +6,14 @@
 
 import {
   MOVEMENT,
+  STAGE_ROOM,
   blocksWalking,
+  overheadPosts,
   standSpots,
   type InteriorDef,
   type WallDef,
 } from '@roomate/content';
-import { boxBounds, type Bounds, type Obstacles } from './collision.js';
+import { boxBounds, circleHitsBounds, type Bounds, type Box, type Obstacles } from './collision.js';
 
 /** A wall becomes a thin box along its run. Collision uses the full footprint. */
 function wallBounds(wall: WallDef): Bounds[] {
@@ -53,6 +55,15 @@ function wallBounds(wall: WallDef): Bounds[] {
  * bug to live.
  */
 export function buildObstacles(apartment: InteriorDef): Obstacles {
+  return {
+    boxes: solidBoxes(apartment),
+    arena: { minX: 0, maxX: apartment.width, minZ: 0, maxZ: apartment.depth },
+  };
+}
+
+type Built = Pick<InteriorDef, 'walls' | 'objects'>;
+
+function solidBoxes(apartment: Built): Bounds[] {
   const boxes: Bounds[] = [];
 
   for (const wall of apartment.walls) {
@@ -62,12 +73,40 @@ export function buildObstacles(apartment: InteriorDef): Obstacles {
   /* Every piece of floor furniture, whatever its entry says (`footprint.ts`). */
   const spots = standSpots(apartment.objects);
   for (const object of apartment.objects) {
+    for (const { x, z, halfM } of overheadPosts(object)) {
+      boxes.push({ minX: x - halfM, maxX: x + halfM, minZ: z - halfM, maxZ: z + halfM });
+    }
     if (!blocksWalking(object, spots, MOVEMENT.radius)) continue;
     boxes.push(boxBounds(object));
   }
+  return boxes;
+}
 
-  return {
-    boxes,
-    arena: { minX: 0, maxX: apartment.width, minZ: 0, maxZ: apartment.depth },
-  };
+/** How far either side of its leaf a doorway is walked through, metres. */
+const THROUGH_M = 0.45;
+
+/** The floor a door opens onto, a trunk's width in from each jamb. */
+function doorway(door: Box): Bounds {
+  const { minX, maxX, minZ, maxZ } = boxBounds(door);
+  const alongX = maxX - minX > maxZ - minZ;
+  const [byX, byZ] = alongX ? [-STAGE_ROOM.wallM, THROUGH_M] : [THROUGH_M, -STAGE_ROOM.wallM];
+  return { minX: minX - byX, maxX: maxX + byX, minZ: minZ - byZ, maxZ: maxZ + byZ };
+}
+
+/**
+ * Whether a raccoon in a scene can stand at a spot. A scene opens its own
+ * doors and may walk him out of the front one, so neither the leaf nor the
+ * edge of the plan is in his way: only the walls and the furniture are.
+ */
+export function stageFloor(
+  interior: Built,
+  reach: number = STAGE_ROOM.wallM,
+): (x: number, z: number) => boolean {
+  const objects = interior.objects.filter((object) => object.kind !== 'door');
+  const boxes = solidBoxes({ ...interior, objects });
+  /* Some front doors are hung on an unbroken wall: a scene still comes in and out of them. */
+  const doorways = interior.objects.filter(({ kind }) => kind === 'door').map(doorway);
+  const inOne = (x: number, z: number): boolean =>
+    doorways.some((d) => x > d.minX && x < d.maxX && z > d.minZ && z < d.maxZ);
+  return (x, z) => inOne(x, z) || !boxes.some((box) => circleHitsBounds(x, z, reach, box));
 }

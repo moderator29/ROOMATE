@@ -164,7 +164,7 @@ button.row:active:not(:disabled) .chevron {
 }
 
 /* A phone held sideways: rows give back a few pixels each, never under 44. */
-@media (max-height: 560px) {
+@media (max-height: 560px) and (orientation: landscape) {
   .row {
     min-height: 48px;
     padding-block: var(--s-1);

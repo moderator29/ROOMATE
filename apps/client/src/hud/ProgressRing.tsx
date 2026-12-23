@@ -38,7 +38,13 @@ export function ProgressRing({
 
   return (
     <div className={styles.ring} style={{ width: size, height: size }}>
-      <svg width={size} height={size} role="img" aria-label={label ?? t('hud.action.progress')}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${String(size)} ${String(size)}`}
+        role="img"
+        aria-label={label ?? t('hud.action.progress')}
+      >
         <circle
           className={styles.ringTrack}
           cx={size / 2}

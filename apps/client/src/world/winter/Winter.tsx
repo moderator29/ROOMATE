@@ -12,9 +12,10 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, FogExp2 } from 'three';
 import { SLEET, WINTER } from '@roomate/content';
+import { touchUp } from '../../render/lastTouches.ts';
 import { STREET_SNOW, STREET_WET } from '../detailMap.ts';
 import { roadUniforms } from '../road/roadMaterials.ts';
-import { SNOW_COVER, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
+import { SNOW_COVER, SNOW_SKY, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
 import { Snowfall } from './Snowfall.tsx';
 import { Rainfall } from './Rainfall.tsx';
 import { coldFog } from './winterLook.ts';
@@ -28,16 +29,22 @@ export function Winter({
   falling = true,
   sleet = false,
   clear = false,
+  cold = 1,
 }: {
   readonly falling?: boolean;
   /** Rain falling with the snow, and the street soaked. */
   readonly sleet?: boolean;
   /** A bright day: nothing falls, the snow lies, the air is clean. */
   readonly clear?: boolean;
+  /** How much of the winter's blue the air takes, 0 to 1: less while the sun is low (`coldOfAir`). */
+  readonly cold?: number;
 }): React.JSX.Element | null {
   const wetTo = sleet ? SLEET.wet : clear ? WINTER.wetClear : WINTER.wet;
   const scene = useThree((state) => state.scene);
   const since = useRef(RECOVER_S);
+
+  /* Under snow before it is ever drawn; the walk below is for what nobody built first. */
+  useEffect(() => touchUp(scene, coverScene), [scene]);
 
   useEffect(() => {
     SNOW_COVER.value = WINTER.cover;
@@ -77,12 +84,13 @@ export function Winter({
       if (own.current?.fog !== fog || moved) {
         own.current = { fog, colour: fog.color.clone(), density: fog.density };
       }
-      coldFog(own.current.colour, COLD, WINTER.fogMix, fog.color);
+      coldFog(own.current.colour, COLD, WINTER.fogMix * cold, fog.color);
       fog.density = own.current.density * (clear ? 1 : WINTER.fogDensityScale);
       wrote.current.colour.copy(fog.color);
       wrote.current.density = fog.density;
     }
     SNOW_VIEW_INVERSE.value.copy(camera.matrixWorld);
+    SNOW_SKY.value = drawn.environmentIntensity;
     /* The street keeps writing its own wet with the hour; winter holds it up. */
     if (STREET_WET.value < wetTo) STREET_WET.value = wetTo;
     roadUniforms.uRoadSnow.value = 1;

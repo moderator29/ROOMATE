@@ -13,7 +13,7 @@ import { useMemo } from 'react';
 import type { CoastTramPose, CrossingState } from '@roomate/sim';
 import { COAST_TOWN_LAND, type CoastDetail } from '@roomate/content';
 import { Planting } from '../landscape/Planting.tsx';
-import { Landforms } from '../districts/Landforms.tsx';
+import { Landforms, type CrownDraw } from '../districts/Landforms.tsx';
 import { Apartments } from './Apartments.tsx';
 import { MergeLocal } from './MergeLocal.tsx';
 import { Crossing } from './Crossing.tsx';
@@ -27,8 +27,8 @@ import { Tram } from './Tram.tsx';
 import { useCoastMaterials } from './coastMaterials.ts';
 import { coastPlanting } from './coastPlanting.ts';
 
-/** The town's fixed parts are batched in strips this long, so the camera culls what is behind it. */
-const COAST_STRIP_METRES = 180;
+/** The town's fixed parts are cut in strips this long and culled strip by strip; a strip costs no draw call (`gathered`). */
+const COAST_STRIP_METRES = 45;
 
 /** Past this far off the camera, metres, a strip's overhead wires are left off. */
 const COAST_WIRES_TO_M = 110;
@@ -42,6 +42,21 @@ interface CoastPlaceProps {
   readonly posesRef?: { current: CoastTramPose[] };
 }
 
+/**
+ * The hills round Gull Point: the nearest rock is 150 metres from the end of
+ * the promenade, so boulders are twenty triangles, and nothing is set down
+ * where the hill stands in front of it from the whole seafront.
+ */
+export function coastWoods(detail: CoastDetail): CrownDraw {
+  return {
+    share: detail.crownShare,
+    detail: detail.crownDetail,
+    groundStep: detail.hillStep,
+    boulderDetail: 0,
+    eyes: [-140, 0, 200].flatMap((x) => [-150, -20, 60].map((z) => [x, 6, z] as const)),
+  };
+}
+
 export function CoastPlace({
   detail,
   night,
@@ -51,10 +66,7 @@ export function CoastPlace({
 }: CoastPlaceProps): React.JSX.Element {
   const m = useCoastMaterials(night);
   const plants = useMemo(coastPlanting, []);
-  const crowns = useMemo(
-    () => ({ share: detail.crownShare, detail: detail.crownDetail, groundStep: detail.hillStep }),
-    [detail.crownShare, detail.crownDetail, detail.hillStep],
-  );
+  const crowns = useMemo(() => coastWoods(detail), [detail]);
   return (
     <group>
       <Landforms specs={COAST_TOWN_LAND} crowns={crowns} />

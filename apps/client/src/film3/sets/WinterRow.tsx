@@ -89,7 +89,7 @@ export function WinterRow({ hour, viewer, children }: WinterRowProps): React.JSX
         weather="sleet"
         onSky={setSky}
       />
-      <CityPost settings={SETTINGS} hour={sky.hour} night={sky.night} winter />
+      <CityPost settings={SETTINGS} hour={sky.hour} winter />
       {children}
     </>
   );

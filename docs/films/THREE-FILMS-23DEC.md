@@ -51,3 +51,27 @@ Places to draw from: The Green in winter (lake, rink, duck queue, the Damp Biscu
 | The City Never Sleeps | 3:00 to 3:30, never over | 14 different places in 5 or more districts, all in one night. The friends go visiting from place to place |
 
 **The World's opening** is the old film's idea, made better: high over the whole world, held long enough to feel its size, then one unbroken move down over the towers, along Market Row, to one window or one door, and in. The old flight is `HALL_DESCENT`, `ROW_EAST` and `SHOPFRONT` in packages/content/src/film/worldTour.ts. Pull out again to the whole world between chapters and drop into the next district, and end by pulling out from the lit window until the whole world is in the picture.
+
+## Added 23 December, 06:45 UTC: longer, alive, generational, and finished by 12:10 UTC (his message 9)
+
+This section wins over every length above.
+
+**Lengths.** The World 5:40 to 6:00. Meet the Roommates 3:45 to 4:00. The City Never Sleeps about 3:30, up to 4:00 only if every second earns it.
+
+**A living world.** Every outside shot has raccoons in it who are busy with their own lives: walking in twos, riding bicycles and scooters, driving cars, waiting for a tram, queueing, shovelling snow, carrying shopping, dancing, asleep on a bench. The game has them (world/life, world/transit, world/road, ridePose). At least five shots in each film have somebody riding or driving where it is easy to see. `alone: true` only where the story needs an empty street. In front of the lens, one small joke is always going on behind the main one.
+
+**What makes people love it.** Every film needs:
+- A first five seconds nobody scrolls past: a question, a fall, a face.
+- One big laugh about every twenty seconds, and one joke that comes back three times and pays off at the end.
+- One moment with no joke at all, near the end, where they are kind to each other. It is quiet, on faces, with the music down to one instrument. This is what wins hearts.
+- One picture so lovely that people stop: snow, lit windows, the sea at sunset, the whole city at night.
+- The feeling of missing out: friends already together, doors already open, a place at the table. Never said aloud, never an invented number.
+- A last line people will repeat.
+Write scenes that only a raccoon can have: bins as fine dining, washing food that melts, paws in every pocket, the mask, the tail in a door, awake all night.
+
+**The clock.** All three films finished at 1920x1080 by 12:10 UTC.
+- By 08:30: the whole film moving at 960x540 with voices and sound, sent to the founder.
+- From now on: a shot that passes as a draft goes straight to 1920x1080 while the next is prepared. The machine is never idle and never waits for the whole draft.
+- 11:30: the last shot is drawn. 11:30 to 12:10: join, look at the whole film from start to end, listen, fix, send.
+- A shot not passed by 10:30 is replaced by a simpler one or cut.
+- Speed never excuses a fault in the picture: look at the final frames too, and draw again what is wrong.

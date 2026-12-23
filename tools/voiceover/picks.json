@@ -754,5 +754,113 @@
   "F1-58": {
     "take": 1,
     "why": "Take 1 runs to the words, in character; the only take made."
+  },
+  "M-01": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-02": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-03": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-04": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-05": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-06": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-07": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-08": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-09": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-10": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-11": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-12": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-13": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-14": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-15": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-16": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-17": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-18": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-19": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-20": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-21": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-22": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-23": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-24": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-25": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-26": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-27": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
   }
 }

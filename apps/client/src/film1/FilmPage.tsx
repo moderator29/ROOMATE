@@ -128,7 +128,8 @@ export function FilmPage(): React.JSX.Element {
           <View key={`${set.id}-${String(set.from)}`} />
         </Suspense>
       )}
-      <Overlays />
+      {/* `bare`: the picture alone; the words are laid on at the join. */}
+      {query().has('bare') ? null : <Overlays />}
     </div>
   );
 }

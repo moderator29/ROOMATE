@@ -89,17 +89,14 @@ const LEDGER: PlanPoint = [10.75, 2.35];
 const PAYS = L + 0.9;
 /** He has begun to look up when the lens cuts to his eyes. */
 const LOOKS_UP = PAYS - 0.12;
-/** 4. The Bill-Payer writes it down, says it, and writes that down. */
+/** 4. The Bill-Payer writes it down, says so, and writes that down. He tells the rest of the film. */
 export const THE_BILL_PAYER = shot(
   'billpayer',
   {
     light: 'morning',
-    voices: [
-      { id: 'F1-03', who: 'billpayer', at: PAYS },
-      { id: 'billpayer-sigh', who: 'billpayer', at: PAYS + 2.35 },
-    ],
+    voices: [{ id: 'M-06', who: 'billpayer', at: PAYS }],
     scene: {
-      seconds: L + 4.6,
+      seconds: L + 5.2,
       hour: 9.5,
       struck: [],
       cast: [
@@ -117,7 +114,7 @@ export const THE_BILL_PAYER = shot(
             },
             {
               from: LOOKS_UP,
-              to: PAYS + 2.4,
+              to: PAYS + 3.3,
               at: LEDGER,
               facing: -70,
               clip: 'talk',
@@ -125,7 +122,7 @@ export const THE_BILL_PAYER = shot(
               expression: 'deadpan',
             },
             {
-              from: PAYS + 2.4,
+              from: PAYS + 3.3,
               to: 20,
               at: LEDGER,
               facing: -78,
@@ -165,7 +162,7 @@ export const THE_BILL_PAYER = shot(
           distance: 1.2,
           fov: 36,
         },
-        { t: L + 4.6, target: [10.75, 0.92, 2.35], azimuth: -68, pitch: 3, distance: 1.6, fov: 36 },
+        { t: L + 5.2, target: [10.75, 0.92, 2.35], azimuth: -68, pitch: 3, distance: 1.6, fov: 36 },
       ],
     },
   },
@@ -173,8 +170,8 @@ export const THE_BILL_PAYER = shot(
     {
       who: 'billpayer',
       from: PAYS,
-      to: PAYS + 2.3,
-      text: 'I pay the bills. All of them.',
+      to: PAYS + 3.2,
+      text: 'This is my log. I write everything down.',
       tone: 'say',
     },
   ],

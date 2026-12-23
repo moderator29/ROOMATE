@@ -215,7 +215,9 @@ export class Studio {
     this.times = { load: 0, lead: 0, frames: [], capture: [] };
     const html = shot.html ?? shot.stage === 'play';
     const play = shot.stage === 'play';
-    const across = play ? (shot.across ?? (size.height > size.width ? 432 : 960)) : size.width;
+    const across = play
+      ? (shot.across ?? (size.height > size.width ? 432 : 960))
+      : ((html ? shot.across : undefined) ?? size.width);
     const dpr = size.width / across;
     const full = { width: across, height: Math.ceil(size.height / dpr - 1e-6) };
     const place = await this.open(shot, dpr, html, full);

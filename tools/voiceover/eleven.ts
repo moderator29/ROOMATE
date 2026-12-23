@@ -109,12 +109,13 @@ async function usedCharacters(): Promise<number> {
 }
 
 /** Spends characters, with the account's count logged either side. */
-async function spending<T>(what: string, run: () => Promise<T>, note?: string): Promise<T> {
+async function spending<T>(what: string, run: () => Promise<T>, note?: () => string): Promise<T> {
   const runs = readRuns();
   const before = await usedCharacters();
   if (before - runs.accountAtStart >= runs.budget) {
     throw new Error(`the job's ${String(runs.budget)} characters are spent`);
   }
+  console.log(`account before: ${String(before)}`);
   const result = await run();
   const after = await usedCharacters();
   runs.runs.push({
@@ -122,12 +123,10 @@ async function spending<T>(what: string, run: () => Promise<T>, note?: string): 
     what,
     charactersBefore: before,
     charactersAfter: after,
-    ...(note === undefined ? {} : { note }),
+    ...(note === undefined ? {} : { note: note() }),
   });
   writeFileSync(RUNS, `${JSON.stringify(runs, null, 2)}\n`);
-  console.log(
-    `${what}: ${String(after - before)} characters (job total ${String(after - runs.accountAtStart)})`,
-  );
+  console.log(`${what}: ${String(after - before)} characters, account now ${String(after)}`);
   return result;
 }
 
@@ -217,17 +216,24 @@ async function takes(out: string, only: readonly string[]): Promise<void> {
     ...FILM3_EXTRAS,
     ...AIRPORT_JOBS,
   ].filter((job) => only.length === 0 || only.includes(job.id));
-  for (const job of jobs) {
-    const voice = VOICEOVER_VOICES[job.who];
-    const fileOf = (take: number): string => join(out, `${job.id}-take${String(take + 1)}.mp3`);
-    const todo = job.takes
-      .map((take, i) => ({ ...takeOf(take), i }))
-      .filter(({ i }) => !existsSync(fileOf(i)));
-    if (todo.length === 0) continue;
-    await spending(
-      `takes ${job.id}`,
-      async () => {
-        for (const { text, speed, i } of todo) {
+  const fileOf = (id: string, take: number): string =>
+    join(out, `${id}-take${String(take + 1)}.mp3`);
+  const todo = jobs.flatMap((job) =>
+    job.takes
+      .map((take, i) => ({ ...takeOf(take), i, job }))
+      .filter(({ i }) => !existsSync(fileOf(job.id, i))),
+  );
+  if (todo.length === 0) return;
+  /* The count is asked for once either side of the batch: several films share the account's rate. */
+  let failed: unknown;
+  const made: string[] = [];
+  let sent = 0;
+  await spending(
+    `takes ${todo.map(({ job }) => job.id).join(' ')}`,
+    async () => {
+      for (const { text, speed, i, job } of todo) {
+        const voice = VOICEOVER_VOICES[job.who];
+        try {
           const response = await call(
             `/v1/text-to-speech/${voice.voiceId}?output_format=mp3_44100_128`,
             {
@@ -240,15 +246,19 @@ async function takes(out: string, only: readonly string[]): Promise<void> {
               },
             },
           );
-          writeFileSync(fileOf(i), Buffer.from(await response.arrayBuffer()));
-          console.log(fileOf(i));
+          writeFileSync(fileOf(job.id, i), Buffer.from(await response.arrayBuffer()));
+        } catch (error) {
+          failed = error;
+          return;
         }
-      },
-      `takes ${todo.map(({ i }) => String(i + 1)).join(', ')}: ${String(
-        todo.reduce((n, take) => n + take.text.length, 0),
-      )} characters of text`,
-    );
-  }
+        made.push(`${job.id}-${String(i + 1)}`);
+        sent += text.length;
+        console.log(`${fileOf(job.id, i)}  ${String(text.length)} characters`);
+      }
+    },
+    () => `made ${made.join(', ')}: ${String(sent)} characters of text`,
+  );
+  if (failed !== undefined) throw failed instanceof Error ? failed : new Error(String(failed));
 }
 
 async function main(): Promise<void> {

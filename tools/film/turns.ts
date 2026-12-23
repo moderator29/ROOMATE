@@ -26,10 +26,27 @@ export interface TurnRules {
   readonly rest: number;
 }
 
+/** Every film tool's turn: under three minutes, the founder's own limit. Nobody raises it. */
+export const FILM_TURN = { seconds: 170, hardSeconds: 178, rest: 5 } as const;
+/** Seconds kept free before the hard stop, and how many pieces of work are looked back on. */
+const MARGIN = 3;
+const LOOK_BACK = 5;
+
+/** Whether a turn this old has to end now: it is spent, or work as long as the last few pieces may not fit. */
+export function turnIsOver(
+  age: number,
+  pieces: readonly number[],
+  rules: Pick<TurnRules, 'seconds' | 'hardSeconds'>,
+): boolean {
+  return age > rules.seconds || age + Math.max(0, ...pieces) > rules.hardSeconds - MARGIN;
+}
+
 export class Turns {
   private readonly rules: TurnRules;
   private holder: ChildProcess | null = null;
   private since = 0;
+  private breathed = 0;
+  private pieces: number[] = [];
   private restedAt = 0;
   private guard: NodeJS.Timeout | undefined;
 
@@ -48,6 +65,7 @@ export class Turns {
     if (wait > 0) await new Promise((done) => setTimeout(done, wait));
     while (!(await this.ask()));
     this.since = Date.now();
+    this.breathed = this.since;
     this.guard = setTimeout(() => {
       console.log(`turn over ${String(this.rules.hardSeconds)} s: stopping`);
       process.exit(9);
@@ -99,7 +117,11 @@ export class Turns {
 
   /** Between two pieces of work: if the turn is spent, rest and take another. */
   async breathe(): Promise<void> {
-    if (!this.spent()) return;
+    if (this.holder === null) return;
+    const now = Date.now();
+    this.pieces = [...this.pieces.slice(1 - LOOK_BACK), (now - this.breathed) / 1000];
+    this.breathed = now;
+    if (!turnIsOver((now - this.since) / 1000, this.pieces, this.rules)) return;
     await this.give();
     await this.take();
   }

@@ -176,6 +176,19 @@ describe.each(HOME_HOSTS)('$who letting a friend in', (host) => {
     expect(nearest).toBeGreaterThan(HOST_FEEL.elbow - 0.05);
   });
 
+  /* The player stood in his way to the sofa, then went: he was left waiting by it, and nobody said goodbye. */
+  it('sees him out too when he leaves before anybody has sat down', () => {
+    const inHisWay = (_: HostState, t: number): Point => (t < 12 ? host.seat.from : host.doorway);
+    const states = visit(host, 26, inHisWay);
+    expect(states.some(({ seated }) => seated)).toBe(false);
+    expect(states.find(({ phase }) => phase === 'goodbye')?.line).toContain('Scrapper');
+  });
+
+  it('does not say goodbye to somebody who has only just stepped in', () => {
+    const states = visit(host, 20, () => host.doorway);
+    expect(states.some(({ phase }) => phase === 'goodbye' || phase === 'see-out')).toBe(false);
+  });
+
   it('gets up to say goodbye when he goes to the door', () => {
     const sat = visit(host, 40, following(host));
     const start = sat[sat.length - 1];

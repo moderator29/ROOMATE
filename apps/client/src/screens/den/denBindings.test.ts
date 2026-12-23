@@ -8,7 +8,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEN, denRows } from '@roomate/content';
+import { DEN, denRows, STICK_FEELS, STICK_LOOKS, STICK_MODES, STICK_SIZES } from '@roomate/content';
 import {
   CHOICE_BINDINGS,
   NOT_YET,
@@ -26,6 +26,10 @@ import { GRAPHICS_QUALITIES, REACH_CHOICES, STICK_SIDES, TEXT_SIZES } from '../.
 const ACCEPTED: Readonly<Record<string, readonly string[]>> = {
   textSize: TEXT_SIZES,
   stickSide: STICK_SIDES,
+  stickMode: STICK_MODES,
+  stickSize: STICK_SIZES,
+  stickFeel: STICK_FEELS,
+  stickLook: STICK_LOOKS,
   quality: GRAPHICS_QUALITIES,
   whoCanSend: REACH_CHOICES,
   whoCanAsk: REACH_CHOICES,

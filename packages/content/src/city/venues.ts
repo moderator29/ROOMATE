@@ -79,6 +79,8 @@ export interface VenueDef {
   readonly keeper: KeeperDef;
   /** Where a raccoon stands to be served, in the venue's own local metres. */
   readonly stand: { readonly x: number; readonly z: number; readonly facing: number };
+  /** Serves through its own shopfront, the keeper in the doorway. Without it, off a cart against the wall. */
+  readonly hatch?: true;
 }
 
 /** Facing out of the counter, towards the raccoon being served. */
@@ -129,6 +131,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'corner-shop',
+    hatch: true,
     ...fromBible('the-late-shelf'),
     kind: 'shop',
     place: CORNER_SHOP,
@@ -168,6 +171,7 @@ export const VENUES: readonly VenueDef[] = [
 
   {
     id: 'clothing-stall',
+    hatch: true,
     ...fromBible('second-thread'),
     kind: 'stall',
     place: CLOTHING_STALL,

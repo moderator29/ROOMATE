@@ -29,6 +29,8 @@ async function enterFlatAt(page: Page, step: keyof typeof BEFORE): Promise<void>
   await page.addInitScript(`window.localStorage.setItem('roomate.profile.v2', ${profile})`);
   await page.goto('/#play');
   await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 90_000 });
+  /* The first card waits for the door to open, and a CPU opens it slowly. */
+  await expect(page.getByTestId('scene-loading')).toHaveCount(0, { timeout: 120_000 });
 }
 
 test.describe('the coach card', () => {

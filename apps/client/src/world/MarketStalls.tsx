@@ -51,19 +51,11 @@ export function marketStallInstances(
 
   market.stalls.forEach((stall, index) => {
     /*
-     * The counter stands behind the serving spot, not on it: `stand` is
-     * where a purchase happens and a raccoon written onto it is inside
-     * the stall to the waist. Half the counter's depth and a little
-     * more, measured **along the way the customer faces** — which is
-     * towards the hall, because they are facing the person serving them.
-     *
-     * The sign was the other way round until 9 December, which put the
-     * counter on the street side of the spot: the keeper then stood
-     * inside the hall and the crowd queued in the gutter, with the
-     * counter drawn through them. That is the frame at
-     * `docs/screens/street/day-market-stalls-844x390.jpg`.
+     * The cart stands before the serving spot, not on it: `stand` is
+     * where a purchase happens, at the cart's end. Half the cart and a body
+     * further, **along the way the customer faces**, which is along the wall.
      */
-    const back = MARKET_STALL_BUILT.depth / 2 + MARKET_STALL_BUILT.setbackM;
+    const back = MARKET_STALL_BUILT.width / 2 + MARKET_STALL_BUILT.setbackM;
     const localX = stall.stand.x + Math.sin(stall.stand.facing) * back;
     const localZ = stall.stand.z + Math.cos(stall.stand.facing) * back;
     const x = hall.x + localX * cos + localZ * sin;

@@ -13,7 +13,7 @@ import { shadeMap } from './featherMap.ts';
 /** How much wider than the piece, how far off the floor, how dark. */
 const SHADE = { spread: 1.42, y: 0.0235, dark: 0.6, colour: '#1a100a' } as const;
 /** Lower or smaller than this a thing is lying on the floor, not standing on it. Metres. */
-const STANDS = { height: 0.06, area: 0.03 } as const;
+const STANDS = { height: 0.06, area: 0.05 } as const;
 
 const casts = (o: InteriorObjectDef): boolean =>
   (o.elevation ?? 0) < 0.01 &&
@@ -23,8 +23,10 @@ const casts = (o: InteriorObjectDef): boolean =>
 
 export function ObjectShades({
   objects,
+  dark = SHADE.dark,
 }: {
   readonly objects: readonly InteriorObjectDef[];
+  readonly dark?: number;
 }): React.JSX.Element | null {
   const geometry = useMemo(() => {
     const standing = objects.filter(casts);
@@ -67,10 +69,10 @@ export function ObjectShades({
         color: SHADE.colour,
         alphaMap: shadeMap(),
         transparent: true,
-        opacity: SHADE.dark,
+        opacity: dark,
         depthWrite: false,
       }),
-    [],
+    [dark],
   );
   useEffect(() => () => material.dispose(), [material]);
   if (!objects.some(casts)) return null;

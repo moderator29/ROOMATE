@@ -5,6 +5,7 @@ import {
   CAMERA_ORBIT,
   DUPLEX_GROUND,
   DUPLEX_UPPER,
+  FIRST_LOOK,
   FLAT_3B,
   GLASSHOUSE,
   HOME_GROUNDS,
@@ -197,6 +198,25 @@ describe('the first picture of a place', () => {
       return ahead < behind - 0.01;
     });
     expect(wrong.map(({ interior }) => interior.id).sort()).toEqual(BACKWARDS);
+  });
+
+  it('has the lens inside the walls of a hall that draws its own, which do not fade', () => {
+    const halls = arrivals.filter(({ interior }) => interiorSetting(interior.id).ownGrounds);
+    expect(halls.map(({ interior }) => interior.id).sort()).toEqual([
+      'riverside-intl',
+      'the-deep-end',
+    ]);
+    for (const { interior, arrival } of halls) {
+      const facing = (arrival.facing * 180) / Math.PI;
+      const at = CAMERA.yaw + firstTurn(false, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange);
+      const lens = {
+        x: arrival.x + Math.sin((at * Math.PI) / 180) * FIRST_LOOK.reachMetres,
+        z: arrival.z + Math.cos((at * Math.PI) / 180) * FIRST_LOOK.reachMetres,
+      };
+      /* The frame of a door stands out a step into the hall. */
+      const clear = Math.min(lens.x, lens.z, interior.width - lens.x, interior.depth - lens.z);
+      expect(clear, interior.id).toBeGreaterThan(1);
+    }
   });
 
   it('looked back at the door in most of them while it showed him his face there too', () => {

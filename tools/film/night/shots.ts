@@ -510,7 +510,7 @@ const MAP: FilmShot = {
   page: 'index.html',
   /* By the game's own route: the developer's `play` address has no screens, so no map. */
   query: 'debug=1&season=winter&at=home-kerb&spot=60,18.2,90&hour=0.52#play',
-  seconds: 14.5,
+  seconds: 15.5,
   across: 390,
   /* The taxi's fare really leaves the purse. */
   player: { id: 'gymbro', coins: 60, name: 'Gym Bro' },
@@ -518,10 +518,12 @@ const MAP: FilmShot = {
     { kind: 'tap', t: 0.7, on: byId('phone-key') },
     { kind: 'tap', t: 2, on: byId('phone-place-city') },
     { kind: 'tap', t: 4.8, on: byId(`mark-${RIVERSIDE}/larkhill`) },
-    { kind: 'tap', t: 6.3, on: `${byId('panel-inside')} li:nth-child(1) button` },
-    { kind: 'tap', t: 7.7, on: byId('panel-go') },
-    { kind: 'tap', t: 9, on: byId('travel-taxi') },
-    { kind: 'tap', t: 10.2, on: byId('go-confirm') },
+    /* The houses are further down the card. */
+    { kind: 'drag', t: 5.7, until: 6.3, from: [0.5, 0.9], to: [0.5, 0.42] },
+    { kind: 'tap', t: 7.1, on: `${byId('panel-inside')} button:nth-child(1)` },
+    { kind: 'tap', t: 8.4, on: byId('panel-go') },
+    { kind: 'tap', t: 9.7, on: byId('travel-taxi') },
+    { kind: 'tap', t: 10.9, on: byId('go-confirm') },
   ],
 };
 

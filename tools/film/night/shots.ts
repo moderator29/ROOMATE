@@ -474,15 +474,15 @@ const DOORS = [13.65, 19.85] as const;
 /** Far down the line. */
 const GONE = 400;
 /** Half past midnight: the white floor and the lamps come down, the dark stays where it is. */
-const LATE_STATION: Grade = { curve: '0/0 0.25/0.21 0.6/0.4 1/0.68', saturation: 0.95 };
+const LATE_STATION: Grade = { curve: '0/0 0.25/0.2 0.6/0.42 1/0.74', saturation: 1 };
 const TRAIN_STAGE = staged({
   seconds: 8,
   stage: {
     cast: [
-      actor('boss', DOORS[0] + 0.05, -52.1, 180, { clip: 'argue-point', face: 'gasp' }),
+      actor('boss', DOORS[0] + 0.2, -52.1, 180, { clip: 'argue', face: 'gasp' }),
       actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
       /* Already in, and glad of it. */
-      actor('freeloader', DOORS[0] - 0.62, -51.85, 165, { face: 'giggle' }),
+      actor('freeloader', DOORS[0] - 0.66, -51.6, 165, { face: 'giggle' }),
       actor('gymbro', DOORS[1] - 0.1, -58.2, 0, { face: 'gasp' }),
     ],
     /* It got on without him. */

@@ -491,6 +491,22 @@ def houses(y, walls, blinds, snow=None, seed=2, bay=5.4, high=11.0, start=-16.0,
                 box((c, y - 0.1, z - 0.88), (1.2, 0.24, 0.09), snow or stone, 0.02)
 
 
+def gabled(at, wide, deep, eaves, rise, wall, roof, turn=0, over=0.35, trim=None):
+    """A house with its gable to us: walls, two slopes with their edges, and a board along the gable."""
+    with placed(at, turn):
+        half = wide / 2
+        front = [(-half, 0), (half, 0), (half, eaves), (0, eaves + rise), (-half, eaves)]
+        cutout(front, (0, deep / 2, 0), deep, wall)
+        slope = math.hypot(half, rise)
+        lean = math.atan2(rise, half)
+        for q in (-1, 1):
+            long = slope + over
+            c, z = q * (half - long / 2 * math.cos(lean) + over * math.cos(lean)), eaves + rise - long / 2 * math.sin(lean)
+            box((c, deep / 2, z + 0.09), (long, deep + 2 * over, 0.14), roof, 0.02, (0, q * lean, 0))
+            if trim:
+                box((c, -over - 0.02, z + 0.02), (long, 0.05, 0.22), trim, 0.01, (0, q * lean, 0))
+
+
 def tower(x, y, wide, tall, wall="#aeb8c6", panes="#5b7696"):
     """A high building far off, its windows in the material: for a skyline, never for a front."""
     m = mat("tower", wall, 0.6)
@@ -511,19 +527,29 @@ def tower(x, y, wide, tall, wall="#aeb8c6", panes="#5b7696"):
     box((x, y, tall + wide * 0.12), (wide * 0.6, wide * 0.6, wide * 0.24), mat("top", wall, 0.7), 0)
 
 
-def cutout(points, at, deep, m, bev=0.0):
-    """A flat shape cut from board, facing us: `points` are x and z about its own middle."""
+def cutout(points, at, deep, m, bev=0.0, holes=()):
+    """A flat shape cut from board, facing us: `points` are x and z about its own middle, `holes` more of the same.
+
+    A wall with an arch in it is one of these.
+    """
     c = bpy.data.curves.new("cutout", "CURVE")
     c.dimensions, c.fill_mode, c.extrude, c.bevel_depth = "2D", "BOTH", deep / 2, bev
     c.materials.append(m)
-    line = c.splines.new("POLY")
-    line.points.add(len(points) - 1)
-    line.use_cyclic_u = True
-    for p, (x, z) in zip(line.points, points):
-        p.co = (x, z, 0, 1)
+    for shape in (points, *holes):
+        line = c.splines.new("POLY")
+        line.points.add(len(shape) - 1)
+        line.use_cyclic_u = True
+        for p, (x, z) in zip(line.points, shape):
+            p.co = (x, z, 0, 1)
     o = link(bpy.data.objects.new("cutout", c))
     o.location, o.rotation_euler = at, (math.pi / 2, 0, 0)
     return o
+
+
+def archway(half, spring, foot=0.0, steps=32):
+    """The outline of an arched opening, for a hole in a `cutout`: `half` its width, `spring` where it starts to turn."""
+    turns = [math.pi * k / steps for k in range(steps + 1)]
+    return [(half, foot), *((half * math.cos(a), spring + half * math.sin(a)) for a in turns), (-half, foot)]
 
 
 def heart(size):
@@ -573,7 +599,7 @@ def halo(words, at, wide, face, colour, power=9.0, font="wide", most=9.0):
 # ---------------------------------------------------------------- greenery
 
 
-def leaves(at, size, m, count=None, leaf=0.055, seed=1):
+def leaves(at, size, m, count=None, leaf=0.055, seed=1, soft=0.75):
     """A clipped bush or a hedge: `size` metres across, deep and high, standing at `at`, leaves all over it."""
     pick = random.Random(seed)
     w, d, h = size
@@ -584,10 +610,10 @@ def leaves(at, size, m, count=None, leaf=0.055, seed=1):
         axis = pick.choices([k for _, k in faces], [a for a, _ in faces])[0]
         p = [pick.uniform(-1, 1) for _ in range(3)]
         p[axis] = pick.choice((-1, 1))
-        # round the corners off, more on a small bush than along a hedge
+        # round the corners off, more on a small bush than along a hedge; `soft` 1 is a ball
         far = math.sqrt(sum(c * c for c in p))
-        soft = [min(size) / one * 0.75 for one in size]
-        c = [at[k] + p[k] * (1 - soft[k] * (1 - 1 / far)) * size[k] / 2 * pick.uniform(0.88, 1.03) for k in range(3)]
+        ease = [min(size) / one * soft for one in size]
+        c = [at[k] + p[k] * (1 - ease[k] * (1 - 1 / far)) * size[k] / 2 * pick.uniform(0.88, 1.03) for k in range(3)]
         c[2] += h / 2
         t, u = pick.uniform(0, math.tau), pick.uniform(-0.9, 0.9)
         one = (math.cos(t) * math.cos(u), math.sin(t) * math.cos(u), math.sin(u))
@@ -613,7 +639,7 @@ def tree(x, y, tall, leaf, seed=1, trunk="#6a5341"):
         a, r = k * math.tau / 6, tall * (0.19 if k < 6 else 0)
         size = tall * pick.uniform(0.3, 0.42)
         at = (x + math.cos(a) * r, y + math.sin(a) * r, tall * pick.uniform(0.42, 0.62))
-        leaves(at, (size, size, size * 0.8), leaf, None, tall * 0.02, seed * 9 + k)
+        leaves(at, (size, size, size * 0.8), leaf, None, tall * 0.02, seed * 9 + k, 1.0)
 
 
 def bare_tree(x, y, tall, bark, snow=None, seed=1, forks=5):
@@ -650,6 +676,41 @@ def bare_tree(x, y, tall, bark, snow=None, seed=1, forks=5):
             for q in me.polygons:
                 q.use_smooth = True
             link(bpy.data.objects.new("tree", me))
+
+
+def palm(x, y, tall, seed=1, lean=0.12):
+    """A coast palm: a trunk that leans, and a crown of split fronds."""
+    pick = random.Random(seed)
+    trunk, green = mat("palm trunk", "#8f7355", 0.9, noise=20, bump=0.6), mat("frond", "#5f9148", 0.5)
+    spots = [(x + lean * tall * (k / 8) ** 2, y, tall * k / 8) for k in range(9)]
+    for a, b in zip(spots, spots[1:]):
+        r = 0.13 * tall / 6 * (1.35 - 0.6 * a[2] / tall)
+        lathe([(r * 1.12, 0), (r, b[2] - a[2] + 0.02)], a, trunk, 12)
+    top = spots[-1]
+    v, f = [], []
+    for k in range(17):
+        a = k * math.tau / 17 + pick.uniform(-0.15, 0.15)
+        long, up = tall * pick.uniform(0.3, 0.42), pick.uniform(0.25, 0.8)
+        spine = []
+        for n in range(9):
+            t = n / 8
+            out, z = long * t, long * (up * t - (0.55 + up) * t * t)
+            spine.append((top[0] + math.cos(a) * out, top[1] + math.sin(a) * out, top[2] + z))
+        for n in range(1, 8):
+            step = [spine[n + 1][i] - spine[n][i] for i in range(3)]
+            for h in (0.0, 0.5):
+                at = [spine[n][i] + step[i] * h for i in range(3)]
+                w = long * 0.3 * math.sin(math.pi * min(1, (n + h) / 8 * 0.9 + 0.1))
+                for q in (-1, 1):
+                    side = (-math.sin(a) * q + math.cos(a) * 0.45, math.cos(a) * q + math.sin(a) * 0.45, -0.4)
+                    b = len(v)
+                    v.extend((at, [at[i] + step[i] * 0.42 for i in range(3)], [at[i] + side[i] * w for i in range(3)]))
+                    f.append((b, b + 1, b + 2))
+        rod(spine, 0.012 * tall / 6, green)
+    me = bpy.data.meshes.new("fronds")
+    me.from_pydata(v, [], f)
+    me.materials.append(green)
+    link(bpy.data.objects.new("fronds", me))
 
 
 def lamp_post(x, y, tall, metal, colour="#ffd9a0", power=6):

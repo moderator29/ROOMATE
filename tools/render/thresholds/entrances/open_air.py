@@ -182,10 +182,9 @@ def the_mend():
     for x in (-0.9, 0, 0.9):
         downlight(x, -0.62, 2.72, 16, "#fff2dc", 0.08)
     lettering("The Mend", (0.36, -1.36, 3.2), 2.05, light, font="baloo", depth=0.02)
-    cutout(heart(0.6), (-1.16, -1.36, 3.22), 0.04, light)
-    red = mat("cross", "#e2574c", 0.5, emit=("#e2574c", 0.8))
-    for wide, tall in ((0.26, 0.085), (0.085, 0.26)):
-        box((-1.16, -1.395, 3.24), (wide, 0.02, tall), red, 0.006)
+    # its own mark, as it hangs over the desk: a coral heart on a cream tile
+    box((-1.16, -1.36, 3.22), (0.66, 0.06, 0.66), mat("tile", "#fbf3e2", 0.5, emit=("#fbf3e2", 0.9)), 0.13)
+    cutout(heart(0.44), (-1.16, -1.4, 3.215), 0.02, mat("heart", "#e0533f", 0.4, emit=("#e0533f", 0.7)))
     surround(steel, 0.06, 0.2)
     glass_leaves(steel, glass, None, 0.05, 0.12)
     box((0, 0.0, 1.45), (1.96, 0.004, 0.1), mat("band", "#ffffff", 0.6, emit=("#ffffff", 0.2)), 0)
@@ -201,7 +200,7 @@ def the_mend():
     prop("kit-bedroom-desk-monitor", (1.05, 4.35, 1.1), 180, 0.42)
     prop("kit-bedroom-plant-bedroom", (-1.0, 4.35, 1.1), 0, 0.5)
     prop("kit-living-wall-clock", (0.1, 6.1, 2.0), 0, 0.5)
-    person("nurse", "idle", (0.2, 5.0, 0.62), 0)
+    person("nurse", "idle", (0.5, 2.7), -12)
     person("musician", "idle", (-0.55, 2.4), 160)
     seat = mat("seat", "#4d78b0", 0.5)
     for q in (-1, 1):
@@ -223,98 +222,350 @@ def the_mend():
 
 
 def glasswharf_plaza():
-    """A portal between two buildings with a glass bridge over it, and the lit plaza through its panels."""
+    """A way through under a glass bridge, and the plaza by daylight: water, trees, the pink kiosk, the shops beyond."""
     look(15.0, -1.8)
-    opening(3.3, 2.7)
-    stone = mat("stone", "#dccfba", tex="travertine", tile=2.4, bump=0.12)
-    bronze = mat("bronze", "#4b3526", 0.35, 0.85)
-    steel = mat("steel", "#d5dadd", 0.2, 1)
-    slab, joint = mat("slab", "#d9d3c7", tex="microcement", tile=2.8, bump=0.12), mat("joint", "#9c958a", 0.9)
-    warm = mat("within", "#ecd3ac", 0.9, emit=("#ffd9a2", 0.7))
-    panes = mat("panes", "#4d6a88", 0.08, coat=1)
-    glass, clear = pane(shine=0.16), pane(shine=0.07)
-    leaf = mat("tree", "#6d9a56", 0.55)
-    flags(-11, 11, -8, 34, slab, joint, 1.2, 1.2)
+    opening(3.4, 1.15)
+    stone = mat("stone", "#dfd3bf", 0.75, noise=18, bump=0.12)
+    band = mat("band", "#f6f3ec", 0.6)
+    steel = mat("steel", "#c9d1d6", 0.2, 1)
+    dark = mat("dark steel", "#2f3a42", 0.3, 0.8)
+    slab, joint = mat("slab", "#d8cdba", 0.7, noise=24, bump=0.1), mat("joint", "#8f8575", 0.9)
+    panes = mat("panes", "#7597b4", 0.06, coat=1)
+    lamplit = mat("within", "#f7ecd9", 0.9, emit=("#ffe9c9", 0.5))
+    pink, blush = mat("pink", "#cf4f74", 0.45, coat=0.3), mat("blush", "#f7d9dc", 0.7)
+    leaf = mat("tree", "#74a655", 0.55)
+    glass, clear = pane(shine=0.18), pane(tint="#eaf6f6", shine=0.08)
+    flags(-11, 11, -8, 40, slab, joint, 1.2, 1.2)
 
-    # the two buildings, stone above and glass at the foot
+    # two buildings of pale stone and long glass
     for q in (-1, 1):
-        a, b = sorted((q * 2.2, q * 11))
+        a, b = sorted((q * 2.25, q * 11))
         middle, wide = (a + b) / 2, b - a
-        box((q * 2.0, 1.4, 4.6), (0.4, 3.2, 9.2), stone, 0.02)
-        box((middle, 1.6, 6.6), (wide, 3.0, 5.2), stone, 0)
-        glazing(a, b, 0.0, 3.6, [q * x for x in (2.25, 3.9, 5.6, 7.3, 9.0)], (0.06, 3.0, 3.56), bronze, glass, 0.08, 0.2)
-        box((middle, 0.0, 3.8), (wide, 0.5, 0.42), bronze, 0.02)
-        box((middle, 3.4, 1.8), (wide, 0.1, 3.6), warm, 0)
-        for x in (3.1, 4.75, 6.45):
-            glow((q * x, 1.6, 3.4), (q * x, 1.7, 0), 0.8, 45, "#ffd6a0")
-        for x in (3.3, 5.0, 6.7):
-            for z in (5.5, 7.6):
-                box((q * x, 0.08, z), (1.0, 0.1, 1.5), bronze, 0.01)
-                box((q * x, 0.02, z), (0.88, 0.02, 1.38), warm if (x + z) % 2 > 1 else panes, 0)
-        box((q * 2.75, -0.75, 0.3), (0.9, 0.6, 0.6), stone, 0.03)
-        leaves((q * 2.75, -0.75, 0.56), (0.8, 0.5, 0.5), leaf, seed=8 + q)
+        box((q * 2.1, 1.5, 4.6), (0.3, 3.4, 9.2), stone, 0.02)
+        glazing(a, b, 0.0, 3.4, [q * x for x in (2.3, 4.0, 5.7, 7.4, 9.1)], (0.05, 3.36), steel, glass, 0.06, 0.16)
+        box((middle, 3.3, 1.7), (wide, 0.1, 3.4), lamplit, 0)
+        box((middle, 1.7, -0.02), (wide, 3.4, 0.08), slab, 0)
+        for base in (3.4, 5.5, 7.6):
+            box((middle, 1.5, base + 0.32), (wide, 3.2, 0.64), stone, 0.02)
+            box((middle, 0.12, base + 1.4), (wide, 0.04, 1.6), panes, 0)
+            for k in range(12):
+                box((q * (2.3 + k * 0.75), 0.02, base + 1.4), (0.07, 0.24, 1.6), steel, 0.01)
+        for x in (3.2, 4.9, 6.6):
+            glow((q * x, 1.6, 3.3), (q * x, 1.7, 0), 0.8, 50, "#ffe6c4")
+        box((q * 3.1, -0.9, 0.28), (1.3, 0.7, 0.56), stone, 0.04)
+        leaves((q * 3.1, -0.9, 0.52), (1.16, 0.58, 0.5), leaf, seed=8 + q)
     for thing, x, tall in (
-        ("ph-mid-century-lounge-chair", -4.7, 1.0),
+        ("ph-mid-century-lounge-chair", -4.8, 1.0),
         ("rm-floor-lamp-linen", -3.4, 1.8),
-        ("ph-pachira-aquatica-01", -5.9, 1.9),
-        ("kit-luxe-glazed-cabinet", -7.0, 2.1),
+        ("ph-pachira-aquatica-01", -6.4, 1.9),
         ("kit-luxe-clothes-rail", 3.3, 1.7),
         ("kit-luxe-bag-shelf", 4.9, 2.1),
-        ("kit-bedroom-mirror-full", 6.2, 1.8),
-        ("kit-luxe-palm-potted", 7.2, 2.0),
+        ("kit-bedroom-mirror-full", 6.5, 1.8),
     ):
         prop(thing, (x, 1.7, 0), 0, tall)
 
-    # the bridge, and the name on its edge
-    box((0, 1.2, 3.5), (3.7, 2.2, 0.8), bronze, 0.03)
-    box((0, 1.2, 6.35), (3.7, 2.2, 0.3), bronze, 0.03)
-    glazing(-1.85, 1.85, 3.9, 6.2, (-1.2, 0, 1.2), (3.95, 6.15), steel, clear, 0.05, 0.08, 0.14)
-    glow((0, 1.4, 6.1), (0, 1.4, 3.9), 1.6, 70, "#ffe2b8", 1.0)
-    person("bosslady", "walk", (-0.7, 1.0, 3.9), 90)
-    person("banker", "walk", (0.8, 1.2, 3.9), -90)
-    face = lit("#fff4df", 3.0)
-    lettering("GLASSWHARF", (0, 0.04, 3.64), 3.4, face, font="round", depth=0.02)
-    lettering("PLAZA", (0, 0.04, 3.27), 0.95, face, font="round", depth=0.015)
+    # the bridge, and the name along its edge
+    box((0, 1.4, 3.72), (4.0, 2.4, 1.0), band, 0.03)
+    box((0, 1.4, 6.5), (4.0, 2.4, 0.22), band, 0.03)
+    glazing(-1.96, 1.96, 4.22, 6.4, (-1.3, 0, 1.3), (4.27, 6.36), steel, clear, 0.045, 0.08, 0.24)
+    for x, tall, who in ((-0.75, 1.0, "bosslady"), (0.85, 1.3, "banker")):
+        person(who, "walk", (x, tall, 4.22), 90 if x < 0 else -90)
+    for words, wide, z in (("GLASSWHARF", 3.66, 3.92), ("PLAZA", 1.3, 3.42)):
+        name = lettering(words, (0, 0.15, z), wide, dark, font="thin", depth=0.03)
+        name.data.offset = 0.024
 
-    # tall panels that part
-    surround(steel, 0.05, 0.16)
-    glass_leaves(steel, clear, steel, 0.035, 0.07)
-
-    # the plaza: two floors of shops round a tree and a terrace
-    back = 24.0
-    for level, base in ((0, 0.0), (1, 4.2)):
-        for k in range(8):
-            x = -15.75 + k * 4.5
-            tone = ("#f0d9b5", "#cfe3da", "#f2cdb8", "#d6dcec")[(k + level) % 4]
-            box((x, back + 1.4, base + 1.7), (4.5, 0.1, 3.4), mat("shop", tone, 0.9, emit=("#ffd9a8", 0.55)), 0)
-            box((x - 2.25, back, base + 1.7), (0.3, 0.4, 3.4), bronze, 0.02)
-            box((x, back, base + 3.2), (4.5, 0.3, 0.7), bronze if (k + level) % 2 else stone, 0.02)
-            sheet(x - 2.1, x + 2.1, base + 0.05, base + 2.9, back, glass)
-        box((0, back - 0.8, base + 3.9), (36, 2.4, 0.5), stone, 0.03)
-    sheet(-18, 18, 4.2, 5.2, back - 1.9, clear)
-    box((0, back - 1.9, 5.22), (36, 0.06, 0.05), steel, 0.01)
-    for thing, x in (
-        ("kit-luxe-clothes-rail", -4.0),
-        ("rm-armchair-boucle", 0.6),
-        ("ph-wooden-display-shelves-01", 3.6),
-        ("kit-living-plant-monstera", -1.0),
-    ):
-        prop(thing, (x, back + 0.8, 0), 0, 1.6)
-    pastel = [mat("house", c, 0.85) for c in ("#d99aa0", "#e3cba4", "#c98a62")]
-    houses(back + 4, pastel, [(stone, bronze)], None, 4, 5.4, 15.0, -16.2, 6)
-    prop("kit-square-benches-ring", (0.0, 13.0, 0), 0)
-    tree(0.0, 13.0, 5.2, leaf, 3)
-    prop("kit-square-cafe-terrace-square", (-3.0, 8.0, 0), 20)
-    for y in (6.0, 11.0, 17.0):
-        bulbs([(-6, y, 4.9), (0, y + 1.5, 4.5), (6, y, 4.9)], 0.5, 0.45)
-    person("influencer", "walk", (0.75, 3.4), 10)
-    person("techbro", "idle", (-0.8, 4.6), 25)
-    person("rider", "walk", (0.2, 9.0), 180)
-    glow((0, 9, 9), (0, 12, 0), 8, 900, "#ffd9b0")
-    for x in (-1.1, 0, 1.1):
-        downlight(x, 0.6, 3.1, 14, "#ffe0b8", 0.06)
+    # two low panes that slide aside
     for q in (-1, 1):
-        for x in (2.9, 4.6, 6.4):
-            glow((q * x, -0.5, 4.1), (q * x, 0.0, 6.5), 0.5, 32, "#ffe3bf")
-    sun((-0.8, -0.7, 0.35), 1.6, "#ffd2a0", 2.0)
-    heaven("#4a6bb8", "#f8d6bd", 0.95, 0.0, 0.5, "#f3b9ae")
+        box((q * 1.8, 0, 0.6), (0.12, 0.5, 1.2), steel, 0.03)
+        c = q * 0.85
+        box((c, 0, 0.6), (1.68, 0.02, 1.06), clear, 0.01)
+        box((c, 0, 1.11), (1.69, 0.035, 0.03), steel, 0.01)
+
+    # the plaza: jets of water in their basin, the kiosk, benches under trees
+    box((-0.55, 7.2, 0.0), (3.6, 4.4, 0.03), mat("basin", "#4c5a63", 0.12, coat=1), 0.01)
+    jet = pane(tint="#ffffff", shine=0.45, rough=0.25)
+    foam = mat("foam", "#ffffff", 0.4, emit=("#ffffff", 0.25))
+    pick = random.Random(3)
+    for k in range(5):
+        for n in range(4):
+            x, y, tall = -1.95 + k * 0.7, 5.6 + n * 1.1, pick.uniform(0.75, 1.3)
+            lathe([(0.035, 0), (0.045, tall * 0.6), (0.075, tall * 0.92), (0, tall)], (x, y, 0), jet, 12)
+            lathe([(0.02, tall * 0.5), (0.05, tall * 0.9), (0, tall * 1.02)], (x, y, 0), foam, 10)
+            lathe([(0.16, 0.02), (0, 0.05)], (x, y, 0), foam, 16)
+    with placed((2.5, 13.0, 0), -14):
+        box((0, 0, 0.55), (1.9, 1.5, 1.1), pink, 0.05)
+        for q in (-1, 1):
+            box((q * 0.88, 0, 1.6), (0.12, 1.4, 1.1), pink, 0.02)
+        box((0, 0.66, 1.6), (1.8, 0.1, 1.1), blush, 0.01)
+        box((0, -0.8, 1.12), (2.0, 0.4, 0.06), blush, 0.02)
+        box((0, 0, 2.45), (2.0, 1.6, 0.6), pink, 0.05)
+        awning(0, 1.9, 2.2, -0.78, pink, blush, 0.7, 0.28)
+        glow((0, 0, 2.1), (0, 0, 1), 0.8, 22, "#ffe2bc")
+        prop("kit-kitchen-coffee-machine", (0.42, 0.1, 1.12), 0, 0.42)
+        prop("kit-kitchen-dish-rack", (-0.35, 0.1, 1.12), 0, 0.22)
+        person("server", "idle", (0.0, 0.34, 0.42), 0)
+    for x, y, tall, seed in ((-3.3, 11.5, 4.8, 1), (5.2, 17, 5.4, 2), (-4.6, 18, 5.8, 3), (0.2, 20.5, 5.2, 4)):
+        box((x, y, 0.2), (1.3, 1.3, 0.4), stone, 0.04)
+        tree(x, y, tall, leaf, seed)
+    prop("kit-street-bench-iron", (-1.9, 11.8, 0), 25)
+
+    # the shops across it, and the town over their roofs
+    back = 27.0
+    for level, base in ((0, 0.0), (1, 4.2)):
+        for k in range(10):
+            x = -20.25 + k * 4.5
+            tone = ("#f3e2c6", "#d5e6dd", "#f2d3c2", "#dbe0ec")[(k + level) % 4]
+            front = ("#5f8f8c", "#e08a5a", "#4c5f73", "#d8cdbb")[(k * 3 + level) % 4]
+            box((x, back + 2.2, base + 1.7), (4.5, 0.1, 3.4), mat("shop", tone, 0.9, emit=("#ffe6c4", 0.45)), 0)
+            box((x, back, base + 3.15), (4.5, 0.3, 0.8), mat("fascia", front, 0.6), 0.02)
+            box((x - 2.25, back, base + 1.7), (0.24, 0.4, 3.4), stone, 0.02)
+            box((x, back, base + 1.5), (0.06, 0.1, 2.6), steel, 0)
+            sheet(x - 2.1, x + 2.1, base + 0.05, base + 2.8, back, glass)
+        box((0, back - 0.9, base + 3.9), (46, 2.6, 0.5), stone, 0.03)
+    sheet(-22, 22, 4.2, 5.2, back - 2.1, clear)
+    box((0, back - 2.1, 5.22), (44, 0.06, 0.05), steel, 0.01)
+    goods = ("kit-luxe-clothes-rail", "ph-wooden-display-shelves-01", "rm-armchair-boucle", "kit-luxe-bag-shelf")
+    for k, thing in enumerate(goods):
+        prop(thing, (-3.4 + k * 2.3, back + 1.2, 0), 0, 1.6)
+    for x, y, wide, tall, wall in (
+        (-15, 60, 12, 26, "#c9ced3"),
+        (0, 70, 14, 19, "#dcd6ca"),
+        (15, 62, 12, 30, "#bfc9d2"),
+        (6, 110, 13, 46, "#cfd8e0"),
+    ):
+        tower(x, y, wide, tall, wall)
+    person("influencer", "walk", (1.5, 6.2), 170)
+    person("techbro", "idle", (1.55, 11.2), 170)
+    person("student", "walk", (0.1, 11.0), 100)
+    person("rider", "walk", (-0.4, 19), 0)
+    sheen(((-6, 1.4), (-3, 0.6), (4, 1.2), (8, 1.8)), power=0.5)
+    day(0.8, 3.3, (-0.8, -0.7, 0.9))
+
+
+def fairlight_square():
+    """A white stone arch strung with lamps at the golden hour, the fountain and the bandstand behind."""
+    look(14.0, -1.7)
+    opening(2.6, 1.15, 2, "swing")
+    stone = mat("stone", "#f0e8d8", 0.7, noise=22, bump=0.18)
+    shade = mat("shade", "#cfc4b0", 0.8, noise=22, bump=0.18)
+    iron = mat("iron", "#2a3733", 0.4, 0.3, coat=0.3)
+    gold = mat("gold", "#d8a23e", 0.3, 0.9)
+    slab, joint = mat("slab", "#dccfb8", 0.7, noise=24, bump=0.12), mat("joint", "#a2947d", 0.9)
+    grass = mat("grass", "#86aa58", 0.9, noise=40, bump=0.6)
+    leaf = mat("crown", "#7da652", 0.55)
+    red, cream = mat("red", "#b9503c", 0.6), mat("cream", "#f4ead6", 0.7)
+    flags(-10, 10, -4.6, 0, slab, joint, 0.9, 0.9)
+    kerb(-4.6, stone, mat("road", "#4a4c50", 0.75, noise=160, bump=0.4))
+    box((0, 24, -0.07), (70, 48, 0.1), grass, 0)
+    flags(-1.6, 1.6, 0, 8, slab, joint, 0.9, 0.9)
+    lathe([(0, 0.0), (5.2, 0.0), (5.2, -0.05)], (0, 12.0, 0.004), slab, 64)
+
+    # the arch: one wall with a round head cut out of it, piers, a cornice
+    outer = [(-2.0, 0), (2.0, 0), (2.0, 4.95), (-2.0, 4.95)]
+    cutout(outer, (0, 0.3, 0), 0.6, stone, holes=(archway(1.34, 2.3, -0.01),))
+    for q in (-1, 1):
+        box((q * 1.7, 0.0, 1.15), (0.5, 0.12, 2.3), stone, 0.03)
+        box((q * 1.7, 0.02, 0.2), (0.66, 0.22, 0.4), shade, 0.03)
+        box((q * 1.7, 0.0, 2.32), (0.64, 0.2, 0.14), shade, 0.03)
+    ring = [(1.42 * math.cos(math.pi * k / 40), -0.03, 2.3 + 1.42 * math.sin(math.pi * k / 40)) for k in range(41)]
+    rod(ring, 0.055, shade)
+    for z, wide, tall in ((3.87, 4.1, 0.1), (4.95, 4.4, 0.16), (5.08, 4.2, 0.12)):
+        box((0, 0.22, z), (wide, 0.86, tall), shade if tall > 0.11 else stone, 0.03)
+    for q in (-1, 1):
+        lathe([(0, 0.62), (0.05, 0.56), (0.17, 0.4), (0.2, 0.28), (0.12, 0.12), (0.16, 0.06), (0.16, 0), (0, 0)], (q * 1.8, 0.25, 5.14), stone)
+    ink = mat("cut", "#6b5a40", 0.8)
+    lettering("FAIRLIGHT", (0, -0.005, 4.64), 3.2, ink, font="smallcaps", depth=0.008)
+    lettering("SQUARE", (0, -0.005, 4.2), 1.35, ink, font="smallcaps", depth=0.008)
+    warm = mat("bulb", "#ffffff", emit=("#ffd18a", 16))
+    for k in range(1, 24):
+        a = math.pi * k / 24
+        lathe([(0, 0.03), (0.032, 0), (0, -0.03)], (1.55 * math.cos(a), -0.07, 2.3 + 1.55 * math.sin(a)), warm, 12)
+    iron_leaves(iron, gold, 0.13, (0.1, 0.8))
+    for q in (-1, 1):
+        for k in range(26):
+            x = q * (2.15 + k * 0.24)
+            lathe([(0.013, 0.3), (0.013, 1.25), (0.03, 1.3), (0, 1.42)], (x, 0.3, 0), iron, 8)
+        for z in (0.4, 1.15):
+            box((q * 5.2, 0.3, z), (6.2, 0.03, 0.04), iron, 0.004)
+        box((q * 5.2, 0.3, 0.14), (6.4, 0.3, 0.28), stone, 0.03)
+        leaves((q * 5.2, 0.95, 0), (6.2, 0.7, 0.95), leaf, seed=14 + q)
+        lamp_post(q * 2.9, 4.2, 3.0, iron, power=9)
+        prop("kit-street-bench-iron", (q * 1.95, 6.6, 0), -90 * q)
+
+    # the fountain, the bandstand, the square's own houses
+    water = pane(tint="#dff4fb", shine=0.5, rough=0.12)
+    lathe([(0, 0.05), (1.6, 0.05), (1.6, 0.5), (1.8, 0.5), (1.85, 0.4), (1.85, 0)], (0, 11.0, 0), stone, 48)
+    lathe([(0, 0.42), (1.6, 0.42)], (0, 11.0, 0), mat("pool", "#6fb7cf", 0.06, coat=1), 48)
+    lathe([(0.25, 0), (0.16, 0.8), (0.2, 1.0), (0.85, 1.22), (0.88, 1.3), (0.2, 1.2), (0.12, 1.7), (0.42, 1.86), (0.44, 1.92), (0, 1.88)], (0, 11.0, 0), stone, 48)
+    for r0, r1, z0, z1 in ((0.88, 1.15, 1.3, 0.44), (0.43, 0.62, 1.9, 1.28)):
+        lathe([(r0, z0), ((r0 + r1) / 2 + 0.04, z0 - 0.06), (r1, z1)], (0, 11.0, 0), water, 40)
+    lathe([(0.02, 1.9), (0.05, 2.35), (0, 2.5)], (0, 11.0, 0), water, 12)
+    with placed((3.4, 17.5, 0)):
+        lathe([(0, 0.6), (2.5, 0.6), (2.5, 0)], (0, 0, 0), stone, 8)
+        for k in range(8):
+            a = math.tau * (k + 0.5) / 8
+            lathe([(0.07, 0.6), (0.06, 3.0)], (2.2 * math.cos(a), 2.2 * math.sin(a), 0), cream)
+        lathe([(2.75, 3.0), (2.7, 3.15), (0.4, 4.5), (0.2, 4.9), (0, 5.3)], (0, 0, 0), red, 8)
+        lathe([(0, 3.02), (2.7, 3.02)], (0, 0, 0), cream, 8)
+        glow((0, 0, 2.9), (0, 0, 0.6), 1.2, 160, "#ffd9a0")
+    walls = [brickwork("#b8674a", "#a65a3f"), brickwork("#d6bd95", "#c5aa80"), mat("rose", "#d8a08c", 0.85)]
+    houses(30, walls, [(cream, red)], None, 8, 5.4, 11.0, -29.7, 11)
+    for x, y, tall, seed in ((-3.6, 9.5, 5.0, 1), (-5.5, 16, 6.2, 2), (6.8, 12, 5.6, 3), (-2.4, 22, 6.0, 4), (1.4, 24, 5.6, 5)):
+        tree(x, y, tall, leaf, seed)
+    for y in (5.0, 9.0):
+        bulbs([(-2.9, y, 3.3), (2.9, y, 3.3)], 0.5, 0.36)
+    person("musician", "idle", (2.6, 16.2, 0.6), 0, tall=1.09)
+    person("influencer", "walk", (0.7, 5.0), 170)
+    person("landlord", "idle", (-0.75, 6.4), 20)
+    person("student", "walk", (0.3, 8.0), 10)
+    sun((-0.95, -0.75, 0.55), 4.6, "#ffcd8e", 1.2)
+    heaven("#5a86c4", "#ffdcae", 0.8, 0.0, 0.5, "#ffe9d0")
+
+
+def the_green():
+    """The park's tall iron gates between brick piers, a painted board over them, lawns and the lake behind."""
+    look(13.0, -1.5, 10.0)
+    opening(2.7, 2.35, 2, "swing")
+    iron = mat("iron", "#20302a", 0.4, 0.3, coat=0.3)
+    gold = mat("gold", "#d8a23e", 0.3, 0.9)
+    board = mat("board", "#2c5a3f", 0.4, coat=0.4)
+    cream = mat("cream", "#f6eed9", 0.6, emit=("#f6eed9", 0.25))
+    stone = mat("cap", "#ddd3c0", 0.8, noise=22, bump=0.2)
+    slab, joint = mat("slab", "#cdbfa5", 0.8, noise=30, bump=0.2), mat("joint", "#94866e", 0.9)
+    grass = mat("grass", "#7fae55", 0.9, noise=36, bump=0.7)
+    leaf, deep = mat("crown", "#6f9f4c", 0.55), mat("crown deep", "#4f8246", 0.55)
+    tones = [mat(f"brick{k}", c, 0.85, noise=120, bump=0.25) for k, c in enumerate(("#a5573f", "#944a35", "#b3684d"))]
+    mortar = mat("mortar", "#cbbca6", 0.95)
+    flags(-9, 9, -3.6, 0, slab, joint, 0.9, 0.6)
+    kerb(-3.6, stone, mat("road", "#46494d", 0.75, noise=160, bump=0.4))
+    box((0, 40, -0.07), (120, 80, 0.1), grass, 0)
+    path = [(0, 0), (0.0, 5), (-0.7, 10), (-2.6, 16), (-3.0, 22)]
+    for k in range(len(path) - 1):
+        (x0, y0), (x1, y1) = path[k], path[k + 1]
+        turn = math.atan2(x0 - x1, y1 - y0)
+        box(((x0 + x1) / 2, (y0 + y1) / 2, -0.015 + k * 0.001), (2.3, math.hypot(x1 - x0, y1 - y0) + 0.7, 0.03), slab, 0.01, (0, 0, turn))
+    for q in (-1, 1):
+        x = q * 1.62
+        bricks(x - 0.27, x + 0.27, 0, 2.75, -0.12, tones, mortar, seed=3 + q)
+        box((x, 0.16, 1.37), (0.53, 0.5, 2.74), mortar, 0)
+        box((x, 0.12, 2.8), (0.72, 0.72, 0.1), stone, 0.02)
+        lathe([(0, 0.4), (0.12, 0.36), (0.18, 0.24), (0.16, 0.1), (0.08, 0.04), (0.13, 0)], (x, 0.12, 2.85), stone)
+        a, b = sorted((q * 1.89, q * 7))
+        bricks(a, b, 0, 0.5, 0.0, tones, mortar, seed=7 + q)
+        box(((a + b) / 2, 0.12, 0.54), (b - a, 0.34, 0.08), stone, 0.02)
+        for k in range(36):
+            at = q * (1.98 + k * 0.14)
+            lathe([(0.012, 0.58), (0.012, 1.75), (0.028, 1.8), (0, 1.94)], (at, 0.12, 0), iron, 8)
+        for z in (0.75, 1.62):
+            box(((a + b) / 2, 0.12, z), (b - a, 0.03, 0.04), iron, 0.004)
+        leaves((q * 4.5, 0.85, 0), (5.0, 0.9, 1.45), deep, seed=12 + q)
+    # an iron bow from pier to pier, the park's board hung in it
+    bow = [(x / 10, 0.1, 2.92 + 1.05 * math.sqrt(max(0, 1 - (x / 13.4) ** 2))) for x in range(-13, 14)]
+    rod(bow, 0.03, iron)
+    rod([(x, y, z - 0.13) for x, y, z in bow], 0.018, iron)
+    box((0, 0.06, 3.1), (2.62, 0.08, 0.68), board, 0.03)
+    for z in (2.81, 3.39):
+        box((0, 0.012, z), (2.5, 0.01, 0.02), gold, 0)
+    lettering("THE GREEN", (0, 0.012, 3.1), 2.3, cream, font="didone", depth=0.01)
+    lathe([(0, 0.3), (0.05, 0.2), (0.09, 0.1), (0, 0)], (0, 0.1, 3.99), gold)
+    iron_leaves(iron, gold, 0.12, (0.12, 0.95, 1.1, 2.05))
+    # the lake, the pavilion with its green roof, trees to the skyline
+    lake = [(3.4 + 5.2 * math.cos(a) + 0.7 * math.sin(3 * a), 17 + 5.0 * math.sin(a)) for a in (math.tau * k / 48 for k in range(48))]
+    me = bpy.data.meshes.new("lake")
+    me.from_pydata([(x, y, -0.012) for x, y in lake], [], [range(48)])
+    me.materials.append(mat("lake", "#6aa9c9", 0.05, coat=1))
+    link(bpy.data.objects.new("lake", me))
+    rod([(x, y, -0.01) for x, y in [*lake, lake[0]]], 0.07, stone)
+    wood, roof = mat("pavilion", "#f1e6cc", 0.7), mat("roof", "#4c7a5e", 0.6)
+    gabled((-4.6, 24, 0), 6.4, 4.0, 2.7, 1.7, wood, roof, 0, 0.5, mat("trim", "#fbf6ea", 0.5))
+    panes = mat("panes", "#ffe7be", 0.3, emit=("#ffe0ae", 0.7))
+    for x in (-6.6, -5.3, -3.9, -2.6):
+        box((x, 23.97, 1.35), (0.95, 0.08, 1.7), panes, 0.01)
+        box((x, 23.9, 1.35), (0.05, 0.06, 1.7), wood, 0)
+    for x in (-7.6, -6.1, -4.6, -3.1, -1.6):
+        lathe([(0.07, 0), (0.06, 2.5)], (x, 22.6, 0), wood)
+    box((-4.6, 23.2, 2.55), (6.8, 1.8, 0.1), roof, 0.02, (0.14, 0, 0))
+    trees = ((-3.0, 8.5, 5.4, 1), (3.3, 9.0, 5.8, 2), (-5.8, 14, 6.4, 3), (7.6, 13, 6.2, 4), (1.6, 26, 6.6, 5), (5.5, 27, 7.2, 6), (9.5, 25, 7.0, 7), (-9.5, 22, 7.2, 8), (0, 33, 7.4, 9))
+    for x, y, tall, seed in trees:
+        tree(x, y, tall, leaf if seed % 2 else deep, seed)
+    for k in range(16):
+        if abs(k - 7.5) > 1.6:
+            tree(-30 + k * 4, 44 + k % 3 * 3, 7.4 + k % 4 * 0.5, leaf if k % 2 else deep, 30 + k)
+    for x, y, wide, tall in ((-14, 120, 12, 38), (3, 140, 13, 54), (15, 125, 12, 42), (-3, 170, 12, 60)):
+        tower(x, y, wide, tall)
+    prop("kit-street-bench-iron", (1.75, 7.2, 0), -70)
+    prop("ph-street-lamp-01", (-1.6, 5.4, 0), 0, 3.1)
+    person("rider", "walk", (0.55, 4.6), 165)
+    person("techbro", "idle", (-0.6, 9.2), 15)
+    person("bosslady", "walk", (0.7, 11.5), 80)
+    day(0.95, 4.2, (-0.6, -0.8, 0.85))
+
+
+def fern_close():
+    """A lane in the leaves: a five-bar gate, its name cut in the stone beside it, gables behind."""
+    look(13.0, -1.5, 10.0)
+    opening(2.05, 1.18, 1, "swing", -0.62)
+    wood = mat("wood", "#c9ab7d", 0.75, noise=26, bump=0.35)
+    iron = mat("iron", "#2c3233", 0.4, 0.4)
+    stone = mat("stone", "#d9cfbd", 0.85, noise=16, bump=0.45)
+    ink = mat("cut", "#4d473c", 0.85)
+    grass = mat("grass", "#7fae55", 0.9, noise=36, bump=0.7)
+    leaf, deep = mat("crown", "#6f9f4c", 0.55), mat("crown deep", "#4f8246", 0.55)
+    lane = mat("lane", "#8f8a80", 0.85, noise=130, bump=0.4)
+    render, brick = mat("render", "#f1ece0", 0.8, noise=60, bump=0.08), brickwork("#6a5a50", "#5b4d45", "#8d8176")
+    slate = mat("slate", "#3c4349", 0.6, noise=20, bump=0.2)
+    larch = mat("larch", "#c08a55", tex="oak-warm", tile=1.4, bump=0.2)
+    dark = mat("frames", "#2a2f33", 0.4)
+    panes = mat("panes", "#ffe4b8", 0.3, emit=("#ffdca6", 0.55))
+    box((0, 40, -0.08), (120, 100, 0.1), grass, 0)
+    box((-0.62, 20, -0.03), (2.9, 54, 0.04), lane, 0)
+    for q in (-1, 1):
+        box((-0.62 + q * 1.52, 20, -0.01), (0.14, 54, 0.08), stone, 0.02)
+    turf = mat("turf", "#79a94f", 0.7)
+    for x0, x1 in ((-7.5, -2.25), (1.0, 7.5)):
+        leaves(((x0 + x1) / 2, -2.6, -0.05), (x1 - x0, 5.2, 0.1), turf, 26000, 0.045, 40)
+    # the gate and its posts
+    for x in (-1.78, 0.54):
+        box((x, 0, 0.75), (0.24, 0.24, 1.5), wood, 0.03)
+        lathe([(0.17, 0), (0.0, 0.13)], (x, 0, 1.5), wood, 4, (0, 0, math.pi / 4))
+    width, height, _, _, at = view.door
+    for z in (0.16, 0.38, 0.6, 0.83, 1.09):
+        box((at, 0, z), (width - 0.03, 0.05, 0.1), wood, 0.01)
+    for x in (at - width / 2 + 0.06, at + width / 2 - 0.06, at):
+        box((x, -0.012, height / 2 + 0.02), (0.1, 0.07, height - 0.05), wood, 0.012)
+    long = math.hypot(width / 2 - 0.1, 0.9)
+    for q in (-1, 1):
+        box((at + q * width / 4, 0.02, 0.62), (long, 0.04, 0.085), wood, 0.008, (0, q * 0.75, 0))
+    box((at + width / 2 - 0.12, -0.06, 1.09), (0.18, 0.03, 0.05), iron, 0.01)
+    # the stone with the name
+    points = [(-0.52, 0), (0.52, 0), (0.55, 1.35), (0.46, 1.72), (0.2, 1.86), (-0.2, 1.84), (-0.48, 1.7), (-0.54, 1.3)]
+    cutout(points, (1.18, 0.02, 0), 0.22, stone, 0.03)
+    lettering("FERN", (1.18, -0.123, 1.32), 0.8, ink, font="carved", depth=0.006)
+    lettering("CLOSE", (1.18, -0.123, 0.95), 0.84, ink, font="carved", depth=0.006)
+    for x0, x1, seed in ((-7.4, -1.95, 1), (1.85, 7.4, 2)):
+        leaves(((x0 + x1) / 2, 0.45, 0), (x1 - x0, 0.95, 1.5), deep, seed=seed)
+    fern = mat("fern", "#6fa04a", 0.55)
+    pick = random.Random(6)
+    for x in (0.78, 1.0, 1.55, 1.75, -2.05, -2.5, 2.3, 2.9, -3.2):
+        for _ in range(11):
+            a, far = pick.uniform(0, math.tau), pick.uniform(0.22, 0.42)
+            tip = (x + math.cos(a) * far, -0.3 + math.sin(a) * far, pick.uniform(0.12, 0.34))
+            rod([(x, -0.3, 0), (x + math.cos(a) * far * 0.45, -0.3 + math.sin(a) * far * 0.45, 0.32), tip], 0.016, fern, True)
+    # the houses of the close
+    for x, y, wide, turn, wall in ((-5.6, 15, 6.4, 24, render), (5.2, 17, 6.6, -22, render), (-5.2, 27, 6.4, 18, brick), (4.6, 30, 6.4, -14, brick), (-0.4, 42, 8.0, 0, render)):
+        gabled((x, y, 0), wide, 7.5, 4.6, 2.6, wall, slate, turn, 0.35, dark)
+        with placed((x, y, 0), turn):
+            box((0, -0.03, 1.35), (wide - 0.1, 0.1, 2.7), larch if wall is render else render, 0.01)
+            box((wide * 0.22, -0.1, 1.25), (1.0, 0.08, 2.2), dark, 0.02)
+            for c, z, w, h in ((-wide * 0.2, 1.5, 1.9, 1.3), (-wide * 0.2, 3.7, 1.3, 1.2), (wide * 0.2, 3.7, 1.3, 1.2), (0, 5.4, 0.9, 0.9)):
+                box((c, -0.1, z), (w + 0.14, 0.08, h + 0.14), dark, 0.01)
+                box((c, -0.13, z), (w, 0.06, h), panes, 0)
+                box((c, -0.17, z), (0.05, 0.03, h), dark, 0)
+    trees = ((-3.6, 8.5, 5.6, 1), (3.0, 9.5, 5.4, 2), (-7.6, 10, 6.4, 3), (7.8, 11, 6.6, 4), (2.6, 23, 6.0, 5), (-2.9, 21, 5.8, 6), (-9, 33, 8, 7), (9, 35, 8, 8), (4, 50, 8.6, 9), (-5, 51, 8.6, 10))
+    for x, y, tall, seed in trees:
+        tree(x, y, tall, leaf if seed % 2 else deep, seed)
+    prop("ph-street-lamp-01", (1.25, 7.0, 0), 0, 3.4)
+    prop("hero-car", (1.9, 13.5, 0), 6)
+    person("student", "walk", (-0.9, 6.0), 8)
+    person("influencer", "walk", (-0.2, 12.0), 170)
+    day(0.95, 4.2, (-0.7, -0.75, 0.8), warm="#ffe3b6")

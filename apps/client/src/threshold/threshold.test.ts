@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   AIRPORT,
+  ENTRANCES,
   GROUND_FLOOR,
   HOME_BUILDING,
   HOME_FLOOR,
@@ -16,6 +17,7 @@ import {
   isHomePlace,
   thresholdOf,
   thresholdPicture,
+  type Entrance,
   type ThresholdId,
 } from '@roomate/content';
 
@@ -51,22 +53,26 @@ describe('the doors a wait stands behind', () => {
     expect(thresholdOf('nowhere/at/all')).toBe('shopfront');
   });
 
-  it('never waits for a home, or for a room somebody sleeps in, at a shop', () => {
-    const doors = Object.entries(INTERIORS).map(([place, { objects }]) => ({
-      place,
-      door: thresholdOf(place),
-      /* A home that nobody has listed yet still has a bed in it. */
-      slept: objects.some(({ kind }) => kind !== 'planter-bed' && /(^|-)bed$/.test(kind)),
-    }));
-    const wrong = doors.filter(
-      ({ place, door, slept }) =>
-        door === 'shopfront' && place !== HOSPITAL && (slept || isHomePlace(place)),
-    );
-    expect(wrong.map(({ place }) => place)).toEqual([]);
-    expect(doors.filter(({ slept }) => slept).length).toBeGreaterThan(4);
-    expect(doors.filter(({ door }) => door === 'front')).toHaveLength(5);
-    expect(doors.filter(({ door }) => door === 'hotel')).toHaveLength(2);
-    /* 3B keeps its own door: its plate, its mat, their shoes. */
+  it('never takes him to a home, or a room somebody sleeps in, by a door with another name on it', () => {
+    /* A home that nobody has listed yet still has a bed in it. */
+    const slept = Object.entries(INTERIORS)
+      .filter(
+        ([place, { objects }]) =>
+          place !== HOSPITAL &&
+          (isHomePlace(place) ||
+            objects.some(({ kind }) => kind !== 'planter-bed' && /(^|-)bed$/.test(kind))),
+      )
+      .map(([place]) => place);
+    const wrong = slept.filter((place) => {
+      const door = thresholdOf(place);
+      /* 3B keeps its own door: its plate, its mat, their shoes. It is nobody else's. */
+      if (door === 'home') return place !== HOME_UNIT;
+      const own = Object.entries<Entrance>(ENTRANCES).find(([id]) => id === door);
+      /* Its own way in, or one with no name on it. Which may still borrow is in `entrances.test.ts`. */
+      return own === undefined ? door !== 'front' && door !== 'hotel' : own[1].place !== place;
+    });
+    expect(wrong).toEqual([]);
+    expect(slept.length).toBeGreaterThan(4);
     expect(thresholdOf(HOME_UNIT)).toBe('home');
   });
 

@@ -6,9 +6,9 @@ export const SHOPS_ENTRANCES = {
   /** Nobody's name on it: what a shop, a club or a showroom borrows until its own is drawn. */
   shopfront: {
     place: null,
-    opening: { x: 0.3812, y: 0.2812, width: 0.2375, height: 0.5208 },
-    leaves: 2,
+    opening: { x: 0.3948, y: 0.4855, width: 0.0852, height: 0.3188 },
+    leaves: 1,
     opens: 'swing',
-    ground: '#5d6a66',
+    ground: '#a08f76',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

@@ -10,7 +10,7 @@
  * a side one. Every row in it clears 44px.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
@@ -114,7 +114,9 @@ export function Phone({ onWalkTo }: PhoneProps): React.JSX.Element | null {
   /* The phone's own OS look, while it is out. */
   useActivityTheme('phone', open);
   const panel = useDismissable(open, hide);
-  const { mounted, state } = usePresence(open, motionMs('--motion-exit'));
+  /* Asked of the page only as it opens or closes: every message drew it again, and asked again. */
+  const exitMs = useMemo(() => motionMs('--motion-exit'), [open]);
+  const { mounted, state } = usePresence(open, exitMs);
   const inset = useKeyboardInset(open);
   useCastReplies();
   useArrivalNotice();

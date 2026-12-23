@@ -198,7 +198,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
     say(2.52, 'F3-35'),
   ),
   business: heard([bed('train-cabin', -16), at(0.5, 'glass', -12), at(1.7, 'cart', -18)]),
-  belted: heard([bed('train-cabin', -18)], say(0.4, 'F3-25')),
+  belted: heard([bed('train-cabin', -18)], say(0.46, 'F3-25')),
   'coast-above': heard([bed('tone-waves', -10), bed('wind-light', -18), at(0.4, 'gulls', -16)]),
   tram: heard([bed('tone-waves', -14), at(0, 'tram-pass', -12)]),
   beach: heard([bed('tone-waves', -10), at(3.9, 'gulls', -18)], say(0.2, 'F4-32')),

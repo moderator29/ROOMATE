@@ -85,7 +85,7 @@ const cuts = process.argv.includes('--drawn')
 const FILM: FilmEdit = { ...EDIT, cuts, music: musicFor(cuts, EDIT.end.seconds) };
 const { list, end } = pieces(FILM);
 const total = end + Math.round(FILM.end.seconds * FPS);
-const over: Over[] = list.flatMap((piece) => {
+const written: Over[] = list.flatMap((piece) => {
   const start = piece.at / FPS;
   return [
     ...onFilm(piece, piece.shot.captions ?? []).map((p) => ({ ...p, fade: CAPTION_FADE })),
@@ -96,6 +96,14 @@ const over: Over[] = list.flatMap((piece) => {
       fade: TITLE_FADE,
     })),
   ];
+});
+
+/** The words of one line go as the next one's come: never two of them in one place. */
+const lines = written.filter(({ what }) => 'who' in what).sort((a, b) => a.t - b.t);
+const over: readonly Over[] = written.map((one) => {
+  const next = lines[lines.indexOf(one) + 1];
+  if (!lines.includes(one) || next === undefined || next.t >= one.until) return one;
+  return { ...one, until: next.t };
 });
 
 /** Frames `from` to `to` of a take, in its own grade. */

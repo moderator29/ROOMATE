@@ -11,6 +11,7 @@
  */
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { usePlayerIn } from './playerFirst.ts';
 
 /**
@@ -29,9 +30,11 @@ export function useArriveLate(late: boolean, afterSeconds: number): boolean {
   /* In the game a player is always coming, so the wait lasts until their model is in. */
   const inGame = useContext(DressLate);
   const playerIn = usePlayerIn(late && inGame);
+  /* Nor does anything come in behind a scene while they talk. */
+  const staging = useShowcase((s) => s.run !== null) && inGame;
   const [here, setHere] = useState(!late);
   useEffect(() => {
-    if (here || !playerIn) return;
+    if (here || !playerIn || staging) return;
     let timer = 0;
     const wait = (): void => {
       timer = window.setTimeout(() => setHere(true), afterSeconds * 1000);
@@ -46,6 +49,6 @@ export function useArriveLate(late: boolean, afterSeconds: number): boolean {
       else window.clearTimeout(ask);
       window.clearTimeout(timer);
     };
-  }, [here, playerIn, afterSeconds]);
+  }, [here, playerIn, staging, afterSeconds]);
   return here;
 }

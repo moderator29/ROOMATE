@@ -1037,7 +1037,8 @@ export function FlatGame({
             {showcaseOn ? null : <DevicePanel game={game} />}
             {/* The object's own voice, under the interface's. */}
             <VerbSounds />
-            <WorldTagLayer game={game} />
+            {/* Nothing in the room is his to use while it is a scene. */}
+            {showcaseOn ? null : <WorldTagLayer game={game} />}
             {/* How the room feels about what was just said or done, over the
               heads it happened to. `hud/ReactionLayer.tsx` says why. */}
             <ReactionLayer focusRef={focus} />

@@ -59,7 +59,8 @@ function plays(scene: DirectedScene): void {
   });
   scene.camera.forEach((key, i) => {
     expect(key.t).toBeGreaterThanOrEqual(scene.camera[i - 1]?.t ?? 0);
-    expect(key.cut).toBe(true);
+    /* It creeps in on the first picture. Every other one is a cut. */
+    expect(key.cut, String(key.t)).toBe(i !== 1 || scene.id !== 'breakfast');
   });
 }
 
@@ -225,7 +226,7 @@ describe('the table it is played on', () => {
     const cleared = clearedForBreakfast(FLAT_3B.objects);
     const gone = FLAT_3B.objects.filter((one) => !cleared.includes(one));
     expect(gone.length).toBeGreaterThan(2);
-    expect(gone.length).toBeLessThan(10);
+    expect(gone.length).toBeLessThan(11);
     for (const one of gone) {
       const hung = one.z > TABLE.z + 1.4 && (one.elevation ?? 0) > 1;
       const kinds = ['laptop', 'mug', 'bowl', 'books', 'standing-fan', 'chair'];

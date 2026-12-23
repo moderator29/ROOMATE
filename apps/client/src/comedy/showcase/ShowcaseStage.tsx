@@ -25,7 +25,6 @@ import { cutaway } from '../../scene/props/materials.ts';
 import { wallFadeUniforms } from '../../scene/camera/wallFade.ts';
 import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { stageCast } from '../directed/stager.ts';
-import { markPlayerModelReady } from '../../perf/playerFirst.ts';
 import { placeComing, roomInSight } from '../../perf/worldLoad.ts';
 import { simHeldNow } from '../../state/pause.ts';
 import { useShowcase, type ShowcaseEnding, type ShowcaseRun } from './useShowcase.ts';
@@ -150,10 +149,7 @@ function CastComing(): null {
     };
   }, []);
   useFrame(() => {
-    if (!sceneClock.ready) return;
-    here.current?.();
-    /* One of them is the player: he is in, and the home's dressing may be sent for. */
-    markPlayerModelReady();
+    if (sceneClock.ready) here.current?.();
   });
   return null;
 }

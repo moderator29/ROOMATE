@@ -58,6 +58,7 @@ export const MALL: readonly ActedShot[] = [
       );
       return {
         station: t,
+        alone: true,
         light: { fill: 3 },
         cam: glide(
           { pos: [-6.7, 6.5, 0.75], look: [-10, 6.0, -1.15], fov: 46 },

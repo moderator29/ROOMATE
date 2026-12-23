@@ -2171,13 +2171,6 @@ export const SEATING = {
   /** Handicaps: a chair at the table beats a sofa, and a sofa any other chair, unless far nearer. */
   loungeM: 10,
   otherM: 20,
-  /**
-   * Things with a screen on their front, how far to the side of straight ahead
-   * of it a seat may be, and how far before it a job is done on his feet.
-   */
-  screens: ['laptop', 'tv'] as readonly ObjectKind[],
-  screenWithinDeg: 65,
-  standBeforeM: 0.7,
   /** What is looked at from a seat, and how far off square it may be. */
   watched: ['tv'] as readonly ObjectKind[],
   watchWithinDeg: 60,

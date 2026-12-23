@@ -508,7 +508,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       depth: 0.24,
       height: 0.02,
       elevation: MOUNT.coffeeTable,
-      rotation: 90,
+      rotation: 270,
       solid: false,
     },
     {

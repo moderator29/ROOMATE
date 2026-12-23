@@ -10,7 +10,6 @@ import {
   INCIDENTAL_KINDS,
   INTERACT,
   REFUSAL,
-  SEATING,
   SEAT_COPY,
   WORLD_TAGS,
   type InteriorDef,
@@ -135,11 +134,7 @@ export function interactSpot(object: InteriorObjectDef): {
   readonly x: number;
   readonly z: number;
 } {
-  if (object.interactAt !== undefined) return object.interactAt;
-  /* A laptop is used from its front, on his feet as in a chair: never from behind the lid. */
-  const before = SEATING.screens.includes(object.kind) ? SEATING.standBeforeM : 0;
-  const turn = (object.rotation * Math.PI) / 180;
-  return { x: object.x + Math.sin(turn) * before, z: object.z + Math.cos(turn) * before };
+  return object.interactAt ?? { x: object.x, z: object.z };
 }
 
 export function distanceToObject(

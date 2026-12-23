@@ -110,16 +110,6 @@ function turnedFrom(frame: RestFrame, thing: InteriorObjectDef): number {
   return Math.abs(Math.atan2(Math.sin(towards - frame.facing), Math.cos(towards - frame.facing)));
 }
 
-/** Whether somebody with his head here sees the front of a screen, not its back. */
-export function seesScreen(
-  thing: InteriorObjectDef,
-  head: { readonly x: number; readonly z: number },
-): boolean {
-  if (!SEATING.screens.includes(thing.kind)) return true;
-  const off = Math.atan2(head.x - thing.x, head.z - thing.z) - thing.rotation * DEG;
-  return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) <= SEATING.screenWithinDeg * DEG;
-}
-
 /**
  * How good a seat is for this job, least first, or null where it will not do.
  * Pulled up to the very table it is done at comes before anything; then the
@@ -131,7 +121,6 @@ function costOf(
   thing: InteriorObjectDef,
   base: InteriorObjectDef,
 ): number | null {
-  if (!seesScreen(thing, frame.head)) return null;
   const away = Math.hypot(frame.head.x - thing.x, frame.head.z - thing.z);
   if (atTable(frame, [base]).table !== undefined) return away;
   const lounge = SEATING.lounge.includes(seat.kind);

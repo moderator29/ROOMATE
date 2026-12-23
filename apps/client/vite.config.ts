@@ -4,6 +4,7 @@ import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } f
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sharedAs, siteAddress } from './src/site/copy/share.ts';
+import { GAME_CODE_LIST, gameCode } from './src/site/gameCode.ts';
 import { SITE_PAGES } from './src/site/siteRoute.ts';
 import { WORKTREE_META, worktreeId } from '../../tools/dev/worktree.ts';
 
@@ -127,6 +128,27 @@ function sharePages(): Plugin {
   };
 }
 
+/** Writes the list of files Play needs beside the page (`src/site/gameCode.ts`). */
+function gameCodeList(): Plugin {
+  return {
+    name: 'roomate-game-code-list',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const chunks = Object.values(bundle).flatMap((file) =>
+        file.type === 'chunk'
+          ? [{ ...file, css: [...(file.viteMetadata?.importedCss ?? [])] }]
+          : [],
+      );
+      this.emitFile({
+        type: 'asset',
+        fileName: GAME_CODE_LIST.slice(1),
+        source: JSON.stringify(gameCode(chunks)),
+      });
+    },
+  };
+}
+
 /**
  * The Asset Gallery's data, for the dev server only.
  *
@@ -199,7 +221,14 @@ function worktreeMeta(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), absoluteShareCard(), sharePages(), assetGalleryData(), worktreeMeta()],
+  plugins: [
+    react(),
+    absoluteShareCard(),
+    sharePages(),
+    gameCodeList(),
+    assetGalleryData(),
+    worktreeMeta(),
+  ],
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside

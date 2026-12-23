@@ -27,8 +27,9 @@ export function loadGame(route = window.location.hash.slice(1)): Promise<{
   return pending;
 }
 
-/** Starts the flat's own code on its way. A failure is the flat's to report. */
+/** Starts the flat's own code and its bodies on their way. A failure is the flat's to report. */
 function warmFlat(): void {
+  import('../app/askAhead.ts').then(({ askForBodies }) => askForBodies()).catch(() => undefined);
   import('../screens/FlatScreen.tsx').catch(() => undefined);
 }
 

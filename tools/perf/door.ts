@@ -12,10 +12,12 @@
  * the loading card they fell in, what the work was, and the files that came
  * last. `--fetched code` or `--fetched code,raccoon/` first has the files whose
  * names hold one of those words fetched and kept, as a page he came from could
- * have done while he read it (`code` is every script and style). Build it `--as-shipped` for the seconds, and without for the names of
- * what the work was. Draws are not made: a phone's own drawing comes on top of this.
+ * have done while he read it (`code` is every script and style). `--read 12` opens the landing
+ * instead, reads it for so long and counts from the press on Play; `--returning` has a flat saved.
+ * Build it `--as-shipped` for the seconds, and without for the names of what the work was. Draws are not made: a phone's own drawing comes on top of this.
  */
 
+import type { Page } from '@playwright/test';
 import { flag, has, launch, seedScript } from './browser.ts';
 import { spentBetween, type CpuProfile } from './frameProfile.ts';
 import { COUNTER } from './glCounter.ts';
@@ -72,6 +74,32 @@ function busySlices(profile: Profiled, zero: number, until: number): Float64Arra
   return busy;
 }
 
+/** Reads the landing for so many seconds, presses Play, and counts from the press. */
+async function fromTheLanding(
+  page: Page,
+  url: string,
+  seconds: number,
+  files: ReadonlyMap<string, File>,
+): Promise<void> {
+  await page.goto(url);
+  await page.waitForTimeout(seconds * 1000);
+  const came = [...files.values()].filter(({ to }) => to < Infinity);
+  const mb = (some: readonly File[]): string =>
+    (some.reduce((sum, { bytes }) => sum + bytes, 0) / 1e6).toFixed(2);
+  const early = mb(came);
+  const pressed = await page.evaluate<number>('performance.now()');
+  await page.click('a[href="/play#play"]');
+  await page.waitForFunction(OPEN, undefined, { timeout: 120_000, polling: 20 });
+  const until = await page.evaluate<number>('performance.now()');
+  const code = came.filter(({ name }) => /^assets\/[^/]+\.(js|css)$/.test(name));
+  console.log(
+    `the door stood open ${((until - pressed) / 1000).toFixed(2)} s after Play was pressed, ${String(seconds)} s into the landing`,
+  );
+  console.log(
+    `  by the press ${early} MB had come, ${mb(code)} MB of it code in ${String(code.length)} files; after it ${(Number(mb([...files.values()].filter(({ to }) => to < Infinity))) - Number(early)).toFixed(2)} MB`,
+  );
+}
+
 async function main(): Promise<void> {
   const served = await tripBuild(flag('keep'), has('only-build'));
   const browser = await launch();
@@ -122,6 +150,13 @@ async function main(): Promise<void> {
     await page.addInitScript(COUNTER);
     await page.addInitScript(STAGES);
     await page.addInitScript(seedScript('medium'));
+    if (has('returning'))
+      await page.addInitScript("localStorage.setItem('roomate.flat.v1', 'a flat')");
+    const reads = flag('read');
+    if (reads !== undefined) {
+      await fromTheLanding(page, served.url, Number(reads), files);
+      return;
+    }
     await cdp.send('Profiler.enable');
     await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
     await cdp.send('Performance.enable');

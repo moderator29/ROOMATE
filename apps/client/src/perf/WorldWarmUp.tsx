@@ -13,7 +13,8 @@
  *     and the rest are given up, to arrive as late models always have);
  *  2. the shaders are built, side by side where the browser can
  *     (`KHR_parallel_shader_compile`), with the page still alive;
- *  3. the textures are on the card, a few milliseconds' worth a frame;
+ *  3. the textures are on the card, a few milliseconds' worth a frame, most
+ *     of them while the files after them were still coming;
  *  4. every shader has been drawn with, a few to a draw (`firstUse.ts`);
  *  5. two frames have been drawn, whole.
  *
@@ -134,6 +135,7 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   const playerAt = useRef<number | null>(null);
   const filesBefore = useRef({ loaded: 0, total: 0 });
   const queue = useRef<Texture[]>([]);
+  const lookedAt = useRef(-1);
   /* Counted from the renderer: the frame that lets go is not yet a frame drawn. */
   const drawnAtRelease = useRef(-1);
   const [held, setHeld] = useState(true);
@@ -198,7 +200,21 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
     letGo.current();
   }
 
+  /**
+   * While the rest is on its way, what has landed goes to the card: all of it
+   * sent at the end was over half a second after the last file (23 December).
+   * Looked for again only when another file has come.
+   */
+  function sendLanded(now: number): void {
+    if (lookedAt.current !== files.loaded) {
+      lookedAt.current = files.loaded;
+      queue.current = texturesUnder(scene);
+    }
+    sendSome(gl, queue.current, now, true);
+  }
+
   function waitForFiles(now: number): void {
+    sendLanded(now);
     const before = filesBefore.current;
     worldProgress('files', files.loaded - before.loaded, files.total - before.total);
     /* The place before its files: the time allowed for a file starts when both are in. */

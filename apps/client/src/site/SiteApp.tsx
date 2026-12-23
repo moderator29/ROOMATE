@@ -8,6 +8,7 @@ import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
 import { mayBeSignedIn, useSiteAccount } from './account/siteAccount.ts';
 import { Curtain } from './curtain/Curtain.tsx';
 import { Landing } from './landing/Landing.tsx';
+import { bringGameAhead } from './gameAhead.ts';
 import { PAGE_TITLES, SITE_TEXT } from './copy/site.ts';
 import type { Surface } from './siteRoute.ts';
 import { SiteFailure } from './SiteFailure.tsx';
@@ -43,6 +44,9 @@ export function SiteApp({ surface }: SiteAppProps): React.JSX.Element {
       window.clearTimeout(timer);
     };
   }, [wake]);
+
+  /* The built site only: while developing there is no list to read. */
+  useEffect(() => (import.meta.env.PROD ? bringGameAhead() : undefined), []);
 
   return (
     <ErrorBoundary fallback={(error) => <SiteFailure error={error} />}>

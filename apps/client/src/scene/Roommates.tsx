@@ -22,6 +22,7 @@ import { gamePlayerIn } from '../perf/playerFirst.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { bodyAt, inHisSight } from './inHisSight.ts';
 import { CastShaders } from './CastShaders.tsx';
+import { comesWithHim } from './comesWithHim.ts';
 import { stillToCome } from './whoIsHome.ts';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
@@ -39,9 +40,7 @@ function Roommate({
   /* On the first load only who is beside him is waited for at the door: a body is half a megabyte. */
   const [late] = useState(() => {
     if (gamePlayerIn() || seed === undefined) return false;
-    const { x, z } = usePlace.getState().landing;
-    const { who, besideM } = OUT_WHEN_HE_COMES;
-    return who.includes(characterId) || Math.hypot(seed.x - x, seed.z - z) > besideM;
+    return !comesWithHim(characterId, seed, usePlace.getState().landing);
   });
   const home = useArriveLate(late, OUT_WHEN_HE_COMES.afterSeconds);
   const motion = useRef<Motion>({

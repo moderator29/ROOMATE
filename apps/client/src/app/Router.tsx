@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { STAND_IN_MODEL, getCharacter } from '@roomate/content';
 import { ToastHost, cx } from '../ui/index.ts';
 import { SaveNotice } from '../screens/parts/SaveNotice.tsx';
 import { BootScreen } from '../screens/BootScreen.tsx';
@@ -25,7 +24,7 @@ import { useEscapeBack } from '../state/useEscapeBack.ts';
 import type * as FlatModule from '../screens/FlatScreen.tsx';
 import type * as MenusModule from '../screens/menus.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
-import { preloadModel } from '../perf/preloadModel.ts';
+import { lineToSpare } from '../platform/lineToSpare.ts';
 import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import styles from './Router.module.css';
 import '../shell/motion.css';
@@ -45,8 +44,8 @@ const loadFlat = (): Promise<typeof FlatModule> =>
   loadChunk(() => import('../screens/FlatScreen.tsx'));
 
 const FlatScreen = lazy(async () => {
-  /* His model beside the code, not after it: it is the one the player waits for. */
-  preloadModel(getCharacter(useProfile.getState().characterId)?.model ?? STAND_IN_MODEL);
+  /* The bodies beside the code, not after it: they are what the player waits for. */
+  import('./askAhead.ts').then(({ askForBodies }) => askForBodies()).catch(() => undefined);
   return { default: (await loadFlat()).FlatScreen };
 });
 
@@ -305,7 +304,7 @@ export function Router(): React.JSX.Element {
   const playerIn = usePlayerIn(true);
   const busy = route === 'boot' || (route === 'play' && !playerIn);
   useEffect(() => {
-    if (busy) return;
+    if (busy || !lineToSpare()) return;
     return whenIdle(() => {
       /* A warm-up that fails says nothing: the screen itself asks again. */
       loadMenus()

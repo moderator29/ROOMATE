@@ -4619,3 +4619,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The house's shaders are always in play in a flat,** not only while something is still to come (`HouseShaders`).
 - **A raccoon's shade comes with his body.** The soft shadow that used to wait where a loading raccoon would stand (15 December, `ArrivingShadow`) was a shade under nobody; nothing is drawn there now (`StillComing`).
 - **Nothing beside the train is one box 1,800 metres long.** The rails, wires, fences and grass come in lengths, short by the lens (`stripLengths.ts`): as one box each, a rail and a fence outside drew themselves in dashes over the seats and the passengers.
+
+## 23 December 2026: from the press on Play to the open door
+
+- **The game's code comes to the device while the landing is read,** and only the code: once the page is loaded, idle and has the pictures on the screen, four files at a time at the lowest priority, stopped when the visitor leaves or presses Play. The build writes the list (`/game-code.json`, `src/site/gameCode.ts`). For somebody with a flat saved here, its bodies follow.
+- **Nothing is fetched ahead with data saving on or on a slow line.** One answer for the whole client: `platform/lineToSpare.ts`.
+- **The bodies are asked for with the press,** not on the first touch: a thumb that only scrolls past the key must not start a download.
+- **The bodies his door waits for are asked for beside the code** (`game/bodiesToBring.ts`), pictures go to the card while later files are still coming, and a body is got ready behind the door without a pause between steps.

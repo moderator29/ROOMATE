@@ -1,7 +1,14 @@
 import { createElement as h, lazy, Suspense, type ComponentType } from 'react';
 import { act, createRoot } from '@react-three/fiber';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { BoxGeometry, DefaultLoadingManager, Mesh, type WebGLRenderer } from 'three';
+import {
+  BoxGeometry,
+  DefaultLoadingManager,
+  Mesh,
+  MeshStandardMaterial,
+  Texture,
+  type WebGLRenderer,
+} from 'three';
 import { GRAPHICS_TIERS } from '@roomate/content';
 import { PlaceComing } from './PlaceComing.tsx';
 import { WorldWarmUp } from './WorldWarmUp.tsx';
@@ -32,10 +39,12 @@ let leave = (): Promise<void> => Promise.resolve();
 /** A canvas with a place still being fetched, the warm-up watching it, and time to let pass. */
 async function arriving(): Promise<{
   readonly wait: (ms: number) => Promise<void>;
-  readonly land: () => Promise<void>;
+  readonly land: (wearing?: Mesh) => Promise<void>;
+  readonly sent: () => number;
   readonly compiled: () => number;
 }> {
   let compiled = 0;
+  const sent = new Map<Texture, { __version: number }>();
   const gl = {
     render: () => {
       gl.info.render.frame += 1;
@@ -59,6 +68,8 @@ async function arriving(): Promise<{
       compiled += 1;
       return new Promise(() => undefined);
     },
+    initTexture: (texture: Texture) => sent.set(texture, { __version: texture.version }),
+    properties: { get: (texture: Texture) => sent.get(texture) ?? {} },
     debug: {},
     info: { programs: [], render: { frame: 0 } },
     shadowMap: {},
@@ -99,12 +110,15 @@ async function arriving(): Promise<{
           store?.getState().advance(performance.now());
         });
     },
-    land: () =>
+    land: (wearing) =>
       act(async () => {
-        come({ default: () => null });
+        come({
+          default: () => (wearing === undefined ? null : h('primitive', { object: wearing })),
+        });
         await vi.advanceTimersByTimeAsync(1);
       }),
     compiled: () => compiled,
+    sent: () => sent.size,
   };
 }
 
@@ -188,3 +202,17 @@ it('stays shut on a slow line for as long as files keep coming, however long tha
   await place.wait(500);
   expect(place.compiled()).toBe(1);
 }, 30_000);
+
+it('sends the pictures that have landed to the card while the rest is still on its way', async () => {
+  const place = await arriving();
+  DefaultLoadingManager.itemStart('a sofa');
+  const map = new Texture({ width: 4, height: 4 });
+  map.needsUpdate = true;
+  await place.land(new Mesh(new BoxGeometry(), new MeshStandardMaterial({ map })));
+  await place.wait(200);
+  expect(place.compiled()).toBe(0);
+  expect(place.sent()).toBe(1);
+  DefaultLoadingManager.itemEnd('a sofa');
+  await place.wait(500);
+  expect(place.compiled()).toBe(1);
+});

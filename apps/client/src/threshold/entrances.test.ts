@@ -38,17 +38,8 @@ const ENTERED = [
   ]),
 ].sort();
 
-/**
- * Places whose own way in is still to be drawn: they borrow a picture of their
- * family with nobody's name on it. Take a line out as its picture lands.
- * Nothing may ever be added: a new place comes with its door.
- */
-const STILL_TO_DRAW: readonly string[] = ['number-4/f1', 'number-14/f5'];
-
-/** What may be lent: no name on any of them. */
-const BORROWED: readonly ThresholdId[] = ['front', 'hotel', 'outdoors', 'shopfront'];
-
-const short = (place: string): string => place.split('/').slice(-2).join('/');
+/** The one with no name on it, for a place nobody has drawn yet. None he can enter may stand behind it. */
+const NAMELESS: ThresholdId = 'shopfront';
 
 describe('every place has its own way in', () => {
   it('knows the places', () => {
@@ -56,18 +47,13 @@ describe('every place has its own way in', () => {
     expect(ENTERED).toContain(HOME_UNIT);
   });
 
-  it('gives each its own, but for the ones still to be drawn', () => {
+  it('gives each its own, and nobody the nameless one', () => {
     const doors = ENTERED.map((place) => thresholdOf(place));
-    const own = (door: ThresholdId): boolean =>
-      !BORROWED.includes(door) && doors.filter((other) => other === door).length === 1;
-    const sharing = ENTERED.filter((place) => !own(thresholdOf(place)));
-    expect(sharing.map(short)).toEqual(STILL_TO_DRAW);
-  });
-
-  it('lends only pictures with no name on them, never 3B or another place', () => {
-    for (const place of ENTERED.filter((id) => STILL_TO_DRAW.includes(short(id)))) {
-      expect(BORROWED, place).toContain(thresholdOf(place));
-    }
+    const shared = ENTERED.filter((_, at) => {
+      const door = doors[at];
+      return door === NAMELESS || doors.filter((other) => other === door).length !== 1;
+    });
+    expect(shared).toEqual([]);
   });
 
   it('has no two alike, whatever their files are called', () => {

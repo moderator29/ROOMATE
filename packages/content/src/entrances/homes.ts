@@ -1,9 +1,10 @@
 /** Homes, halls and landings. Pictures: `tools/render/thresholds/entrances/homes.py`. */
 
-import { GROUND_FLOOR, HOME_FLOOR } from '../city/places.js';
+import { GROUND_FLOOR, HOME_FLOOR, TOP_FLOOR } from '../city/places.js';
 import {
   GLASSHOUSE_PLACE,
   NUMBER_4_GROUND,
+  NUMBER_4_UPPER,
   TERN_12A,
   TERN_HOUSE_PLACE,
   TERN_TWELFTH,
@@ -75,5 +76,21 @@ export const HOMES_ENTRANCES = {
     leaves: 2,
     opens: 'slide',
     ground: '#8d6f56',
+  },
+  /** The head of Number 4's stairs: white rails, a window on the garden, an orange door. */
+  'number-4-up': {
+    place: NUMBER_4_UPPER,
+    opening: { x: 0.5, y: 0.3254, width: 0.1143, height: 0.4167 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#b5b5a4',
+  },
+  /** The top of Number 14 under its roof light: the last door, and a 5 on the wall. */
+  'number-14-fifth': {
+    place: TOP_FLOOR,
+    opening: { x: 0.4096, y: 0.3794, width: 0.1064, height: 0.3812 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#ab9a80',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

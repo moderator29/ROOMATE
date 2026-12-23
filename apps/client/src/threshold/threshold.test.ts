@@ -68,8 +68,7 @@ describe('the doors a wait stands behind', () => {
       /* 3B keeps its own door: its plate, its mat, their shoes. It is nobody else's. */
       if (door === 'home') return place !== HOME_UNIT;
       const own = Object.entries<Entrance>(ENTRANCES).find(([id]) => id === door);
-      /* Its own way in, or one with no name on it. Which may still borrow is in `entrances.test.ts`. */
-      return own === undefined ? door !== 'front' && door !== 'hotel' : own[1].place !== place;
+      return own === undefined || own[1].place !== place;
     });
     expect(wrong).toEqual([]);
     expect(slept.length).toBeGreaterThan(4);

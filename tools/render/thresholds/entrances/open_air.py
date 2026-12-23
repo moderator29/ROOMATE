@@ -82,54 +82,6 @@ def market_row():
     heaven("#4a86d0", "#f3dcc4", 0.85, 0.02, 0.5, "#fff3e6")
 
 
-def outdoors():
-    """A garden gate in a low wall, a path and trees behind it. Nobody's name on it: open ground borrows it."""
-    look(9.0, -1.15, 9.0, 1.45)
-    opening(1.5, 1.35, 2, "swing")
-    white = mat("white", "#f2efe6", 0.45, coat=0.2)
-    brass = mat("brass", "#d9a441", 0.25, 1)
-    grass = mat("grass", "#7fa35c", 0.9, noise=40, bump=0.6)
-    crown = mat("crown", "#74a05a", 0.55)
-    slab, joint = mat("slab", "#cfc8bb", tex="microcement", tile=2.4, bump=0.2), mat("joint", "#8f8d88", 0.9)
-    box_leaf = mat("box leaf", "#5f9150", 0.55)
-    tones = [mat(f"brick{k}", c, 0.85, noise=120, bump=0.25) for k, c in enumerate(("#b0705a", "#a2624c", "#bd8069"))]
-    mortar = mat("mortar", "#cbbfae", 0.95)
-    flags(-9, 9, -3.4, 0, slab, joint)
-    kerb(-3.4, mat("kerb", "#dcdad4", 0.7), mat("road", "#44474c", 0.75, noise=160, bump=0.4))
-    box((0, 30, -0.06), (90, 60, 0.1), grass, 0)
-    flags(-0.7, 0.7, 0, 16, slab, joint, 0.7, 0.6)
-    for q in (-1, 1):
-        x = q * 0.99
-        bricks(x - 0.23, x + 0.23, 0, 1.55, -0.1, tones, mortar, seed=3 + q)
-        box((x, 0.12, 0.775), (0.45, 0.4, 1.55), mortar, 0)
-        box((x, 0.08, 1.59), (0.6, 0.6, 0.09), white, 0.02)
-        a, b = sorted((q * 1.22, q * 7))
-        bricks(a, b, 0, 0.72, 0.0, tones, mortar, seed=7 + q)
-        box(((a + b) / 2, 0.1, 0.76), (b - a, 0.34, 0.08), white, 0.02)
-        leaves((q * 4.2, 0.55, 0.1), (5.9, 0.75, 1.3), box_leaf, seed=12 + q)
-        for k in range(6):
-            leaves((q * 1.15, 1.8 + k * 1.7, 0), (0.62, 0.62, 0.62), box_leaf, None, 0.045, 20 + k)
-        lamp_post(q * 1.55, 5.2, 2.5, mat("post", "#2b3230", 0.4, coat=0.3))
-    # palings in a frame, dipping to the middle
-    width, height, *_ = view.door
-    for k, q in ((0, -1), (1, 1)):
-        c, w = q * width / 4, width / 2 - 0.012
-        for z in (0.25, 0.92):
-            box((c, 0.02, z), (w, 0.035, 0.09), white, 0.008)
-        for n in range(6):
-            at = c - w / 2 + 0.05 + n * (w - 0.1) / 5
-            tall = 1.04 + 0.3 * (abs(at) / (width / 2)) ** 1.6
-            box((at, -0.02, tall / 2 + 0.03), (0.085, 0.03, tall - 0.06), white, 0.008)
-            lathe([(0, 0.075), (0.02, 0.06), (0.043, 0)], (at, -0.02, tall - 0.01), white, 4, (0, 0, math.pi / 4))
-    box((0.09, -0.05, 0.92), (0.12, 0.03, 0.035), brass, 0.008)
-    for x, y, tall, seed in ((-2.6, 7, 5.6, 1), (2.9, 9, 6.4, 2), (-4.8, 13, 7.5, 3), (4.9, 15, 7.6, 4), (-1.7, 19, 7.2, 5), (1.9, 22, 7.8, 6)):
-        tree(x, y, tall, crown, seed)
-    prop("kit-street-bench-iron", (1.9, 7.5, 0), -60)
-    person("student", "walk", (0.25, 6.4), 170)
-    sun((-0.7, -0.8, 0.55), 3.4, "#ffdfb4", 1.0)
-    heaven("#4a86d0", "#f6dfc6", 0.85, 0.02, 0.45, "#fff3e6")
-
-
 def the_mend():
     """The clinic on its corner: white walls, a rounded teal porch, one broad pane that slides."""
     look(14.0, -1.75)

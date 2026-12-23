@@ -17,7 +17,6 @@ venv/bin/python tools/render/thresholds/crop.py $THRESHOLD_WORK/home.png home
 - `set.py`: materials, boxes, turned shapes, letters, light and the straight-on camera.
 - `bits.py`: the umbrella and the plant. `look.py`: a roommate's own shoes.
 - `door3b.py`, `door14.py`: the two house doors.
-- `front.py`: a door with no number, `home` for anybody's home and `hotel` for a room's.
 - `away.py`: the first doors away from home. Theirs go as the entrances below land. Start nothing new here.
 - `entrance.py` and `entrances/`: every place's own way in, seen from outside. Start a new one there.
 

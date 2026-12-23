@@ -32,14 +32,6 @@ export const TRAVEL_ENTRANCES = {
     opens: 'slide',
     ground: '#a5a09a',
   },
-  /** A garden gate with nobody's name on it: what open ground borrows until its own is drawn. */
-  outdoors: {
-    place: null,
-    opening: { x: 0.4167, y: 0.537, width: 0.1667, height: 0.25 },
-    leaves: 2,
-    opens: 'swing',
-    ground: '#b9b4ae',
-  },
   /** A white clinic with a teal porch, its coral heart, and one broad pane. */
   'the-mend': {
     place: HOSPITAL,

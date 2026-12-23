@@ -31,9 +31,9 @@ export const THE_ALARM = shot('alarm', {
       },
     ],
     camera: [
-      /* From inside the room: looking steeply down, the house takes its walls away. */
-      { t: 0, target: [1.2, 0.66, 6.95], azimuth: 38, pitch: 23, distance: 1.95, fov: 40 },
-      { t: 5.4, target: [1.15, 0.68, 6.9], azimuth: 32, pitch: 22, distance: 1.5, fov: 40 },
+      /* Across the bed at the window wall: the wall on the corridor's side is the one the house opens. */
+      { t: 0, target: [1.2, 0.68, 7.05], azimuth: 108, pitch: 16, distance: 2.1, fov: 30 },
+      { t: 5.4, target: [1.15, 0.7, 6.98], azimuth: 106, pitch: 15, distance: 1.75, fov: 30 },
     ],
   },
 });

@@ -91,7 +91,7 @@ export const CUTS: readonly Cut[] = [
     titles: [name('bosslady', 'The Boss Lady', 'Actually in charge', 1.4, 4.4)],
   },
   { shot: 'roster', from: 0.6, to: 4.8, ...told(['M-10', 0.1]) },
-  { shot: 'select' },
+  { shot: 'select', from: 0.4 },
   /* Exhibit A. */
   {
     shot: 'thief',

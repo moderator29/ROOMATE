@@ -236,7 +236,7 @@ const OLD_SETS: readonly FilmShot[] = [
     [...CROWD, ...walkOut(0).slice(0, 3), { t: 1.35, file: 'clatter', gain: -6 }],
   ),
   set('roster', LINEUP_AT + 36.8, 5.8, [], [...CROWD, { t: 3.8, file: 'applause', gain: -8 }]),
-  set('select', SELECT_AT, 5.4, [], [{ t: 0.5, file: voice('F1-06'), voice: true }], {
+  set('select', SELECT_AT, 5.4, [], [{ t: 0.9, file: voice('F1-06'), voice: true }], {
     html: true,
     across: 960,
   }),

@@ -83,7 +83,6 @@ import {
   caughtOut,
   clearTheView,
   createAgents,
-  firstLens,
   cueExpression,
   reactionCues,
   reactionFace,
@@ -227,6 +226,7 @@ import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
+import { lensBehind } from '../scene/camera/arriveBehind.ts';
 import { lensStands } from '../scene/cameraView.ts';
 import { NO_STRANGERS, strangersNow } from './strangers.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
@@ -428,7 +428,7 @@ interface LocalState {
 export interface LocalGameOptions {
   /** Anything stable: a room code, a house id. Same seed, same week. */
   readonly seed?: string;
-  readonly spawn: { readonly x: number; readonly z: number };
+  readonly spawn: { readonly x: number; readonly z: number; readonly facing?: number };
   /**
    * Which roommate the player has taken over. That one is left out of the
    * household AI, so the flat does not also run a copy of him.
@@ -611,7 +611,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
-    facing: 0,
+    facing: options.spawn.facing ?? 0,
     action: null,
     approach: null,
     visiting: null,
@@ -646,7 +646,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLeftAt: null,
   };
   /* The line from him to the lens starts clear, and whether it was being kept so a step ago. */
-  state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
+  state.agents = clearTheView(state.agents, state, lensBehind(state), home.spawnPoints, seatedAt);
   lensStands.live = false;
   let viewKept = true;
   /* Who is stepping out of the line to him in ordinary play. */
@@ -1972,7 +1972,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* While the room is hidden, and until a newcomer has walked, nobody comes between him and the lens. */
     const hidden = !roomInSight();
     const keep = firstSteps() || hidden;
-    const lens = lensStands.live ? lensStands : firstLens(state);
+    const lens = lensStands.live ? lensStands : lensBehind(state);
     state.agents = keep ? keepTheView(state.agents, flat.state, state, lens, seatedAt) : flat.state;
     if (hidden || (keep && !viewKept)) {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);

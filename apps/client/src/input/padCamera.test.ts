@@ -31,12 +31,12 @@ describe('a gamepad on the camera', () => {
     expect(slow.orbit.yaw).toBeCloseTo(-GAMEPAD.orbitDegreesPerSecond * 0.3, 6);
   });
 
-  it('is held to the room indoors, like a drag, and tilts no further than a drag', () => {
+  it('is held to a range it is given, like a drag, and tilts no further than a drag', () => {
     const { orbit, zoom } = rig();
     for (let i = 0; i < 400; i += 1)
       padCamera({ look: { x: -1, y: 1 }, zoom: 0 }, 0.016, orbit, zoom, 70, 1, i);
     expect(orbit.yaw).toBe(70);
-    expect(orbit.tilt).toBe(CAMERA_ORBIT.tiltRange);
+    expect(orbit.tilt).toBe(CAMERA_ORBIT.tiltDown);
   });
 
   it("counts as the player's own turn, so a held direction follows it", () => {

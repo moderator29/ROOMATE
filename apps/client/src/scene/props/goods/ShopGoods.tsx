@@ -14,7 +14,7 @@ import {
   swapColour,
 } from '@roomate/content';
 import { stillCaster } from '../../../render/stillCasters.ts';
-import { cutDepthMaterial, paintedMaterialFor } from '../materials.ts';
+import { paintedMaterialFor, pieceDepthMaterial } from '../materials.ts';
 import type { PropBuilder } from '../registry.ts';
 import { composeMatrix, paintParts, placeParts } from '../shapes.tsx';
 import { FULL_BAYS, GOODS_BAY_BUILDERS, LIGHT_BAY_BUILDERS } from './bays.ts';
@@ -74,7 +74,7 @@ export function ShopGoods({ objects, swap, still }: ShopGoodsProps): React.JSX.E
           geometry={geometry}
           material={paintedMaterialFor(surface, opacity)}
           castShadow={surface !== 'glass' && surface !== 'glow'}
-          customDepthMaterial={cutDepthMaterial(false)}
+          customDepthMaterial={pieceDepthMaterial(false)}
           receiveShadow={surface !== 'glass'}
           renderOrder={surface === 'glass' ? 1 : 0}
         />

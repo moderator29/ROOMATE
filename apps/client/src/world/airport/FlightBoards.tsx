@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CanvasTexture, SRGBColorSpace, type Mesh } from 'three';
+import { CanvasTexture, SRGBColorSpace } from 'three';
 import {
   AIRPORT_ARRIVALS_BOARD_ID,
   AIRPORT_COLOURS,
@@ -23,7 +23,6 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useFlight } from '../../state/flight.ts';
-import { useCutaway } from './useCutaway.ts';
 import {
   ARRIVAL_COLUMNS,
   DEPARTURE_COLUMNS,
@@ -118,24 +117,12 @@ function Board({
     if (flaps.draw(seconds)) texture.needsUpdate = true;
   });
 
-  const screen = useCutaway<Mesh>(
-    useMemo(() => {
-      const turn = board.rotation * DEG;
-      const y = (board.elevation ?? 0) + board.height / 2;
-      return [-0.5, 0, 0.5].map((k) => ({
-        x: board.x + Math.cos(turn) * board.width * k,
-        y,
-        z: board.z - Math.sin(turn) * board.width * k,
-      }));
-    }, [board]),
-  );
-
   return (
     <group
       position={[board.x, board.elevation ?? 0, board.z]}
       rotation={[0, board.rotation * DEG, 0]}
     >
-      <mesh ref={screen} position={[0, board.height / 2, 0.058]}>
+      <mesh position={[0, board.height / 2, 0.058]}>
         <planeGeometry args={[board.width * 0.98, board.height * 0.96]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
@@ -222,7 +209,6 @@ function GateScreenMesh({
   });
   const x = desk.x;
   const z = desk.z - GATE_SCREEN.back;
-  const screen = useCutaway<Mesh>(useMemo(() => [{ x, y: GATE_SCREEN.y, z }], [x, z]));
   const W = GATE_SCREEN.width;
   const H = GATE_SCREEN.height;
   return (
@@ -238,7 +224,7 @@ function GateScreenMesh({
           <meshStandardMaterial color="#9aa1a8" metalness={0.8} roughness={0.3} />
         </mesh>
       ))}
-      <mesh ref={screen} position={[0, 0, 0.0]}>
+      <mesh position={[0, 0, 0.0]}>
         <planeGeometry args={[W, H]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>

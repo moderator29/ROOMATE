@@ -957,7 +957,7 @@ export function FlatGame({
                     /* The club draws its own hall, light and crowd, centred on its plan. */
                     <Suspense fallback={<PlaceComing />}>
                       <group position={[DEEP_END_OFFSET.x, 0, DEEP_END_OFFSET.z]}>
-                        <DeepEndHall open />
+                        <DeepEndHall music />
                       </group>
                     </Suspense>
                   ) : null}

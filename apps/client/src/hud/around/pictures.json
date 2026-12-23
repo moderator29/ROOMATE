@@ -186,15 +186,15 @@
     "spare-basket-fifth": "ae0fa7eb8d"
   },
   "green-crate": {
+    "shelf-north-0": "f6acade8ac",
+    "shelf-north-1": "f6acade8ac",
+    "shelf-west-2": "377b8ac459",
     "grocer-counter": "da2cede6c1",
     "grocer-till-bowl": "a9bf7a177c",
     "grocer-window": "0eb108f6a1",
     "grocer-plant": "26c58b6ec1",
     "grocer-rug": "6f9fdf5ef5",
     "grocer-door-street": "0c7ec83ccc",
-    "shelf-north-0": "f6acade8ac",
-    "shelf-north-1": "f6acade8ac",
-    "shelf-west-2": "377b8ac459",
     "grocer-front-window-s-2": "dd343ba471",
     "grocer-front-window-s-9.4": "dd343ba471",
     "grocer-front-window-e-3": "dd343ba471"
@@ -202,13 +202,13 @@
   "market-hall": {
     "market-hall-counter": "69c82ae110",
     "market-hall-door-street": "a80c939682",
-    "market-baskets": "59a6e98263",
     "market-cafe-1-a": "a485ca8fb1",
     "market-cafe-1-b": "a485ca8fb1",
     "market-cafe-2-a": "a485ca8fb1",
     "market-cafe-2-b": "a485ca8fb1",
     "market-cafe-3-a": "a485ca8fb1",
     "market-cafe-3-b": "a485ca8fb1",
+    "market-baskets": "59a6e98263",
     "market-front-window-s-4": "204c44d821",
     "market-front-window-s-8": "204c44d821",
     "market-front-window-s-16": "204c44d821",
@@ -244,10 +244,10 @@
     "mend-tv-waiting": "ab40e7875a",
     "mend-aircon-ward": "7de6badad9",
     "mend-aircon-front": "7de6badad9",
-    "mend-door-street": "34166219d0",
     "mend-front-window-s-1.7": "dd343ba471",
     "mend-front-window-s-7": "dd343ba471",
-    "mend-front-window-s-12.8": "dd343ba471"
+    "mend-front-window-s-12.8": "dd343ba471",
+    "mend-door-street": "34166219d0"
   },
   "overnight-lobby": {
     "overnight-desk-plant": "0c2532c229",

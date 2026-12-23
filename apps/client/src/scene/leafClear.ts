@@ -29,6 +29,9 @@ export interface Leaf {
 /** The furthest a leaf goes round, pushed back by somebody in front of it. */
 const FURTHEST = Math.PI;
 
+/** Round this far it lies back along the wall, and stays there. */
+const FOLDED = Math.PI * 0.75;
+
 function wrap(angle: number): number {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
@@ -67,6 +70,11 @@ export function clearAngle(
     angle >= 0 &&
     angle <= FURTHEST &&
     taken.every(([lo, hi]) => angle <= lo + 1e-6 || angle >= hi - 1e-6);
+  /*
+   * Folded back, it is behind whoever goes by along the wall: he presses it
+   * flat. It does not fly round to the other side of him, across the way.
+   */
+  if (want > FOLDED && !clear(want)) return FURTHEST;
   let best: number | null = null;
   for (const angle of [want, 0, ...taken.flat()]) {
     if (clear(angle) && (best === null || Math.abs(angle - want) < Math.abs(best - want))) {

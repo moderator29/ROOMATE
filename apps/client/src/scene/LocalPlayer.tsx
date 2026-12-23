@@ -202,6 +202,7 @@ export function LocalPlayer({
     if (!debugEnabled()) return undefined;
     const place = (x: number, z: number, facing: number): void => {
       state.current = { x, z, facing, speed: 0 };
+      playerFacing.radians = facing;
     };
     const host = window as unknown as { __roomatePlace?: typeof place };
     host.__roomatePlace = place;

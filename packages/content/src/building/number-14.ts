@@ -32,15 +32,14 @@ const CORE_X = 4.4;
 const SILL = 0.95;
 
 /**
- * The walls, identical on every floor. North and west are full height, so
- * the camera — fixed to the south-east, as in reference 04 — sees them
- * behind the landing; south and east are low and get cut to a lip.
+ * The walls, identical on every floor, all four full height: the camera
+ * stands inside them (`CAMERA_FOLLOW`).
  */
 const WALLS: readonly WallDef[] = [
   { id: 'landing-north', from: [0, 0], to: [WIDTH, 0], kind: 'exterior', thickness: 0.2 },
   { id: 'landing-west', from: [0, 0], to: [0, DEPTH], kind: 'exterior', thickness: 0.2 },
-  { id: 'landing-south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
-  { id: 'landing-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'landing-south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
+  { id: 'landing-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
   // A stub off the north wall, the way the flat separates hall from living
   // room: enough to read the stair core as its own space, short enough that
   // nothing stands between the camera and the landing.

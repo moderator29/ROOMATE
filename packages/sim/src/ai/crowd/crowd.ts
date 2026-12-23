@@ -129,6 +129,11 @@ export interface CrowdPerson {
    */
   readonly seatY: number | null;
   /**
+   * The seat is as long as a person (a lounger, a sunbed), and their legs lie
+   * along it: without this the shins go down to the floor, through the cushion.
+   */
+  readonly legsAlong?: true;
+  /**
    * Why this person is standing still on their way somewhere, or null.
    *
    * `docs/FEEL.md`: stillness with a reason reads as alive and stillness

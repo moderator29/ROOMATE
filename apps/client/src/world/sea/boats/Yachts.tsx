@@ -24,6 +24,8 @@ interface Aboard {
   /** Radians from the bow, anticlockwise seen from above (pi/2 faces -z, to port). */
   readonly look: number;
   readonly seat: number | null;
+  /** On the sunpad, with their legs up on it. */
+  readonly along?: true;
 }
 
 function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboard[] {
@@ -31,11 +33,11 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
   const deck = design.freeboard;
   const aft = -0.47 * L + 0.6;
   const crew: Aboard[] = [
-    /* Drinks on the aft sofa, looking forward over the table. */
-    { x: aft, y: deck, z: 0.75, look: 0, seat: 0.45 },
-    { x: aft, y: deck, z: -0.75, look: 0, seat: 0.45 },
+    /* Drinks on the aft sofa, up at its front edge so their shins come down before it. */
+    { x: aft + 0.2, y: deck, z: 0.75, look: 0, seat: 0.48 },
+    { x: aft + 0.2, y: deck, z: -0.75, look: 0, seat: 0.48 },
     /* Sunbathing on the bow pad. */
-    { x: layout.sunpad.x, y: deck, z: 0.6, look: Math.PI, seat: 0.42 },
+    { x: layout.sunpad.x, y: deck, z: 0.6, look: Math.PI, seat: 0.45, along: true },
   ];
   if (hero) {
     const s = layout.saloon;
@@ -43,8 +45,8 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
     const len = s.toX - s.fromX;
     crew.push(
       /* A couple on the saloon sofa, and one at the galley. */
-      { x: mid - len * 0.2, y: s.floorY, z: s.halfWidth - 0.5, look: Math.PI / 2, seat: 0.44 },
-      { x: mid - len * 0.04, y: s.floorY, z: s.halfWidth - 0.5, look: Math.PI / 2, seat: 0.44 },
+      { x: mid - len * 0.2, y: s.floorY, z: s.halfWidth - 0.7, look: Math.PI / 2, seat: 0.44 },
+      { x: mid - len * 0.04, y: s.floorY, z: s.halfWidth - 0.7, look: Math.PI / 2, seat: 0.44 },
       { x: mid + len * 0.18, y: s.floorY, z: -s.halfWidth + 1.05, look: Math.PI / 2, seat: null },
     );
   } else {
@@ -110,6 +112,7 @@ export function Yachts({
           look,
           workwear: null,
           seatY: a.seat,
+          ...(a.along === true ? { legsAlong: true as const } : {}),
           reason: null,
           floorY: level + a.y,
         });

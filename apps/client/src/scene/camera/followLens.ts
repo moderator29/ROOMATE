@@ -908,7 +908,9 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
     fromZ = eye.z;
     goes = Math.hypot(state.movedX, state.movedZ);
     if (!goesTo(near, fromX, eye.y, fromZ, toX, toZ, GRAZES)) {
-      const round = routeRound(near, state, eye, toX, toZ, GRAZES);
+      const round =
+        routeRound(near, state, eye, toX, toZ, GRAZES) ||
+        (lost && routeRound(near, state, eye, toX, toZ, SQUEEZES));
       toX = round ? route.x : fromX;
       toZ = round ? route.z : fromZ;
       after = round ? route.long : 0;
@@ -938,6 +940,8 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
 
 /** The lens itself comes this near a corner on its way round it, in metres. */
 const GRAZES = 0.06;
+/** And this near, where two doors stand open against each other and there is no other way. */
+const SQUEEZES = 0.02;
 
 /** Whether he is whole from a spot: his chest and the points of both shoulders. */
 function wholeFrom(

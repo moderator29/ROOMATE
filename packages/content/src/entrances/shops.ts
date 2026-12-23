@@ -1,6 +1,6 @@
 /** Food and shops. Pictures: `tools/render/thresholds/entrances/shops.py`. */
 
-import { CORNER_SHOP, FORKYARD_PLACE, MARKET_BUILDING } from '../city/places.js';
+import { CORNER_SHOP, FORKYARD_PLACE, GROCER, MARKET_BUILDING } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const SHOPS_ENTRANCES = {
@@ -27,6 +27,14 @@ export const SHOPS_ENTRANCES = {
     leaves: 1,
     opens: 'swing',
     ground: '#392924',
+  },
+  /** A grocer's with no front: a wall of crates, a stable door through it, its name on the side of a crate. */
+  'green-crate': {
+    place: GROCER,
+    opening: { x: 0.4625, y: 0.5257, width: 0.075, height: 0.2598 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#b0a9a0',
   },
   /** Nobody's name on it: what a shop, a club or a showroom borrows until its own is drawn. */
   shopfront: {

@@ -484,3 +484,16 @@ def next_door(x, y, things):
     box((x, y + 0.65, 0.6), (4.6, 0.9, 0.06), bpy.data.materials.get("sill") or mat("sill", "#b98a5c", tex="oak-warm", tile=1.2, bump=0.1), 0.01)
     for name, off, tall in things:
         prop(name, (x + off, y + 0.6, 0.63), 12 if off < 0 else -12, tall)
+
+
+def neighbours(y, walls, blinds, snow, seed, bay, high, start, count):
+    """A run of the kit's `houses`, each part moved a hair: two faces in one plane come out black, close to."""
+    step = mat("step", "#8d867b", 0.9)
+    box((start + bay * count / 2, y, -0.03), (bay * count, 1.0, 0.05), step, 0)
+    before = set(bpy.data.objects)
+    houses(y, walls, blinds, snow, seed, bay, high, start, count)
+    fresh = [o for o in bpy.data.objects if o not in before and o.type == "MESH" and o.name.startswith("box")]
+    for k, o in enumerate(fresh):
+        o.location.y -= (k % 9) * 0.0009
+        o.scale.x = 1 - (k % 11) * 0.0009
+        o.scale.z = 1 - (k % 7) * 0.0008

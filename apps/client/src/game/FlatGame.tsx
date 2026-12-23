@@ -194,6 +194,7 @@ import { pitch2ShotAsked } from '../film/asked.ts';
 import { PlayNetBar } from '../net/play/PlayNetBar.tsx';
 import { ContextTheme } from '../theme/ContextTheme.tsx';
 import { useGame } from './useGame.ts';
+import { useWhereHeOpens } from './useWhereHeOpens.ts';
 import { useGameStore } from './store.ts';
 import { Live, useSceneHour } from './Live.tsx';
 import { useMess } from './useMess.ts';
@@ -369,7 +370,10 @@ export function FlatGame({
 
   const obstacles = useMemo(() => buildObstacles(interior), [interior]);
 
-  const spawn = useMemo(() => FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }, []);
+  /* Opened again at home, his flat's day goes on from where he stood in it. */
+  const [spawn] = useState(() =>
+    inFlat ? { x: landing.x, z: landing.z } : (FLAT_3B.spawnPoints[0] ?? { x: 2, z: 2 }),
+  );
   /*
    * Where the raccoon stands in the place being drawn: the landing whoever
    * put them here worked out.
@@ -380,24 +384,7 @@ export function FlatGame({
    * the map arrives at a different door on the same street, and forcing it
    * sent every street arrival to Number 14. (Lane J.)
    */
-  const here = landing;
-  /*
-   * Handed back from the night showcase: the player is where the thief
-   * ended, until the next crossing puts them somewhere else.
-   */
-  const resume = useShowcase((s) => s.resume);
-  const [resumed, setResumed] = useState<{ count: number; arrivals: number } | null>(null);
-  /* Only a new handback records where the arrivals stood; a crossing after it ends it. */
-  const arrivalsNow = useRef(arrivals);
-  arrivalsNow.current = arrivals;
-  useEffect(() => {
-    if (resume !== null) setResumed({ count: resume.count, arrivals: arrivalsNow.current });
-  }, [resume]);
-  const fromShowcase =
-    resume !== null && resumed?.count === resume.count && resumed.arrivals === arrivals;
-  const start: MoverState = fromShowcase
-    ? { x: resume.at[0], z: resume.at[1], facing: Math.PI, speed: 0 }
-    : { x: here.x, z: here.z, facing: here.facing, speed: 0 };
+  const { start, handback } = useWhereHeOpens();
 
   const game = useGame({
     spawn,
@@ -477,7 +464,7 @@ export function FlatGame({
   opensAt.current = start;
   useLayoutEffect(() => {
     openViewAt(opensAt.current, focus.current);
-  }, [place, arrivals, fromShowcase]);
+  }, [place, arrivals, handback]);
   /*
    * Where the raccoon is and how fast, for everything that listens rather
    * than draws: the footsteps, the room tone, and the reach test that offers
@@ -861,7 +848,7 @@ export function FlatGame({
                 <CharacterSunburn value={sunburnt ? SUNBURN_TINT.amount : 0}>
                   <LatePlayer>
                     <LocalPlayer
-                      key={fromShowcase ? `resume-${String(resume.count)}` : 'player'}
+                      key={handback === null ? 'player' : `resume-${String(handback)}`}
                       characterId={characterId}
                       start={start}
                       arrivals={arrivals}

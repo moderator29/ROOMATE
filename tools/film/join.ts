@@ -24,18 +24,29 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
-import { editFrom, onFilm, pieces, subjectX, type Piece, type Placed, type Title } from './edit.ts';
+import {
+  editFrom,
+  onFilm,
+  pieces,
+  shareOver,
+  subjectX,
+  type PhoneOver,
+  type Piece,
+  type Placed,
+  type Title,
+} from './edit.ts';
 import { gradeFilter } from './grade.ts';
 import { finish, lay } from './mix.ts';
-import { roughPiece, stillsOf } from './rough.ts';
+import { roughPiece, shares, stillsOf } from './rough.ts';
 import { sheets } from './sheet.ts';
 import { FPS, type Caption, type FilmShot } from './shot.ts';
+import { builds, readSlip } from './slip.ts';
 import type { Size } from './studio.ts';
-import { FFMPEG, framesIn, takeFaults } from './verdict.ts';
+import { faults, FFMPEG, framesIn, looksOf } from './verdict.ts';
 import { Words } from './words.ts';
 
 /** Seconds a caption takes to come and go, and a title. */
@@ -78,14 +89,17 @@ const fit = `${String(size.width)}:${String(size.height)}`;
 const edit = await editFrom(asked);
 const { list, end } = pieces(edit);
 const notes = new Set<string>();
+const used = new Set<string>();
 
 /** The take a shot is cut from, and whether it was filmed in this framing. */
 function takeOf(shot: string, tall: boolean): { file: string; own: boolean } {
   const own = join(tall ? `${takes}-upright` : takes, `${shot}.mp4`);
-  if (existsSync(own)) return { file: own, own: true };
   const wide = join(takes, `${shot}.mp4`);
-  if (tall && existsSync(wide)) return { file: wide, own: false };
-  throw new Error(`No take of ${shot} in ${takes}${tall ? ' or its -upright' : ''}`);
+  const file = [own, ...(tall ? [wide] : [])].find((one) => existsSync(one));
+  if (file === undefined)
+    throw new Error(`No take of ${shot} in ${takes}${tall ? ' or its -upright' : ''}`);
+  used.add(file);
+  return { file, own: file === own };
 }
 
 function shotCalled(id: string): FilmShot | undefined {
@@ -100,8 +114,7 @@ function graded(shot: FilmShot | undefined): string {
 }
 
 /** Alpha of a sheet with round corners, for `geq`. */
-function roundCorners(radius: number): string {
-  const r = radius.toFixed(1);
+function roundCorners(r: string): string {
   const dx = `max(0,max(${r}-X,X-(W-1-${r})))`;
   const dy = `max(0,max(${r}-Y,Y-(H-1-${r})))`;
   return `255*clip(${r}+0.5-hypot(${dx},${dy}),0,1)`;
@@ -120,33 +133,58 @@ function print(grab: string, length: number): string {
   ].join(';');
 }
 
+/**
+ * The phone, input 0, over one frame of the plate, input 1, which lies blurred
+ * and dimmed behind it. Laid at twice the size and brought down after: a slow
+ * move on whole pixels trembles.
+ */
+function phoneOver(phone: string, plate: string, over: PhoneOver, length: number): string {
+  const high = shareOver(over.high ?? 0.94, length);
+  const middle = shareOver(over.middle ?? 0.5, length);
+  const twice = `${String(size.width * 2)}:${String(size.height * 2)}`;
+  return [
+    `[1:v]${plate},${TO_RGB},scale=${fit},gblur=sigma=30,colorchannelmixer=rr=0.7:gg=0.7:bb=0.7,scale=${twice},loop=loop=${String(length)}:size=1,setpts=N/${String(FPS)}/TB[bg]`,
+    `[0:v]${phone},${TO_RGB},geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${roundCorners('H*0.045')}',scale=w=-2:h='2*round(${String(size.height)}*${high})':flags=lanczos:eval=frame[ph]`,
+    `[bg][ph]overlay=x='(W-w)/2':y='H/2-h*${middle}':eval=frame:shortest=1:format=rgb,scale=${fit}:flags=area,setsar=1,${TO_FILM},format=yuv420p[v]`,
+  ].join(';');
+}
+
 /** One piece, without loss, `length` frames exactly. */
 function cutPiece(piece: Piece, file: string): void {
   const { cut, shot, from, to, length } = piece;
   const grab = `trim=start_frame=${String(from)}:end_frame=${String(to)},setpts=PTS-STARTPTS${graded(shot)}`;
   const ending = ['-map', '[v]', '-frames:v', String(length), ...EXACT, file];
   if (rough !== null) {
-    const stills = stillsOf(shot.id, rough, upright);
+    const over = upright ? undefined : cut.phoneOver;
+    const stills = stillsOf(shot.id, rough, upright || over !== undefined);
     if (stills.length === 0) notes.add(`${shot.id} has no still`);
-    const { inputs, graph } = roughPiece(piece, stills, size);
+    const plate =
+      over === undefined
+        ? undefined
+        : shares(stillsOf(over.shot, rough, false), Math.round(over.at * FPS), 1)[0]?.still.file;
+    if (over !== undefined && plate === undefined) notes.add(`${over.shot} has no still`);
+    const laid = over !== undefined && plate !== undefined && stills.length > 0;
+    const tall = { width: Math.round((size.height * 9) / 32) * 2, height: size.height };
+    const { inputs, graph } = roughPiece(piece, stills, laid ? tall : size);
+    const drawn = laid ? file.replace(/\.mp4$/, '-phone.mp4') : file;
     ffmpeg([
       ...[...inputs, '-filter_complex'],
       `${graph};[v]${TO_FILM},format=yuv420p[out]`,
-      ...['-map', '[out]', ...ending.slice(2)],
+      ...['-map', '[out]', '-frames:v', String(length), ...EXACT, drawn],
     ]);
+    if (laid) {
+      const graph = phoneOver('null', `${TO_FILM},format=yuv420p`, over, length);
+      ffmpeg(['-i', drawn, '-i', plate, '-filter_complex', graph, ...ending]);
+    }
   } else if (cut.print !== undefined) {
     const { file: take } = takeOf(shot.id, upright);
     ffmpeg(['-i', take, '-filter_complex', print(grab, length), ...ending]);
   } else if (cut.phoneOver !== undefined && !upright) {
     const phone = takeOf(shot.id, true).file;
     const plate = takeOf(cut.phoneOver.shot, false).file;
-    const tall = Math.round((size.height * 0.94) / 2) * 2;
     const at = Math.round(cut.phoneOver.at * FPS);
-    const graph = [
-      `[1:v]trim=start_frame=${String(at)}:end_frame=${String(at + 1)},setpts=PTS-STARTPTS${graded(shotCalled(cut.phoneOver.shot))},${TO_RGB},scale=${fit},gblur=sigma=30,colorchannelmixer=rr=0.7:gg=0.7:bb=0.7,loop=loop=${String(length)}:size=1,setpts=N/${String(FPS)}/TB[bg]`,
-      `[0:v]${grab},${TO_RGB},scale=-2:${String(tall)}:flags=lanczos,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='${roundCorners(tall * 0.045)}'[ph]`,
-      `[bg][ph]overlay=(W-w)/2:(H-h)/2:shortest=1:format=rgb,setsar=1,${TO_FILM},format=yuv420p[v]`,
-    ].join(';');
+    const one = `trim=start_frame=${String(at)}:end_frame=${String(at + 1)},setpts=PTS-STARTPTS${graded(shotCalled(cut.phoneOver.shot))}`;
+    const graph = phoneOver(grab, one, cut.phoneOver, length);
     ffmpeg(['-i', phone, '-i', plate, '-filter_complex', graph, ...ending]);
   } else {
     const { file: take, own } = takeOf(shot.id, upright);
@@ -164,12 +202,6 @@ function cutPiece(piece: Piece, file: string): void {
   if (got !== length)
     throw new Error(`${shot.id}: ${String(got)} frames where ${String(length)} were cut`);
 }
-
-const builds = [takes, `${takes}-upright`]
-  .map((folder) => join(folder, 'BUILD'))
-  .filter((file) => existsSync(file))
-  .map((file) => readFileSync(file, 'utf8'));
-if (new Set(builds).size > 1) throw new Error('The wide and the upright takes are of two builds.');
 
 const dir = mkdtempSync(join(tmpdir(), 'roomate-join-'));
 const words = await Words.open(size);
@@ -266,9 +298,10 @@ try {
     );
     if (!fine) process.exitCode = 1;
   }
+  for (const line of builds([...used].map(readSlip))) console.log(`BUILD ${line}`);
   for (const note of notes) console.log(`NOTE ${note}`);
   /* Prints and the end card hold still on purpose, so standing still is asked of the takes, not of the film. */
-  for (const fault of takeFaults(out, total, true)) console.log(`PICTURE ${fault}`);
+  for (const fault of faults(looksOf(out), total, true)) console.log(`PICTURE ${fault}`);
   const joins = [...list.slice(1).map((p) => p.at + p.melt), end];
   sheets(
     out,

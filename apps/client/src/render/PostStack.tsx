@@ -41,6 +41,7 @@ import {
 import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
+import './goodPixels.ts';
 import { drawingHeld } from '../perf/worldLoad.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 

@@ -2202,18 +2202,21 @@ export function CharacterRig({
         }
       }
       /*
-       * Asleep: a slow breath lifts his side. The body is scaled front to
-       * back about its own middle, and the cover rises and falls with it.
+       * Asleep: a slow breath lifts his side, and the cover rises and falls
+       * with it. His head is kept its own size.
        */
       asleepFor.current += delta;
       const flat = MathUtils.smoothstep(k, BED_BEATS.over, 1);
       const breath =
-        1 +
-        REST.breathDepth *
-          flat *
-          0.5 *
-          (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
-      if (tipper) tipper.scale.set(scale[0], scale[1], scale[2] * breath);
+        flat * 0.5 * (1 - Math.cos((asleepFor.current * 2 * Math.PI) / REST.breathSeconds));
+      const wide = 1 + REST.breathRise * breath;
+      const deep = 1 + REST.breathDepth * breath;
+      if (tipper) tipper.scale.set(scale[0] * wide, scale[1], scale[2] * deep);
+      /* `applyYoung` has set it afresh this frame. */
+      if (bedBones.current !== null) {
+        bedBones.current.head.scale.x /= wide;
+        bedBones.current.head.scale.z /= deep;
+      }
       /*
        * The duvet is the bed's own. Made, it is the bed's (`BED_NODE`). As he
        * backs up to the bed it is turned back to the foot, and from then on it
@@ -2344,7 +2347,7 @@ export function CharacterRig({
             : draped.current === 'left'
               ? REST.cover.left.rumple
               : 1;
-        sheet.scale.set(1, breath * rise, 1);
+        sheet.scale.set(1, wide * rise, 1);
         if (laid === null && fold.current) fold.current.visible = false;
         if (laid !== null) {
           /* Rows run from the foot: so many of them are up. */

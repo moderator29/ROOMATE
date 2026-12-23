@@ -1018,6 +1018,46 @@ export const CAMERA_HALL = {
 } as const;
 
 /**
+ * Seeing through his eyes (the founder, 23 December: "my character won't be
+ * showing, would just be like I'm in his eye"). His body is not drawn, the
+ * lens is where his head is, and the stick and the drag work as they always do.
+ */
+export const CAMERA_EYES = {
+  /**
+   * How far over his head joint the lens looks from, in metres: standing it
+   * is near 1.2 m, over a counter (0.92) and level with a friend's face.
+   */
+  overHeadM: 0.36,
+  /** The view across, in degrees, and what the view up and down may be to give it. */
+  across: 58,
+  tall: { min: 58, max: 86 },
+  /** Where he looks to start with, in degrees below level, and how far up and down he may look. */
+  restDown: 5,
+  up: 55,
+  down: 62,
+  /** Degrees of look up or down for a degree of the camera's own tilt: a drag moves both alike. */
+  tiltScale: 2.2,
+  /** How long the lens takes to follow his head up and down, and his feet, in milliseconds. A step is never felt. */
+  riseMs: 260,
+  followMs: 70,
+  /** Further than this in one frame, in metres, he was put down there, and the lens with him. */
+  putDownM: 2,
+  /** The nearest thing drawn, in metres: nearer than a wall he stands against. */
+  nearM: 0.18,
+  /** After walking this long with no hand on the view, it eases round to where he goes, and how slowly. */
+  turnsAfterMs: 500,
+  turnMs: 620,
+  /** Walking back toward the lens, past this many degrees off, the view stays: he steps back, he does not spin. */
+  turnsWithin: 125,
+  /** How long the way in and out of his eyes takes, in milliseconds. */
+  blendMs: 420,
+  /** Nearer his own eyes than this share of the way, he is not drawn. */
+  hiddenPast: 0.55,
+  /** Pinching out this far on the ladder is stepping back out of his eyes. */
+  leavesAt: 0.12,
+} as const;
+
+/**
  * Drag to orbit (VISUAL-REBOOT §2.1). One finger, or the mouse, dragged
  * across the world turns the camera round him. Pinch still zooms.
  */

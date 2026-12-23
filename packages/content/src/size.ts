@@ -23,10 +23,10 @@ export const CHARACTER_SIZE = {
   /**
    * Everyone, against the 1.6 m ruler the world was drawn for. 0.88 on
    * 14 December; 0.82 the same night, when he said they were still too big.
-   * 0.76 on 23 December, "smaller and slimmer … small but noticeable":
-   * 1.22 m, with `slim` below.
+   * 0.68 on 23 December, "very smaller … more smaller and more slimmer":
+   * 1.09 m, with `slim` below.
    */
-  everyone: 0.76,
+  everyone: 0.68,
   /** What an adult's own height may be, times `everyone`. */
   adult: { min: 0.9, max: 1.05 },
   /** The people in the background: this much smaller or bigger than the cast, the same every way. */
@@ -45,15 +45,14 @@ export const CHARACTER_SIZE = {
   youngBones: { torso: 0.9, head: 1.3 },
   /**
    * How much of a body's thickness is left, about its own bones. The
-   * founder, 23 December: "smaller and slimmer, not too slimmer", the Boss
-   * most. The trunk's width against his height decides it: a body as broad
+   * founder, 23 December: "more smaller and more slimmer", the Boss most. The trunk's width against his height decides it: a body as broad
    * as `broad.atWidth` keeps `broad.keeps`, a lean one `lean.keeps`. Heads,
    * hands, feet and tails keep their size, so no face changes. Past `reach`
    * of his height from the bone a point only moves over, never closer.
    */
   slim: {
-    lean: { atWidth: 0.1, keeps: 0.89 },
-    broad: { atWidth: 0.18, keeps: 0.78 },
+    lean: { atWidth: 0.1, keeps: 0.8 },
+    broad: { atWidth: 0.18, keeps: 0.68 },
     reach: 0.17,
   },
 } as const;

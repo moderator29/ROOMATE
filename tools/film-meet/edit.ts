@@ -102,7 +102,9 @@ export const CUTS: readonly Cut[] = [
   { shot: 'alarm', to: 3.3, ...told(['M-13', 0.3]) },
   { shot: 'bathroom' },
   { shot: 'queue', to: 7.1 },
-  { shot: 'laundry' },
+  /* On the crash, straight to his face: the basket is not seen to go. */
+  { shot: 'laundry', to: 2.7 },
+  { shot: 'laundry', from: 3.42 },
   /* Rent day. */
   { shot: 'hide' },
   {

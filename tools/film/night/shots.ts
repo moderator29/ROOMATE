@@ -5,7 +5,7 @@
 
 import type { Grade } from '../grade.ts';
 import type { FilmShot } from '../shot.ts';
-import { actor, lens, staged } from './kit.ts';
+import { actor, lens, staged, stretch } from './kit.ts';
 
 /* ---------------------------------------------------------------- the flat */
 
@@ -842,7 +842,8 @@ export const SHOTS: readonly FilmShot[] = [
   OUT,
   ROW,
   SAMPLE,
-  ROPE,
+  stretch(ROPE, 'rope', 0, 2.95),
+  stretch(ROPE, 'rope-list', 2.95, 6.6),
   DROP,
   DANCE,
   PHOTO,
@@ -853,6 +854,7 @@ export const SHOTS: readonly FilmShot[] = [
   AFTERS,
   NO_TAXIS,
   WALK,
-  KEY,
+  stretch(KEY, 'the-key', 0, 4.4),
+  stretch(KEY, 'the-key-who', 4.4, 9.6),
   HIS_HOURS,
 ];

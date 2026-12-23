@@ -15,6 +15,9 @@ import { SHOTS } from './shots.ts';
 
 const VOICE = 'assets/library/voiceover';
 const bed = (file: string, gain: number): SoundCue => ({ t: 0, file, gain, bed: true });
+/** The same bed going on over a cut inside one place, `on` seconds into it. */
+const goingOn = (on: number, beds: readonly SoundCue[]): readonly SoundCue[] =>
+  beds.map((one) => ({ ...one, t: -on }));
 const at = (t: number, file: string, gain = 0): SoundCue => ({ t, file, gain });
 /** A sound a raccoon makes that is not a line: no caption, no ducking. */
 const noise = (t: number, name: string, gain = -4): SoundCue => at(t, `${VOICE}/${name}.mp3`, gain);
@@ -26,6 +29,14 @@ const RECORD: readonly SoundCue[] = [
   bed('club-deep-chords', -11),
   bed('club-deep-top', -13),
 ];
+
+/** The record through a shut door, the street, and those who are not in yet. */
+const AT_THE_ROPE: readonly SoundCue[] = [
+  bed('tone-venue-music', -9),
+  bed('tone-row-night', -15),
+  bed('walla-out-sparse', -15),
+];
+const AT_THE_STEP: readonly SoundCue[] = [bed('tone-snow-hush', -10)];
 
 /** What stands behind his phone: the platform, and nobody on it but him. */
 const LEFT_BEHIND = { shot: 'last-train', at: 7.6 } as const;
@@ -69,13 +80,9 @@ export const EDIT: FilmEdit = {
     {
       shot: 'rope',
       titles: [{ t: 0.2, until: 2.4, kind: 'place', text: '22:10', under: 'The Deep End' }],
-      sounds: [
-        /* The record, through a shut door. */
-        bed('tone-venue-music', -9),
-        bed('tone-row-night', -15),
-        bed('walla-out-sparse', -15),
-      ],
+      sounds: AT_THE_ROPE,
     },
+    { shot: 'rope-list', sounds: goingOn(2.95, AT_THE_ROPE) },
     {
       shot: 'drop',
       to: 2.2,
@@ -156,7 +163,11 @@ export const EDIT: FilmEdit = {
     {
       shot: 'the-key',
       titles: [{ t: 0.15, until: 2.4, kind: 'place', text: '04:20', under: 'Number 14' }],
-      sounds: [bed('tone-snow-hush', -10), noise(9.2, 'billpayer-sigh', -5)],
+      sounds: AT_THE_STEP,
+    },
+    {
+      shot: 'the-key-who',
+      sounds: [...goingOn(4.4, AT_THE_STEP), noise(4.8, 'billpayer-sigh', -5)],
     },
     {
       shot: 'his-hours',

@@ -13,7 +13,7 @@ import { envelopeOf, LIP_RATE } from '../../../apps/client/src/scene/face/lipFla
 import { PITCH2_LINES, PITCH2_TAKES } from '../../../packages/content/src/film/pitch2.ts';
 import { cleanTake } from '../../audio/voiceover.ts';
 import { specAt, type Beat } from '../../stills/clip.ts';
-import type { Caption, SoundCue } from '../shot.ts';
+import type { Caption, SoundCue, FilmShot } from '../shot.ts';
 import { FFMPEG } from '../verdict.ts';
 
 export type Who = StillActor['id'];
@@ -264,5 +264,25 @@ export function staged({
       file: `assets/library/voiceover/${id}.mp3`,
       voice: true,
     })),
+  };
+}
+
+/**
+ * One stretch of an acted shot as a shot of its own, cut at a lens change: a
+ * street page dies on long takes, and a hard cut hides the join.
+ */
+export function stretch(shot: FilmShot, id: string, from: number, to: number): FilmShot {
+  const whole = shot.at;
+  if (whole === undefined) throw new Error(`${shot.id} is not acted`);
+  const within = ({ t }: { readonly t: number }): boolean => t >= from && t < to;
+  return {
+    ...shot,
+    id,
+    seconds: to - from,
+    at: (t) => whole(t + from),
+    captions: (shot.captions ?? [])
+      .filter(within)
+      .map((one) => ({ ...one, t: one.t - from, until: Math.min(one.until, to) - from })),
+    sounds: (shot.sounds ?? []).filter(within).map((one) => ({ ...one, t: one.t - from })),
   };
 }

@@ -12,12 +12,15 @@
  */
 
 import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
-import { MARKET_HALL_DRESSING } from './marketHallDressing.js';
+import { cutToSize } from '../furniture/cutToSize.js';
+import { marketHallDressing } from './marketHallDressing.js';
 
 /** The plan, in metres: the place's own footprint in `places.ts`. */
 const MARKET_HALL_SIZE = { width: 24, depth: 14 } as const;
 const W = MARKET_HALL_SIZE.width;
 const D = MARKET_HALL_SIZE.depth;
+/** Metres: high enough for lamps over a stall's awning. */
+export const MARKET_HALL_CEILING = 3.6;
 /** Where the street door sits along the front wall, and its width. */
 const DOOR_AT = W / 2;
 const DOOR_WIDTH = 2.4;
@@ -87,13 +90,13 @@ export const MARKET_HALL_INTERIOR: InteriorDef = {
   id: 'market-hall',
   name: 'Market hall',
   style: 'hall',
-  ceiling: 4.2,
+  ceiling: MARKET_HALL_CEILING,
   width: W,
   depth: D,
   cellSize: 0.25,
   rooms: [{ id: 'hall', name: 'The hall', x: [0, W], z: [0, D], floor: 'stone', warmth: 'warm' }],
   walls: WALLS,
-  objects: [...FITTINGS, ...MARKET_HALL_DRESSING],
+  objects: cutToSize([...FITTINGS, ...marketHallDressing(MARKET_HALL_CEILING)]),
   /* Just inside the door, looking up the hall. */
   spawnPoints: [{ x: DOOR_AT, z: D - 1.8 }],
 };

@@ -45,6 +45,8 @@ export interface StanderDef {
   readonly facing: number;
   /** Doing something with their paws: scanning, typing, holding a phone. */
   readonly busy: boolean;
+  /** What they stand on, metres: the duckboard behind a stall. Only where people are drawn `together`. */
+  readonly floorY?: number;
   readonly build?: { readonly height: number; readonly girth: number };
   /** The work costume over their own look, when the rota puts them on shift (Lane 22). */
   readonly worn?: Outfit;
@@ -132,6 +134,12 @@ export interface PlaceCrowdDef {
    * the busy hours (`bustle.ts`). Left out: only the people above.
    */
   readonly bustle?: PlaceBustleDef;
+  /**
+   * Staff and visitors are drawn by the passing crowd's renderer, with it: a
+   * full body for the few near the lens, a light one for the rest. For a room
+   * with more people in it than a phone can draw whole. Wants a `bustle`.
+   */
+  readonly together?: boolean;
 }
 
 /**

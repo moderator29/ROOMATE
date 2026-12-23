@@ -217,10 +217,12 @@ export function PlacePeople({
   readonly crowd: PlaceCrowdDef;
   readonly lead?: LeadRequest | null;
 }): React.JSX.Element {
-  const placed = useMemo(() => placeVisitors(crowd), [crowd]);
+  /* Drawn with the passing crowd, all of them, where the place asks for it. */
+  const apart = crowd.together !== true;
+  const placed = useMemo(() => (apart ? placeVisitors(crowd) : []), [crowd, apart]);
   return (
     <>
-      {crowd.posted.map((def) => (
+      {(apart ? crowd.posted : []).map((def) => (
         <Posted key={def.id} def={def} />
       ))}
       {placed.map((place) => (

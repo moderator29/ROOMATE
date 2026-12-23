@@ -21,19 +21,19 @@ export interface Armful {
 /** Clear of his fur, metres: held against him, not in him. */
 const CLEAR_M = 0.012;
 /** How far down the box his paws take it, as a share of its height off the base. */
-const TAKES_AT = 0.32;
+const TAKES_AT = 0.4;
 /** A wrist stands this far off the side of the box, the thickness of a paw, metres. */
-const PAW_M = 0.03;
+const PAW_M = 0.015;
 /** And this far back from the box's middle, so the fingers lie along its side, metres. */
 const WRIST_BACK_M = 0.05;
-/** The top of the box comes no higher than this share of the way up his trunk: his chin is his own. */
-const UNDER_CHIN = 0.95;
+/** The top of the box comes this share of the way up his trunk: in his arms, not on his hips, and his chin is his own. */
+const UNDER_CHIN = 0.9;
 
 /** Where an armful sits on a trunk: `chest` the middle of its front, `tall` its height, metres. */
 export function armfulOn(chest: Vec3, tall: number, box: BoxSize): Armful {
   const [x, y, z] = chest;
   const [wide, high, deep] = box;
-  const top = Math.min(y + high / 2, y - tall / 2 + tall * UNDER_CHIN);
+  const top = y - tall / 2 + tall * UNDER_CHIN;
   const base: Vec3 = [x, top - high, z + CLEAR_M + deep / 2];
   const wrist = (side: 1 | -1): Vec3 => [
     x + side * (wide / 2 + PAW_M),

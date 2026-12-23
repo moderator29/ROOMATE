@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { DEEP_END_INTERIOR, DEEP_END_OFFSET, DEEP_END_PEOPLE } from '@roomate/content';
 import { beachLayout } from '../coast/beach/beachLayout.ts';
 import { beachPeople } from '../coast/beach/beachPeople.ts';
 import { greenPeople, RUG } from '../theGreen/greenPlan.ts';
@@ -84,6 +85,33 @@ describe('sitting outdoors', () => {
         ),
       );
       expect(Math.min(...ahead)).toBeLessThan(near);
+    }
+  });
+
+  it('on a lounger his legs lie along it, not down through the mattress', () => {
+    const up = beachPeople(beachLayout()).filter(({ legsAlong }) => legsAlong === true);
+    const loungers = beachLayout().loungers;
+    expect(up.length).toBeGreaterThan(3);
+    for (const him of beachPeople(beachLayout())) {
+      if (him.activity !== 'sitting') continue;
+      const on = loungers.some((one) => Math.hypot(one.x - him.x, one.z - him.z) < 0.4);
+      expect(him.legsAlong === true, him.id).toBe(on);
+    }
+  });
+
+  it('in the Deep End: a booth regular is on a side bench, never on the table', () => {
+    const regulars = DEEP_END_PEOPLE.filter(({ seatY }) => seatY !== undefined);
+    expect(regulars).toHaveLength(3);
+    for (const him of regulars) {
+      const [x, z] = [him.x + DEEP_END_OFFSET.x, him.z + DEEP_END_OFFSET.z];
+      const under = DEEP_END_INTERIOR.objects.filter(
+        (one) =>
+          one.id.startsWith('deep-end-booth-') &&
+          Math.abs(one.x - x) <= one.width / 2 &&
+          Math.abs(one.z - z) <= one.depth / 2,
+      );
+      expect(under.map(({ id }) => id)).toEqual([him.id.replace('booth-', 'deep-end-booth-side-')]);
+      expect(under[0]?.height).toBe(him.seatY);
     }
   });
 });

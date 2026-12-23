@@ -77,7 +77,7 @@ export interface NearSlot {
   model: CrowdModelId;
   x: number;
   y: number;
-  /** The ground under him: `y` is lower than it when he sits on something low. */
+  /** What is under his feet: `y` is lower than it when he sits on something low. */
   floorY: number;
   z: number;
   facing: number;

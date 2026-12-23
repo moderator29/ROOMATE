@@ -16,14 +16,15 @@ import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import {
   strangerFor,
+  type InteriorObjectDef,
   type PlaceCrowdDef,
   type QueueDef,
   type RoundsDef,
   type StanderDef,
 } from '@roomate/content';
-import { restFrame } from '@roomate/sim';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
 import { placeVisitors, type Placement } from './crowdPlan.ts';
+import { seatedFrame } from './visitorSeat.ts';
 import { useProfile } from '../../state/profile.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
 import { escortStep, type EscortState } from './escort.ts';
@@ -60,11 +61,17 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
 }
 
 /** A visitor where the plan put them: settled on a seat, or standing. */
-function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
+function Visitor({
+  place,
+  objects,
+}: {
+  readonly place: Placement;
+  readonly objects: readonly InteriorObjectDef[];
+}): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(() => {
     if (place.kind === 'seat') {
-      const frame = { ...restFrame(place.anchor), on: place.objectId };
+      const frame = seatedFrame(place, objects);
       return {
         current: {
           x: place.anchor.x,
@@ -85,7 +92,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
         action: place.visitor.busy === true ? 'stand-use' : null,
       },
     };
-  }, [place]);
+  }, [place, objects]);
   return (
     <CharacterRig
       characterId={strangerFor(place.visitor.model, player)}
@@ -224,7 +231,7 @@ export function PlacePeople({
         <Posted key={def.id} def={def} />
       ))}
       {placed.map((place) => (
-        <Visitor key={place.visitor.id} place={place} />
+        <Visitor key={place.visitor.id} place={place} objects={crowd.interior.objects} />
       ))}
       {(crowd.queues ?? []).flatMap((queue) =>
         queue.people.map((who, i) => <Queuer key={who.id} def={queue} index={i} />),

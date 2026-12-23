@@ -125,6 +125,7 @@ function deckSpots(): PersonSpot[] {
           facing: row.z < R.pool.z ? Math.PI : 0,
           activity: 'sitting',
           seatY: 0.3,
+          legsAlong: true,
         });
       }
     }
@@ -162,6 +163,7 @@ function terraceSpots(): PersonSpot[] {
         facing: Math.PI,
         activity: 'sitting',
         seatY: 0.3,
+        legsAlong: true,
       });
     }
     if (hash2(x, 11) > 0.6) {

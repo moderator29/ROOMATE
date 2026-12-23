@@ -2809,3 +2809,8 @@ The full list is `docs/recommendations/UPGRADES-22DEC.md`: 208 items by area, a 
 3. **A "what was done to this picture" line.** A small key on every picture that opens its entry in the picture record: untouched, graded or retouched, and how. Adds trust; nobody else shows it. Small.
 4. **One full-screen postcard between sections.** A single clean frame, edge to edge, with only the place's name on it, starting with Fairlight Square at dusk. Adds scale and breath to a page that is mostly type. Small, once three clean frames exist.
 5. **A being-built strip from the build itself.** The districts in progress, read from the game's own district table with their state, so the page cannot promise a place the game does not have. Adds the big-world pitch honestly. Medium.
+
+## 23 December 2026, session D
+- **People on the benches of Market Row.** The road kit's benches stand empty all day; the only outdoor seats used there are the square's four stools. Give each bench a sitter with a coffee, a phone or a nap, by hour. Small: seats and rule exist (`legsAlong`, `seating.ts`).
+- **Other players seen sitting online.** The network sends no action, so a second player in the flat is always drawn standing. Send the action and the seat id. Medium.
+- **The game loads while the landing page is read.** Code only, when idle, never with data saving on: about 2.6 s sooner from tap to door on 12 Mbps. Small to medium, planned for the next round.

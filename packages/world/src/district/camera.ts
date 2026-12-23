@@ -27,6 +27,8 @@ export interface CameraBlocker {
   readonly maxZ: number;
   /** Metres above the ground. Above this the camera is over the roof. */
   readonly top: number;
+  /** Where it starts, for what hangs out over the pavement: a canopy is a roof to walk under. Left out, the ground. */
+  readonly base?: number;
 }
 
 /**

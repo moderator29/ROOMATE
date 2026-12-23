@@ -661,6 +661,43 @@ export const CAMERA_STREET = {
   slack: 0.1,
   /** How far the aim leads him when he walks across the picture, in metres. */
   lead: 0.45,
+  /**
+   * What stands on the street between the lens and him: posts, signs, trunks,
+   * cars (`scene/camera/streetThings.ts`). The lens looks ahead along the way
+   * he goes and is already to one side when he passes one.
+   */
+  things: {
+    /** How far to either side the lens may stand, in degrees, and the step between two places it weighs. */
+    widest: 40,
+    step: 5,
+    /** How long one step takes, in seconds, and how many it looks ahead: the turn is never faster than a step a step. */
+    stepS: 0.12,
+    steps: 15,
+    /** How near it comes when no side is clear, as a share of its reach. */
+    closer: 0.8,
+    /** The furthest it trails him at a run, in metres along the ground: further, and he is under a sixth of the picture. */
+    furthest: 4.9,
+    /** How long the lens takes to settle where it is going, in milliseconds. */
+    settleMs: 480,
+    /** What it keeps between itself and a shop's front (past the awnings), and the least it stands off any wall, in metres. */
+    front: 1.9,
+    wall: 0.7,
+    /** Nearer to the lens itself than this, in metres, a post is as good as in it. */
+    touch: 0.3,
+    /** Slower than this he stands, in metres a second, and the lens with him, unless where it is costs more than this. */
+    stands: { pace: 0.6, cost: 1.1 },
+    /** What each thing costs, weighed against the others: him covered, the picture covered, a front too near, a post at the lens, standing aside, moving, coming closer. */
+    cost: {
+      him: 6,
+      picture: 1.2,
+      front: 1.5,
+      wall: 12,
+      touch: 2,
+      aside: 0.12,
+      move: 0.05,
+      closer: 0.12,
+    },
+  },
 } as const;
 
 /**

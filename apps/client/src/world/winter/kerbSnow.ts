@@ -74,6 +74,9 @@ export function bankStretches(
   return out;
 }
 
+/** The last of a bank draws in to a round end over this much, metres. Cut square, it lay on the pavement like a cloth. */
+const ROUND_M = 0.7;
+
 /** How far past the bank's edge its last ring goes under the road. */
 const FOOT_M = 0.05;
 
@@ -165,14 +168,17 @@ export function kerbBankGeometry(
         smooth((s - stretch.from) / stretch.taper[0]),
         smooth((stretch.to - s) / stretch.taper[1]),
       );
+      const last = Math.min(1, Math.min(s - stretch.from, stretch.to - s) / ROUND_M);
+      const round = Math.sqrt(Math.max(0, 1 - (1 - last) ** 2));
       const profile = bankProfile(salt, s);
       /* Never a dip below the kerb: the stone cut through it in long straight slabs. */
       const cover = (KERB.height + 0.012) * Math.min(1, taper * 3);
       const crest = Math.max(0.02, profile.height * taper, cover);
-      const reach = Math.min(bankRoom(run), Math.max(0.12, profile.width * (0.35 + 0.65 * taper)));
+      const reach =
+        Math.min(bankRoom(run), Math.max(0.12, profile.width * (0.35 + 0.65 * taper))) * round;
       const kerbTop = KERB.height;
       /* Over the kerb top: from the footway side to the kerb's road edge. */
-      const over = b.overKerbM * (0.4 + 0.6 * taper);
+      const over = b.overKerbM * (0.4 + 0.6 * taper) * round;
       const ring: { a: number; y: number }[] = [
         { a: -over, y: kerbTop + 0.005 },
         { a: -over * 0.45, y: kerbTop + Math.max(0.01, (crest - kerbTop) * 0.55) },
@@ -196,7 +202,7 @@ export function kerbBankGeometry(
         bank.position.push(where.x, y, where.z);
         /* Grey at the foot and on the road side, white on top, flecked. */
         const up = smooth((y - KERB_SNOW.dirtyToM * 0.3) / KERB_SNOW.dirtyToM);
-        const roadSide = smooth((point.a / reach - 0.6) / 0.4);
+        const roadSide = smooth((point.a / Math.max(reach, 1e-3) - 0.6) / 0.4);
         const fleck = snowNoise(s * 9, point.a * 9, salt, 5) > 0.8 ? 0.3 : 0;
         tone.copy(dirty).lerp(clean, Math.max(0, up * (1 - roadSide * 0.7) - fleck));
         /* Blue-grey in the hollows between the knobbles, where the sky lights it. */
@@ -278,9 +284,14 @@ function clods(
     const back = roll(3) > 0.74;
     /* The widest a clod is drawn, half of it: beside a bay none lies where a car stands. */
     const half = size * 0.65;
+    /* Where a bay holds the bank in, they lie in it as well as along its foot, not in a row like beads. */
+    const thrown = profile.width * (0.86 + roll(4) * 0.5);
+    const room = bankRoom(run) + FOOT_M - half;
     const a = back
       ? -b.overKerbM - roll(4) * 0.3
-      : Math.min(bankRoom(run) + FOOT_M - half, profile.width * (0.86 + roll(4) * 0.5));
+      : thrown <= room
+        ? thrown
+        : room * (1 - 0.55 * roll(6));
     const ground = back ? KERB.height : 0;
     const where = add(at, scale(out, -a));
     const base = into.position.length / 3;

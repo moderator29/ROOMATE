@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   NO_TURN,
   bothInShot,
+  newWatch,
   speakerShot,
   speaking,
   watchSpeaker,
@@ -65,7 +66,7 @@ describe('the lens over a scene', () => {
   });
 
   it('holds between two lines and goes back when it is over', () => {
-    const watch: SpeakerWatch = { shot: NO_TURN, id: null, quietMs: 0 };
+    const watch: SpeakerWatch = newWatch();
     const step = (ms: number) => watchSpeaker(watch, ROOM, { x: 0, z: 0 }, ms);
     Object.assign(speaking, { id: 'bosslady', x: 2.5, z: 0 });
     const turned = step(16);
@@ -78,9 +79,32 @@ describe('the lens over a scene', () => {
   });
 
   it('keeps the plain view when no picture has them both', () => {
-    const watch: SpeakerWatch = { shot: { turn: 30, arm: 1, aim: 0 }, id: 'billpayer', quietMs: 0 };
+    const watch: SpeakerWatch = {
+      shot: { turn: 30, arm: 1, aim: 0 },
+      id: 'billpayer',
+      quietMs: 0,
+      his: false,
+    };
     Object.assign(speaking, { id: 'bosslady', x: 0, z: 9 });
     expect(watchSpeaker(watch, ROOM, { x: 0, z: 0 }, 16)).toBe(NO_TURN);
     expect(speaking.framed).toBeNull();
+  });
+
+  it('leaves the lens to the player who turns it, to the end of the talk', () => {
+    const watch = newWatch();
+    const step = (ms: number, sinceHisMs?: number) =>
+      watchSpeaker(watch, ROOM, { x: 0, z: 0 }, ms, sinceHisMs);
+    Object.assign(speaking, { id: 'bosslady', x: 2.5, z: 0 });
+    expect(step(16).turn).not.toBe(0);
+    expect(step(16, 0)).toBe(NO_TURN);
+    expect(speaking.framed).toBeNull();
+    /* Still talking long after he let go, and somebody else joining in: it is his all the same. */
+    expect(step(16, CAMERA_SPEAKER.yieldMs * 3)).toBe(NO_TURN);
+    speaking.id = 'boss';
+    expect(step(16, CAMERA_SPEAKER.yieldMs * 3)).toBe(NO_TURN);
+    speaking.id = null;
+    step(CAMERA_SPEAKER.holdMs + 1, CAMERA_SPEAKER.yieldMs * 3);
+    speaking.id = 'bosslady';
+    expect(step(16, CAMERA_SPEAKER.yieldMs * 3).turn).not.toBe(0);
   });
 });

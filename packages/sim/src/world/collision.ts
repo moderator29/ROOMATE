@@ -67,10 +67,70 @@ export interface Position {
   readonly z: number;
 }
 
+/** What one step could touch: found once for the step, then asked by each try. Reused, never kept. */
+const near: Bounds[] = [];
+
+function findNear(from: Position, reach: number, boxes: readonly Bounds[]): void {
+  near.length = 0;
+  for (const box of boxes) {
+    if (from.x < box.minX - reach || from.x > box.maxX + reach) continue;
+    if (from.z < box.minZ - reach || from.z > box.maxZ + reach) continue;
+    near.push(box);
+  }
+}
+
+/** Walking all but straight at a corner he still goes round it at this share of his pace. */
+const ROUND_AT_LEAST = 0.5;
+
+/**
+ * The way round a corner his shoulder has caught: of the corners in reach,
+ * the one that lets him on furthest along the way he is going. The step runs
+ * along his own round edge there, so it always leaves the corner a little
+ * further off. Null when he is up against flat sides only.
+ */
+function roundCorner(
+  from: Position,
+  dx: number,
+  dz: number,
+  radius: number,
+  arena: Bounds,
+  won: number,
+): Position | null {
+  const step = Math.hypot(dx, dz);
+  const reach = radius + step;
+  let furthest = won;
+  let best: Position | null = null;
+  for (const box of near) {
+    const outX = from.x < box.minX ? from.x - box.minX : from.x > box.maxX ? from.x - box.maxX : 0;
+    if (outX === 0) continue;
+    const outZ = from.z < box.minZ ? from.z - box.minZ : from.z > box.maxZ ? from.z - box.maxZ : 0;
+    if (outZ === 0) continue;
+    const apart = outX * outX + outZ * outZ;
+    if (apart >= reach * reach) continue;
+    const across = Math.sqrt(apart);
+    const share = (dz * outX - dx * outZ) / across;
+    const along = Math.sign(share) * Math.max(Math.abs(share), step * ROUND_AT_LEAST);
+    const gained = share * along;
+    if (gained <= furthest) continue;
+    const to = { x: from.x - (outZ / across) * along, z: from.z + (outX / across) * along };
+    if (!clearLine(from, to, radius, { boxes: near, arena })) continue;
+    furthest = gained;
+    best = to;
+  }
+  return best;
+}
+
+/** The least part of a step still worth taking to come right up to a thing. */
+const LEAST_PART = 0.1;
+
 /**
  * Moves from `from` by (dx, dz), stopping at obstacles and sliding along them.
  * Each axis is tried on its own, which is what makes a raccoon slide along a
- * wall instead of sticking to it.
+ * wall instead of sticking to it. A corner caught by the shoulder is gone
+ * round: walking past a table, or through a door a little off its middle,
+ * used to stop him dead with the stick held. Where none of that fits he takes
+ * the part of the step that does, so at ten frames a second he is not left
+ * standing a stride short of the way on.
  */
 export function moveWithCollision(
   from: Position,
@@ -79,12 +139,60 @@ export function moveWithCollision(
   radius: number,
   obstacles: Obstacles,
 ): Position {
+  const { arena } = obstacles;
+  const step = Math.hypot(dx, dz);
+  findNear(from, radius + step, obstacles.boxes);
+  let to = stepAmongNear(from, dx, dz, radius, arena);
+  for (let share = 0.5; to === from && share > LEAST_PART; share /= 2)
+    to = stepAmongNear(from, dx * share, dz * share, radius, arena);
+  return { x: to.x, z: to.z };
+}
+
+/** Whether he can slide along one axis and touch nothing of what is `near`, on the way or at the end of it. */
+function slideClear(
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+  radius: number,
+  arena: Bounds,
+): boolean {
+  if (x1 - radius < arena.minX || x1 + radius > arena.maxX) return false;
+  if (z1 - radius < arena.minZ || z1 + radius > arena.maxZ) return false;
+  const lowX = Math.min(x0, x1);
+  const highX = Math.max(x0, x1);
+  const lowZ = Math.min(z0, z1);
+  const highZ = Math.max(z0, z1);
+  for (const box of near) {
+    const x = box.minX > highX ? box.minX - highX : lowX > box.maxX ? lowX - box.maxX : 0;
+    if (x >= radius) continue;
+    const z = box.minZ > highZ ? box.minZ - highZ : lowZ > box.maxZ ? lowZ - box.maxZ : 0;
+    if (x * x + z * z >= radius * radius) continue;
+    /* Stood in it already (a chair put down on him), he may always step out. */
+    if (circleHitsBounds(x0, z0, radius, box) && !circleHitsBounds(x1, z1, radius, box)) continue;
+    return false;
+  }
+  return true;
+}
+
+/** One step among what is `near`, or `from` itself when he cannot move. */
+function stepAmongNear(
+  from: Position,
+  dx: number,
+  dz: number,
+  radius: number,
+  arena: Bounds,
+): Position {
   let { x, z } = from;
+  if (dx !== 0 && slideClear(x, x + dx, z, z, radius, arena)) x += dx;
+  if (dz !== 0 && slideClear(x, x, z, z + dz, radius, arena)) z += dz;
+  if (x === from.x + dx && z === from.z + dz) return { x, z };
 
-  if (dx !== 0 && !blocked(x + dx, z, radius, obstacles)) x += dx;
-  if (dz !== 0 && !blocked(x, z + dz, radius, obstacles)) z += dz;
-
-  return { x, z };
+  /* What sliding won him, and a corner has to better. */
+  const won = (x - from.x) * dx + (z - from.z) * dz;
+  const round = roundCorner(from, dx, dz, radius, arena, won);
+  if (round !== null) return round;
+  return x === from.x && z === from.z ? from : { x, z };
 }
 
 /** Metres from this spot to the nearest thing it would bump into. */

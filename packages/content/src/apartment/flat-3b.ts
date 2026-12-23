@@ -1180,6 +1180,7 @@ export const FLAT_3B: ApartmentDef = {
       verbs: ['use'],
       interactAt: { x: 13.4, z: 5.5, facing: 90 },
     },
+    /* The flat's one laundry basket. There were seven, one in every other room. */
     {
       id: 'basket-laundry',
       kind: 'basket',
@@ -1333,18 +1334,6 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 90,
       solid: false,
     },
-    {
-      id: 'basket-bedroom-a',
-      kind: 'basket',
-      room: 'bedroom-a',
-      x: 4,
-      z: 8.5,
-      width: 0.5,
-      depth: 0.35,
-      height: 0.32,
-      rotation: 0,
-      solid: false,
-    },
 
     // ----------------------------------------------------------------- //
     // Bedroom B.
@@ -1423,18 +1412,6 @@ export const FLAT_3B: ApartmentDef = {
       depth: 0.24,
       height: 0.4,
       elevation: MOUNT.bedside,
-      rotation: 0,
-      solid: false,
-    },
-    {
-      id: 'basket-bedroom-b',
-      kind: 'basket',
-      room: 'bedroom-b',
-      x: 4.95,
-      z: 8.6,
-      width: 0.5,
-      depth: 0.35,
-      height: 0.32,
       rotation: 0,
       solid: false,
     },
@@ -1624,18 +1601,6 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
     },
     {
-      id: 'basket-bathroom',
-      kind: 'basket',
-      room: 'bathroom',
-      x: 11.62,
-      z: 7.2,
-      width: 0.5,
-      depth: 0.35,
-      height: 0.32,
-      rotation: 0,
-      solid: false,
-    },
-    {
       id: 'plant-bathroom',
       kind: 'plant',
       room: 'bathroom',
@@ -1657,9 +1622,8 @@ export const FLAT_3B: ApartmentDef = {
     // against it in two places: the whole corridor held a runner and a
     // plant, and one of the two bedrooms had nowhere to sit down and work.
     // Everything added here belongs to one of the flatmates. Nothing is
-    // ornament: a desk is somewhere to be, a basket by the door is the post
-    // nobody has opened, and the bottle on the washer is why the washing
-    // gets done.
+    // ornament: a desk is somewhere to be, and the bottle on the washer is
+    // why the washing gets done.
     // ----------------------------------------------------------------- //
     {
       /* Against the west wall, clear of the doorway: a desk across the
@@ -1716,18 +1680,6 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
     },
     {
-      id: 'post-corridor',
-      kind: 'basket',
-      room: 'corridor',
-      x: 8.6,
-      z: 5.28,
-      width: 0.46,
-      depth: 0.34,
-      height: 0.3,
-      rotation: 0,
-      solid: false,
-    },
-    {
       id: 'slippers-corridor',
       kind: 'slippers',
       room: 'corridor',
@@ -1749,18 +1701,6 @@ export const FLAT_3B: ApartmentDef = {
       depth: 0.13,
       height: 0.26,
       elevation: 0.85,
-      rotation: 0,
-      solid: false,
-    },
-    {
-      id: 'basket-corridor',
-      kind: 'basket',
-      room: 'laundry',
-      x: 14.72,
-      z: 5.27,
-      width: 0.5,
-      depth: 0.32,
-      height: 0.3,
       rotation: 0,
       solid: false,
     },
@@ -2674,19 +2614,6 @@ export const FLAT_3B: ApartmentDef = {
       height: 0.8,
       rotation: 180,
       solid: true,
-    },
-    {
-      id: 'laundry-pile-c',
-      kind: 'basket',
-      room: 'bedroom-c',
-      x: 14.5,
-      z: 8.55,
-      width: 0.7,
-      depth: 0.35,
-      height: 0.3,
-      elevation: 0.42,
-      rotation: 180,
-      solid: false,
     },
     {
       id: 'rug-bedroom-c',

@@ -448,7 +448,7 @@ export function StreetScene({
    */
   const walking = useMemo<InputSource>(
     () => ({
-      read: () => (ride.current === null ? input.read() : { x: 0, z: 0, run: false }),
+      read: (seconds) => (ride.current === null ? input.read(seconds) : { x: 0, z: 0, run: false }),
       setStick: input.setStick,
     }),
     [input],

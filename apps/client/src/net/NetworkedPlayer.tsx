@@ -44,7 +44,7 @@ export function NetworkedPlayer({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, MAX_STEP_SECONDS);
-    const intent = input.read();
+    const intent = input.read(dt);
 
     // Predict first, so the thumb never waits for the network.
     let next = stepMovement(state.current, intent, dt, obstacles);

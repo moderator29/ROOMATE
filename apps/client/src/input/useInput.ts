@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { cameraView } from '../scene/cameraView.ts';
 import type { MoveInput } from '@roomate/sim';
 import { isTyping } from './typing.ts';
+import { HeldThumb } from './heldThumb.ts';
 import { KeyMachine } from './keys.ts';
 import { connectedPads, PadMachine } from './gamepad.ts';
 import { STICK_REST, type StickVector } from './stick.ts';
@@ -67,22 +68,34 @@ const REAIM_RADIANS = Math.PI / 5;
  * looking at the screen as he drags it, and "up" has to stay up the screen.
  * The held bearing follows his drag degree for degree, and follows nothing
  * the camera does by itself.
+ *
+ * A thumb on the glass trembles and is late, and has rules of its own
+ * (`heldThumb.ts`); a key and a gamepad's stick are read here.
  */
 export class HeldBasis {
   private yaw: number | null = null;
   private angle = 0;
   private turn = 0;
+  readonly #thumb = new HeldThumb();
 
   constructor(
     private readonly cameraYaw: () => number = () => cameraView.yaw,
     private readonly handTurn: () => number = () => playerTurn.degrees,
   ) {}
 
-  worldOf(x: number, z: number, run: boolean): MoveInput {
+  /** `seconds` is the time since the last reading; only a thumb is listened to over time. */
+  worldOf(x: number, z: number, run: boolean, device: InputDevice, seconds = 1 / 60): MoveInput {
     if (x === 0 && z === 0) {
       this.yaw = null;
+      this.#thumb.release();
       return { x: 0, z: 0, run: false };
     }
+    if (device === 'stick') {
+      this.yaw = null;
+      const basis = this.#thumb.basisFor(x, z, this.cameraYaw(), this.handTurn(), seconds);
+      return { ...toWorld(x, z, basis), run };
+    }
+    this.#thumb.release();
     const angle = Math.atan2(x, z);
     const swing = Math.abs(((angle - this.angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
     const turn = this.handTurn();
@@ -99,8 +112,8 @@ export class HeldBasis {
 }
 
 export interface InputSource {
-  /** Reads the current intent. Called once a frame, never triggers a render. */
-  readonly read: () => MoveInput;
+  /** Reads the current intent. Called once a frame, `seconds` after the last; never triggers a render. */
+  readonly read: (seconds?: number) => MoveInput;
   /** The joystick calls this; tilt beyond MOVEMENT.runTilt is a run. */
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
@@ -175,16 +188,19 @@ export function useInput(): InputSource {
     perfStats.stickPush = Math.hypot(x, z);
   }, []);
 
-  const read = useCallback((): MoveInput => {
-    const suspended = inputSuspended();
-    /* A pad is read every frame even when something else drives, so it
-       notices its own stick coming back to rest. */
-    const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
-    if (suspended) pad.reset();
-    const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
-    driveNow.device = device;
-    return basis.current.worldOf(vector.x, vector.z, vector.run);
-  }, [keys, pad]);
+  const read = useCallback(
+    (seconds?: number): MoveInput => {
+      const suspended = inputSuspended();
+      /* A pad is read every frame even when something else drives, so it
+         notices its own stick coming back to rest. */
+      const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
+      if (suspended) pad.reset();
+      const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
+      driveNow.device = device;
+      return basis.current.worldOf(vector.x, vector.z, vector.run, device, seconds);
+    },
+    [keys, pad],
+  );
 
   return { read, setStick };
 }

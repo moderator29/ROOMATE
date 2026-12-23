@@ -9,6 +9,8 @@
  * so left and right are the two that matter.
  */
 
+import { screenSize } from './measured.ts';
+
 export interface SideInsets {
   readonly left: number;
   readonly right: number;
@@ -19,8 +21,7 @@ let held: { readonly width: number; readonly height: number; readonly sides: Sid
   null;
 
 export function safeSides(): SideInsets {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const { width, height } = screenSize();
   if (held !== null && held.width === width && held.height === height) return held.sides;
   if (probe === null) {
     probe = document.createElement('div');

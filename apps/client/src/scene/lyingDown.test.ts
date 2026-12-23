@@ -13,6 +13,7 @@ import type * as Drei from '@react-three/drei';
 import { Quaternion, SkinnedMesh, Vector3 } from 'three';
 import { CHARACTERS, FLAT_3B, REST } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
+import { bodyReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
 import { LOOK_HEIGHT_M, type Motion } from './motion.ts';
 import { played, standIn } from './wholeRig.testkit.ts';
@@ -82,7 +83,12 @@ function headOnChest(state: RootState): Quaternion {
 describe('lying on the sofa', () => {
   beforeAll(async () => {
     standIn();
-    for (const { model } of CAST) files.set(model, await loadFile(model));
+    for (const { model } of CAST) {
+      const file = await loadFile(model);
+      /* The rig waits for his skin: here it is got ready first. */
+      await bodyReady(file.scene);
+      files.set(model, file);
+    }
   }, 120_000);
 
   it.each(CAST.flatMap((one) => [1, -1].map((side) => ({ ...one, side }))))(

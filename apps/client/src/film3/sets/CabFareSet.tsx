@@ -27,7 +27,7 @@ const SHOTS: readonly Shot[] = [
     rel: true,
     keys: [
       { t: START, pos: [0.02, 1.32, 0.75], look: [0.03, 1.0, -0.3], fov: 66 },
-      { t: START + 4.8, pos: [0.01, 1.31, 0.68], look: [0.03, 1.03, -0.4], fov: 58 },
+      { t: START + 4.8, pos: [0.0, 1.32, 0.74], look: [0.04, 1.02, -0.35], fov: 60 },
     ],
   },
 ];
@@ -40,7 +40,7 @@ function act({ musician, freeloader }: Cast<Who>, t: number): void {
   freeloader.lookAt = MIRROR;
   freeloader.expression = t < START + 3 ? 'proud' : 'happy';
   /* His eyes come up to the mirror at "Gently", and stay there. */
-  musician.lookAt = t < START + 3 ? { x: 0.3, y: 1.1, z: 3 } : MIRROR;
+  musician.lookAt = t < START + 3 ? { x: 0.3, y: 1.3, z: 3 } : { x: 0.1, y: 2, z: 1.2 };
   musician.expression = t < START + 1.6 ? 'happy' : 'deadpan';
 }
 

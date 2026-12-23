@@ -64,8 +64,8 @@ const SHOTS: readonly Shot[] = [
     to: BOSS,
     rel: true,
     keys: [
-      { t: BACK, pos: [0, 1.33, -0.6], look: [0, 1.08, -1.07], fov: 82 },
-      { t: BOSS, pos: [0, 1.33, -0.62], look: [-0.02, 1.09, -1.07], fov: 80 },
+      { t: BACK, pos: [0.03, 1.33, -0.57], look: [-0.06, 1.08, -1.07], fov: 84 },
+      { t: BOSS, pos: [0.03, 1.33, -0.59], look: [-0.06, 1.09, -1.07], fov: 82 },
     ],
   },
   /* Over the top of the wheel, both paws on it. */

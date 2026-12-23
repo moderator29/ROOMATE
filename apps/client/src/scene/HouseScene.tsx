@@ -34,7 +34,7 @@ import {
   type InteriorObjectDef,
   type InteriorSetting,
 } from '@roomate/content';
-import { Apartment } from './Apartment.tsx';
+import { AIM_HEIGHT, Apartment } from './Apartment.tsx';
 import { InteriorRender } from './InteriorRender.tsx';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
@@ -105,8 +105,6 @@ interface HouseSceneProps {
 
 /** Where the camera stands, read every frame by the life-sim cutaway. */
 const LOOKING = new Vector3();
-/** Head height of a raccoon, metres: the height the director's aim is taken at. */
-const AIM_HEIGHT = 0.9;
 
 function CameraEye({
   eye,

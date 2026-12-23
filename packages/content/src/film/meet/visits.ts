@@ -27,7 +27,7 @@ const DOOR_12A = { x: 6, z: 0.11, half: 0.05 } as const;
 /** Arm's length off the leaf, as the game's own knock works it out (`game/playerKnock.ts`). */
 const KNOCKS: PlanPoint = [
   DOOR_12A.x,
-  DOOR_12A.z + DOOR_12A.half + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M),
+  DOOR_12A.z + DOOR_12A.half + (KNOCK_REACH_M.billpayer ?? KNOCK_REACH_DEFAULT_M) + 0.02,
 ];
 const SHUT = L + 0.04;
 /**
@@ -58,12 +58,14 @@ export const THE_KNOCK = shot('knock', {
           { from: 0, to: SHUT, at: KNOCKS, facing: 180, expression: 'nervous' },
           {
             from: SHUT,
-            to: 20,
+            to: SHUT + 2.05,
             at: KNOCKS,
             facing: 180,
             clip: 'door-knock',
             expression: 'nervous',
           },
+          /* Nobody comes. He looks at us, as if we had made him do it. */
+          { from: SHUT + 2.05, to: 20, at: KNOCKS, look: [7.5, 0.95], expression: 'nervous' },
         ],
       },
       stays('bosslady', [4.3, 1.7], {

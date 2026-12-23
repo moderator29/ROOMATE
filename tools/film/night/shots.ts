@@ -428,8 +428,9 @@ const ROW: FilmShot = {
 };
 
 /**
- * The way out, the last sun full in their faces: along the kerb, with the
- * Row's own people going by on the inside, and the lens going with them.
+ * The way out, the last sun full in their faces: from their own front door
+ * towards us, on the one stretch of the Row where nobody else is in the way,
+ * and everybody else is behind them.
  */
 const OUT: FilmShot = {
   id: 'row-out',
@@ -440,23 +441,23 @@ const OUT: FilmShot = {
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -11.2, 19.0, 270, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -10.3, 18.9, 270, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -9.4, 19.05, 270, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -8.4, 18.9, 270, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -17.4, 18.95, 270, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -16.7, 18.3, 270, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -16.0, 18.95, 270, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -15.3, 18.35, 270, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-15.3, 19.0],
-      gymbro: [-14.4, 18.9],
-      freeloader: [-13.5, 19.05],
-      billpayer: [-12.5, 18.9],
+      boss: [-21.4, 18.95],
+      gymbro: [-20.7, 18.3],
+      freeloader: [-19.9, 18.95],
+      billpayer: [-19.2, 18.35],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-13.9, 0.95, 21.9], [-10.3, 0.82, 18.95], 36),
-        to: lens([-18.0, 0.95, 21.9], [-14.4, 0.82, 18.95], 36),
+        from: lens([-22.3, 0.95, 19.95], [-17.4, 0.85, 18.65], 36),
+        to: lens([-23.5, 0.95, 19.85], [-20.4, 0.88, 18.65], 38),
       },
     ],
   }),

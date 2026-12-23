@@ -10,6 +10,7 @@
  * for a phone held upright.
  */
 
+import { isHomePlace } from './building/homes.js';
 import { SEED_DISTRICT } from './city/places.js';
 
 export interface ThresholdScene {
@@ -66,6 +67,24 @@ export const THRESHOLDS = {
     someoneIn: true,
     visitors: ['cat', 'pizza'],
   },
+  /** A front door that could be anybody's: a bare mat, and the spare key where nobody would look. */
+  front: {
+    opening: { x: 0.4077, y: 0.1715, width: 0.1846, height: 0.6167 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#6f6a62',
+    someoneIn: true,
+    visitors: [],
+  },
+  /** A hotel room's door, and what is left of last night's supper. */
+  hotel: {
+    opening: { x: 0.4077, y: 0.1715, width: 0.1846, height: 0.6167 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#6e5a52',
+    someoneIn: false,
+    visitors: [],
+  },
   /** The street door of Number 14, from inside, with two of them waiting on the step. */
   street: { ...DOUBLE, opens: 'swing', ground: '#5f5a52', visitors: ['duck'] },
   /** The mall's glass doors, and the doughnut its top floor lost. */
@@ -86,7 +105,8 @@ export type ThresholdId = keyof typeof THRESHOLDS;
 
 /**
  * Which door each place is entered by, by the last part of its address. A
- * place that is not here is waited for in the hall.
+ * place that is not here is waited for at a front door if somebody lives there,
+ * at a room's door in the hotel, and otherwise in the hall.
  */
 export const THRESHOLD_OF_PLACE: Readonly<Record<string, ThresholdId>> = {
   'flat-3b': 'home',
@@ -98,6 +118,10 @@ export const THRESHOLD_OF_PLACE: Readonly<Record<string, ThresholdId>> = {
   'quay-walk': 'quay',
   saltmere: 'coast',
 };
+
+/** The hotel, by the part of an address its floors and rooms share; its lobby and roof are not behind a room's door. */
+const HOTEL = 'the-overnight';
+const HOTEL_OPEN: readonly string[] = ['f0', 'roof'];
 
 /** Number 14, by the part of an address every floor and flat of it shares. */
 const OWN_HOUSE = 'number-14';
@@ -112,7 +136,12 @@ export function thresholdOf(place: string, from: string | null = null): Threshol
   if (place === SEED_DISTRICT) {
     return from?.split('/').includes(OWN_HOUSE) === true ? 'street' : 'hall';
   }
-  return THRESHOLD_OF_PLACE[place.split('/').at(-1) ?? ''] ?? 'hall';
+  const parts = place.split('/');
+  const last = parts.at(-1) ?? '';
+  const own = THRESHOLD_OF_PLACE[last];
+  if (own !== undefined) return own;
+  if (isHomePlace(place)) return 'front';
+  return parts.includes(HOTEL) && !HOTEL_OPEN.includes(last) ? 'hotel' : 'hall';
 }
 
 /** What takes him somewhere, or is drawn instead of a place, has a door too. */

@@ -30,10 +30,10 @@ const OWL_CLOSER = lens([4.0, 0.98, 1.65], [4.4, 0.62, 3.9], 36);
 const HIS_PHONE = {
   id: 'his-phone',
   good: 'phone-handset',
-  x: 4.62,
+  x: 3.98,
   y: 0.41,
-  z: 2.52,
-  turn: 35,
+  z: 2.58,
+  turn: 200,
 } as const;
 
 const PLAN: FilmShot = {
@@ -71,10 +71,10 @@ const PLAN: FilmShot = {
         t: 6.7,
         over: 1.1,
         cast: {
-          boss: { clip: 'sneak', speed: 0.8, facing: 275, x: 1.55, z: 2.4, face: 'cheeky' },
-          billpayer: { clip: 'sneak', speed: 0.8, facing: 300, x: 1.05, z: 2.0 },
-          gymbro: { clip: 'sneak', speed: 0.8, facing: 200, x: 0.95, z: 3.2 },
-          freeloader: { clip: 'sneak', speed: 0.8, facing: 268, x: 0.7, z: 2.75 },
+          boss: { clip: null, speed: 0.75, facing: 275, x: 1.55, z: 2.4, face: 'cheeky' },
+          billpayer: { clip: null, speed: 0.75, facing: 300, x: 1.05, z: 2.0 },
+          gymbro: { clip: null, speed: 0.75, facing: 200, x: 0.95, z: 3.2 },
+          freeloader: { clip: null, speed: 0.75, facing: 268, x: 0.7, z: 2.75 },
         },
       },
     ],
@@ -374,23 +374,23 @@ const OUT: FilmShot = {
     seconds: 3.2,
     stage: {
       cast: [
-        actor('boss', -15.4, 18.55, 270, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -14.8, 19.15, 270, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -13.9, 18.35, 270, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -13.1, 18.95, 270, { y: PAVE, face: 'deadpan' }),
+        actor('boss', -11.4, 18.55, 270, { y: PAVE, face: 'cheeky' }),
+        actor('gymbro', -10.8, 19.15, 270, { y: PAVE, face: 'giggle' }),
+        actor('freeloader', -9.9, 18.35, 270, { y: PAVE, face: 'happy' }),
+        actor('billpayer', -9.1, 18.95, 270, { y: PAVE, face: 'deadpan' }),
       ],
     },
     walks: {
-      boss: [-19.6, 18.6],
-      gymbro: [-19.4, 19.2],
-      freeloader: [-18.0, 18.35],
-      billpayer: [-17.0, 18.95],
+      boss: [-15.6, 18.6],
+      gymbro: [-15.4, 19.2],
+      freeloader: [-14.0, 18.35],
+      billpayer: [-13.0, 18.95],
     },
     cuts: [
       {
         t: 0,
-        from: lens([-22.6, 0.85, 19.5], [-15, 0.95, 18.75], 38),
-        to: lens([-23.4, 0.85, 19.5], [-15, 0.95, 18.75], 38),
+        from: lens([-18.6, 0.85, 19.0], [-11, 0.95, 18.75], 38),
+        to: lens([-19.3, 0.85, 19.0], [-11, 0.95, 18.75], 38),
       },
     ],
   }),

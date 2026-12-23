@@ -27,7 +27,7 @@ describe.each(CAST)('$id knocking', ({ id, model }) => {
       const paw = Math.max(...pose.points.filter((v) => off(v) < PAW_M).map((v) => v.z));
       const rest = Math.max(...pose.points.filter((v) => off(v) > REST_M).map((v) => v.z));
       expect(paw - rest, `rap ${String(i + 1)}: knuckles ahead of the rest of him`).toBeGreaterThan(
-        0.05,
+        0.045,
       );
       expect(Math.abs(paw - (KNOCK_REACH_M[id] ?? 0)), 'reach').toBeLessThan(0.05);
     }

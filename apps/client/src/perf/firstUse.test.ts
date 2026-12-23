@@ -37,7 +37,7 @@ function stage(shaders: number) {
 }
 
 describe('using shaders for the first time', () => {
-  it('lets a few more in each draw until the whole scene is drawn', () => {
+  it('draws a few new ones each time, and nothing twice, until none is left', () => {
     const { gl, camera, draw } = stage(7);
     const batches = firstUse(gl, camera);
     const seen: number[] = [];
@@ -45,7 +45,7 @@ describe('using shaders for the first time', () => {
       batches.nextBatch();
       seen.push(draw());
     } while (!batches.complete());
-    expect(seen).toEqual([3, 6, 7]);
+    expect(seen).toEqual([3, 3, 1]);
   });
 
   it('goes faster on a quick card and slower on a slow one, never stopping', () => {
@@ -55,10 +55,10 @@ describe('using shaders for the first time', () => {
     draw();
     batches.took(1);
     batches.nextBatch();
-    expect(draw()).toBe(3 + 6);
+    expect(draw()).toBe(6);
     for (let i = 0; i < 5; i += 1) batches.took(1000);
     batches.nextBatch();
-    expect(draw()).toBe(3 + 6 + 1);
+    expect(draw()).toBe(1);
   });
 
   it('draws everything once it is over, whatever was left', () => {

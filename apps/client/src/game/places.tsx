@@ -15,6 +15,20 @@ import type * as StreetModule from '../world/StreetScene.tsx';
 import type * as AirportModule from './airportPlace.ts';
 import type * as OvernightModule from './overnightPlace.ts';
 import type * as FernCloseModule from '../world/homes/FernClosePlace.tsx';
+import type * as CommerceModule from '../world/commerce/CommercePlace.tsx';
+import type * as MendModule from '../world/hospital/MendVisit.tsx';
+import type * as DeepEndModule from '../world/nightlife/deepEnd/DeepEndHall.tsx';
+import type * as GreenModule from '../world/theGreen/GreenPlay.tsx';
+import {
+  AIRPORT,
+  DEEP_END_PLACE,
+  HOSPITAL,
+  LARKHILL_CLOSE,
+  SEED_DISTRICT,
+  THE_GREEN,
+} from '@roomate/content';
+import { COMMERCE_PLACES } from '../world/commerce/commercePlaces.ts';
+import { isOvernightPlace } from '../world/leisure/overnightPlaces.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 import { whenStill } from './whenStill.ts';
 import { fetched } from '../world/place/placeCode.ts';
@@ -44,13 +58,20 @@ const STREET_PARTS: readonly (() => Promise<unknown>)[] = [
 /**
  * Gets the street ready ahead of the front door: what stands on it is
  * worked out one piece at a time while he stands still, then its code is
- * fetched a part at a time. All at once it was a stall in the middle of the player's first
+ * fetched a part at a time, then its leaves and facades are painted. All at once it was a stall in the middle of the player's first
  * walk. A failure is met at the door, and so is a player who gets there first.
  */
 export function warmStreet(): () => void {
   let cancel = (): void => undefined;
   let gone = false;
-  const steps = [...MARKET_ROW_STEPS, ...STREET_PARTS];
+  const steps: (() => unknown)[] = [
+    ...MARKET_ROW_STEPS,
+    ...STREET_PARTS,
+    async () => {
+      const { STREET_PAINT } = await import('../world/streetPaint.ts');
+      steps.push(...STREET_PAINT);
+    },
+  ];
   const next = (at: number): void => {
     const step = steps[at];
     if (gone || step === undefined) return;
@@ -83,14 +104,36 @@ export const OvernightPeople = fetched(async () => (await overnight()).Overnight
 export const OvernightPlanting = fetched(async () => (await overnight()).OvernightPlanting);
 export const OvernightVisit = fetched(async () => (await overnight()).OvernightVisit);
 
-export const CommercePlace = fetched(
-  async () => (await loadChunk(() => import('../world/commerce/CommercePlace.tsx'))).CommercePlace,
-);
-export const MendVisit = fetched(
-  async () => (await loadChunk(() => import('../world/hospital/MendVisit.tsx'))).MendVisit,
-);
+const commerce = (): Promise<typeof CommerceModule> =>
+  loadChunk(() => import('../world/commerce/CommercePlace.tsx'));
+const mend = (): Promise<typeof MendModule> =>
+  loadChunk(() => import('../world/hospital/MendVisit.tsx'));
+const deepEnd = (): Promise<typeof DeepEndModule> =>
+  loadChunk(() => import('../world/nightlife/deepEnd/DeepEndHall.tsx'));
+const green = (): Promise<typeof GreenModule> =>
+  loadChunk(() => import('../world/theGreen/GreenPlay.tsx'));
+
+export const CommercePlace = fetched(async () => (await commerce()).CommercePlace);
+export const MendVisit = fetched(async () => (await mend()).MendVisit);
 /** The Deep End's hall is fetched when somebody walks in, not on first load. */
-export const DeepEndHall = fetched(
-  async () =>
-    (await loadChunk(() => import('../world/nightlife/deepEnd/DeepEndHall.tsx'))).DeepEndHall,
-);
+export const DeepEndHall = fetched(async () => (await deepEnd()).DeepEndHall);
+/** The Green, the park and its lake (`world/theGreen`). */
+export const GreenPlay = fetched(async () => (await green()).GreenPlay);
+
+/** Which of these a place is drawn with; every other place is drawn with what is already here. */
+function codeOf(place: string): (() => Promise<unknown>) | null {
+  if (place === SEED_DISTRICT) return street;
+  if (place === THE_GREEN) return green;
+  if (place === AIRPORT) return airport;
+  if (place === HOSPITAL) return mend;
+  if (place === DEEP_END_PLACE) return deepEnd;
+  if (place === LARKHILL_CLOSE) return fernClose;
+  if (COMMERCE_PLACES.includes(place)) return commerce;
+  if (isOvernightPlace(place)) return overnight;
+  return null;
+}
+
+/** Fetches a place's code ahead of going there. */
+export async function fetchPlaceCode(place: string): Promise<void> {
+  await codeOf(place)?.();
+}

@@ -23,12 +23,13 @@ const END = 110;
 
 const EVERY = 3;
 const FRAME_S = EVERY / 60;
-/** This much of him behind something is too much, and for no longer than this, in seconds. */
+/** This much of him behind something is too much, and for no more of his way than this, in metres. */
 const COVERED = 1 / 3;
-const LONGEST_S = 0.5;
+const LONGEST_M = 1.8;
+const LONGEST_S = LONGEST_M / MOVEMENT.runSpeed;
 /** Round him, in degrees a second, and along with him or against him, in metres a second. */
 const FASTEST_TURN = 90;
-const FASTEST_SLIDE = 6.5;
+const FASTEST_SLIDE = 6.7;
 
 interface Seen {
   /** The longest he is covered, in seconds, and where. */

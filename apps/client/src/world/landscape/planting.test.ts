@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { SPECIES, SPECIES_IDS, isLinear } from '@roomate/content';
 import { grow, type PlantRecord } from '@roomate/world';
-import { ATLAS, cellUv, paintFoliageAtlas } from './foliageAtlas.ts';
+import { ATLAS, cellUv, FOLIAGE_STEPS, foliageAtlas, paintFoliageAtlas } from './foliageAtlas.ts';
 import { lawnGeometry, paintLawn } from './Lawns.tsx';
 import { plantMatrix, plantTint, tierAt } from './plantMatrix.ts';
 import { builtSpecies } from './plantShapes.ts';
@@ -43,6 +43,13 @@ describe('the foliage atlas', () => {
   /* Paints the full atlas a second time: slow on a loaded machine. */
   it('is the same painting every time', { timeout: 30_000 }, () => {
     expect(paintFoliageAtlas()).toEqual(atlas);
+  });
+
+  it('is the same picture when some of it was painted ahead of time', () => {
+    FOLIAGE_STEPS.slice(0, 3).forEach((paint) => {
+      paint();
+    });
+    expect(foliageAtlas().image.data).toEqual(atlas);
   });
 
   it('paints a lawn tile with no holes', () => {

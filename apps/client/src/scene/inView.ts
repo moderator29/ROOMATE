@@ -10,7 +10,7 @@ const box = new Box3();
 const ball = new Sphere();
 
 /** What the camera can see, or will in a moment. */
-function widePicture(camera: Camera): Frustum {
+export function widePicture(camera: Camera): Frustum {
   matrix.copy(camera.projectionMatrix);
   for (const row of [0, 1]) {
     for (const column of [0, 1, 2, 3]) {

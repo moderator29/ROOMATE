@@ -129,6 +129,12 @@ function facadeMaterial(facade: TowerFacade): MeshStandardMaterial {
   return made;
 }
 
+/** The facades these are clad in, painted one at a time: for a quiet moment before they are seen. */
+export function facadeSteps(boxes: readonly TowerBox[]): readonly (() => void)[] {
+  const clad = boxes.filter(({ kind }) => kind === 'facade').map(({ facade }) => facade);
+  return [...new Set(clad)].map((facade) => () => void facadeMaterial(facade));
+}
+
 interface CityTowersProps {
   /** Towers, skyline and street wall, as `towerBoxes` and `streetWall` give them. */
   readonly boxes: readonly TowerBox[];

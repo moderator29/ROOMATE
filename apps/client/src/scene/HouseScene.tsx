@@ -352,6 +352,7 @@ export function HouseScene({
           indoors
           rooms={interior.rooms}
           solid={solid}
+          place={interior.id}
         />
       )}
       {outside === 'own' ? null : (

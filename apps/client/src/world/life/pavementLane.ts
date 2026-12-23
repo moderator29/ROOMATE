@@ -76,6 +76,12 @@ export function clearWidth(
       .map(({ x, z }) => ({ x, z, radius: RACCOON_WIDTH_M / 2 })),
     ...things,
   ].filter(({ x, z }) => Math.hypot(x - slice.x, z - slice.z) < MOST_M + 1);
+  /* Of a whole street's planters and tables only the few by this kerb can be in the way. */
+  const inTheWay = blocks.filter(
+    (b) =>
+      Math.hypot(b.x - slice.x, b.z - slice.z) <
+      slice.deep + Math.hypot(b.halfAlong, b.halfThrough),
+  );
   let widest = 0;
   let run = 0;
   for (let a = 0; a < slice.deep; a += FINE_M) {
@@ -83,7 +89,7 @@ export function clearWidth(
     const z = slice.z + slice.in.z * a;
     const shut =
       near.some((t) => Math.hypot(t.x - x, t.z - z) < t.radius) ||
-      blocks.some((b) => inBlock(b, x, z));
+      inTheWay.some((b) => inBlock(b, x, z));
     run = shut ? 0 : run + FINE_M;
     widest = Math.max(widest, run);
   }

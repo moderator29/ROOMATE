@@ -511,7 +511,11 @@ export function StreetFurniture({
         const c = new Color(part.colour);
         const n = g.getAttribute('position').count;
         const colours = new Float32Array(n * 3);
-        for (let i = 0; i < n; i += 1) colours.set([c.r, c.g, c.b], i * 3);
+        for (let i = 0; i < n * 3; i += 3) {
+          colours[i] = c.r;
+          colours[i + 1] = c.g;
+          colours[i + 2] = c.b;
+        }
         g.setAttribute('color', new BufferAttribute(colours, 3));
       }
       return g;
@@ -525,8 +529,9 @@ export function StreetFurniture({
       byCell.set(key, cell);
       cell.near.push(put(part, frame, part.geometry));
       const plain = part.plain ?? PLAIN.get(part.geometry) ?? part.geometry;
-      cell.far.push(put(part, frame, plain));
-      if (part.small !== true) cell.beyond.push(put(part, frame, plain));
+      const simple = put(part, frame, plain);
+      cell.far.push(simple);
+      if (part.small !== true) cell.beyond.push(simple);
     };
     for (const p of pieces) {
       const kmh = ROAD_CLASSES[p.classId].speedKmh;

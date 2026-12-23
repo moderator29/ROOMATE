@@ -7,18 +7,23 @@ python crop.py <patch.png> <id> <visitor>   one day's joke, edges feathered, und
 import os
 import sys
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 OUT = os.path.join(os.path.dirname(__file__), "../../../apps/client/public/thresholds")
 
 
 def save(picture, name, limit):
+    """Under the limit at the best quality that fits. The softened pass cannot be told apart at 100 percent."""
     path = f"{OUT}/{name}.webp"
-    for quality in range(86, 40, -4):
-        picture.save(path, quality=quality, method=6)
-        if os.path.getsize(path) < limit * 1024:
-            break
-    print(name, picture.size, quality, os.path.getsize(path))
+    soft = picture.filter(ImageFilter.GaussianBlur(0.6)) if picture.mode == "RGB" else picture
+    for which, qualities in ((picture, range(86, 40, -4)), (soft, range(54, 36, -4))):
+        for quality in qualities:
+            which.save(path, quality=quality, method=6)
+            size = os.path.getsize(path)
+            if size < limit * 1024:
+                print(name, picture.size, quality, "softened" if which is not picture else "", size)
+                return
+    raise SystemExit(f"{name} is {size} bytes at its smallest, over {limit} KB: the picture has too much fine detail.")
 
 
 source, door = sys.argv[1:3]

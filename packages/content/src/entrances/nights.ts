@@ -1,0 +1,39 @@
+/** Nights out, the hotel, showrooms and lettings. Pictures: `tools/render/thresholds/entrances/nights.py`. */
+
+import { DEEP_END_PLACE, OVERNIGHT_LOBBY, SHOWROOM, SOCIAL_VENUE } from '../city/places.js';
+import type { Entrance } from './types.js';
+
+export const NIGHTS_ENTRANCES = {
+  /** The hotel at dusk: a plum canopy to the kerb, a brass drum of revolving doors, the tower behind. */
+  overnight: {
+    place: OVERNIGHT_LOBBY,
+    opening: { x: 0.4213, y: 0.5333, width: 0.1573, height: 0.2778 },
+    leaves: 2,
+    opens: 'slide',
+    ground: '#906856',
+  },
+  /** A brick theatre front: a marquee of bulbs under a tin moon, buttoned doors with portholes. */
+  'long-night': {
+    place: SOCIAL_VENUE,
+    opening: { x: 0.4286, y: 0.5464, width: 0.1429, height: 0.281 },
+    leaves: 2,
+    opens: 'swing',
+    ground: '#764b55',
+  },
+  /** The old baths: a stone arch up three steps, neon waves over it, one steel door with a round window. */
+  'deep-end': {
+    place: DEEP_END_PLACE,
+    opening: { x: 0.4327, y: 0.5353, width: 0.1346, height: 0.2564 },
+    leaves: 1,
+    opens: 'slide',
+    ground: '#605d69',
+  },
+  /** A long wall of dark stone, lit windows, an oak door that turns on its middle. */
+  'long-room': {
+    place: SHOWROOM,
+    opening: { x: 0.4412, y: 0.424, width: 0.1176, height: 0.3922 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#968475',
+  },
+} as const satisfies Readonly<Record<string, Entrance>>;

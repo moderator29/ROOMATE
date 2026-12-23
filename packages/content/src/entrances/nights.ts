@@ -1,6 +1,6 @@
 /** Nights out, the hotel, showrooms and lettings. Pictures: `tools/render/thresholds/entrances/nights.py`. */
 
-import { OVERNIGHT_LOBBY } from '../city/places.js';
+import { OVERNIGHT_LOBBY, SOCIAL_VENUE } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const NIGHTS_ENTRANCES = {
@@ -11,5 +11,13 @@ export const NIGHTS_ENTRANCES = {
     leaves: 2,
     opens: 'slide',
     ground: '#906856',
+  },
+  /** A brick theatre front: a marquee of bulbs under a tin moon, buttoned doors with portholes. */
+  'long-night': {
+    place: SOCIAL_VENUE,
+    opening: { x: 0.4286, y: 0.5464, width: 0.1429, height: 0.281 },
+    leaves: 2,
+    opens: 'swing',
+    ground: '#764b55',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

@@ -93,6 +93,8 @@ export interface SunRigProps {
    * itself with real lamps (`HomeLightLook`). Both default to all of it.
    */
   readonly fillScale?: number;
+  /** A lit home's own colour for the fill, in place of the sky's (`HomeLight`). */
+  readonly fillTint?: { readonly colour: string; readonly share: number } | undefined;
   readonly sunScale?: number;
 }
 
@@ -107,6 +109,7 @@ export function SunRig({
   haze,
   voidProbe = false,
   fillScale = 1,
+  fillTint,
   sunScale = 1,
 }: SunRigProps): React.JSX.Element {
   const sky = useMemo(() => skyAt(hours, centre), [hours, centre]);
@@ -117,6 +120,15 @@ export function SunRig({
   const { homeShadowMapSize } = useGraphicsTier().settings;
   /* A scene lit by its own lamps turns the sun down, and its lamps need every caster. */
   useStillShadows(sun, sunScale === 1);
+
+  const [above, thrown] = useMemo(() => {
+    if (fillTint === undefined) return [sky.sky, BOUNCE.colour];
+    const own = new Color(fillTint.colour);
+    return [
+      sky.sky.clone().lerp(own, fillTint.share),
+      BOUNCE.colour.clone().lerp(own, fillTint.share),
+    ];
+  }, [sky.sky, fillTint]);
 
   // The hemisphere's underside is the ground outside; indoors it is the pale
   // plank floor, so it is pulled most of the way there.
@@ -174,11 +186,11 @@ export function SunRig({
         <fog attach="fog" args={[sky.backdrop.getHex(), haze.near, haze.far]} />
       )}
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
-      <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere * fillScale]} />
+      <hemisphereLight ref={fill} args={[above, ground, sky.hemisphere * fillScale]} />
       {/* The green walls lighting each other, and everything between them. */}
       <ambientLight
         ref={bounce}
-        color={BOUNCE.colour}
+        color={thrown}
         intensity={sky.hemisphere * fillScale * BOUNCE.ofFill}
       />
       <directionalLight

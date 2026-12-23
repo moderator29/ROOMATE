@@ -86,6 +86,8 @@ export function hangsOnWall(
   if (WALL_MOUNTED.has(object.kind)) return true;
   /* A cove light runs along the top of a wall: without the wall it is a beam in mid-air. */
   if (object.kit?.includes('/cove-') === true) return true;
+  /* A panel is the wall's own face, floor to ceiling. */
+  if (object.kit?.includes('/fluted-panel') === true) return true;
   return (object.elevation ?? 0) >= HUNG_ABOVE_M && !FROM_CEILING.has(object.kind);
 }
 
@@ -114,7 +116,7 @@ function distanceToWall(x: number, z: number, wall: WallDef): number {
 
 /** True when this prop is fixed to one of the walls that has been cut away. */
 function onACutWall(object: InteriorObjectDef, cut: readonly WallDef[]): boolean {
-  if (!WALL_MOUNTED.has(object.kind)) return false;
+  if (!hangsOnWall(object)) return false;
   return cut.some(
     (wall) => distanceToWall(object.x, object.z, wall) <= ON_WALL + wall.thickness / 2,
   );

@@ -373,6 +373,9 @@ async function openFlat(page: Page, stickSide: 'left' | 'right'): Promise<void> 
   await page.goto('/#play');
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('hud')).toBeVisible();
+  /* The HUD is laid out behind the loading door already, with half its keys not due yet. */
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
+  await answerAnyBeat(page);
   // The roommates walk off, the tags settle and the cards animate in.
   await page.waitForTimeout(4000);
 }

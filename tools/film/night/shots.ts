@@ -395,7 +395,7 @@ const ROW: FilmShot = {
   id: 'row-play',
   stage: 'play',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&spot=-20.5,18.6,90&hour=16.75`,
+  query: `${STREET}&at=home-kerb&spot=-15.5,18.6,90&hour=16.75`,
   seconds: 3.2,
   player: { id: 'gymbro', coins: 60, name: 'Gym Bro' },
   hands: [{ kind: 'stick', t: 0.3, until: 3.1, lean: [0, -1] }],

@@ -53,7 +53,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
     sounds: [
       bed('wind-light', -16),
       bed('tone-garden', -22),
-      { t: 0.4, file: `${VOICE}/F1-42.mp3`, voice: true },
+      { t: 0.4, file: `${VOICE}/F1-42.mp3`, gain: -4, voice: true },
     ],
     captions: [him(0.4, 3.8, 'Five more minutes. Or days.')],
   },
@@ -67,7 +67,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
   },
   'taken-wide': { sounds: [bed('train-cabin'), bed('walla-in-sparse', -20)] },
   taken: {
-    captions: [boss(0.3, 1.7, 'Where is the chair?'), him(2.4, 4, NEARLY)],
+    captions: [boss(0.3, 1.8, 'What is keeping you?'), him(2.4, 4, NEARLY)],
     sounds: [bed('train-cabin'), bed('walla-in-sparse', -20)],
   },
   escalator: { sounds: [bed('tone-atrium'), bed('escalator-hum', -18), bed('walla-in-busy', -20)] },
@@ -99,7 +99,14 @@ export const CUES: Readonly<Record<string, Cues>> = {
     captions: [boss(1.4, 2.8, 'Dinner is on the table.'), him(3, 4.4, NEARLY)],
     sounds: [bed('walla-in-packed', -18), at(1.6, 'clatter', -20), at(3.1, 'glass', -16)],
   },
-  'map-night': { sounds: [bed('tone-night-city', -18), at(1, 'page-turn', -14)] },
+  'map-night': {
+    sounds: [
+      bed('tone-night-city', -18),
+      bed('club-deep-bass', -20),
+      at(0.7, 'page-turn', -14),
+      at(2.8, 'page-turn', -16),
+    ],
+  },
   'dance-floor': {
     sounds: [bed('club-deep-drums', -8), bed('club-deep-bass', -8), bed('walla-in-packed', -18)],
   },

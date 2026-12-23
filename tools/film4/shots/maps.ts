@@ -63,11 +63,14 @@ export const MAPS: readonly FilmShot[] = [
     ],
   },
   {
-    /* Ninety metres from home, at eleven at night. */
+    /* Ninety metres from home, at eleven at night. He looks at it, and goes back to the music. */
     id: 'map-night',
     stage: 'play',
     ...map('the-deep-end', 23),
-    seconds: 4,
-    hands: [{ kind: 'tap', t: 1, on: HOME }],
+    seconds: 3.7,
+    hands: [
+      { kind: 'tap', t: 0.7, on: HOME },
+      { kind: 'tap', t: 2.8, on: id('panel-back') },
+    ],
   },
 ];

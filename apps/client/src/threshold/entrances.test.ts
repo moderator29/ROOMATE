@@ -45,7 +45,6 @@ const ENTERED = [
  */
 const STILL_TO_DRAW: readonly string[] = [
   'motor-row/short-lease-glasswharf',
-  'plaza-block/glasswharf-plaza',
   'larkhill/fern-close',
   'number-4/f1',
   'number-14/f5',

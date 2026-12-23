@@ -3,7 +3,7 @@
  * `tools/render/thresholds/entrances/`.
  */
 
-import { AIRPORT, HOSPITAL, SEED_DISTRICT } from '../city/places.js';
+import { AIRPORT, GLASSWHARF, HOSPITAL, SEED_DISTRICT } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const TRAVEL_ENTRANCES = {
@@ -46,5 +46,13 @@ export const TRAVEL_ENTRANCES = {
     leaves: 2,
     opens: 'slide',
     ground: '#4d4560',
+  },
+  /** A way through under a glass bridge, low panes that slide aside, the plaza's water and trees behind. */
+  'glasswharf-plaza': {
+    place: GLASSWHARF,
+    opening: { x: 0.3867, y: 0.6722, width: 0.2267, height: 0.1278 },
+    leaves: 2,
+    opens: 'slide',
+    ground: '#cfc8ba',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

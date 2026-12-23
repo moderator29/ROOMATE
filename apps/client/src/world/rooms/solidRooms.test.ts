@@ -17,7 +17,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { BUILDERS } from '../../scene/props/registry.ts';
-import { fixedAtWall, hangsOnWall, standingOn } from '../../scene/props/wallMounts.ts';
+import { hangsOnWall, standingOn } from '../../scene/props/wallMounts.ts';
 import { landingFor } from '../place/arrive.ts';
 import { dressGeometry } from './dress.ts';
 
@@ -239,7 +239,7 @@ describe('a public room that stays', () => {
     const floating = ROOMS.flatMap((room) =>
       room.objects
         .filter(({ elevation = 0 }) => elevation > 0.05)
-        .filter((one) => !hangsOnWall(one) && !fixedAtWall(one) && !FROM_CEILING.includes(one.kind))
+        .filter((one) => !hangsOnWall(one) && !FROM_CEILING.includes(one.kind))
         .filter((one) => standingOn(one, room.objects) === undefined)
         .filter((one) => !againstAWall(room, one))
         .map(({ id }) => `${room.id}: ${id}`),

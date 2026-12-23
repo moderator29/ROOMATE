@@ -2317,6 +2317,12 @@
       right: auto;
       left: calc(var(--safe-left) + var(--arc-c));
     }
+
+    /* While the marks are out, React's own key has the wheel's place, to shut them. */
+    .hud:has([data-testid='emote-button'][aria-expanded='true']) > .radial {
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 
   /* The corner itself: a box the size of the main key. */

@@ -22,7 +22,6 @@ import {
   MathUtils,
   DoubleSide,
   Mesh,
-  MeshBasicMaterial,
   PerspectiveCamera,
   Quaternion,
   Vector3,
@@ -785,7 +784,6 @@ function GlbRig({
         : MathUtils.damp(recline.current, back, REST.seat.recline.rate, delta);
       if (seatedBend.current <= 0.001) {
         seatedFor.current = 0;
-        sit.current.hang = 0;
       } else {
         facingRoot.updateWorldMatrix(true, true);
         facingRoot.getWorldQuaternion(facingTurn);
@@ -806,7 +804,7 @@ function GlbRig({
           soles.current,
         );
         seatedFor.current += delta;
-        sit.current.hang = settleFeet(legs, feetBuilt, facingAhead, seatedBend.current, {
+        settleFeet(legs, feetBuilt, facingAhead, seatedBend.current, {
           ankleY: sit.current.floorY + ankleOver.current * rigScale.y,
           soles: soles.current,
           lip: sit.current.lip,
@@ -1776,7 +1774,11 @@ export function CharacterRig({
     pressOn(bones, room);
     shadeFeet(bones, g);
   };
-  /** The soft shadow on the floor under feet that do not reach it. */
+  /**
+   * The soft shadow on the floor under his feet, stood, walking or hanging
+   * off a seat. The light's own shadow starts a hand's breadth away from
+   * them (its bias), and without this he looked lifted off the ground.
+   */
   const hung = useRef<Mesh>(null);
   const hungMap = useMemo(softDisc, []);
   const lipAt = useMemo(() => new Vector3(), []);
@@ -1786,15 +1788,22 @@ export function CharacterRig({
     const [left, right] = bones.ankles;
     if (shadow === null || !left || !right) return;
     const { shadow: how } = REST.seat.feet;
-    shadow.visible = sit.current.hang > 0.01;
-    if (!shadow.visible) return;
+    shadow.visible = true;
+    shadow.scale.set(how.acrossM, how.longM, 1);
     body.updateMatrixWorld(true);
     left.getWorldPosition(spotAt).lerp(right.getWorldPosition(spotTo), 0.5);
     spotAt.y = sit.current.floorY + how.overM;
     body.worldToLocal(spotAt);
     shadow.position.set(spotAt.x, spotAt.y, spotAt.z + how.aheadM);
-    if (shadow.material instanceof MeshBasicMaterial)
-      shadow.material.opacity = how.opacity * sit.current.hang;
+  };
+  /** The same with his feet on the ground he is over: it is carried by him, so it is never a frame behind. */
+  const shadeStood = (): void => {
+    const shadow = hung.current;
+    if (shadow === null) return;
+    const { shadow: how } = REST.seat.feet;
+    shadow.visible = drawn.current !== null;
+    shadow.scale.set(how.stood.acrossM, how.stood.longM, 1);
+    shadow.position.set(0, how.overM, how.aheadM);
   };
   /** The seat he is on, for what of it gives; and where on it he presses. */
   const pressed = useRef<SeatPlan | null>(null);
@@ -1925,7 +1934,6 @@ export function CharacterRig({
     paw: null,
     lip: null,
     lipSoft: false,
-    hang: 0,
     land: null,
   });
   /** The origin that put him on this seat, kept while he gets up. */
@@ -2070,6 +2078,7 @@ export function CharacterRig({
         clipping.current = false;
       }
       asleepFor.current = 0;
+      shadeStood();
       g.position.set(stood.x, standY, stood.z);
       g.rotation.y = here.facing;
     } else if (lying) {
@@ -2481,16 +2490,14 @@ export function CharacterRig({
           <meshStandardMaterial roughness={0.95} side={DoubleSide} />
         </mesh>
       </mesh>
-      <mesh
-        ref={hung}
-        name="feet-shadow"
-        visible={false}
-        rotation-x={-Math.PI / 2}
-        scale={[REST.seat.feet.shadow.acrossM, REST.seat.feet.shadow.longM, 1]}
-        renderOrder={2}
-      >
+      <mesh ref={hung} name="feet-shadow" visible={false} rotation-x={-Math.PI / 2} renderOrder={2}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={hungMap} transparent opacity={0} depthWrite={false} />
+        <meshBasicMaterial
+          map={hungMap}
+          transparent
+          opacity={REST.seat.feet.shadow.opacity}
+          depthWrite={false}
+        />
       </mesh>
       {/* Build scales this wrapper, whose origin is the floor under the feet. */}
       <group ref={buildGroup} scale={scale}>

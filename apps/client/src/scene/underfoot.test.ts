@@ -2,8 +2,9 @@
  * The patch of shade is under his feet while he walks, on a slow phone too.
  *
  * It was laid before he was drawn, where he had been a frame ago, and half a
- * metre to one side on top of that: he looked lifted off the street
- * (23 December).
+ * metre to one side on top of that. And where the sun casts his shadow for
+ * real there was nothing at his feet at all, for that one starts a hand's
+ * breadth away. Either way he looked lifted off the street (23 December).
  */
 
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -35,9 +36,12 @@ vi.mock('../perf/characterLod.ts', () => ({ useCharacterLods: () => undefined })
 const { LocalPlayer } = await import('./LocalPlayer.tsx');
 const { shadowGeometry } = await import('../world/life/GroundShadow.tsx');
 
+const AT_REST = { x: 0, z: 0, run: false };
 const OPEN = { boxes: [], arena: { minX: -90, maxX: 90, minZ: -90, maxZ: 90 } };
 /** From the middle of the patch to midway between his feet, metres: under him, its rim to one side. */
 const UNDER_M = 0.31;
+/** The same for the small soft shadow at his feet, which goes where he goes. */
+const AT_FEET_M = 0.13;
 
 describe('the shade under a walker', () => {
   beforeAll(() => {
@@ -45,10 +49,11 @@ describe('the shade under a walker', () => {
   });
 
   it.each([
-    [10, false],
-    [10, true],
-    [30, true],
-  ])('stays under him at %i frames a second, running %s', async (fps, run) => {
+    [10, 'standing'],
+    [10, 'walking'],
+    [10, 'running'],
+    [30, 'running'],
+  ])('stays under him at %i frames a second, %s', async (fps, how) => {
     const who = CHARACTERS.find(({ model }) => model !== null);
     if (who === undefined || who.model === null) throw new Error('no cast');
     const file = await loadFile(who.model);
@@ -59,10 +64,13 @@ describe('the shade under a walker', () => {
         characterId,
         start: { x: 0, z: 0, facing: 0, speed: 0 },
         obstacles: OPEN,
-        input: { read: () => ({ x: 0.4, z: 0.9, run }) },
+        input: {
+          read: () => (how === 'standing' ? AT_REST : { x: 0.4, z: 0.9, run: how === 'running' }),
+        },
         shaded: true,
       });
     let worst = 0;
+    let worstAtFeet = 0;
     let walked = 0;
     const still = { x: 0, z: 0, facing: 0, speed: 0, action: null };
     await played(
@@ -84,12 +92,17 @@ describe('the shade under a walker', () => {
         const his = left.getWorldPosition(new Vector3());
         his.add(right.getWorldPosition(new Vector3())).divideScalar(2);
         worst = Math.max(worst, Math.hypot(patch.position.x - his.x, patch.position.z - his.z));
+        const atFeet = scene.getObjectByName('feet-shadow');
+        if (atFeet?.visible !== true) throw new Error('nothing under his feet');
+        const soft = atFeet.getWorldPosition(new Vector3());
+        worstAtFeet = Math.max(worstAtFeet, Math.hypot(soft.x - his.x, soft.z - his.z));
         walked = Math.hypot(his.x, his.z);
       },
       false,
       1 / fps,
     );
-    expect(walked).toBeGreaterThan(3);
+    if (how !== 'standing') expect(walked).toBeGreaterThan(3);
+    expect(worstAtFeet).toBeLessThan(AT_FEET_M);
     expect(worst).toBeLessThan(UNDER_M);
   });
 });

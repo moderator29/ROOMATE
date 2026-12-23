@@ -14,7 +14,7 @@ import { Quaternion, SkinnedMesh, Vector3 } from 'three';
 import { CHARACTERS, FLAT_3B, REST } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import { loadFile } from './clips/posedBody.testkit.ts';
-import type { Motion } from './motion.ts';
+import { LOOK_HEIGHT_M, type Motion } from './motion.ts';
 import { played, standIn } from './wholeRig.testkit.ts';
 
 const files = vi.hoisted(() => new Map<string, unknown>());
@@ -29,6 +29,17 @@ const { CharacterRig } = await import('./CharacterRig.tsx');
 
 /** The most his head turns on his chest while he lies there, degrees. */
 const MOST_TURN = 20;
+/** And the most from one frame to the next. */
+const MOST_JUMP = 3;
+/** The seconds he talks for. */
+const SAYS = [4, 5.2] as const;
+/** How far he turns to the room to say it, radians. */
+const TO_THE_ROOM = 1.8;
+/** The sofa's middle line, and how far off it he stood to get on: a passer-by moves him over it. */
+const MIDDLE = 3.84;
+const OFF_M = 0.02;
+/** Frames between two looks at his feet and paws. */
+const LOOK_EVERY = 10;
 /** How far a foot may press into the cushion, and a paw, metres. */
 const FOOT_IN = 0.07;
 const PAW_IN = 0.02;
@@ -74,26 +85,58 @@ describe('lying on the sofa', () => {
     for (const { model } of CAST) files.set(model, await loadFile(model));
   }, 120_000);
 
-  it.each(CAST)(
-    '$id keeps his head on it, and himself out of it',
-    async ({ id }) => {
+  it.each(CAST.flatMap((one) => [1, -1].map((side) => ({ ...one, side }))))(
+    '$id, on side $side, keeps his head on it, and himself out of it',
+    async ({ id, side }) => {
       if (frame === undefined) throw new Error('no sofa');
       const cushion = frame.origin.y - REST.lieLift;
-      const motion: Motion = { x: 4.2, z: 3.84, facing: 0, speed: 0, action: null, rest: frame };
+      const lying: Motion = {
+        x: 4.2,
+        z: MIDDLE + side * OFF_M,
+        facing: 0,
+        speed: 0,
+        action: null,
+        rest: frame,
+      };
+      const motion = { ...lying };
       const first = new Quaternion();
+      const last = new Quaternion();
       let most = 0;
+      let jump = 0;
       let frames = 0;
-      const state = await played(CharacterRig, id, motion, 12, (now, t) => {
+      let foot = Infinity;
+      let paw = Infinity;
+      await played(CharacterRig, id, motion, 12, (now, t) => {
+        /* He says a line in the middle of it, as he does on film. */
+        const says = t > SAYS[0] && t < SAYS[1];
+        motion.talk = says ? 0.3 : 0;
+        /* The stage works his place out anew each frame. */
+        if (sofa !== undefined) motion.rest = restFrameFor(sofa, 'lie', 0) ?? null;
+        /* On his own line he turns to the room, and looks where he faces (`cheatOut`). */
+        motion.z = MIDDLE + side * (says ? -OFF_M : OFF_M);
+        motion.facing = says ? TO_THE_ROOM : 0;
+        motion.lookAt = {
+          x: motion.x + Math.sin(motion.facing) * 2.5,
+          y: LOOK_HEIGHT_M,
+          z: motion.z + Math.cos(motion.facing) * 2.5,
+        };
         if (t < 1) return;
         now.scene.updateMatrixWorld(true);
         const turned = headOnChest(now);
         if (frames === 0) first.copy(turned);
-        frames += 1;
+        else jump = Math.max(jump, (turned.angleTo(last) * 180) / Math.PI);
+        last.copy(turned);
         most = Math.max(most, (turned.angleTo(first) * 180) / Math.PI);
+        if (frames % LOOK_EVERY === 0) {
+          foot = Math.min(foot, lowest(now, /(Foot|ToeBase)$/));
+          paw = Math.min(paw, lowest(now, /Hand$/));
+        }
+        frames += 1;
       });
       expect(most, 'degrees his head turned').toBeLessThan(MOST_TURN);
-      expect(lowest(state, /(Foot|ToeBase)$/)).toBeGreaterThan(cushion - FOOT_IN);
-      expect(lowest(state, /Hand$/)).toBeGreaterThan(cushion - PAW_IN);
+      expect(jump, 'degrees it turned from one frame to the next').toBeLessThan(MOST_JUMP);
+      expect(foot).toBeGreaterThan(cushion - FOOT_IN);
+      expect(paw).toBeGreaterThan(cushion - PAW_IN);
     },
     60_000,
   );

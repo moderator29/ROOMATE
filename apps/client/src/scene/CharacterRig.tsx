@@ -181,6 +181,7 @@ import {
   bedBody,
   bedMoment,
   bedPlan,
+  sameBed,
   bedShift,
   coverEdge,
   coverNow,
@@ -2044,7 +2045,13 @@ export function CharacterRig({
       const plan =
         was !== null && was.seat === seat && was.x === here.x && was.z === here.z
           ? was.plan
-          : bedPlan(seat, from, heightM);
+          : /* On it he keeps his side: nudged over its middle line by a passer-by, he rolled over. */
+            bedPlan(
+              seat,
+              from,
+              heightM,
+              target === 1 && was !== null && sameBed(was.seat, seat) ? was.plan.side : undefined,
+            );
       /* The bed he is on is never ghosted under him, from his first step to standing again. */
       if (player && was?.plan !== plan) keepForegroundAt(plan.pillow);
       planned.current = { seat, x: here.x, z: here.z, plan };

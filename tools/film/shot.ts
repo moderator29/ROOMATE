@@ -97,6 +97,8 @@ export interface FilmShot {
   readonly from?: number;
   /** The world runs this long, unseen, before the first frame: people reach their places. */
   readonly lead?: number;
+  /** The lead comes back along the shot's own first seconds: far ground takes its snow only from a lens that moves. */
+  readonly warm?: boolean;
   /** The page's own HTML in the picture. Left out: only in `play`. */
   readonly html?: boolean;
   /**

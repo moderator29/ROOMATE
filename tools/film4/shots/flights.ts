@@ -61,10 +61,12 @@ export const FLIGHTS: readonly ActedShot[] = [
     id: 'descent',
     stage: 'acted',
     page: 'index.html',
-    query: STREET(9),
+    query: STREET(7.4),
     seconds: 14.6,
     /* The snow lies and the light has settled before the lens opens. */
     lead: 6,
+    warm: true,
+    grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.28 },
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
   },
   {
@@ -72,7 +74,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     id: 'flat-in',
     stage: 'acted',
     page: 'stills.html',
-    query: `set=flat&hour=9&${FLAT}`,
+    query: `set=flat&hour=7.6&${FLAT}`,
     seconds: 8.4,
     at: (t) => ({
       light: { fill: 1 },
@@ -141,6 +143,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     query: STREET(0.3),
     seconds: 11.5,
     lead: 6,
+    warm: true,
     at: (t) => ({ outdoor: true, cam: flight(UP, t), cast: [] }),
   },
 ];

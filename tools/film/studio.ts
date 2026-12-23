@@ -114,6 +114,8 @@ const SIGHTED = 3;
  * far ones, eased over a few frames, and the picture's brightness settles.
  */
 const SETTLED = 8;
+/** Frames of the shot the lens comes back along at each step of a warm lead. */
+const WARM_STEP = 2;
 const JPEG = 95;
 /** A body drawn less solid than this has been faded for standing near the lens. */
 const WHOLE = 0.99;
@@ -456,7 +458,8 @@ export class Studio {
     }
     const lead = Math.round(((shot.lead ?? 0) * FPS) / STRIDE);
     for (let i = 0; i < lead; i += 1) {
-      await this.step(place, shot, 0, STRIDE, true);
+      const back = shot.warm === true ? Math.round((lead - 1 - i) * WARM_STEP) : 0;
+      await this.step(place, shot, back, STRIDE, true);
       await this.breathe();
     }
     await grow();

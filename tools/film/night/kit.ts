@@ -13,6 +13,7 @@ import { envelopeOf, LIP_RATE } from '../../../apps/client/src/scene/face/lipFla
 import { PITCH2_LINES, PITCH2_TAKES } from '../../../packages/content/src/film/pitch2.ts';
 import { cleanTake } from '../../audio/voiceover.ts';
 import { specAt, type Beat } from '../../stills/clip.ts';
+import { NIGHT_LINES } from '../../voiceover/film2.ts';
 import type { Caption, SoundCue, FilmShot } from '../shot.ts';
 import { FFMPEG } from '../verdict.ts';
 
@@ -37,6 +38,8 @@ export function lens(pos: StillLens['pos'], look: StillLens['look'], fov: number
 export interface Said {
   readonly id: string;
   readonly t: number;
+  /** Told over the picture: nobody on the stage moves his mouth to it. */
+  readonly over?: boolean;
 }
 
 const LIPS = JSON.parse(
@@ -55,7 +58,8 @@ const LEVELS = new Map(
  * holds: F2-01 without its middle ("Market, train, club"), joined in the two
  * pauses.
  */
-const OWN_TAKES: readonly { readonly id: string; readonly who: Who; readonly text: string }[] = [
+const OWN_TAKES: readonly { readonly id: string; readonly who: string; readonly text: string }[] = [
+  ...NIGHT_LINES.map(({ id, who, words }) => ({ id, who, text: words })),
   { id: 'F2-42', who: 'boss', text: 'Plan. Home by one.' },
   /* Recorded for the noodle bar, 16 December; the game's own line list stops at F2-39. */
   { id: 'F2-40', who: 'freeloader', text: 'Do noodles count as a free sample?' },
@@ -81,13 +85,16 @@ function lineOf(id: string): { who: string; text: string; seconds: number } {
   return { who: line.who, text: line.text, seconds };
 }
 
+/** How long a take runs, seconds. */
+export const lasts = (id: string): number => lineOf(id).seconds;
+
 /** The most a mouth opens: the founder found the old ones too big. */
 const WIDEST = 0.6;
 
 function mouth(who: string, said: readonly Said[], t: number): number {
   for (const one of said) {
     const line = lineOf(one.id);
-    if (line.who !== who || t < one.t || t >= one.t + line.seconds) continue;
+    if (one.over === true || line.who !== who || t < one.t || t >= one.t + line.seconds) continue;
     const level = LEVELS.get(one.id)?.[Math.floor((t - one.t) * LIP_RATE)] ?? 0;
     return (level / 255) * WIDEST;
   }
@@ -96,7 +103,9 @@ function mouth(who: string, said: readonly Said[], t: number): number {
 
 /** Who is speaking at `t`, if anybody. */
 function speaker(said: readonly Said[], t: number): string | undefined {
-  const now = said.find((one) => t >= one.t - TURN_S && t < one.t + lineOf(one.id).seconds);
+  const now = said.find(
+    (one) => one.over !== true && t >= one.t - TURN_S && t < one.t + lineOf(one.id).seconds,
+  );
   return now === undefined ? undefined : lineOf(now.id).who;
 }
 

@@ -10,13 +10,13 @@ import { actor, lens, staged, stretch } from './kit.ts';
 /* ---------------------------------------------------------------- the flat */
 
 /** With the street outside, the flat's front door has its landing behind it. */
-const FLAT = 'set=flat';
-const OWL = actor('nightowl', 4.2, 3.9, 180, {
+export const FLAT = 'set=flat';
+export const OWL = actor('nightowl', 4.2, 3.9, 180, {
   on: { home: 'flat', thing: 'sofa', seat: 0 },
   clip: 'seated-doze',
   face: 'asleep',
 });
-const OWL_SHOES = {
+export const OWL_SHOES = {
   id: 'owl-shoes',
   prop: { kind: 'slippers', width: 0.36, depth: 0.28, height: 0.1 },
   x: 3.35,
@@ -24,11 +24,11 @@ const OWL_SHOES = {
   z: 3.15,
   turn: 25,
 } as const;
-const OWL_LENS = lens([4.0, 1.0, 1.35], [4.4, 0.56, 3.9], 38);
+export const OWL_LENS = lens([4.0, 1.0, 1.35], [4.4, 0.56, 3.9], 38);
 
-const OWL_CLOSER = lens([4.0, 0.98, 1.65], [4.4, 0.62, 3.9], 36);
+export const OWL_CLOSER = lens([4.0, 0.98, 1.65], [4.4, 0.62, 3.9], 36);
 /** His phone, near the edge of the low table: it buzzes itself towards the drop. */
-const HIS_PHONE = {
+export const HIS_PHONE = {
   id: 'his-phone',
   good: 'phone-handset',
   x: 3.98,
@@ -144,14 +144,14 @@ const UNREAD: FilmShot = {
 
 /* ----------------------------------------------------------- the Deep End */
 
-const CLUB = 'inside=deep-end&panel=off';
-const AT_PHONE = [-12.4, 1.0, 0] as const;
+export const CLUB = 'inside=deep-end&panel=off';
+export const AT_PHONE = [-12.4, 1.0, 0] as const;
 /**
  * A huddle, not a row: one low in front, one squeezed in behind, heads
  * together. The Freeloader's far arm is held out round nobody, and that is
  * where the Night Owl would have stood.
  */
-const PALS = [
+export const PALS = [
   actor('billpayer', -9.7, -1.2, 282, { face: 'deadpan', look: AT_PHONE }),
   /* At the back, where his arms go up over everybody and across nobody. */
   actor('gymbro', -8.95, -0.92, 272, { face: 'giggle', look: AT_PHONE }),
@@ -163,8 +163,8 @@ const PALS = [
   }),
 ];
 /** From the phone that takes the picture; its own light is the flash. */
-const PHONE_LENS = lens([-12.55, 1.0, -0.12], [-9, 0.74, -0.12], 37);
-const PHONE_LAMP = 24;
+export const PHONE_LENS = lens([-12.55, 1.0, -0.12], [-9, 0.74, -0.12], 37);
+export const PHONE_LAMP = 24;
 
 const HOOK: FilmShot = {
   id: 'hook-photo',
@@ -260,16 +260,16 @@ const PHOTO: FilmShot = {
 
 /* ------------------------------------------------------------- the street */
 
-const STREET = 'play&debug=1&season=winter';
+export const STREET = 'play&debug=1&season=winter';
 /** The pavement with its snow on, metres. */
-const PAVE = 0.17;
+export const PAVE = 0.17;
 /** Number 14's door, and the line the four stand on. */
 const STEP = { x: -18.3, z: 18.75 } as const;
 /** The top of the front door's lower step, where he sits, metres. */
 const STEP_TOP = 0.31;
 
 /** The game's own player, put down behind the lens: he is the Boss too. */
-const away = (x: number, z: number): string => `spot=${String(x)},${String(z)},90`;
+export const away = (x: number, z: number): string => `spot=${String(x)},${String(z)},90`;
 
 /** Three-quarter on to the door, low, the lit window at their backs. */
 const KEY_LENS = lens([STEP.x + 1.35, 0.95, 22.2], [STEP.x + 0.1, 0.8, 18.1], 35);
@@ -358,7 +358,7 @@ const WALK: FilmShot = {
   }),
 };
 
-const ROPE_Z = -32.95;
+export const ROPE_Z = -32.95;
 const ROPE_STAGE = staged({
   seconds: 6.6,
   stage: {
@@ -725,11 +725,11 @@ const AFTERS: FilmShot = {
 /* ------------------------------------------------------ the flat's own door */
 
 /** Flat 3B's front door, in the hall's west wall. It opens by itself for whoever comes near. */
-const DOOR = { x: 0.1, z: 2.7 } as const;
+export const DOOR = { x: 0.1, z: 2.7 } as const;
 /** Out of the door's reach, behind its shut leaf: where the four are before the first frame. */
-const FAR_OFF = -9;
+export const FAR_OFF = -9;
 /** His eyes, as the four on the landing see them. */
-const OWL_AT_DOOR = [1.95, 1, 2.8] as const;
+export const OWL_AT_DOOR = [1.95, 1, 2.8] as const;
 const HIS_HOURS_STAGE = staged({
   seconds: 7.6,
   stage: {

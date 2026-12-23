@@ -67,3 +67,122 @@ export const FILM2_LINES: readonly VoiceJob[] = [
   line('F2-38', 'freeloader', 'My tail!', 0.8, ['[yelps]', '[shouting]']),
   line('F2-39', 'billpayer', 'Why are you like this?', 1.4, ['[exasperated]', '[deadpan]']),
 ];
+
+/**
+ * The long cut (23 December 2026): the Night Owl, who slept through it, tells
+ * the night over the pictures. N-09, N-25 and N-26 are said in the scenes.
+ */
+export const NIGHT_LINES: readonly VoiceJob[] = [
+  line('N-01', 'nightowl', 'Best night of our lives. I remember every minute.', 3.6, [
+    '[mischievously]',
+    '[nostalgic]',
+  ]),
+  line(
+    'N-02',
+    'nightowl',
+    'Slow is smooth. Smooth is fast. But living with these raccoons is never smooth.',
+    6.5,
+    ['[storytelling]', '[warmly]'],
+  ),
+  line(
+    'N-03',
+    'nightowl',
+    'This is the Boss. The Boss has a plan. It never survives the stairs.',
+    4.6,
+    ['[dry]', '[amused]'],
+  ),
+  line('N-04', 'nightowl', 'The Bill-Payer. Tonight is on that card. So was last week.', 4, [
+    '[dry]',
+    '[amused]',
+  ]),
+  line('N-05', 'nightowl', 'The Freeloader. Came with nothing. Will leave with snacks.', 4, [
+    '[dry]',
+    '[amused]',
+  ]),
+  line('N-06', 'nightowl', 'Gym Bro. And the bag. Remember the bag.', 3.2, [
+    '[conspiratorial]',
+    '[dry]',
+  ]),
+  line('N-07', 'nightowl', 'And me, the Night Owl. I never miss a night.', 3.4, [
+    '[proudly]',
+    '[mischievously]',
+  ]),
+  line('N-08', 'nightowl', 'Market Row. Everything is for sale. Nobody agrees on the price.', 4.4, [
+    '[storytelling]',
+    '[amused]',
+  ]),
+  line('N-09', 'billpayer', 'That is a whole coffee.', 1.8, ['[deadpan]', '[appalled]']),
+  line('N-10', 'nightowl', 'Then the mall. A whole floor of kitchens. I had the soup.', 4, [
+    '[dreamily]',
+    '[storytelling]',
+  ]),
+  line('N-11', 'nightowl', 'Fairlight Square. The lights come on, and nobody goes home.', 4, [
+    '[in awe]',
+    '[warmly]',
+  ]),
+  line(
+    'N-12',
+    'nightowl',
+    'Riverside Central. A train to everywhere. We are late for all of them.',
+    4.6,
+    ['[storytelling]', '[amused]'],
+  ),
+  line('N-13', 'nightowl', 'Five tickets. Five. So I was there.', 3, [
+    '[triumphant]',
+    '[mischievously]',
+  ]),
+  line('N-14', 'nightowl', 'From the train you can see the whole city. I had the window.', 4, [
+    '[dreamily]',
+    '[warmly]',
+  ]),
+  line(
+    'N-15',
+    'nightowl',
+    'The Deep End. It was the old baths. They let the water out, and the music in.',
+    5,
+    ['[conspiratorial]', '[storytelling]'],
+  ),
+  line('N-16', 'nightowl', 'Five waters. One of them was mine.', 2.6, [
+    '[proudly]',
+    '[mischievously]',
+  ]),
+  line('N-17', 'nightowl', 'At this point, I was dancing. Beautifully.', 3.2, [
+    '[proudly]',
+    '[dreamily]',
+  ]),
+  line('N-18', 'nightowl', 'The last train waits for nobody. It did take the bag.', 3.6, [
+    '[dry]',
+    '[amused]',
+  ]),
+  line('N-19', 'nightowl', 'Lost your friends? Open the map. There they are. With the bag.', 4.2, [
+    '[helpfully]',
+    '[amused]',
+  ]),
+  line(
+    'N-20',
+    'nightowl',
+    'Larkhill. The Tech Bro lives in a glass house. No curtains. No secrets.',
+    4.8,
+    ['[conspiratorial]', '[amused]'],
+  ),
+  line('N-21', 'nightowl', 'The bag got the good chair.', 2, ['[dry]', '[amused]']),
+  line(
+    'N-22',
+    'nightowl',
+    'Three in the morning. The ward is up. The harbour is up. Lampside never sat down.',
+    5.4,
+    ['[softly]', '[in awe]'],
+  ),
+  line('N-23', 'nightowl', 'This city never sleeps. I respect that.', 3, ['[softly]', '[sincere]']),
+  line('N-24', 'nightowl', 'No taxis. So we walked. I say we.', 3.2, ['[softly]', '[sheepishly]']),
+  line('N-25', 'billpayer', 'You slept. All night.', 2, ['[deadpan]', '[accusing]']),
+  line('N-26', 'nightowl', 'I was resting. For the night.', 2.4, ['[innocent]', '[defensively]']),
+  line('N-27', 'nightowl', 'All right. See the gap in the photo? That one is me.', 4, [
+    '[sheepishly]',
+    '[softly]',
+  ]),
+  line('N-28', 'nightowl', 'Your flat. Your roommates. Your problem.', 3.6, [
+    '[cheerful]',
+    '[mischievously]',
+  ]),
+];

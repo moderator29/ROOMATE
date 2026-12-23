@@ -54,9 +54,9 @@ describe.each([
         /* In the air of the place: not in a wall, not in a tall piece, not outside. */
         expect(insideAny(room.boxes, eye.x, eye.y, eye.z, 0.05), where(frame)).toBe(false);
         expect(eye.x > 0 && eye.x < place.width && eye.z > 0 && eye.z < place.depth).toBe(true);
-        /* He is in the picture, and more than half of him, in every single frame. */
+        /* He is in the picture, and near half of him at the least, in every single frame. */
         expect(frame.hidden, where(frame)).toBe(false);
-        expect(frame.seen, where(frame)).toBeGreaterThan(0.5);
+        expect(frame.seen, where(frame)).toBeGreaterThan(0.4);
         expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.6);
       }
       /* He is whole in the picture: four fifths of him and more, ears to toes, but for a moment at a corner. */

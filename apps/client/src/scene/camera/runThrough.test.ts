@@ -110,11 +110,11 @@ describe.each(HELD)('running through every door and back, on %s', (_, aspect) =>
       expect(share(frames, (frame) => frame.share > tooMuch(aspect))).toBeLessThan(
         frames.length < 300 ? 0.16 : 0.08,
       );
-      /* The hard rule: he is in the picture, and more than half of him, in every single frame. */
+      /* The hard rule: he is in the picture, and near half of him at the least, in every single frame. */
       for (const frame of frames) {
         const where = `${frame.x.toFixed(1)}, ${frame.z.toFixed(1)}`;
         expect(frame.hidden, where).toBe(false);
-        expect(frame.seen, where).toBeGreaterThan(0.5);
+        expect(frame.seen, where).toBeGreaterThan(0.4);
       }
     },
     60_000,

@@ -800,7 +800,7 @@ export const CAMERA_FOLLOW = {
    * is 36 of width, and he filled every room. So the lens is wide there.
    */
   profiles: {
-    small: { share: 0.29, wideShare: 0.36, upright: 84, wide: 58, tilt: 14 },
+    small: { share: 0.29, wideShare: 0.32, upright: 84, wide: 58, tilt: 14 },
     room: { share: 0.25, wideShare: 0.27, upright: 82, wide: 60, tilt: 14 },
     hall: { share: 0.21, wideShare: 0.23, upright: 74, wide: 56, tilt: 12 },
   } satisfies Record<FollowKind, FollowProfile>,
@@ -811,6 +811,8 @@ export const CAMERA_FOLLOW = {
   profileMs: 900,
   /** The point on him it watches: the top of his chest, in metres off the floor. */
   aim: 0.92,
+  /** Held right in on a wide window it looks this many degrees to his right, clear of the buttons there. */
+  leansWide: 7,
   /** Held right in it looks this much lower on him, in metres. */
   aimsLower: 0.2,
   /** Under a hanging lamp the lens is this far below it, from this far round it, in metres. */
@@ -836,6 +838,9 @@ export const CAMERA_FOLLOW = {
     half: 0.3,
     least: 1.1,
     most: 38,
+    /** Once he has stood still for `stillMs` it goes as far as this for a clear view of him. */
+    mostStill: 110,
+    stillMs: 250,
     settleMs: 300,
   },
 
@@ -872,9 +877,9 @@ export const CAMERA_FOLLOW = {
    * and it is never nearer his chest than `nearest`, whatever that takes.
    */
   squeezed: 24,
-  widest: { upright: 88, wide: 80 },
+  widest: { upright: 94, wide: 80 },
   /** ...as soon as he would take more than this share of the picture's height. */
-  fills: 0.52,
+  fills: 0.42,
   deadEnd: 1,
   steepest: 40,
   nearest: 0.95,
@@ -914,8 +919,8 @@ export const CAMERA_FOLLOW = {
     asideUnder: 1.5,
     /** A place on the way he came nearer him than this is no place: it looks from where he is and not from where he will be. */
     crumbsFrom: 0.26,
-    /** Standing still, it moves only when it has less room than this. */
-    standsWith: 1.1,
+    /** Standing still, it moves only when it has less room than this, and more to one side. */
+    standsWith: 1.75,
     trail: 3.6,
     across: 100,
     openWithin: 120,

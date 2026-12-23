@@ -119,6 +119,8 @@ export function followFrame(
   readonly fov: number;
   /** The lens held in as close as it goes: see `CAMERA_FOLLOW.widest`. */
   readonly widest: number;
+  /** How far to his right it looks, held in close. */
+  readonly leans: number;
 } {
   const { widest } = CAMERA_FOLLOW;
   const { upright, wide, tilt, share: own, wideShare } = CAMERA_FOLLOW.profiles[kind];
@@ -128,6 +130,7 @@ export function followFrame(
     tilt,
     fov,
     widest: shaped(widest.upright, widest.wide, aspect),
+    leans: shaped(0, CAMERA_FOLLOW.leansWide, aspect),
   };
 }
 

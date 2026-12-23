@@ -197,6 +197,7 @@ export class Walk {
       tilt: mix(this.#kind.tilt, wanted.tilt),
       fov: mix(this.#kind.fov, wanted.fov),
       widest: wanted.widest,
+      leans: wanted.leans,
     };
     stepFollow(this.lens, this.room, {
       x,
@@ -233,7 +234,7 @@ export class Walk {
   }
 
   /** Walks there by the way the game would find, steering for a point a little ahead on it. False when he never comes to it. */
-  to(x: number, z: number, run = false): boolean {
+  to(x: number, z: number, run = false, others: FollowAsk['others'] = []): boolean {
     const path = findPath(navGridFor(this.place), this.mover, { x, z });
     if (path.length === 0) return false;
     let best = Number.POSITIVE_INFINITY;
@@ -243,7 +244,7 @@ export class Walk {
       const aim = aheadOn(path, this.mover, 0.55);
       const [dx, dz] = [aim.x - this.mover.x, aim.z - this.mover.z];
       const long = Math.hypot(dx, dz) || 1;
-      this.frame({ x: dx / long, z: dz / long, run });
+      this.frame({ x: dx / long, z: dz / long, run }, { others });
       const left = leftOn(path, this.mover);
       if (left < best - 0.005) {
         best = left;
@@ -253,8 +254,8 @@ export class Walk {
     }
   }
 
-  stand(seconds: number): void {
-    for (let t = 0; t < seconds; t += this.dt) this.frame({ x: 0, z: 0, run: false });
+  stand(seconds: number, others: FollowAsk['others'] = []): void {
+    for (let t = 0; t < seconds; t += this.dt) this.frame({ x: 0, z: 0, run: false }, { others });
   }
 
   done(): void {

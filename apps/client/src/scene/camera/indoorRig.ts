@@ -58,6 +58,7 @@ export class IndoorRig {
     tilt: 0,
     fov: 60,
     widest: 60,
+    leans: 0,
     handTurn: 0,
     his: false,
     extraTurn: 0,
@@ -145,6 +146,7 @@ export class IndoorRig {
     this.#ask.tilt = Math.min(highest, Math.max(lowest, this.tilt + now.orbit.tilt));
     this.#ask.fov = this.#fov;
     this.#ask.widest = wanted.widest;
+    this.#ask.leans = wanted.leans;
   }
 }
 

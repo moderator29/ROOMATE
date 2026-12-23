@@ -21,7 +21,8 @@ Lane `d21-upright` (23 December): cards and the hands that walk.
 
 - [x] A passer-by is never drawn in his file's own material: one shader and a 4.2 MB picture less for each new kind (`CrowdNear.tsx`)
 - [x] Still shadows have every shader before the door opens (`StillShadows.ts`); Market Row went from 3 shaders after the door to 0 in a 64 s walk
-- [ ] First next: the towers' glass when the sky changes with the hour (`world/city/cityReflection.ts`). Measured 58 s into a walk on Market Row: 8.4 MB of sky sent, 13 MB with the rest of that frame, 2 shaders built, six views of the city drawn in one frame. One view a frame, the sky sent in a frame of its own and smaller, one kept filter (`prefilter.ts`) in place of a new one each time
+- [x] The towers' glass takes its picture of the city a piece a frame when the sky changes (`world/city/cityPhotograph.ts`). In a walk on Market Row through the change: 13.0 MB and 2 shaders in one frame before, no shader and 4.4 MB at most after; what the glass shows is the same (`docs/screens/speed/glass-pair.jpg`)
+- [ ] Script stops of 200 to 340 ms with nothing built or sent, seen now and then in the flat and on the Row: cause not known, wants a profile
 - [ ] The market hall: one shadow shader half a second after the door (`HouseShaders`' own, in the lamp's bake), and a passer-by's far level whose shader is let go with its last wearer and built again for the next
 - [ ] The Green Crate, the hotel lobby and the beach walked again after these cures; the Glasshouse's 8.7 MB frame on the first steps; the airport's many frames of 6 to 8 MB
 - [ ] The first load: what the first room does not need, out of the ten largest script files

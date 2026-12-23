@@ -770,9 +770,14 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
         wrap(Number(wanted) * DEG - (await look(page)).yaw) / DEG;
       const finger = await context.newCDPSession(page);
       let perPx = 0.3;
-      for (let tries = 0; tries < 5 && Math.abs(await offBy()) >= REST_WITHIN_DEG; tries += 1) {
+      for (
+        let tries = 0;
+        tries < 6 && (tries === 0 || Math.abs(await offBy()) >= REST_WITHIN_DEG);
+        tries += 1
+      ) {
         const before = await offBy();
-        const px = Math.max(-150, Math.min(150, -before / perPx));
+        /* Always dragged off it first, so that a lens that stood there by itself is no other case. */
+        const px = tries === 0 ? 120 : Math.max(-150, Math.min(150, -before / perPx));
         const touch = (
           type: 'touchStart' | 'touchMove' | 'touchEnd',
           x: number,
@@ -891,7 +896,7 @@ if (url === undefined) throw new Error('--base-url: where the build to walk is s
 mkdirSync(out, { recursive: true });
 /** Every thumb a new stick or lens has to pass before anybody plays with it. */
 const WALKED_BY_HAND: readonly (readonly string[])[] = [
-  ...['-0.15', '0', '0.15'].map((aside) => ['--leg', 'bathroom-from-home', '--aside', aside]),
+  ...['-0.15', '0', '0.05'].map((aside) => ['--leg', 'bathroom-from-home', '--aside', aside]),
   ...['-0.15', '0'].map((aside) => ['--leg', 'bathroom-home', '--aside', aside]),
   /* The hard one: by the front door with the lens looking at his face, so it comes half round in the hall. */
   ['--leg', 'bathroom', '--aside', '-0.15', '--rest', '-95'],

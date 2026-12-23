@@ -667,6 +667,17 @@ export function Apartment({
 const CEILING_HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pendant-lamp']);
 
 /** Kept while only the hour moves: nothing it builds goes by the clock. */
+const NOTHING: readonly PlacedPart[] = [];
+
+/** The list he had before for as long as it holds the same things, so what is made from it stays made. */
+function useSame<T>(list: readonly T[]): readonly T[] {
+  const kept = useRef(list);
+  const same =
+    kept.current.length === list.length && list.every((one, i) => one === kept.current[i]);
+  if (!same) kept.current = list;
+  return kept.current;
+}
+
 const WholeInterior = memo(function WholeInterior({
   apartment,
   rooms,
@@ -895,6 +906,19 @@ const WholeInterior = memo(function WholeInterior({
    * the desk at three in the morning.
    */
   const props = useMemo(() => objects.filter((o) => o.kind !== 'staff'), [objects]);
+  /*
+   * What he brought in and what neglect left lying about is merged by itself.
+   * One heap of dishes used to have every wall and cupboard of the flat
+   * merged and sent to the card again, in the middle of whatever he was doing.
+   */
+  const { fitted, brought } = useMemo(() => {
+    const came = new Set((extras ?? []).map((object) => object.id));
+    return {
+      fitted: props.filter((object) => !came.has(object.id)),
+      brought: props.filter((object) => came.has(object.id)),
+    };
+  }, [props, extras]);
+  const standingHere = useSame(fitted);
 
   /* What stands behind one of these is not drawn across the room he is in. */
   useEffect(
@@ -905,12 +929,21 @@ const WholeInterior = memo(function WholeInterior({
   return (
     <>
       <Scenery
-        objects={props}
+        objects={standingHere}
         structure={structure}
         walls={wallPlaced}
         swap={swap}
         shaded={apartment.light !== undefined}
       />
+      {brought.length > 0 && (
+        <Scenery
+          objects={brought}
+          among={props}
+          structure={NOTHING}
+          swap={swap}
+          shaded={apartment.light !== undefined}
+        />
+      )}
       {style === undefined ? null : (
         <InteriorFloors
           rooms={visible}

@@ -288,7 +288,7 @@ function ArriveFade({
 
     if (now?.at !== 'sending') return;
     const at = performance.now();
-    if (!startSome(gl, at) || !sendSome(gl, now.queue, at)) return;
+    if (!startSome(gl, at) || !sendSome(gl, now.queue, at, hurry)) return;
     if (!now.seen && inView(root, camera)) {
       /* Somebody turned round meanwhile: he fades up after all. */
       const again: Asking = { at: 'asking', queue: [], asked: [], swaps: [], seen: true };

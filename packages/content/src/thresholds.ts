@@ -79,8 +79,6 @@ const DOORS = {
   street: { ...DOUBLE, opens: 'swing', ground: '#5f5a52' },
   /** The mall's glass doors, and the doughnut its top floor lost. */
   galleria: { ...DOUBLE, opens: 'slide', ground: '#8a6a4c' },
-  /** The glass hall, a train in, and a chewed ticket. */
-  station: { ...DOUBLE, opens: 'slide', ground: '#9a9a98' },
   /** An iron gate into Tower Quay, and somebody important's lunch. */
   quay: { ...DOUBLE, opens: 'swing', ground: '#8a5444' },
   /** A beach hut's doors, shut for the winter: gulls only. */

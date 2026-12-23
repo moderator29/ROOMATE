@@ -9,6 +9,7 @@
  * share both.
  */
 
+import { throwsShadow } from './sunBody.ts';
 import { handNameOf } from './handheld/pawJoints.ts';
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -196,7 +197,7 @@ export function SkinnedGarment({ itemId, root }: SkinnedGarmentProps): null {
     const material = fabricVertexColours(fabricFor(itemId, garment.cut));
     const mesh = new SkinnedMesh(got.geometry, material);
     mesh.name = `garment-${itemId}`;
-    mesh.castShadow = true;
+    throwsShadow(mesh);
     mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     mesh.position.copy(body.position);

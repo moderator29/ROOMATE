@@ -10,8 +10,8 @@ import { bowlAt, mugAt } from '../table.ts';
 
 /** The middle window of Number 14's third floor, seen from the street. */
 const WINDOW = { x: -18.32, y: 10.95, z: 16.65 } as const;
-/** The same glass from in the room: its middle, and the room beyond it is +Z. */
-const GLASS = { x: 5.5, y: 1.45 } as const;
+/** The same glass from in the room, over the kitchen's worktop: the room beyond it is +Z. */
+const GLASS = { x: 11.3, y: 1.5 } as const;
 
 /** High over the west end, the long avenue ahead: held, then down it to his house. */
 const HIGH = { pos: [-236, 94, 24], look: [40, 18, 4], fov: 48 } as const;
@@ -77,25 +77,25 @@ export const FLIGHTS: readonly ActedShot[] = [
       food: BREAKFAST,
       cam: flight(
         [
-          { t: 0, pos: [GLASS.x, GLASS.y, 0.16], look: [GLASS.x, GLASS.y, 8], fov: 46 },
-          { t: 2.4, pos: [5.55, 1.5, 0.8], look: [6.4, 1.1, 6], fov: 48 },
-          { t: 5, pos: [5.5, 1.5, 1.2], look: [7.4, 0.95, 4.2], fov: 48 },
-          { t: 8.4, pos: [5.75, 1.42, 1.55], look: [7.8, 0.95, 4.2], fov: 44 },
+          { t: 0, pos: [GLASS.x, GLASS.y, 0.16], look: [10.9, 1, 5], fov: 42 },
+          { t: 2.6, pos: [10.7, 1.45, 0.9], look: [7.9, 0.85, 3.5], fov: 44 },
+          { t: 5.2, pos: [10, 1.4, 1.75], look: [7.4, 0.8, 3.5], fov: 44 },
+          { t: 8.4, pos: [9.75, 1.36, 2], look: [7.45, 0.85, 3.7], fov: 40 },
         ],
         t,
       ),
       cast: [
         { ...seated('bosslady', 'chair-1', 0), face: 'frustrated', look: [7.6, 0.6, 3.95] },
         { ...seated('billpayer', 'chair-2', 0), face: 'deadpan', look: [7.6, 0.6, 3.95] },
-        { ...seated('gymbro', 'chair-3', 180), face: 'hungry', look: [6.5, 0.8, 3.4] },
+        { ...seated('gymbro', 'chair-3', 180), face: 'hungry', look: [7.5, 0.7, 3.2] },
         {
           id: 'boss',
-          x: 8.5,
-          z: 4.3,
-          facing: -105,
+          x: 7.75,
+          z: 4.45,
+          facing: 150,
           clip: 'hands-hips',
           face: t < 5 ? 'suspicious' : 'frustrated',
-          look: t < 5 ? [7.6, 0.3, 3.95] : [5.9, 1.3, 1.6],
+          look: t < 5 ? [7.5, 0.4, 3.7] : [9.8, 1.3, 2],
         },
       ],
     }),
@@ -117,9 +117,9 @@ export const FLIGHTS: readonly ActedShot[] = [
         light: { fill: 1 },
         food: BREAKFAST,
         cam: {
-          pos: [mix(6.1, GLASS.x, u), mix(1.45, GLASS.y, u), mix(2, 0.16, u)],
-          look: [mix(7.6, GLASS.x, u), mix(0.9, GLASS.y, u), mix(4.2, 8, u)],
-          fov: 46,
+          pos: [mix(9.3, GLASS.x, u), mix(1.25, GLASS.y, u), mix(2.3, 0.16, u)],
+          look: [mix(7.6, 10.9, u), mix(0.72, 1, u), mix(3.9, 5, u)],
+          fov: 42,
         },
         chair: { ...chair, lit: { power: 22, color: '#ffd9a0', height: 3.6 } },
         cast: [

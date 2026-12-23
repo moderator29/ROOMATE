@@ -424,9 +424,9 @@ const OUT: FilmShot = {
 /**
  * Platform 1: the last Copper Line train to Larkhill leaves at 00:30. The
  * platform is laid out as platform 3 is, twenty metres further over. The
- * second car's three doorways, one raccoon each.
+ * second car's first two doorways: two in one, one and the bag in the other.
  */
-const DOORS = [13.65, 19.85, 26.05] as const;
+const DOORS = [13.65, 19.85] as const;
 /** Far down the line. */
 const GONE = 400;
 const TRAIN: FilmShot = {
@@ -439,13 +439,23 @@ const TRAIN: FilmShot = {
     seconds: 8,
     stage: {
       cast: [
-        actor('boss', DOORS[0], -51.7, 180, { face: 'gasp' }),
+        actor('boss', DOORS[0] - 0.1, -52.0, 180, { clip: 'argue-point', face: 'gasp' }),
         actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
-        actor('freeloader', DOORS[2], -51.7, 180, { face: 'giggle' }),
+        /* Already in, and glad of it. */
+        actor('freeloader', DOORS[0] + 0.75, -51.2, 205, { face: 'giggle' }),
         actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
       ],
       /* It got on without him. */
       food: [{ id: 'his-bag', good: 'duffel-bag', x: DOORS[1] - 0.62, y: 0, z: -51.65, turn: 12 }],
+      /* The platform's own lamps, over the lens, on the faces that look out. */
+      light: {
+        face: {
+          from: [14.5, 3, -55.5],
+          color: '#e9eef6',
+          strength: 0.9,
+          who: ['boss', 'freeloader'],
+        },
+      },
     },
     onTime: true,
     said: [
@@ -456,7 +466,7 @@ const TRAIN: FilmShot = {
       {
         t: 5.9,
         cast: {
-          gymbro: { face: 'sad' },
+          gymbro: { face: 'deadpan' },
           /* Out of sight behind the lens, they would stand in the air as the train goes. */
           boss: { z: GONE },
           billpayer: { z: GONE },
@@ -465,13 +475,19 @@ const TRAIN: FilmShot = {
       },
     ],
     cuts: [
-      { t: 0, from: lens([15.6, 1.15, -56.2], [13.75, 0.85, -51.9], 36) },
+      /* Straight in through the open doorway, from his height. */
+      {
+        t: 0,
+        from: lens([13.1, 1.15, -55.0], [13.75, 0.86, -51.9], 40),
+        to: lens([13.2, 1.12, -54.6], [13.75, 0.88, -51.9], 38),
+      },
       {
         t: 2.7,
         from: lens([20.9, 1.12, -56.9], [19.75, 0.78, -52.6], 32),
         to: lens([20.7, 1.1, -56.4], [19.75, 0.8, -52.6], 30),
       },
-      { t: 5.9, from: lens([18.3, 1.05, -53], [19.85, 0.95, -54.9], 34) },
+      /* Over the shut gate, from where the train was. */
+      { t: 5.9, from: lens([19.55, 1.5, -53.12], [19.85, 0.95, -54.9], 38) },
     ],
   }),
 };
@@ -653,17 +669,27 @@ const HIS_HOURS: FilmShot = {
   id: 'his-hours',
   stage: 'acted',
   page: 'stills.html',
-  query: `${FLAT}&hour=4.4`,
+  /* He has been up for a while: his lamps are on, as the game lights them late in the evening. */
+  query: `${FLAT}&hour=23.2`,
   ...staged({
     seconds: 6.9,
     stage: {
       cast: [
         actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
-        actor('boss', FAR_OFF, DOOR.z - 0.12, 90, { face: 'sleepy' }),
-        actor('billpayer', FAR_OFF, DOOR.z + 0.5, 78, { face: 'sleepy' }),
-        actor('gymbro', FAR_OFF, DOOR.z - 0.68, 102, { face: 'sleepy' }),
-        actor('freeloader', FAR_OFF, DOOR.z + 0.16, 90, { face: 'happy' }),
+        actor('boss', FAR_OFF, DOOR.z - 0.24, 92, { face: 'cheeky' }),
+        actor('billpayer', FAR_OFF, DOOR.z + 0.62, 74, { face: 'sleepy' }),
+        actor('gymbro', FAR_OFF, DOOR.z - 0.74, 106, { face: 'yawn' }),
+        actor('freeloader', FAR_OFF, DOOR.z + 0.3, 84, { face: 'happy' }),
       ],
+      /* The hall's lamp behind him falls on the four; the landing's falls on him. */
+      light: {
+        face: {
+          from: [2.6, 1.7, 3.3],
+          color: '#ffd9a8',
+          strength: 1,
+          who: ['boss', 'billpayer', 'gymbro', 'freeloader'],
+        },
+      },
     },
     said: [
       { id: 'F2-09', t: 2.75 },
@@ -673,29 +699,30 @@ const HIS_HOURS: FilmShot = {
       {
         t: 0.6,
         cast: {
-          boss: { x: DOOR.x - 1.1 },
-          billpayer: { x: DOOR.x - 1.25 },
-          gymbro: { x: DOOR.x - 1.35 },
-          freeloader: { x: DOOR.x - 1.7 },
+          boss: { x: DOOR.x - 1 },
+          billpayer: { x: DOOR.x - 1.1 },
+          gymbro: { x: DOOR.x - 1.4 },
+          freeloader: { x: DOOR.x - 1.75 },
         },
       },
-      { t: 5.45, cast: { boss: { face: 'sad' }, gymbro: { face: 'sad' } } },
+      { t: 5.45, cast: { boss: { face: 'deadpan' }, gymbro: { face: 'deadpan' } } },
       { t: 5.45, cast: { billpayer: { face: 'deadpan' } } },
     ],
+    /* Every lens aims at a point inside the room: past the wall, the stage would take the wall away. */
     cuts: [
       /* His face, wide awake, before we know who is at the door. */
       {
         t: 0,
-        from: lens([0.75, 1.05, 3.0], [1.95, 0.95, 2.8], 42),
-        to: lens([0.85, 1.05, 2.98], [1.95, 0.97, 2.8], 38),
+        from: lens([0.6, 1.36, 3.0], [1.95, 0.98, 2.8], 38),
+        to: lens([0.72, 1.34, 2.98], [1.95, 1.0, 2.8], 36),
       },
       /* The four of them, who have been up all night. */
-      { t: 1.3, from: lens([1.05, 1.08, 2.66], [-1.2, 0.88, 2.7], 48) },
-      { t: 2.6, from: lens([0.4, 1.05, 2.9], [1.95, 0.94, 2.8], 44) },
+      { t: 1.3, from: lens([1.15, 1.1, 2.7], [0.35, 1.02, 2.7], 42) },
+      { t: 2.6, from: lens([0.45, 1.34, 2.9], [1.95, 0.97, 2.8], 38) },
       {
         t: 5.4,
-        from: lens([1.0, 1.08, 2.62], [-1.2, 0.88, 2.68], 48),
-        to: lens([0.75, 1.06, 2.66], [-1.2, 0.9, 2.7], 46),
+        from: lens([1.15, 1.1, 2.7], [0.35, 1.02, 2.7], 42),
+        to: lens([0.95, 1.08, 2.7], [0.35, 1.02, 2.7], 40),
       },
     ],
   }),

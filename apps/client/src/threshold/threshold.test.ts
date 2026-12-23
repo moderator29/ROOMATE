@@ -7,11 +7,13 @@ import {
   HOME_FLOOR,
   HOME_UNIT,
   HOSPITAL,
+  INTERIORS,
   PORTALS,
   SECOND_CITY,
   SEED_DISTRICT,
   THRESHOLD_PICTURE,
   THRESHOLDS,
+  isHomePlace,
   thresholdOf,
   THRESHOLD_VISITOR,
   thresholdPicture,
@@ -67,6 +69,25 @@ describe('the doors a wait stands behind', () => {
     /* Inside the Row's address, but a landing, not the street. */
     expect(thresholdOf(HOME_FLOOR)).toBe('hall');
     expect(thresholdOf('nowhere/at/all')).toBe('hall');
+  });
+
+  it('never waits for a home, or for a room somebody sleeps in, at the red doors', () => {
+    const doors = Object.entries(INTERIORS).map(([place, { objects }]) => ({
+      place,
+      door: thresholdOf(place),
+      /* A home that nobody has listed yet still has a bed in it. */
+      slept: objects.some(({ kind }) => kind !== 'planter-bed' && /(^|-)bed$/.test(kind)),
+    }));
+    const wrong = doors.filter(
+      ({ place, door, slept }) =>
+        door === 'hall' && place !== HOSPITAL && (slept || isHomePlace(place)),
+    );
+    expect(wrong.map(({ place }) => place)).toEqual([]);
+    expect(doors.filter(({ slept }) => slept).length).toBeGreaterThan(4);
+    expect(doors.filter(({ door }) => door === 'front')).toHaveLength(5);
+    expect(doors.filter(({ door }) => door === 'hotel')).toHaveLength(2);
+    /* 3B keeps its own door: its plate, its mat, their shoes. */
+    expect(thresholdOf(HOME_UNIT)).toBe('home');
   });
 
   it('shows Number 14 on the way to the street only when he comes out of Number 14', () => {

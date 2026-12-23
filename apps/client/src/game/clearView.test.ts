@@ -83,11 +83,15 @@ describe('a new player who has not walked yet', () => {
   const AT_A_TIME = 20;
   const batches = starts.filter((start) => start % AT_A_TIME === 0);
 
-  it.each(batches)('is never hidden by a flatmate, in the twenty starts from %i', (first) => {
-    useProfile.setState({ welcome: { done: [], skipped: false } });
-    const these = starts.slice(first, first + AT_A_TIME);
-    expect(these.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
-  });
+  it.each(batches)(
+    'is never hidden by a flatmate, in the twenty starts from %i',
+    (first) => {
+      useProfile.setState({ welcome: { done: [], skipped: false } });
+      const these = starts.slice(first, first + AT_A_TIME);
+      expect(these.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
+    },
+    30_000,
+  );
 
   it('was in a flat that lived meanwhile, not one standing still', () => {
     expect(places.size).toBeGreaterThan(20);

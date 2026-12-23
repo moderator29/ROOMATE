@@ -41,6 +41,7 @@ import { InteriorRender } from './InteriorRender.tsx';
 import { useGameStore } from '../game/store.ts';
 import { LitHome } from './home/LitHome.tsx';
 import { lightStep } from './home/lightStep.ts';
+import { unfading } from './camera/unfading.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { lightHour } from '../world/winter/light.ts';
@@ -265,6 +266,10 @@ export function HouseScene({
   const ownLight =
     lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
 
+  const solids = useMemo(() => unfading(interior.objects), [interior]);
+  /* The plan starts at nought in every interior. */
+  const floor = useMemo(() => ({ width: interior.width, depth: interior.depth }), [interior]);
+
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
     () => ({
@@ -343,7 +348,9 @@ export function HouseScene({
           home={isHomeInterior(interior.id)}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
-          hall={drawsItsOwnWalls(interior.id) ? interior : undefined}
+          floor={floor}
+          solids={solids}
+          hall={drawsItsOwnWalls(interior.id)}
         />
       )}
       {/*

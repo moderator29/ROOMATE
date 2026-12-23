@@ -43,6 +43,7 @@ const TO_THE_FRIDGE: readonly Where[] = [
   { x: 6.1, z: 1.8 },
   { x: 8.5, z: 1.5 },
 ];
+const BY_THE_COUNTER_X = 7;
 const TO_THE_FRONT_DOOR: readonly Where[] = [
   { x: 5.4, z: 2.8 },
   { x: 5.4, z: 0.7 },
@@ -180,7 +181,10 @@ async function towardsAStranger(page: Page): Promise<void> {
   });
   const away = (at: Where): number => Math.hypot(at.x - from.x, at.z - from.z);
   const [nearest] = strangers.sort((a, b) => away(a) - away(b));
-  if (nearest !== undefined) await walk(page, [nearest], 1.1);
+  if (nearest === undefined) return;
+  /* The island stands between the living room and whoever is at the counter. */
+  if (nearest.x > BY_THE_COUNTER_X && from.x < BY_THE_COUNTER_X) await walk(page, TO_THE_FRIDGE);
+  await walk(page, [nearest], 1.1);
 }
 
 /** Up to a way out of this place, and through it by its row in Go. */

@@ -3,6 +3,7 @@
  * whose sets have been looked at. The others join as their places are seen.
  */
 
+import type { Grade } from '../grade.ts';
 import type { FilmShot } from '../shot.ts';
 import { actor, lens, staged } from './kit.ts';
 
@@ -446,67 +447,76 @@ const OUT: FilmShot = {
 const DOORS = [13.65, 19.85] as const;
 /** Far down the line. */
 const GONE = 400;
+/** Half past midnight: the white floor and the lamps come down, the dark stays where it is. */
+const LATE_STATION: Grade = { curve: '0/0 0.25/0.21 0.6/0.44 1/0.76', saturation: 0.95 };
+const TRAIN_STAGE = staged({
+  seconds: 8,
+  stage: {
+    cast: [
+      actor('boss', DOORS[0] + 0.05, -52.1, 180, { clip: 'argue-point', face: 'gasp' }),
+      actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
+      /* Already in, and glad of it. */
+      actor('freeloader', DOORS[0] - 0.62, -51.85, 165, { face: 'giggle' }),
+      actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
+    ],
+    /* It got on without him. */
+    food: [{ id: 'his-bag', good: 'duffel-bag', x: DOORS[1] - 0.62, y: 0, z: -51.65, turn: 12 }],
+    /* The platform's own lamps, over the lens, on the faces that look out. */
+    light: {
+      face: {
+        from: [14.5, 3, -55.5],
+        color: '#e9eef6',
+        strength: 2,
+        who: ['boss', 'freeloader'],
+      },
+    },
+  },
+  onTime: true,
+  said: [
+    { id: 'F2-14', t: 0.4 },
+    { id: 'F2-16', t: 2.85 },
+  ],
+  beats: [
+    {
+      t: 5.9,
+      cast: {
+        gymbro: { face: 'deadpan' },
+        /* Out of sight behind the lens, they would stand in the air as the train goes. */
+        boss: { z: GONE },
+        billpayer: { z: GONE },
+        freeloader: { z: GONE },
+      },
+    },
+  ],
+  cuts: [
+    /* Straight in through the open doorway, from his height. */
+    {
+      t: 0,
+      from: lens([13.1, 1.15, -55.0], [13.75, 0.86, -51.9], 40),
+      to: lens([13.2, 1.12, -54.6], [13.75, 0.88, -51.9], 38),
+    },
+    {
+      t: 2.7,
+      from: lens([20.9, 1.12, -56.9], [19.75, 0.78, -52.6], 32),
+      to: lens([20.7, 1.1, -56.4], [19.75, 0.8, -52.6], 30),
+    },
+    /* Over the shut gate, from where the train was. */
+    { t: 5.9, from: lens([19.0, 1.5, -53.12], [20.05, 0.95, -54.95], 38) },
+  ],
+});
 const TRAIN: FilmShot = {
   id: 'last-train',
   stage: 'acted',
   page: 'rail.html',
   /* The doors start to close at 4.9 s and the train pulls out at 6.9 s (`tailwayPlatformShow`). */
   query: 'view=platform&panel=off&hour=0&minute=25.4',
-  ...staged({
-    seconds: 8,
-    stage: {
-      cast: [
-        actor('boss', DOORS[0] + 0.05, -52.1, 180, { clip: 'argue-point', face: 'gasp' }),
-        actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
-        /* Already in, and glad of it. */
-        actor('freeloader', DOORS[0] - 0.62, -51.85, 165, { face: 'giggle' }),
-        actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
-      ],
-      /* It got on without him. */
-      food: [{ id: 'his-bag', good: 'duffel-bag', x: DOORS[1] - 0.62, y: 0, z: -51.65, turn: 12 }],
-      /* The platform's own lamps, over the lens, on the faces that look out. */
-      light: {
-        face: {
-          from: [14.5, 3, -55.5],
-          color: '#e9eef6',
-          strength: 2,
-          who: ['boss', 'freeloader'],
-        },
-      },
-    },
-    onTime: true,
-    said: [
-      { id: 'F2-14', t: 0.4 },
-      { id: 'F2-16', t: 2.85 },
-    ],
-    beats: [
-      {
-        t: 5.9,
-        cast: {
-          gymbro: { face: 'deadpan' },
-          /* Out of sight behind the lens, they would stand in the air as the train goes. */
-          boss: { z: GONE },
-          billpayer: { z: GONE },
-          freeloader: { z: GONE },
-        },
-      },
-    ],
-    cuts: [
-      /* Straight in through the open doorway, from his height. */
-      {
-        t: 0,
-        from: lens([13.1, 1.15, -55.0], [13.75, 0.86, -51.9], 40),
-        to: lens([13.2, 1.12, -54.6], [13.75, 0.88, -51.9], 38),
-      },
-      {
-        t: 2.7,
-        from: lens([20.9, 1.12, -56.9], [19.75, 0.78, -52.6], 32),
-        to: lens([20.7, 1.1, -56.4], [19.75, 0.8, -52.6], 30),
-      },
-      /* Over the shut gate, from where the train was. */
-      { t: 5.9, from: lens([19.0, 1.5, -53.12], [20.05, 0.95, -54.95], 38) },
-    ],
-  }),
+  ...TRAIN_STAGE,
+  grade: LATE_STATION,
+  /* Left alone, he stands between two lamps: the bounce off the pale floor is on him. */
+  at: (t) => {
+    const spec = TRAIN_STAGE.at(t);
+    return t < 5.9 ? spec : { ...spec, light: { ...spec.light, fill: 9 } };
+  },
 };
 
 /* ---------------------------------------------------------------- the map */

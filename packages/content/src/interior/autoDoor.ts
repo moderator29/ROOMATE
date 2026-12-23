@@ -60,6 +60,8 @@ export const AUTO_DOOR = {
   foldsOff: 0.05,
   /** Seconds to open, to close, and to stand open after the last person has gone. */
   openSeconds: 0.5,
+  /** A friend has come to the door: it opens and is seen open for a moment before he is inside. */
+  answeredSeconds: 1,
   closeSeconds: 0.85,
   holdSeconds: 0.5,
   /** The sound: how loud against a door somebody uses, and how far it carries. */

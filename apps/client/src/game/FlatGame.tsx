@@ -714,6 +714,7 @@ export function FlatGame({
             },
             () => {
               refuse(line);
+              return null;
             },
           );
           return false;

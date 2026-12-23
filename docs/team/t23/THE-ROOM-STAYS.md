@@ -29,3 +29,29 @@ The lens is allowed to stand OUTSIDE the room he is in (`scene/camera/indoorArm.
 - **The default camera is "Dynamic wide", as in a football game on a phone.** He never has to touch it. It is raised and wide, it keeps the raccoon and what is around and ahead of them in view, it follows by itself with a soft hand, it opens out when they run or come into a big place and comes in when they stop, sit or use something. A new player can walk through the whole flat, out of the door and down the street without once steering the view. Dragging still works and is respected for a while; then it eases back behind the way they are walking. It is one entry in the camera settings with the older choices beside it, and it is what everybody starts with.
 - Indoors it still obeys the rule above: inside the room, nothing hidden, nothing vanishing.
 - Everybody who sits has a seat that is drawn: the Boss sits on the ground at B 0:34 to 0:40, the Freeloader on nothing at A 0:14 to 0:16. Papers, cups and lamps never hang in the air because their table went away.
+
+## Settled 07:20 UTC: the standard follow camera (this replaces "Dynamic wide" above)
+His words: "Bro I didn't say dynamic wide we use think of and research the standard flow for it ... dynamic wide can work for game football game and not work for this kind of game so research and think of the best and use it and flow well that inside the room it flow well outside it flow well every places inside the game should flow very fucking well ... people are going to test the game and all this are solid re audit it all" and "not only flat bro all areas flow of game outside the street inside malls in anywhere everywhere research and make it clean!"
+
+Research read: a survey of third-person camera problems and cures (gamedeveloper.com), one studio's camera write-up (joshhirshfield.substack.com), a follow-camera guide (wayline.io), the spring arm pages of an engine's manual. What they agree on, and what we take:
+
+**One camera: it follows close behind the raccoon and looks where the raccoon goes.** Centred, a little above their head, aimed at the upper chest, tilted slightly down so floor, room and ceiling line are all seen. The same camera everywhere, with a profile per kind of place that eases in as they enter:
+
+| Profile | Arm | Field of view (upright) | Tilt | Raccoon's height in the picture |
+| --- | --- | --- | --- | --- |
+| Small room, corridor, cabin | about 1.8 to 2.4 m | 68 to 72 | 12 to 16 | 28 to 34 % |
+| Flat's living room, shop | about 2.4 to 3.0 m | 66 to 70 | 12 to 16 | 24 to 30 % |
+| Hall, mall, station, airport, club | about 3.2 to 4.2 m | 62 to 66 | 10 to 14 | 20 to 26 % |
+| Street, square, beach | about 4 to 5.5 m | 58 to 66 | 8 to 12 | 17 to 23 % |
+Starting numbers: tune by looking, keep them in packages/content.
+
+1. **Follow.** While they walk, the view comes round behind them by itself, eased, capped at about 90 degrees a second; small wiggles and side steps do not turn it. Walking towards the lens does not spin it round: it keeps ahead of them, and only turns after a clear stretch that way. Standing still never turns it.
+2. **Their own drag.** At once, one to one, full circle, tilt kept between about -5 and 45 degrees. Kept while the finger is down and while they stand. About 2.5 s after letting go, and only while they walk, it eases back behind.
+3. **Walls and doors.** A sphere swept from the chest to the lens finds the room there is. Whiskers to both sides see a wall or a door frame coming, so the arm shortens before it arrives. In quickly but eased, never one jump; back out only after about half a second of clear space, and slowly.
+4. **Tight against a wall.** Shorter arm, the lens rises to about 40 degrees at most and the view slides to the open side; the lens widens a little. Closer than about 0.9 m the raccoon softens and is never a wall of fur.
+5. **Doorways.** Centred behind them and in line with the opening, and through after them.
+6. **Small things never move the camera** (cups, stools, plants, lamps, chairs, people). Only walls, shut doors and pieces taller than the lens's own line do. Low pieces are looked over. If a chair or plant is right against the lens it softens; nothing further away ever does.
+7. **Turning round, lifts, trains, entering a place:** the first picture stands behind them with the way ahead in view.
+8. Using something, sitting, talking: a gentle move to a view of it from inside the same room, and back again.
+
+**Everywhere means everywhere:** each home, landing, lift, the street, every shop, market hall, mall and escalators, food hall, station, platform and train, airport from kerb to gate and cabin, hospital, hotel, bar, clubs, The Green, coast, beach, harbour and boats, car and bike. A table lists each with: walked in the browser, picture looked at, what was wrong, cured or not.

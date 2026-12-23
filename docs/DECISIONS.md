@@ -4377,3 +4377,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The landing headline is "Someone ate your breakfast."** with one line on what the game is and Play. The top picture may later move as a quiet loop; the three films stay paused.
 - **The Waterfront is built by the districts lane** (session E), after the weights of the station quarter, Tower Quay and the coast. The areas lane (session D) goes from The Green to Lampside. This replaces the earlier line that gave the Waterfront to areas and Lampside to the places lane, which keeps the mall, the station's inside, Gull Point beach and Airport Edge.
 - **Worktops at 0.60 m in new homes, and a step stool everywhere else.** Measured easy reach is 0.41 to 0.60 m by body, while the kitchens built so far stand at 0.92 to 0.94 m. He hooks out a stool, hops up and works from there. One rule fits every home and every raccoon.
+
+## 23 December 2026: the room stays solid and one follow camera is used everywhere
+
+- **Decision:** the play camera stands inside the space the player is in, close behind the raccoon, on a swept arm. Walls, doors and furniture are never faded or removed for it. One camera with a profile per kind of place.
+- **Why:** the founder's recordings of the live game show furniture, doors and walls vanishing, because the camera was let out of the room on 22 December. A "dynamic wide" football view was considered and rejected by the founder: it does not suit rooms.
+- **Details and numbers:** `docs/team/t23/THE-ROOM-STAYS.md`.

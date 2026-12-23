@@ -124,7 +124,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'city-lampside', to: 2.7, ...told(['M-18', 0]) },
   { shot: 'city-train', to: 1.5 },
   { shot: 'city-beach', to: 1.5 },
-  { shot: 'city-boats' },
+  { shot: 'city-harbour' },
   {
     shot: 'ducks',
     to: 7.7,
@@ -154,8 +154,9 @@ export const CUTS: readonly Cut[] = [
   { shot: 'bills', titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
   { shot: 'warm-hug', from: 0.25, to: 3.5 },
   /* He is already on his shoulder: his turn on the spot is not seen. */
-  { shot: 'warm-hug', from: 3.875, ...told(['M-23', 0.2]) },
-  { shot: 'chairs', melt: 0.5, ...told(['M-25', 1.7], ['M-26', 5.3]) },
+  { shot: 'warm-hug', from: 3.875, to: 5 },
+  { shot: 'held', ...told(['M-23', 0.35]) },
+  { shot: 'chairs', melt: 0.5, ...told(['M-25', 1], ['M-26', 5.3]) },
   { shot: 'untouched', titles: [{ kind: 'place', text: '03:00', t: 0.2, until: 1.8 }] },
 ];
 

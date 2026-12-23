@@ -22,6 +22,7 @@ import {
   SUPPER_LIGHT,
   THIEF_LIGHT,
   VISIT_LIGHT,
+  sceneSecond,
   type HomeLightLook,
   type MeetLight,
   type MeetShot,
@@ -198,7 +199,7 @@ export function MeetPage(): React.JSX.Element {
   const go = useCallback((frame: number) => {
     const next = placedAt(frame);
     if (next === undefined) return;
-    setFilmFrame((frame - next.from) * (MEET_FPS / FPS));
+    setFilmFrame(sceneSecond(next.shot, (frame - next.from) / FPS) * MEET_FPS);
     setPlaced(next);
   }, []);
 

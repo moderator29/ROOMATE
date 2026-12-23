@@ -332,3 +332,56 @@ export const WARM_HUG = shot(
     },
   ],
 );
+
+/** The arms are round him by the time it opens. */
+const ARMS_ROUND = LEAD_S + 0.95;
+const HELD_RATE = 0.4;
+const HELD_FOR = 4.4;
+const HELD_END = ARMS_ROUND + HELD_FOR * HELD_RATE;
+/** The same hug, close and slow: his surprise goes, and he lets himself be held. */
+export const HELD_HUG = shot('held', {
+  light: 'evening',
+  closerFrom: 0,
+  lead: ARMS_ROUND,
+  slow: { from: ARMS_ROUND, rate: HELD_RATE },
+  scene: {
+    seconds: ARMS_ROUND + HELD_FOR,
+    hour: 23.2,
+    struck: CLEARED,
+    cast: [
+      {
+        id: 'billpayer',
+        blocking: [
+          {
+            from: 0,
+            to: ARMS_ROUND + 0.3,
+            at: PAYS_AT,
+            facing: 8,
+            clip: 'listen',
+            expression: 'surprised',
+          },
+          {
+            from: ARMS_ROUND + 0.3,
+            to: 20,
+            at: PAYS_AT,
+            facing: 8,
+            clip: 'listen',
+            expression: 'happy',
+          },
+        ],
+      },
+      {
+        id: 'freeloader',
+        blocking: [
+          { from: 0, to: LEAD_S, at: LEANS_AT, facing: 338, expression: 'happy' },
+          { from: LEAD_S, to: 20, at: LEANS_AT, facing: 338, clip: 'hug', expression: 'happy' },
+        ],
+      },
+    ],
+    camera: [
+      { t: 0, target: [4.47, 0.98, 2.3], azimuth: 0, pitch: 6, distance: 1.45, fov: 36 },
+      { t: ARMS_ROUND, target: [4.47, 0.98, 2.3], azimuth: 0, pitch: 6, distance: 1.45, fov: 36 },
+      { t: HELD_END, target: [4.48, 1.01, 2.3], azimuth: -3, pitch: 5, distance: 1.12, fov: 36 },
+    ],
+  },
+});

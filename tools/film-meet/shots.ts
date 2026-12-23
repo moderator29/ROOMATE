@@ -98,6 +98,7 @@ const SOUNDS: Readonly<Record<string, readonly SoundCue[]>> = {
   ],
   hug: [room('tone-room'), { t: 2.2, file: 'cloth', gain: -8 }],
   'warm-hug': [room('tone-room', -20), { t: 2.2, file: 'cloth', gain: -8 }],
+  held: [room('tone-room', -20)],
   chairs: [room('tone-room'), ...laughter(0.4, -12)],
   untouched: [room('fridge-hum', -14), { t: 0.6, file: 'creak', gain: -8 }],
 };

@@ -34,6 +34,18 @@ export interface MeetShot {
   readonly spot?: ChairLight;
   /** Moments at which somebody's ears twitch. */
   readonly pricks?: Pricks;
+  /** Slow motion: from this second on, the scene's own clock goes at this share of the film's. */
+  readonly slow?: SlowMotion;
+}
+
+export interface SlowMotion {
+  readonly from: number;
+  readonly rate: number;
+}
+
+/** The scene's own second at a second of the shot. */
+export function sceneSecond({ slow }: Pick<MeetShot, 'slow'>, t: number): number {
+  return slow === undefined || t <= slow.from ? t : slow.from + (t - slow.from) * slow.rate;
 }
 
 export type WallPanel = readonly [from: PlanPoint, to: PlanPoint];
@@ -77,6 +89,7 @@ export interface ShotParts {
   readonly closerFrom?: number;
   readonly spot?: ChairLight;
   readonly pricks?: Pricks;
+  readonly slow?: SlowMotion;
 }
 
 /** A shot, with a line for each voice so whoever speaks turns to the lens. */
@@ -95,6 +108,7 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     ...(parts.closerFrom === undefined ? {} : { closerFrom: parts.closerFrom }),
     ...(parts.spot === undefined ? {} : { spot: parts.spot }),
     ...(parts.pricks === undefined ? {} : { pricks: parts.pricks }),
+    ...(parts.slow === undefined ? {} : { slow: parts.slow }),
     scene: {
       id: `meet-${id}`,
       title: 'Meet the Roommates',

@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA_ARRIVAL, FLAT_3B, HOME_GROUNDS, interiorSetting } from '@roomate/content';
+import {
+  CAMERA_ARRIVAL,
+  FLAT_3B,
+  FORKYARD_PLACE,
+  GROCER,
+  HOME_GROUNDS,
+  MARKET_BUILDING,
+  OVERNIGHT_LOBBY,
+  SOCIAL_VENUE,
+  interiorAt,
+  interiorSetting,
+} from '@roomate/content';
 import {
   type ArrivalClock,
   arrivalShare,
@@ -12,12 +23,18 @@ const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
 
 describe('the first look at him', () => {
   it('is for rooms: on a street, facing a front door, it stood the lens in the house', () => {
-    const openAir = (id: string): boolean => interiorSetting(id).openAir === true;
-    expect(takesFirstLook(true, openAir(FLAT_3B.id), false)).toBe(true);
+    expect(takesFirstLook(true, interiorSetting(FLAT_3B.id), false)).toBe(true);
     for (const { id } of Object.values(HOME_GROUNDS)) {
-      expect(takesFirstLook(true, openAir(id), false), id).toBe(false);
+      expect(takesFirstLook(true, interiorSetting(id), false), id).toBe(false);
     }
-    expect(takesFirstLook(true, false, true)).toBe(false);
+    expect(takesFirstLook(true, {}, true)).toBe(false);
+  });
+
+  it('is not for a shop, a hall or a bar: he comes in looking at the place, not at its door', () => {
+    for (const place of [GROCER, MARKET_BUILDING, SOCIAL_VENUE, FORKYARD_PLACE, OVERNIGHT_LOBBY]) {
+      const id = interiorAt(place)?.id ?? '';
+      expect(takesFirstLook(true, interiorSetting(id), false), id).toBe(false);
+    }
   });
 
   it('is no turn at all when the lens already stands a quarter to his front', () => {

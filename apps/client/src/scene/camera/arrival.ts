@@ -13,20 +13,20 @@
  * says what is on screen and keeps the state.
  */
 
-import { CAMERA_ARRIVAL } from '@roomate/content';
+import { CAMERA_ARRIVAL, type InteriorSetting } from '@roomate/content';
 
 /** The short way round from one bearing to another, in degrees, -180 to 180. */
 function turnBetween(from: number, to: number): number {
   return ((((to - from + 540) % 360) + 360) % 360) - 180;
 }
 
-/** Whether he is shown his own face first at all: in a room, and nowhere under the sky. */
+/** Whether he is shown his own face first at all: in a room, nowhere under the sky, and not where the place comes first. */
 export function takesFirstLook(
   indoors: boolean,
-  openAir: boolean,
+  { openAir = false, placeFirst = false }: Pick<InteriorSetting, 'openAir' | 'placeFirst'>,
   reducedMotion: boolean,
 ): boolean {
-  return indoors && !openAir && !reducedMotion;
+  return indoors && !openAir && !placeFirst && !reducedMotion;
 }
 
 /**

@@ -337,6 +337,7 @@ export function HouseScene({
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
           openAir={interiorSetting(interior.id).openAir === true}
+          placeFirst={interiorSetting(interior.id).placeFirst === true}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
         />

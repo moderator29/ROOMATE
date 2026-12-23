@@ -264,6 +264,8 @@ interface CameraRigProps {
   readonly indoors?: boolean;
   /** Under the sky on a room's camera (Fern Close): he is seen from behind at once. */
   readonly openAir?: boolean;
+  /** Somewhere people go for what is in it (`InteriorSetting.placeFirst`): the same. */
+  readonly placeFirst?: boolean;
   /**
    * The buildings the lens has to stay out of, outdoors.
    *
@@ -299,6 +301,7 @@ export function CameraRig({
   pitch: heldPitch,
   indoors = false,
   openAir = false,
+  placeFirst = false,
   blockers,
   ways,
   rooms,
@@ -972,7 +975,11 @@ export function CameraRig({
        * of doors the first thing to see is the street, and put down facing a
        * front door the lens in front of him was inside the house.
        */
-      if (bodyLive && takesFirstLook(indoors, openAir, reducedMotion) && !ARRIVE_OFF) {
+      if (
+        bodyLive &&
+        takesFirstLook(indoors, { openAir, placeFirst }, reducedMotion) &&
+        !ARRIVE_OFF
+      ) {
         const first: ArrivalClock = arrival.current ?? {
           turn: arrivalTurn(
             (playerFacing.radians * 180) / Math.PI,

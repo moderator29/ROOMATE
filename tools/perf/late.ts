@@ -50,6 +50,9 @@ const LOOK = `(() => {
   const nameOf = (o) => { const names = []; for (let at = o; at && at !== scene; at = at.parent) if (at.name) names.push(at.name); const plain = [o.type, o.geometry?.type, [o.material].flat().map((m) => m && (m.name || (m.color ? m.type + ' #' + m.color.getHexString() : m.type) + (m.transparent ? ' ' + m.opacity.toFixed(2) : ''))).join('+'), 'at ' + o.getWorldPosition(o.position.clone()).toArray().map((n) => n.toFixed(1)).join(' ')].join(' '); return [...new Set(names)].slice(0, 3).join(' < ') || plain; };
   /* A person is the same person in a lighter body: somebody within a pace of where one just was. */
   let people = [];
+  /* Tells what was made just now from what stood by, hidden. */
+  const made = new Set();
+  scene.traverse((o) => made.add(o.uuid));
   const look = (first) => {
     if (w.stop) return;
     const seen = [];
@@ -72,7 +75,7 @@ const LOOK = `(() => {
       const middle = o.isSkinnedMesh || o.isInstancedMesh ? p : box.getCenter(p.clone()).applyMatrix4(o.matrixWorld);
       const on = middle.clone().project(camera);
       if (Math.abs(on.x) > 1.05 || Math.abs(on.y) > 1.05 || on.z > 1) continue;
-      w.came.push({ at: performance.now() - w.from, name: nameOf(o), away: middle.distanceTo(camera.position) });
+      w.came.push({ at: performance.now() - w.from, name: nameOf(o) + (made.has(o.uuid) ? ', till then hidden' : ', made since'), away: middle.distanceTo(camera.position) });
     }
     setTimeout(look, 200);
   };
@@ -148,13 +151,18 @@ async function main(): Promise<void> {
       if (place !== null) from = Date.now();
       if (RIDES.includes(name)) {
         await page.evaluate(`window.__trip.ride(${JSON.stringify(name)})`);
-        await page.waitForTimeout(400);
       } else if (place !== null) {
         await page.evaluate(
           `window.__trip.usePlace.getState().placeAt(${JSON.stringify(place)}, window.__trip.arrival(${JSON.stringify(place)}))`,
         );
-        await page.waitForTimeout(400);
       }
+      /* The last place's door is still open for a moment: this one's has to shut first. */
+      if (place !== null)
+        await page
+          .waitForFunction(`!(${OPEN})`, undefined, { timeout: 5000, polling: 20 })
+          .catch(() => {
+            console.log(`${name}: its door was never seen shut`);
+          });
       await page.waitForFunction(OPEN, undefined, { timeout: 90_000 });
       console.log(
         `${name}: the door opened after ${((Date.now() - from) / 1000).toFixed(1)} s, ${String(open.size)} files still on their way`,

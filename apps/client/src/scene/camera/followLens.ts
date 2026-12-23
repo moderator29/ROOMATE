@@ -236,6 +236,7 @@ function chooseBearing(state: FollowState, ask: FollowAsk, wanted: number, heigh
     glidesTo(state, back.yaw, back.far);
   if (state.trailing) {
     state.yaw = back.yaw;
+    /* Further out than the crumb, where the room goes on behind it. */
     state.back = back.far;
     state.speed = 0;
     state.target = null;
@@ -337,7 +338,8 @@ const back = { yaw: 0, far: 0 };
 function backAlong(state: FollowState, wanted: number): boolean {
   /* From where he will be in a moment too: the lens is to be there when he turns the corner, not after. */
   const { x, z } = state;
-  return furthestSeen(state, wanted, soon.x, soon.z) || furthestSeen(state, wanted, x, z);
+  if (furthestSeen(state, wanted, soon.x, soon.z) && back.far >= TURN.crumbsFrom) return true;
+  return furthestSeen(state, wanted, x, z);
 }
 
 /** Whether a lens at a spot sees all of him, shoulder to shoulder, with a hand's breadth to spare. */
@@ -490,12 +492,19 @@ function openSide(
 ): number {
   let best = base;
   let least = Number.POSITIVE_INFINITY;
+  /* Behind him, it does not go round to his face for a little more room. */
+  const pace = Math.hypot(state.paceX, state.paceZ);
+  const ahead = pace < 0.5 || comesAt(state) ? 0 : TURN.inFront / pace;
   for (let off = -within; off <= within; off += STEP / 2) {
     const yaw = state.yaw + off;
     const short = Math.max(0, 1 - reachOn(yaw, wanted) / needs);
     const fromHere = off / TURN.openWithin;
     const fromBase = wrap(yaw - base) / TURN.openWithin;
-    const cost = 3 * short + 0.5 * fromHere * fromHere + 0.25 * fromBase * fromBase;
+    const cost =
+      3 * short +
+      0.5 * fromHere * fromHere +
+      0.25 * fromBase * fromBase +
+      ahead * Math.max(0, Math.sin(yaw * DEG) * state.paceX + Math.cos(yaw * DEG) * state.paceZ);
     if (cost < least) {
       least = cost;
       best = yaw;

@@ -7,7 +7,7 @@
  *     http://localhost:5371 <outDir> <name> "1.3,2.6,90 3.6,2 5.2,3.2" 390x844
  *
  * The first place is where he is put (x, z, the way he faces in degrees); the
- * rest are walked to in turn. `FOLLOW_QUERY` adds to the page's query, and
+ * rest are run to in turn, or walked to where a `w` follows (`6.2,3w`). `FOLLOW_QUERY` adds to the page's query, and
  * `FOLLOW_EVERY` is how many sixtieths of a second there are between pictures.
  */
 
@@ -26,7 +26,10 @@ if (base === undefined || outDir === undefined || name === undefined || route ==
 const dir = join(outDir, name);
 mkdirSync(dir, { recursive: true });
 const [width = 390, height = 844] = size.split('x').map(Number);
-const asked = route.split(' ').map((spot) => spot.split(',').map(Number));
+const spots = route.split(' ');
+const asked = spots.map((spot) => spot.replace('w', '').split(',').map(Number));
+/** A place written `6.2,3w` is walked to; to the others he runs. */
+const walks = spots.slice(1).map((spot) => spot.endsWith('w'));
 /** The interior he is in (`FOLLOW_IN`), whose own paths he walks between the places; none out of doors. */
 const inside = process.env['FOLLOW_IN'] ?? FLAT_3B.id;
 const home = Object.values(INTERIORS).find(({ id }) => id === inside);
@@ -183,7 +186,11 @@ const push = async (on: boolean): Promise<void> => {
   if (on) aim = null;
 };
 const LOOK_AHEAD = 0.55;
-for (const leg of legs) {
+/** How far the thumb goes from the middle of the stick, in pixels. */
+const RUN_PUSH = 48;
+const WALK_PUSH = 26;
+for (const [index, leg] of legs.entries()) {
+  const reach = walks[index] === true ? WALK_PUSH : RUN_PUSH;
   let stuck = 0;
   let last = Number.POSITIVE_INFINITY;
   const end = leg.at(-1) ?? { x: 0, z: 0 };
@@ -213,7 +220,7 @@ for (const leg of legs) {
     aim = wrap(wanted - basis);
     const a = (aim * Math.PI) / 180;
     await push(true);
-    await page.mouse.move(thumb.x + Math.sin(a) * 48, thumb.y + Math.cos(a) * 48);
+    await page.mouse.move(thumb.x + Math.sin(a) * reach, thumb.y + Math.cos(a) * reach);
     await step(4);
     ticks += 4;
     if (ticks % every === 0) await picture();

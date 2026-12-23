@@ -629,7 +629,7 @@ export const CAMERA_STREET = {
    */
   settleMs: 520,
   /** However far round it has to come, it goes no faster than this, in degrees a second: turned back on his way, the street spun. */
-  fastest: 90,
+  fastest: 11,
   /** Which way the view looks (`scene/camera/streetHeading.ts`). Everything here is counted in metres walked, so nothing turns while he stands. */
   heading: {
     /** Metres over which the way he is going is averaged: a doorway's worth of side step is not a new way. */
@@ -812,7 +812,7 @@ export const CAMERA_FOLLOW = {
   /** The player's own zoom, as shares of the arm: right in and right out. */
   zoom: { near: 0.68, far: 1.35 },
   /** Keeps up with him, in milliseconds: enough to take the tremble out of a step. */
-  followMs: 80,
+  followMs: 40,
 
   /** Half his width as the lens has to see him, in metres: a door frame may not cut him. */
   shoulder: 0.27,
@@ -855,7 +855,7 @@ export const CAMERA_FOLLOW = {
   outTight: { afterMs: 0, outMs: 160 },
   /** It is never anywhere at once: how long it takes to a new place, in milliseconds, and the fastest it moves against him, in metres a second. */
   glideMs: 60,
-  fastest: 8,
+  fastest: 11,
   /** Lost behind a corner for this long, with no way round, it cuts to where it belongs. Milliseconds. */
   blindMs: 200,
 
@@ -902,11 +902,15 @@ export const CAMERA_FOLLOW = {
     spare: 0.25,
     /** Walking at the lens with less than this behind it, it steps aside for him instead. */
     asideUnder: 1.5,
+    /** A place on the way he came nearer him than this is no place: it looks from where he is and not from where he will be. */
+    crumbsFrom: 0.26,
     /** Standing still, it moves only when it has less room than this. */
     standsWith: 1.1,
     trail: 3.6,
     across: 100,
     openWithin: 120,
+    /** What standing in front of him counts, where no room at all counts 3, while he walks away from the lens. */
+    inFront: 2,
     hurry: { settleMs: 300, fastest: 270 },
   },
   /** His own drag is kept while he stands, and until he has walked this long after it, in milliseconds. */

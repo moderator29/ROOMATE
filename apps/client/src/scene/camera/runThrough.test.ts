@@ -1,0 +1,112 @@
+/**
+ * He runs: a thumb goes to the edge of the stick and stays there. Through
+ * every door of every home, from straight in front of it and from beside it,
+ * in, a moment's stop, and back out over his own steps at the lens.
+ */
+import { describe, expect, it } from 'vitest';
+import {
+  FLAT_3B,
+  FLAT_3C,
+  INTERIORS,
+  LOFT_3B,
+  interiorSetting,
+  type InteriorDef,
+} from '@roomate/content';
+import { buildObstacles, isWalkable } from '@roomate/sim';
+import { doorways, type Doorway } from '../autoDoors.ts';
+import { Walk, type Frame } from './walkThrough.testkit.ts';
+
+/** How far in front of a door he starts, how far to its side, and how far in he goes, in metres. */
+const BEFORE = 0.6;
+const ASIDE = [0.5, -0.5, 0] as const;
+const DEEP = [1.2, 2.2] as const;
+
+function runs(place: InteriorDef): Frame[] {
+  const obstacles = buildObstacles(place);
+  const free = ({ x, z }: { x: number; z: number }): boolean =>
+    x > 0 && z > 0 && x < place.width && z < place.depth && isWalkable(x, z, 0.36, obstacles);
+  return doorways(place.walls, place.objects).flatMap((door) =>
+    [1, -1].flatMap((side) =>
+      ASIDE.flatMap((aside) =>
+        DEEP.flatMap((deep) => through(place, door, side, aside, deep, free)),
+      ),
+    ),
+  );
+}
+
+function through(
+  place: InteriorDef,
+  door: Doorway,
+  side: number,
+  aside: number,
+  deep: number,
+  free: (spot: { x: number; z: number }) => boolean,
+): readonly Frame[] {
+  const nx = Math.sin(door.angle) * side;
+  const nz = Math.cos(door.angle) * side;
+  /** A spot so far out in front of the door, and so far along its wall. */
+  const spot = (out: number, along: number): { x: number; z: number } => ({
+    x: door.x + nx * out - nz * along,
+    z: door.z + nz * out + nx * along,
+  });
+  const before = spot(BEFORE, aside);
+  const inside = spot(-deep, 0);
+  if (!free(before) || !free(inside)) return [];
+  const along = spot(BEFORE, aside * 3.6);
+  const from = aside !== 0 && free(along) ? along : before;
+  const towards = from === before ? inside : before;
+  const walk = new Walk(place, {
+    ...from,
+    facing: Math.atan2(towards.x - from.x, towards.z - from.z),
+  });
+  walk.to(before.x, before.z, true);
+  walk.stand(0.6);
+  walk.to(inside.x, inside.z, true);
+  walk.stand(0.6);
+  const on = aside === 0 ? spot(BEFORE + 1.6, 0) : spot(BEFORE, -Math.sign(aside) * 2.4);
+  const last = free(on) ? on : before;
+  walk.to(last.x, last.z, true);
+  walk.stand(0.3);
+  walk.done();
+  return walk.frames;
+}
+
+const HOMES = [
+  ...new Map(
+    [FLAT_3B, LOFT_3B, FLAT_3C, ...Object.values(INTERIORS)].map((place) => [place.id, place]),
+  ).values(),
+]
+  .filter(({ id }) => interiorSetting(id).openAir !== true)
+  .map((place) => ({ id: place.id, place }))
+  .filter(({ place }) => doorways(place.walls, place.objects).length > 0);
+
+const share = (frames: readonly Frame[], which: (frame: Frame) => boolean): number =>
+  frames.filter(which).length / Math.max(1, frames.length);
+
+describe('running through every door and back', () => {
+  const all: Frame[] = [];
+
+  it.each(HOMES)(
+    '$id',
+    ({ place }) => {
+      const frames = runs(place);
+      all.push(...frames);
+      if (frames.length === 0) return;
+      /* A narrow house is worse than a wide one, and none is bad. */
+      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.04);
+      expect(share(frames, (frame) => frame.share > 0.6)).toBeLessThan(0.08);
+      let hidden = 0;
+      for (const frame of frames) {
+        hidden = frame.hidden ? hidden + 1 : 0;
+        expect(hidden, `${frame.x.toFixed(1)}, ${frame.z.toFixed(1)}`).toBeLessThan(15);
+      }
+    },
+    60_000,
+  );
+
+  it('has him whole, and never fills the picture with him, in all but 2 percent', () => {
+    expect(all.length).toBeGreaterThan(10_000);
+    expect(share(all, ({ seen }) => seen < 0.8)).toBeLessThan(0.02);
+    expect(share(all, (frame) => frame.share > 0.6)).toBeLessThan(0.02);
+  });
+});

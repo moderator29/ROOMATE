@@ -55,11 +55,11 @@ describe('the lens follows him through every room and door', () => {
         /* A corner may cross him for a moment as he turns it; it never stays. */
         behind = frame.hidden ? behind + 1 : 0;
         expect(behind, where(frame)).toBeLessThan(15);
-        expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.57);
+        expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.6);
       }
       /* He is whole in the picture: four fifths of him and more, ears to toes, but for a moment at a corner. */
       expect(share(frames, ({ hidden }) => hidden)).toBeLessThan(0.01);
-      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.08);
+      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.05);
       expect(share(frames, ({ seen }) => seen < 0.5)).toBeLessThan(0.025);
       /* No jump: it goes no faster than the eye can follow, but where a corner has wholly shut it out. */
       expect(share(frames, ({ step }) => step > 0.45)).toBeLessThan(0.004);

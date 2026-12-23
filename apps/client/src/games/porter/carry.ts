@@ -11,21 +11,23 @@
  */
 
 import { type Vector3, type Group } from 'three';
+import { PERSON_HEIGHT_M } from '@roomate/content';
 import type { PorterState } from '@roomate/sim';
 import { createBodyWeight, leanOf, stepBodyWeight } from '../../scene/walk/bodyWeight.ts';
 import { Feet, Limbs, ease, pawTargets } from '../kit/index.ts';
 
+/** His crown off the floor, his ears just over it: what the lean turns about. */
+const CROWN = 0.99 * PERSON_HEIGHT_M;
+
 /** Metres, from the middle of the seat's top face with him stood up straight. */
 export const STOOL = {
   /** The seat's top off the floor: his crown is just under it. */
-  sits: 1.355,
-  seat: { width: 0.7, thick: 0.035, depth: 0.42 },
+  sits: CROWN + 0.05,
+  seat: { width: 0.6, thick: 0.035, depth: 0.38 },
   /** Each leg is a slab, splayed out past his cheeks. */
-  leg: { topOut: 0.31, footOut: 0.43, footDown: 0.46, thick: 0.03, depth: 0.3 },
+  leg: { topOut: 0.26, footOut: 0.355, footDown: 0.385, thick: 0.03, depth: 0.27 },
 } as const;
 
-/** His crown off the floor: what the lean turns about. */
-const CROWN = 1.3;
 /** His share of the tower's lean. */
 const WITH_IT = 0.7;
 /** Radians he tips into a steady run for each metre a second. */
@@ -33,7 +35,7 @@ const LEAN_IN = 0.02;
 /** How much of the street's lean he may use with a tower on his head. */
 const UNDER_IT = 0.45;
 /** Metres from his hips to the floor, near enough: what a crouch is a share of. */
-const LEG = 0.4;
+const LEG = 0.33;
 /** How far his knees give when one lands, metres. */
 const GIVES = 0.04;
 /** How far round the leg's end his fingers go, metres. */

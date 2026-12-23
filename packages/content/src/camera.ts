@@ -1028,9 +1028,9 @@ export const CAMERA_EYES = {
    * is near 1.2 m, over a counter (0.92) and level with a friend's face.
    */
   overHeadM: 0.36,
-  /** The view across, in degrees, and what the view up and down may be to give it. */
+  /** The view across he would have, in degrees, and what the view up and down may be to come near it: upright it gets 47 across, sideways 85. */
   across: 58,
-  tall: { min: 58, max: 86 },
+  tall: { min: 46, max: 86 },
   /** Where he looks to start with, in degrees below level, and how far up and down he may look. */
   restDown: 5,
   up: 55,

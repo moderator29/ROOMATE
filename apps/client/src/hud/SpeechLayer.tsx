@@ -22,7 +22,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CHARACTERS, SPEECH_TIMING, type CharacterId } from '@roomate/content';
+import { CHARACTERS, PERSON_HEIGHT_M, SPEECH_TIMING, type CharacterId } from '@roomate/content';
 import { SpeechBubble, vars } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { clearAnchor, setAnchor } from '../game/anchors.ts';
@@ -44,13 +44,13 @@ import { screenSize, sizeOf } from '../overlay/measured.ts';
 const FADE_MS = 400;
 
 /** How far above a raccoon's feet his bubble floats, in metres. */
-const BUBBLE_HEIGHT = 2.15;
+const BUBBLE_HEIGHT = PERSON_HEIGHT_M + 0.7;
 
 /** The player's crown and soles, read off the glass so no line is written across him. */
 const CROWN = 'say-body-crown';
 const SOLES = 'say-body-soles';
 /** Over the ears of a grown raccoon, in metres. */
-const CROWN_HEIGHT = 1.25;
+const CROWN_HEIGHT = 0.96 * PERSON_HEIGHT_M;
 /** Half his width, tail left out, as a share of his height on the glass. */
 const HALF_WIDTH = 0.28;
 

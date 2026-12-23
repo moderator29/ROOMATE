@@ -18,6 +18,7 @@ import {
   ANIM_HINTS,
   type AnimHint,
   type CharacterClip,
+  PERSON_HEIGHT_M,
   type ComedyMark,
   type ComedySting,
   type StageClip,
@@ -34,9 +35,9 @@ import {
 } from '../../world/presence/characterSpots.ts';
 
 /** How far over the feet a bubble floats, metres. */
-const BUBBLE_Y = 2.2;
+const BUBBLE_Y = PERSON_HEIGHT_M + 0.75;
 /** And a mark, over the bubble's height when there is no line. */
-const MARK_Y = 2.05;
+const MARK_Y = PERSON_HEIGHT_M + 0.6;
 
 /** The library's marks the shared plate can draw. The rest show only on the face. */
 const PLATE: Readonly<Partial<Record<ComedyMark, EmoteMark>>> = {

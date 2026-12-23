@@ -134,7 +134,7 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   'exam-stool': [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   armchair: [seat(SOFT_SEAT_Y, { dv: 0.05 })],
   'egg-chair': [seat(SOFT_SEAT_Y, { dv: 0.05 })],
-  beanbag: [seat(0.3)],
+  beanbag: [seat(0, { surfaceOfHeight: 0.84 })],
   ottoman: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   pouf: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   toilet: [seat(0.3, { dv: 0.05 })],
@@ -156,8 +156,9 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
       clip: 'lie',
     },
   ],
-  banquette: [seatRow(BENCH_Y, 0.62, 0.1)],
-  'waiting-bench': [seatRow(BENCH_Y, 0.62, 0)],
+  /* Both are drawn to the piece's own height, so their seats are too: on a low wall bench he hung in the air. */
+  banquette: [seat(0.125, { surfaceOfHeight: 0.46, row: { pitch: 0.62, inset: 0.1 } })],
+  'waiting-bench': [seat(0.04, { surfaceOfHeight: 0.52, row: { pitch: 0.62, inset: 0 } })],
   'park-bench': [seatRow(PARK_BENCH_Y, 0.72, 0.08)],
   /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
   'gate-seats': [seatRow(0.46, 0.6, 0)],

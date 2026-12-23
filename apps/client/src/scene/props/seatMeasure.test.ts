@@ -32,6 +32,8 @@ const BACKLESS = [
   'lounger',
   'deck-steps',
   'pouf',
+  'beanbag',
+  'exam-stool',
 ];
 
 const SEATS = Object.entries(INTERIORS).flatMap(([place, { objects }]) =>
@@ -83,6 +85,13 @@ const TO_RECUT: readonly string[] = [
   'fern-close/number-9 sofa',
   'number-4/f1 armchair',
   'tower-quay/keyhole-lettings office-chair',
+  'block-a/tern-house waiting-bench',
+  'block-i/the-mend exam-stool',
+  'fairlight-square/the-deep-end banquette',
+  'fairlight-square/the-long-night banquette',
+  'fairlight-square/the-long-night beanbag',
+  'number-4/f1 beanbag',
+  'tower-quay/keyhole-lettings waiting-bench',
 ];
 
 describe('the measure of a seat', () => {

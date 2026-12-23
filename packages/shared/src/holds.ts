@@ -50,9 +50,9 @@ export const MAX_HOLD_SEATS = 8;
 /**
  * Ask to hold a thing, or to keep holding it.
  *
- * `seat` is only read in a shared place, where the server does not hold the
- * furniture's data and cannot count the cushions itself. In a flat the
- * server picks the seat and the field is ignored.
+ * `seat` is only read in a shared place: it names the cushion they walked up
+ * to, and the server says whether it is free. In a flat the server picks the
+ * seat and the field is ignored.
  */
 export const claimIntentSchema = z
   .object({

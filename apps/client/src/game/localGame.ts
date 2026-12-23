@@ -1449,8 +1449,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     }
     const def = findInteraction(object.kind, verb);
     const { reservations } = state.agents;
-    const seating =
-      def === undefined ? null : seatingFor(home, object, def, reservations, 'local');
+    const seating = def === undefined ? null : seatingFor(home, object, def, reservations, 'local');
     if (def !== undefined && seating === null) {
       say(REFUSAL.seatTaken, nowMs);
       note('refuse', nowMs);

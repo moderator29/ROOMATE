@@ -16,8 +16,7 @@ import { pieceDrawn } from './seatDrawn.ts';
 /** Clips held in a seat or a bed. A car's own (`car-seated`, `drive`) come with the car. */
 const SEATED_CLIP = /^(seated|seat-|sleep-|bed-)/;
 
-const sits = ({ action }: Motion): boolean =>
-  action !== null && restPoseFor(action) !== undefined;
+const sits = ({ action }: Motion): boolean => action !== null && restPoseFor(action) !== undefined;
 
 const seatedClip = (clip: Motion['clip']): boolean => SEATED_CLIP.test(clip ?? '');
 

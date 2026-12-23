@@ -13,7 +13,7 @@
 import { coins } from './money.js';
 import { PROPS } from './palette.js';
 import { clipMinutes } from './handheld/flows.js';
-import type { ObjectKind, RestPose } from './apartment/types.js';
+import type { ObjectKind } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
 import type { Footwear } from './footwear.js';
@@ -363,6 +363,7 @@ export const REST = {
       chair: 0.235,
       'office-chair': 0.155,
       'waiting-bench': 0.145,
+      banquette: 0.29,
       'gate-seats': 0.16,
       'park-bench': 0.26,
       wheelchair: 0.28,
@@ -2151,11 +2152,11 @@ export const SEATING = {
   ] as readonly ObjectKind[],
   /** The comfortable ones, looked at first. */
   lounge: ['sofa', 'armchair'] as readonly ObjectKind[],
-  /** Kinds sat or lain on where `KIND_POINTS` says, when a place writes no anchor of its own. */
-  fromKind: {
-    sit: ['toilet', 'sofa', 'armchair', 'bar-stool', 'office-chair', 'pouf'],
-    lie: ['sofa', 'bed'],
-  } as Readonly<Record<RestPose, readonly string[]>>,
+  /**
+   * Kinds lain on where `KIND_POINTS` says, when a place writes no anchor of
+   * its own. Any kind with a seat in that table is sat on there.
+   */
+  lainOn: ['sofa', 'bed'] as readonly string[],
   /** Cushions of pieces drawn from a model whose seat is not at its kind's height, metres. */
   cushionOfKit: {
     'kit/luxe/lounge-chair-velvet': 0.54,
@@ -2173,6 +2174,8 @@ export const SEATING = {
   /** What is looked at from a seat, and how far off square it may be. */
   watched: ['tv'] as readonly ObjectKind[],
   watchWithinDeg: 60,
+  /** Metres further he would go for a seat a radian squarer to it. */
+  watchTurnM: 4,
 } as const;
 
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */

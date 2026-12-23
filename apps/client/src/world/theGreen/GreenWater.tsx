@@ -153,7 +153,7 @@ const FRAGMENT = /* glsl */ `
     vec3 mirror = texture2D(uReflection, clamp(uv, 0.002, 0.998)).rgb;
 
     float facing = clamp(dot(n, view), 0.0, 1.0);
-    float fresnel = mix(0.1, 0.86, pow(1.0 - facing, 3.4));
+    float fresnel = mix(0.1, 0.86, pow(max(1.0 - facing, 0.0), 3.4));
     vec3 body = mix(uShallow, uDeep, smoothstep(0.0, 7.0, d));
     vec3 colour = mix(body, mirror, fresnel);
 

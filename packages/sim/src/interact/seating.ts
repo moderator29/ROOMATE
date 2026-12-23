@@ -92,7 +92,8 @@ function under(room: Room, thing: InteriorObjectDef): InteriorObjectDef {
   if (height < 0.05) return thing;
   const over = (base: InteriorObjectDef): boolean => {
     if (base.id === thing.id || base.room !== thing.room) return false;
-    if (Math.abs((base.elevation ?? 0) + base.height - height) > SEATING.standsWithinM) return false;
+    if (Math.abs((base.elevation ?? 0) + base.height - height) > SEATING.standsWithinM)
+      return false;
     const [sin, cos] = [Math.sin(base.rotation * DEG), Math.cos(base.rotation * DEG)];
     const [dx, dz] = [thing.x - base.x, thing.z - base.z];
     return (
@@ -106,9 +107,7 @@ function under(room: Room, thing: InteriorObjectDef): InteriorObjectDef {
 /** Radians between the way he would face and the thing. */
 function turnedFrom(frame: RestFrame, thing: InteriorObjectDef): number {
   const towards = Math.atan2(thing.x - frame.head.x, thing.z - frame.head.z);
-  return Math.abs(
-    Math.atan2(Math.sin(towards - frame.facing), Math.cos(towards - frame.facing)),
-  );
+  return Math.abs(Math.atan2(Math.sin(towards - frame.facing), Math.cos(towards - frame.facing)));
 }
 
 /**
@@ -128,7 +127,7 @@ function costOf(
   const near = away + (lounge ? SEATING.loungeM : SEATING.otherM);
   if (SEATING.watched.includes(thing.kind)) {
     const turned = turnedFrom(frame, thing);
-    return turned > SEATING.watchWithinDeg * DEG ? null : near + turned;
+    return turned > SEATING.watchWithinDeg * DEG ? null : near + turned * SEATING.watchTurnM;
   }
   /* A screen comes to the sofa on his lap; it does not follow him to a chair across the room. */
   if (thing.kind === 'laptop' && !lounge) return null;
@@ -205,7 +204,8 @@ export function poseOf(
   { targetObjectId, verb, seatOn, seat }: InUse,
 ): { readonly anim: AnimHint; readonly frame: RestFrame | null } | null {
   const object = room.objects.find(({ id }) => id === targetObjectId);
-  const def = object === undefined || verb === null ? undefined : findInteraction(object.kind, verb);
+  const def =
+    object === undefined || verb === null ? undefined : findInteraction(object.kind, verb);
   if (def === undefined) return null;
   if (restPoseFor(def.anim) === undefined) return { anim: def.anim, frame: null };
   const under = room.objects.find(({ id }) => id === seatOn);

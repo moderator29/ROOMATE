@@ -12,6 +12,8 @@ import { describe, expect, it } from 'vitest';
 import {
   INTERIORS,
   KIND_POINTS,
+  REST,
+  isPublicPlace,
   type InteractionDef,
   type InteriorDef,
   type InteriorObjectDef,
@@ -20,6 +22,8 @@ import { NO_RESERVATIONS, reserveSeat, type Reservations } from '../ai/reservati
 import { restAnchorsFor, restCapacity, restFrameFor, restPoseFor } from './rest.js';
 import { interactionsOf, poseOf, seatingFor } from './seating.js';
 import { findInteraction } from './catalogue.js';
+import { roomThings, seatFrameIn } from './roomThings.js';
+import { buildObstacles } from '../world/obstacles.js';
 
 interface Job {
   readonly name: string;
@@ -91,8 +95,7 @@ describe('every sitting and lying job the game offers', () => {
 
   it('finds a seat in its own room for every table and desk', () => {
     const without = JOBS.filter(
-      (job) =>
-        ['table', 'desk'].includes(job.object.kind) && seated(job)?.on === null,
+      (job) => ['table', 'desk'].includes(job.object.kind) && seated(job)?.on === null,
     ).map(({ object }) => object.id);
     expect([...new Set(without)]).toEqual([]);
   });
@@ -113,6 +116,28 @@ describe('every sitting and lying job the game offers', () => {
     }
   });
 
+  it('watches a television from a seat that faces it, and from the sofa where there is one', () => {
+    const sets = JOBS.filter(({ object, def }) => object.kind === 'tv' && def.verb === 'watch');
+    expect(sets.length).toBeGreaterThan(5);
+    for (const { name, place, object, def } of sets) {
+      const on = seatingFor(place, object, def, NO_RESERVATIONS, 'him')?.on;
+      const under = place.objects.find(({ id }) => id === on?.objectId);
+      const frame = under && on ? restFrameFor(under, 'sit', on.seat) : undefined;
+      if (frame === undefined) continue;
+      const towards = Math.atan2(object.x - frame.head.x, object.z - frame.head.z);
+      expect(Math.cos(towards - frame.facing), name).toBeGreaterThan(0.49);
+    }
+    const homes = sets.filter(
+      ({ place, object }) =>
+        !place.name.includes('lobby') &&
+        place.objects.some(({ kind, room }) => kind === 'sofa' && room === object.room),
+    );
+    for (const { name, place, object, def } of homes) {
+      const on = seatingFor(place, object, def, NO_RESERVATIONS, 'him')?.on;
+      expect(place.objects.find(({ id }) => id === on?.objectId)?.kind, name).toBe('sofa');
+    }
+  });
+
   it('offers a lie-down only on what a body fits along, and never on the floor', () => {
     const lying = JOBS.filter(({ def }) => def.anim === 'lie');
     expect(new Set(lying.map(({ object }) => object.kind))).toEqual(new Set(['sofa', 'bed']));
@@ -130,6 +155,27 @@ describe('every sitting and lying job the game offers', () => {
     }
     expect(findInteraction('rug', 'nap')).toBeUndefined();
     expect(findInteraction('coffee-table', 'sit')).toBeUndefined();
+  });
+
+  it('has one answer: the key in a public room seats him where everybody else is seated', () => {
+    let seats = 0;
+    for (const [id, place] of Object.entries(INTERIORS)) {
+      if (!isPublicPlace(id)) continue;
+      for (const { does, object, seat } of roomThings(place, buildObstacles(place))) {
+        if (does !== 'sit') continue;
+        seats += 1;
+        const name = `${id}/${object.id} ${String(seat)}`;
+        const frame = seatFrameIn(place, object.id, seat);
+        expect(frame?.on, name).toBe(object.id);
+        const same = restAnchorsFor(object, 'sit').some(
+          (anchor) =>
+            Math.hypot(anchor.x - (frame?.head.x ?? 99), anchor.z - (frame?.head.z ?? 99)) < 0.06 &&
+            Math.abs(anchor.surfaceY - REST.sitSink - (frame?.origin.y ?? 99)) < 0.03,
+        );
+        expect(same, name).toBe(true);
+      }
+    }
+    expect(seats).toBeGreaterThan(50);
   });
 
   it('sits him on every toilet, at the height the one table of seats says', () => {

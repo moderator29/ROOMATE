@@ -145,8 +145,7 @@ export function leaveTheLine(
     apart(leaving.player, player) <= MOVEMENT.sneakSpeed * dtSeconds * 0.1;
   const stillFor = still ? leaving.stillFor + dtSeconds : 0;
   const rests = mapped(leaving.rests, (left) => (left > dtSeconds ? left - dtSeconds : null));
-  const free = (agent: Agent): boolean =>
-    !held && !talking(agent.id) && agent.activity === 'idle';
+  const free = (agent: Agent): boolean => !held && !talking(agent.id) && agent.activity === 'idle';
 
   /* On his way: the rest of the walk, unless something came up. */
   const byId = new Map(state.agents.map((agent) => [agent.id as string, agent]));

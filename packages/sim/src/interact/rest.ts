@@ -66,7 +66,7 @@ export function restAnchorsFor(object: RestObject, pose: RestPose): readonly Res
   const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
   if (authored.length > 0) return authored;
   if (object.kind !== 'chair' && object.kind !== 'stool') {
-    return SEATING.fromKind[pose].includes(object.kind) ? kindAnchors(object, pose) : [];
+    return pose === 'sit' || SEATING.lainOn.includes(object.kind) ? kindAnchors(object, pose) : [];
   }
   if (pose !== 'sit') return [];
   /*

@@ -53,7 +53,10 @@ describe('sitting outdoors', () => {
     );
     expect(low.length).toBeGreaterThan(3);
     for (const him of low) {
-      expect(layout.towels.some((towel) => onCloth(towel, him, [0.45, 0.9])), him.id).toBe(true);
+      expect(
+        layout.towels.some((towel) => onCloth(towel, him, [0.45, 0.9])),
+        him.id,
+      ).toBe(true);
     }
   });
 
@@ -67,7 +70,9 @@ describe('sitting outdoors', () => {
 
   it('on the night terrace: in the chairs, facing the table', () => {
     const { chairs, tables } = terrace();
-    const sat = quarterStanders(true, quarterLooks(80)).filter(({ activity }) => activity === 'sitting');
+    const sat = quarterStanders(true, quarterLooks(80)).filter(
+      ({ activity }) => activity === 'sitting',
+    );
     expect(sat.length).toBeGreaterThan(0);
     for (const him of sat) {
       expect(chairs.some((one) => Math.hypot(one.x - him.x, one.z - him.z) < 0.05)).toBe(true);

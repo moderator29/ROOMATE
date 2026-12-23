@@ -71,7 +71,8 @@ function live(place: InteriorDef, seed: number, hours: number): Days {
         return Math.hypot(origin.x - x, origin.y - y, origin.z - z) < NEAR_M;
       });
       if (!near) wrong.add(`${who}: off ${under.id}`);
-      const seats = restCapacity(under, pose.anim) === 1 && frame.pose === 'lie' ? [0, 1] : [agent.seat];
+      const seats =
+        restCapacity(under, pose.anim) === 1 && frame.pose === 'lie' ? [0, 1] : [agent.seat];
       for (const seat of seats) {
         const key = `${under.id} ${String(seat)}`;
         if (taken.has(key)) wrong.add(`${who}: ${key} has two`);

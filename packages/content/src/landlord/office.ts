@@ -81,7 +81,7 @@ const FRONT: readonly Piece[] = [
     kind: 'waiting-bench',
     x: 8.45,
     z: 5.2,
-    w: 1.6,
+    w: 1.5,
     d: 0.5,
     h: 0.45,
     rot: 270,

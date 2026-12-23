@@ -7,6 +7,12 @@ const L = LEAD_S;
 /** The alarm goes. He was not asleep; he was counting. */
 export const THE_ALARM = shot('alarm', {
   light: 'morning',
+  panels: [
+    [
+      [0, 6],
+      [4.5, 6],
+    ],
+  ],
   sounds: [{ at: L, sound: 'alarm', gain: 0.5 }],
   lead: 2,
   pricks: { who: 'billpayer', at: [2.1, 3.2] },
@@ -44,6 +50,17 @@ export const THE_BATHROOM = shot(
   'bathroom',
   {
     light: 'morning',
+    /* To the balcony, and to the corridor. */
+    panels: [
+      [
+        [9, 6],
+        [9, 9],
+      ],
+      [
+        [9, 6],
+        [12, 6],
+      ],
+    ],
     voices: [{ id: 'F1-08', who: 'gymbro', at: MINE }],
     scene: {
       seconds: L + 4.6,

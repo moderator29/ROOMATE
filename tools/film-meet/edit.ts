@@ -121,7 +121,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'mall-card' },
   { shot: 'mall-declined' },
   /* The city, on the words; then each of them where they belong. */
-  { shot: 'city-square', to: 2.7, ...told(['M-18', 0]) },
+  { shot: 'city-lampside', to: 2.7, ...told(['M-18', 0]) },
   { shot: 'city-train', to: 1.5 },
   { shot: 'city-beach', to: 1.5 },
   { shot: 'city-harbour' },
@@ -173,11 +173,11 @@ export const EDIT: FilmEdit = {
     { file: 'music-play', t: starts('star-owl'), until: starts('thief'), gain: -11 },
     { file: 'music-title', t: starts('alarm') + 0.6, until: starts('hide'), gain: -14 },
     /* The lift: out of the door, and everywhere. */
-    { file: 'music-play', t: starts('map'), until: starts('city-square') + 0.5, gain: -12 },
+    { file: 'music-play', t: starts('map'), until: starts('city-lampside') + 0.5, gain: -12 },
     {
       file: 'music-play',
       from: 8,
-      t: starts('city-square'),
+      t: starts('city-lampside'),
       until: starts('club-owl') + 0.2,
       gain: -5,
     },

@@ -24,6 +24,8 @@ export interface MeetShot {
   readonly sounds: readonly TakeSound[];
   /** The lens sees over the walls: a ceiling is laid on them. */
   readonly ceiling?: boolean;
+  /** Walls the house takes away for the lens and the picture needs: their ends on the plan. */
+  readonly panels?: readonly WallPanel[];
   /** The World's red chair, where it stands in this shot, metres and degrees. */
   readonly redChair?: RedChair;
   /** From this second everybody stands on his exact mark, near enough to hold each other. */
@@ -33,6 +35,8 @@ export interface MeetShot {
   /** Moments at which somebody's ears twitch. */
   readonly pricks?: Pricks;
 }
+
+export type WallPanel = readonly [from: PlanPoint, to: PlanPoint];
 
 export interface Pricks {
   readonly who: CharacterId;
@@ -68,6 +72,7 @@ export interface ShotParts {
   readonly voices?: readonly TakeVoice[];
   readonly sounds?: readonly TakeSound[];
   readonly ceiling?: boolean;
+  readonly panels?: readonly WallPanel[];
   readonly redChair?: RedChair;
   readonly closerFrom?: number;
   readonly spot?: ChairLight;
@@ -85,6 +90,7 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     voices: parts.voices ?? [],
     sounds: parts.sounds ?? [],
     ...(parts.ceiling === undefined ? {} : { ceiling: parts.ceiling }),
+    ...(parts.panels === undefined ? {} : { panels: parts.panels }),
     ...(parts.redChair === undefined ? {} : { redChair: parts.redChair }),
     ...(parts.closerFrom === undefined ? {} : { closerFrom: parts.closerFrom }),
     ...(parts.spot === undefined ? {} : { spot: parts.spot }),

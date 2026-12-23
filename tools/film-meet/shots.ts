@@ -311,7 +311,7 @@ const USED: Readonly<Record<string, number>> = {
   map: 3.8,
   ride: 5.6,
   roster: 4.8,
-  'city-square': 2.7,
+  'city-lampside': 2.7,
   'city-train': 1.5,
   'city-beach': 1.5,
   'city-boats': 1.8,

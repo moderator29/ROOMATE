@@ -26,6 +26,7 @@ import {
   type MeetLight,
   type MeetShot,
   type ChairLight,
+  type WallPanel,
 } from '@roomate/content';
 import { sceneClock, DirectedStage, type StageActing } from '../comedy/directed/DirectedStage.tsx';
 import { ChairProp } from '../film4/ChairProp.tsx';
@@ -125,6 +126,24 @@ function Ceiling({ interior }: { readonly interior: MeetShot['interior'] }): Rea
   );
 }
 
+/** Thicker than the stub the house leaves standing, metres. */
+const PANEL_M = 0.16;
+
+/** A plain wall where the house has opened one up for the lens. */
+function Panel({ panel }: { readonly panel: WallPanel }): React.JSX.Element {
+  const [[x1, z1], [x2, z2]] = panel;
+  return (
+    <mesh
+      position={[(x1 + x2) / 2, WALL_TOP_M / 2, (z1 + z2) / 2]}
+      rotation-y={-Math.atan2(z2 - z1, x2 - x1)}
+      receiveShadow
+    >
+      <boxGeometry args={[Math.hypot(x2 - x1, z2 - z1), WALL_TOP_M, PANEL_M]} />
+      <meshStandardMaterial color="#e4ddce" roughness={0.95} />
+    </mesh>
+  );
+}
+
 function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
   const { scene, interior } = shot;
   const lips = useFilmLips();
@@ -163,6 +182,9 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
     >
       <Driver />
       <DirectedStage scene={scene} room={room} driven bubbles={false} acting={acting} />
+      {shot.panels?.map((panel) => (
+        <Panel key={panel.join()} panel={panel} />
+      ))}
       {shot.ceiling === true ? <Ceiling interior={interior} /> : null}
       {shot.spot === undefined ? null : <SpotOn spot={shot.spot} />}
       {shot.redChair === undefined ? null : <ChairProp chair={shot.redChair} />}

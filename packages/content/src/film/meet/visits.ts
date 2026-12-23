@@ -113,7 +113,6 @@ export const THE_NIGHT_OWL = shot(
             },
           ],
         },
-        stays('billpayer', [6.55, 4.75], { look: 'nightowl', expression: 'embarrassed' }),
       ],
       camera: [
         { t: 0, target: [5.95, 0.82, 3.5], azimuth: -24, pitch: 10, distance: 2.3, fov: 38 },

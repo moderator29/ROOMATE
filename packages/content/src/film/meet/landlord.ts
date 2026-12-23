@@ -107,12 +107,14 @@ export const IN_THE_POST = shot(
           blocking: [
             {
               from: 0,
-              to: 20,
+              to: COUNTS,
               at: LANDLORD_AT,
               look: [4.2, 3.1],
               clip: 'hands-hips',
               expression: 'suspicious',
             },
+            /* Out of the Boss's close-up altogether. */
+            { from: COUNTS, to: 20, at: [6.6, 3.6], look: [4.2, 3.1], expression: 'suspicious' },
           ],
         },
       ],

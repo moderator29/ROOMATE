@@ -52,7 +52,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'morning', ...told(['M-01', 0.7]) },
   { shot: 'box', ...told(['M-02', 0.5]) },
   /* The motto, three voices over the city. */
-  { shot: 'up-row', to: 2.6, ...told(['M-03', 0.4]) },
+  { shot: 'green-above', to: 2.6, ...told(['M-03', 0.4]) },
   { shot: 'bikes', to: 2.3, ...told(['M-04', 0.3]) },
   { shot: 'walkers', ...told(['M-05', 0.2]) },
   /* How it began. */
@@ -166,7 +166,7 @@ export const EDIT: FilmEdit = {
   ...FILM,
   music: [
     /* It opens with the city, plays the walk-out, and stops dead at the fridge. */
-    { file: 'music-title', t: starts('up-row'), until: starts('row'), gain: -11 },
+    { file: 'music-title', t: starts('green-above'), until: starts('row'), gain: -11 },
     { file: 'music-play', t: starts('star-owl'), until: starts('thief'), gain: -11 },
     { file: 'music-title', t: starts('alarm') + 0.6, until: starts('hide'), gain: -14 },
     /* The lift: out of the door, and everywhere. */

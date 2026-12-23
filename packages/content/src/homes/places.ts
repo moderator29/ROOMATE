@@ -11,6 +11,7 @@
  */
 
 import type { InteriorDef } from '../apartment/types.js';
+import { withEvening } from './homeEvening.js';
 import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
 import type { DestinationEntry } from '../destinations.js';
@@ -157,14 +158,14 @@ export const HOME_PLACES = [
 ] as const;
 
 /** The interiors standing at those places. */
-export const HOME_INTERIORS: Readonly<Record<string, InteriorDef>> = {
+export const HOME_INTERIORS: Readonly<Record<string, InteriorDef>> = withEvening({
   [TERN_12A]: TERN_HOUSE_12A,
   [TERN_HOUSE_PLACE]: TERN_LOBBY,
   [TERN_TWELFTH]: TERN_LANDING_12,
   [GLASSHOUSE_PLACE]: GLASSHOUSE,
   [NUMBER_4_GROUND]: DUPLEX_GROUND,
   [NUMBER_4_UPPER]: DUPLEX_UPPER,
-};
+});
 
 /**
  * The front door. Tern House's lift lobby is Lane 10's shell and is not

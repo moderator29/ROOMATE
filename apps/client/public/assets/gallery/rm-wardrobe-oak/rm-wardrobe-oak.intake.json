@@ -14,7 +14,7 @@
     {
       "level": "lod0",
       "measured": {
-        "triangles": 1476,
+        "triangles": 1477,
         "materials": 1,
         "meshes": 1,
         "textures": 3,
@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 70540,
+      "bytes": 70568,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/rm-wardrobe-oak/rm-wardrobe-oak.glb"
@@ -34,7 +34,7 @@
     {
       "level": "lod1",
       "measured": {
-        "triangles": 1476,
+        "triangles": 1477,
         "materials": 1,
         "meshes": 1,
         "textures": 3,
@@ -46,7 +46,7 @@
         "triangles": 2000,
         "textureSize": 512
       },
-      "bytes": 36724,
+      "bytes": 36752,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/rm-wardrobe-oak/rm-wardrobe-oak.lod1.glb"
@@ -54,7 +54,7 @@
     {
       "level": "lod2",
       "measured": {
-        "triangles": 484,
+        "triangles": 485,
         "materials": 1,
         "meshes": 1,
         "textures": 3,
@@ -66,13 +66,13 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 16848,
+      "bytes": 16944,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/rm-wardrobe-oak/rm-wardrobe-oak.lod2.glb"
     }
   ],
-  "totalBytes": 124112,
+  "totalBytes": 124264,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

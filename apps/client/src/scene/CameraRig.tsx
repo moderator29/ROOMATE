@@ -29,9 +29,18 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Raycaster, Vector3, type Camera, type Mesh, type Object3D, type SkinnedMesh } from 'three';
+import {
+  Quaternion,
+  Raycaster,
+  Vector3,
+  type Camera,
+  type Mesh,
+  type Object3D,
+  type SkinnedMesh,
+} from 'three';
 import {
   CAMERA,
+  CAMERA_EYES,
   CAMERA_FEEL,
   CAMERA_INDOOR,
   CAMERA_ORBIT,
@@ -50,7 +59,7 @@ import {
 import { clearCameraFraction, outFromWall, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
-import { orbitReturn, sinceHisTurn } from '../input/orbitGesture.ts';
+import { orbitReturn, playerTurn, sinceHisTurn } from '../input/orbitGesture.ts';
 import { connectedPads, PadMachine } from '../input/gamepad.ts';
 import { padCamera } from '../input/padCamera.ts';
 import { inputSuspended, onRest } from '../input/lifecycle.ts';
@@ -60,6 +69,7 @@ import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { IndoorRig } from './camera/indoorRig.ts';
 import type { SolidBox } from './camera/clearance.ts';
 import type { LensRoom } from './camera/lensRoom.ts';
+import { EyeLens, eyeFov, eyes, useEyes } from './camera/eyeLens.ts';
 import { RideStage } from './camera/rideLens.ts';
 import {
   newWatch,
@@ -111,6 +121,7 @@ import {
   cameraView,
   playerBody,
   playerFacing,
+  playerHead,
   setCameraLevel,
   topReachableIndex,
   lensStands,
@@ -554,6 +565,21 @@ export function CameraRig({
   /** A ride's own lens, while one has it (`camera/rideLens.ts`). */
   const ride = useMemo(() => new RideStage(), []);
 
+  /** The lens behind his own eyes, and where the rig's was before it took over (`camera/eyeLens.ts`). */
+  const his = useMemo(
+    () => ({ lens: new EyeLens(), outside: new Vector3(), turn: new Quaternion() }),
+    [],
+  );
+  /** Where the zoom stood as he went in: pinching out from there is the way out. */
+  const wentIn = useRef<{ position: number; at: number } | null>(null);
+  const sceneNear = useRef('isPerspectiveCamera' in camera ? camera.near : 0);
+  useEffect(
+    () => () => {
+      eyes.share = 0;
+    },
+    [],
+  );
+
   const reducedMotion = useProfile((s) => s.settings.reducedMotion);
   /*
    * The player's camera view, from Settings. Changing it re-renders this
@@ -573,6 +599,8 @@ export function CameraRig({
 
   useFrame((_, sceneDelta) => {
     const delta = cameraStep(sceneDelta);
+    /* The rig eases from where its own lens stood, not from his eyes. */
+    if (his.lens.share > 0) camera.position.copy(his.outside);
     if ('isPerspectiveCamera' in camera) ride.begin(camera);
     const aspect = size.width / size.height;
     const given = targetRef?.current ?? target;
@@ -1102,7 +1130,7 @@ export function CameraRig({
       camera.lookAt(held.lerpVectors(look.current, held, lowShare));
     } else camera.lookAt(look.current);
     /* The stick is read against the picture as it is drawn, wherever the lens is on its way to. */
-    const seenFrom =
+    let seenFrom =
       shot === null && (goesRound || follows)
         ? drawnYaw(camera, easedYaw.current, held)
         : easedYaw.current;
@@ -1118,6 +1146,52 @@ export function CameraRig({
           inView() &&
           !holdsSim(usePause.getState().paused, useNetStore.getState().status),
       );
+    }
+
+    if (!manual && 'isPerspectiveCamera' in camera) {
+      const { lens } = his;
+      const zoomed = gesture.current;
+      const asked = useEyes.getState();
+      if (!asked.on) wentIn.current = null;
+      else {
+        wentIn.current ??= { position: zoomed.position, at: performance.now() };
+        const { position, at } = wentIn.current;
+        if (zoomed.movedAt > at && zoomed.position > position + CAMERA_EYES.leavesAt) asked.leave();
+      }
+      lens.step({
+        on: useEyes.getState().on && shot === null && !riding && !ride.held,
+        x: t[0],
+        z: t[2],
+        head: playerHead.y,
+        facing: playerFacing.radians,
+        walking: walkingMs.current > 0,
+        turned: playerTurn.degrees,
+        tilted: orbit.current.tilt,
+        steering: sinceHisTurn(orbit.current) < CAMERA_ORBIT.heldForMs,
+        placed: placed || cutNow,
+        still: reducedMotion,
+        seconds: delta,
+      });
+      const near =
+        lens.share > 0 ? Math.min(sceneNear.current, CAMERA_EYES.nearM) : sceneNear.current;
+      if (camera.near !== near) {
+        camera.near = near;
+        camera.updateProjectionMatrix();
+      }
+      if (lens.share > 0) {
+        his.outside.copy(camera.position);
+        his.turn.copy(camera.quaternion);
+        camera.position.lerp(held.set(lens.x, lens.y, lens.z), lens.share);
+        lens.ahead(held);
+        held.sub(desired.current.set(lens.x, lens.y, lens.z)).add(camera.position);
+        camera.lookAt(held);
+        his.turn.slerp(camera.quaternion, lens.share);
+        camera.quaternion.copy(his.turn);
+        fov += (eyeFov(aspect) - fov) * lens.share;
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+        if (lens.share > 0.5) seenFrom = lens.heading + 180;
+      }
     }
 
     lensStands.x = camera.position.x;

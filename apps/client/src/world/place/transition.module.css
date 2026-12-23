@@ -15,22 +15,6 @@
   pointer-events: none;
 }
 
-.where {
-  font-size: var(--rm-fs-heading);
-  font-stretch: var(--rm-wide);
-  font-weight: var(--rm-fw-display);
-  line-height: var(--rm-lh-heading);
-}
-
-/* The lift's own indicator: the one place a number is worth reading. */
-.note {
-  display: inline-flex;
-  gap: var(--rm-sp-2);
-  align-items: center;
-  color: var(--rm-gold-300);
-  font-weight: var(--rm-fw-strong);
-}
-
 /* A stuck door's two ways out. */
 .ways {
   display: flex;

@@ -29,18 +29,10 @@ export interface ThresholdScene {
   readonly ground: string;
   /** Somebody is in: their feet go past the gap under the door. */
   readonly someoneIn: boolean;
-  /** What else may be found on the floor there, another day. */
-  readonly visitors: readonly string[];
 }
 
 /** Every picture is this shape, and the upright file is this much of its width, from the middle. */
 export const THRESHOLD_PICTURE = { ratio: 5 / 3, tallShare: 0.45, tallBelow: 0.75 } as const;
-
-/**
- * The patch of floor before every door where the joke changes from day to
- * day, as shares of the picture: `SPOT` in `tools/render/thresholds/set.py`.
- */
-export const THRESHOLD_VISITOR = { x: 0.34, y: 0.79, width: 0.32, height: 0.19 } as const;
 
 /**
  * How long a door stays shut before it says something, in milliseconds. It
@@ -65,7 +57,6 @@ export const THRESHOLDS = {
     opens: 'swing',
     ground: '#6f675d',
     someoneIn: true,
-    visitors: ['cat', 'pizza'],
   },
   /** A front door that could be anybody's: a bare mat, and the spare key where nobody would look. */
   front: {
@@ -86,19 +77,19 @@ export const THRESHOLDS = {
     visitors: [],
   },
   /** The street door of Number 14, from inside, with two of them waiting on the step. */
-  street: { ...DOUBLE, opens: 'swing', ground: '#5f5a52', visitors: ['duck'] },
+  street: { ...DOUBLE, opens: 'swing', ground: '#5f5a52' },
   /** The mall's glass doors, and the doughnut its top floor lost. */
-  galleria: { ...DOUBLE, opens: 'slide', ground: '#8a6a4c', visitors: ['bitten'] },
+  galleria: { ...DOUBLE, opens: 'slide', ground: '#8a6a4c' },
   /** The glass hall, a train in, and a chewed ticket. */
-  station: { ...DOUBLE, opens: 'slide', ground: '#9a9a98', visitors: ['return'] },
+  station: { ...DOUBLE, opens: 'slide', ground: '#9a9a98' },
   /** The terminal, and a suitcase nobody owns. */
-  airport: { ...DOUBLE, opens: 'slide', ground: '#b4b6b8', visitors: ['still'] },
+  airport: { ...DOUBLE, opens: 'slide', ground: '#b4b6b8' },
   /** An iron gate into Tower Quay, and somebody important's lunch. */
-  quay: { ...DOUBLE, opens: 'swing', ground: '#8a5444', visitors: ['duck'] },
+  quay: { ...DOUBLE, opens: 'swing', ground: '#8a5444' },
   /** A beach hut's doors, shut for the winter: gulls only. */
-  coast: { ...DOUBLE, opens: 'swing', ground: '#e6d3b4', visitors: ['castle'] },
+  coast: { ...DOUBLE, opens: 'swing', ground: '#e6d3b4' },
   /** Any other way in: red doors, and a wet floor that told everybody. */
-  hall: { ...DOUBLE, opens: 'swing', ground: '#8c7f70', visitors: [] },
+  hall: { ...DOUBLE, opens: 'swing', ground: '#8c7f70' },
 } as const satisfies Readonly<Record<string, ThresholdScene>>;
 
 export type ThresholdId = keyof typeof THRESHOLDS;
@@ -153,17 +144,6 @@ export const THRESHOLD_OF_RIDE = {
 
 export type ThresholdRide = keyof typeof THRESHOLD_OF_RIDE;
 
-/** What is on the floor on a given day: usually the picture's own joke, some days a visitor. */
-export function visitorOn(id: ThresholdId, day: number): string | null {
-  const { visitors }: ThresholdScene = THRESHOLDS[id];
-  const turn = (day + Object.keys(THRESHOLDS).indexOf(id)) % (visitors.length + 1);
-  return visitors[turn - 1] ?? null;
-}
-
 export function thresholdPicture(id: ThresholdId, shape: 'tall' | 'wide'): string {
   return `/thresholds/${id}-${shape}.webp`;
-}
-
-export function visitorPicture(id: ThresholdId, visitor: string): string {
-  return `/thresholds/${id}-visitor-${visitor}.webp`;
 }

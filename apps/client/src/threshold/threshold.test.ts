@@ -15,10 +15,7 @@ import {
   THRESHOLDS,
   isHomePlace,
   thresholdOf,
-  THRESHOLD_VISITOR,
   thresholdPicture,
-  visitorOn,
-  visitorPicture,
   type ThresholdId,
 } from '@roomate/content';
 
@@ -31,23 +28,6 @@ describe('the doors a wait stands behind', () => {
       const file = PUBLIC + thresholdPicture(id, shape);
       expect(existsSync(file)).toBe(true);
       expect(statSync(file).size).toBeLessThan(120 * 1024);
-    }
-    for (const visitor of THRESHOLDS[id].visitors) {
-      const file = PUBLIC + visitorPicture(id, visitor);
-      expect(existsSync(file)).toBe(true);
-      expect(statSync(file).size).toBeLessThan(20 * 1024);
-    }
-  });
-
-  it.each(IDS)('%s shows every joke it has within a week, its own among them', (id) => {
-    const seen = new Set(Array.from({ length: 7 }, (_, day) => visitorOn(id, 20_000 + day)));
-    expect(seen).toEqual(new Set([null, ...THRESHOLDS[id].visitors]));
-  });
-
-  it('keeps the changing patch clear of every opening, so no leaf can cut it', () => {
-    for (const id of IDS) {
-      const { y, height } = THRESHOLDS[id].opening;
-      expect(THRESHOLD_VISITOR.y).toBeGreaterThanOrEqual(y + height);
     }
   });
 

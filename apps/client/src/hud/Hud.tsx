@@ -36,6 +36,7 @@ import { HudFlags } from './HudFlags.tsx';
 import { Nameplates } from './Nameplates.tsx';
 import { PairChips } from './PairChips.tsx';
 import { OffscreenMarkers } from './OffscreenMarkers.tsx';
+import { EyesKey } from './EyesKey.tsx';
 import { HideHudKey } from './HideHudKey.tsx';
 import { HudSlot } from './HudSlot.tsx';
 import { useHudHidden } from './hudHidden.ts';
@@ -268,6 +269,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
           </span>
         )}
       </div>
+
+      {focused || hidden || (phoneOpen && !upright) ? null : <EyesKey />}
 
       {/* No markup: it mirrors player settings the stylesheet needs. */}
       <HudFlags panel={panel} />

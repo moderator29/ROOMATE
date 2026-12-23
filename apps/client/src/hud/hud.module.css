@@ -339,6 +339,13 @@
   gap: var(--s-2);
 }
 
+/* The eye key: the right edge, one key under the top line. */
+.eyes {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--touch-min) + var(--s-6));
+  right: calc(var(--safe-right) + var(--s-3));
+}
+
 .chip {
   display: flex;
   align-items: center;

@@ -61,7 +61,7 @@ interface Mounted {
 export interface Pages {
   readonly here: Mounted;
   readonly going: (Mounted & { readonly kind: Crossing }) | null;
-  /** The game, waiting for the player to come back to it, and where in the world he was. */
+  /** The game, waiting for the player to come back to it, and whose it is. */
   readonly resting: { readonly visit: number; readonly where: string } | null;
   /** How the current screen arrived. It outlives the crossing, so a screen never replays its entrance. */
   readonly arrival: Crossing;
@@ -81,8 +81,7 @@ export function firstPage(route: Route): Pages {
 
 /**
  * On to another screen.
- * @param where Where the player stands in the world (`whereabouts`), or null when he is
- *   somewhere the game cannot wait.
+ * @param where Whose game it is (`useWhereabouts`), or null when he is somewhere it cannot wait.
  */
 export function crossTo(pages: Pages, route: Route, where: string | null): Pages {
   const { here, resting, visits } = pages;
@@ -104,8 +103,8 @@ export function crossed(pages: Pages): Pages {
 }
 
 /**
- * He is somewhere else now (a cab off the map, another raccoon): the world
- * waiting for him is the wrong one, and goes. The next is built behind its door.
+ * The game waiting is not his to go back to (another raccoon, a ride begun):
+ * it goes. The next is built behind its door.
  */
 export function movedOn(pages: Pages, where: string | null): Pages {
   if (pages.resting === null || pages.resting.where === where) return pages;

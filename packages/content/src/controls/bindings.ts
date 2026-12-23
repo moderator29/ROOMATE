@@ -16,7 +16,8 @@
  * Controls make no sound (the founder's rule), so no row has one.
  */
 
-export type ControlId = 'move' | 'run' | 'act' | 'zoom' | 'back' | 'hideHud' | 'nosy' | 'brake';
+export type ControlId =
+  'move' | 'run' | 'act' | 'zoom' | 'back' | 'hideHud' | 'eyes' | 'nosy' | 'brake';
 
 /** When a control is live: everywhere in play, or only in one state. */
 export type ControlScope = 'play' | 'driving' | 'screens';
@@ -105,7 +106,7 @@ export const CONTROL_BINDINGS: readonly ControlBinding[] = [
   {
     id: 'hideHud',
     name: 'Hide buttons',
-    touch: 'The eye key, top right.',
+    touch: 'The frame key, top right.',
     keysWords: 'Press H.',
     codes: [],
     keys: ['h', 'H'],
@@ -113,6 +114,18 @@ export const CONTROL_BINDINGS: readonly ControlBinding[] = [
     scope: 'play',
     owner: 'Lane 5',
     boundIn: 'apps/client/src/hud/HideHudKey.tsx',
+  },
+  {
+    id: 'eyes',
+    name: 'See through his eyes',
+    touch: 'The eye key, on the right.',
+    keysWords: 'Press V.',
+    codes: [],
+    keys: ['v', 'V'],
+    kind: 'press',
+    scope: 'play',
+    owner: 'Lane 3',
+    boundIn: 'apps/client/src/hud/EyesKey.tsx',
   },
   {
     id: 'nosy',

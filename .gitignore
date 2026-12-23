@@ -39,3 +39,4 @@ tools/props/.cache/
 docs/films/*.mp4
 docs/films/takes/**/*.mp4
 docs/films/film1-chunks/
+__pycache__/

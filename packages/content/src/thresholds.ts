@@ -11,7 +11,10 @@
  */
 
 import { isHomePlace } from './building/homes.js';
-import { SEED_DISTRICT } from './city/places.js';
+import { GLASSWHARF, SEED_DISTRICT, THE_GREEN } from './city/places.js';
+import { SQUARE_PLACE } from './city/square.js';
+import { ENTRANCES, entranceAt, type EntranceId } from './entrances/index.js';
+import { LARKHILL_CLOSE } from './homes/places.js';
 
 export interface ThresholdScene {
   /** What the leaves fill: shares of the whole picture, from its top left. */
@@ -28,7 +31,7 @@ export interface ThresholdScene {
   /** The picture's own ground, painted until it lands. */
   readonly ground: string;
   /** Somebody is in: their feet go past the gap under the door. */
-  readonly someoneIn: boolean;
+  readonly someoneIn?: boolean;
 }
 
 /** Every picture is this shape, and the upright file is this much of its width, from the middle. */
@@ -46,10 +49,9 @@ export const THRESHOLD_WAIT = { slowMs: 15_000, stuckMs: 90_000, failedMs: 15_00
 const DOUBLE = {
   opening: { x: 0.3712, y: 0.1127, width: 0.2576, height: 0.6755 },
   leaves: 2,
-  someoneIn: false,
 } as const;
 
-export const THRESHOLDS = {
+const DOORS = {
   /** Number 14, third floor: the front door of 3B, and everybody's shoes. */
   home: {
     opening: { x: 0.4077, y: 0.1715, width: 0.1846, height: 0.6167 },
@@ -65,7 +67,6 @@ export const THRESHOLDS = {
     opens: 'swing',
     ground: '#6f6a62',
     someoneIn: true,
-    visitors: [],
   },
   /** A hotel room's door, and what is left of last night's supper. */
   hotel: {
@@ -73,8 +74,6 @@ export const THRESHOLDS = {
     leaves: 1,
     opens: 'swing',
     ground: '#6e5a52',
-    someoneIn: false,
-    visitors: [],
   },
   /** The street door of Number 14, from inside, with two of them waiting on the step. */
   street: { ...DOUBLE, opens: 'swing', ground: '#5f5a52' },
@@ -82,57 +81,63 @@ export const THRESHOLDS = {
   galleria: { ...DOUBLE, opens: 'slide', ground: '#8a6a4c' },
   /** The glass hall, a train in, and a chewed ticket. */
   station: { ...DOUBLE, opens: 'slide', ground: '#9a9a98' },
-  /** The terminal, and a suitcase nobody owns. */
-  airport: { ...DOUBLE, opens: 'slide', ground: '#b4b6b8' },
   /** An iron gate into Tower Quay, and somebody important's lunch. */
   quay: { ...DOUBLE, opens: 'swing', ground: '#8a5444' },
   /** A beach hut's doors, shut for the winter: gulls only. */
   coast: { ...DOUBLE, opens: 'swing', ground: '#e6d3b4' },
-  /** Any other way in: red doors, and a wet floor that told everybody. */
-  hall: { ...DOUBLE, opens: 'swing', ground: '#8c7f70' },
 } as const satisfies Readonly<Record<string, ThresholdScene>>;
 
-export type ThresholdId = keyof typeof THRESHOLDS;
+export type ThresholdId = keyof typeof DOORS | EntranceId;
 
-/**
- * Which door each place is entered by, by the last part of its address. A
- * place that is not here is waited for at a front door if somebody lives there,
- * at a room's door in the hotel, and otherwise in the hall.
- */
-export const THRESHOLD_OF_PLACE: Readonly<Record<string, ThresholdId>> = {
+/** Every door there is a picture of: the first ones, and each place's own way in. */
+export const THRESHOLDS: Readonly<Record<ThresholdId, ThresholdScene>> = { ...DOORS, ...ENTRANCES };
+
+/** The places whose door was drawn before `entrances/`, by the last part of their address. */
+const FIRST_DOORS: Readonly<Record<string, ThresholdId>> = {
   'flat-3b': 'home',
   galleria: 'galleria',
   'riverside-central': 'station',
-  'riverside-international': 'airport',
   'tower-quay': 'quay',
   'meridian-square': 'quay',
   'quay-walk': 'quay',
   saltmere: 'coast',
 };
 
-/** The hotel, by the part of an address its floors and rooms share; its lobby and roof are not behind a room's door. */
+/** Open ground: a square, a green, a close. He comes out into it. */
+const OUTDOORS: ReadonlySet<string> = new Set([
+  SQUARE_PLACE,
+  GLASSWHARF,
+  THE_GREEN,
+  LARKHILL_CLOSE,
+]);
+
+/** Houses whose floors and halls are somebody's landing, and the hotel, by the part of an address they share. */
+const HOUSES: readonly string[] = ['number-14', 'tern-house'];
 const HOTEL = 'the-overnight';
-const HOTEL_OPEN: readonly string[] = ['f0', 'roof'];
 
 /** Number 14, by the part of an address every floor and flat of it shares. */
 const OWN_HOUSE = 'number-14';
 
 /**
+ * What a place stands behind until its own way in is drawn: a picture of the
+ * same family with nobody's name on it, never 3B's door and never another
+ * place's sign.
+ */
+function borrowed(place: string): ThresholdId {
+  const parts = place.split('/');
+  if (OUTDOORS.has(place)) return 'outdoors';
+  if (parts.includes(HOTEL)) return 'hotel';
+  return isHomePlace(place) || parts.some((part) => HOUSES.includes(part)) ? 'front' : 'shopfront';
+}
+
+/**
  * The door a place is entered by, coming from `from`: null when he was
- * nowhere yet. The street's picture is Number 14's own street door from
- * inside, his number over it and his flatmates in the glass, so it is only
- * there when he comes out of Number 14.
+ * nowhere yet. Coming out of Number 14 the street is seen through that
+ * house's own street door, his number over it.
  */
 export function thresholdOf(place: string, from: string | null = null): ThresholdId {
-  if (place === SEED_DISTRICT) {
-    return from?.split('/').includes(OWN_HOUSE) === true ? 'street' : 'hall';
-  }
-  const parts = place.split('/');
-  const last = parts.at(-1) ?? '';
-  const own = THRESHOLD_OF_PLACE[last];
-  if (own !== undefined) return own;
-  if (isHomePlace(place)) return 'front';
-  return parts.includes(HOTEL) && !HOTEL_OPEN.includes(last) ? 'hotel' : 'hall';
+  if (place === SEED_DISTRICT && from?.split('/').includes(OWN_HOUSE) === true) return 'street';
+  return entranceAt(place) ?? FIRST_DOORS[place.split('/').at(-1) ?? ''] ?? borrowed(place);
 }
 
 /** What takes him somewhere, or is drawn instead of a place, has a door too. */

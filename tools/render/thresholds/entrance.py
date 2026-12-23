@@ -1,0 +1,756 @@
+"""What every way in shares, seen from outside: the view, the light, the ground, glass, signs,
+people, the opening itself, and the two files the game asks for.
+
+    python entrance.py <place> <share> <out.png> <samples> <threads>   draws it
+    python entrance.py <place> cut <render.png>                        writes both files, each under 120 KB
+
+A place is one function in `entrances/<family>.py`, named as in the game with `_` for `-`.
+Metres. The front of the building stands on y = 0, the street is y < 0, inside is y > 0.
+The camera looks straight on, so whatever lies on y = 0 keeps its true shape.
+"""
+
+import importlib
+import json
+import math
+import os
+import random
+import sys
+
+import bpy
+
+import set as kit
+from look import ROOT, WORK
+from set import area, box, lathe, link, mat, rgb, sun, text
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FAMILIES = ("travel", "open_air", "shops", "nights", "homes")
+# The share of the picture's width a 360 x 780 phone sees, upright. A 390 x 844 one sees a hair more.
+PHONE = 360 / 780 / (5 / 3)
+
+
+class View:
+    """How much of the front the picture covers, and where the doorway is in it."""
+
+    wide = 14.0
+    foot = -2.0
+    back = 11.0
+    eye = 1.6
+    door = None
+
+    @property
+    def high(self):
+        return self.wide * 0.6
+
+    @property
+    def upright(self):
+        """Metres of the front, left to right, that a phone sees."""
+        return self.wide * PHONE
+
+    def at(self, y):
+        """How much larger a thing at depth y is drawn than one on the front."""
+        return self.back / (self.back + y)
+
+
+view = View()
+
+
+def look(wide, foot, back=11.0, eye=1.6):
+    """`wide` metres of front from edge to edge, the bottom edge `foot` metres below the ground."""
+    view.wide, view.foot, view.back, view.eye = wide, foot, back, eye
+
+
+def opening(width, height, leaves=2, opens="slide", x=0.0):
+    """The hole the leaves fill. Say it once: the leaves and the game's table both read it."""
+    if width > view.upright:
+        raise SystemExit(f"The doorway is {width} m, and a phone sees {view.upright:.2f} m.")
+    view.door = (width, height, leaves, opens, x)
+
+
+def shares():
+    """The opening as `packages/content` wants it: shares of the picture from its top left."""
+    width, height, leaves, opens, x = view.door
+    return {
+        "opening": {
+            "x": round(0.5 + (x - width / 2) / view.wide, 4),
+            "y": round(1 - (height - view.foot) / view.high, 4),
+            "width": round(width / view.wide, 4),
+            "height": round(height / view.high, 4),
+        },
+        "leaves": leaves,
+        "opens": opens,
+    }
+
+
+# ---------------------------------------------------------------- light
+
+
+def heaven(top, low, power=1.0, line=0.0, reach=0.45, cloud=None, much=0.5):
+    """The sky, from the colour at the roofs to the colour overhead. It lights the scene and lies in the glass.
+
+    `cloud` is a colour for thin high cloud, `much` how far it covers."""
+    w = bpy.data.worlds.new("w")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    t = w.node_tree
+    where = t.nodes.new("ShaderNodeTexCoord")
+    part = t.nodes.new("ShaderNodeSeparateXYZ")
+    ramp = t.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = max(0.0, line)
+    ramp.color_ramp.elements[0].color = rgb(low)
+    ramp.color_ramp.elements[1].position = line + reach
+    ramp.color_ramp.elements[1].color = rgb(top)
+    t.links.new(where.outputs["Generated"], part.inputs[0])
+    t.links.new(part.outputs[2], ramp.inputs[0])
+    back = t.nodes["Background"]
+    colour = ramp.outputs[0]
+    if cloud:
+        lie = t.nodes.new("ShaderNodeMapping")
+        lie.inputs["Scale"].default_value = (1.6, 1.0, 6.0)
+        puff = t.nodes.new("ShaderNodeTexNoise")
+        puff.inputs["Scale"].default_value = 2.6
+        puff.inputs["Detail"].default_value = 8
+        thin = t.nodes.new("ShaderNodeValToRGB")
+        thin.color_ramp.elements[0].position = 0.66 - much * 0.3
+        thin.color_ramp.elements[1].position = 0.86 - much * 0.3
+        over = t.nodes.new("ShaderNodeMix")
+        over.data_type = "RGBA"
+        over.inputs[7].default_value = rgb(cloud)
+        t.links.new(where.outputs["Generated"], lie.inputs[0])
+        t.links.new(lie.outputs[0], puff.inputs[0])
+        t.links.new(puff.outputs[0], thin.inputs[0])
+        t.links.new(thin.outputs[0], over.inputs[0])
+        t.links.new(colour, over.inputs[6])
+        colour = over.outputs[2]
+    t.links.new(colour, back.inputs[0])
+    back.inputs[1].default_value = power
+
+
+def day(power=0.8, strength=4.2, frm=(-0.55, -1.0, 0.95), top="#3f86d6", low="#d6e9f7", warm="#ffe9c8"):
+    heaven(top, low, power, 0.05, 0.6, "#ffffff")
+    sun(frm, strength, warm, 1.0)
+
+
+def dusk(power=0.7, top="#24407f", low="#f2ab84", cloud="#e79a94"):
+    """Lamps win: the front glows and the sky still has colour."""
+    heaven(top, low, power, 0.0, 0.5, cloud)
+
+
+def night(power=0.35, top="#0a1024", low="#2a2c4c"):
+    heaven(top, low, power, 0.0, 0.3)
+
+
+def hidden(lamp):
+    """A lamp's square is never seen, not even in the glass: only what it lights."""
+    lamp.visible_camera = lamp.visible_glossy = lamp.visible_transmission = False
+    return lamp
+
+
+def indoors(high=4.3, deep=14.0):
+    """Shuts out the sky on our side, for a door seen from inside: only its lamps light it."""
+    dull = mat("dull", "#8a7f72", 1)
+    box((0, -deep / 2 - 0.02, high), (30, deep, 0.1), dull, 0)
+    box((0, -deep, high / 2), (30, 0.1, high), dull, 0)
+
+
+def glow(at, to, size, power, colour, deep=None):
+    return hidden(area(at, to, size, power, colour, deep))
+
+
+def downlight(x, y, z, power=26, colour="#ffd9a6", size=0.09):
+    """A round lamp let into a soffit, and the pool it throws."""
+    lathe([(0, 0), (size, 0)], (x, y, z - 0.006), mat("lit", "#ffffff", emit=(colour, 14)))
+    lathe([(size, 0), (size + 0.02, -0.006), (size + 0.02, 0.01)], (x, y, z - 0.004), mat("rim", "#e8e8e6", 0.3, 1))
+    l = bpy.data.lights.new("down", "SPOT")
+    l.energy, l.color = power * 8, rgb(colour)[:3]
+    l.spot_size, l.spot_blend, l.shadow_soft_size = math.radians(104), 0.8, 0.06
+    o = link(bpy.data.objects.new("down", l))
+    o.location = (x, y, z - 0.03)
+    return hidden(o)
+
+
+def sheen(strips, colour="#eaf2ff", power=0.8, lean=0.42):
+    """Tall bright shapes across the street, seen only in the glass, at a slant: (x, width) each."""
+    bright = mat("across", "#000000", 1, emit=(colour, power))
+    for x, wide in strips:
+        o = box((x, -view.back - 6, view.high / 2), (wide, 0.02, view.high * 3), bright, 0, (0, lean, 0))
+        o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False
+
+
+# ---------------------------------------------------------------- ground
+
+
+def ground(stone, front=-14.0, inside=None, deep=12.0):
+    """The pavement up to the front, and the floor behind it."""
+    box((0, front / 2, -0.05), (40, -front, 0.1), stone, 0)
+    if inside:
+        box((0, deep / 2, -0.05), (40, deep, 0.1), inside, 0)
+
+
+def kerb(y, stone, road, drop=0.13, wide=0.16):
+    """The street's edge at depth y; everything nearer is the road. Lay `ground` only as far as y."""
+    box((0, y - wide / 2, -drop / 2 - 0.02), (40, wide, drop + 0.04), stone, 0.02)
+    box((0, y - wide - 6, -drop - 0.05), (40, 12, 0.1), road, 0)
+
+
+# ---------------------------------------------------------------- glass
+
+
+def pane(tint="#eef6f4", shine=0.14, rough=0.02):
+    """Clear glass that lets light through as air does, with the street lying faintly in it."""
+    m = bpy.data.materials.new("pane")
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    out = t.nodes.new("ShaderNodeOutputMaterial")
+    clear = t.nodes.new("ShaderNodeBsdfTransparent")
+    clear.inputs["Color"].default_value = rgb(tint)
+    shiny = t.nodes.new("ShaderNodeBsdfGlossy")
+    shiny.inputs["Roughness"].default_value = rough
+    mix = t.nodes.new("ShaderNodeMixShader")
+    mix.inputs[0].default_value = shine
+    t.links.new(clear.outputs[0], mix.inputs[1])
+    t.links.new(shiny.outputs[0], mix.inputs[2])
+    t.links.new(mix.outputs[0], out.inputs[0])
+    return m
+
+
+def sheet(x0, x1, z0, z1, y, m):
+    """One flat face, turned to the street."""
+    me = bpy.data.meshes.new("sheet")
+    me.from_pydata([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [], [(0, 1, 2, 3)])
+    me.materials.append(m)
+    o = link(bpy.data.objects.new("sheet", me))
+    o.visible_shadow = False
+    return o
+
+
+def glazing(x0, x1, z0, z1, uprights, bars, frame, glass, bar=0.07, deep=0.16, y=0.0):
+    """A glass wall: `uprights` and `bars` are where its frame stands and lies."""
+    sheet(x0, x1, z0, z1, y + 0.01, glass)
+    for x in uprights:
+        box((x, y, (z0 + z1) / 2), (bar, deep, z1 - z0), frame, 0.008)
+    # Bars lie a hair behind the uprights: two faces in one plane come out black.
+    for z in bars:
+        box(((x0 + x1) / 2, y + 0.006, z), (x1 - x0, deep - 0.02, bar), frame, 0.008)
+
+
+def glass_leaves(frame, glass, handle=None, stile=0.07, rail=0.16, y=0.03, deep=0.05):
+    """The doors themselves, filling the opening to the millimetre."""
+    width, height, count, _, x = view.door
+    each = width / count
+    meeting(frame, y, deep)
+    for k in range(count):
+        c, w = x - width / 2 + each * (k + 0.5), each - 0.004
+        for e in (-1, 1):
+            box((c + e * (w - stile) / 2, y, height / 2), (stile, deep, height - 0.008), frame, 0.006)
+        between = w - 2 * stile
+        box((c, y, height - stile / 2 - 0.004), (between, deep, stile), frame, 0.006)
+        box((c, y, rail / 2 + 0.004), (between, deep, rail), frame, 0.006)
+        sheet(c - between / 2, c + between / 2, rail, height - stile, y, glass)
+        if handle:
+            inner = 1 if k == 0 else -1
+            hx = c + inner * (w / 2 - stile - 0.05) if count == 2 else c + w / 2 - stile - 0.05
+            for z in (0.95, 1.5):
+                box((hx, y - 0.045, z), (0.02, 0.07, 0.02), handle, 0.004)
+            box((hx, y - 0.085, 1.225), (0.032, 0.026, 0.8), handle, 0.012)
+
+
+def meeting(m, y, deep):
+    """What stands behind the line where two leaves meet, so the light beyond never shows through it."""
+    _, height, count, _, x = view.door
+    if count == 2:
+        box((x, y + deep / 2 + 0.008, height / 2), (0.03, 0.012, height - 0.01), m, 0)
+
+
+def timber_leaves(wood, glass, metal, kick=0.62, stile=0.11, y=0.0, deep=0.07, bar=None):
+    """Glazed wooden doors: a panel to the knee, glass above it, a pull and a kick plate."""
+    width, height, count, _, x = view.door
+    each = width / count
+    meeting(wood, y, deep)
+    for k in range(count):
+        c, w = x - width / 2 + each * (k + 0.5), each - 0.004
+        inside = w - 2 * stile
+        for e in (-1, 1):
+            box((c + e * (w - stile) / 2, y, height / 2), (stile, deep, height - 0.008), wood, 0.008)
+        for z, tall in ((stile / 2 + 0.06, stile + 0.11), (kick, stile), (height - stile / 2 - 0.004, stile)):
+            box((c, y, z), (inside, deep, tall), wood, 0.008)
+        middle = (stile + 0.115 + kick - stile / 2) / 2
+        box((c, y + 0.015, middle), (inside, 0.03, kick - 0.2), wood, 0)
+        box((c, y - 0.004, middle), (inside - 0.09, 0.03, kick - stile - 0.24), wood, 0.012)
+        sheet(c - inside / 2, c + inside / 2, kick, height - stile, y, glass)
+        if bar:
+            box((c, y, bar), (inside, deep - 0.02, 0.04), wood, 0.006)
+        side = 1 if k == 0 else -1
+        hx = c + side * (w - stile) / 2
+        for z in (1.0, 1.42):
+            box((hx, y - 0.06, z), (0.018, 0.07, 0.018), metal, 0.004)
+        box((hx, y - 0.095, 1.21), (0.026, 0.026, 0.54), metal, 0.011)
+        box((c, y - deep / 2 - 0.002, 0.09), (w - 0.05, 0.004, 0.12), metal, 0)
+
+
+def bricks(x0, x1, z0, z1, y, tones, mortar, brick=(0.215, 0.065), gap=0.01, seed=3, deep=0.1):
+    """A brick wall whose face is at depth y: whole courses, every other one shifted by half a brick."""
+    pick = random.Random(seed)
+    box(((x0 + x1) / 2, y + deep / 2 + 0.008, (z0 + z1) / 2), (x1 - x0, deep, z1 - z0), mortar, 0)
+    lots = [([], []) for _ in tones]
+    long, tall = brick
+    row = 0
+    z = z0
+    while z < z1 - 0.01:
+        top = min(z1, z + tall)
+        x = x0 - (long / 2 if row % 2 else 0)
+        while x < x1:
+            a, b = max(x, x0), min(x + long, x1)
+            if b - a > 0.02:
+                v, f = lots[pick.randrange(len(tones))]
+                out = y - pick.uniform(0, 0.004)
+                n, e = len(v), 0.004
+                v += [(a, y + 0.02, z), (b, y + 0.02, z), (b, y + 0.02, top), (a, y + 0.02, top)]
+                v += [(a + e, out, z + e), (b - e, out, z + e), (b - e, out, top - e), (a + e, out, top - e)]
+                f += [[n + 4, n + 5, n + 6, n + 7]]
+                f += [[n + k, n + (k + 1) % 4, n + 4 + (k + 1) % 4, n + 4 + k] for k in range(4)]
+            x += long + gap
+        z += tall + gap
+        row += 1
+    for (v, f), m in zip(lots, tones):
+        if v:
+            me = bpy.data.meshes.new("bricks")
+            me.from_pydata(v, [], f)
+            me.materials.append(m)
+            link(bpy.data.objects.new("bricks", me))
+
+
+def surround(frame, bar=0.09, deep=0.3, y=0.0):
+    """The frame round the opening, just outside it."""
+    width, height, _, _, x = view.door
+    for q in (-1, 1):
+        box((x + q * (width / 2 + bar / 2), y, (height + bar) / 2), (bar, deep, height + bar), frame, 0.008)
+    box((x, y, height + bar / 2), (width, deep, bar), frame, 0.008)
+
+
+def beyond(still, high, y=3.0, foot=0.0, centre=0.5, feet=0.9, power=1.0, soft=1.0, tint=(255, 250, 240)):
+    """A still of the game itself, seen through the doorway: the place he is going out into.
+
+    `high` metres tall, standing at depth y with its row `feet` (a share from its top) on the ground
+    and its column `centre` in the middle of the doorway.
+    """
+    from PIL import Image, ImageChops, ImageFilter
+
+    picture = Image.open(f"{ROOT}/apps/client/public/media/stills/{still}.webp").convert("RGB")
+    picture = picture.filter(ImageFilter.GaussianBlur(soft * picture.width / 1600))
+    draft = f"{WORK}/beyond-{still}.png"
+    ImageChops.multiply(picture, Image.new("RGB", picture.size, tint)).save(draft)
+    wide = high * picture.width / picture.height
+    left, low = -centre * wide, foot - (1 - feet) * high
+    m = bpy.data.materials.new("beyond")
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    out = t.nodes.new("ShaderNodeOutputMaterial")
+    e = t.nodes.new("ShaderNodeEmission")
+    e.inputs[1].default_value = power
+    i = t.nodes.new("ShaderNodeTexImage")
+    i.image = bpy.data.images.load(draft)
+    i.extension = "EXTEND"
+    t.links.new(i.outputs[0], e.inputs[0])
+    t.links.new(e.outputs[0], out.inputs[0])
+    o = sheet(left, left + wide, low, low + high, y, m)
+    uv = o.data.uv_layers.new()
+    for n, c in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+        uv.data[n].uv = c
+    return o
+
+
+def awning(x, wide, z, y, one, two, out=1.0, drop=0.42, toward=-1):
+    """A striped blind over a shop, falling away from the front at depth y; `toward` -1 comes to us."""
+    count = max(4, round(wide / 0.26))
+    each = wide / count
+    for k in range(count):
+        a = x - wide / 2 + k * each
+        me = bpy.data.meshes.new("awning")
+        far = y + toward * out
+        me.from_pydata(
+            [(a, y, z), (a + each, y, z), (a + each, far, z - drop), (a, far, z - drop)]
+            + [(a + each, far, z - drop - 0.17), (a + each / 2, far, z - drop - 0.22), (a, far, z - drop - 0.17)],
+            [],
+            [(0, 1, 2, 3), (3, 2, 4, 5, 6)],
+        )
+        me.materials.append(one if k % 2 else two)
+        link(bpy.data.objects.new("awning", me))
+
+
+def across(y, walls, blinds, snow=None, seed=2, bay=5.4, high=11.0, reach=16.0, lamp="#ffd9a0"):
+    """The other side of the street at depth y: shops lit downstairs, windows up to the roofs."""
+    pick = random.Random(seed)
+    stone = mat("stone across", "#d8cdbb", 0.8)
+    frame = mat("frame across", "#efe9dc", 0.6)
+    panes = mat("panes across", "#41566e", 0.12, coat=1)
+    warm = mat("window across", "#ffe0b0", 0.6, emit=(lamp, 1.5))
+    dark = mat("shop across", "#23333a", 0.45, coat=0.3)
+    shut = mat("inside across", "#d9b98c", 0.9, emit=(lamp, 0.9))
+    count = int(reach * 2 / bay) + 1
+    for k in range(count):
+        x = -reach + bay * k
+        tall = high + pick.uniform(-1.4, 1.4)
+        box((x, y + 1.5, tall / 2), (bay, 3, tall), walls[k % len(walls)], 0)
+        box((x, y - 0.06, tall), (bay, 0.4, 0.3), stone, 0.03)
+        box((x, y - 0.02, 3.55), (bay, 0.25, 0.16), stone, 0.02)
+        if snow:
+            box((x, y - 0.08, tall + 0.19), (bay, 0.5, 0.1), snow, 0.05)
+            box((x, y - 0.04, 3.67), (bay, 0.3, 0.09), snow, 0.04)
+        box((x, y - 0.02, 1.7), (bay - 0.7, 0.12, 3.4), dark, 0.01)
+        for q in (-1, 1):
+            box((x + q * bay * 0.2, y - 0.09, 1.55), (bay * 0.37, 0.02, 1.9), shut, 0)
+            for z in (1.0, 1.55):
+                for n in range(6):
+                    at = x + q * bay * 0.2 + (n - 2.5) * bay * 0.057
+                    tone = pick.choice(("#c8553d", "#e9b44c", "#5f8f7a", "#f1e4cb", "#446a9e"))
+                    box((at, y - 0.12, z), (0.17, 0.06, pick.uniform(0.18, 0.34)), mat("goods", tone, 0.7), 0.01)
+        one, two = blinds[k % len(blinds)]
+        awning(x, bay - 0.8, 2.98, y - 0.08, one, two)
+        for row in range(int((tall - 4.4) / 2.5) + 1):
+            for q in (-1, 0, 1):
+                c, z = x + q * bay * 0.3, 4.95 + row * 2.5
+                box((c, y - 0.02, z), (1.02, 0.1, 1.62), frame, 0.01)
+                box((c, y - 0.06, z), (0.86, 0.04, 1.46), warm if pick.random() < 0.3 else panes, 0)
+                box((c, y - 0.09, z), (0.05, 0.03, 1.46), frame, 0)
+                box((c, y - 0.09, z), (0.86, 0.03, 0.05), frame, 0)
+                box((c, y - 0.1, z - 0.88), (1.2, 0.24, 0.09), snow or stone, 0.02)
+
+
+# ---------------------------------------------------------------- signs
+
+
+def width_of(o):
+    bpy.context.view_layer.update()
+    return o.dimensions.x
+
+
+def lettering(words, at, wide, face, side=None, font="wide", depth=0.03, most=9.0):
+    """The name, drawn to fill `wide` metres (no taller than `most`), standing proud of what it is on.
+
+    `face` is a material: a lit one for a lit sign, metal for metal. Returns the letters.
+    """
+    o = text(words, at, 1.0, face, font, depth=depth)
+    size = min(most, wide / width_of(o))
+    o.data.size, o.data.extrude = size, depth
+    if side:
+        o.data.materials.append(side)
+        o.data.bevel_depth = 0.0
+    return o
+
+
+def lit(colour="#ffffff", power=3.0):
+    return mat("letters", colour, 0.5, emit=(colour, power))
+
+
+def halo(words, at, wide, face, colour, power=9.0, font="wide", most=9.0):
+    """Letters of solid stuff standing off the wall, with their light behind them."""
+    x, y, z = at
+    behind = lettering(words, (x, y + 0.055, z), wide, lit(colour, power), None, font, 0.004, most)
+    behind.data.offset = 0.012
+    return lettering(words, at, wide, face, None, font, 0.03, most)
+
+
+# ---------------------------------------------------------------- greenery
+
+
+def leaves(at, size, m, count=700, leaf=0.07, seed=1):
+    """A clipped bush: leaves over a rounded mass `size` metres across, deep and high, standing at `at`."""
+    pick = random.Random(seed)
+    v, f = [], []
+    for _ in range(count):
+        a, up = pick.uniform(0, math.tau), pick.uniform(-1, 1)
+        flat = math.sqrt(1 - up * up)
+        far = pick.uniform(0.82, 1.04)
+        # squarer than a ball: hedges and tubs are filled, not rolled
+        n = [flat * math.cos(a), flat * math.sin(a), up]
+        k = max(abs(c) for c in n) ** 0.55
+        c = [at[i] + n[i] / k * size[i] / 2 * far for i in range(3)]
+        c[2] += size[2] / 2
+        t, u = pick.uniform(0, math.tau), pick.uniform(-0.9, 0.9)
+        one = (math.cos(t) * math.cos(u), math.sin(t) * math.cos(u), math.sin(u))
+        two = (-math.sin(t) * 0.5, math.cos(t) * 0.5, pick.uniform(-0.3, 0.3))
+        long = leaf * pick.uniform(0.7, 1.3)
+        b = len(v)
+        for p, q in ((-1, 0), (0, -0.8), (1, 0), (0, 0.8)):
+            v.append([c[i] + long * (one[i] * p + two[i] * q) for i in range(3)])
+        f.append((b, b + 1, b + 2, b + 3))
+    me = bpy.data.meshes.new("leaves")
+    me.from_pydata(v, [], f)
+    me.materials.append(m)
+    dark = mat("within", "#1d2f1c", 0.95)
+    box((at[0], at[1], at[2] + size[2] / 2), [q * 0.8 for q in size], dark, min(size) * 0.3)
+    return link(bpy.data.objects.new("leaves", me))
+
+
+def tree(x, y, tall, leaf, seed=1, trunk="#6a5341"):
+    """A round-headed street or park tree in leaf."""
+    bare_tree(x, y, tall * 0.92, mat("bark", trunk, 0.9, noise=30, bump=0.4), None, seed, 3)
+    pick = random.Random(seed)
+    for k in range(7):
+        a, r = k * math.tau / 6, tall * (0.19 if k < 6 else 0)
+        size = tall * pick.uniform(0.3, 0.42)
+        at = (x + math.cos(a) * r, y + math.sin(a) * r, tall * pick.uniform(0.42, 0.62))
+        leaves(at, (size, size, size * 0.8), leaf, 460, tall * 0.02, seed * 9 + k)
+
+
+def bare_tree(x, y, tall, bark, snow=None, seed=1, forks=5):
+    """A tree in winter: branches that fork, and snow along the thick ones."""
+    pick = random.Random(seed)
+    v, f, sv, sf = [], [], [], []
+
+    def limb(at, way, long, thick, left):
+        end = [at[i] + way[i] * long for i in range(3)]
+        n = len(v)
+        for p, r in ((at, thick), (end, thick * 0.72)):
+            v.extend((p[0] + math.cos(k * math.tau / 7) * r, p[1] + math.sin(k * math.tau / 7) * r, p[2]) for k in range(7))
+        f.extend((n + k, n + (k + 1) % 7, n + 7 + (k + 1) % 7, n + 7 + k) for k in range(7))
+        if snow and left < forks - 1 and abs(way[2]) < 0.9:
+            n = len(sv)
+            for p, r in ((at, thick), (end, thick * 0.72)):
+                sv.extend(((p[0] - r, p[1], p[2] + r * 0.6), (p[0], p[1], p[2] + r * 1.9), (p[0] + r, p[1], p[2] + r * 0.6)))
+            sf.extend(((n, n + 1, n + 4, n + 3), (n + 1, n + 2, n + 5, n + 4)))
+        if left == 0:
+            return
+        start = pick.uniform(0, math.tau)
+        for k in range(3 if left > 1 else 2):
+            a, out = start + k * math.tau / 3 + pick.uniform(-0.4, 0.4), pick.uniform(0.35, 0.75)
+            turn = (way[0] + math.cos(a) * out, way[1] + math.sin(a) * out, way[2] * 0.9 + 0.12)
+            size = math.sqrt(sum(c * c for c in turn))
+            limb(end, [c / size for c in turn], long * pick.uniform(0.66, 0.84), thick * 0.62, left - 1)
+
+    limb((x, y, 0), (0, 0, 1), tall * 0.3, tall * 0.022, forks)
+    for points, faces, m in ((v, f, bark), (sv, sf, snow)):
+        if points:
+            me = bpy.data.meshes.new("tree")
+            me.from_pydata(points, [], faces)
+            me.materials.append(m)
+            for q in me.polygons:
+                q.use_smooth = True
+            link(bpy.data.objects.new("tree", me))
+
+
+def lamp_post(x, y, tall, metal, colour="#ffd9a0", power=6):
+    lathe([(0.075, 0), (0.075, 0.3), (0.045, 0.4), (0.035, tall), (0, tall + 0.02)], (x, y, 0), metal)
+    lathe([(0, 0), (0.09, 0.03), (0.15, 0.32), (0, 0.33)], (x, y, tall), mat("lantern", "#ffffff", emit=(colour, power)))
+    lathe([(0.19, 0), (0.05, 0.12), (0, 0.17)], (x, y, tall + 0.33), metal)
+
+
+def bulbs(points, sag=0.3, each=0.32, colour="#ffd08a", power=18, cable=None):
+    """A string of lamps hung from point to point."""
+    glowing = mat("bulb", "#ffffff", emit=(colour, power))
+    black = cable or mat("cable", "#22262a", 0.6)
+    for a, b in zip(points, points[1:]):
+        n = max(2, round(math.dist(a, b) / each))
+        spots = []
+        for i in range(n + 1):
+            t = i / n
+            spots.append([a[k] + (b[k] - a[k]) * t for k in range(3)])
+            spots[-1][2] -= sag * 4 * t * (1 - t)
+        rod(spots, 0.006, black)
+        for q in spots[1:-1]:
+            lathe([(0, -0.085), (0.026, -0.065), (0.03, -0.045), (0.014, -0.012), (0, 0)], q, glowing, 12)
+
+
+def rod(spots, thick, m, smooth=False):
+    """A round bar through the given points: cables, arches, rails, handles."""
+    c = bpy.data.curves.new("rod", "CURVE")
+    c.dimensions, c.bevel_depth, c.bevel_resolution = "3D", thick, 4
+    c.materials.append(m)
+    line = c.splines.new("NURBS" if smooth else "POLY")
+    line.points.add(len(spots) - 1)
+    if smooth:
+        line.use_endpoint_u, line.order_u = True, 4
+    for p, q in zip(line.points, spots):
+        p.co = (*q, 1)
+    return link(bpy.data.objects.new("rod", c))
+
+
+# ---------------------------------------------------------------- gates
+
+
+def iron_leaves(iron, knob=None, gap=0.125, bands=(0.12, 1.05, 1.2), y=0.0):
+    """Gates of upright bars: what is behind them shows between."""
+    width, height, count, _, x = view.door
+    each = width / count
+    for k in range(count):
+        c, w = x - width / 2 + each * (k + 0.5), each - 0.01
+        for e in (-1, 1):
+            box((c + e * (w / 2 - 0.022), y, height / 2), (0.044, 0.05, height - 0.01), iron, 0.006)
+        for z in (*bands, height - 0.03):
+            box((c, y, z), (w - 0.06, 0.036, 0.04), iron, 0.005)
+        n = max(2, round((w - 0.09) / gap))
+        for i in range(1, n):
+            at = c - (w - 0.088) / 2 + i * (w - 0.088) / n
+            lathe([(0.011, 0.04), (0.011, height - 0.05)], (at, y, 0), iron, 10)
+        if knob:
+            hx = c + (1 if k == 0 else -1) * (w / 2 - 0.022)
+            lathe([(0, 0), (0.035, 0.012), (0.035, 0.03), (0, 0.045)], (hx, y - 0.03, 1.12), knob, 24, (math.pi / 2, 0, 0))
+
+
+def slatted_leaves(wood, metal=None, slat=0.09, gap=0.025, upright=False, y=0.0, frame=0.08):
+    """Gates of boards in a frame."""
+    width, height, count, _, x = view.door
+    each = width / count
+    for k in range(count):
+        c, w = x - width / 2 + each * (k + 0.5), each - 0.008
+        for e in (-1, 1):
+            box((c + e * (w - frame) / 2, y, height / 2), (frame, 0.07, height - 0.008), wood, 0.008)
+        for z in (frame / 2 + 0.004, height - frame / 2 - 0.004):
+            box((c, y, z), (w - 2 * frame, 0.07, frame), wood, 0.008)
+        long, tall = w - 2 * frame, height - 2 * frame - 0.008
+        n = int(((long if upright else tall) + gap) / (slat + gap))
+        step = (long if upright else tall) / n
+        for i in range(n):
+            if upright:
+                box((c - long / 2 + step * (i + 0.5), y, height / 2), (step - gap, 0.035, tall), wood, 0.006)
+            else:
+                box((c, y, frame + step * (i + 0.5)), (long, 0.035, step - gap), wood, 0.006)
+        if metal:
+            hx = c + (1 if k == 0 else -1) * (w - frame) / 2
+            for z in (0.98, 1.3):
+                box((hx, y - 0.06, z), (0.018, 0.07, 0.018), metal, 0.004)
+            box((hx, y - 0.095, 1.14), (0.028, 0.028, 0.44), metal, 0.011)
+
+
+# ---------------------------------------------------------------- people
+
+
+TALL = 1.09  # `PERSON_HEIGHT_M` in packages/content/src/size.ts
+LIMBS = {
+    "Arm": "ForeArm",
+    "ForeArm": "Hand",
+    "UpLeg": "Leg",
+    "Leg": "Foot",
+}
+
+
+def slim(body, rig):
+    """Draws a body in about its own bones, as the game does: `scene/slimBody.ts` and `CHARACTER_SIZE.slim`."""
+    here = body.matrix_world.inverted() @ rig.matrix_world
+    bones = {b.name.split(":")[-1].replace("mixamorig", ""): here @ b.head_local for b in rig.data.bones}
+    trunk = {n for n in bones if n in ("Hips", "LeftShoulder", "RightShoulder") or n.startswith("Spine")}
+    names = {g.index: g.name.split(":")[-1].replace("mixamorig", "") for g in body.vertex_groups}
+    axes = {}
+    for n in bones:
+        side = next((q for q in ("Left", "Right") if n.startswith(q)), "")
+        to = LIMBS.get(n[len(side) :])
+        a, b = (bones["Hips"], bones["Neck"]) if n in trunk else (bones[n], bones.get(side + to) if to and side else None)
+        if b is not None and (b - a).length > 0:
+            axes[n] = (a, (b - a).normalized())
+    points = body.data.vertices
+    tall = max(v.co.z for v in points) - min(v.co.z for v in points)
+    low, rise = bones["Hips"].z, bones["Neck"].z - bones["Hips"].z
+    widest = [0.0] * 8
+    for v in points:
+        k = math.floor((v.co.z - low) / rise * 8)
+        if 0 <= k < 8 and sum(g.weight for g in v.groups if names[g.group] in trunk) >= 0.8:
+            widest[k] = max(widest[k], abs(v.co.x - bones["Hips"].x))
+    share = min(1, max(0, (sorted(widest)[4] / tall - 0.1) / 0.08))
+    keeps = 0.8 + (0.68 - 0.8) * share
+    for v in points:
+        moved = v.co * 0
+        for g in v.groups:
+            if names[g.group] in axes:
+                a, along = axes[names[g.group]]
+                off = v.co - a
+                off -= along * off.dot(along)
+                if off.length > 0:
+                    moved -= off * (g.weight * (1 - keeps) * min(off.length, 0.17 * tall) / off.length)
+        v.co += moved
+
+
+def person(who, clip, at, turn=0, frame=12, tall=TALL):
+    """Somebody from the game, in one of their own moves and at their own size. `turn` 0 faces the street."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=f"{WORK}/people/{who}.glb")
+    new = [o for o in bpy.data.objects if o not in before]
+    rig = next(o for o in new if o.type == "ARMATURE")
+    moves = rig.animation_data
+    tracks = {t.name: t for t in moves.nla_tracks}
+    if clip not in tracks:
+        raise SystemExit(f"{who} has no '{clip}', only {sorted(tracks)}")
+    moves.action = None
+    for name, track in tracks.items():
+        track.mute = name != clip
+    bpy.context.scene.frame_set(frame)
+    body = max((o for o in new if o.type == "MESH"), key=lambda o: len(o.data.vertices))
+    slim(body, rig)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(body.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+    me.transform(body.matrix_world)
+    for o in new:
+        bpy.data.objects.remove(o)
+    low = min(v.co.z for v in me.vertices)
+    size = tall / (max(v.co.z for v in me.vertices) - low)
+    o = link(bpy.data.objects.new(who, me))
+    o.location = (at[0], at[1], at[2] - low * size if len(at) > 2 else -low * size)
+    o.scale = (size,) * 3
+    o.rotation_euler = (0, 0, math.radians(turn))
+    for m in me.materials:
+        b = m.node_tree.nodes.get("Principled BSDF") if m else None
+        if b:
+            b.inputs["Metallic"].default_value = 0
+    return o
+
+
+# ---------------------------------------------------------------- the game's own things
+
+
+def prop(name, at, turn=0, tall=None, scale=1.0):
+    """One of the game's own models standing at `at`: real goods and furniture, not blocks.
+
+    `ls $THRESHOLD_WORK/props` names them. Its own size, or `tall` metres high.
+    """
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=f"{WORK}/props/{name}.glb")
+    new = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    points = [o.matrix_world @ v.co for o in new if o.type == "MESH" for v in o.data.vertices]
+    low, top = min(p.z for p in points), max(p.z for p in points)
+    if tall:
+        scale = tall / (top - low)
+    middle = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in range(2)]
+    whole = link(bpy.data.objects.new(name, None))
+    for o in new:
+        if o.parent is None:
+            o.parent = whole
+    c, s = math.cos(math.radians(turn)) * scale, math.sin(math.radians(turn)) * scale
+    whole.location = (at[0] - middle[0] * c + middle[1] * s, at[1] - middle[0] * s - middle[1] * c, at[2] - low * scale)
+    whole.scale = (scale,) * 3
+    whole.rotation_euler = (0, 0, math.radians(turn))
+    return whole
+
+
+# ---------------------------------------------------------------- the picture
+
+
+def draw(place):
+    for family in FAMILIES:
+        if not os.path.exists(f"{HERE}/entrances/{family}.py"):
+            continue
+        scene = getattr(importlib.import_module(f"entrances.{family}"), place.replace("-", "_"), None)
+        if scene:
+            return scene
+    raise SystemExit(f"No entrance is called {place}.")
+
+
+def main():
+    place, what, *rest = sys.argv[1:]
+    if what == "cut":
+        os.execv(sys.executable, [sys.executable, f"{HERE}/crop.py", rest[0], place])
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    draw(place)()
+    if view.door is None:
+        raise SystemExit(f"{place} never says where its doorway is: call opening().")
+    print("OPENING", json.dumps(shares()))
+    out, samples, threads = rest[0], int(rest[1]), int(rest[2])
+    kit.VIEW = (view.wide, view.high)
+    kit.shoot(out, float(what), samples, view.eye, view.back, view.foot, threads)
+
+
+if __name__ == "__main__":
+    # The scenes import this file by name: one view, not two.
+    sys.modules["entrance"] = sys.modules["__main__"]
+    main()

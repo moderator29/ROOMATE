@@ -16,6 +16,8 @@ export const LANDSIDE = {
   /** The kerb canopy over the doors, and the forecourt under it. */
   canopy: { from: -72, to: 122, z0: 37, z1: 46, y: 6.5 },
   forecourt: [34, 48] as const,
+  /** The cab stand let into the kerb before the hall's doors, at the road's own height. */
+  cabStand: { x0: 4, x1: 12.6, z0: 45.6, cab: { x: 8.4, z: 46.95 } },
   /** The road: kerb lanes, the planted median, the through lanes. */
   roadX: [-420, 520] as const,
   kerbRoad: [48, 60] as const,

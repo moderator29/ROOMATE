@@ -4681,3 +4681,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
 - **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.
+
+## 23 December 2026: a front door with no street to it begins the long walk
+
+- **Decision:** a place reached by a journey has a front door that opens as he comes and is taken by walking through it. Outside it the same free walk home begins that Go offers from there, by the same minutes, as far as the cab stop on the Row. He reads it on his way up to the door ("The long walk home, 21 min, free"); until he is past the sill nothing has begun.
+- **Why:** the founder wants doors he can walk out of. A door that put him on the Row at once would be a free cab past the train and the taxi, which cost coins.
+- **How it stays honest:** `streetDoors.test.ts` holds each door to Go's own long walk, to the minute and free, and holds every place he can be inside to a way out on foot.

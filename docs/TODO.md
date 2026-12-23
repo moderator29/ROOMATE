@@ -41,6 +41,13 @@ Lane `t22-world` (23 December): the homes and the public rooms.
 - [ ] A flat's own picture between places: 12A and Number 4 go through a red swing door with a WET sign (thresholds)
 - [ ] The five places, Keyhole first
 
+Lane `d23-street-doors` (23 December): front doors that lead out. Pictures: `docs/screens/d23-doors/`.
+
+- [x] A door to the street in every place he can be inside, taken by walking through it (`packages/content/src/building/streetDoors.ts`): the airport, Glasswharf Plaza, Keyturn, the Short Lease at Glasswharf, Tern House, Keyhole and Fern Close's gate begin the long walk Go offers, by the same minutes; Number 9 opens on the close
+- [ ] The street on the far side: the quay, the motor road, the boulevard and the airport's forecourt are drawn from inside but nobody walks them, so he comes back in by Go. Fern Close has a way back into its three houses
+- [ ] The insides of the five shops he buys from at the window, each its own place with its own door on the Row: The Late Shelf, Second Thread, Nail and Bucket, The Long Room, the Short Lease's garage. They keep their fronts and their windows until then
+- [ ] Number 9's house on the close is the modern one between the two; its entrance picture shows a brick front with columns
+
 Lane `d21-upright` (23 December): cards and the hands that walk.
 
 - [x] No card opens on a walking thumb or a held key; what is still held walks on when it goes (`apps/client/src/input/walking.ts`)

@@ -18,7 +18,6 @@ import { box, cone, cylinder, round, type Part, type Vec3 } from '../shapes.tsx'
 const C = AIRPORT_COLOURS;
 const BRONZE = '#8a6138';
 const DARK = '#2b2f33';
-const PLATE_GREEN = '#2c5a41';
 const OAK = '#b98f5f';
 const YELLOW = '#e0a02a';
 const WHITE = '#f4f1ea';
@@ -159,7 +158,7 @@ function arm(w: number): Part[] {
   );
 }
 
-/** A five-bar gate from its hinge: the heads, the bars, a brace, and the lane's name along the top. */
+/** A five-bar gate from its hinge: the heads, the bars and a brace. */
 function fiveBars(w: number, h: number): Part[] {
   const from = 0.12;
   const long = w - 0.08;
@@ -177,7 +176,5 @@ function fiveBars(w: number, h: number): Part[] {
         turn: [0, 0, slope],
       },
     ),
-    box(PLATE_GREEN, [long / 2, h - 0.02, 0], [1.7, 0.3, 0.07]),
-    box(WHITE, [long / 2, h - 0.02, 0], [1.62, 0.22, 0.08]),
   ];
 }

@@ -13,6 +13,7 @@
 import { SkinnedMesh, type AnimationClip, type Object3D } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { FACE_RIGS, standClipFor, type CharacterId } from '@roomate/content';
+import { inTurn } from '../perf/inTurn.ts';
 import { authoredClips } from './clips/authorClips.ts';
 import { onTheMark } from './clips/onTheMark.ts';
 import { standingOf } from './firstPlaced.ts';
@@ -56,21 +57,6 @@ function* jobsFor(model: Object3D, of: SkinOf): Generator<undefined, void> {
     if (hips !== null) markFur(skin.geometry, hips, bindPlace(skin, /Head$/));
     yield;
   }
-}
-
-/** Runs the jobs one to a task, so a frame or a tap gets in between. */
-function inTurn(jobs: Generator<undefined, void>): Promise<void> {
-  return new Promise<void>((done, failed) => {
-    const next = (): void => {
-      try {
-        if (jobs.next().done === true) done();
-        else setTimeout(next, 0);
-      } catch (error) {
-        failed(error instanceof Error ? error : new Error(String(error)));
-      }
-    };
-    next();
-  });
 }
 
 /** Resolves when every skin in this model is ready to wear. The same promise for the same model and use. */

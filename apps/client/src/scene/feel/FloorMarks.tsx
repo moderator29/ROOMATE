@@ -27,6 +27,8 @@ import type { Group } from 'three';
 import { GOAL_FLOOR_MARK, VERB_FLOOR_MARK, type FloorMarkId } from '@roomate/content';
 import { composeMatrix, mergeParts, placeParts, type MergedMesh } from '../props/shapes.tsx';
 import { materialFor } from '../props/materials.ts';
+import { roomInSight } from '../../perf/worldLoad.ts';
+import { homeAndSeen } from '../whoIsHome.ts';
 import { useGameStore, type AgentView } from '../../game/store.ts';
 import { floorMarkParts } from './floorMarkParts.ts';
 
@@ -38,6 +40,9 @@ const GROW_SECONDS = 0.35;
 
 /** How often the layer asks who is busy. Far below the frame rate. */
 const TICK_MS = 160;
+
+/** Seconds from his first sight of the room in which no new mark opens: what he sees is a flat already lived in. */
+const SETTLED_SECONDS = 2;
 
 /** One mark that is up, or on its way out. */
 interface Standing {
@@ -80,7 +85,7 @@ function busyNow(): readonly Omit<Standing, 'live'>[] {
   if (mine !== null) out.push({ actorId: LOCAL, mark: mine });
   for (const agent of useGameStore.getState().agents) {
     const mark = agentMark(agent);
-    if (mark !== null) out.push({ actorId: agent.id, mark });
+    if (mark !== null && homeAndSeen(agent.id)) out.push({ actorId: agent.id, mark });
   }
   return out;
 }
@@ -94,9 +99,17 @@ export function FloorMarks({ focusRef }: FloorMarksProps): React.JSX.Element | n
   const [shown, setShown] = useState<readonly Standing[]>([]);
 
   useEffect(() => {
+    let seenAt: number | null = null;
     const timer = window.setInterval(() => {
-      const busy = busyNow();
+      if (roomInSight()) seenAt ??= performance.now();
+      const settling = seenAt !== null && performance.now() - seenAt < SETTLED_SECONDS * 1000;
       setShown((current) => {
+        const busy = busyNow().filter(
+          (one) =>
+            !settling ||
+            one.actorId === LOCAL ||
+            current.some((old) => old.actorId === one.actorId && old.mark === one.mark),
+        );
         const next: Standing[] = busy.map((one) => ({ ...one, live: true }));
         /* Anything that has stopped stays one beat longer, shrinking, so a
            mark never blinks out from under a raccoon. */
@@ -152,7 +165,8 @@ function Mark({
   readonly onGone: () => void;
 }): React.JSX.Element {
   const group = useRef<Group>(null);
-  const grown = useRef(0);
+  /* One that was there before the room could be seen does not open in front of him. */
+  const grown = useRef(roomInSight() ? 0 : 1);
   const meshes = useMemo(() => meshesFor(standing.mark), [standing.mark]);
 
   useFrame((_state, delta) => {

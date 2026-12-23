@@ -45,7 +45,9 @@ describe('a new player who has not walked yet', () => {
         count += 1;
     }
     game.stop();
-    places.add(useGameStore.getState().agents.map(whereabouts).join(' '));
+    const { agents } = useGameStore.getState();
+    places.add(agents.map(whereabouts).join(' '));
+    everybody.push(...agents.map(({ verb }) => verb !== null));
     return count;
   }
   /* The flat runs on the page's own frames: each is handed on by hand. */
@@ -76,6 +78,8 @@ describe('a new player who has not walked yet', () => {
 
   /** Where the flat had got to at the end of each start. */
   const places = new Set<string>();
+  /** And whether each of them was at something by then. */
+  const everybody: boolean[] = [];
   const whereabouts = ({ x, z }: { x: number; z: number }): string =>
     `${x.toFixed(1)},${z.toFixed(1)}`;
   const starts = Array.from({ length: 200 }, (_, i) => i);
@@ -95,8 +99,12 @@ describe('a new player who has not walked yet', () => {
   );
 
   it('was in a flat that lived meanwhile, not one standing still', () => {
-    /* Fewer spots than there were: a job at the table is done in one of its chairs now, not anywhere beside it. */
-    expect(places.size).toBeGreaterThan(12);
+    /*
+     * They are at their jobs before the door opens, each on the spot the job is
+     * done at, so they make few patterns: that nearly all are at one is the life.
+     */
+    expect(everybody.filter(Boolean).length / everybody.length).toBeGreaterThan(0.85);
+    expect(places.size).toBeGreaterThan(8);
   });
 
   it('has the flat to walk about in as before once he can walk', () => {

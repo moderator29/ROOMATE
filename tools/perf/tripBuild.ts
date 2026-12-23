@@ -4,9 +4,11 @@
  * the dev server's own machinery holds things a player's page does not.
  */
 
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 /* Vite belongs to the client's own package, and the tools borrow it from there. */
 import { build, preview } from '../../apps/client/node_modules/vite/dist/node/index.js';
 
@@ -32,6 +34,49 @@ window.__trip = { usePlace, load: tripLoad, street: tripStreet, view: tripView, 
   },
   arrival: (id) => tripPlaces.find((one) => one.id === id)?.arrival ?? { x: 0, z: 0, facing: 0 } };`;
 
+const TEXT: Readonly<Record<string, string>> = {
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json',
+};
+
+type Hand = (request: IncomingMessage, response: ServerResponse, next: () => void) => void;
+
+/** Text goes out packed, as the host sends it: the preview server's own is several times the size. */
+function packed(from: string) {
+  const made = new Map<string, Buffer>();
+  return {
+    name: 'trip-packed',
+    configurePreviewServer: (server: {
+      readonly middlewares: { use: (hand: Hand) => unknown };
+    }): void => {
+      server.middlewares.use((request, response, next) => {
+        const path = (request.url ?? '').split('?')[0] ?? '';
+        /* Named by what is in them, so kept for good, as the host says of them. */
+        if (path.startsWith('/assets/'))
+          response.setHeader('cache-control', 'public, max-age=31536000, immutable');
+        const kind = TEXT[extname(path)];
+        const file = join(from, path);
+        if (kind === undefined || path.includes('..') || !existsSync(file)) {
+          next();
+          return;
+        }
+        const body =
+          made.get(path) ??
+          brotliCompressSync(readFileSync(file), {
+            params: { [constants.BROTLI_PARAM_QUALITY]: 6 },
+          });
+        made.set(path, body);
+        response.setHeader('content-type', kind);
+        response.setHeader('content-encoding', 'br');
+        response.setHeader('content-length', body.byteLength);
+        response.end(body);
+      });
+    },
+  };
+}
+
 export interface Served {
   readonly url: string;
   readonly close: () => Promise<void>;
@@ -47,8 +92,13 @@ export async function tripBuild(kept: string | undefined, onlyBuild: boolean): P
     await build({
       root: CLIENT,
       logLevel: 'error',
-      /* Names are kept, so a reading can say which component it is about. */
-      build: { outDir: out, emptyOutDir: true, sourcemap: false, minify: false },
+      /* Names are kept, so a reading can say which component it is about; `--as-shipped` is what a player gets. */
+      build: {
+        outDir: out,
+        emptyOutDir: true,
+        sourcemap: false,
+        ...(process.argv.includes('--as-shipped') ? {} : { minify: false }),
+      },
       plugins: [
         {
           name: 'trip-way-in',
@@ -64,6 +114,7 @@ export async function tripBuild(kept: string | undefined, onlyBuild: boolean): P
     root: CLIENT,
     logLevel: 'error',
     build: { outDir: out },
+    plugins: [packed(out)],
     /* Port 0: whichever is free, so a run never lands on somebody else's server. */
     preview: { port: 0 },
   });

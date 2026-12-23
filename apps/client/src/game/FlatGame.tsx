@@ -54,6 +54,7 @@ import {
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   interiorAt,
+  isPublicPlace,
   levelOf,
   neighbourAtDoor,
   type CharacterId,
@@ -108,6 +109,9 @@ import { useVenueSound } from '../audio/useVenueSound.ts';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
+import { RoomKey } from '../world/room/RoomKey.tsx';
+import { RoomLine } from '../world/room/RoomLine.tsx';
+import { leaveRoomThing, roomWalk, stepRoomWalk, useRoomKey } from '../world/room/roomThing.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { fetched } from '../world/place/placeCode.ts';
@@ -443,12 +447,15 @@ export function FlatGame({
           own,
           held,
           /* A knock is a walk to something he chose to use, like any other. */
-          approach: knock ?? (inFlat ? game.autoWalk() : null),
+          approach: knock ?? roomWalk() ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
-        if (held || drive.dropApproach) cancelKnock();
+        if (held || drive.dropApproach) {
+          cancelKnock();
+          leaveRoomThing();
+        }
         if (drive.dropApproach) game.cancelApproach();
         walkedByFlat.current = drive.driver === 'approach' && knock === null;
         driveNow.driver = drive.driver;
@@ -520,11 +527,13 @@ export function FlatGame({
     [called],
   );
   const hotelAsleep = useStay((s) => s.asleep) && place === OVERNIGHT_ROOM_904;
+  /* In a chair in a public room (`world/room/roomThing.ts`). */
+  const roomSeat = useRoomKey((s) => s.rest);
   const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
   /* A pot on at the hob: his body cooks while the Larder's sheet counts it down. */
   const cooking = useKitchen((s) => s.cooking);
-  const playerAction = lying ? 'lie' : flatAction;
-  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
+  const playerAction = lying ? 'lie' : roomSeat !== null ? 'sit' : flatAction;
+  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : (roomSeat ?? flatRest);
   const playerGesture = useGameStore((s) => s.gesture);
   const playerFace = useGameStore((s) => s.expression);
   const onMove = useCallback(
@@ -545,6 +554,7 @@ export function FlatGame({
       perfStats.x = state.x;
       perfStats.z = state.z;
       game.onMove(state, walkedByFlat.current ? steppedSeconds : 0);
+      stepRoomWalk(state, steppedSeconds);
       walkedByFlat.current = false;
     },
     [game],
@@ -984,6 +994,7 @@ export function FlatGame({
                 </>
               )}
               <PlayPresence motion={motion} projector={!inFlat} />
+              {inFlat ? null : <RoomLine motion={motion} />}
               <FilmSlot stage="airport" />
             </HouseScene>
           </DressLate.Provider>
@@ -1042,6 +1053,16 @@ export function FlatGame({
           busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
+        {isPublicPlace(place) && interiorAt(place) !== null && away === null ? (
+          <RoomKey
+            key={place}
+            room={interior}
+            obstacles={obstacles}
+            at={motion}
+            overLift={liftPortals.length > 0}
+            enabled={crossing === null && !liftRiding && !driving && !carried && !lying}
+          />
+        ) : null}
         <OvernightLiftRide
           onArrive={(portal) => {
             /* The ride was the wait; stepping out is a door's beat. */

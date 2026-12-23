@@ -251,8 +251,8 @@ export interface CarriageKitProps {
   readonly travelRef: { readonly current: number };
   /** The graphics tier to draw at; the device's own when not given. */
   readonly tier?: GraphicsTier | undefined;
-  /** All of the inside in every car in the picture, whatever the tier. */
-  readonly whole?: boolean;
+  /** The cars with all of their inside at any distance; the rest keep plain seats. */
+  readonly whole?: readonly number[] | undefined;
 }
 
 interface BandSlot {
@@ -262,18 +262,15 @@ interface BandSlot {
   readonly material: Material;
 }
 
-/** Every car in the picture has all of its inside, however far off. */
-const WHOLE = { fineM: Infinity, coarseM: Infinity } as const;
-
 export function CarriageKit({
   lineId,
   centres,
   travelRef,
   tier,
-  whole = false,
+  whole,
 }: CarriageKitProps): React.JSX.Element {
   const device = useGraphicsTier().tier;
-  const reach = whole ? WHOLE : CARRIAGE_DETAIL[tier ?? device];
+  const reach = CARRIAGE_DETAIL[tier ?? device];
   const kit = useMemo(() => {
     const built = buildCarriageKit(AD_COUNT);
     const paint: Painted = {
@@ -381,7 +378,7 @@ export function CarriageKit({
       scratch.sphere.radius = CAR_RADIUS;
       return scratch.frustum.intersectsSphere(scratch.sphere);
     });
-    const bands = carsInBand(centres, scratch.eye, inView, reach);
+    const bands = carsInBand(centres, scratch.eye, inView, reach, whole);
 
     for (const band of CARRIAGE_BANDS) {
       const cars = bands[band];

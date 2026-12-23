@@ -199,8 +199,8 @@ interface TrainProps {
    * it has run, for the straps to swing by.
    */
   readonly drive?: { readonly current: TrainDrive } | undefined;
-  /** The train that stops for him has all of its inside from the moment it comes into view. */
-  readonly whole?: boolean;
+  /** The cars with all of their inside from the moment the train comes into view. */
+  readonly whole?: readonly number[];
 }
 
 /** A train held by its caller: where it is, its doors, how far it has run. */
@@ -221,7 +221,7 @@ export function Train({
   parked = false,
   tier,
   drive,
-  whole = false,
+  whole,
 }: TrainProps): React.JSX.Element | null {
   const line = tailwayLine(lineId);
   const group = useRef<Group>(null);

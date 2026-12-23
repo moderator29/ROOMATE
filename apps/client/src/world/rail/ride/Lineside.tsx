@@ -42,6 +42,11 @@ const BED = RAIL_TOP - 0.35;
 export const STATION_HALF_LENGTH = 142;
 /** How far either side of the train the lineside is drawn. */
 const REACH = 900;
+/**
+ * And how far away a tree can still throw its shadow into the picture: the
+ * sun's own frame is 140 m wide and reaches 119 m along the line at the ground.
+ */
+const SHADOW_REACH = 135;
 
 /** The near layer (masts, fence posts, trees) and the blocks: tile lengths in metres. */
 const NEAR_TILE = 360;
@@ -158,8 +163,12 @@ const TURN = new Quaternion();
 const AT = new Vector3();
 const SIZE = new Vector3();
 
-/** Lays a tile's pieces out in copies along the line, wrapped by `run`, hiding any over the station. */
-function layOut(
+/**
+ * Lays a tile's pieces out in copies along the line, wrapped by `run`, hiding
+ * any over the station. Those that can shade something come first, and the
+ * sun is only shown those (`shadedByNear`).
+ */
+export function layOut(
   mesh: InstancedMesh | null,
   pieces: readonly Placed[],
   tile: number,
@@ -170,18 +179,34 @@ function layOut(
   const copies = Math.ceil((2 * REACH) / tile) + 1;
   const slide = -(((run % tile) + tile) % tile);
   let n = 0;
-  for (let c = 0; c < copies; c += 1) {
-    const base = -REACH + c * tile + slide;
-    for (const p of pieces) {
-      const x = base + p.x;
-      if (x < -REACH || x > REACH || hide(x)) continue;
-      MATRIX.compose(AT.set(x, p.y, p.z), TURN, SIZE.set(p.sx, p.sy, p.sz));
-      mesh.setMatrixAt(n, MATRIX);
-      n += 1;
+  for (const close of [true, false]) {
+    for (let c = 0; c < copies; c += 1) {
+      const base = -REACH + c * tile + slide;
+      for (const p of pieces) {
+        const x = base + p.x;
+        if (x < -REACH || x > REACH || Math.abs(x) <= SHADOW_REACH !== close || hide(x)) continue;
+        MATRIX.compose(AT.set(x, p.y, p.z), TURN, SIZE.set(p.sx, p.sy, p.sz));
+        mesh.setMatrixAt(n, MATRIX);
+        n += 1;
+      }
     }
+    if (close) mesh.userData['shading'] = n;
   }
   mesh.count = n;
   mesh.instanceMatrix.needsUpdate = true;
+}
+
+/** Into the sun's picture go only the pieces that can shade something; into his go all of them. */
+export function shadedByNear(mesh: InstancedMesh | null): void {
+  if (mesh === null) return;
+  let all = 0;
+  mesh.onBeforeShadow = (): void => {
+    all = mesh.count;
+    mesh.count = Number(mesh.userData['shading'] ?? all);
+  };
+  mesh.onAfterShadow = (): void => {
+    mesh.count = all;
+  };
 }
 
 function capacity(pieces: readonly Placed[], tile: number): number {
@@ -292,6 +317,11 @@ export function Lineside({
     [],
   );
   const towers = useRef<Group>(null);
+
+  const { masts, trunks, crowns } = meshes;
+  useLayoutEffect(() => {
+    for (const shading of [masts, trunks, crowns]) shadedByNear(shading.current);
+  }, [masts, trunks, crowns]);
 
   useFrame(() => {
     const { runM, stationX } = frame.current;

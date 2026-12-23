@@ -13,6 +13,8 @@
  * It also says how long the door stayed shut, from the page being opened with
  * nothing cached (`--throttle 4` slows the processor, `--door-only` stops there).
  *
+ * `--largest` names who drew the most in the dearest frame.
+ *
  * Draws are not made, so nothing here is a phone's speed: it says what came
  * and in which order, not how it looked.
  */
@@ -21,6 +23,7 @@ import type { Page } from '@playwright/test';
 import { flag, has, launch, seedScript } from './browser.ts';
 import { spreadOf } from './frameProfile.ts';
 import { COUNTER } from './glCounter.ts';
+import { OWNERS } from './owners.ts';
 import { tripBuild } from './tripBuild.ts';
 
 const ROW = 'mainland/riverside/market-row';
@@ -86,6 +89,7 @@ const LOOK = `(() => {
 
 async function stand(page: Page, name: string, seconds: number): Promise<number> {
   const there = await page.evaluate<number>(LOOK);
+  if (has('largest')) await page.evaluate(OWNERS);
   await page.evaluate('window.__frameCost.log.length = 0; window.__frameCost.on = true');
   await page.waitForTimeout(seconds * 1000);
   const drew = await page.evaluate<[number, number][]>(
@@ -106,6 +110,18 @@ async function stand(page: Page, name: string, seconds: number): Promise<number>
   console.log(
     `  draws a frame ${String(calls.middle)}, the most ${String(calls.high)}; thousand triangles ${String(thousands.middle)}, the most ${String(thousands.high)}`,
   );
+  if (has('largest')) {
+    const rows = await page.evaluate<Record<string, { calls: number; tris: number }>>(
+      'window.__owned.stop(), window.__owned.most()',
+    );
+    console.log('  the dearest frame, by who drew it:');
+    for (const [who, { calls: drawn, tris }] of Object.entries(rows)
+      .sort(([, a], [, b]) => b.tris - a.tris)
+      .slice(0, 14))
+      console.log(
+        `    ${(tris / 1000).toFixed(0).padStart(5)} k  ${String(drawn).padStart(3)}  ${who}`,
+      );
+  }
   const still = flag('stills');
   if (still !== undefined) {
     await page.evaluate('window.__frameCost.dry = false');

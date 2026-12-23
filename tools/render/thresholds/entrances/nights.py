@@ -1187,7 +1187,7 @@ def short_lease():
         # a factory window either side, small panes in iron
         c = q * 3.95
         for z in (0.82, 2.68):
-            box((c, -0.03, z), (2.36, 0.1, 0.07), iron, 0.006)
+            box((c, -0.03, z), (2.23, 0.1, 0.07), iron, 0.006)
         for x in (c - 1.15, c + 1.15):
             box((x, -0.03, 1.75), (0.07, 0.1, 1.9), iron, 0.006)
         sheet(c - 1.12, c + 1.12, 0.86, 2.64, -0.105, glass)

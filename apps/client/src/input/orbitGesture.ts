@@ -60,6 +60,12 @@ export function rebased(
   return { x: finger.x, y: finger.y, yaw: now.yaw, tilt: now.tilt };
 }
 
+/** How long ago the player last turned the lens, in milliseconds: 0 while he is at it, for ever if he never has. */
+export function sinceHisTurn(orbit: Orbit, now: number = performance.now()): number {
+  if (orbit.held === true) return 0;
+  return orbit.movedAt === 0 ? Number.POSITIVE_INFINITY : now - orbit.movedAt;
+}
+
 /** True once a press has travelled far enough to be a drag rather than a tap. */
 export function isDrag(dx: number, dy: number): boolean {
   return Math.hypot(dx, dy) >= CAMERA_ORBIT.slopPixels;

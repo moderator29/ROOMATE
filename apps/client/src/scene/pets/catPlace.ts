@@ -1,19 +1,24 @@
 /**
  * Where Tuesday sits on a spot's object, and which way she faces.
  *
- * On top of it, in the middle (the sofa's back, the worktop, the wardrobe),
- * or on the floor just in front of it (under the bed, by the bowl, in the
- * sun at the long window). The front is the object's +z before its turn, as
- * it is for every prop. On the floor she faces out into the room; on top
- * she faces the way the object does.
+ * She lies on something or she does not lie there. On top of a thing she
+ * keeps clear of what stands on it and of whoever is sat by it, moving along
+ * it if she can; with no room left the spot is taken, and she has others.
+ * On the floor she faces out into the room; on top, the way the object does.
  */
 
-import type { InteriorObjectDef } from '@roomate/content';
+import type { CatPerch, InteriorObjectDef } from '@roomate/content';
+import { cutWithItsWall } from '../props/wallMounts.ts';
 
 const DEG = Math.PI / 180;
 
-/** How far past the object's front edge a cat on the floor sits, metres. */
-const FLOOR_CLEARANCE = 0.18;
+/** Half of her, curled up, and how high she is, in metres. */
+const HALF = 0.2;
+const TALL = 0.3;
+/** A sitter this near has the place, in metres: his shoulders, and his head when he leans back. */
+const ELBOW = 0.42;
+/** How far along a long thing she looks for room, a paw's length at a time. */
+const ALONG = [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1, -1] as const;
 
 export interface CatPlace {
   readonly x: number;
@@ -23,23 +28,49 @@ export interface CatPlace {
   readonly facing: number;
 }
 
-export function catPlace(object: InteriorObjectDef, perch: 'top' | 'floor'): CatPlace {
+type Spot = { readonly x: number; readonly z: number };
+
+/** Whether a thing takes up any of the room she needs at a place. */
+function inHerWay(place: CatPlace, thing: InteriorObjectDef): boolean {
+  /* A curtain or a pane is the wall's, and gives. */
+  if (cutWithItsWall(thing)) return false;
+  const base = thing.elevation ?? 0;
+  if (base >= place.y + TALL || base + thing.height <= place.y + 0.03) return false;
+  const turn = thing.rotation * DEG;
+  const dx = place.x - thing.x;
+  const dz = place.z - thing.z;
+  const across = Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn));
+  const forward = Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn));
+  return across < thing.width / 2 + HALF && forward < thing.depth / 2 + HALF;
+}
+
+/** Her place at a spot, or null when there is no room for her there. */
+export function catPlace(
+  object: InteriorObjectDef,
+  perch: CatPerch,
+  others: readonly InteriorObjectDef[],
+  sitters: readonly Spot[],
+): CatPlace | null {
   const turn = object.rotation * DEG;
-  if (perch === 'top') {
-    return {
-      x: object.x,
-      y: (object.elevation ?? 0) + object.height,
-      z: object.z,
+  const [across, forward] = perch.at;
+  const wide = object.width >= object.depth;
+  const half = Math.max(object.width, object.depth) / 2 - HALF;
+  for (const along of perch.on === 'top' ? ALONG : [0]) {
+    if (Math.abs(along + (wide ? across : forward)) > Math.max(half, 0) && along !== 0) continue;
+    const u = across + (wide ? along : 0);
+    const v = forward + (wide ? 0 : along);
+    const place = {
+      x: object.x + u * Math.cos(turn) + v * Math.sin(turn),
+      y: perch.on === 'floor' ? 0 : (object.elevation ?? 0) + object.height + perch.up,
+      z: object.z - u * Math.sin(turn) + v * Math.cos(turn),
       facing: turn,
     };
+    const taken =
+      others.some((thing) => thing.id !== object.id && inHerWay(place, thing)) ||
+      sitters.some(({ x, z }) => Math.hypot(x - place.x, z - place.z) < ELBOW);
+    if (!taken) return place;
   }
-  const out = object.depth / 2 + FLOOR_CLEARANCE;
-  return {
-    x: object.x + Math.sin(turn) * out,
-    y: 0,
-    z: object.z + Math.cos(turn) * out,
-    facing: turn,
-  };
+  return null;
 }
 
 /** The yaw that points from one place to another, radians, 0 is +z. */

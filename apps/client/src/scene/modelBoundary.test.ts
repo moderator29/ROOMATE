@@ -68,7 +68,7 @@ async function stage(
       });
       scene.onAfterRender(...draw);
     },
-    info: { programs: [] },
+    info: { programs: [], render: { frame: 0 } },
     compileAsync: () => new Promise<void>((done) => builds.push(done)),
     getRenderTarget: () => null,
     setRenderTarget: () => undefined,

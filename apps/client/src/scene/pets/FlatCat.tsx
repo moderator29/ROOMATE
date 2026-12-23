@@ -17,7 +17,13 @@
 import { lazy, Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import { CAT_LOOK, LATE_DRESSING, catSpot, type InteriorObjectDef } from '@roomate/content';
+import {
+  CAT_LOOK,
+  CAT_WARM_SPOTS,
+  LATE_DRESSING,
+  catSpot,
+  type InteriorObjectDef,
+} from '@roomate/content';
 import {
   createCat,
   createCatLedger,
@@ -70,11 +76,28 @@ export function FlatCat({ objects, seed }: FlatCatProps): React.JSX.Element | nu
   held.clock = clock;
 
   const { spot, doing } = held.cat;
-  const place = useMemo(() => {
-    const def = catSpot(spot);
-    const object = objects.find((one) => one.id === def.objectId);
-    return object === undefined ? null : catPlace(object, CAT_LOOK.perch[spot]);
-  }, [objects, spot]);
+  const mine = useGameStore((state) => state.action?.rest?.origin ?? null);
+  /* Changes only when somebody sits down or gets up, not as they breathe. */
+  const seated = [mine, ...agents.map((agent) => agent.rest?.origin ?? null)]
+    .flatMap((at) => (at === null ? [] : [`${at.x.toFixed(1)},${at.z.toFixed(1)}`]))
+    .join(' ');
+  /* The spot she wants, or, taken, the first of her warm ones with room for her. */
+  const [at, place] = useMemo(() => {
+    const sitters =
+      seated === ''
+        ? []
+        : seated.split(' ').map((pair) => {
+            const [x = 0, z = 0] = pair.split(',').map(Number);
+            return { x, z };
+          });
+    for (const id of [spot, ...CAT_WARM_SPOTS]) {
+      const object = objects.find((one) => one.id === catSpot(id).objectId);
+      if (object === undefined) continue;
+      const free = catPlace(object, CAT_LOOK.perch[id], objects, sitters);
+      if (free !== null) return [id, free] as const;
+    }
+    return [spot, null] as const;
+  }, [objects, spot, seated]);
 
   /* Her model is dressing, not first load: she turns up after the player is in. */
   const home = useDressingHere(LATE_DRESSING.afterSeconds);
@@ -82,7 +105,7 @@ export function FlatCat({ objects, seed }: FlatCatProps): React.JSX.Element | nu
   return (
     <Suspense fallback={null}>
       <group position={[place.x, place.y, place.z]}>
-        <Appear key={spot}>
+        <Appear key={`${at} ${place.x.toFixed(1)}`}>
           <CatRig clip={CAT_LOOK.clip[doing]} position={[0, 0, 0]} facing={place.facing} />
         </Appear>
       </group>

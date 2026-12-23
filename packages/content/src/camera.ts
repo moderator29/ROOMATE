@@ -873,8 +873,8 @@ export const CAMERA_FOREGROUND = {
   bodyHalfWidth: 0.3,
   /** Over this share of his outline hidden, a piece goes. */
   coverGone: 0.1,
-  /** A seat with a friend on it stays whole until it hides more of him than this: his shins, not his chest. */
-  coverSatOn: 0.35,
+  /** A cupboard or a counter he is using stays until it hides more of him than this: his shins, not his chest. */
+  coverInUse: 0.35,
   /** A piece that is away is judged this much bigger all round, in metres, so it comes back only once he is clear of it. */
   coverBack: 0.12,
   /** Nothing drawn from a model stands within this of the lens, in metres. */
@@ -885,14 +885,6 @@ export const CAMERA_FOREGROUND = {
   nearBack: 0.35,
   /** Nothing whose top is under this is ever cleared, in metres: a rug, a mat, a floor mark. */
   flat: 0.12,
-  /**
-   * The piece he is using is never taken away, but if it stands over him on
-   * the lens's side it lets him show through: a sofa seen from behind, with
-   * him on it.
-   */
-  inUse: 0.42,
-  /** Only if it stands this far over where his body is, in metres: a sofa's back does, a mattress does not. */
-  inUseRise: 0.15,
   /** How long a piece takes to go and come back, in milliseconds. Nothing pops. */
   easeMs: 200,
 } as const;
@@ -939,6 +931,38 @@ export const FIRST_LOOK = {
   apartMetres: 0.9,
 } as const;
 /**
+ * The same line in ordinary play (`packages/sim/src/ai/leaveTheLine.ts`): a
+ * flatmate with nothing to do, who stands between the lens and a player who
+ * is standing still, takes a step or two out of it.
+ */
+export const STEP_ASIDE = {
+  /** How long the player has stood still before anybody minds, in seconds. */
+  stillSeconds: 1.5,
+  /** Between two looks at who is in the way, in seconds. */
+  checkSeconds: 1,
+  /** The least between two moves of the same one, in seconds. */
+  restSeconds: 10,
+  /** Half a body seen across, in metres: his and the player's. */
+  bodyHalfMetres: 0.32,
+  /** How tall a body is, in metres: under the line to the lens he hides nobody. */
+  bodyTallMetres: 1.3,
+  /** The point of the player that has to be seen, above the floor, in metres. */
+  seenAtMetres: 0.7,
+  /** How far clear of the line he goes to stand, past only just out of it, in metres. */
+  spareMetres: 0.15,
+  /** The steps he will take, in metres, the shortest that does it. */
+  steps: [0.6, 0.9, 1.3, 1.8],
+  /** How many ways he looks for room. */
+  ways: 12,
+  /** Between him and anybody else where he goes, in metres. */
+  apartMetres: 0.7,
+  /** Nearer than this he is there, in metres. */
+  thereMetres: 0.08,
+  /** Longer on the way than this, he stops where he is, in seconds. */
+  patienceSeconds: 3,
+} as const;
+
+/**
  * Who is speaking (`scene/camera/speakerTurn.ts`): the lens turns until the
  * player and the speaker are both in the picture, and comes back after.
  */
@@ -963,4 +987,6 @@ export const CAMERA_SPEAKER = {
   settleMs: 420,
   /** Quiet for this long, in milliseconds, and the lens goes back. */
   holdMs: 1200,
+  /** The player turned the lens himself: it is his for at least this long, in milliseconds, and to the end of the talk. */
+  yieldMs: 6000,
 } as const;

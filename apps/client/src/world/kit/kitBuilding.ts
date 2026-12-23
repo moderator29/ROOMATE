@@ -589,11 +589,14 @@ function shopDoor(f: Frame, dx: number, width: number, height: number, top: numb
   );
 }
 
+/** How far out from the wall an awning hangs, metres. */
+export const AWNING_REACH_M = 1.35;
+
 /** A canvas awning in stripes, with its scalloped valance. */
 function awning(f: Frame, width: number, y: number): void {
   const { site, plot } = f;
   const cloth = col(pick(plot.style.awningColours, hash2(plot.seed, 51.3), '#a8402f'));
-  const reach = 1.35;
+  const reach = AWNING_REACH_M;
   const drop = 0.5;
   const length = Math.hypot(reach, drop);
   const tilt = Math.atan2(drop, reach);

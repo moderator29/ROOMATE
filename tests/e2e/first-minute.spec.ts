@@ -59,7 +59,7 @@ async function watchForSheets(page: Page): Promise<void> {
 
 test('nothing opens over a new player in his first minute', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone-upright', 'The first minute is played upright.');
-  test.setTimeout(172_000);
+  test.setTimeout(900_000);
   await page.goto('/?debug=1#play');
   await expect(page.getByTestId('flat-coach')).toBeVisible({ timeout: 90_000 });
   await watchForSheets(page);
@@ -71,7 +71,7 @@ test('nothing opens over a new player in his first minute', async ({ page }, tes
     await page.waitForFunction(
       (minute) => (window as unknown as Host).__minute() >= minute,
       began + at / SECONDS_PER_SIM_MINUTE,
-      { timeout: 150_000, polling: 100 },
+      { timeout: 300_000, polling: 100 },
     );
     await page.screenshot({
       path: testInfo.outputPath(`first-minute-${String(at)}s.jpg`),

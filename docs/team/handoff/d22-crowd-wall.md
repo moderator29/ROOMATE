@@ -47,3 +47,8 @@ flock -w 7000 /tmp/roomate-render.lock pnpm perf:row-walk --dist /tmp/walk --out
 ```
 
 Run it with nothing else going. Only `stalls` has been run; `stand` and `views` never.
+
+## The Row's evening (23 December)
+
+- `STREET_GLOW` (`packages/content/src/render/citySky.ts`): the sky light's warm underside from dusk to first light. Only `StreetScene` asks for it.
+- Open for spring: a street without snow gives six tenths of it, and at 21:30 his fur is then 11 of 255, against 20 in the snow. Enough while the city lies in snow.

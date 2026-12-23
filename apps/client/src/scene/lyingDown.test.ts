@@ -72,6 +72,8 @@ const LOOK_EVERY = 10;
 /** How far a foot may press into the cushion, and a paw, metres. */
 const FOOT_IN = 0.075;
 const PAW_IN = 0.02;
+/** How far his side goes up and down, at the least: less is a statue. */
+const BREATH_M = 0.011;
 
 const sofa = FLAT_3B.objects.find(({ id }) => id === 'sofa');
 const frame = sofa === undefined ? undefined : restFrameFor(sofa, 'lie', 0);
@@ -82,9 +84,10 @@ const BEDS = [
 ];
 const CAST = CHARACTERS.flatMap(({ id, model }) => (model === null ? [] : [{ id, model }]));
 
-/** The lowest skin of each limb's end, metres off the floor, by which bone it moves with most. */
-function lowest(state: RootState, ends: RegExp): number {
+/** The lowest and the highest skin of some of him, metres off the floor, by which bone it moves with most. */
+function skinOf(state: RootState, ends: RegExp): { low: number; high: number } {
   let low = Infinity;
+  let high = -Infinity;
   const at = new Vector3();
   state.scene.traverseVisible((node) => {
     if (!(node instanceof SkinnedMesh)) return;
@@ -98,10 +101,12 @@ function lowest(state: RootState, ends: RegExp): number {
         if (shares.getComponent(i, k) > shares.getComponent(i, most)) most = k;
       if (his[bones.getComponent(i, most)] !== true) continue;
       body.getVertexPosition(i, at);
-      low = Math.min(low, at.applyMatrix4(body.matrixWorld).y);
+      at.applyMatrix4(body.matrixWorld);
+      low = Math.min(low, at.y);
+      high = Math.max(high, at.y);
     }
   });
-  return low;
+  return { low, high };
 }
 
 function headOnChest(state: RootState): Quaternion {
@@ -151,6 +156,8 @@ describe('lying down', () => {
       let frames = 0;
       let foot = Infinity;
       let paw = Infinity;
+      let breathedOut = Infinity;
+      let breathedIn = -Infinity;
       await played(
         CharacterRig,
         id,
@@ -178,8 +185,11 @@ describe('lying down', () => {
           last.copy(turned);
           most = Math.max(most, (turned.angleTo(first) * 180) / Math.PI);
           if (frames % LOOK_EVERY === 0) {
-            foot = Math.min(foot, lowest(now, /(Foot|ToeBase)$/));
-            paw = Math.min(paw, lowest(now, /Hand$/));
+            foot = Math.min(foot, skinOf(now, /(Foot|ToeBase)$/).low);
+            const side = skinOf(now, /Hips$/).high;
+            breathedOut = Math.min(breathedOut, side);
+            breathedIn = Math.max(breathedIn, side);
+            paw = Math.min(paw, skinOf(now, /Hand$/).low);
           }
           frames += 1;
         },
@@ -189,6 +199,9 @@ describe('lying down', () => {
       expect(jump, 'degrees it turned from one frame to the next').toBeLessThan(MOST_JUMP);
       expect(foot).toBeGreaterThan(cushion - FOOT_IN);
       expect(paw).toBeGreaterThan(cushion - PAW_IN);
+      expect(breathedIn - breathedOut, 'metres his side goes up and down').toBeGreaterThan(
+        BREATH_M,
+      );
     },
     60_000,
   );

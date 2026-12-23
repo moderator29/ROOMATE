@@ -9,7 +9,7 @@
  * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Matrix4 } from 'three';
 import {
@@ -49,6 +49,7 @@ import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
 import { DevHide } from './DevHide.tsx';
 import { WallArt } from './WallArt.tsx';
+import { seeThroughWalls } from './camera/foregroundFade.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 import { HomeInterior } from './home/HomeInterior.tsx';
@@ -371,7 +372,6 @@ function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] 
 
 /** How far past the walls the low camera may stand, in metres: its arm at the resting stop. */
 const LENS_OUT = 6;
-const BEYOND = '#7a6b5c';
 
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
 function roomCeiling(room: Footprint, top: number, colour: string, extra: PartExtra = {}): Part {
@@ -383,15 +383,6 @@ function roomCeiling(room: Footprint, top: number, colour: string, extra: PartEx
     [w, INTERIOR_KIT.ceilingSlab, d],
     extra,
   );
-}
-
-/** What is underfoot past the outer walls, for the low camera: plain, and a hair under the floors. */
-function groundBeyond(over: Footprint): Part {
-  const w = over.x[1] - over.x[0];
-  const d = over.z[1] - over.z[0];
-  return box(BEYOND, [over.x[0] + w / 2, -0.08, over.z[0] + d / 2], [w, 0.1, d], {
-    surface: 'floor',
-  });
 }
 
 /** Whether a room lies wholly in front of the room the player is in. */
@@ -459,14 +450,17 @@ function roomFloor(room: InteriorRoomDef): Part[] {
 }
 
 /** The slab the whole flat sits on: a thickness edge and a dark top line. */
-function slab(bounds: Bounds): Part[] {
+function slab(bounds: Bounds, edged: boolean): Part[] {
   const w = bounds.maxX - bounds.minX;
   const d = bounds.maxZ - bounds.minZ;
   const cx = bounds.minX + w / 2;
   const cz = bounds.minZ + d / 2;
   const line = 0.05;
+  const side = box(FLOOR.slabSide, [cx, -FLOOR.slab / 2, cz], [w + 0.1, FLOOR.slab, d + 0.1]);
+  /* Where the floors run on past the walls there is no edge to draw. */
+  if (!edged) return [side];
   return [
-    box(FLOOR.slabSide, [cx, -FLOOR.slab / 2, cz], [w + 0.1, FLOOR.slab, d + 0.1]),
+    side,
     // The dark line around the top edge is what reads as a cut-away box.
     box(
       FLOOR.slabEdge,
@@ -765,7 +759,9 @@ const WholeInterior = memo(function WholeInterior({
     const world = new Matrix4();
     // On the kit the floors are their own lit, textured meshes.
     const flat: Part[] =
-      style === undefined ? [...slab(bounds), ...visible.flatMap(roomFloor)] : slab(bounds);
+      style === undefined
+        ? [...slab(bounds, true), ...visible.flatMap(roomFloor)]
+        : slab(bounds, !low);
     if (style !== undefined && low) {
       // Under the low camera every room has its ceiling, his own included,
       // so the downlights and the pendant hang from something.
@@ -777,20 +773,26 @@ const WholeInterior = memo(function WholeInterior({
       }
       /*
        * The lens stands south-east of him, and in a room on those two sides
-       * that is outside the wall. So the ceiling runs on over it, and plain
-       * ground under it, or the picture is topped by the sky and footed
-       * by the building's own face.
+       * that is outside the wall. So the ceiling runs on over it, and the
+       * floors under it (`InteriorFloors`), or the picture is topped by the
+       * sky and footed by the building's own face.
        */
       const { minX, maxX, minZ, maxZ } = bounds;
       for (const over of [
         { x: [minX, maxX + LENS_OUT], z: [maxZ, maxZ + LENS_OUT] },
         { x: [maxX, maxX + LENS_OUT], z: [minZ, maxZ] },
       ] as const) {
-        flat.push(
-          roomCeiling(over, heights.full, PROPS.applianceWhite, { surface: 'floor' }),
-          groundBeyond(over),
-        );
+        flat.push(roomCeiling(over, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
       }
+      /* And the west wall with them: sideways, a phone saw past its end to the field. */
+      const side = styleFinish(style, undefined);
+      const along = maxZ + LENS_OUT / 2;
+      flat.push(
+        box(side.upper, [minX, heights.full / 2, along], [0.2, heights.full, LENS_OUT], {
+          surface: 'floor',
+        }),
+        box(side.trim, [minX + 0.105, 0.05, along], [0.02, 0.1, LENS_OUT], { surface: 'floor' }),
+      );
     } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the
       // building reads as storeys rather than open-topped boxes.
@@ -889,6 +891,12 @@ const WholeInterior = memo(function WholeInterior({
    */
   const props = useMemo(() => objects.filter((o) => o.kind !== 'staff'), [objects]);
 
+  /* What stands behind one of these is not drawn across the room he is in. */
+  useEffect(
+    () => (low ? seeThroughWalls(walls.filter((wall) => wall.kind !== 'low')) : undefined),
+    [low, walls],
+  );
+
   return (
     <>
       <Scenery
@@ -899,7 +907,12 @@ const WholeInterior = memo(function WholeInterior({
         shaded={apartment.light !== undefined}
       />
       {style === undefined ? null : (
-        <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
+        <InteriorFloors
+          rooms={visible}
+          style={style}
+          lamplit={apartment.light !== undefined}
+          past={low ? LENS_OUT : 0}
+        />
       )}
       <KitLife objects={objects} />
       <WallArt objects={objects} />

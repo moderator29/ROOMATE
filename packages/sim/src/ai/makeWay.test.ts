@@ -4,8 +4,7 @@ import { createClock, tickClock } from '../clock/clock.js';
 import { createRng } from '../core/rng.js';
 import { stepMovement, type MoverState } from '../core/movement.js';
 import { createHousehold } from '../economy/household.js';
-import { findInteraction } from '../interact/catalogue.js';
-import { restFrameFor } from '../interact/rest.js';
+import { poseOf } from '../interact/seating.js';
 import { isWalkable } from '../world/collision.js';
 import { buildObstacles } from '../world/obstacles.js';
 import { createAgents, stepAgents } from './agents.js';
@@ -129,12 +128,9 @@ describe('bodies on the move in live play', () => {
 });
 
 function bodyOf(agent: Agent): StagedBody {
-  const object = FLAT_3B.objects.find((o) => o.id === agent.targetObjectId);
-  const def =
-    agent.activity === 'using' && object !== undefined && agent.verb !== null
-      ? findInteraction(object.kind, agent.verb)
-      : undefined;
-  const frame = object && def ? restFrameFor(object, def.anim, agent.seat) : undefined;
+  /* Where he is drawn: a job at the table has him in its chair. */
+  const pose = agent.activity === 'using' ? poseOf(FLAT_3B, agent) : null;
+  const frame = pose?.frame ?? null;
   if (frame)
     return {
       id: agent.id,
@@ -145,7 +141,7 @@ function bodyOf(agent: Agent): StagedBody {
       held: true,
     };
   const { x, z, facing } = agent.mover;
-  const clip = agent.activity === 'walking' ? 'walk' : (def?.anim ?? null);
+  const clip = agent.activity === 'walking' ? 'walk' : (pose?.anim ?? null);
   return { id: agent.id, x, z, facing, head: headRoom(agent.id, clip, false), held: false };
 }
 
@@ -223,7 +219,8 @@ describe('a day in the flat', () => {
        * What is left is three or four of them in one doorway a metre wide,
        * the player standing in it: there is no floor to give. Seconds of a day.
        */
-      expect(beforeS).toBeGreaterThan(10);
+      /* Ten until everybody at a table was in a chair of his own (`seating.ts`). */
+      expect(beforeS).toBeGreaterThan(8);
       expect(afterS).toBeLessThan(5);
       expect(afterS).toBeLessThan(beforeS / 8);
     },

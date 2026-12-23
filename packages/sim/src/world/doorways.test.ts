@@ -17,3 +17,13 @@ describe('no door is blocked by a piece', () => {
     }
   });
 });
+
+describe('every door of every interior is wide enough to walk through', () => {
+  it.each(Object.values(INTERIORS).map((home) => [home.id, home] as const))('%s', (id, home) => {
+    for (const { wall, x, z, walk, over } of doorwaysOf(home)) {
+      const where = `${id} ${wall} at ${x.toFixed(1)}, ${z.toFixed(1)}`;
+      expect(walk, where).toBeGreaterThanOrEqual(WAYS.doorWideM - 1e-6);
+      expect(over, `${where} has something hanging over it`).toEqual([]);
+    }
+  });
+});

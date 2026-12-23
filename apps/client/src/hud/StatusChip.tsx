@@ -20,6 +20,7 @@ import {
   haptic,
   needLevel,
   useFlashOnChange,
+  useIsSmallSideways,
   useIsUpright,
   vars,
 } from '../ui/index.ts';
@@ -93,6 +94,7 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
   const [open, setOpen] = useState(false);
   const [pockets, setPockets] = useState(false);
   const upright = useIsUpright();
+  const smallSideways = useIsSmallSideways();
   const spoken = formatList(
     HUD_METERS.map((meter) => `${meter.label} ${String(Math.round(meters[meter.key]))}`),
   );
@@ -129,8 +131,8 @@ export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
         </p>
         <NeedsPanel />
         <RoommatePanel />
-        {/* Upright the top row has no room for it; it is read here. */}
-        {upright ? <StreakChip /> : null}
+        {/* Upright, and on a small phone turned, the top row has no room for it; it is read here. */}
+        {upright || smallSideways ? <StreakChip /> : null}
         <button
           type="button"
           className={styles.statusRow}

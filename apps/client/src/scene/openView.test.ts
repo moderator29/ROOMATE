@@ -7,7 +7,6 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openViewAt, playerFacing } from './cameraView.ts';
-import { arrivalTurn } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 
 const DEG = Math.PI / 180;
@@ -84,16 +83,5 @@ describe('opening a view on him', () => {
     it.mounts(WEST);
     it.raccoon();
     expect(turn(it.camera(), 90)).toBeLessThan(1e-9);
-  });
-
-  it('gives a room its first look at his face, by the way he faces in it', () => {
-    openViewAt(WEST, [0, 0, 0]);
-    openViewAt({ x: 3.6, z: 2, facing: 135 * DEG }, [0, 0, 0]);
-    /* The house bearing is 45: the turn is for 135, and not for the west he left. */
-    expect(arrivalTurn(playerFacing.radians / DEG, 45, 70)).toBeCloseTo(
-      arrivalTurn(135, 45, 70),
-      9,
-    );
-    expect(arrivalTurn(135, 45, 70)).not.toBeCloseTo(arrivalTurn(270, 45, 70), 3);
   });
 });

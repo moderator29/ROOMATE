@@ -4601,6 +4601,15 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Done now:** the four human models of 10 December, out of every crowd since the 16th but still on disk and in the tables, are deleted with everything that named them. A test fails if a human body is ever shipped again (`crowdCasting.test.ts`).
 - **Smaller:** he said "make it more small", so at rest the raccoon is 18 hundredths of the screen indoors and on the street, from 20, and 17 in a square, from 19. The model keeps its size; it is the camera, as before. The ceiling stops the indoor lens from standing further back than 16 hundredths.
 
+## 23 December 2026: nobody sits on the ground (lane `t23-seats`)
+
+- **His words:** "no one should sit on the ground either on the couch on the dining table". A sitting or lying body always rests on something drawn: a seat, a bed, a towel on the beach, the rug on The Green.
+- **A seated job finds a seat first** (`packages/sim/src/interact/seating.ts`): a chair at the table it is done at, then a sofa or an armchair, then any seat in the room; a TV only from one that faces it. The seat is reserved with the job. With none free it is done standing and the button says so.
+- **The player reserves too.** Seat 0 is never a fallback, and the bed of whoever he replaces is kept for him.
+- **Gone:** naps on rugs, perching on a coffee table, and "Read" on the hood, the dumbbell and the handbags.
+- **One guard:** `CharacterRig` reads its motion through `poseGuard.ts`. A sit with no seat, or with a seat not on the screen yet, is drawn standing. A cabin or a carriage says `aboard`.
+- **A seat's height is what is drawn** (`seatMeasure.test.ts` measures every one). Wall benches had him 21 cm in the air.
+
 ## 23 December 2026: nothing comes into a room he is already in
 
 - **Why:** the founder's recordings of 23 December: "that's when the furnitures etc start coming itself wtf is that". On a phone's line 21 pieces of the flat came into the picture 5.6 to 8.2 seconds after the door had opened (`pnpm perf:late`).
@@ -4619,3 +4628,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The house's shaders are always in play in a flat,** not only while something is still to come (`HouseShaders`).
 - **A raccoon's shade comes with his body.** The soft shadow that used to wait where a loading raccoon would stand (15 December, `ArrivingShadow`) was a shade under nobody; nothing is drawn there now (`StillComing`).
 - **Nothing beside the train is one box 1,800 metres long.** The rails, wires, fences and grass come in lengths, short by the lens (`stripLengths.ts`): as one box each, a rail and a fence outside drew themselves in dashes over the seats and the passengers.
+
+## 23 December 2026: snow is not a lamp
+
+- **Out of doors the glow starts above the brightest white the sun can make at that hour,** 1.45 times it (`glowsFrom.ts`, `bloomOverSunlitWhite`), and comes down with the sun to 0.92 at night, where the lamps are the bright things. At 0.92 all day, sunlit snow (measured 1.6) glowed over the whole picture like a white veil. Rooms keep 0.92. The beach, the ride and the park have no glow at all.

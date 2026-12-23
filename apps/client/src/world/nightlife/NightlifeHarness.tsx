@@ -18,6 +18,7 @@ import { Canvas } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
 import { QUARTER_VIEWS, type QuarterViewId } from '@roomate/content';
 import { seedFromString } from '@roomate/sim';
+import { devEye } from '../preview/devEye.ts';
 import { Measure, type RenderCost } from '../preview/Measure.tsx';
 import { QuarterScene } from './QuarterScene.tsx';
 import { DeepEndHall } from './deepEnd/DeepEndHall.tsx';
@@ -53,9 +54,13 @@ export function NightlifeHarness(): React.JSX.Element {
   const viewAsked = query('view');
   /* `?inside=deep-end`: inside the club instead of out on the street. */
   const inside = query('inside') === 'deep-end';
-  const view = inside
-    ? { position: DEEP_END_FILM.wide.pos, target: DEEP_END_FILM.wide.look }
-    : QUARTER_VIEWS[isView(viewAsked) ? viewAsked : 'corner'];
+  const close = devEye();
+  const view =
+    close !== null
+      ? { position: close.eye, target: close.at }
+      : inside
+        ? { position: DEEP_END_FILM.wide.pos, target: DEEP_END_FILM.wide.look }
+        : QUARTER_VIEWS[isView(viewAsked) ? viewAsked : 'corner'];
   /* Saturday by default: the headline night, every venue busy. */
   const day = Number(query('day') ?? '2');
   const minute = Number(query('minute') ?? (time === 'night' ? '1380' : '840'));

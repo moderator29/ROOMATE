@@ -80,6 +80,8 @@ export interface PerfStats {
   cameraFov: number;
   cameraArm: number;
   cameraArmWanted: number;
+  /** Where the lens is, in metres on the plan and up. */
+  cameraAt: { x: number; y: number; z: number };
   playerBox: { left: number; top: number; right: number; bottom: number };
   driver: string;
   inputDevice: string;
@@ -198,6 +200,7 @@ export const perfStats: PerfStats = {
   bodyToeY: 0,
   cameraDistance: 0,
   cameraPitch: 0,
+  cameraAt: { x: 0, y: 0, z: 0 },
   cameraFov: 0,
   cameraArm: 0,
   cameraArmWanted: 0,

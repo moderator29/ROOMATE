@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { SYNTH_SOUNDS, VOICES, type VoiceDef } from '@roomate/content';
 import { renderSynth } from './fx.ts';
 import { renderMusic } from './music.ts';
-import { renderVoice, type VoiceLine } from './voice.ts';
+import type { VoiceLine } from './syllables.ts';
+import { renderVoice } from './voice.ts';
 
 const RATE = 24000;
 

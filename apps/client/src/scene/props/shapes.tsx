@@ -274,10 +274,7 @@ export const decal = (
  * at once, faint at noon and warm at night.
  */
 export function lightPool(colour: string, at: Vec3, radius: number): Part[] {
-  return [
-    disc(colour, at, radius, { surface: 'pool', opacity: 0.09 }),
-    disc(colour, [at[0], at[1] + 0.002, at[2]], radius * 0.6, { surface: 'pool', opacity: 0.13 }),
-  ];
+  return [disc(colour, at, radius * 1.15, { surface: 'pool', opacity: 0.24 })];
 }
 /** Corner radius of a rounded box, held under a quarter of the short side. */
 const CORNER = 0.06;
@@ -413,6 +410,58 @@ export function geometryFor(shape: PartShape): BufferGeometry {
   }
 }
 
+/** Points round a soft patch, and how far out it is still at full strength, as a share. */
+const SOFT_PATCH = { around: 12, full: 0.45 } as const;
+
+/** Light and shade lying on the floor: they have no edge. */
+const fadesOut = ({ shape, surface }: Part): boolean =>
+  (surface === 'soft' || surface === 'pool') && (shape.form === 'decal' || shape.form === 'disc');
+
+/**
+ * A patch at full strength in its middle and nothing at its rim: a drawn edge
+ * on a shadow or a pool of light reads as a sheet of card from close by.
+ */
+function softPatch(shape: PartShape): Template {
+  const { around, full } = SOFT_PATCH;
+  const [w, d] =
+    shape.form === 'decal'
+      ? shape.size
+      : shape.form === 'disc'
+        ? [shape.radius * 2, shape.radius * 2]
+        : [0, 0];
+  /* A shadow keeps the corners of what casts it, eased; light is round. */
+  const square = shape.form === 'decal' ? 0.6 : 1;
+  const at = (i: number, out: number): readonly [number, number, number, number] => {
+    const turn = (i / around) * Math.PI * 2;
+    const bend = (v: number): number => Math.sign(v) * Math.abs(v) ** square;
+    return [
+      (bend(Math.cos(turn)) * w * out) / 2,
+      0,
+      (bend(Math.sin(turn)) * d * out) / 2,
+      out === 1 ? 0 : 1,
+    ];
+  };
+  const corners = Array.from({ length: around }, (_, i) => [
+    [0, 0, 0, 1] as const,
+    at(i + 1, full),
+    at(i, full),
+    at(i, full),
+    at(i + 1, full),
+    at(i + 1, 1),
+    at(i, full),
+    at(i + 1, 1),
+    at(i, 1),
+  ]).flat();
+  return {
+    count: corners.length,
+    position: corners.flatMap(([x, y, z]) => [x, y, z]),
+    normal: corners.flatMap(() => [0, 1, 0]),
+    uv: corners.flatMap(() => [0, 0]),
+    shade: null,
+    strength: corners.map(([, , , strength]) => strength),
+  };
+}
+
 /** A part with the world transform of the object it belongs to already in it. */
 export interface PlacedPart {
   readonly part: Part;
@@ -444,6 +493,8 @@ interface Template {
   readonly uv: ArrayLike<number>;
   /** Red, green and blue a vertex, where a made shape comes shaded: the part's colour is laid over it. */
   readonly shade: ArrayLike<number> | null;
+  /** How much of its opacity each vertex keeps, where a patch fades out. */
+  readonly strength: ArrayLike<number> | null;
 }
 
 /**
@@ -457,17 +508,19 @@ const MAX_TEMPLATES = 4_000;
 /** Made shapes are told apart by the geometry itself: writing one out as text costs more than building it. */
 const madeTemplates = new WeakMap<BufferGeometry, Template>();
 
-function templateFor(shape: PartShape): Template {
+function templateFor(part: Part, fading: boolean): Template {
+  const { shape } = part;
   if (shape.form === 'made') {
     const kept = madeTemplates.get(shape.geometry) ?? templateOf(shape);
     madeTemplates.set(shape.geometry, kept);
     return kept;
   }
-  const key = JSON.stringify(shape);
+  const soft = fading && fadesOut(part);
+  const key = `${soft ? 'soft' : ''}${JSON.stringify(shape)}`;
   const known = templates.get(key);
   if (known !== undefined) return known;
   if (templates.size >= MAX_TEMPLATES) templates.clear();
-  const made = templateOf(shape);
+  const made = soft ? softPatch(shape) : templateOf(shape);
   templates.set(key, made);
   return made;
 }
@@ -488,6 +541,7 @@ function templateOf(shape: PartShape): Template {
         : Float32Array.from({ length: shaded.count * 3 }, (_, i) =>
             shaded.getComponent(Math.floor(i / 3), i % 3),
           ),
+    strength: null,
   };
 }
 
@@ -521,7 +575,7 @@ function bakeGroups(
   >();
   for (const one of placed) {
     const { part } = one;
-    const template = templateFor(part.shape);
+    const template = templateFor(part, paint !== null);
     const key = keyFor(part.surface ?? 'solid', part.colour, part.opacity ?? 1);
     const group = groups.get(key);
     if (group === undefined) groups.set(key, { first: part, items: [{ placed: one, template }] });
@@ -542,7 +596,8 @@ function bakeGroups(
       const from = one.matrix.elements;
       const n = turn.getNormalMatrix(one.matrix).elements;
       if (channels > 0) colour.set(one.part.colour);
-      const alpha = one.part.opacity ?? 1;
+      /* A pool's own strength is the material's, which the hour dims. */
+      const alpha = first.surface === 'pool' ? 1 : (one.part.opacity ?? 1);
       uv.set(template.uv, at * 2);
       for (let v = 0; v < template.count; v += 1, at += 1) {
         const x = template.position[v * 3] ?? 0;
@@ -565,7 +620,7 @@ function bakeGroups(
           painted[at * channels] = colour.r * (template.shade?.[v * 3] ?? 1);
           painted[at * channels + 1] = colour.g * (template.shade?.[v * 3 + 1] ?? 1);
           painted[at * channels + 2] = colour.b * (template.shade?.[v * 3 + 2] ?? 1);
-          if (channels === 4) painted[at * channels + 3] = alpha;
+          if (channels === 4) painted[at * channels + 3] = alpha * (template.strength?.[v] ?? 1);
         }
       }
     }
@@ -635,8 +690,8 @@ export interface PaintedMesh {
   readonly geometry: BufferGeometry;
 }
 
-/** `soft` is the one surface whose opacity varies part by part. */
-const paintsAlpha = (surface: Surface): boolean => surface === 'soft';
+/** `soft` has its opacity part by part, and both fade out towards their rims. */
+const paintsAlpha = (surface: Surface): boolean => surface === 'soft' || surface === 'pool';
 
 const paintKeyOf = (surface: Surface, opacity: number): string =>
   surface === 'pool' ? `pool|${opacity}` : surface;

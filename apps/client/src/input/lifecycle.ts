@@ -38,9 +38,24 @@ export function onRest(rester: Rester): () => void {
   };
 }
 
+const freed = new Set<() => void>();
+
+/**
+ * Hear the last card, sheet or modal going, once every control has come to
+ * rest from it: a thumb that never left the glass may push again.
+ */
+export function onFreed(listener: () => void): () => void {
+  freed.add(listener);
+  return () => {
+    freed.delete(listener);
+  };
+}
+
 /** Put every control to rest. */
 export function restInput(reason: RestReason): void {
   for (const rester of [...resters]) rester(reason);
+  if (reason !== 'overlay' || inputSuspended()) return;
+  for (const listener of [...freed]) listener();
 }
 
 /** The parts of `window` and `document` this listens to, so a test can stand in for them. */
@@ -62,8 +77,8 @@ let holds = 0;
 /**
  * Hold the controls at rest for as long as something covers the game that
  * is not a sheet or a modal: a recap card, a full-screen scene. Rests them
- * now, suspends steering, and rests them again on release so nothing held
- * underneath carries on. Call the returned function to let go.
+ * now, suspends steering, and rests them again on release, so only what is
+ * still held then carries on (`onFreed`). Call the returned function to let go.
  */
 export function holdInput(): () => void {
   holds += 1;

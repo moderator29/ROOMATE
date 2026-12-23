@@ -2,21 +2,22 @@
  * The airliner cabin studio at `/cabin.html` (AP-14). Developer tool.
  *
  * `?view=aisle|seat|bins|economy|placards|business|bulkhead|trolley` picks the camera; `&air=1` puts the cabin
- * in the air, so the windows show cloud.
+ * in the air, so the windows show cloud; `&eye=` and `&look=` stand the camera anywhere (`devEye`).
  */
 
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { AgXToneMapping, Color } from 'three';
 import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX } from '@roomate/content';
 import { AirlinerCabin } from '../AirlinerCabin.tsx';
+import { devEye } from '../../../preview/devEye.ts';
 import { WorldLens } from '../../../../film4/WorldLens.tsx';
 
 const params = new URLSearchParams(window.location.search);
 
 interface View {
-  readonly at: [number, number, number];
-  readonly look: [number, number, number];
+  readonly at: readonly [number, number, number];
+  readonly look: readonly [number, number, number];
   readonly fov: number;
 }
 
@@ -65,7 +66,11 @@ function Lens({ view }: { readonly view: View }): null {
 }
 
 export function CabinStudio(): React.JSX.Element {
-  const view = VIEWS[params.get('view') ?? 'aisle'] ?? VIEWS.aisle;
+  const [close] = useState(devEye);
+  const view: View | undefined =
+    close === null
+      ? (VIEWS[params.get('view') ?? 'aisle'] ?? VIEWS.aisle)
+      : { at: close.eye, look: close.at, fov: 50 };
   const airborne = params.get('air') === '1';
   return (
     <Canvas

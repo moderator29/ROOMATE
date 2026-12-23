@@ -11,12 +11,14 @@
 import {
   CAMERA,
   CAMERA_FEEL,
+  CAMERA_FOLLOW,
   CAMERA_INDOOR,
   CAMERA_LADDER,
   CAMERA_READABILITY,
   CAMERA_STREET,
   CAMERA_SUBJECT,
   CAMERA_ZOOM,
+  type FollowKind,
   type OutdoorFrame,
   type ZoomTuning,
 } from '@roomate/content';
@@ -103,6 +105,32 @@ export function indoorLens(
     roomArm: armForShare(rest, lensPitch, lensFov),
     closeArm: armForShare(Math.max(CAMERA_SUBJECT.nearest, rest), lensPitch, lensFov),
     farArm: armForShare(Math.min(CAMERA_SUBJECT.farthest, rest), lensPitch, lensFov),
+  };
+}
+
+/** The follow camera in one kind of place, on this window: its arm in metres, its tilt and its lens in degrees. */
+export function followFrame(
+  kind: FollowKind,
+  aspect: number,
+  share?: number,
+): {
+  readonly arm: number;
+  readonly tilt: number;
+  readonly fov: number;
+  /** The lens held in as close as it goes: see `CAMERA_FOLLOW.widest`. */
+  readonly widest: number;
+  /** How far to his right it looks, held in close. */
+  readonly leans: number;
+} {
+  const { widest } = CAMERA_FOLLOW;
+  const { upright, wide, tilt, share: own, wideShare } = CAMERA_FOLLOW.profiles[kind];
+  const fov = shaped(upright, wide, aspect);
+  return {
+    arm: armForShare(share ?? shaped(own, wideShare, aspect), tilt, fov),
+    tilt,
+    fov,
+    widest: shaped(widest.upright, widest.wide, aspect),
+    leans: shaped(0, CAMERA_FOLLOW.leansWide, aspect),
   };
 }
 

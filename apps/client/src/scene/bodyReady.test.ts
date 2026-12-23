@@ -51,6 +51,25 @@ it('leaves nothing of his skin to be done as he mounts', async () => {
   });
 });
 
+it('gives a passer-by the skin and the tail they would have had all at once', async () => {
+  const url = '/assets/raccoon/nurse.glb';
+  const [slowly, atOnce] = await Promise.all([loadFile(url), loadFile(url)]);
+  await bodyReady(slowly.scene, 'passerby');
+  const [ready, plain] = [slowly, atOnce].map(({ scene }) => {
+    const own = cloneSkeleton(scene);
+    installFur(own);
+    const out: unknown[] = [];
+    own.traverse((node) => {
+      if (!(node instanceof SkinnedMesh)) return;
+      const { attributes } = (node as SkinnedMesh).geometry;
+      for (const name of Object.keys(attributes).sort())
+        out.push(name, Array.from(attributes[name]?.array ?? []));
+    });
+    return out;
+  });
+  expect(ready).toEqual(plain);
+});
+
 it('is finished on the spot for somebody who cannot wait', async () => {
   const url = BODIES[0] ?? '';
   const [asked, atOnce] = await Promise.all([loadFile(url), loadFile(url)]);

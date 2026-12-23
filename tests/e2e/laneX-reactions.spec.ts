@@ -107,9 +107,16 @@ test('a reaction raised by the player lands over his own head', async ({ page })
    */
   const hold = await page.evaluateHandle(() =>
     window.setInterval(() => {
-      const heart = document.querySelector<HTMLButtonElement>('button[aria-label="Very happy"]');
-      if (heart !== null) heart.click();
-      else document.querySelector<HTMLButtonElement>('[data-testid="emote-button"]')?.click();
+      /* On a small phone React is in the wheel: whichever of the four is out is the next press. */
+      const next = [
+        'button[aria-label="Very happy"]',
+        '[data-testid="emote-button"]',
+        '[data-testid="radial-react"]',
+        '[data-testid="radial-centre"]',
+      ]
+        .map((key) => document.querySelector<HTMLButtonElement>(key))
+        .find((key) => key !== null);
+      next?.click();
     }, 150),
   );
 

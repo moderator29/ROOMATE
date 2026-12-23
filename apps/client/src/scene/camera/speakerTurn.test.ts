@@ -37,7 +37,7 @@ describe('the lens turning to whoever speaks', () => {
     }
   });
 
-  it('has both of them from one end of the living room to the other', () => {
+  it('stays with him when only a look away from him would have them both', () => {
     /* The Boss Lady 4.6 m off, held upright: the lens once went and stood beside her head. */
     const scene: SpeakerScene = {
       dx: 4.6,
@@ -47,12 +47,9 @@ describe('the lens turning to whoever speaks', () => {
       to: 115,
       arm: 4.4,
       longest: 5.85,
-      halfView: 17.9,
+      halfView: 21.8,
     };
-    const shot = speakerShot(scene);
-    if (shot === null) throw new Error('no shot');
-    expect(bothInShot(scene, shot)).toBe(true);
-    expect(scene.arm * shot.arm).toBeLessThanOrEqual(scene.longest);
+    expect(speakerShot(scene)).toBeNull();
   });
 
   it('gives up on somebody standing behind the lens', () => {

@@ -61,7 +61,7 @@ function Flyer({
 }): React.JSX.Element {
   const motion = useMemo<MotionRef>(() => {
     const p = frameRef.current.player;
-    return { current: { x: p.x, z: p.z, facing: p.facing, speed: 0, action: null } };
+    return { current: { x: p.x, z: p.z, facing: p.facing, speed: 0, action: null, aboard: true } };
   }, [frameRef]);
   useFrame(() => {
     const p = frameRef.current.player;

@@ -24,7 +24,9 @@
  * data and merges into a handful of draw calls.
  */
 
-import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
+import { frontWindows } from '../interior/frontWindows.js';
+import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 import { SQUARE_PAVILION, SQUARE_VENUE_PLACE } from './square.js';
 
 /** The plan, in metres. The pavilion's own footprint, less its walls. */
@@ -47,11 +49,11 @@ const WALLS: readonly WallDef[] = [
     id: 'venue-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: 4.2, width: 1.8 }],
   },
-  { id: 'venue-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'venue-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
   /* The screen wall between the bar and the games end: low, so the camera
      sees over it and the room still reads as one room. */
   {
@@ -93,6 +95,12 @@ interface Piece {
   readonly rotation?: number;
   readonly elevation?: number;
   readonly solid?: boolean;
+  /** Where people sit on it, from its middle: metres along the plan, and the way they face. */
+  readonly seats?: readonly {
+    readonly dx: number;
+    readonly dz: number;
+    readonly facing: number;
+  }[];
 }
 
 /**
@@ -223,7 +231,8 @@ const PIECES: readonly Piece[] = [
   {
     kind: 'banquette',
     room: 'venue-floor',
-    x: 2.4,
+    /* Clear of the way in, which runs straight from the door at 4.2. */
+    x: 2.0,
     z: 10.9,
     width: 3.4,
     depth: 0.8,
@@ -231,8 +240,24 @@ const PIECES: readonly Piece[] = [
     rotation: 180,
     solid: true,
   },
-  { kind: 'cafe-table', room: 'venue-floor', x: 1.6, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
-  { kind: 'cafe-table', room: 'venue-floor', x: 3.3, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
+  {
+    kind: 'cafe-table',
+    room: 'venue-floor',
+    x: 1.6,
+    z: 9.25,
+    width: 0.8,
+    depth: 0.8,
+    height: 0.74,
+  },
+  {
+    kind: 'cafe-table',
+    room: 'venue-floor',
+    x: 2.9,
+    z: 9.25,
+    width: 0.8,
+    depth: 0.8,
+    height: 0.74,
+  },
   {
     kind: 'armchair',
     room: 'venue-floor',
@@ -242,6 +267,7 @@ const PIECES: readonly Piece[] = [
     depth: 0.88,
     height: 0.82,
     rotation: 20,
+    seats: [{ dx: 0, dz: 0.05, facing: 20 }],
   },
   {
     kind: 'armchair',
@@ -252,6 +278,7 @@ const PIECES: readonly Piece[] = [
     depth: 0.88,
     height: 0.82,
     rotation: 340,
+    seats: [{ dx: 0, dz: 0.05, facing: 340 }],
   },
   {
     kind: 'barrel-table',
@@ -325,8 +352,8 @@ const PIECES: readonly Piece[] = [
     z: 9.6,
     width: 0.46,
     depth: 0.46,
-    height: 0.9,
-    elevation: 1.7,
+    height: 0.65,
+    elevation: 2.35,
   },
   {
     kind: 'pendant-lamp',
@@ -335,8 +362,8 @@ const PIECES: readonly Piece[] = [
     z: 5.0,
     width: 0.46,
     depth: 0.46,
-    height: 0.9,
-    elevation: 1.7,
+    height: 0.65,
+    elevation: 2.35,
   },
   {
     kind: 'pendant-lamp',
@@ -345,8 +372,8 @@ const PIECES: readonly Piece[] = [
     z: 3.0,
     width: 0.46,
     depth: 0.46,
-    height: 0.75,
-    elevation: 1.85,
+    height: 0.65,
+    elevation: 2.35,
   },
   {
     kind: 'pendant-lamp',
@@ -355,8 +382,8 @@ const PIECES: readonly Piece[] = [
     z: 3.0,
     width: 0.46,
     depth: 0.46,
-    height: 0.75,
-    elevation: 1.85,
+    height: 0.65,
+    elevation: 2.35,
   },
 
   // --- The games end ---
@@ -383,7 +410,7 @@ const PIECES: readonly Piece[] = [
   {
     kind: 'dart-cabinet',
     room: 'venue-games',
-    x: 15.3,
+    x: 15.75,
     z: 1.6,
     width: 0.9,
     depth: 0.3,
@@ -469,6 +496,9 @@ const DOOR: InteriorObjectDef = {
   interactAt: { x: 4.2, z: DEPTH - 1.3, facing: 0 },
 };
 
+/** A bar shows the street little, and the street a bar less. */
+const SMALL_PANE = { width: 1.6, height: 0.8, sill: 1.35 } as const;
+
 const OBJECTS: readonly InteriorObjectDef[] = [
   ...PIECES.map((piece, index) => ({
     id: `venue-${piece.kind}-${index}`,
@@ -482,8 +512,21 @@ const OBJECTS: readonly InteriorObjectDef[] = [
     rotation: piece.rotation ?? 0,
     ...(piece.elevation === undefined ? {} : { elevation: piece.elevation }),
     solid: piece.solid ?? false,
+    ...(piece.seats === undefined
+      ? {}
+      : {
+          restAt: piece.seats.map(({ dx, dz, facing }): RestAnchor => ({
+            x: piece.x + dx,
+            z: piece.z + dz,
+            surfaceY: 0.46,
+            facing,
+            pose: 'sit',
+          })),
+        }),
   })),
   DOOR,
+  ...frontWindows('venue', 'venue-floor', { z: DEPTH }, [7.4], SMALL_PANE),
+  ...frontWindows('venue', 'venue-games', { z: DEPTH }, [12], SMALL_PANE),
 ];
 
 /** The venue, assembled. Data, like every other interior in the game. */
@@ -491,12 +534,14 @@ export const THE_LONG_NIGHT: InteriorDef = {
   id: 'the-long-night',
   name: 'The Long Night',
   style: 'bar',
+  ceiling: 3,
+  paint: { ceiling: '#33272b' },
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: OBJECTS,
+  objects: cutToSize(OBJECTS),
   /* Just inside the door, looking into the room. Arrival is the place's. */
   spawnPoints: [{ x: 4.2, z: DEPTH - 1.6 }],
 };

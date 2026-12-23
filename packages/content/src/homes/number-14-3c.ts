@@ -14,6 +14,7 @@
  * lip, the front door in the south wall onto the landing.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import { assemble, type Piece } from '../city/shopfit.js';
 import { ceilingLights } from './fittings.js';
@@ -266,7 +267,7 @@ export const FLAT_3C: InteriorDef = {
       to: [WIDTH, DEPTH],
       kind: 'exterior',
       thickness: 0.2,
-      openings: [{ at: FLAT_3C_DOOR.x, width: 1 }],
+      openings: [{ at: FLAT_3C_DOOR.x, width: DOORWAY_M.front }],
     },
     { id: 'east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
     {
@@ -282,7 +283,7 @@ export const FLAT_3C: InteriorDef = {
       to: [WIDTH, 2.7],
       kind: 'low',
       thickness: 0.12,
-      openings: [{ at: 1.2, width: 0.85 }],
+      openings: [{ at: 1.2, width: DOORWAY_M.inner }],
     },
   ],
   objects: [
@@ -295,7 +296,7 @@ export const FLAT_3C: InteriorDef = {
       x: FLAT_3C_DOOR.x,
       z: DEPTH - 0.08,
       width: 0.1,
-      depth: 1,
+      depth: DOORWAY_M.frontLeaf,
       height: 2.1,
       rotation: 90,
       solid: true,

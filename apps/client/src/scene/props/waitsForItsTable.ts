@@ -10,13 +10,14 @@
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { watchForeground, type Standing } from '../camera/foregroundFade.ts';
 import { setPieceSolid } from '../camera/pieceTable.ts';
+import { pieceIsHere } from './piecesHere.ts';
 
-/** A piece built in code: its slot in the piece table, and how it stands. */
+/** A piece built in code: its slot in the piece table, and the piece it stands on. */
 export interface BuiltPiece {
   readonly slot: number;
-  readonly thing: Standing;
+  readonly id: string;
+  readonly on?: string | undefined;
 }
 
 /** The late pieces that can be seen by now. */
@@ -31,7 +32,7 @@ export function standsHere(id: string): () => void {
 }
 
 export interface Waiting {
-  /** Hands these pieces to the camera, those in `late`'s charge once their table is in. Returns the undo. */
+  /** Puts these pieces in the room, those in `late`'s charge once their table is in. Returns the undo. */
   readonly stand: (pieces: readonly BuiltPiece[], late: ReadonlySet<string>) => () => void;
   /** One frame: whatever has its table by now is there. */
   readonly step: () => void;
@@ -40,15 +41,12 @@ export interface Waiting {
 export function createWaiting(): Waiting {
   let coming: BuiltPiece[] = [];
   let stops: (() => void)[] = [];
-  const watch = ({ slot, thing }: BuiltPiece): void => {
-    stops.push(watchForeground(thing, (opacity) => setPieceSolid(slot, opacity)));
-  };
   return {
     stand(pieces, late) {
       for (const piece of pieces) {
-        const { on } = piece.thing;
+        const { id, on } = piece;
         if (on === undefined || !late.has(on) || standing.has(on)) {
-          watch(piece);
+          stops.push(pieceIsHere(id));
           continue;
         }
         setPieceSolid(piece.slot, 0);
@@ -62,13 +60,12 @@ export function createWaiting(): Waiting {
       };
     },
     step() {
-      const here = coming.filter(({ thing }) => standing.has(thing.on ?? ''));
+      const here = coming.filter(({ on }) => standing.has(on ?? ''));
       if (here.length === 0) return;
       coming = coming.filter((piece) => !here.includes(piece));
       for (const piece of here) {
         setPieceSolid(piece.slot, 1);
-        /* From here the camera has the say. */
-        watch(piece);
+        stops.push(pieceIsHere(piece.id));
       }
     },
   };

@@ -557,52 +557,19 @@ export const LIGHT_POOL = {
  * flat shares one material per colour and a dither costs no draw call.
  */
 /**
- * A raccoon between the camera and the room is thinned out rather than left
- * to stand over the view.
- *
- * The flat's furniture is already dissolved by `CUTAWAY` above, but a
- * character is not part of that mesh: a roommate who walked behind the
- * camera's shoulder filled the bottom of the screen with the back of his
- * head. These are the two distances from the camera, in metres, between
- * which he fades from gone to whole.
- *
- * The camera's closest stop is seven metres back from whoever it is
- * watching (`CAMERA.distanceLandscape`), so these numbers only ever catch a
- * raccoon standing well in front of the room: the player's own is never
- * inside the zone, and neither is anybody within two metres of him. The
- * roommate who put the back of his head across the bottom of the flat shots
- * stands 3.9 metres from the camera, which is three in front of the player
- * — read off `__roomatePerf.nearestRaccoonM` rather than guessed.
- *
- * 22 December: nobody is ever half there. The founder turned down the dots,
- * then the ghosts, and a roommate who hid almost nothing still went pale in
- * the middle of the room. A body is whole, or it is not drawn.
+ * When a body is not drawn: only with the lens inside it. Nobody is thinned
+ * out or taken away for standing in front of the player (23 December 2026):
+ * the camera goes round them (`CAMERA_FOLLOW.others`).
  */
 export const NEAR_FADE = {
-  /**
-   * Less than this share of the way from the lens to the player, and within
-   * this many metres of the line between them, a body is not drawn at all:
-   * there it is only a back across the bottom of the picture, and a ghost of
-   * one is no better (22 December, the square at midday). Off to the side it
-   * hides nothing and stays solid.
-   */
-  clearShare: 0.5,
-  clearRadius: 1.3,
-  /** Once gone he comes back only this much further out, so nobody flickers on the edge. */
-  backShare: 0.06,
-  backRadius: 0.2,
-  /** Nearer the camera than this, a body is not drawn: the lens is inside it. */
-  insideM: 0.9,
+  /** Nearer the lens than this, in metres from his chest, the lens is in him and he is not drawn. */
+  insideM: 0.36,
   /**
    * Under a director's camera nobody fades (16 December, the Film 2 ghosts):
    * a body is solid, or, with the lens this near his chest, inside him and
    * not drawn. Small, so a close-up on a face is never hidden.
    */
   directorInsideM: 0.22,
-  /** Within this of the player's chest a body is beside him, not in front of him. */
-  besidePlayerM: 0.7,
-  /** How quickly he goes and comes back, in milliseconds. */
-  easeMs: 90,
 } as const;
 
 /**

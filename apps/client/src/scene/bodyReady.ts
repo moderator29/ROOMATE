@@ -21,7 +21,14 @@ import { markFur } from './furLife.ts';
 import { bindPlace, mendSome } from './tailWeights.ts';
 import { jointPaws, readyToJoint } from './handheld/pawJoints.ts';
 
-const ready = new WeakMap<Object3D, Promise<void>>();
+/**
+ * Whose skin it is: one of the cast's, a far level's, or a passer-by's, who
+ * carries what he holds in a paw without fingers.
+ */
+type SkinOf = 'cast' | 'far' | 'passerby';
+
+/** One of the cast may pass by in the street too: each is got ready once. */
+const ready = new WeakMap<Object3D, Map<SkinOf, Promise<void>>>();
 
 function skinsOf(model: Object3D): SkinnedMesh[] {
   const skins: SkinnedMesh[] = [];
@@ -31,10 +38,10 @@ function skinsOf(model: Object3D): SkinnedMesh[] {
   return skins;
 }
 
-function* jobsFor(model: Object3D, far: boolean): Generator<undefined, void> {
+function* jobsFor(model: Object3D, of: SkinOf): Generator<undefined, void> {
   for (const skin of skinsOf(model)) {
     while (mendSome(skin)) yield;
-    yield* readyToJoint(skin);
+    if (of !== 'passerby') yield* readyToJoint(skin);
   }
   /*
    * With fingers his skin is a shape of its own, and `installFur` mends and
@@ -43,21 +50,23 @@ function* jobsFor(model: Object3D, far: boolean): Generator<undefined, void> {
    * measured (`followFur`).
    */
   const body = cloneSkeleton(model);
-  jointPaws(body);
+  if (of !== 'passerby') jointPaws(body);
   for (const skin of skinsOf(body)) {
-    while (!far && mendSome(skin)) yield;
+    while (of === 'cast' && mendSome(skin)) yield;
     const hips = bindPlace(skin, /Hips$/);
     if (hips !== null) markFur(skin.geometry, hips, bindPlace(skin, /Head$/));
     yield;
   }
 }
 
-/** Resolves when every skin in this model is ready to wear. The same promise for the same model. */
-export function bodyReady(model: Object3D, far = false): Promise<void> {
-  const known = ready.get(model);
+/** Resolves when every skin in this model is ready to wear. The same promise for the same model and use. */
+export function bodyReady(model: Object3D, of: SkinOf = 'cast'): Promise<void> {
+  const skins = ready.get(model) ?? new Map<SkinOf, Promise<void>>();
+  ready.set(model, skins);
+  const known = skins.get(of);
   if (known !== undefined) return known;
-  const made = inTurn(jobsFor(model, far));
-  ready.set(model, made);
+  const made = inTurn(jobsFor(model, of));
+  skins.set(of, made);
   return made;
 }
 

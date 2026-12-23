@@ -8,7 +8,7 @@
  * the tile pictures lay at their real size.
  */
 
-import { TorusGeometry, type BufferGeometry } from 'three';
+import { CylinderGeometry, TorusGeometry, type BufferGeometry } from 'three';
 import { DEEP_END_HALL } from '@roomate/content';
 import { Structure } from '../../airport/buildings/structure.ts';
 
@@ -43,6 +43,8 @@ export type HallSlot =
 const H = DEEP_END_HALL;
 const L = H.halfLength;
 const W = H.halfWidth;
+/** The street door's opening, metres high. */
+const DOOR_H = 2.7;
 const P = H.pool;
 
 function deckAndPool(s: Structure<HallSlot>): void {
@@ -98,12 +100,8 @@ function deckAndPool(s: Structure<HallSlot>): void {
   }
 }
 
-/**
- * `open` is the hall as play sees it: the camera stands to the south-east and
- * looks down into the room, so the south wall and the east end stop at the
- * dado and the vault is left off, the way the flat has no ceiling.
- */
-function walls(s: Structure<HallSlot>, open: boolean): void {
+/** Whole from every side: four walls to the springing, and the vault over them. */
+function walls(s: Structure<HallSlot>): void {
   const hgt = H.wallHeight;
   const dado = H.dadoM;
   const t = 0.3;
@@ -111,13 +109,12 @@ function walls(s: Structure<HallSlot>, open: boolean): void {
   for (const z of [-W - t / 2, W + t / 2]) {
     s.box('wallTile', [0, dado / 2, z], [L * 2, dado, t]);
     s.box('stripe', [0, dado + 0.06, z + (z < 0 ? 0.16 : -0.16)], [L * 2, 0.12, 0.02]);
-    if (open && z > 0) continue;
     s.box('plaster', [0, dado + (hgt - dado) / 2, z], [L * 2, hgt - dado, t]);
   }
   /* The end walls: the door in the west one. */
   const door = H.door;
   const side = (W * 2 - door.width) / 2;
-  const doorH = 2.7;
+  const doorH = DOOR_H;
   for (const sign of [-1, 1]) {
     const z = sign * (door.width / 2 + side / 2);
     s.box('wallTile', [-L - t / 2, dado / 2, z], [t, dado, side]);
@@ -140,7 +137,7 @@ function walls(s: Structure<HallSlot>, open: boolean): void {
   for (const sign of [-1, 1])
     s.box('stripe', [-L + 0.02, doorH / 2, sign * (door.width / 2 + 0.06)], [0.04, doorH, 0.08]);
   s.box('wallTile', [L + t / 2, dado / 2, 0], [t, dado, W * 2]);
-  if (!open) s.box('plaster', [L + t / 2, dado + (hgt - dado) / 2, 0], [t, hgt - dado, W * 2]);
+  s.box('plaster', [L + t / 2, dado + (hgt - dado) / 2, 0], [t, hgt - dado, W * 2]);
   /* Pilasters along the long walls, and the vault's ribs over them. */
   const bays = H.windows.count;
   const pitch = (L * 2) / bays;
@@ -148,15 +145,14 @@ function walls(s: Structure<HallSlot>, open: boolean): void {
     const x = -L + i * pitch;
     for (const z of [-W + 0.12, W - 0.12]) {
       s.box('wallTile', [x, dado / 2, z], [0.5, dado, 0.3]);
-      if (open && z > 0) continue;
       s.box('plaster', [x, dado + (hgt - dado) / 2, z], [0.42, hgt - dado, 0.26]);
     }
-    if (!open) s.vault('concrete', x - 0.18, x + 0.18, -W, W, hgt - 0.04, H.vaultRise, 18);
+    s.vault('concrete', x - 0.18, x + 0.18, -W, W, hgt - 0.04, H.vaultRise, 18);
   }
   /* The high arched windows between the pilasters, dark with the night. */
   for (let i = 0; i < bays; i += 1) {
     const x = -L + (i + 0.5) * pitch;
-    for (const z of open ? [-W + 0.02] : [-W + 0.02, W - 0.02]) {
+    for (const z of [-W + 0.02, W - 0.02]) {
       const w = H.windows;
       s.box('window', [x, w.sillY + w.height / 2, z], [w.width, w.height, 0.04]);
       s.cylinder('window', [x, w.sillY + w.height - 0.02, z], w.width / 2, w.width / 2, 0.04, 20);
@@ -174,7 +170,6 @@ function walls(s: Structure<HallSlot>, open: boolean): void {
     }
   }
   /* The vault, and the end walls' lunettes under it, in thin courses. */
-  if (open) return;
   s.vault('vault', -L, L, -W, W, hgt, H.vaultRise, 24);
   const courses = 14;
   for (let k = 0; k < courses; k += 1) {
@@ -333,6 +328,26 @@ function doorway(s: Structure<HallSlot>): void {
   const x = -L + 0.08;
   s.box('exit', [x + 0.04, 2.75, d.z], [0.04, 0.24, 0.62]);
   s.box('black', [x + 0.02, 2.75, d.z], [0.04, 0.3, 0.7]);
+  /* Two leaves, shut on the night: velvet over a kick plate, a round window and a long brass pull each. */
+  const leaf = d.width / 2;
+  const face = -L - 0.06;
+  for (const side of [-1, 1]) {
+    const z = d.z + side * (d.width / 4);
+    s.box('black', [face - 0.03, DOOR_H / 2, z], [0.06, DOOR_H, leaf]);
+    s.box('velvet', [face + 0.01, DOOR_H * 0.54, z], [0.04, DOOR_H * 0.72, leaf - 0.22]);
+    s.box('brass', [face + 0.012, 0.2, z], [0.03, 0.3, leaf - 0.14]);
+    for (const [slot, radius, out] of [
+      ['brass', 0.21, 0.03],
+      ['window', 0.17, 0.045],
+    ] as const)
+      s.add(
+        slot,
+        new CylinderGeometry(radius, radius, 0.03, 20)
+          .rotateZ(Math.PI / 2)
+          .translate(face + out, 1.72, z),
+      );
+    s.cylinder('brass', [face + 0.09, 0.8, d.z + side * 0.13], 0.02, 0.02, 0.62, 8);
+  }
   /* The coat check: a counter, a rail of coats behind it and a lit band over the hatch. */
   const cz = d.z + d.width / 2 + 1.9;
   s.box('barFront', [x + 1.2, 0.55, cz], [0.6, 1.1, 2.2]);
@@ -379,10 +394,10 @@ function mark(s: Structure<HallSlot>): void {
   s.box('accent', [x, y - 1.5, z], [1.4, 0.04, 0.04]);
 }
 
-export function buildHall(open = false): Map<HallSlot, BufferGeometry> {
+export function buildHall(): Map<HallSlot, BufferGeometry> {
   const s = new Structure<HallSlot>();
   deckAndPool(s);
-  walls(s, open);
+  walls(s);
   tower(s);
   bar(s);
   booths(s);

@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FLAT_3B, FLAT_START } from '@roomate/content';
-import { createClock, firstLens, inTheWayOfTheLens } from '@roomate/sim';
+import { createClock, inTheWayOfTheLens } from '@roomate/sim';
 import { useWorldLoad, worldReady } from '../perf/worldLoad.ts';
 import { createLocalGame } from './localGame.ts';
+import { lensBehind } from '../scene/camera/arriveBehind.ts';
 import { useGameStore } from './store.ts';
 
 /* The flat runs on the page's own frames: each is handed on by hand. */
@@ -64,7 +65,7 @@ it('finds the household at something as the door opens, and his own clock where 
 }, 60_000);
 
 it('has nobody on the line from the lens to him', () => {
-  const lens = firstLens(FLAT_START);
+  const lens = lensBehind(FLAT_START);
   for (const seed of SEEDS)
     for (const one of opensOn(seed, true).agents)
       expect(inTheWayOfTheLens(FLAT_START, one.rest?.origin ?? one, lens)).toBe(false);

@@ -108,7 +108,7 @@ export const ALREADY_LAUGHING = shot('laughing', {
     struck: CLEARED,
     doors: [{ objectId: 'door-front', opens: L + 0.2, shuts: 99 }],
     cast: [
-      party('gymbro', [5.0, 2.35], [2.0, 2.5], 'pose-flex', 'smug'),
+      party('gymbro', [5.0, 2.35], [2.0, 2.5], 'dance', 'laughing'),
       party('nightowl', [4.35, 1.35], [2.2, 2.4], 'laugh', 'crying-laughing'),
       party('bosslady', [5.75, 1.75], [2.4, 2.4], 'laugh', 'laughing'),
       party('boss', [5.8, 3.0], [2.4, 2.8], 'cheer', 'laughing'),

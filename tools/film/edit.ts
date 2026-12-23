@@ -38,12 +38,33 @@ export interface Cut {
   /** One frame of the take, held as a photo print for this long, the lens pushing in slowly. */
   readonly print?: { readonly at: number; readonly seconds: number };
   /** The take is an upright phone, standing in the wide frame over a blurred frame of another shot. */
-  readonly phoneOver?: { readonly shot: string; readonly at: number };
+  readonly phoneOver?: PhoneOver;
   readonly titles?: readonly Title[];
   /** Sounds of this piece only, seconds into the piece; the shot's own come along by themselves. */
   readonly sounds?: readonly SoundCue[];
   /** Leaves the shot's own captions and sounds out of this piece. */
   readonly mute?: boolean;
+}
+
+/** A share that stays, or goes from the first to the second over the piece, eased. */
+export type Share = number | readonly [number, number];
+
+export interface PhoneOver {
+  /** The shot behind the phone, and the second of it that is held there. */
+  readonly shot: string;
+  readonly at: number;
+  /** The phone's height as a share of the frame's; over 1 it is cut off above and below. Left out: 0.94. */
+  readonly high?: Share;
+  /** Which height of the phone's screen is in the middle of the frame, 0 its top, 1 its foot. Left out: 0.5. */
+  readonly middle?: Share;
+}
+
+/** A share as ffmpeg reckons it, on each frame `n` of a piece this long. */
+export function shareOver(share: Share, length: number): string {
+  if (typeof share === 'number') return share.toFixed(4);
+  const [from, to] = share;
+  const p = `min(1,n/${String(Math.max(1, length - 1))})`;
+  return `(${from.toFixed(4)}+(${(to - from).toFixed(4)})*${p}*${p}*(3-2*${p}))`;
 }
 
 export interface FilmEdit {

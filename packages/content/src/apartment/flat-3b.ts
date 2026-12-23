@@ -204,7 +204,7 @@ export const FLAT_3B: ApartmentDef = {
       to: [15, 9],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 2.5, width: DOORWAY_M.inner }],
+      openings: [{ at: 2.63, width: DOORWAY_M.inner }],
     },
 
     /*
@@ -229,8 +229,8 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.3, width: DOORWAY_M.inner }, // in line with bedroom A's door
-        { at: 6, width: DOORWAY_M.inner }, // in line with bedroom B's door
+        { at: 2.38, width: DOORWAY_M.inner }, // in line with bedroom A's door
+        { at: 5.86, width: DOORWAY_M.inner }, // in line with bedroom B's door
         { at: 9, width: DOORWAY_M.inner },
         { at: 12.9, width: DOORWAY_M.inner }, // the study, from the corridor
       ],
@@ -247,10 +247,10 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.3, width: DOORWAY_M.inner }, // bedroom A
-        { at: 6, width: DOORWAY_M.inner }, // bedroom B
+        { at: 2.38, width: DOORWAY_M.inner }, // bedroom A
+        { at: 5.86, width: DOORWAY_M.inner }, // bedroom B
         { at: 8.25, width: DOORWAY_M.inner }, // the balcony
-        { at: 10.5, width: DOORWAY_M.inner }, // the bathroom
+        { at: 10.64, width: DOORWAY_M.inner }, // the bathroom
         { at: 12.9, width: DOORWAY_M.inner }, // bedroom C
       ],
     },
@@ -648,7 +648,7 @@ export const FLAT_3B: ApartmentDef = {
       kit: 'kit/hall/umbrella-stand',
       room: 'hall',
       x: 0.32,
-      z: 3.35,
+      z: 3.52,
       width: 0.38,
       depth: 0.25,
       height: 0.98,
@@ -2876,8 +2876,8 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'shelf',
       room: 'dressing',
       x: 15.19,
-      z: 8.45,
-      width: 0.8,
+      z: 8.56,
+      width: 0.66,
       depth: 0.26,
       height: 0.3,
       elevation: MOUNT.shelf,

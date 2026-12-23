@@ -112,7 +112,7 @@ const FRONT: readonly Piece[] = [
   {
     id: 'keyhole-picture',
     kind: 'picture',
-    x: 7.0,
+    x: 6.5,
     z: SPLIT + 0.1,
     w: 0.9,
     d: 0.04,

@@ -306,7 +306,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       MOUNT.pendant,
     ),
     piece('bin-kitchen', 'pedal-bin', 'kitchen', [11.65, 1.6], [0.34, 0.34, 0.55]),
-    piece('plant-kitchen', 'potted-tree', 'kitchen', [7.45, 4.4], [0.5, 0.5, 1.4]),
+    piece('plant-kitchen', 'potted-tree', 'kitchen', [7.36, 4.4], [0.5, 0.5, 1.4]),
 
     // The utility: the washer, the rack, the basket, the bins.
     piece('washer', 'washer', 'utility', [7.5, 8.45], [0.6, 0.6, 0.85], 0, {
@@ -495,8 +495,8 @@ export const DUPLEX_UPPER: InteriorDef = {
     // Turned to the TV, so it is sat in from the open floor, not the corner by the side table.
     piece('beanbag-snug', 'beanbag', 'snug', [6.3, 7.3], [0.7, 0.7, 0.5], 180),
     piece('bookcase-snug', 'bookcase', 'snug', [2.85, 7.5], [1.1, 0.34, 1.8], 90),
-    piece('tv-stand-snug', 'tv-stand', 'snug', [4.6, 6.4], [1.3, 0.4, 0.5]),
-    onTop('tv-snug', 'tv', 'snug', [4.6, 6.4], [0.95, 0.07, 0.56], 0.5),
+    piece('tv-stand-snug', 'tv-stand', 'snug', [4.74, 6.4], [1.3, 0.4, 0.5]),
+    onTop('tv-snug', 'tv', 'snug', [4.74, 6.4], [0.95, 0.07, 0.56], 0.5),
     piece('rug-snug', 'rug', 'snug', [4.6, 7.6], [2.4, 1.6, 0.01], 0, { solid: false }),
     onTop('mug-snug', 'mug', 'snug', [6.55, 8.6], [0.11, 0.11, 0.1], 0.55),
     piece('side-table-snug', 'side-table', 'snug', [6.55, 8.6], [0.42, 0.42, 0.55]),

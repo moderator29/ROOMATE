@@ -196,7 +196,7 @@ void main() {
     }
   }
   vec3 sky = mix(uSkyHorizon, uSkyTop, clamp(r.y, 0.0, 1.0));
-  float fresnel = 0.04 + 0.5 * pow(1.0 - max(dot(-eye, n), 0.0), 5.0);
+  float fresnel = 0.04 + 0.5 * pow(1.0 - clamp(dot(-eye, n), 0.0, 1.0), 5.0);
   vec3 colour = albedo * light;
   colour += uNight * reflected * wetness;
   colour += sky * fresnel * wetness * (0.35 + 0.3 * (1.0 - uNight));

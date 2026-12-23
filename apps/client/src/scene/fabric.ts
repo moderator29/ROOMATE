@@ -25,7 +25,7 @@ const PATTERN: Readonly<Record<FabricKind, string>> = {
   h = mix(h, fabricNoise(vec3(p.x * 40.0, p.y * 3.0, p.z * 40.0)), 0.35);`,
   /* Quilted baffles round the body: each a soft roll, pinched at its seam. */
   puffer: `float band = fract(q.y);
-  float h = pow(sin(band * 3.1416), 0.6);`,
+  float h = pow(max(sin(band * 3.1416), 0.0), 0.6);`,
   /* Grain: small cells pressed into the hide. */
   leather: `float h = fabricNoise(q) * 0.7 + fabricNoise(q * 2.3) * 0.3;
   h = smoothstep(0.25, 0.75, h);`,
@@ -83,7 +83,7 @@ function patch(kind: FabricKind): (shader: WebGLProgramParametersWithUniforms) =
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
 {
-  float edge = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0);
+  float edge = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
   totalEmissiveRadiance += diffuseColor.rgb * pow(edge, 3.0) * ${n(f.sheen)};
 }`,
       );

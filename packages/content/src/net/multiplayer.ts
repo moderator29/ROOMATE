@@ -75,6 +75,8 @@ export const HOLDS = {
   dropGraceSeconds: 15,
   /** Between two claims from one player, in milliseconds. */
   cooldownMs: 250,
+  /** The most seats of one thing that can be asked for: the club's booths have more, and the first of them serve. */
+  seatsAtMost: 8,
 } as const;
 
 /** Sending Coin to the raccoon in front of you. */

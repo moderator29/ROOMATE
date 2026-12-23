@@ -107,7 +107,11 @@ async function leave(page: Page, info: TestInfo): Promise<void> {
 }
 
 /** Back into the flat where the last part left him. */
-async function comeBack(page: Page, info: TestInfo): Promise<void> {
+async function comeBack(
+  page: Page,
+  info: TestInfo,
+  needs: { readonly hunger?: number } = {},
+): Promise<void> {
   const file = keptAt(info);
   const save =
     file !== null && existsSync(file)
@@ -117,13 +121,19 @@ async function comeBack(page: Page, info: TestInfo): Promise<void> {
   /* His first minutes are drawn as he would have them; from here on the software renderer gets Low. */
   const profile = JSON.parse(save['roomate.profile.v2'] ?? '{}') as { settings?: object };
   profile.settings = { ...profile.settings, quality: 'low' };
+  const flat = JSON.parse(save['roomate.flat.v1'] ?? '{}') as { needs?: object };
+  flat.needs = { ...flat.needs, ...needs };
   await page.addInitScript(
     (entries) => {
       if (window.sessionStorage.getItem('seeded') !== null) return;
       window.sessionStorage.setItem('seeded', '1');
       for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
     },
-    { ...save, 'roomate.profile.v2': JSON.stringify(profile) },
+    {
+      ...save,
+      'roomate.profile.v2': JSON.stringify(profile),
+      'roomate.flat.v1': JSON.stringify(flat),
+    },
   );
   await page.goto('/?debug=1#play');
   await inTheFlat(page);
@@ -162,10 +172,14 @@ async function answerAnybody(page: Page): Promise<void> {
 /** Running, the way anybody crosses his own flat when it is empty of witnesses. */
 async function walk(page: Page, corners: readonly Where[], reach = 0.35): Promise<void> {
   for (const corner of corners) {
-    await answerAnybody(page);
-    await page.keyboard.down('Shift');
-    await walkLeg(page, corner, 24, reach);
-    await page.keyboard.up('Shift');
+    /* A scene that opens on the way stops him: he answers it, and walks on. */
+    for (let go = 0; go < 4; go += 1) {
+      await answerAnybody(page);
+      await page.keyboard.down('Shift');
+      const at = await walkLeg(page, corner, 24, reach);
+      await page.keyboard.up('Shift');
+      if (Math.hypot(at.x - corner.x, at.z - corner.z) < reach) break;
+    }
   }
 }
 
@@ -203,9 +217,14 @@ async function through(page: Page, portalId: string, arrives: string): Promise<v
   });
 }
 
-/** Does one thing from what is around him: the main key's list, and its row. */
-async function doIt(page: Page, tag: string): Promise<void> {
+/**
+ * Does one thing from what is around him: the main key's list, and its row.
+ * On a slow renderer the press can land and still be reported late, so he is
+ * asked first whether it is `done`.
+ */
+async function doIt(page: Page, tag: string, done: () => Promise<boolean>): Promise<void> {
   await expect(async () => {
+    if ((await page.getByTestId('action-running').isVisible()) || (await done())) return;
     await answerAnybody(page);
     await page.getByTestId('action-button').dispatchEvent('contextmenu', {}, { timeout: 5_000 });
     const row = page
@@ -215,7 +234,7 @@ async function doIt(page: Page, tag: string): Promise<void> {
       .first();
     await expect(row).toBeVisible({ timeout: 5_000 });
     await row.click({ timeout: 5_000 });
-  }).toPass({ timeout: 90_000 });
+  }).toPass({ timeout: 180_000 });
 }
 
 async function still(page: Page, info: TestInfo, name: string): Promise<void> {
@@ -314,6 +333,8 @@ test('he shuts the board, and lets himself in at his own door', async ({ page },
   await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId('play-screen')).toBeVisible({ timeout: 60_000 });
+  /* Back from a place brings the phone out again: he puts it away. */
+  await page.getByTestId('phone-close').click();
   await through(page, 'third-home', FLAT);
   await leave(page, info);
   expect(errors).toEqual([]);
@@ -321,10 +342,10 @@ test('he shuts the board, and lets himself in at his own door', async ({ page },
 
 test('he eats, and is less hungry', async ({ page }, info) => {
   const errors = listen(page);
-  await comeBack(page, info);
+  await comeBack(page, info, { hunger: 40 });
   await walk(page, TO_THE_FRIDGE);
   const before = (await life(page)).hunger;
-  await doIt(page, 'Take food');
+  await doIt(page, 'Take food', async () => (await life(page)).hunger > before + 5);
   await expect
     .poll(async () => (await life(page)).hunger, { timeout: 180_000 })
     .toBeGreaterThan(before + 5);
@@ -338,8 +359,7 @@ test('he sleeps, and wakes rested', async ({ page }, info) => {
   await comeBack(page, info);
   await walk(page, TO_BED);
   const before = await life(page);
-  await doIt(page, 'Sleep');
-  await expect(page.getByTestId('action-running')).toBeVisible({ timeout: 90_000 });
+  await doIt(page, 'Sleep', async () => (await life(page)).energy > before.energy + 5);
   await still(page, info, '8-in-bed');
   await expect
     .poll(async () => (await life(page)).energy, { timeout: 400_000 })

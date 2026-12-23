@@ -26,12 +26,18 @@ export function tailRoom(
   const position = geometry.getAttribute('position');
   const index = geometry.index;
   const corners = index === null ? position.count : index.count;
-  /* The tail's own triangles, each corner as its place off the root and its share. */
+  /*
+   * The tail's own triangles, each corner as its place off the root and its
+   * share. Flat, and nothing made for each corner: it is turned up to a dozen
+   * times, and a list for every point of it took longer than the sums.
+   */
+  const corner = (k: number): number => (index === null ? k : index.getX(k));
   const tail: number[] = [];
   for (let k = 0; k + 2 < corners; k += 3) {
-    const three = [k, k + 1, k + 2].map((c) => (index === null ? c : index.getX(c)));
-    if (!three.every((i) => held(i) > 0.5)) continue;
-    for (const i of three) {
+    if (!(held(corner(k)) > 0.5 && held(corner(k + 1)) > 0.5 && held(corner(k + 2)) > 0.5))
+      continue;
+    for (let c = k; c < k + 3; c += 1) {
+      const i = corner(c);
       tail.push(
         position.getX(i) - pivot.x,
         position.getY(i) - pivot.y,
@@ -40,19 +46,24 @@ export function tailRoom(
       );
     }
   }
+  const from = Float64Array.from(tail);
+  const at = new Float64Array(9);
   const volume = (angle: number): number => {
     let sum = 0;
-    const at = (c: number): readonly [number, number, number] => {
-      const [x = 0, y = 0, z = 0, share = 0] = [tail[c], tail[c + 1], tail[c + 2], tail[c + 3]];
-      const [cos, sin] = [Math.cos(angle * share), Math.sin(angle * share)];
-      return [cos * x + sin * z, y, cos * z - sin * x];
-    };
-    for (let c = 0; c < tail.length; c += 12) {
-      const [a, b, d] = [at(c), at(c + 4), at(c + 8)];
-      sum +=
-        a[0] * (b[1] * d[2] - b[2] * d[1]) -
-        a[1] * (b[0] * d[2] - b[2] * d[0]) +
-        a[2] * (b[0] * d[1] - b[1] * d[0]);
+    for (let c = 0; c < from.length; c += 12) {
+      for (let k = 0; k < 3; k += 1) {
+        const o = c + k * 4;
+        const x = from[o] ?? 0;
+        const z = from[o + 2] ?? 0;
+        const turn = angle * (from[o + 3] ?? 0);
+        const cos = Math.cos(turn);
+        const sin = Math.sin(turn);
+        at[k * 3] = cos * x + sin * z;
+        at[k * 3 + 1] = from[o + 1] ?? 0;
+        at[k * 3 + 2] = cos * z - sin * x;
+      }
+      const [ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0, dx = 0, dy = 0, dz = 0] = at;
+      sum += ax * (by * dz - bz * dy) - ay * (bx * dz - bz * dx) + az * (bx * dy - by * dx);
     }
     return sum;
   };

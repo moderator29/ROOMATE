@@ -58,6 +58,14 @@ export const SCENE_BUDGETS: Readonly<Record<DeviceTier, Readonly<Record<SceneKin
   };
 
 /**
+ * What any room may cost on a phone held upright, from where you arrive in
+ * it, shadows and all, at the graphics a new player has. Held by
+ * `pnpm perf:rooms`. The airport stood at 938,000 triangles the day this was
+ * written, for cars and trees nobody in it could see.
+ */
+export const ROOM_BUDGET = { drawCalls: 200, triangles: 300_000 } as const;
+
+/**
  * Which Settings graphics choice stands for each tier when the harness pins
  * one. Until Lane 23's tier switch lands, the setting moves only the pixel
  * ratio, so the three tiers draw the same scene and differ in fill cost.

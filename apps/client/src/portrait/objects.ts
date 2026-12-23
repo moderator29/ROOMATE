@@ -226,7 +226,7 @@ const isGood = (id: string): id is GoodsId => (GOODS_IDS as readonly string[]).i
 
 /** Everything the shops sell that has a picture: the goods, the food and the furniture. */
 const SOLD = CATALOGUE.flatMap(({ id }) =>
-  bakedPictureFor(id) === `/media/goods/${id}.webp` ? [id] : [],
+  bakedPictureFor(id) === `/assets/goods/${id}.webp` ? [id] : [],
 );
 
 /** One of them, as it is sold, its labels inked in the real type. */

@@ -34,6 +34,8 @@ interface Body {
   readonly vx: number;
   readonly vz: number;
   readonly room: number;
+  /** Within the player's sight of it: past that he only goes back to his own line. */
+  readonly near: boolean;
 }
 
 export interface ElbowRoom {
@@ -114,6 +116,7 @@ export function createElbowRoom(ground: Pick<CrowdGround, 'blocks'>): ElbowRoom 
     vx: 0,
     vz: 0,
     room,
+    near: true,
   });
   return {
     step(people, player, fixed, dt) {
@@ -123,11 +126,13 @@ export function createElbowRoom(ground: Pick<CrowdGround, 'blocks'>): ElbowRoom 
       bodies.push(still(player, E.playerM));
       for (const spot of fixed) bodies.push(still(spot, E.apartM));
       people.forEach((person, at) => {
-        if (Math.hypot(person.x - player.x, person.z - player.z) > E.withinM) return;
+        const near = Math.hypot(person.x - player.x, person.z - player.z) <= E.withinM;
         if (holds(person)) {
-          bodies.push(still(person, E.apartM));
+          if (near) bodies.push(still(person, E.apartM));
           return;
         }
+        /* Out past the edge nobody new is moved, but whoever is off his line walks back to it. */
+        if (!near && !asides.has(person.id)) return;
         let aside = asides.get(person.id);
         if (aside === undefined) {
           aside = { x: 0, z: 0, here: true };
@@ -143,13 +148,15 @@ export function createElbowRoom(ground: Pick<CrowdGround, 'blocks'>): ElbowRoom 
           vx: Math.sin(person.facing) * person.speed,
           vz: Math.cos(person.facing) * person.speed,
           room: E.apartM,
+          near,
         });
       });
       for (let round = 0; round < ROUNDS; round += 1)
         bodies.forEach((a, i) => {
           for (let j = i + 1; j < bodies.length; j += 1) {
             const b = bodies[j];
-            if (b !== undefined && (a.aside !== null || b.aside !== null)) part(a, b);
+            if (b === undefined || !a.near || !b.near) continue;
+            if (a.aside !== null || b.aside !== null) part(a, b);
           }
         });
       for (const body of bodies) {
@@ -171,6 +178,7 @@ export function createElbowRoom(ground: Pick<CrowdGround, 'blocks'>): ElbowRoom 
         }
         if (off < E.homeM) {
           aside.x = aside.z = 0;
+          if (!body.near) asides.delete(person.id);
           continue;
         }
         const out = outOfBlocks(ground.blocks, person.x + x, person.z + z);

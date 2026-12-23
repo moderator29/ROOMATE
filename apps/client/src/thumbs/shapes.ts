@@ -58,5 +58,5 @@ export function bakedPictureFor(itemId: string): string | undefined {
   const good = sameGood(itemId);
   const modelled = hasGoodsModel(good) || Object.hasOwn(PRODUCE_PROPS, good);
   if (!modelled && propShapeFor(good) === undefined) return undefined;
-  return `/media/goods/${good}.webp`;
+  return `/assets/goods/${good}.webp`;
 }

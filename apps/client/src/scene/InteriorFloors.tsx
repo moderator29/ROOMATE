@@ -70,7 +70,20 @@ function floorGeometry(
   return geometry;
 }
 
+/** The rooms with their floors run on past the outer walls on the lens's two sides, `by` metres. */
+export function runOn(rooms: readonly InteriorRoomDef[], by: number): readonly InteriorRoomDef[] {
+  const east = Math.max(...rooms.map((room) => room.x[1]));
+  const south = Math.max(...rooms.map((room) => room.z[1]));
+  return rooms.map((room) => ({
+    ...room,
+    x: [room.x[0], room.x[1] === east ? east + by : room.x[1]],
+    z: [room.z[0], room.z[1] === south ? south + by : room.z[1]],
+  }));
+}
+
 export interface InteriorFloorsProps {
+  /** Metres the floors run on past the south and east walls, which the low camera stands beyond. */
+  readonly past?: number;
   readonly rooms: readonly InteriorRoomDef[];
   readonly style: InteriorStyle;
   /**
@@ -84,6 +97,7 @@ export function InteriorFloors({
   rooms,
   style,
   lamplit = false,
+  past = 0,
 }: InteriorFloorsProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
   /* Never disposed here: one picture is kept per renderer, and the raccoons and the furniture wear it too. */
@@ -91,7 +105,7 @@ export function InteriorFloors({
 
   const meshes = useMemo(() => {
     const bySurface = new Map<FloorSurface, InteriorRoomDef[]>();
-    for (const room of rooms) {
+    for (const room of runOn(rooms, past)) {
       const surface = floorSurfaceOf(style, room);
       bySurface.set(surface, [...(bySurface.get(surface) ?? []), room]);
     }
@@ -119,7 +133,7 @@ export function InteriorFloors({
         material,
       };
     });
-  }, [rooms, style, environment, lamplit]);
+  }, [rooms, style, environment, lamplit, past]);
 
   useEffect(
     () => () =>

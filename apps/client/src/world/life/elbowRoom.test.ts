@@ -98,6 +98,16 @@ describe('elbow room on the pavement', () => {
     expect(Math.abs(end[0]?.x ?? 1)).toBeLessThan(0.02);
   });
 
+  /* Past the edge his step aside was thrown away, and he was back on his line in one frame. */
+  it('walks somebody back to their own way who leaves the player’s sight stepped aside', () => {
+    const edge = ELBOW_ROOM.withinM;
+    const player = { x: 0, z: 0 };
+    const pair = [walker('a', 0, edge - 2, 0), walker('b', 0, edge + 1.2, Math.PI)];
+    const { jump, end } = walk(pair, 9, player);
+    expect(jump).toBeLessThan(1.2 + ELBOW_ROOM.stepMps + 0.01);
+    expect(Math.abs(end[0]?.x ?? 1), 'and is on it again').toBeLessThan(0.02);
+  });
+
   it('leaves the far end of the street alone', () => {
     const pair = [person('a', 0, 0), person('b', 0, 0)];
     expect(walk(pair, 1, { x: ELBOW_ROOM.withinM + 1, z: 0 }).end).toEqual(pair);

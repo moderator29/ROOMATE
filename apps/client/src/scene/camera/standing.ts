@@ -4,7 +4,7 @@
  */
 
 import type { InteriorObjectDef } from '@roomate/content';
-import { hangsOnWall, standingOn } from '../props/wallMounts.ts';
+import { fixedAtWall, hangsOnWall, standingOn } from '../props/wallMounts.ts';
 import type { Standing } from './foregroundFade.ts';
 
 const DEG = Math.PI / 180;
@@ -25,6 +25,7 @@ export function standingOf(object: Placed, on?: string): Standing {
     base,
     top: base + object.height,
     hung: hangsOnWall(object),
+    fixed: fixedAtWall(object),
     on,
   };
 }

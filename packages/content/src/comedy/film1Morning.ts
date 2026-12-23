@@ -22,7 +22,7 @@ import { CEILING_FIXTURES } from './film1Set.js';
 const BESIDE_BED: PlanPoint = [5.65, 7.3];
 const BATH_DOOR: PlanPoint = [10.35, 5.6];
 const MIRROR: PlanPoint = [9.95, 7.05];
-const BEHIND_CHAIR: PlanPoint = [6.4, 1.9];
+const BEHIND_CHAIR: PlanPoint = [6.7, 1.78];
 const COUNTER: PlanPoint = [10.85, 2.35];
 const SINK: PlanPoint = [10.95, 1.1];
 const FACING_THIEF: PlanPoint = [9.1, 2.55];
@@ -64,7 +64,7 @@ const NIGHT_OWL: readonly Blocking[] = [
   {
     from: 23.4,
     to: 29.0,
-    path: [BATH_DOOR, [9.0, 5.5], [9.0, 4.5], [7.9, 3.0], [7.9, 1.9], BEHIND_CHAIR],
+    path: [BATH_DOOR, [9.0, 5.5], [9.0, 4.5], [8.55, 3.0], [8.4, 1.72], BEHIND_CHAIR],
     expression: 'neutral',
   },
   {
@@ -85,7 +85,12 @@ const NIGHT_OWL: readonly Blocking[] = [
     expression: 'surprised',
     clip: 'double-take',
   },
-  { from: 47.0, to: 49.6, path: [BEHIND_CHAIR, [8.2, 2.0], FACING_THIEF], expression: 'surprised' },
+  {
+    from: 47.0,
+    to: 49.6,
+    path: [BEHIND_CHAIR, [8.45, 1.72], FACING_THIEF],
+    expression: 'surprised',
+  },
   {
     from: 49.6,
     to: 52.4,

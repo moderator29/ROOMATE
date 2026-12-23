@@ -32,7 +32,11 @@ export interface NavGrid {
   readonly walkable: Uint8Array;
 }
 
-const GRIDS = new Map<string, NavGrid>();
+/*
+ * Each home's floor is worked out once and kept with its furniture: laid out
+ * anew, it has a new list of things in it and gets a floor of its own.
+ */
+const GRIDS = new WeakMap<InteriorDef['objects'], NavGrid>();
 
 /**
  * The grid is sampled at the same radius the collision uses, so a route the
@@ -41,6 +45,15 @@ const GRIDS = new Map<string, NavGrid>();
  * it only moves the failure from the search to the wall.
  */
 export function buildNavGrid(apartment: InteriorDef, cell = apartment.cellSize): NavGrid {
+  const laying = layGrid(apartment, cell);
+  for (;;) {
+    const step = laying.next();
+    if (step.done === true) return step.value;
+  }
+}
+
+/** The same a row at a time, for whoever has a frame to keep. */
+function* layGrid(apartment: InteriorDef, cell: number): Generator<undefined, NavGrid> {
   const cols = Math.ceil(apartment.width / cell);
   const rows = Math.ceil(apartment.depth / cell);
   const obstacles = buildObstacles(apartment);
@@ -51,16 +64,17 @@ export function buildNavGrid(apartment: InteriorDef, cell = apartment.cellSize):
       const z = (row + 0.5) * cell;
       walkable[row * cols + col] = isWalkable(x, z, MOVEMENT.radius, obstacles) ? 1 : 0;
     }
+    yield;
   }
   return { cell, cols, rows, walkable };
 }
 
 /** The grid for this apartment, baked on first use and kept. */
 export function navGridFor(apartment: InteriorDef): NavGrid {
-  const found = GRIDS.get(apartment.id);
+  const found = GRIDS.get(apartment.objects);
   if (found) return found;
   const built = buildNavGrid(apartment);
-  GRIDS.set(apartment.id, built);
+  GRIDS.set(apartment.objects, built);
   return built;
 }
 
@@ -195,25 +209,35 @@ function direction(grid: NavGrid, from: number, to: number): string {
   return `${dcol},${drow}`;
 }
 
-const OBSTACLES = new Map<string, Obstacles>();
+const OBSTACLES = new WeakMap<InteriorDef['objects'], Obstacles>();
 
 function obstaclesFor(apartment: InteriorDef): Obstacles {
-  const found = OBSTACLES.get(apartment.id);
+  const found = OBSTACLES.get(apartment.objects);
   if (found) return found;
   const built = buildObstacles(apartment);
-  OBSTACLES.set(apartment.id, built);
+  OBSTACLES.set(apartment.objects, built);
   return built;
 }
 
 /** The finer grids, baked only for a flat somebody has needed one in. */
-const FINE_GRIDS = new Map<string, NavGrid>();
+const FINE_GRIDS = new WeakMap<InteriorDef['objects'], NavGrid>();
 
 function fineGridFor(apartment: InteriorDef): NavGrid {
-  const found = FINE_GRIDS.get(apartment.id);
+  const found = FINE_GRIDS.get(apartment.objects);
   if (found) return found;
   const built = buildNavGrid(apartment, NAVIGATION.fineCellMetres);
-  FINE_GRIDS.set(apartment.id, built);
+  FINE_GRIDS.set(apartment.objects, built);
   return built;
+}
+
+/**
+ * Lays a home's finer floor ahead of the walk that needs it, a row to a step:
+ * all at once it was the longest frame as the flat's door opened (23 December).
+ */
+export function* layFineGrid(apartment: InteriorDef): Generator<undefined, void> {
+  if (FINE_GRIDS.has(apartment.objects)) return;
+  const grid = yield* layGrid(apartment, NAVIGATION.fineCellMetres);
+  FINE_GRIDS.set(apartment.objects, grid);
 }
 
 /**

@@ -36,9 +36,9 @@ import type { Blocking, DirectedLine, DirectedScene, PlanPoint } from './directe
 const FRIDGE: PlanPoint = [8.6, 1.5];
 const EATING: PlanPoint = [8.65, 1.62];
 const CATCH: PlanPoint = [10.15, 2.3];
-const SLICE: PlanPoint = [7.5, 3.24];
-const TABLE_EAST: PlanPoint = [8.12, 3.2];
-const TABLE_WEST: PlanPoint = [5.92, 3.2];
+const SLICE: PlanPoint = [7.85, 3.16];
+const TABLE_EAST: PlanPoint = [8.47, 3.12];
+const TABLE_WEST: PlanPoint = [6.27, 3.12];
 const BILL_STOP: PlanPoint = [9.25, 2.55];
 const BILL_EATS: PlanPoint = [8.75, 1.62];
 
@@ -144,7 +144,7 @@ const FREELOADER: readonly Blocking[] = [
   {
     from: 29.7,
     to: 31.9,
-    path: [EATING, [8.35, 2.4], TABLE_EAST],
+    path: [EATING, [8.6, 2.4], TABLE_EAST],
     expression: 'hungry',
     sauce: 1,
   },
@@ -263,7 +263,7 @@ const GYM_BRO: readonly Blocking[] = [
   {
     from: 29.7,
     to: 33.6,
-    path: [CATCH, [9.3, 2.6], [9.2, 3.45], [8.05, 4.25], [6.1, 4.4], TABLE_WEST],
+    path: [CATCH, [9.3, 2.6], [9.2, 3.45], [8.4, 4.3], [6.3, 4.4], TABLE_WEST],
     expression: 'hungry',
   },
   { from: 33.6, to: 36.4, at: TABLE_WEST, look: 'freeloader', expression: 'angry' },
@@ -407,7 +407,7 @@ const DRESSING: readonly InteriorObjectDef[] = [
   dressed('bin-kitchen', 'pedal-bin', 'kitchen', 11.6, 4.45, 0.32, 0.32, 0.48, 0),
   // The flat's bin bag, moved off the fridge mark to wait beside the bin.
   dressed('bin-bag-waiting', 'bin-bag', 'kitchen', 11.1, 4.55, 0.45, 0.45, 0.6, 0),
-  dressed('bottle-table', 'bottle', 'living', 6.62, 2.98, 0.09, 0.09, 0.26, 0.75),
+  dressed('bottle-table', 'bottle', 'living', 6.97, 2.9, 0.09, 0.09, 0.26, 0.75),
   dressed('books-coffee', 'books', 'living', 3.95, 2.45, 0.3, 0.22, 0.09, 0.4),
   dressed('laundry-basket', 'basket', 'living', 2.95, 4.35, 0.55, 0.4, 0.42, 0),
   dressed('poster-living', 'picture', 'living', 5.6, 0.05, 0.62, 0.03, 0.84, 1.3),

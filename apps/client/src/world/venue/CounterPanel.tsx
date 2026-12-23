@@ -35,7 +35,7 @@ import { compareVenues, isOpenAt, orderTotalMinor, keeperLine } from '@roomate/w
 import { nextOnAt, whoIsOn, type SimClock } from '@roomate/sim';
 import { Button, Chip, CoinChip, Sheet, tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
-import { ItemThumb } from '../../thumbs/index.ts';
+import { ItemThumb, shelfInOrder } from '../../thumbs/index.ts';
 import { KeeperFace } from './KeeperFace.tsx';
 import styles from './counter.module.css';
 import { OnDutyList } from '../people/OnDutyList.tsx';
@@ -82,7 +82,7 @@ export function CounterPanel({
     shelf !== null && shelves.includes(shelf as CatalogueCategory) ? shelf : (shelves[0] ?? null);
 
   const onShelf = useMemo(
-    () => stock.filter((item) => item.category === shownShelf),
+    () => shelfInOrder(stock.filter((item) => item.category === shownShelf)),
     [stock, shownShelf],
   );
 

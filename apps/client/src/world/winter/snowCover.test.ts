@@ -10,7 +10,7 @@ import {
   type WebGLProgramParametersWithUniforms,
   type WebGLRenderer,
 } from 'three';
-import { coverScene } from './snowCover.ts';
+import { SNOW_SKY, coverScene } from './snowCover.ts';
 
 /** The shader a material asks for once the cover has been put on it. */
 function compiled(material: MeshStandardMaterial): WebGLProgramParametersWithUniforms {
@@ -57,6 +57,15 @@ describe('lying snow on a car', () => {
     expect(compiled(wall).fragmentShader).not.toContain('vRoomateCarSnow');
     compiled(car);
     expect(car.customProgramCacheKey()).not.toBe(wall.customProgramCacheKey());
+  });
+
+  it('takes the light of the sky over the street, not the shine of the paint under it', () => {
+    const shader = compiled(new MeshStandardMaterial({ envMapIntensity: 1.6 }));
+    expect(shader.uniforms.roomateSky).toBe(SNOW_SKY);
+    const [, lit] = shader.fragmentShader.split('#include <lights_fragment_maps>');
+    expect(lit).toMatch(/roomateSky \/ max\( envMapIntensity/);
+    expect(lit).toContain('iblIrradiance *= roomateSkyShare');
+    expect(lit).toContain('material.clearcoat *= 1.0 - roomateSnow');
   });
 
   it('does not touch glass, lamps or trim marked as having none', () => {

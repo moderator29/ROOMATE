@@ -49,7 +49,7 @@ import { Cutaway } from './lighting/Cutaway.tsx';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
-import { Surround, planBounds } from './Surround.tsx';
+import { Landings, Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
@@ -364,11 +364,14 @@ export function HouseScene({
       <PropEnvironment />
       <ModelBoundary name="flat" fade={false}>
         {outside === 'own' ? null : outside === 'winter' ? (
-          <WinterView
-            bounds={planBounds(interior)}
-            windows={interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window')}
-            cityWindows={homeLight?.cityWindows ?? 1}
-          />
+          <>
+            <WinterView
+              bounds={planBounds(interior)}
+              windows={interior.objects.filter((o) => o.kind === 'glazing' || o.kind === 'window')}
+              cityWindows={homeLight?.cityWindows ?? 1}
+            />
+            <Landings interior={interior} />
+          </>
         ) : (
           <Surround interior={interior} hour={lightHour(hour)} override={outsideSetting} />
         )}

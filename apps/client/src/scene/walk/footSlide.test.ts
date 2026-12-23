@@ -21,6 +21,8 @@ const SPEEDS = [0.6, MOVEMENT.walkSpeed / 2, 1.5, MOVEMENT.walkSpeed, MOVEMENT.r
 /** Metres a planted foot may travel in a step, on average, and in the worst step of a walk. */
 const MEAN_M = 0.02;
 const WORST_M = 0.06;
+/** Seconds a foot may be off the floor: one swing, and at a run on a slow phone a missed landing too. */
+const OFF_FLOOR_S = { any: 0.5, slowRun: 1.2 } as const;
 
 const files = new Map<string, GLTF>();
 const fresh = async (id: string): Promise<GLTF> => {
@@ -66,6 +68,37 @@ describe('planted feet stay planted', () => {
       expect(slide.steps, `${id} takes steps at ${speed}`).toBeGreaterThan(6);
       expect(slide.meanM, `${id} at ${speed} m/s, mean`).toBeLessThan(MEAN_M);
       expect(slide.worstM, `${id} at ${speed} m/s, worst step`).toBeLessThan(WORST_M);
+    }
+  });
+
+  /**
+   * And every stride puts them down. A foot that missed one landing was drawn
+   * back to where it had last stood, a stride behind him, and hovered from
+   * then on: more than half the cast limped at a walk (23 December). At 20
+   * frames a second a runner's foot is down for two of them, so there he is
+   * only asked not to lose one for long.
+   */
+  it.each(CHARACTERS.map((c) => c.id))('%s puts each foot down, stride after stride', (id) => {
+    const character = CHARACTERS.find((c) => c.id === id);
+    const gltf = files.get(id);
+    if (character === undefined || gltf === undefined) throw new Error(`no model for ${id}`);
+    for (const hz of [20, 30, 60]) {
+      for (const speed of SPEEDS) {
+        const walker = createWalker(gltf, character);
+        walker.walk(() => heldAt(speed), 1.5, hz);
+        const frames = walker.walk(() => heldAt(speed), 6, hz);
+        for (const foot of [0, 1] as const) {
+          let up = 0;
+          let longest = 0;
+          for (const { planted } of frames) {
+            up = planted[foot] ? 0 : up + 1 / hz;
+            longest = Math.max(longest, up);
+          }
+          const most =
+            hz === 20 && speed === MOVEMENT.runSpeed ? OFF_FLOOR_S.slowRun : OFF_FLOOR_S.any;
+          expect(longest, `${id}'s foot ${foot} at ${speed} m/s, ${hz} fps`).toBeLessThan(most);
+        }
+      }
     }
   });
 

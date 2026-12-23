@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { CHARACTERS, GLASSHOUSE, type CharacterId } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import type * as Drei from '@react-three/drei';
+import { bodyReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
 import type { Motion } from './motion.ts';
 
@@ -98,7 +99,10 @@ describe('the rig, whole', () => {
     extend(THREE as unknown as Parameters<typeof extend>[0]);
     const url = CHARACTERS.find(({ id }) => id === WHO)?.model ?? null;
     if (url === null) throw new Error('he has no model');
-    files.set(url, await loadFile(url));
+    const file = await loadFile(url);
+    /* The rig waits for his skin (`bodyReady.ts`); here it is got ready first. */
+    await bodyReady(file.scene);
+    files.set(url, file);
   }, 60_000);
 
   async function played(motion: Motion, seconds: number): Promise<RootState> {
@@ -114,7 +118,8 @@ describe('the rig, whole', () => {
       store = root.render(
         createElement(CharacterRig, { characterId: WHO, motion: { current: motion } }),
       );
-      await Promise.resolve();
+      /* Long enough for a promise already kept to be read as one. */
+      await new Promise((done) => setTimeout(done, 0));
     });
     const state = (store as ReturnType<typeof root.render> | null)?.getState();
     if (state === undefined) throw new Error('nothing was mounted');

@@ -39,10 +39,10 @@ import {
 } from './shapes.tsx';
 import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
 import { cutWithItsWall } from './wallMounts.ts';
-import { watchForeground, type Standing } from '../camera/foregroundFade.ts';
-import { PIECE_ATTRIBUTE, pieceSlot, setPieceSolid } from '../camera/pieceTable.ts';
+import { PIECE_ATTRIBUTE, pieceSlot } from '../camera/pieceTable.ts';
 import { carriedBy, standingOf } from '../camera/standing.ts';
 import { BUILDERS } from './registry.ts';
+import { useWaiting, type BuiltPiece } from './waitsForItsTable.ts';
 import { shelvingParts } from './goodsShelving.ts';
 import { GoodsComing } from './GoodsComing.tsx';
 import { LateGoods } from './LateGoods.tsx';
@@ -187,10 +187,15 @@ export interface SceneryProps {
   readonly still?: boolean;
   /**
    * Every surface that has substance casts, walls and ceilings included: a
-   * home on the home kit is lit through its windows and nowhere else. It
-   * lays its own feathered shades (`home/ObjectShades.tsx`), so none here.
+   * home on the home kit is lit through its windows and nowhere else.
    */
   readonly closed?: boolean;
+  /**
+   * The place lays its own feathered shades (`home/ObjectShades.tsx`), so none
+   * here: this one is a plain square in one unlit colour, and by lamplight it
+   * lay on the boards paler than they are.
+   */
+  readonly shaded?: boolean;
   /** Casts nothing: scenery beyond a window whose shade would never be seen, only drawn. */
   readonly lightless?: boolean;
   /**
@@ -217,6 +222,7 @@ export function Scenery({
   swap = NO_SWAP,
   still = false,
   closed = false,
+  shaded = closed,
   lightless = false,
   plain = false,
 }: SceneryProps): React.JSX.Element {
@@ -235,12 +241,12 @@ export function Scenery({
     const byObject = new Map<string, MovingObject>();
     const under = carriedBy(objects);
     /* The merged pieces, for the camera to clear whole when they stand in its way. */
-    const pieces: { readonly slot: number; readonly thing: Standing }[] = [];
+    const pieces: BuiltPiece[] = [];
     const real: Modelled[] = [];
 
     for (const object of objects) {
       const world = objectMatrix(object);
-      const shadow = closed ? null : contactShadow(object);
+      const shadow = shaded ? null : contactShadow(object);
       if (isGoodsKind(object.kind)) {
         /* The shop's goods come after (`LateGoods`): their shelves and the shade under them are here. */
         const bare = isGoodsBay(object.kind) ? shelvingParts() : [];
@@ -315,22 +321,13 @@ export function Scenery({
       modelled: real,
       standing: pieces,
     };
-  }, [objects, plain, structure, swap, walls, closed]);
+  }, [objects, plain, structure, swap, walls, shaded]);
 
+  const waiting = useWaiting();
   useEffect(() => {
-    const stops = standing.map(({ slot, thing }) =>
-      watchForeground(
-        thing,
-        (opacity) => {
-          setPieceSolid(slot, opacity);
-        },
-        false,
-      ),
-    );
-    return () => {
-      for (const stop of stops) stop();
-    };
-  }, [standing]);
+    const late = modelled.filter(({ object }) => arrivesLate(object));
+    return waiting.stand(standing, new Set(late.map(({ object }) => object.id)));
+  }, [waiting, standing, modelled]);
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);

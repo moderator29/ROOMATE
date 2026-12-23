@@ -52,8 +52,11 @@ describe('what has art', () => {
     }
     expect(sellableWithoutArt('flat-cap')).toBe(false);
     expect(onSale('flat-cap')).toBe(false);
-    expect(sellableWithoutArt('tool-box')).toBe(false);
-    expect(onSale('tool-box')).toBe(false);
+    expect(sellableWithoutArt('telescope-small')).toBe(false);
+    expect(onSale('telescope-small')).toBe(false);
+    /* The shops' own goods; and not a cushion that would stand at home as a stool. */
+    expect(onSale('claw-hammer')).toBe(true);
+    expect(onSale('floor-cushion')).toBe(false);
     expect(onSale('laundry-basket')).toBe(true);
     /* The right thing, drawn too plainly to charge for (22 December). */
     expect(onSale('desk-lamp')).toBe(false);

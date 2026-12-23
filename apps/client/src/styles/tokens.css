@@ -583,12 +583,14 @@ html[data-motion='reduced'] {
     /*
      * The action arc (`hud/hud.module.css`): one large key in the corner and
      * three smaller ones round it, all within a thumb's swing of the corner.
-     * `--arc-r` is centre to centre; `--arc-d` is that at 45 degrees.
+     * `--arc-r` is centre to centre, straight up and straight across.
+     * `--arc-d` is the corner key's, along each side: half of both keys and
+     * 8px, so no two boxes share a pixel.
      */
     --bar-key: 48px;
     --arc-main: 80px;
     --arc-r: 76px;
-    --arc-d: 58px;
+    --arc-d: calc((var(--arc-main) + var(--bar-key)) / 2 + var(--s-2));
     --arc-c: calc(var(--s-4) + var(--arc-main) / 2);
   }
 }

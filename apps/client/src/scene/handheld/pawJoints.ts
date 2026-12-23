@@ -197,6 +197,69 @@ function shapeOf(skin: PawSkin): PawShape {
 
 const jointed = new WeakMap<BufferGeometry, BufferGeometry>();
 
+/** A paw, by its joint's place in the skeleton. */
+interface Paw {
+  readonly at: number;
+  readonly shape: PawShape;
+}
+
+/** Each body's paws, read off its skin once: every raccoon of that model has the same. */
+const pawsOf = new WeakMap<BufferGeometry, readonly Paw[]>();
+
+function readPaws(mesh: SkinnedMesh): readonly Paw[] {
+  const known = pawsOf.get(mesh.geometry);
+  if (known !== undefined) return known;
+  const paws = (['Left', 'Right'] as const).flatMap((side) => {
+    const at = mesh.skeleton.bones.findIndex(
+      (bone) => bone.name.replace(':', '') === `mixamorig${side}Hand`,
+    );
+    const skin = at < 0 ? null : skinOf(mesh, at);
+    return skin === null ? [] : [{ at, shape: shapeOf(skin) }];
+  });
+  pawsOf.set(mesh.geometry, paws);
+  return paws;
+}
+
+/** Points handed over in one go: a few milliseconds of a slow phone's time. */
+const AT_ONCE = 1500;
+
+/**
+ * The slow half of `jointMesh`, a job at a time, on a body nobody wears yet:
+ * its paws are read and its skin handed over, and every raccoon of that model
+ * finds it done. `mesh` itself is not touched.
+ */
+export function* readyToJoint(mesh: SkinnedMesh): Generator<undefined, void> {
+  const { geometry, skeleton } = mesh;
+  if (jointed.has(geometry) || !hasPaws(mesh)) return;
+  const paws = readPaws(mesh);
+  yield;
+  if (paws.length === 0) return;
+  const work = handedOver(mesh, paws, skeleton.bones.length);
+  for (;;) {
+    const { done, value } = work.next();
+    if (done === true) {
+      if (!jointed.has(geometry)) keepJointed(geometry, value);
+      return;
+    }
+    yield;
+  }
+}
+
+function keepJointed(from: BufferGeometry, geometry: BufferGeometry): BufferGeometry {
+  jointed.set(from, geometry);
+  jointed.set(geometry, geometry);
+  return geometry;
+}
+
+function hasPaws(mesh: SkinnedMesh): boolean {
+  return (
+    mesh.geometry.hasAttribute('skinWeight') &&
+    mesh.geometry.getIndex() !== null &&
+    mesh.skeleton.bones.every((bone) => handNameOf(bone.name) === bone.name) &&
+    bindPlace(mesh, /Hips$/) !== null
+  );
+}
+
 /**
  * Gives every paw under `root` its fingers. `root` must be one raccoon's own
  * copy (`SkeletonUtils.clone`), in its bind pose or any other: the joints
@@ -205,30 +268,21 @@ const jointed = new WeakMap<BufferGeometry, BufferGeometry>();
 export function jointPaws(root: Object3D): void {
   root.traverse((node) => {
     if (!(node instanceof SkinnedMesh)) return;
-    const mesh = node as SkinnedMesh;
-    if (!mesh.geometry.hasAttribute('skinWeight') || mesh.geometry.getIndex() === null) return;
-    if (mesh.skeleton.bones.some((bone) => handNameOf(bone.name) !== bone.name)) return;
-    if (bindPlace(mesh, /Hips$/) === null) return;
-    jointMesh(mesh);
+    if (hasPaws(node as SkinnedMesh)) jointMesh(node as SkinnedMesh);
   });
 }
 
 /** Gives one mesh the finger joints: the hand's own, if another mesh already has them, or new ones. */
 export function jointMesh(mesh: SkinnedMesh): void {
   const { skeleton } = mesh;
-  const paws = (['Left', 'Right'] as const).flatMap((side) => {
-    const at = skeleton.bones.findIndex(
-      (bone) => bone.name.replace(':', '') === `mixamorig${side}Hand`,
-    );
-    const bone = skeleton.bones[at];
-    const skin = bone === undefined ? null : skinOf(mesh, at);
-    return bone === undefined || skin === null ? [] : [{ at, bone, shape: shapeOf(skin) }];
-  });
+  const paws = readPaws(mesh);
   if (paws.length === 0) return;
   const first = skeleton.bones.length;
   const bones: Bone[] = [];
   const inverses: Matrix4[] = [];
-  for (const { at, bone, shape } of paws) {
+  for (const { at, shape } of paws) {
+    const bone = skeleton.bones[at];
+    if (bone === undefined) continue;
     const hand = skeleton.boneInverses[at] ?? new Matrix4();
     const middle = bone.children.find((child) => child.name === jointName(bone.name, 'Knuckle'));
     PAW_PARTS.forEach((part) => {
@@ -254,13 +308,9 @@ export function jointMesh(mesh: SkinnedMesh): void {
       inverses.push(new Matrix4().makeTranslation(-place.x, -place.y, -place.z).multiply(hand));
     });
   }
-  let geometry = jointed.get(mesh.geometry);
-  if (geometry === undefined) {
-    geometry = handedOver(mesh, paws, first);
-    jointed.set(mesh.geometry, geometry);
-    jointed.set(geometry, geometry);
-  }
-  mesh.geometry = geometry;
+  mesh.geometry =
+    jointed.get(mesh.geometry) ??
+    keepJointed(mesh.geometry, inOneGo(handedOver(mesh, paws, first)));
   /* New lists, never pushed onto: a cloned skeleton shares its inverses with every other clone. */
   skeleton.bones = [...skeleton.bones, ...bones];
   skeleton.boneInverses = [...skeleton.boneInverses, ...inverses];
@@ -276,7 +326,7 @@ export function jointMesh(mesh: SkinnedMesh): void {
  */
 function strays(
   mesh: SkinnedMesh,
-  paws: readonly { readonly at: number; readonly shape: PawShape }[],
+  paws: readonly Paw[],
   vertex: number,
 ): { readonly joint: number; readonly hand: number; readonly weight: number }[] {
   const joints = mesh.geometry.getAttribute('skinIndex');
@@ -300,12 +350,19 @@ function strays(
     .map((h) => ({ joint: h.joint, hand: own.at, weight: h.weight * (k + f + t) }));
 }
 
+function inOneGo<T>(work: Generator<undefined, T>): T {
+  for (;;) {
+    const step = work.next();
+    if (step.done === true) return step.value;
+  }
+}
+
 /** The same geometry, sharing everything but its weights, with the hand's share split among its fingers. */
-function handedOver(
+function* handedOver(
   mesh: SkinnedMesh,
-  paws: readonly { readonly at: number; readonly shape: PawShape }[],
+  paws: readonly Paw[],
   first: number,
-): BufferGeometry {
+): Generator<undefined, BufferGeometry> {
   const from = mesh.geometry;
   const geometry = new (from.constructor as new () => BufferGeometry)();
   geometry.setIndex(from.getIndex());
@@ -324,6 +381,7 @@ function handedOver(
   const weights = new BufferAttribute(new Float32Array(position.count * 4), 4);
   const point = new Vector3();
   for (let i = 0; i < position.count; i += 1) {
+    if (i % AT_ONCE === AT_ONCE - 1) yield;
     const slots: { joint: number; weight: number }[] = [];
     const give = (joint: number, weight: number): void => {
       if (weight <= 1e-4) return;

@@ -32,6 +32,7 @@ import { useNetStore } from '../../net/store.ts';
 import { useChatStore, type ChatBubble } from './chatStore.ts';
 import { nameOf, voiceLabel } from './names.ts';
 import styles from './chat.module.css';
+import { screenSize } from '../../overlay/measured.ts';
 
 /**
  * How far above a raccoon's feet the bubble's tail lands, in metres: just
@@ -65,8 +66,7 @@ export function NetSpeechLayer({ selfAt }: NetSpeechLayerProps): React.JSX.Eleme
     let frame = 0;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = screenSize();
       const safe = safeSides();
       const inset: AnchorInset = {
         left: safe.left + MARGIN,

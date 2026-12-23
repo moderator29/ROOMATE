@@ -112,3 +112,23 @@ export function Surround({
     </>
   );
 }
+
+/** Only the landings behind the front doors, for a home whose windows look out on something else. */
+export function Landings({
+  interior,
+}: {
+  readonly interior: InteriorDef;
+}): React.JSX.Element | null {
+  const structure = useMemo(
+    () => placeParts(doorsOut(interior, planBounds(interior)).flatMap(landingParts), new Matrix4()),
+    [interior],
+  );
+  if (structure.length === 0) return null;
+  return (
+    <Scenery
+      objects={NOTHING_OF_ITS_OWN}
+      structure={structure}
+      lightless={interior.shell !== undefined}
+    />
+  );
+}

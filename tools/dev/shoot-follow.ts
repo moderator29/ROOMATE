@@ -73,6 +73,7 @@ interface Perf {
   readonly facing: number;
   readonly cameraYaw: number;
   readonly cameraArm: number;
+  readonly cameraAt: { x: number; y: number; z: number };
   readonly raccoonsArriving: number;
   readonly playerBox: { left: number; top: number; right: number; bottom: number };
 }
@@ -123,10 +124,19 @@ await page.waitForTimeout(Number(process.env['FOLLOW_SETTLE'] ?? 1500));
 
 const read = (): Promise<Perf> =>
   page.evaluate(() => {
-    const { x, z, facing, cameraYaw, cameraArm, raccoonsArriving, playerBox } = (
+    const { x, z, facing, cameraYaw, cameraArm, cameraAt, raccoonsArriving, playerBox } = (
       window as unknown as Host
     ).__roomatePerf;
-    return { x, z, facing, cameraYaw, cameraArm, raccoonsArriving, playerBox: { ...playerBox } };
+    return {
+      x,
+      z,
+      facing,
+      cameraYaw,
+      cameraArm,
+      cameraAt: { ...cameraAt },
+      raccoonsArriving,
+      playerBox: { ...playerBox },
+    };
   });
 const step = (frames: number): Promise<void> =>
   page.evaluate((n) => (window as unknown as Host).__roomateStep?.(n, 1 / 60), frames);
@@ -134,6 +144,8 @@ const step = (frames: number): Promise<void> =>
 const [x0 = 0, z0 = 0, facing0 = 0] = asked[0] ?? [];
 const kept: Record<string, unknown>[] = [];
 let shot = 0;
+/** Him and the lens every fifteenth of a second, between the pictures too. */
+const trace: string[] = [];
 const picture = async (): Promise<void> => {
   const now = await read();
   await page.screenshot({
@@ -185,6 +197,9 @@ for (const leg of legs) {
       console.log(`stuck at ${now.x.toFixed(2)},${now.z.toFixed(2)}`);
       break;
     }
+    trace.push(
+      `${String(shot)} ${[now.x, now.z, now.cameraAt.x, now.cameraAt.z, now.cameraAt.y, now.cameraArm].map((n) => n.toFixed(2)).join(' ')}`,
+    );
     const to = aheadOn(leg, now, LOOK_AHEAD);
     const wanted = (Math.atan2(to.x - now.x, to.z - now.z) * 180) / Math.PI;
     /*
@@ -211,6 +226,9 @@ for (const leg of legs) {
     if (ticks % every === 0) await picture();
   }
 }
-writeFileSync(join(dir, 'log.json'), JSON.stringify({ kept, errors }, null, 1));
-console.log(`${name}: ${String(shot)} pictures, ${String(errors.length)} errors`, errors.slice(0, 3));
+writeFileSync(join(dir, 'log.json'), JSON.stringify({ kept, trace, errors }, null, 1));
+console.log(
+  `${name}: ${String(shot)} pictures, ${String(errors.length)} errors`,
+  errors.slice(0, 3),
+);
 await browser.close();

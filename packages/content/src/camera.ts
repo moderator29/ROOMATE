@@ -852,10 +852,12 @@ export const CAMERA_FOLLOW = {
   outAfterMs: 500,
   outMs: 650,
   /** Held right in it does not wait like that: the moment there is room it goes back. */
-  outTight: { afterMs: 60, outMs: 300 },
+  outTight: { afterMs: 0, outMs: 160 },
   /** It is never anywhere at once: how long it takes to a new place, in milliseconds, and the fastest it moves against him, in metres a second. */
   glideMs: 60,
   fastest: 8,
+  /** Lost behind a corner for this long, with no way round, it cuts to where it belongs. Milliseconds. */
+  blindMs: 200,
 
   /**
    * Held in close it does not climb: it stays behind his shoulder and looks
@@ -900,6 +902,8 @@ export const CAMERA_FOLLOW = {
     spare: 0.25,
     /** Walking at the lens with less than this behind it, it steps aside for him instead. */
     asideUnder: 1.5,
+    /** Standing still, it moves only when it has less room than this. */
+    standsWith: 1.1,
     trail: 3.6,
     across: 100,
     openWithin: 120,
@@ -1141,8 +1145,8 @@ export const CAMERA_SPEAKER = {
   armScales: [1, 1.2, 1.45],
   /** A step back counts as this many degrees of turning. */
   stepBackDegrees: 20,
-  /** How far the aim may leave him for the speaker, as a share of the way between them. */
-  aimShares: [0, 0.25, 0.5],
+  /** How far the aim may leave him for the speaker, as a share of the way between them: he is the middle of the picture. */
+  aimShares: [0],
   /** And each of those steps counts as this many degrees: he is the middle of the picture until he cannot be. */
   stepAsideDegrees: 25,
   /** How long the turn takes to settle, in milliseconds. */

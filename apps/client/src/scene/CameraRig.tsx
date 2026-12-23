@@ -485,8 +485,6 @@ export function CameraRig({
   const speaker = useRef<SpeakerWatch>(newWatch());
   const speakerYaw = useRef<Turning>({ at: 0, speed: 0 });
   const speakerArm = useRef<Turning>({ at: 1, speed: 0 });
-  /** And how far the aim has moved towards them, in metres. */
-  const speakerAim = useRef({ x: { at: 0, speed: 0 }, z: { at: 0, speed: 0 } });
   /** The arm with nobody speaking, and the longest the ceiling allows, along the floor. */
   const speakerReach = useRef({ arm: 1, longest: 1 });
   /** The body's write count last frame, and the point watched this frame (reused). */
@@ -789,9 +787,9 @@ export function CameraRig({
       const bearing = (easedYaw.current * Math.PI) / 180;
       const aside = sideShift * (stickSide === 'right' ? -1 : 1) + lead.current.at;
       wantedPoint.current.set(
-        t[0] + Math.cos(bearing) * aside + speakerAim.current.x.at,
+        t[0] + Math.cos(bearing) * aside,
         t[1] + aimLift,
-        t[2] - Math.sin(bearing) * aside + speakerAim.current.z.at,
+        t[2] - Math.sin(bearing) * aside,
       );
     } else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
     const room =
@@ -925,8 +923,6 @@ export function CameraRig({
           speakerYaw.current = { at: 0, speed: 0 };
         } else easeTo(speakerYaw.current, wanted.turn, settle, delta);
         easeTo(speakerArm.current, wanted.arm, settle, delta);
-        easeTo(speakerAim.current.x, (speaking.x - t[0]) * wanted.aim, settle, delta);
-        easeTo(speakerAim.current.z, (speaking.z - t[2]) * wanted.aim, settle, delta);
       }
       pitch = Math.min(Math.max(pitch + turned.tilt, 4), 88);
     }
@@ -1047,11 +1043,10 @@ export function CameraRig({
     }
     if (follows && solid !== undefined && shot === null) {
       const { eye, look: at } = inside.lens;
-      const { x, z } = speakerAim.current;
       desired.current.copy(look.current).add(offset);
       camera.position.set(eye.x, eye.y, eye.z);
       camera.position.lerpVectors(desired.current, camera.position, lowShare);
-      held.set(at.x + x.at, at.y, at.z + z.at);
+      held.set(at.x, at.y, at.z);
       camera.lookAt(held.lerpVectors(look.current, held, lowShare));
     } else camera.lookAt(look.current);
     if (!manual && 'isPerspectiveCamera' in camera) {
@@ -1086,6 +1081,9 @@ export function CameraRig({
     if (debugEnabled()) {
       perfStats.worldStage = useWorldLoad.getState().stage;
       perfStats.cameraPitch = pitch;
+      perfStats.cameraAt.x = camera.position.x;
+      perfStats.cameraAt.y = camera.position.y;
+      perfStats.cameraAt.z = camera.position.z;
       perfStats.cameraFov = fov;
       camera.updateMatrixWorld();
       measureBox(camera, t[0], t[2], size.width, size.height, perfStats.playerBox);

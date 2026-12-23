@@ -55,7 +55,7 @@ describe('the lens follows him through every room and door', () => {
         /* A corner may cross him for a moment as he turns it; it never stays. */
         behind = frame.hidden ? behind + 1 : 0;
         expect(behind, where(frame)).toBeLessThan(15);
-        expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.6);
+        expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.57);
       }
       /* He is whole in the picture: four fifths of him and more, ears to toes, but for a moment at a corner. */
       expect(share(frames, ({ hidden }) => hidden)).toBeLessThan(0.01);

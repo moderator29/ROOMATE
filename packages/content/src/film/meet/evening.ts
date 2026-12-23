@@ -103,6 +103,7 @@ export const HOME_WITH_IT = shot('home', {
 /** 15. Through his own front door, onto a room that is already laughing. */
 export const ALREADY_LAUGHING = shot('laughing', {
   light: 'evening',
+  ceiling: true,
   scene: {
     seconds: L + 4.8,
     hour: 23,

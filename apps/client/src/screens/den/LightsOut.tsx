@@ -16,6 +16,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useThumb } from '../../input/thumb.ts';
 import { useInputHold } from '../../input/useInputHold.ts';
 import {
   Brush,
@@ -127,9 +128,10 @@ export function LightsOut(): React.JSX.Element | null {
     setWrap(wrapFor(newest, useProfile.getState(), earned, levelled));
   }, [newest, lastShown]);
 
-  /* The card covers the flat: nobody walks under it. */
-  useInputHold(wrap !== null && showCard && pending === null);
-  if (wrap === null || !showCard || pending !== null) return null;
+  /* The card covers the flat: nobody walks under it, and it stops nobody in mid-step. */
+  const walking = useThumb((s) => s.walking);
+  useInputHold(wrap !== null && showCard && pending === null && !walking);
+  if (wrap === null || !showCard || pending !== null || walking) return null;
 
   const dismiss = (): void => {
     setWrap(null);

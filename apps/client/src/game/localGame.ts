@@ -202,6 +202,7 @@ import {
   stepHome,
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
+import { useThumb } from '../input/thumb.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { staged, useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
@@ -239,6 +240,7 @@ import {
   soloScene,
   tickSolo,
   tickSoloAway,
+  timeFromNow,
   type SoloComedy,
   type SoloFlat,
   type SoloShop,
@@ -1066,9 +1068,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     else say(def.coming, nowMs, 'local', 'think');
   }
 
-  /** Opens it, in the first quiet moment, or after an hour of never having one. */
+  /** Opens it, in the first quiet moment, or after an hour of never having one. Never mid-step. */
   function answerCaller(): void {
     if (caller === null || state.confrontationId !== null || hasHim()) return;
+    if (useThumb.getState().walking) return;
     if (leftAlone() && simMinute() - caller.since < CALLER_WAITS_MINUTES) return;
     const { def } = caller;
     caller = null;
@@ -1888,7 +1891,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const back = store.soloAway ? askAgain(last, state.clock) : { solo: last, setup: null };
     useComedy.setState({ soloAway: false });
     if (back.setup !== null) store.receive(back.setup);
-    const before = startDueShowcase(back.solo);
+    /* His thumb is on the stick, so the card has not opened: the time to answer it has not begun. */
+    const unseen = useThumb.getState().walking && useComedyView.getState().choice !== null;
+    const before = startDueShowcase(unseen ? timeFromNow(back.solo, state.clock) : back.solo);
     const ran = tickSolo(before, soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
@@ -2142,7 +2147,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const step = stepChoiceHold(
       choiceHold,
       inTheFlat() && !comedy.soloAway && (comedy.soloFlat?.desk.director.running ?? null) !== null,
-      useComedyView.getState().choice !== null,
+      /* Asked, and on the screen: a card waiting for his thumb has not opened yet. */
+      useComedyView.getState().choice !== null && !useThumb.getState().walking,
       nowMs,
       COMEDY_TUNING.choiceReadSeconds * 1000,
     );

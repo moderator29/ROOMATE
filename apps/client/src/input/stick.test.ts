@@ -177,6 +177,46 @@ describe('a stick that follows the thumb', () => {
   });
 });
 
+describe('a thumb that stays down under a card', () => {
+  it('pushes nothing while the card is up, and the same as before when it goes', () => {
+    const stick = pushed(R, 0);
+    const before = stick.vector;
+    expect(stick.setAside()).toBe(true);
+    expect(stick.held).toBe(false);
+    expect(stick.vector).toBe(STICK_REST);
+    expect(stick.takeUp()).toBe(true);
+    expect(stick.held).toBe(true);
+    expect(stick.vector).toEqual(before);
+  });
+
+  it('is found where it has moved to meanwhile', () => {
+    const stick = pushed(R, 0);
+    stick.setAside();
+    stick.move(thumb.id, thumb.x, thumb.y + R);
+    expect(stick.vector).toBe(STICK_REST);
+    stick.takeUp();
+    expect(stick.vector.z).toBeGreaterThan(0.9);
+  });
+
+  it('is not remembered once it has lifted, or once the page was left', () => {
+    const lifted = pushed(R, 0);
+    lifted.setAside();
+    lifted.release(thumb.id);
+    expect(lifted.takeUp()).toBe(false);
+    const left = pushed(R, 0);
+    left.setAside();
+    left.reset();
+    expect(left.takeUp()).toBe(false);
+  });
+
+  it('is remembered through a second card', () => {
+    const stick = pushed(R, 0);
+    stick.setAside();
+    stick.setAside();
+    expect(stick.takeUp()).toBe(true);
+  });
+});
+
 describe('a stick near the edge of the glass', () => {
   function atEdge(room: number): StickMachine {
     const stick = new StickMachine();

@@ -192,7 +192,8 @@ export function gateScreen(gate: string, now: number, mine: string | null = null
     gate,
     flight: row.label,
     to: row.toName,
-    time: clockLabel(row.status === 'delayed' ? row.expectedAt : row.scheduledAt),
+    /* When it goes, late or not, and still once it boards: the time on the passes in his queue. */
+    time: clockLabel(row.expectedAt),
     status: DEPARTURE_TEXT[row.status],
     tone: DEPARTURE_TONE[row.status],
     mine: row.flightId === mine,

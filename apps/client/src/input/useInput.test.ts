@@ -47,16 +47,16 @@ describe('a stick push in world space', () => {
   });
 });
 
-describe('a held direction and the camera', () => {
+describe.each(['stick', 'gamepad', 'keys'] as const)('a direction held on the %s', (device) => {
   it('keeps walking the same way in the world while the camera turns by itself', () => {
     let yaw = 45;
     const basis = new HeldBasis(
       () => yaw,
       () => 0,
     );
-    const first = basis.worldOf(0, -1, false);
+    const first = basis.worldOf(0, -1, false, device);
     yaw = 135;
-    const later = basis.worldOf(0, -1, false);
+    const later = basis.worldOf(0, -1, false, device);
     expect(later.x).toBeCloseTo(first.x, 6);
     expect(later.z).toBeCloseTo(first.z, 6);
   });
@@ -68,10 +68,10 @@ describe('a held direction and the camera', () => {
       () => yaw,
       () => turned,
     );
-    basis.worldOf(0, -1, false);
+    basis.worldOf(0, -1, false, device);
     yaw = 75;
     turned = 30;
-    const later = basis.worldOf(0, -1, false);
+    const later = basis.worldOf(0, -1, false, device);
     const wanted = toWorldAt(0, -1, 75);
     expect(later.x).toBeCloseTo(wanted.x, 6);
     expect(later.z).toBeCloseTo(wanted.z, 6);
@@ -83,15 +83,37 @@ describe('a held direction and the camera', () => {
       () => yaw,
       () => 0,
     );
-    basis.worldOf(0, -1, false);
-    expect(basis.worldOf(0, 0, false)).toEqual({ x: 0, z: 0, run: false });
+    basis.worldOf(0, -1, false, device);
+    expect(basis.worldOf(0, 0, false, device)).toEqual({ x: 0, z: 0, run: false });
     yaw = 135;
-    const again = basis.worldOf(0, -1, false);
+    const again = basis.worldOf(0, -1, false, device);
     const wanted = toWorldAt(0, -1, 135);
     expect(again.x).toBeCloseTo(wanted.x, 6);
     expect(again.z).toBeCloseTo(wanted.z, 6);
   });
 });
+
+describe.each(['gamepad', 'keys'] as const)(
+  'a direction held on the %s, which has no tremble',
+  (device) => {
+    it('is read again at a clear swing alone, however long it is held aside', () => {
+      let camera = 0;
+      const basis = new HeldBasis(
+        () => camera,
+        () => 0,
+      );
+      const push = (degrees: number) => {
+        const angle = (degrees * Math.PI) / 180;
+        const walk = basis.worldOf(Math.sin(angle), Math.cos(angle), false, device, 1 / 60);
+        return (Math.atan2(walk.x, walk.z) * 180) / Math.PI;
+      };
+      expect(push(0)).toBeCloseTo(0, 6);
+      camera = 50;
+      for (let frame = 0; frame < 120; frame += 1) expect(push(30)).toBeCloseTo(30, 6);
+      expect(push(40)).toBeCloseTo(90, 6);
+    });
+  },
+);
 
 describe('one control drives at a time', () => {
   const REST = { x: 0, z: 0, run: false };

@@ -414,8 +414,8 @@ export function FlatGame({
    */
   const driver = useMemo<InputSource>(
     () => ({
-      read: () => {
-        const own = input.read();
+      read: (seconds) => {
+        const own = input.read(seconds);
         const held =
           /* The night showcase is a scene: nobody walks out of it. */
           useShowcase.getState().run !== null ||

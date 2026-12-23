@@ -350,7 +350,6 @@ export function StreetScene({
   const driven = useRef<DrawnVehicle | null>(null);
   /* What the fleet is told is being driven: nothing, when a model draws it. */
   const fleetDriven = useMemo(() => fleetOnly(driven), []);
-  const braking = useDriving((s) => s.braking);
   const ride = useRef<Ride | null>(null);
   const stopped = useRef(true);
   const setNearby = useDriving((s) => s.setNearby);
@@ -654,7 +653,6 @@ export function StreetScene({
           parked={owned.models}
           riding={riding}
           drivenRef={driven}
-          braking={braking}
           sky={paintSkyAt(sky.hour)}
         />
         {/*
@@ -732,6 +730,8 @@ export function StreetScene({
             vehicle={riding}
             input={input}
             obstacles={MARKET_ROW_OBSTACLES}
+            ways={MARKET_ROW_WAYS}
+            night={sky.night > 0.5}
             drivenRef={driven}
             rideRef={ride}
             focusRef={focusRef}

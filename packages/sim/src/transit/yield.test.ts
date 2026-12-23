@@ -19,6 +19,7 @@ import {
 import {
   NOT_WAITING,
   corridorGap,
+  vehicleGap,
   corridorReach,
   speedForGap,
   stepYieldWait,
@@ -307,5 +308,21 @@ describe('walking into a vehicle', () => {
   it('never traps one the van came on to the road over', () => {
     const walls = withVehicles({ boxes: [], arena }, [box], 0, 0, MOVEMENT.radius, 3);
     expect(walls.boxes).toHaveLength(0);
+  });
+});
+
+describe('a car in front of the car he drives', () => {
+  const me = { x: 0, z: 0, facing: 0, length: 4, width: 1.8, speedMps: 3 };
+  const at = (x: number, z: number) => ({ minX: x - 1, maxX: x + 1, minZ: z - 2, maxZ: z + 2 });
+
+  it('is as far off as its bumper is from his', () => {
+    expect(vehicleGap(me, [at(0, 7)])).toBeCloseTo(3);
+    expect(vehicleGap({ ...me, facing: Math.PI / 2 }, [at(7, 0)])).toBeCloseTo(4);
+    expect(vehicleGap({ ...me, speedMps: -1 }, [at(0, -7)])).toBeCloseTo(3);
+    expect(vehicleGap(me, [at(0, 3.5)])).toBe(0);
+  });
+
+  it('is not in the way beside him, behind him or in the next lane', () => {
+    expect(vehicleGap(me, [at(2, 0.5), at(0, -7), at(3, 6)])).toBe(Number.POSITIVE_INFINITY);
   });
 });

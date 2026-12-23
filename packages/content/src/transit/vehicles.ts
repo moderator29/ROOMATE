@@ -585,6 +585,8 @@ export const DRIVING = {
    * lets it squeeze down the Row without snagging on a kerbstone.
    */
   bumpRadiusFrac: 0.82,
+  /** How near the car in front a drive may stop, metres: near enough to park nose to tail. */
+  carGapM: 0.6,
 } as const;
 
 /**

@@ -17,6 +17,7 @@
 import {
   HERO_CAR,
   HERO_DRIVER_FORWARD_M,
+  HERO_DRIVER_RAISE_M,
   HERO_DOORS,
   HERO_SEATS,
   carSeatRow,
@@ -72,7 +73,7 @@ export function seatRest(seat: HeroSeat): RestFrame {
   return {
     origin: {
       x: s.x * f,
-      y: HERO_CAR.floorY * f,
+      y: HERO_CAR.floorY * f + (seat === 'driver' ? HERO_DRIVER_RAISE_M : 0),
       z: s.z * f + 0.04 + (seat === 'driver' ? HERO_DRIVER_FORWARD_M : 0),
     },
     head: { x: s.x * f, z: s.z * f },
@@ -424,6 +425,8 @@ export function tripAt(seconds: number, crew: readonly Passenger[]): RideFrame {
       /* The nose lifts as it pulls away and dips as it brakes. */
       pitch: -0.006 * d.accel,
       dash: dashAt(b, seconds),
+      speedMps: d.speed,
+      gear: d.speed > 0 ? 'D' : 'P',
       braking: d.accel < 0 || (seconds >= b.stopped && seconds < b.engineOff),
     },
     along: d.along,

@@ -27,6 +27,8 @@ import {
   PERSONALITIES,
   CAMERA_VIEW_ORDER,
   DEFAULT_CAMERA_VIEW,
+  DEFAULT_DRIVE_VIEW,
+  DRIVE_VIEWS,
   PURSE,
   STICK_FEELS,
   STICK_LOOKS,
@@ -142,6 +144,8 @@ const settingsSchema = z
     stickFeel: z.enum(STICK_FEELS).catch('even'),
     /** The named camera view, over the one ladder in `packages/content`. */
     cameraView: z.enum(CAMERA_VIEW_ORDER_TUPLE).catch(DEFAULT_CAMERA_VIEW),
+    /** Where he drives from: his own seat, or behind the car. The eye key at the wheel. */
+    driveView: z.enum(DRIVE_VIEWS).catch(DEFAULT_DRIVE_VIEW),
     highContrast: z.boolean().catch(false),
     /** The two audio switches behind the volumes. Off means silent, not quiet. */
     music: z.boolean().catch(true),
@@ -180,6 +184,7 @@ const settingsSchema = z
     stickLook: 'clear',
     stickFeel: 'even',
     cameraView: DEFAULT_CAMERA_VIEW,
+    driveView: DEFAULT_DRIVE_VIEW,
     highContrast: false,
     music: true,
     sound: true,
@@ -390,6 +395,7 @@ const DEFAULTS: PersistedProfile = {
     stickLook: 'clear',
     stickFeel: 'even',
     cameraView: DEFAULT_CAMERA_VIEW,
+    driveView: DEFAULT_DRIVE_VIEW,
     highContrast: false,
     music: true,
     sound: true,

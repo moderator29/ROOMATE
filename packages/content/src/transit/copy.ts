@@ -140,7 +140,9 @@ export const TRANSIT_COPY = {
   'drive.in': 'Get in',
   'drive.out': 'Get out',
   'drive.out.stop': 'Stop first',
+  'drive.go': 'Go',
   'drive.brake': 'Brake',
+  'drive.reverse': 'Reverse',
 
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',

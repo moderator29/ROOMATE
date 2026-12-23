@@ -353,6 +353,11 @@
   }
 }
 
+/* At the wheel it stands over the pedals and the way out of the car, on both holds. */
+.eyes[data-driving] {
+  bottom: calc(var(--safe-bottom) + 176px);
+}
+
 .chip {
   display: flex;
   align-items: center;

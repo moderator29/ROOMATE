@@ -8,7 +8,7 @@
  * often also standing at a shopfront. Driving, the ways out and the counter
  * pill are not drawn at all — you are in a car, and a door you cannot take
  * is a door that should not be offered — so the cluster takes the bottom of
- * the column, with the brake on the lowest rung because it is the control a
+ * the column, with the pedals on the lowest rung because they are what a
  * thumb reaches for first.
  *
  * 44px minimum, 14px minimum, nothing depending on hover, safe areas
@@ -25,6 +25,10 @@
   gap: var(--s-2);
   justify-items: end;
   max-width: min(268px, 68vw);
+}
+
+:global(html[data-stick='right']) .pedals {
+  flex-direction: row-reverse;
 }
 
 /* On foot: clear of the counter pill, which sits on the rung below. */
@@ -86,23 +90,48 @@
   opacity: 0.78;
 }
 
-/* The brake: a pedal, held rather than pressed, so it reads as a pedal. */
-.pedal {
-  composes: control secondary from '../../ui/family.module.css';
-  display: inline-flex;
-  gap: var(--s-2);
-  align-items: center;
-  min-height: var(--touch-min);
-  padding: var(--s-2) var(--s-4);
-  font-size: var(--t-body);
-  touch-action: none;
+/*
+ * The pedals, side by side under the right thumb: the back one, and go. Tall
+ * keys rather than pills, so they are found without looking.
+ */
+.pedals {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-end;
 }
 
-.held {
-  background: var(--c-coral-fill);
-  border-color: var(--id-line);
+.pedal {
+  composes: control secondary from '../../ui/family.module.css';
+  width: 76px;
+  height: 68px;
+  padding: 0;
+  font-size: var(--t-small);
+  touch-action: none;
+  user-select: none;
+}
+
+/* Doubled, like the family's own faces, so the pill's row is a column here. */
+.pedals .pedal {
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: 0;
+}
+
+.pedals .go {
+  height: 84px;
+}
+
+.pedal.held {
+  background: var(--id-press);
+  border-color: var(--id-line-strong);
   color: var(--id-text);
   transform: translateY(2px);
+}
+
+.pedal.go.held {
+  background: var(--c-gold);
+  border-color: var(--c-gold);
+  color: var(--c-ink);
 }
 
 .refusal {

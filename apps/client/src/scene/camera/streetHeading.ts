@@ -76,6 +76,29 @@ function isOn(line: StreetLine, x: number, z: number): boolean {
   return off <= line.width / 2 + TUNING.edgeMetres && far >= 0 && far <= way.length;
 }
 
+/**
+ * Which way the street under a car runs, in radians, or undefined off a
+ * street. Where two cross, the one it is more nearly going along.
+ */
+export function roadUnder(
+  ways: OutdoorWays,
+  x: number,
+  z: number,
+  facing: number,
+): number | undefined {
+  let best: number | undefined;
+  let most = 0;
+  for (const line of ways.streets) {
+    if (!isOn(line, x, z)) continue;
+    const way = along(line);
+    const runs = Math.abs(way.x * Math.sin(facing) + way.z * Math.cos(facing));
+    if (runs <= most) continue;
+    most = runs;
+    best = Math.atan2(way.x, way.z);
+  }
+  return best;
+}
+
 function inSquare(ground: OpenGround, x: number, z: number): boolean {
   return (
     x >= ground.x && x <= ground.x + ground.width && z >= ground.z && z <= ground.z + ground.depth

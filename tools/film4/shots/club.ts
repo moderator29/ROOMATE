@@ -23,7 +23,7 @@ export const CLUB: readonly ActedShot[] = [
     at: (t) => {
       const { actor, chair } = sitting(SPOT, {
         id: 'freeloader',
-        clip: 'seated-listen',
+        clip: 'seated',
         face: t < 3 ? 'sleepy' : 'deadpan',
         /* At the floor, bored; and then, no less bored, at us. */
         look: [

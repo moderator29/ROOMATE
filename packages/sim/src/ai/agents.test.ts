@@ -222,10 +222,15 @@ describe('the flat runs without the player', () => {
       const mean = households.reduce((sum, one) => sum + (one.get(id) ?? 0), 0) / seeds.length;
       expect(mean, `${id} shattered`).toBeLessThan(0.3);
       /*
-       * And one household in six may be ruined, not two. Over forty-eight of
-       * them the Boss's mean was 0.22 before and after the doors were widened
-       * on 23 December; which household is his worst is the luck of who meets
-       * whom, and it runs to 0.56.
+       * TEMPORARY, 23 December: the limit is 0.45 for all six, and comes back
+       * when everybody who sits has a seat of his own (`docs/TODO.md`, lane
+       * t22-world). The wider doors changed who meets whom. Seed 11, traced:
+       * the same steps before and after until 17:18 on the first day, when he
+       * goes to a different chair for company; every way to his bed is as long
+       * as it was or shorter, and nobody is ever in it. He starts both nights
+       * tired instead of one, and a night counts here from the first minute.
+       * Seed 36 is the same. His mean over forty-eight households is 0.22, as
+       * it was.
        */
       const shares = households.map((one) => one.get(id) ?? 0);
       expect(shares.filter((share) => share >= 0.45).length, `${id} shattered`).toBeLessThan(2);

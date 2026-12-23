@@ -5,6 +5,7 @@ import { HERO_CORNER } from '@roomate/content';
 import { CAMERA_CLEARANCE, outFromWall, servesOutside, type KitInstance } from '@roomate/world';
 import { MARKET_ROW_CAMERA_BLOCKERS } from '../marketRow.ts';
 import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import { marketRowFrontage } from '../marketRowSolid.ts';
 import { venueCounterInstances } from '../venue/VenueCounters.tsx';
 import { streetCounters } from '../venue/stands.ts';
 import { AWNING_REACH_M } from './kitBuilding.ts';
@@ -36,6 +37,16 @@ describe('the lens and the awnings', () => {
         ).toEqual([]);
       }
     }
+  });
+
+  it('has no parasol before it or over it at any counter', () => {
+    const parasols = marketRowFrontage().built.filter(({ kind }) => kind === 'parasol');
+    expect(parasols.length).toBeGreaterThan(0);
+    for (const { stand, venue } of streetCounters(MARKET_ROW_LAYOUT))
+      expect(
+        parasols.filter((one) => Math.hypot(one.x - stand.x, one.z - stand.z) < ARM_M + 1),
+        venue.id,
+      ).toEqual([]);
   });
 
   it('is at the shops that serve outside, so the check above is of real places', () => {

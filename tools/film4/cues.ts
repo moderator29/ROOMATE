@@ -99,8 +99,8 @@ export const CUES: Readonly<Record<string, Cues>> = {
     sounds: [bed('tone-room', -18), bed('walla-in-sparse', -20), at(1.4, 'neighbour-laugh', -18)],
   },
   supper: {
-    captions: [boss(1.4, 2.8, 'Dinner is on the table.'), him(3, 4.4, NEARLY)],
-    sounds: [bed('walla-in-packed', -18), at(1.6, 'clatter', -20), at(3.1, 'glass', -16)],
+    captions: [boss(0.2, 1.6, 'Dinner is on the table.'), him(1.8, 3.2, NEARLY)],
+    sounds: [bed('walla-in-packed', -18), at(0.4, 'clatter', -20), at(1.9, 'glass', -16)],
   },
   'map-night': {
     sounds: [

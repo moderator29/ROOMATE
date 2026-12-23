@@ -22,8 +22,6 @@
 
 import {
   PEOPLE_PLACEMENT,
-  CROWD_STAND_INS,
-  type CharacterId,
   type InteriorObjectDef,
   type PlaceCrowdDef,
   type RestAnchor,
@@ -147,10 +145,4 @@ export function placeVisitors(def: PlaceCrowdDef): Placement[] {
     out.push({ kind: 'stand', visitor, x: spot.x, z: spot.z, facing: stand.facing });
   }
   return out;
-}
-
-/** The model to draw for a crowd member: never the player's own raccoon. */
-export function castFor(model: CharacterId, player: CharacterId): CharacterId {
-  if (model !== player) return model;
-  return CROWD_STAND_INS.find((id) => id !== player) ?? model;
 }

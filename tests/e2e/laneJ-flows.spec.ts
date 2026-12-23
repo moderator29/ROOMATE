@@ -70,10 +70,11 @@ test.describe('the journeys', () => {
     await page.waitForTimeout(1500);
     await page.screenshot({ path: `${OUT}/journey-2-title-${size}.png` });
 
-    // Play goes straight into the flat: the tour no longer stands in the
-    // doorway. See state/welcome.ts.
+    // Play asks a new player who is moving in, and goes into the flat: the
+    // tour no longer stands in the doorway. See state/welcome.ts.
     await throughTheDoor(page);
     await page.getByTestId('play-button').click();
+    await page.getByTestId('start-button').click({ timeout: 60_000 });
     await expect(page).toHaveURL(/#play$/);
     await expect(page.getByTestId('pause-button')).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(2500);

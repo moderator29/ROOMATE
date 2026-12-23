@@ -289,8 +289,8 @@ export const STREETS: readonly FilmShot[] = [
     `${ROW}&hour=16.6`,
     3,
     keys(
-      { t: 0, pos: [-30, 1.35, 20.3], look: [-6, 0.9, 22.6], fov: 36 },
-      { t: 3, pos: [-31.2, 1.3, 20.3], look: [-9, 0.95, 22.4], fov: 40 },
+      { t: 0, pos: [-30, 3.1, 21.3], look: [-9, 0.7, 22.8], fov: 42 },
+      { t: 3, pos: [-31.4, 2.9, 21.3], look: [-12, 0.7, 22.8], fov: 44 },
     ),
     [bed('tone-street', -10), { t: 0.4, file: 'bike-pass', gain: -4 }],
     8,
@@ -301,8 +301,8 @@ export const STREETS: readonly FilmShot[] = [
     `${ROW}&hour=12`,
     3.6,
     keys(
-      { t: 0, pos: [-36, 1.55, 19.7], look: [-8, 1, 18.4], fov: 38 },
-      { t: 3.6, pos: [-33.8, 1.5, 19.7], look: [-6, 1, 18.6], fov: 36 },
+      { t: 0, pos: [-36, 2.7, 20.2], look: [-16, 0.8, 18.4], fov: 42 },
+      { t: 3.6, pos: [-33.6, 2.5, 20.2], look: [-14, 0.8, 18.6], fov: 40 },
     ),
     [bed('tone-street', -10), bed('walla-out-sparse', -12)],
     6,

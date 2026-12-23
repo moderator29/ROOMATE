@@ -126,8 +126,8 @@ export const ROW: readonly ActedShot[] = [
           shadow: false,
         },
         cam: glide(
-          { pos: [-28.3, 1.35, 21.9], look: [-30.3, 0.95, 18], fov: 46 },
-          { pos: [-28.9, 1.2, 21.1], look: [-30.5, 0.88, 18], fov: 42 },
+          { pos: [-29.6, 1.35, 22], look: [-30.4, 0.95, 18], fov: 46 },
+          { pos: [-29.8, 1.2, 21.3], look: [-30.6, 0.88, 18], fov: 42 },
           t,
           0,
           5.4,

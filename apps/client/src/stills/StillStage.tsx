@@ -5,6 +5,7 @@
  * the scene, so a site still is the running game, framed.
  */
 
+import { roomWhole } from '../film4/roomWhole.ts';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync, useFrame, useThree } from '@react-three/fiber';
 import { FLAT_3B, GLASSHOUSE, REST } from '@roomate/content';
@@ -356,6 +357,7 @@ export function StillStage(): React.JSX.Element {
   const look = useMemo(() => new Vector3(), []);
   useFrame(({ camera: lens }) => {
     if (spec.cam === undefined) return;
+    roomWhole();
     lens.position.set(...spec.cam.pos);
     lens.lookAt(look.set(...spec.cam.look));
     if (lens instanceof PerspectiveCamera && lens.fov !== spec.cam.fov) {

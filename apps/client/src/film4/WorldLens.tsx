@@ -15,6 +15,7 @@ import { worldShot, type WorldKey, type WorldShot } from '@roomate/content';
 import { useWorldLoad } from '../perf/worldLoad.ts';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { shotHanded, worldShotAsked } from './asked.ts';
+import { roomWhole } from './roomWhole.ts';
 import { stillAsked } from '../stills/stillAsked.ts';
 
 /** The site's photographer (`tools/stills/`): its own chunk, and only a development build ever asks for it. */
@@ -94,6 +95,7 @@ function Lens({ shot }: { readonly shot: WorldShot }): null {
   const up = useMemo(() => new Vector3(0, 1, 0), []);
 
   useFrame(({ camera, scene }) => {
+    roomWhole();
     const t =
       startedAt.current === null
         ? 0

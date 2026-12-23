@@ -17,7 +17,7 @@ export const PIECES: readonly Cut[] = [
   { shot: 'descent' },
   { shot: 'flat-in', melt: 0.3 },
   { shot: 'ridge', to: 4.2 },
-  { shot: 'market-row' },
+  { shot: 'market-row', to: 4.2 },
   { shot: 'walkers' },
   { shot: 'market-hall', titles: place('Market hall', '10:40') },
   { shot: 'corner-shop' },

@@ -51,7 +51,7 @@ const ROOM = 3e9;
 const SAME_DB = 50;
 const TRIES = 3;
 /** A turn on the machine this young takes the next shot too, seconds; `turns` ends it in time all the same. */
-const ANOTHER = 100;
+const ANOTHER = 25;
 
 interface Film {
   readonly name: string;

@@ -25,8 +25,8 @@ export const ROOMS: readonly ActedShot[] = [
     at: (t) => {
       const late = walk(
         [
-          [9.6, 9.9],
-          [7.3, 10.2],
+          [1, 10.4],
+          [3, 11],
         ],
         0.95,
         t,
@@ -62,21 +62,21 @@ export const ROOMS: readonly ActedShot[] = [
           },
           {
             id: 'nurse',
-            x: 4.3,
-            z: 9.55,
-            facing: 75,
+            x: 5.25,
+            z: 9.4,
+            facing: -20,
             clip: 'talk',
             face: 'happy',
-            look: [5.5, 1, 9.7],
+            look: [4.4, 1, 10.4],
           },
           {
             id: 'caretaker',
-            x: 5.45,
-            z: 9.75,
-            facing: -60,
+            x: 4.35,
+            z: 10.35,
+            facing: 110,
             clip: 'listen',
             face: 'suspicious',
-            look: [4.3, 1, 9.5],
+            look: [5.3, 1, 9.4],
           },
           {
             id: 'influencer',
@@ -110,7 +110,7 @@ export const ROOMS: readonly ActedShot[] = [
       light: { fill: 0.9 },
       cam: glide(
         { pos: [8.4, 1.55, 6.4], look: [3.6, 0.9, 1.6], fov: 46 },
-        { pos: [7.4, 1.4, 5.4], look: [3.7, 0.85, 1.7], fov: 44 },
+        { pos: [7.1, 1.4, 5.9], look: [3.9, 0.85, 1.7], fov: 44 },
         t,
         0,
         4.6,
@@ -127,9 +127,9 @@ export const ROOMS: readonly ActedShot[] = [
         },
         {
           id: 'influencer',
-          x: 5.95,
-          z: 3.35,
-          facing: 40,
+          x: 6.6,
+          z: 2.6,
+          facing: 25,
           clip: 'phone',
           face: 'happy',
         },
@@ -151,7 +151,7 @@ export const ROOMS: readonly ActedShot[] = [
     seconds: 4,
     at: (t) => {
       const { actor, chair } = sitting(
-        { x: 4.15, y: 0, z: 1.75, turn: 62 },
+        { x: 4.15, y: 0, z: 1.75, turn: 40 },
         {
           id: 'freeloader',
           clip: t < 2.4 ? 'seated-sip' : 'seated-listen',
@@ -163,8 +163,8 @@ export const ROOMS: readonly ActedShot[] = [
         contact: true,
         light: { fill: 1 },
         cam: glide(
-          { pos: [7.7, 1.4, 4.3], look: [4.6, 0.72, 1.5], fov: 46 },
-          { pos: [7.2, 1.25, 3.9], look: [4.7, 0.72, 1.6], fov: 42 },
+          { pos: [5.6, 1.45, 5.1], look: [4.8, 0.72, 1.6], fov: 48 },
+          { pos: [5.4, 1.3, 4.6], look: [4.8, 0.74, 1.6], fov: 44 },
           t,
           0,
           4,

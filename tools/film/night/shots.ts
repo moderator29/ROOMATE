@@ -644,7 +644,7 @@ const BAG_SEAT = {
 } as const;
 /** Everybody but him, helpless about something we came in too late for. */
 const HOME_CREW = [
-  { ...seated('techbro', 'chair-woven-2', 0), face: 'giggle' },
+  { ...seated('techbro', 'chair-woven-2', 0), face: 'giggle', clip: 'seated-talk' },
   { ...seated('boss', 'sofa-long', 0), face: 'cheeky', clip: 'seated-talk' },
   { ...seated('billpayer', 'sofa-long', 1), face: 'giggle' },
   { ...seated('freeloader', 'sofa-return', 0), face: 'giggle' },
@@ -665,14 +665,20 @@ const BAG: FilmShot = {
       food: [BAG_SEAT],
     },
     /* What he sees first, and then him, seeing it. */
-    beats: [{ t: 2.9, cast: { gymbro: { z: 1.3 } } }],
+    beats: [
+      { t: 2.85, cast: { gymbro: { x: 4.2, z: 0.95, facing: 285 } } },
+      /* In he comes, and stops where he sees it. */
+      { t: 3, over: 0.85, cast: { gymbro: { x: 2.95, z: 1.3, speed: 1.5 } } },
+      { t: 3.85, cast: { gymbro: { speed: 0, facing: 305 } } },
+      { t: 4.15, cast: { gymbro: { clip: 'facepalm' } } },
+    ],
     cuts: [
       {
         t: 0,
         from: lens([4.0, 1.0, 1.75], [1.75, 0.6, 2.95], 40),
         to: lens([3.6, 0.95, 1.8], [1.6, 0.6, 2.7], 36),
       },
-      { t: 3, from: lens([1.75, 0.95, 3.0], [2.95, 0.95, 1.3], 34) },
+      { t: 3, from: lens([1.75, 0.95, 3.0], [3.05, 0.9, 1.3], 38) },
     ],
   }),
 };

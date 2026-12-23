@@ -25,7 +25,7 @@ export const ROW: readonly ActedShot[] = [
     at: (t) => {
       const s = walk(
         [
-          [-34.3, PAVEMENT.z],
+          [-35.2, PAVEMENT.z],
           [-22, PAVEMENT.z],
         ],
         1.1,
@@ -50,7 +50,7 @@ export const ROW: readonly ActedShot[] = [
         light: { haze: 0.0015, fill: 0, room: 0.55 },
         sun: {
           from: [58, 24],
-          at: [-28, 0.5, 20],
+          at: [-29, 0.5, 20],
           power: 3.2,
           color: '#ffc890',
           reach: 14,
@@ -66,14 +66,14 @@ export const ROW: readonly ActedShot[] = [
           3.1,
         ),
         banks: [
-          { x: -29.5, y: 0, z: 22.6, width: 15, depth: 1.7, height: 1.2, round: 0.5, seed: 4 },
+          { x: -30.4, y: 0, z: 22.6, width: 15, depth: 1.7, height: 1.2, round: 0.5, seed: 4 },
         ],
         chair: onHead(him),
         cast: [
           him,
           {
             id: 'shopkeeper',
-            x: -29.5,
+            x: -30.5,
             y: PAVEMENT.y,
             z: 17.55,
             facing: 25,
@@ -82,7 +82,7 @@ export const ROW: readonly ActedShot[] = [
           },
           {
             id: 'nurse',
-            x: -27.9,
+            x: -28.4,
             y: PAVEMENT.y,
             z: 17.55,
             facing: -15,

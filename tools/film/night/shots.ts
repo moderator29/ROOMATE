@@ -457,7 +457,8 @@ const MAP: FilmShot = {
   id: 'map',
   stage: 'play',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&spot=60,18.2,90&hour=0.52`,
+  /* By the game's own route: the developer's `play` address has no screens, so no map. */
+  query: 'debug=1&season=winter&at=home-kerb&spot=60,18.2,90&hour=0.52#play',
   seconds: 14.5,
   across: 390,
   /* The taxi's fare really leaves the purse. */
@@ -478,7 +479,7 @@ const NO_TAXIS: FilmShot = {
   id: 'no-taxis',
   stage: 'play',
   page: 'index.html',
-  query: `play&debug=1&season=winter&at=place:${GLASSHOUSE}&hour=4.05`,
+  query: `debug=1&season=winter&at=place:${GLASSHOUSE}&hour=4.05#play`,
   seconds: 9.5,
   across: 390,
   player: { id: 'gymbro', coins: 17, name: 'Gym Bro' },

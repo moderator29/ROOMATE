@@ -243,6 +243,11 @@ export function watchForeground(
   };
 }
 
+/** How solid a piece is drawn, 1 whole to 0 gone; null for one that is not in the room yet. */
+export function shownOf(id: string): number | null {
+  return byId.get(id)?.shown ?? null;
+}
+
 /** How many pieces are registered, for the cost note in the report. */
 export function foregroundWatched(): number {
   return watched.size;

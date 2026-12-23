@@ -481,11 +481,23 @@ function hangTail(mesh: SkinnedMesh, height: number): void {
  * Needs only the rig's joint names, so it serves a worn mesh as well as a
  * body. `tall` is the height of the body it is on, in the mesh's own space:
  * a body measures itself, and cloth has to be told, since a jacket is not as
- * tall as whoever is in it.
+ * tall as whoever is in it. `caps` are the points of the sheets that close its
+ * neck, cuffs and hems: they lie inside the cloth and must not be drawn out
+ * of it with a lifted arm.
  */
 export function mendSkin(mesh: SkinnedMesh, of: 'body'): void;
-export function mendSkin(mesh: SkinnedMesh, of: 'cloth', tall: number): void;
-export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number): void {
+export function mendSkin(
+  mesh: SkinnedMesh,
+  of: 'cloth',
+  tall: number,
+  caps?: Iterable<number>,
+): void;
+export function mendSkin(
+  mesh: SkinnedMesh,
+  of: 'body' | 'cloth',
+  tall?: number,
+  caps?: Iterable<number>,
+): void {
   const { geometry } = mesh;
   if (done.has(geometry)) return;
   done.add(geometry);
@@ -499,7 +511,7 @@ export function mendSkin(mesh: SkinnedMesh, of: 'body' | 'cloth', tall?: number)
   hangTail(mesh, height);
   if (of === 'body') partFeet(mesh);
   /* After the feet: closing them gives the mesh new vertices. */
-  easeArmpits(mesh, height);
+  easeArmpits(mesh, height, caps);
   /* After the armpits, which are eased as they would be without it. */
   if (of === 'body') freeRuff(mesh);
   geometry.getAttribute('skinWeight').needsUpdate = true;

@@ -6,12 +6,13 @@
  * `apps/client/objects.html`, writes `public/assets/objects/`, and writes
  * which picture is which thing's to `src/hud/around/pictures.json`, which
  * the "Around you" list reads. A file is named by what it shows, so ten
- * dining chairs cost one picture.
+ * dining chairs cost one picture. `--missing` draws only the things that have
+ * none yet and leaves the others as they are.
  */
 
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
 import sharp from 'sharp';
@@ -54,10 +55,15 @@ try {
   };
   let page = await open();
   const things = await page.evaluate(() => (globalThis as unknown as Booth).roomateObjects ?? []);
-  const index: Record<string, Record<string, string>> = {};
+  const missing = process.argv.includes('--missing');
+  const index: Record<string, Record<string, string>> = missing
+    ? (JSON.parse(await readFile(INDEX, 'utf8')) as Record<string, Record<string, string>>)
+    : {};
   const pictures = new Map<string, Buffer>();
   const shot = new Map<string, string>();
   for (const [id, looks] of things) {
+    const [home = '', thing = ''] = id.split('/');
+    if (missing && index[home]?.[thing] !== undefined) continue;
     let name = shot.get(looks);
     if (name === undefined) {
       if (shot.size > 0 && shot.size % A_PAGE === 0) {
@@ -78,10 +84,9 @@ try {
       pictures.set(name, picture);
       shot.set(looks, name);
     }
-    const [home = '', thing = ''] = id.split('/');
     index[home] = { ...index[home], [thing]: name };
   }
-  await rm(OUT, { recursive: true, force: true });
+  if (!missing) await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   for (const [name, picture] of pictures) await writeFile(`${OUT}${name}.webp`, picture);
   await writeFile(INDEX, `${JSON.stringify(index, null, 2)}\n`);

@@ -24,7 +24,7 @@ export function goesTo(
   toZ: number,
   spare: number,
 ): boolean {
-  const far = Math.hypot(toX - x, toZ - z);
+  const far = Math.sqrt((toX - x) ** 2 + (toZ - z) ** 2);
   if (far < 1e-3) return true;
   const dx = (toX - x) / far;
   const dz = (toZ - z) / far;
@@ -36,6 +36,14 @@ export function goesTo(
       ? 0
       : least;
   return clearReach(boxes, x, y, z, dx, dz, y, far, keeps) >= far - 1e-6;
+}
+
+/** The cell on one side of another, or -1 where the grid ends. */
+function beside(cell: number, way: number): number {
+  if (way === 0) return cell % SIDE > 0 ? cell - 1 : -1;
+  if (way === 1) return cell % SIDE < SIDE - 1 ? cell + 1 : -1;
+  if (way === 2) return cell - SIDE;
+  return cell + SIDE < SIDE * SIDE ? cell + SIDE : -1;
 }
 
 /** Fills `route` with the furthest spot on the shortest way that can be gone to straight. False where there is no way. */
@@ -63,14 +71,9 @@ export function routeRound(
   let last = 1;
   for (let at = 0; at < last && steps[start] === 0; at += 1) {
     const cell = queue[at] ?? 0;
-    const i = cell % SIDE;
-    for (const next of [
-      i > 0 ? cell - 1 : -1,
-      i < SIDE - 1 ? cell + 1 : -1,
-      cell - SIDE,
-      cell + SIDE,
-    ]) {
-      if (next < 0 || next >= SIDE * SIDE || steps[next] !== 0) continue;
+    for (let way = 0; way < 4; way += 1) {
+      const next = beside(cell, way);
+      if (next < 0 || steps[next] !== 0) continue;
       const x = left + ((next % SIDE) + 0.5) * CELL_M;
       const z = back + (Math.floor(next / SIDE) + 0.5) * CELL_M;
       const shut = next !== start && insideAny(boxes, x, from.y, z, spare);
@@ -87,11 +90,12 @@ export function routeRound(
   let found = false;
   while (cell !== goal) {
     const less = (steps[cell] ?? 0) - 1;
-    const i = cell % SIDE;
-    cell =
-      [i > 0 ? cell - 1 : -1, i < SIDE - 1 ? cell + 1 : -1, cell - SIDE, cell + SIDE].find(
-        (next) => next >= 0 && steps[next] === less,
-      ) ?? goal;
+    let on = goal;
+    for (let way = 3; way >= 0; way -= 1) {
+      const next = beside(cell, way);
+      if (next >= 0 && steps[next] === less) on = next;
+    }
+    cell = on;
     const x = left + ((cell % SIDE) + 0.5) * CELL_M;
     const z = back + (Math.floor(cell / SIDE) + 0.5) * CELL_M;
     if (!goesTo(boxes, from.x, from.y, from.z, x, z, spare)) {

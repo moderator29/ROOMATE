@@ -303,6 +303,45 @@ const CITY: readonly FilmShot[] = [
   city('city-lampside', 'lampside', 3, [room('tone-lampside-night', -8)]),
 ];
 
+/** Seconds of a shot the cut uses: no more is drawn. */
+const USED: Readonly<Record<string, number>> = {
+  billpayer: 4.4,
+  alarm: 3.3,
+  queue: 7.1,
+  'landlord-knocks': 3.9,
+  post: 5.1,
+  laughing: 3.2,
+  map: 3.8,
+  ride: 5.6,
+  roster: 4.8,
+  'city-square': 2.7,
+  'city-train': 1.5,
+  'city-beach': 1.5,
+  'city-boats': 1.8,
+  'up-row': 2.6,
+  bikes: 2.3,
+  ducks: 7.7,
+  biscuit: 3,
+};
+/** The laundry begins at the squat; the sock before it is not in the cut. */
+const SQUAT = 3.05;
+function used(shot: FilmShot): FilmShot {
+  const seconds = USED[shot.id];
+  if (seconds !== undefined) return { ...shot, seconds };
+  if (shot.id !== 'laundry') return shot;
+  return {
+    ...shot,
+    from: (shot.from ?? 0) + SQUAT,
+    seconds: 4.9,
+    captions: (shot.captions ?? [])
+      .filter(({ t }) => t >= SQUAT)
+      .map((one) => ({ ...one, t: one.t - SQUAT, until: one.until - SQUAT })),
+    sounds: (shot.sounds ?? [])
+      .filter(({ t, bed }) => bed === true || t >= SQUAT)
+      .map((one) => (one.bed === true ? one : { ...one, t: one.t - SQUAT })),
+  };
+}
+
 /** Shot by shot as the cut runs, then the played ones, the old sets and the city. */
 export const SHOTS: readonly FilmShot[] = [
   ...STAGED,
@@ -311,4 +350,4 @@ export const SHOTS: readonly FilmShot[] = [
   ...CITY,
   ...PLACES,
   ...STREETS,
-];
+].map(used);

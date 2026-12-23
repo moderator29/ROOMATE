@@ -102,7 +102,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'alarm', to: 3.3, ...told(['M-13', 0.3]) },
   { shot: 'bathroom' },
   { shot: 'queue', to: 7.1 },
-  { shot: 'laundry', from: 3.05, to: 7.9 },
+  { shot: 'laundry' },
   /* Rent day. */
   { shot: 'hide' },
   {
@@ -116,17 +116,19 @@ export const CUTS: readonly Cut[] = [
   { shot: 'map', from: 0.4, to: 3.8, ...told(['M-17', 0.1]) },
   { shot: 'ride', to: 5.6, titles: [place('Market Row', 'Outside Number 14')] },
   { shot: 'drive' },
-  { shot: 'mall-in', to: 2.4, titles: [place('Quay Galleria', 'Glasswharf')] },
-  { shot: 'mall-lamp' },
-  { shot: 'mall-card' },
+  { shot: 'mall-lamp', titles: [place('Quay Galleria', 'Glasswharf', 0.1, 2.6)] },
   { shot: 'mall-declined' },
   /* The city, on the words; then each of them where they belong. */
   { shot: 'city-square', to: 2.7, ...told(['M-18', 0]) },
   { shot: 'city-train', to: 1.5 },
   { shot: 'city-beach', to: 1.5 },
   { shot: 'city-boats', to: 1.8 },
-  { shot: 'green-above', to: 2.2, titles: [place('The Green', 'The lake', 0.1, 2.1)] },
-  { shot: 'ducks', ...told(['M-28', 0.2]) },
+  {
+    shot: 'ducks',
+    to: 7.7,
+    ...told(['M-28', 0.4]),
+    titles: [place('The Green', 'The lake', 0.2, 2.8)],
+  },
   {
     shot: 'train-gym',
     ...told(['M-30', 0.3]),
@@ -142,7 +144,6 @@ export const CUTS: readonly Cut[] = [
   /* Friends. */
   { shot: 'knock', ...told(['M-20', 0.1]), titles: [place('Tern House', 'Twelfth floor')] },
   { shot: 'nightowl', titles: [name('nightowl', 'The Night Owl', 'Studio 12A', 0.3, 2.4)] },
-  { shot: 'fridge', ...told(['M-21', 0.6]) },
   { shot: 'protein', titles: [place('Glasshouse', 'Fern Close')] },
   { shot: 'six', ...told(['M-22', 0.2]), titles: [place('Number 4', 'Fern Close')] },
   /* Home, with everybody; the bills; and the one moment nobody is funny. */
@@ -155,7 +156,7 @@ export const CUTS: readonly Cut[] = [
 ];
 
 const FILM = { name: 'meet-the-roommates', shots: SHOTS, cuts: CUTS } as const;
-const END = { seconds: 5.6, line: 'Your flat. Your roommates. Your problem.' } as const;
+const END = { seconds: 5.2, line: 'Your flat. Your roommates. Your problem.' } as const;
 
 /** Where a shot starts in the film, for the music. */
 const { list, end } = pieces({ ...FILM, music: [], end: END });

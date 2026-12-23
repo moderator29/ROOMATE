@@ -11,7 +11,7 @@
  * budget (`walkBudget.ts`) allows no new shader at all: on the founder's
  * phone the picture stood for up to 3.9 s while they were built (23 December).
  *
- * `--sideways` holds the phone on its side.
+ * `--sideways` holds the phone on its side. `--garbage` also counts what was thrown away.
  *
  * Draws are counted and not made (`--drawn` makes them), so the script's time
  * is the game's own on this machine. No frame rate, and never a phone's time.
@@ -134,6 +134,53 @@ async function walkTo(page: Page, to: Spot, patienceMs: number): Promise<boolean
   }
 }
 
+interface TraceEvent {
+  readonly name: string;
+  readonly dur?: number;
+  readonly args?: { readonly usedHeapSizeBefore?: number; readonly usedHeapSizeAfter?: number };
+}
+
+/** What the page threw away on the walk, and how long it stood still to clear it up. */
+function sayGarbage(trace: Buffer, seconds: number): void {
+  const { traceEvents } = JSON.parse(trace.toString()) as { traceEvents: readonly TraceEvent[] };
+  const sweeps = traceEvents.filter(({ name, dur }) => /^M(ajor|inor)GC$/.test(name) && dur);
+  const freed = sweeps.map(({ args }) =>
+    Math.max(0, (args?.usedHeapSizeBefore ?? 0) - (args?.usedHeapSizeAfter ?? 0)),
+  );
+  const ms = sweeps.map(({ dur = 0 }) => dur / 1000);
+  const sum = (all: readonly number[]): number => all.reduce((a, b) => a + b, 0);
+  console.log(
+    `  garbage: ${(sum(freed) / 1e6 / seconds).toFixed(1)} MB a second over ${seconds.toFixed(0)} s, cleared ${String(sweeps.length)} times in ${sum(ms).toFixed(0)} ms in all, the longest ${Math.max(0, ...ms).toFixed(1)} ms`,
+  );
+}
+
+interface Made {
+  readonly callFrame: {
+    readonly functionName: string;
+    readonly url: string;
+    readonly lineNumber: number;
+  };
+  readonly selfSize: number;
+  readonly children: readonly Made[];
+}
+
+/** Who asked for the memory, by the function that made it and the two it was called by. */
+function sayWhoMadeIt(head: Made, seconds: number): void {
+  const by = new Map<string, number>();
+  const nameOf = ({ callFrame }: Made): string =>
+    `${callFrame.functionName || 'unnamed'} ${callFrame.url.split('/').at(-1) ?? ''}:${String(callFrame.lineNumber + 1)}`;
+  const visit = (node: Made, callers: readonly string[]): void => {
+    const here = [nameOf(node), ...callers].slice(0, 4);
+    if (node.selfSize > 0)
+      by.set(here.join(' < '), (by.get(here.join(' < ')) ?? 0) + node.selfSize);
+    for (const child of node.children) visit(child, here);
+  };
+  visit(head, []);
+  console.log('  who made it, MB a second:');
+  for (const [who, bytes] of [...by].sort((a, b) => b[1] - a[1]).slice(0, 25))
+    console.log(`    ${(bytes / 1e6 / seconds).toFixed(2).padStart(6)}  ${who}`);
+}
+
 async function main(): Promise<void> {
   const served = await tripBuild(flag('keep'), has('only-build'));
   const name = flag('place') ?? 'flat';
@@ -172,6 +219,16 @@ async function main(): Promise<void> {
     }
     const programs = 'window.__trip.canvas()?.gl.info.programs ?? []';
     const before = await page.evaluate<string[]>(`(${programs}).map((one) => one.cacheKey)`);
+    const heap = await context.newCDPSession(page);
+    if (has('garbage')) {
+      await browser.startTracing(page, { categories: ['devtools.timeline'] });
+      await heap.send('HeapProfiler.startSampling', {
+        samplingInterval: 8192,
+        includeObjectsCollectedByMajorGC: true,
+        includeObjectsCollectedByMinorGC: true,
+      });
+    }
+    const openedAt = Date.now();
     await page.evaluate("window.__walk.open = true; window.__walk.at = 'the door opens'");
 
     if (place === null) {
@@ -232,6 +289,12 @@ async function main(): Promise<void> {
       console.log(
         `    ${read.shader} | ${read.added} | ${read.switches.join(' ')} | ${JSON.stringify(read.counts)}`,
       );
+    }
+    if (has('garbage')) {
+      const { profile } = await heap.send('HeapProfiler.stopSampling');
+      const passed = (Date.now() - openedAt) / 1000;
+      sayGarbage(await browser.stopTracing(), passed);
+      sayWhoMadeIt(profile.head, passed);
     }
     const json = flag('json');
     if (json !== undefined) writeFileSync(json, JSON.stringify({ before, after, frames }));

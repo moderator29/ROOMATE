@@ -31,7 +31,7 @@ const apart = (a: Position, b: Position): number => Math.hypot(a.x - b.x, a.z - 
 export function stopsOf(home: InteriorDef): readonly Stop[] {
   const radius = MOVEMENT.radius;
   const all = buildObstacles(home);
-  const walls = { ...all, boxes: all.boxes.filter((box) => pieceOf(home, box) === undefined) };
+  const walls = buildObstacles({ ...home, objects: [] });
   const doors = doorwaysOf(home).flatMap((door) => {
     const wall = home.walls.find(({ id }) => id === door.wall);
     if (wall === undefined) return [];

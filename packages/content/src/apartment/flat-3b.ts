@@ -1279,7 +1279,7 @@ export const FLAT_3B: ApartmentDef = {
       depth: 0.26,
       height: 0.22,
       elevation: MOUNT.table,
-      rotation: 0,
+      rotation: 180,
       solid: false,
     },
     {
@@ -1661,11 +1661,11 @@ export const FLAT_3B: ApartmentDef = {
       room: 'bedroom-b',
       x: 4.84,
       z: 6.95,
-      width: 0.24,
-      depth: 0.34,
+      width: 0.34,
+      depth: 0.24,
       height: 0.22,
       elevation: MOUNT.table,
-      rotation: 0,
+      rotation: 90,
       solid: false,
     },
     {

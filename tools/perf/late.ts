@@ -8,7 +8,8 @@
  * down, and looks at the scene itself several times a second: every shape
  * drawn in the picture that was not there when the door opened is something
  * that came by itself. A person who walks in was there already, out of the
- * picture, and is not counted; nor is what the lens turns to.
+ * picture, and is not counted; nor is what the lens turns to, nor what a wall
+ * hides from it.
  *
  * It also says how long the door stayed shut, from the page being opened with
  * nothing cached (`--throttle 4` slows the processor, `--door-only` stops there).
@@ -49,14 +50,22 @@ const OPEN =
 
 /** Everything drawn, and which of it is in the picture. `came` is what was not there at the door. */
 const LOOK = `(() => {
-  const w = window.__late = { came: [], from: performance.now(), there: new Set(), stop: false };
-  const { scene, camera } = window.__trip.canvas();
+  const w = window.__late = { came: [], behind: 0, from: performance.now(), there: new Set(), stop: false };
+  const { scene, camera, raycaster } = window.__trip.canvas();
   const nameOf = (o) => { const names = []; for (let at = o; at && at !== scene; at = at.parent) if (at.name) names.push(at.name); const plain = [o.type, o.geometry?.type, [o.material].flat().map((m) => m && (m.name || (m.color ? m.type + ' #' + m.color.getHexString() : m.type) + (m.transparent ? ' ' + m.opacity.toFixed(2) : ''))).join('+'), 'at ' + o.getWorldPosition(o.position.clone()).toArray().map((n) => n.toFixed(1)).join(' ')].join(' '); return [...new Set(names)].slice(0, 3).join(' < ') || plain; };
   /* A person is the same person in a lighter body: somebody within a pace of where one just was. */
   let people = [];
   /* Tells what was made just now from what stood by, hidden. */
   const made = new Set();
   scene.traverse((o) => made.add(o.uuid));
+  /* Hidden by a wall: something solid stands before its middle and every corner of it. */
+  const hidden = (o, box, middle) => {
+    const { min, max } = box;
+    const spots = o.isSkinnedMesh || o.isInstancedMesh ? [middle] : [middle, ...[min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => middle.clone().set(x, y, z).applyMatrix4(o.matrixWorld))))];
+    const solid = [];
+    scene.traverseVisible((one) => { const m = [one.material].flat()[0]; if (one.isMesh && !one.isSkinnedMesh && m && !m.transparent && m.depthWrite) solid.push(one); });
+    return spots.every((spot) => { const way = spot.clone().sub(camera.position); const far = way.length(); raycaster.set(camera.position, way.normalize()); raycaster.near = 0.05; raycaster.far = far - 0.15; return far > 0.2 && raycaster.intersectObjects(solid, false).some((hit) => hit.object !== o); });
+  };
   const look = (first) => {
     if (w.stop) return;
     const seen = [];
@@ -79,6 +88,7 @@ const LOOK = `(() => {
       const middle = o.isSkinnedMesh || o.isInstancedMesh ? p : box.getCenter(p.clone()).applyMatrix4(o.matrixWorld);
       const on = middle.clone().project(camera);
       if (Math.abs(on.x) > 1.05 || Math.abs(on.y) > 1.05 || on.z > 1) continue;
+      if (hidden(o, box, middle)) { w.behind++; continue; }
       w.came.push({ at: performance.now() - w.from, name: nameOf(o) + (made.has(o.uuid) ? ', till then hidden' : ', made since'), away: middle.distanceTo(camera.position) });
     }
     setTimeout(look, 200);
@@ -103,7 +113,7 @@ async function stand(page: Page, name: string, seconds: number): Promise<number>
     else known.shapes += 1;
   }
   console.log(
-    `${name}: ${String(there)} shapes at the door, ${String(byName.size)} came into the picture after`,
+    `${name}: ${String(there)} shapes at the door, ${String(byName.size)} came into the picture after, ${String(await page.evaluate<number>('window.__late.behind'))} more behind walls`,
   );
   const calls = spreadOf(drew.map(([one]) => one).filter((one) => one > 0));
   const thousands = spreadOf(drew.map(([, one]) => one / 1000).filter((one) => one > 0));

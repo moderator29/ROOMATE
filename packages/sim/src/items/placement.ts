@@ -186,7 +186,7 @@ export function canPlace(context: PlaceContext, placement: Placement): PlaceChec
    * answers, so it is asked first.
    */
   const under = isRug(placement) ? overRugs(context.apartment) : [];
-  for (const box of context.obstacles.boxes) {
+  for (const box of context.obstacles.solid ?? context.obstacles.boxes) {
     if (!overlaps(footprint, box) || under.some((piece) => same(piece, box))) continue;
     return { ok: false, reason: PLACE_REFUSAL.intoSomething };
   }

@@ -92,13 +92,10 @@ const looksAt = ({ speed }: Motion): readonly number[] => (speed > 0 ? STRIDES :
 
 /**
  * How far each joint goes, both ends of it each way. Two who set off a moment
- * apart are never on the same step, but they walk the same walk. Their feet
- * are left out: which floor each finds under it depends on the step
- * (`walk/walkRig.ts`), late or not.
+ * apart are never on the same step, but they walk the same walk.
  */
 function reachOf(seen: readonly Vector3[]): Vector3[] {
-  return JOINTS.flatMap((name, joint) => {
-    if (name.endsWith('Foot')) return [];
+  return JOINTS.flatMap((_, joint) => {
     const its = seen.filter((__, i) => i % JOINTS.length === joint);
     const ends = new Box3().setFromPoints(its);
     return [ends.min, ends.max];

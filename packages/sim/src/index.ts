@@ -105,3 +105,4 @@ export * from './purse/rule.js';
 export * from './purse/starter.js';
 export * from './purse/claimCap.js';
 export * from './guide/index.js';
+export * from './visits/index.js';

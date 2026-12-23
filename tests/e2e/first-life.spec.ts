@@ -105,11 +105,17 @@ async function comeBack(page: Page, info: TestInfo): Promise<void> {
       ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>)
       : kept.get(info.project.name);
   if (save === undefined) throw new Error('There is no life to go on with: play from the start.');
-  await page.addInitScript((entries) => {
-    if (window.sessionStorage.getItem('seeded') !== null) return;
-    window.sessionStorage.setItem('seeded', '1');
-    for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
-  }, save);
+  /* His first minutes are drawn as he would have them; from here on the software renderer gets Low. */
+  const profile = JSON.parse(save['roomate.profile.v2'] ?? '{}') as { settings?: object };
+  profile.settings = { ...profile.settings, quality: 'low' };
+  await page.addInitScript(
+    (entries) => {
+      if (window.sessionStorage.getItem('seeded') !== null) return;
+      window.sessionStorage.setItem('seeded', '1');
+      for (const [key, value] of Object.entries(entries)) window.localStorage.setItem(key, value);
+    },
+    { ...save, 'roomate.profile.v2': JSON.stringify(profile) },
+  );
   await page.goto('/?debug=1#play');
   await inTheFlat(page);
 }
@@ -144,10 +150,13 @@ async function answerAnybody(page: Page): Promise<void> {
   }
 }
 
-async function walk(page: Page, corners: readonly Where[]): Promise<void> {
+/** Running, the way anybody crosses his own flat when it is empty of witnesses. */
+async function walk(page: Page, corners: readonly Where[], reach = 0.6): Promise<void> {
   for (const corner of corners) {
     await answerAnybody(page);
-    await walkLeg(page, corner, 24, 0.6);
+    await page.keyboard.down('Shift');
+    await walkLeg(page, corner, 24, reach);
+    await page.keyboard.up('Shift');
   }
 }
 
@@ -163,7 +172,7 @@ async function towardsAStranger(page: Page): Promise<void> {
   });
   const away = (at: Where): number => Math.hypot(at.x - from.x, at.z - from.z);
   const [nearest] = strangers.sort((a, b) => away(a) - away(b));
-  if (nearest !== undefined) await walkLeg(page, nearest, 5, 1.1);
+  if (nearest !== undefined) await walk(page, [nearest], 1.1);
 }
 
 /** Up to a way out of this place, and through it by its row in Go. */
@@ -249,9 +258,10 @@ for (const [met, which] of ['first', 'second', 'third'].entries()) {
     await expect(async () => {
       await answerAnybody(page);
       if (!(await hello.isVisible())) await towardsAStranger(page);
-      await hello.click({ timeout: 2_000 });
+      /* Ready takes two frames, and a frame here can be a second. */
+      if (await hello.isVisible()) await hello.click({ timeout: 8_000 });
+      await expect.poll(async () => (await life(page)).met, { timeout: 12_000 }).toBe(met + 1);
     }).toPass({ timeout: 240_000 });
-    await expect.poll(async () => (await life(page)).met, { timeout: 60_000 }).toBe(met + 1);
     await still(page, info, `4-hello-${which}`);
     /* Everybody met: the story is offered, at home. */
     if (met === 2) await expect(page.getByTestId('story-offer')).toBeVisible({ timeout: 60_000 });

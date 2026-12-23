@@ -81,6 +81,7 @@ import {
   caughtOut,
   clearTheView,
   createAgents,
+  firstLens,
   cueExpression,
   reactionCues,
   reactionFace,
@@ -216,11 +217,12 @@ import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
+import { lensStands } from '../scene/cameraView.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
 import { readLine, unread } from './readBack.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
 import { useQuestsDone } from '../state/questsDone.ts';
-import { debugEnabled } from '../perf/stats.ts';
+import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { feltInFlat } from '../screens/larder/feltInFlat.ts';
 import { useLarder } from '../screens/larder/larderStore.ts';
 import {
@@ -656,7 +658,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLeftAt: null,
   };
   /* The line from him to the lens starts clear, and whether it was being kept so a step ago. */
-  state.agents = clearTheView(state.agents, state, home.spawnPoints, seatedAt);
+  state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
+  lensStands.live = false;
   let viewKept = true;
 
   const roommates = startingRoommates(options.playerId, cast);
@@ -1899,14 +1902,23 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       dtMinutes: dtHours * 60,
     });
     /* While the room is hidden, and until a newcomer has walked, nobody comes between him and the lens. */
-    const keep = firstSteps() || !roomInSight();
-    if (keep) {
-      const kept = keepTheView(state.agents, flat.state, state, seatedAt);
-      state.agents = viewKept ? kept : clearTheView(kept, state, home.spawnPoints, seatedAt);
-    } else {
-      state.agents = flat.state;
+    const hidden = !roomInSight();
+    const keep = firstSteps() || hidden;
+    const lens = lensStands.live ? lensStands : firstLens(state);
+    state.agents = keep ? keepTheView(state.agents, flat.state, state, lens, seatedAt) : flat.state;
+    if (hidden || (keep && !viewKept)) {
+      state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);
     }
     viewKept = keep;
+    if (keep && debugEnabled()) {
+      perfStats.firstLook = {
+        lens: [lens.x, lens.z],
+        mates: state.agents.agents.map((mate) => {
+          const { x, z } = seatedAt(mate) ?? mate.mover;
+          return `${mate.id} ${mate.activity} ${x.toFixed(2)},${z.toFixed(2)}`;
+        }),
+      };
+    }
     state.household = flat.household;
     for (const line of flat.speech) say(line.text, nowMs, line.agentId);
     explainDecisions(nowMs);

@@ -108,6 +108,7 @@ import {
   playerFacing,
   setCameraLevel,
   topReachableIndex,
+  lensStands,
 } from './cameraView.ts';
 import {
   ceilingAt,
@@ -1111,6 +1112,9 @@ export function CameraRig({
     const fadeEase = 1 - Math.exp((-delta * 1000) / CAMERA_INDOOR.fadeEaseMs);
     wallFadeUniforms.uFadeStrength.value +=
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
+    lensStands.x = camera.position.x;
+    lensStands.z = camera.position.z;
+    lensStands.live = indoors;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
     /* Furniture in the way, and what hangs on a faded wall, in the same pass. */

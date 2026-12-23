@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FLAT_3B, FLAT_START } from '@roomate/content';
-import { inTheWayOfTheLens } from '@roomate/sim';
-import { worldReady } from '../perf/worldLoad.ts';
+import { CHARACTERS, FLAT_3B, FLAT_START } from '@roomate/content';
+import { firstLens, inTheWayOfTheLens } from '@roomate/sim';
+import { useWorldLoad, worldReady } from '../perf/worldLoad.ts';
 import { useProfile } from '../state/profile.ts';
 import { createLocalGame } from './localGame.ts';
 import { useGameStore } from './store.ts';
@@ -16,27 +16,35 @@ describe('a new player who has not walked yet', () => {
       ...FLAT_3B.spawnPoints.slice(1),
     ],
   };
+  const PER_SECOND = 10;
+  const LENS = firstLens(FLAT_START);
   const still = { ...FLAT_START, speed: 0 };
 
-  /** How many reads of the flat in fifty seconds had somebody in the way of him. */
-  function inTheWayFor(seed: string): number {
+  /** How many frames had somebody in the way of him: up to twelve seconds behind the door, then half a minute. */
+  function inTheWayFor(start: number): number {
+    /* A new life each time: a flat goes on from the clock the last one stopped at. */
+    useGameStore.setState(useGameStore.getInitialState(), true);
     const game = createLocalGame({
       spawn: FLAT_START,
-      playerId: 'freeloader',
-      seed,
-      interior: blocked,
+      playerId: CHARACTERS[start % CHARACTERS.length]?.id ?? 'freeloader',
+      seed: `start-${String(start)}`,
+      interior: start % 2 === 0 ? blocked : FLAT_3B,
     });
-    worldReady();
+    useWorldLoad.setState({ stage: 'files' });
     game.start();
+    const door = start % 13;
     let count = 0;
-    for (let i = 0; i < 50 * 15; i += 1) {
-      nowMs += 1000 / 15;
+    for (let i = 0; i < (door + 30) * PER_SECOND; i += 1) {
+      if (i === door * PER_SECOND) worldReady();
+      nowMs += 1000 / PER_SECOND;
       frame?.(nowMs);
-      game.onMove(still, 1 / 15);
+      game.onMove(still, 1 / PER_SECOND);
       const { agents } = useGameStore.getState();
-      if (agents.some((one) => inTheWayOfTheLens(FLAT_START, one.rest?.origin ?? one))) count += 1;
+      if (agents.some((one) => inTheWayOfTheLens(FLAT_START, one.rest?.origin ?? one, LENS)))
+        count += 1;
     }
     game.stop();
+    places.add(useGameStore.getState().agents.map(whereabouts).join(' '));
     return count;
   }
   /* The flat runs on the page's own frames: each is handed on by hand. */
@@ -65,15 +73,21 @@ describe('a new player who has not walked yet', () => {
     vi.restoreAllMocks();
   });
 
-  const seeds = ['one', 'two', 'three', 'four', 'five', 'six'];
+  /** Where the flat had got to at the end of each start. */
+  const places = new Set<string>();
+  const whereabouts = ({ x, z }: { x: number; z: number }): string =>
+    `${x.toFixed(1)},${z.toFixed(1)}`;
+  const starts = Array.from({ length: 200 }, (_, i) => i);
 
   it('is never hidden by a flatmate', () => {
     useProfile.setState({ welcome: { done: [], skipped: false } });
-    expect(seeds.map(inTheWayFor)).toEqual(seeds.map(() => 0));
+    expect(starts.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
+    /* A flat that lived meanwhile, not one standing still. */
+    expect(places.size).toBeGreaterThan(20);
   });
 
   it('has the flat to walk about in as before once he can walk', () => {
     useProfile.setState({ welcome: { done: ['move'], skipped: false } });
-    expect(seeds.map(inTheWayFor).some((count) => count > 0)).toBe(true);
+    expect(starts.slice(0, 20).some((start) => inTheWayFor(start) > 0)).toBe(true);
   });
 });

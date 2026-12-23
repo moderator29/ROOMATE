@@ -89,6 +89,9 @@ export function openViewAt(
  */
 export const playerBody = { x: 0, y: 0, z: 0, speed: 0, stamp: 0 };
 
+/** Where the room's lens stands, in world metres, written by the rig every frame. `live` once it has. */
+export const lensStands = { x: 0, z: 0, live: false };
+
 /** What the world can show the camera. Implemented by the world lane. */
 export interface WorldFrame {
   /**

@@ -62,7 +62,7 @@ export * from './ai/staging.js';
 export * from './ai/standing.js';
 export * from './ai/decide.js';
 export * from './ai/agents.js';
-export { clearTheView, inTheWayOfTheLens, keepTheView } from './ai/clearView.js';
+export { clearTheView, firstLens, inTheWayOfTheLens, keepTheView } from './ai/clearView.js';
 export * from './ai/greet.js';
 export * from './ai/crowd/index.js';
 export * from './navigation/index.js';

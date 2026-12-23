@@ -4,14 +4,14 @@
  * The flat goes on living behind its loading door, so whoever was walking by
  * could be a step in front of the camera as it opened, drawn half away: the
  * first thing a newcomer saw was a see-through raccoon with himself behind
- * it (22 December). `clearTheView` is asked once, while the room cannot be
- * seen yet or as a staged scene hands it back: whoever is on that line, on
- * his feet or in a seat, starts somewhere else. `keepTheView` is asked every
- * step after that until a newcomer has walked: nobody steps on to the line
+ * it (22 December). `clearTheView` is asked while the room cannot be seen
+ * yet, and as a staged scene hands it back: whoever is on that line, on his
+ * feet or in a seat, starts somewhere else. `keepTheView` is asked every
+ * step until a newcomer has walked: nobody steps on to the line
  * and nobody sits down on it. He waits where he was, and goes on afterwards.
  */
 
-import { CAMERA, FIRST_LOOK } from '@roomate/content';
+import { CAMERA, CAMERA_INDOOR, FIRST_LOOK } from '@roomate/content';
 import type { AgentsState } from './agents.js';
 import { releaseAll } from './reservations.js';
 import type { Agent } from './types.js';
@@ -24,15 +24,26 @@ interface Spot {
 /** Where he is drawn: on the seat he has taken, or null where he stands. */
 export type SeatedAt = (agent: Agent) => Spot | null;
 
-const DEG = Math.PI / 180;
+/** Where the lens will stand for the first look, before there is one: the upright phone's, off to his side. */
+export function firstLens(player: Spot): Spot {
+  const yaw = (CAMERA.yaw * Math.PI) / 180;
+  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
+  const { reachMetres: reach } = FIRST_LOOK;
+  const { sideShift } = CAMERA_INDOOR.upright;
+  return {
+    x: player.x + sin * reach + cos * sideShift,
+    z: player.z + cos * reach - sin * sideShift,
+  };
+}
 
-/** Whether somebody standing at `at` hides the player from the flat's lens. */
-export function inTheWayOfTheLens(player: Spot, at: Spot, yaw: number = CAMERA.yaw): boolean {
-  const [x, z] = [at.x - player.x, at.z - player.z];
-  const [sin, cos] = [Math.sin(yaw * DEG), Math.cos(yaw * DEG)];
-  const towards = x * sin + z * cos;
-  const aside = Math.abs(x * cos - z * sin);
-  return towards > 0 && towards < FIRST_LOOK.reachMetres && aside < FIRST_LOOK.sideMetres;
+/** Whether somebody standing at `at` is in the strip between the player and a lens. */
+export function inTheWayOfTheLens(player: Spot, at: Spot, lens: Spot): boolean {
+  const length = apart(lens, player);
+  if (length === 0) return false;
+  const [x, z] = [(lens.x - player.x) / length, (lens.z - player.z) / length];
+  const [dx, dz] = [at.x - player.x, at.z - player.z];
+  const towards = dx * x + dz * z;
+  return towards > 0 && towards < length && Math.abs(dx * z - dz * x) < FIRST_LOOK.sideMetres;
 }
 
 const apart = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
@@ -64,16 +75,17 @@ function standing(agent: Agent, at: Spot): Agent {
 export function clearTheView(
   state: AgentsState,
   player: Spot,
+  lens: Spot,
   spots: readonly Spot[],
   seatedAt: SeatedAt,
 ): AgentsState {
   let { agents, reservations } = state;
   for (const agent of state.agents) {
     const { id, mover } = agent;
-    if (!inTheWayOfTheLens(player, seatedAt(agent) ?? mover)) continue;
+    if (!inTheWayOfTheLens(player, seatedAt(agent) ?? mover, lens)) continue;
     const others = [player, ...agents.flatMap((one) => (one.id === id ? [] : [one.mover]))];
     const [to] = spots
-      .filter((spot) => !inTheWayOfTheLens(player, spot))
+      .filter((spot) => !inTheWayOfTheLens(player, spot, lens))
       .filter((spot) => others.every((one) => apart(one, spot) >= FIRST_LOOK.apartMetres))
       .sort((a, b) => apart(a, mover) - apart(b, mover));
     if (to === undefined) continue;
@@ -88,9 +100,11 @@ export function keepTheView(
   before: AgentsState,
   after: AgentsState,
   player: Spot,
+  lens: Spot,
   seatedAt: SeatedAt,
 ): AgentsState {
-  const hides = (one: Agent): boolean => inTheWayOfTheLens(player, seatedAt(one) ?? one.mover);
+  const hides = (one: Agent): boolean =>
+    inTheWayOfTheLens(player, seatedAt(one) ?? one.mover, lens);
   const agents = after.agents.map((agent) => {
     const was = before.agents.find(({ id }) => id === agent.id);
     if (was === undefined || !hides(agent) || hides(was)) return agent;

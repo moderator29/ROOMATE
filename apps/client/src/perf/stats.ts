@@ -157,6 +157,8 @@ export interface PerfStats {
   counters: Record<string, { readonly x: number; readonly z: number }>;
   /** Where each other raccoon was last drawn, by id, so a walk can go up to one. Debug only. */
   others: Record<string, { readonly x: number; readonly z: number }>;
+  /** The first look: the lens and what each flatmate was doing at the last check of the line to it. Debug only. */
+  firstLook: { readonly lens: readonly number[]; readonly mates: readonly string[] } | null;
   /**
    * How many raccoons were drawn at each level of detail this frame, full,
    * LOD1 and LOD2 (`perf/characterLod.ts`), counted afresh each frame.
@@ -230,6 +232,7 @@ export const perfStats: PerfStats = {
   crowdTextureBytes: 0,
   counters: {},
   others: {},
+  firstLook: null,
   portals: {},
   characterLods: [0, 0, 0],
   tier: 'none',

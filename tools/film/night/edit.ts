@@ -63,11 +63,9 @@ export const EDIT: FilmEdit = {
       ],
     },
     {
-      shot: 'row-out',
-      to: 2,
+      shot: 'row-play',
       sounds: [bed('tone-street', -10), bed('walla-out-busy', -15), bed('tone-snow-hush', -14)],
     },
-    { shot: 'row-play', to: 2, sounds: [bed('tone-street', -10), bed('walla-out-busy', -15)] },
     {
       shot: 'sample',
       titles: [{ t: 0.2, until: 2.2, kind: 'place', text: '19:00', under: 'Long Pull' }],

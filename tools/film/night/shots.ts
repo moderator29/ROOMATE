@@ -433,45 +433,6 @@ const ROW: FilmShot = {
   hands: [{ kind: 'stick', t: 0.3, until: 3.1, lean: [0, -1] }],
 };
 
-const OUT_STAGE = staged({
-  seconds: 3.2,
-  stage: {
-    cast: [
-      actor('boss', -11.2, 18.85, 270, { y: PAVE, face: 'cheeky' }),
-      actor('gymbro', -10.4, 18.35, 270, { y: PAVE, face: 'giggle' }),
-      actor('freeloader', -9.5, 18.9, 270, { y: PAVE, face: 'happy' }),
-      actor('billpayer', -8.7, 18.4, 270, { y: PAVE, face: 'deadpan' }),
-    ],
-    /* The Row's own walkers take this corner in a crowd, straight through them. */
-    alone: true,
-  },
-  walks: {
-    boss: [-15.3, 18.85],
-    gymbro: [-14.5, 18.35],
-    freeloader: [-13.6, 18.9],
-    billpayer: [-12.8, 18.4],
-  },
-  cuts: [
-    {
-      t: 0,
-      from: lens([-13.7, 1.0, 21.3], [-10.2, 0.86, 18.7], 31),
-      to: lens([-17.8, 1.0, 21.3], [-14.3, 0.86, 18.7], 31),
-    },
-  ],
-});
-
-/**
- * The way out, the last sun full in their faces and the lens going with them.
- * Who else is out is seen a cut later, in the real game.
- */
-const OUT: FilmShot = {
-  id: 'row-out',
-  stage: 'acted',
-  page: 'index.html',
-  query: `${STREET}&at=home-kerb&${away(34, 18.75)}&hour=16.75`,
-  ...OUT_STAGE,
-};
-
 /* ------------------------------------------------------------ the station */
 
 /**
@@ -767,14 +728,16 @@ const AFTERS: FilmShot = {
 const DOOR = { x: 0.1, z: 2.7 } as const;
 /** Out of the door's reach, behind its shut leaf: where the four are before the first frame. */
 const FAR_OFF = -9;
+/** His eyes, as the four on the landing see them. */
+const OWL_AT_DOOR = [1.95, 1, 2.8] as const;
 const HIS_HOURS_STAGE = staged({
   seconds: 7.6,
   stage: {
     cast: [
       actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
       actor('boss', FAR_OFF, DOOR.z - 0.26, 92, { face: 'cheeky' }),
-      actor('billpayer', FAR_OFF, DOOR.z + 0.64, 70, { face: 'sleepy' }),
-      actor('gymbro', FAR_OFF, DOOR.z - 0.74, 108, { face: 'yawn' }),
+      actor('billpayer', FAR_OFF, DOOR.z + 0.58, 90, { face: 'sleepy', look: OWL_AT_DOOR }),
+      actor('gymbro', FAR_OFF, DOOR.z - 0.7, 92, { face: 'yawn', look: OWL_AT_DOOR }),
       actor('freeloader', FAR_OFF, DOOR.z + 0.3, 84, { face: 'happy' }),
     ],
     /* The hall's lamp behind him falls on the four; the landing's falls on him. */
@@ -842,7 +805,6 @@ const HIS_HOURS: FilmShot = {
 export const SHOTS: readonly FilmShot[] = [
   HOOK,
   PLAN,
-  OUT,
   ROW,
   SAMPLE,
   stretch(ROPE, 'rope', 0, 2.95),

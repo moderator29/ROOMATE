@@ -114,7 +114,7 @@ export const IN_THE_POST = shot(
               expression: 'suspicious',
             },
             /* Out of the Boss's close-up altogether. */
-            { from: COUNTS, to: 20, at: [6.6, 3.6], look: [4.2, 3.1], expression: 'suspicious' },
+            { from: COUNTS, to: 20, at: [5.2, 4.9], look: [4.2, 3.1], expression: 'suspicious' },
           ],
         },
       ],

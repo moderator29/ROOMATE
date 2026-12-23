@@ -12,9 +12,10 @@ describe('the public rooms', () => {
 
   it('say something short on every board, and hang it clear of heads and of the ceiling', () => {
     for (const { boards, dress } of Object.values(ROOM_LIFE))
-      for (const { id, title, line, y, width } of boards) {
+      for (const { id, title, line, y, width, lies = false } of boards) {
         expect(title.length, id).toBeGreaterThan(0);
         expect(line.split(' ').length, id).toBeLessThanOrEqual(12);
+        if (lies) continue;
         const half = width / BOARD_SHAPE / 2;
         expect(y - half, id).toBeGreaterThan(2.2);
         expect(y + half, id).toBeLessThan(dress.ceiling);

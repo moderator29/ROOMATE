@@ -89,7 +89,7 @@ export interface MatDef {
  * it, so it is never in his way.
  */
 export interface TubDef {
-  readonly kind: 'planter' | 'crates' | 'baskets' | 'cones';
+  readonly kind: 'crates' | 'cones' | 'umbrellas' | 'luggage' | 'trays';
   readonly x: number;
   readonly z: number;
   readonly colour: string;

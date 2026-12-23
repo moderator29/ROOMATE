@@ -27,6 +27,8 @@ export interface HangingBoard {
   readonly facing: number;
   readonly ground: string;
   readonly ink: string;
+  /** It lies on the floor: the word on a door mat. */
+  readonly lies?: boolean;
 }
 
 export interface RoomLifeDef {
@@ -140,6 +142,19 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
     boards: [
       ...MARKET_STALLS.flatMap(overStall),
       {
+        id: 'mat',
+        title: 'Wipe. We mean it.',
+        line: 'All four of them.',
+        x: 13.5,
+        z: 14.75,
+        y: 0.03,
+        width: 2.2,
+        facing: 0,
+        lies: true,
+        ground: '#7d6144',
+        ink: '#f0dfc0',
+      },
+      {
         id: 'counter',
         title: 'Pell’s counter',
         line: 'The price is the price. Bags cost extra.',
@@ -208,6 +223,19 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   'the-mend': {
     dress: ROOM_DRESS['the-mend'],
     boards: [
+      {
+        id: 'mat',
+        title: 'Mind the rest',
+        line: 'Paws first, then the problem.',
+        x: 5.8,
+        z: 12.7,
+        y: 0.03,
+        width: 2.2,
+        facing: 0,
+        lies: true,
+        ground: '#3f8f88',
+        ink: '#f4fbf8',
+      },
       {
         id: 'please-wait',
         title: 'Please wait',

@@ -1,6 +1,6 @@
 /** What hangs from the ceiling of each public room, and how high that is (`interior/dress.ts`). */
 
-import { rows, type RoomDressDef } from '../interior/dress.js';
+import { rows, type MatDef, type RoomDressDef } from '../interior/dress.js';
 import { MARKET_HALL_CEILING } from './marketHall.js';
 import { GREEN_CRATE } from './grocer.js';
 import { THE_MEND } from './hospital.js';
@@ -15,6 +15,30 @@ const high = ({ ceiling }: { readonly ceiling?: number }): number =>
 
 const WARM = '#ffd9a0';
 const WHITE = '#fff3dc';
+
+/** A parking bay's outline, painted on the floor. */
+const bay = (
+  at: { readonly x: number; readonly z: number; readonly width: number; readonly depth: number },
+  colour: string,
+): readonly MatDef[] =>
+  [-1, 1].flatMap((side) => [
+    {
+      x: at.x + (side * at.width) / 2,
+      z: at.z,
+      width: 0.12,
+      depth: at.depth,
+      edge: colour,
+      field: colour,
+    },
+    {
+      x: at.x,
+      z: at.z + (side * at.depth) / 2,
+      width: at.width,
+      depth: 0.12,
+      edge: colour,
+      field: colour,
+    },
+  ]);
 
 export const ROOM_DRESS = {
   /* An iron market roof: trusses, daylight between them, produce-crate greens hung over the walk. */
@@ -60,23 +84,11 @@ export const ROOM_DRESS = {
       },
     ],
     mats: [
+      { x: 13.5, z: 14.75, width: 2.6, depth: 1.3, edge: '#6b5038', field: '#7d6144' },
       { x: 10.3, z: 7.4, width: 0.12, depth: 9.4, edge: '#e8dcc0', field: '#e8dcc0' },
       { x: 13.7, z: 7.4, width: 0.12, depth: 9.4, edge: '#e8dcc0', field: '#e8dcc0' },
-
-      {
-        x: 13.4,
-        z: 14.6,
-        width: 5.4,
-        depth: 3.4,
-        edge: '#c9a24a',
-        field: '#3d4a44',
-        stripe: '#55645c',
-      },
     ],
-    tubs: [
-      { kind: 'crates', x: 12.9, z: 14.4, colour: '#a9784a' },
-      { kind: 'baskets', x: 13.8, z: 14.9, colour: '#8a5f38' },
-    ],
+    tubs: [{ kind: 'crates', x: 12.9, z: 14.3, colour: '#a9784a' }],
   },
   /* A barn of a shop: timber, enamel shades low over the shelves, herbs drying. */
   'green-crate': {
@@ -96,17 +108,6 @@ export const ROOM_DRESS = {
       { x: 1.4, z: 6.4, y: 2.5, long: 1.7, along: 'z' },
       { x: 1.4, z: 3, y: 2.5, long: 1.7, along: 'z' },
       { x: 4, z: 1, y: 2.5, long: 1.7, along: 'x' },
-    ],
-    mats: [
-      {
-        x: 6.6,
-        z: 10.7,
-        width: 5,
-        depth: 3.2,
-        edge: '#4b5a42',
-        field: '#8d9c6b',
-        stripe: '#7b8a5b',
-      },
     ],
     tubs: [{ kind: 'crates', x: 6.2, z: 10.5, colour: '#a9784a' }],
   },
@@ -132,18 +133,8 @@ export const ROOM_DRESS = {
         ],
       },
     ],
-    mats: [
-      {
-        x: 5.4,
-        z: 12.5,
-        width: 4.6,
-        depth: 3,
-        edge: '#a98a52',
-        field: '#6b2f38',
-        stripe: '#7d3b44',
-      },
-    ],
-    tubs: [{ kind: 'planter', x: 5.1, z: 12.4, colour: '#2c2427' }],
+    mats: [{ x: 5.3, z: 12.6, width: 2.4, depth: 1.5, edge: '#a98a52', field: '#4c2a30' }],
+    tubs: [{ kind: 'umbrellas', x: 5, z: 12.4, colour: '#a98a52' }],
   },
   /* Coffered timber and globes, as an old hotel has. */
   'overnight-lobby': {
@@ -160,18 +151,7 @@ export const ROOM_DRESS = {
       },
     ],
     plants: [{ x: 0.9, z: 9.6, y: 2.7, long: 1.6, along: 'z' }],
-    mats: [
-      {
-        x: 8.6,
-        z: 14.2,
-        width: 5,
-        depth: 2.4,
-        edge: '#a98a52',
-        field: '#35504e',
-        stripe: '#41605d',
-      },
-    ],
-    tubs: [{ kind: 'planter', x: 8, z: 13.5, colour: '#a98a52' }],
+    tubs: [{ kind: 'luggage', x: 8.1, z: 13.5, colour: '#35504e' }],
   },
   /* A gallery for cars: white lines of light on black rails. */
   'keyturn-showroom': {
@@ -188,20 +168,10 @@ export const ROOM_DRESS = {
       },
     ],
     mats: [
+      ...bay({ x: 14.9, z: 16.9, width: 2.6, depth: 4.4 }, '#f4c542'),
       { x: 12, z: 8, width: 0.12, depth: 15.4, edge: '#f4c542', field: '#f4c542' },
       { x: 19.6, z: 11, width: 0.12, depth: 9.4, edge: '#f4c542', field: '#f4c542' },
-
-      {
-        x: 14.6,
-        z: 16.6,
-        width: 5.4,
-        depth: 3.2,
-        edge: '#f4c542',
-        field: '#1f2429',
-        stripe: '#2b3138',
-      },
     ],
-    tubs: [{ kind: 'planter', x: 13.9, z: 16.6, colour: '#14171b' }],
   },
   /* A garage: ducts, trusses and bright shades. */
   'short-lease-showroom': {
@@ -234,8 +204,8 @@ export const ROOM_DRESS = {
       {
         x: 14.6,
         z: 16.6,
-        width: 5.4,
-        depth: 3.2,
+        width: 3.4,
+        depth: 1.9,
         edge: '#d9662b',
         field: '#f0c94f',
         stripe: '#2a2c2f',
@@ -255,18 +225,7 @@ export const ROOM_DRESS = {
       { x: 14.6, z: 20.4, y: 3.1, long: 2.2, along: 'x' },
       { x: 9.8, z: 15.6, y: 3.1, long: 2.2, along: 'x' },
     ],
-    mats: [
-      {
-        x: 21.6,
-        z: 28.6,
-        width: 5,
-        depth: 3,
-        edge: '#c9793b',
-        field: '#3b474e',
-        stripe: '#46525a',
-      },
-    ],
-    tubs: [{ kind: 'planter', x: 21, z: 28.2, colour: '#c9793b' }],
+    tubs: [{ kind: 'trays', x: 21, z: 28.1, colour: '#c9793b' }],
   },
   /* A clinic that has been cheered up: lines of light, planters, a blue way to follow. */
   'the-mend': {
@@ -284,11 +243,12 @@ export const ROOM_DRESS = {
     ],
     plants: [{ x: 1, z: 5.6, y: 2.2, long: 1.4, along: 'z' }],
     mats: [
-      { x: 6, z: 12.5, width: 4.6, depth: 3, edge: '#e8c15a', field: '#2f7f78', stripe: '#3b908a' },
+      { x: 5.8, z: 12.7, width: 2.6, depth: 1.3, edge: '#2f7f78', field: '#3f8f88' },
+
       { x: 3.95, z: 7, width: 0.16, depth: 9, edge: '#3b7fb8', field: '#3b7fb8' },
       { x: 4.25, z: 7, width: 0.16, depth: 9, edge: '#e8c15a', field: '#e8c15a' },
     ],
-    tubs: [{ kind: 'planter', x: 5.5, z: 12.3, colour: '#e8c15a' }],
+    tubs: [{ kind: 'umbrellas', x: 5.4, z: 12.3, colour: '#e8c15a' }],
   },
   /* Open to its own glass roof: only what stands and lies by the way in. */
   'glasswharf-plaza': {
@@ -297,8 +257,8 @@ export const ROOM_DRESS = {
       {
         x: 25.6,
         z: 32.6,
-        width: 6,
-        depth: 4,
+        width: 4,
+        depth: 2.2,
         edge: '#c9a24a',
         field: '#34505e',
         stripe: '#3f5f6e',
@@ -306,6 +266,5 @@ export const ROOM_DRESS = {
       { x: 20.6, z: 26, width: 0.3, depth: 9, edge: '#7fa6b5', field: '#7fa6b5' },
       { x: 16, z: 21.4, width: 9.4, depth: 0.3, edge: '#7fa6b5', field: '#7fa6b5' },
     ],
-    tubs: [{ kind: 'planter', x: 24.9, z: 32.2, colour: '#34505e' }],
   },
 } as const satisfies Readonly<Record<string, RoomDressDef>>;

@@ -33,6 +33,7 @@ const CORD = '#2a2c2f';
 const CORD_M = 0.018;
 const LEAVES = ['#4d7a45', '#5f8f50', '#3f6b3c'] as const;
 const TROUGH = '#6b5038';
+const WOOD = '#8a6442';
 const DAY = '#dcebf2';
 /** Clear of the ceiling and the floor, so neither fights with what lies on it. */
 const CLEAR_M = 0.012;
@@ -185,12 +186,19 @@ function plants({ plants: defs = [], ceiling }: RoomDressDef): BufferGeometry[] 
       ...Array.from({ length: trails }, (_, i) => {
         const seed = which * 100 + i;
         const o = ((i + 0.5) / trails - 0.5) * long;
-        const fall = 0.18 + share(seed) * 0.42;
-        const leaf = new ConeGeometry(0.1 + share(seed + 7) * 0.06, fall, 5);
-        leaf.rotateX(Math.PI);
-        const [px, py, pz] = at(o, 0.12 - fall / 2, (share(seed + 3) - 0.5) * 0.24);
-        return painted(leaf.translate(px, py, pz), LEAVES[i % LEAVES.length] ?? LEAVES[0]);
-      }),
+        const off = (share(seed + 3) - 0.5) * 0.22;
+        /* A trailing stem: leaves turn about, smaller towards its end. */
+        const leaves = 3 + Math.floor(share(seed) * 5);
+        return Array.from({ length: leaves }, (_, n) => {
+          const size = 0.075 * (1 - n / (leaves * 1.8));
+          const leaf = new SphereGeometry(size, 6, 4)
+            .scale(1, 0.75, 0.3)
+            .rotateZ((n % 2 === 0 ? 1 : -1) * 0.7)
+            .rotateY(share(seed + n * 7) * Math.PI);
+          const [px, py, pz] = at(o + (n % 2 === 0 ? 0.035 : -0.035), 0.2 - n * 0.085, off);
+          return painted(leaf.translate(px, py, pz), LEAVES[(i + n) % LEAVES.length] ?? LEAVES[0]);
+        });
+      }).flat(),
     ];
   });
 }
@@ -230,22 +238,62 @@ const FRUIT = ['#d9662b', '#5f8f50', '#c23b3b', '#e0b44a'] as const;
 
 function tubs({ tubs: defs = [] }: RoomDressDef): BufferGeometry[] {
   return defs.flatMap(({ kind, x, z, colour }, which) => {
-    if (kind === 'planter')
+    if (kind === 'umbrellas')
       return [
-        box(colour, [x, 0.21, z], [0.95, 0.42, 0.42]),
-        ...Array.from({ length: 16 }, (_, i) => {
-          const seed = which * 50 + i;
-          const tall = 0.3 + share(seed) * 0.35;
-          const leaf = new ConeGeometry(0.1, tall, 5);
-          leaf
-            .rotateZ((share(seed + 9) - 0.5) * 0.7)
-            .translate(
-              x + (((i % 8) + 0.5) / 8 - 0.5) * 0.85,
-              0.42 + tall * 0.45,
-              z + (i < 8 ? -0.1 : 0.1),
-            );
-          return painted(leaf, LEAVES[i % LEAVES.length] ?? LEAVES[0]);
+        painted(new CylinderGeometry(0.2, 0.17, 0.5, 14, 1, true).translate(x, 0.25, z), colour),
+        painted(new CylinderGeometry(0.17, 0.17, 0.02, 14).translate(x, 0.02, z), colour),
+        ...(['#b8452f', '#2f5f78', '#26282b', '#d9a441'] as const).flatMap((cloth, i) => {
+          const lean = (i - 1.5) * 0.1;
+          const [ox, oz] = [(i - 1.5) * 0.07, (i % 2 === 0 ? 1 : -1) * 0.05];
+          return [
+            painted(
+              new ConeGeometry(0.05, 0.62, 8)
+                .rotateX(Math.PI)
+                .rotateZ(-lean)
+                .translate(x + ox, 0.42, z + oz),
+              cloth,
+            ),
+            painted(
+              new CylinderGeometry(0.014, 0.014, 0.16, 6)
+                .rotateZ(-lean)
+                .translate(x + ox * 1.6, 0.8, z + oz),
+              WOOD,
+            ),
+          ];
         }),
+      ];
+    if (kind === 'luggage')
+      return [
+        ...[
+          { w: 0.62, h: 0.7, d: 0.28, ox: 0, oz: 0, tone: colour },
+          { w: 0.46, h: 0.5, d: 0.24, ox: 0.5, oz: 0.16, tone: '#b8653f' },
+        ].flatMap(({ w, h, d, ox, oz, tone }) => [
+          box(tone, [x + ox, h / 2 + 0.05, z + oz], [w, h, d]),
+          box(CORD, [x + ox, h * 0.35, z + oz], [w + 0.012, 0.03, d + 0.012]),
+          box(CORD, [x + ox, h * 0.75, z + oz], [w + 0.012, 0.03, d + 0.012]),
+          box(CORD, [x + ox, h + 0.1, z + oz], [w * 0.36, 0.03, 0.03]),
+        ]),
+        painted(
+          new SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)
+            .scale(1, 0.7, 1)
+            .translate(x - 0.05, 0.76, z),
+          '#5a4636',
+        ),
+      ];
+    if (kind === 'trays')
+      return [
+        box('#3b474e', [x, 0.32, z], [0.66, 0.64, 0.48]),
+        ...Array.from({ length: 7 }, (_, i) =>
+          box(
+            i % 2 === 0 ? colour : '#e8dcc4',
+            [
+              x + (share(i + which) - 0.5) * 0.04,
+              0.66 + i * 0.035,
+              z + (share(i * 3) - 0.5) * 0.03,
+            ],
+            [0.56, 0.02, 0.4],
+          ),
+        ),
       ];
     if (kind === 'cones')
       return [-0.35, 0.35].flatMap((o) => [
@@ -256,8 +304,8 @@ function tubs({ tubs: defs = [] }: RoomDressDef): BufferGeometry[] {
           '#f4f1ea',
         ),
       ]);
-    const piles = kind === 'crates' ? [0, 0.34] : [0];
-    const top = piles.length * 0.34;
+    const piles = [0, 0.34];
+    const top = 0.68;
     return [
       ...piles.map((up, i) =>
         box(colour, [x + i * 0.05, up + 0.16, z], [0.78 - i * 0.06, 0.3, 0.54]),

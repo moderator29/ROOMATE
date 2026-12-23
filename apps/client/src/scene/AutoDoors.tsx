@@ -32,6 +32,7 @@ import {
   doorObjectAngle,
   doorways,
   easeSwing,
+  holdsForLens,
   inwardReach,
   inwardSide,
   knockedAt,
@@ -55,11 +56,6 @@ import { lensStands } from './cameraView.ts';
 const NOBODY: readonly FloorSpot[] = [];
 
 const leafId = (door: string, index: number): string => `${door}#${String(index)}`;
-
-/** Whether the lens is in this doorway, or so near that the leaf would shut on it. */
-const lensHolds = (door: FloorSpot): boolean =>
-  lensStands.live && Math.hypot(lensStands.x - door.x, lensStands.z - door.z) < AUTO_DOOR.lensHolds;
-const withLens = (people: readonly FloorSpot[]): readonly FloorSpot[] => [...people, lensStands];
 
 interface AutoDoorsProps {
   readonly walls: readonly WallDef[];
@@ -99,11 +95,12 @@ export function AutoDoors({
     for (const door of list) {
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
+      const held = lensStands.live ? holdsForLens(door, swing, lensStands, { x: px, z: pz }) : null;
       const nearest = advance(
         swing,
         door.x,
         door.z,
-        knockedAt(door, bodies) ? NOBODY : lensHolds(door) ? withLens(people) : people,
+        knockedAt(door, bodies) ? NOBODY : held === null ? people : [...people, held],
         step,
         AUTO_DOOR,
       );

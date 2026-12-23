@@ -291,6 +291,28 @@ export interface Swing {
   side: 1 | -1;
 }
 
+/**
+ * Who holds a doorway for the lens: the lens itself, in it or so near that the
+ * leaf would shut on it, or, with him on one side of an open door and the lens
+ * on the other, a stand-in on the sill. Null where nobody need.
+ */
+export function holdsForLens(
+  door: Pick<Doorway, 'x' | 'z' | 'angle' | 'width'>,
+  swing: Swing,
+  lens: FloorSpot,
+  him: FloorSpot,
+): FloorSpot | null {
+  if (Math.hypot(lens.x - door.x, lens.z - door.z) < AUTO_DOOR.lensHolds) return lens;
+  if (swing.open <= 0) return null;
+  const [cos, sin] = [Math.cos(door.angle), Math.sin(door.angle)];
+  const across = ({ x, z }: FloorSpot): number => (x - door.x) * sin + (z - door.z) * cos;
+  const along = ({ x, z }: FloorSpot): number => (x - door.x) * cos - (z - door.z) * sin;
+  const [a, b] = [across(lens), across(him)];
+  if (a * b >= 0) return null;
+  const at = along(lens) + ((along(him) - along(lens)) * a) / (a - b);
+  return Math.abs(at) < door.width / 2 ? door : null;
+}
+
 /** Moves one swing a frame on: who is in reach opens it, nobody closes it. */
 export function advance(
   swing: Swing,

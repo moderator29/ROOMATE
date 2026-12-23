@@ -15,7 +15,7 @@
  *   goes to the nearest side with room.
  */
 
-import { CAMERA_FOLLOW } from '@roomate/content';
+import { CAMERA_FOLLOW, CAMERA_SUBJECT } from '@roomate/content';
 import { clearReach, enters, insideAny, seesPast, type SolidBox } from './clearance.ts';
 import { doorLeaves } from './doorLeaves.ts';
 import type { LensRoom } from './lensRoom.ts';
@@ -596,6 +596,19 @@ function inPast(state: FollowState, ask: FollowAsk, yaw: number, room: number): 
   return reach;
 }
 
+/** How high the lens may be at a spot for what hangs there: well under it, and higher the further off. */
+function underLamps(hung: readonly SolidBox[], x: number, z: number): number {
+  const { under, clear } = CAMERA_FOLLOW.lamps;
+  let highest = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < hung.length; i += 1) {
+    const lamp = hung[i];
+    if (lamp === undefined) continue;
+    const off = Math.hypot(x - lamp.x, z - lamp.z) - Math.max(lamp.halfWidth, lamp.halfDepth);
+    highest = Math.min(highest, lamp.base - under + Math.max(0, off - clear));
+  }
+  return highest;
+}
+
 /** One frame. The answer is in `state.eye`, `state.look` and `state.fov`. */
 export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk): void {
   const placed = ask.placed || state.fresh;
@@ -675,10 +688,11 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   const dx = Math.sin(yaw * DEG);
   const dz = Math.cos(yaw * DEG);
   const spare = CAMERA_FOLLOW.leastSpare;
-  const y = Math.min(ceiling, state.y + riseAt(state.reach, wanted, ask.tilt));
+  let y = Math.min(ceiling, state.y + riseAt(state.reach, wanted, ask.tilt));
   let reach = clearReach(near, state.x, state.y, state.z, dx, dz, y, state.reach, spare);
   let x = state.x + dx * reach;
   let z = state.z + dz * reach;
+  y = Math.min(y, underLamps(place.hung, x, z));
   if (!seesPast(near, ask.x, chestY, ask.z, x, y, z)) {
     const flat = Math.hypot(x - ask.x, z - ask.z);
     const ux = flat < 1e-3 ? dx : (x - ask.x) / flat;
@@ -691,9 +705,12 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
 
   state.tight = 1 - Math.min(1, state.reach / Math.max(wanted, 1e-3));
   glide(state, ask, x, y, z, placed);
+  if (!ask.his) keepInSight(state, x, z, wanted, ask.tilt);
   lookAt(state, ask.tilt);
-  state.fov = ask.fov + (Math.max(ask.fov, ask.widest) - ask.fov) * state.tight;
   state.away = Math.hypot(state.eye.x - ask.x, state.eye.y - chestY, state.eye.z - ask.z);
+  /* Held in close it sees as much wider as he needs to leave some of the picture to the room. */
+  const needs = CAMERA_SUBJECT.height / (2 * CAMERA_FOLLOW.fills * Math.max(state.away, 0.1));
+  state.fov = Math.max(ask.fov, Math.min(ask.widest, (2 * Math.atan(needs)) / DEG));
 }
 
 /**
@@ -769,6 +786,60 @@ function glide(
   eye.z = waits ? fromZ : roundZ;
 }
 
+/** Whether he is whole from a spot: his chest and the points of both shoulders. */
+function wholeFrom({ x, y, z }: FollowState, cx: number, cy: number, cz: number): boolean {
+  const flat = Math.hypot(cx - x, cz - z);
+  if (flat < 1e-3) return true;
+  const dx = (cx - x) / flat;
+  const dz = (cz - z) / flat;
+  for (const aside of SHOULDERS) {
+    const fromX = x + dz * aside;
+    const fromZ = z - dx * aside;
+    /* A shoulder against the wall is not behind it. */
+    if (aside !== 0 && !seesPast(near, x, y, z, fromX, y, fromZ)) continue;
+    const long = Math.hypot(cx - fromX, cz - fromZ);
+    const ux = (cx - fromX) / long;
+    const uz = (cz - fromZ) / long;
+    if (clearReach(near, fromX, y, fromZ, ux, uz, cy, long, LINING) < long - 1e-6) return false;
+  }
+  return true;
+}
+const SHOULDERS = [0, 0.2, -0.2] as const;
+/** A door's lining stands this proud of its wall, and a little: in metres. */
+const LINING = 0.02;
+
+/**
+ * He is in the picture, every frame there is. Where the glide would leave the
+ * lens behind a corner it slides to the nearest place that sees all of him,
+ * straight if it can.
+ */
+function keepInSight(state: FollowState, x: number, z: number, wanted: number, tilt: number): void {
+  const { eye } = state;
+  if (wholeFrom(state, eye.x, eye.y, eye.z)) return;
+  const [fromX, fromZ] = [eye.x, eye.z];
+  for (const straight of [true, false])
+    for (let ring = 0.06; ring < 2.6; ring *= 1.35) {
+      let least = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < WAYS; i += 3) {
+        const cx = fromX + Math.sin(i * STEP * DEG) * ring;
+        const cz = fromZ + Math.cos(i * STEP * DEG) * ring;
+        const flat = Math.hypot(cx - state.x, cz - state.z);
+        const far = Math.hypot(cx - x, cz - z);
+        if (flat < 0.7 || flat > wanted || far >= least) continue;
+        const cy = state.y + riseAt(flat, wanted, tilt);
+        if (insideAny(near, cx, cy, cz, 0.07) || !wholeFrom(state, cx, cy, cz)) continue;
+        if (straight && !seesPast(near, fromX, eye.y, fromZ, cx, cy, cz)) continue;
+        least = far;
+        eye.x = cx;
+        eye.z = cz;
+      }
+      if (least < Number.POSITIVE_INFINITY) {
+        eye.y = state.y + riseAt(Math.hypot(eye.x - state.x, eye.z - state.z), wanted, tilt);
+        return;
+      }
+    }
+}
+
 /** In quickly but eased; out only once there has been room for a while, and slowly. */
 function easeReach(state: FollowState, room: number, placed: boolean, seconds: number): void {
   if (placed || state.trailing) {
@@ -807,6 +878,7 @@ function lookAt(state: FollowState, tilt: number): void {
     dz /= flat;
   }
   look.x = state.x + dx * past;
-  look.y = state.y;
+  /* Close to, a wide window is not as tall as he is: it looks at the middle of him. */
+  look.y = state.y - CAMERA_FOLLOW.aimsLower * state.tight;
   look.z = state.z + dz * past;
 }

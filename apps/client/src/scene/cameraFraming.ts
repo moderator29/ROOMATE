@@ -112,7 +112,7 @@ export function indoorLens(
 export function followFrame(
   kind: FollowKind,
   aspect: number,
-  share: number = CAMERA_FOLLOW.profiles[kind].share,
+  share?: number,
 ): {
   readonly arm: number;
   readonly tilt: number;
@@ -121,10 +121,10 @@ export function followFrame(
   readonly widest: number;
 } {
   const { widest } = CAMERA_FOLLOW;
-  const { upright, wide, tilt } = CAMERA_FOLLOW.profiles[kind];
+  const { upright, wide, tilt, share: own, wideShare } = CAMERA_FOLLOW.profiles[kind];
   const fov = shaped(upright, wide, aspect);
   return {
-    arm: armForShare(share, tilt, fov),
+    arm: armForShare(share ?? shaped(own, wideShare, aspect), tilt, fov),
     tilt,
     fov,
     widest: shaped(widest.upright, widest.wide, aspect),

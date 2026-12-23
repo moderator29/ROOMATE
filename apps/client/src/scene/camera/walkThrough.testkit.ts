@@ -23,6 +23,7 @@ import {
   advance,
   doorways,
   easeSwing,
+  holdsForLens,
   leafAt,
   solidToTheLens,
   sideOf,
@@ -128,8 +129,8 @@ export class Walk {
       this.#swings.set(door.id, swing);
       const { eye } = this.lens;
       const people = [{ x, z }];
-      if (!this.#placed && Math.hypot(eye.x - door.x, eye.z - door.z) < AUTO_DOOR.lensHolds)
-        people.push({ x: eye.x, z: eye.z });
+      const held = this.#placed ? null : holdsForLens(door, swing, eye, this.mover);
+      if (held !== null) people.push({ x: held.x, z: held.z });
       const shut = swing.open <= 0;
       const nearest = advance(swing, door.x, door.z, people, this.dt, AUTO_DOOR);
       if (shut && nearest !== null) swing.side = sideOf(door, nearest.x, nearest.z);

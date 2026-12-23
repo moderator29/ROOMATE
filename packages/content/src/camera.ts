@@ -778,6 +778,8 @@ export type FollowKind = 'small' | 'room' | 'hall';
 export interface FollowProfile {
   /** The share of the picture's height he takes. The arm follows from it (`armForShare`). */
   readonly share: number;
+  /** And on a wide window, where a small room is all wall from further off. */
+  readonly wideShare: number;
   /** Vertical field of view, in degrees: a phone held upright, and a wide screen. */
   readonly upright: number;
   readonly wide: number;
@@ -798,9 +800,9 @@ export const CAMERA_FOLLOW = {
    * is 36 of width, and he filled every room. So the lens is wide there.
    */
   profiles: {
-    small: { share: 0.29, upright: 84, wide: 62, tilt: 14 },
-    room: { share: 0.25, upright: 82, wide: 60, tilt: 14 },
-    hall: { share: 0.21, upright: 74, wide: 56, tilt: 12 },
+    small: { share: 0.29, wideShare: 0.36, upright: 84, wide: 58, tilt: 14 },
+    room: { share: 0.25, wideShare: 0.27, upright: 82, wide: 60, tilt: 14 },
+    hall: { share: 0.21, wideShare: 0.23, upright: 74, wide: 56, tilt: 12 },
   } satisfies Record<FollowKind, FollowProfile>,
   /** Rooms up to this big are small, and from this big are halls, in square metres. */
   smallUpTo: 18,
@@ -809,6 +811,10 @@ export const CAMERA_FOLLOW = {
   profileMs: 900,
   /** The point on him it watches: the top of his chest, in metres off the floor. */
   aim: 0.92,
+  /** Held right in it looks this much lower on him, in metres. */
+  aimsLower: 0.2,
+  /** Under a hanging lamp the lens is this far below it, from this far round it, in metres. */
+  lamps: { under: 0.25, clear: 0.35 },
   /** The player's own zoom, as shares of the arm: right in and right out. */
   zoom: { near: 0.68, far: 1.35 },
   /** Keeps up with him, in milliseconds: enough to take the tremble out of a step. */
@@ -866,7 +872,9 @@ export const CAMERA_FOLLOW = {
    * and it is never nearer his chest than `nearest`, whatever that takes.
    */
   squeezed: 24,
-  widest: { upright: 88, wide: 78 },
+  widest: { upright: 88, wide: 80 },
+  /** ...as soon as he would take more than this share of the picture's height. */
+  fills: 0.52,
   deadEnd: 1,
   steepest: 40,
   nearest: 0.95,

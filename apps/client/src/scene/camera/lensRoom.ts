@@ -20,6 +20,8 @@ const DEG = Math.PI / 180;
 
 export interface LensRoom {
   readonly boxes: readonly SolidBox[];
+  /** Lamps and fans hung from the ceiling: the lens goes under them. */
+  readonly hung: readonly SolidBox[];
   readonly rooms: readonly RoomSpan[];
   /** The ceiling where a room does not name its own; infinite under the sky. */
   readonly ceiling: number;
@@ -73,6 +75,25 @@ const SMALL: ReadonlySet<InteriorObjectDef['kind']> = new Set<InteriorObjectDef[
   'door',
 ]);
 
+const HUNG: ReadonlySet<InteriorObjectDef['kind']> = new Set<InteriorObjectDef['kind']>([
+  'pendant-lamp',
+  'ceiling-light',
+  'ceiling-fan',
+]);
+
+function boxOf(object: InteriorObjectDef): SolidBox {
+  const base = object.elevation ?? 0;
+  return solidBox(
+    object.x,
+    object.z,
+    object.width / 2,
+    object.depth / 2,
+    object.rotation * DEG,
+    base,
+    base + object.height,
+  );
+}
+
 /** A piece the lens may not stand behind, or null for one it looks past. */
 export function pieceBox(object: InteriorObjectDef): SolidBox | null {
   const base = object.elevation ?? 0;
@@ -122,6 +143,7 @@ export function lensRoom(place: LensPlace): LensRoom {
   }
   return {
     boxes,
+    hung: place.objects.filter(({ kind }) => HUNG.has(kind)).map(boxOf),
     rooms: place.rooms,
     ceiling: place.openAir === true ? Number.POSITIVE_INFINITY : usual,
   };

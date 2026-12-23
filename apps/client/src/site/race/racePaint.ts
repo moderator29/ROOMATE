@@ -8,8 +8,9 @@
 import {
   type Art,
   PIECES,
+  riseAt,
   STREET,
-  STRIDE,
+  strideAt,
   STRIP_METRE,
   STRIPS,
   type StripName,
@@ -53,10 +54,9 @@ export interface View {
 const ARMS = { ahead: 0.3, up: 0.43 } as const;
 /** Where the shopping is set down, ahead of him. */
 const STEP_AHEAD = 0.55;
-/** She walks on the far side of him, a little up the picture. */
-const FAR_SIDE = 0.1;
-/** Metres between one print and the next. */
-export const PRINT_EVERY = 0.33;
+/** She walks behind him, a good step nearer the shops: this far up the picture, and that much smaller. */
+const FAR_SIDE = 0.07;
+const FAR_SIZE = 0.93;
 /** Where a lamp stands in front: he goes by each at a walk or a run, and falls at neither. */
 const LAMPS = [2.5, 10.2] as const;
 /** How much faster than the street the front layer goes by. */
@@ -85,22 +85,36 @@ export function viewOf(width: number, height: number): View {
   };
 }
 
-/** Which of his strips, and how far through it. */
-function pose(race: Race): readonly [StripName, number] {
-  switch (race.phase) {
+/** Which of his strips, which picture of it, and where it is drawn. */
+interface Pose {
+  readonly name: StripName;
+  readonly frame: number;
+  readonly x: number;
+  /** How far up this picture of him is, metres. */
+  readonly bob: number;
+}
+function pose({ phase, since, x }: Race): Pose {
+  const still = (name: StripName, through = 0): Pose => ({
+    name,
+    frame: Math.floor(part(through) * STRIPS[name].frames),
+    x,
+    bob: 0,
+  });
+  switch (phase) {
     case 'ready':
     case 'home':
-      return ['stand', 0];
+      return still('stand');
     case 'walk':
-      return ['walk', race.x / STRIDE.walk];
-    case 'run':
-      return ['run', race.x / STRIDE.run];
+    case 'run': {
+      const now = strideAt(phase, x);
+      return { name: phase, ...now, bob: riseAt(phase, now.frame) };
+    }
     case 'steady':
-      return ['steady', 0];
+      return still('steady');
     case 'fall':
-      return ['fall', held(race.since / (RACE.falls * 0.8)) * 0.999];
+      return still('fall', held(since / (RACE.falls * 0.8)) * 0.999);
     case 'gather':
-      return ['pick', race.since / RACE.picks];
+      return still('pick', since / RACE.picks);
   }
 }
 
@@ -181,9 +195,12 @@ export function paint(
   ctx: CanvasRenderingContext2D,
   art: Art,
   view: View,
-  race: Race,
+  now: Race,
   feel: Feel,
 ): void {
+  /* He, his armful and his shade are all drawn where this picture of him belongs. */
+  const him = pose(now);
+  const race: Race = { ...now, x: him.x };
   const { width, height, metre, ground } = view;
   /* The camera stops where the street does. */
   const last = STREET.across - STREET.start - width / metre;
@@ -272,13 +289,13 @@ export function paint(
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   };
-  const strip = (name: StripName, through: number, x: number, y: number): void => {
-    const { frames, box, foot } = STRIPS[name];
-    const scale = metre / STRIP_METRE;
+  const strip = (name: StripName, frame: number, x: number, y: number, size = 1): void => {
+    const { box, foot } = STRIPS[name];
+    const scale = (metre / STRIP_METRE) * size;
     ctx.drawImage(
       art.strips[name],
       /* A hair inside the frame, or its neighbour shows at the edge. */
-      Math.floor(part(through) * frames) * box[0] + 1,
+      frame * box[0] + 1,
       0,
       box[0] - 2,
       box[1],
@@ -290,12 +307,13 @@ export function paint(
   };
 
   const far = ground - FAR_SIDE * metre;
-  contact(race.lady, far, 0.3, 0.6);
-  if (race.phase === 'ready' || race.lady >= RACE.course + RACE.ladyStops)
-    strip('ladyStands', 0, race.lady, far);
-  else strip('lady', race.lady / STRIDE.lady, race.lady, far);
+  const she =
+    race.phase === 'ready' || race.lady >= RACE.course + RACE.ladyStops
+      ? ({ name: 'ladyStands', frame: 0, x: race.lady } as const)
+      : ({ name: 'lady', ...strideAt('lady', race.lady) } as const);
+  contact(she.x, far, 0.28, 0.6);
+  strip(she.name, she.frame, she.x, far, FAR_SIZE);
 
-  const [name, through] = pose(race);
   contact(race.x, ground, race.phase === 'fall' ? 0.46 : 0.3, 0.7);
   ctx.save();
   /* Thumb down: he leans into it and stretches. */
@@ -304,17 +322,13 @@ export function paint(
   ctx.translate(across(race.x), ground);
   ctx.transform(1 + spring * 0.1, 0, -0.1 * lean, 1 - spring * 0.1, 0, 0);
   ctx.translate(-across(race.x), -ground);
-  strip(name, through, race.x, ground);
+  strip(him.name, him.frame, race.x, ground);
 
-  const stepping = race.phase === 'walk' || race.phase === 'run';
-  const bob = stepping
-    ? Math.abs(Math.sin(part(through) * Math.PI * 2)) * (race.phase === 'run' ? 0.05 : 0.014)
-    : 0;
   SHOPPING.forEach((piece, index) => {
     /* The eggs go once. After that they are part of the street. */
     if (piece === 'eggs' && lostEggs) return;
     const { wide, high } = PIECES[piece];
-    const spot = spotOf(race, index, bob, feel.home);
+    const spot = spotOf(race, index, him.bob, feel.home);
     ctx.save();
     ctx.translate(across(spot.x), ground - spot.up * metre);
     ctx.rotate(spot.turn);

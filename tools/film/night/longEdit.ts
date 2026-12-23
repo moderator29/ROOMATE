@@ -108,6 +108,15 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
+    shot: 'wheels',
+    sounds: [
+      bed('tone-ring-road', -9),
+      at(0.6, 'bus-bell', -10),
+      at(1.6, 'bike-pass', -8),
+      at(2.6, 'car-pass', -10),
+    ],
+  },
+  {
     shot: 'station-front',
     sounds: [
       bed('tone-night-city', -13),
@@ -126,6 +135,17 @@ const CUTS: readonly Cut[] = [
     ],
   },
   { shot: 'train-seat', sounds: [bed('train-cabin', -10), at(0.1, 'train-door-chime', -12)] },
+  { shot: 'tower-quay', sounds: [bed('tone-tower-quay-night', -8), bed('wind-light', -14)] },
+  {
+    shot: 'rink',
+    titles: [{ t: 0.2, until: 2.2, kind: 'place', text: '20:40', under: 'The Green' }],
+    sounds: [
+      bed('tone-green-night', -8),
+      bed('walla-out-sparse', -12),
+      noise(2.1, 'gymbro-oof', -4),
+      noise(2.7, 'boss-laugh', -8),
+    ],
+  },
   { shot: 'club-aerial', sounds: [bed('tone-square-night', -12), ...AT_THE_ROPE] },
   {
     shot: 'rope',
@@ -196,6 +216,10 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
+    shot: 'let-in',
+    sounds: [bed('tone-room', -15), at(0.05, 'knock', -6), at(0.3, 'front-door-knob', -6)],
+  },
+  {
     shot: 'bag-has-a-chair',
     titles: [{ t: 0.2, until: 2.2, kind: 'place', text: '00:58', under: 'Larkhill' }],
     sounds: [bed('tone-room', -15), noise(0.1, 'boss-laugh', -10)],
@@ -205,6 +229,7 @@ const CUTS: readonly Cut[] = [
     from: 1.6,
     sounds: [bed('tone-room', -15), noise(0.2, 'boss-laugh', -5)],
   },
+  { shot: 'airport-night', sounds: [bed('tone-runway', -9), at(0.2, 'radio/ATC-03', -16)] },
   {
     shot: 'ward',
     sounds: [bed('tone-ward', -9), at(0.6, 'monitor-beep', -14), at(1.8, 'monitor-beep', -14)],
@@ -241,6 +266,8 @@ const CUTS: readonly Cut[] = [
     to: 4.4,
     sounds: [...goingOn(4.4, AT_THE_STEP), noise(3.6, 'billpayer-sigh', -5)],
   },
+  { shot: 'quiet', sounds: AT_THE_STEP },
+  { shot: 'window', sounds: [bed('tone-room', -16), bed('tone-snow-hush', -14)] },
   {
     shot: 'his-hours-long',
     sounds: [at(0.35, 'door-unlock', -2), at(0.9, 'door-open', -5), bed('tone-room', -16)],
@@ -279,6 +306,8 @@ export const EDIT: FilmEdit = {
       from: 20,
       gain: -8,
     },
+    /* One slow tune under the quiet one, and out when the door opens. */
+    { file: 'music-title', t: starts('quiet'), until: starts('his-hours-long'), gain: -13 },
   ],
   end: {
     seconds: 4.7,

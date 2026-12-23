@@ -1888,6 +1888,76 @@
       "charactersBefore": 17285,
       "charactersAfter": 17285,
       "note": "takes 1, 2: 107 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:09.565Z",
+      "what": "takes N-29",
+      "charactersBefore": 18440,
+      "charactersAfter": 18440,
+      "note": "takes 1, 2: 132 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:16.105Z",
+      "what": "takes N-30",
+      "charactersBefore": 18440,
+      "charactersAfter": 18440,
+      "note": "takes 1, 2: 136 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:23.406Z",
+      "what": "takes N-31",
+      "charactersBefore": 18440,
+      "charactersAfter": 18440,
+      "note": "takes 1, 2: 188 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:27.732Z",
+      "what": "takes N-32",
+      "charactersBefore": 18440,
+      "charactersAfter": 18440,
+      "note": "takes 1, 2: 74 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:32.626Z",
+      "what": "takes N-33",
+      "charactersBefore": 18440,
+      "charactersAfter": 18666,
+      "note": "takes 1, 2: 64 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:38.177Z",
+      "what": "takes N-34",
+      "charactersBefore": 18666,
+      "charactersAfter": 18666,
+      "note": "takes 1, 2: 87 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:43.505Z",
+      "what": "takes N-35",
+      "charactersBefore": 18666,
+      "charactersAfter": 18666,
+      "note": "takes 1, 2: 102 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:21:51.265Z",
+      "what": "takes N-35",
+      "charactersBefore": 18666,
+      "charactersAfter": 18666,
+      "note": "takes 1, 2: 98 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:22:01.520Z",
+      "what": "takes N-36",
+      "charactersBefore": 18666,
+      "charactersAfter": 18666,
+      "note": "takes 1, 2: 89 characters of text"
+    },
+    {
+      "at": "2026-12-23T07:22:12.121Z",
+      "what": "takes N-37",
+      "charactersBefore": 18666,
+      "charactersAfter": 18666,
+      "note": "takes 1, 2: 107 characters of text"
     }
   ],
   "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."

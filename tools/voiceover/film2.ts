@@ -185,4 +185,34 @@ export const NIGHT_LINES: readonly VoiceJob[] = [
     '[cheerful]',
     '[mischievously]',
   ]),
+  line('N-29', 'nightowl', 'The Green. The lake freezes, and dignity goes with it.', 4, [
+    '[amused]',
+    '[storytelling]',
+  ]),
+  line('N-30', 'nightowl', 'Tower Quay. I live up there. Twelfth floor. The dark window.', 4.4, [
+    '[proudly]',
+    '[dry]',
+  ]),
+  line(
+    'N-31',
+    'nightowl',
+    'The airport is awake. Somebody is always leaving. Somebody always packed the toaster.',
+    5,
+    ['[softly]', '[amused]'],
+  ),
+  line('N-32', 'boss', 'He would have loved tonight.', 2.2, ['[softly]', '[tender]']),
+  line('N-33', 'gymbro', 'Next time, we wake him.', 2, ['[softly]', '[gently]']),
+  line('N-34', 'billpayer', 'I bought him a ticket. Every time.', 2.8, ['[quietly]', '[softly]']),
+  line('N-35', 'nightowl', 'I was at the window. I heard that part.', 3, [
+    '[whispers]',
+    '[softly]',
+  ]),
+  line('N-36', 'freeloader', 'Come in! Your bag is already here.', 2.4, [
+    '[cheerful]',
+    '[happily]',
+  ]),
+  line('N-37', 'nightowl', 'Half the city is on wheels. Nobody is on time.', 3.2, [
+    '[amused]',
+    '[dry]',
+  ]),
 ];

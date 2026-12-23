@@ -43,7 +43,7 @@ import { plain, Studio, type PlainShot, type Size } from './studio.ts';
 import { FILM_TURN, Turns } from './turns.ts';
 import { faults, FFMPEG, jumps, looksOf } from './verdict.ts';
 
-const LOCK = '/tmp/roomate-render.lock';
+const LOCK = process.env.FILM_LOCK ?? '/tmp/roomate-render.lock';
 const SHARED = 'http://127.0.0.1:5301';
 /** Below this much free disk nothing more is filmed, bytes. */
 const ROOM = 3e9;

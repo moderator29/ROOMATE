@@ -264,9 +264,9 @@ export const STREET = 'play&debug=1&season=winter';
 /** The pavement with its snow on, metres. */
 export const PAVE = 0.17;
 /** Number 14's door, and the line the four stand on. */
-const STEP = { x: -18.3, z: 18.75 } as const;
+export const STEP = { x: -18.3, z: 18.75 } as const;
 /** The top of the front door's lower step, where he sits, metres. */
-const STEP_TOP = 0.31;
+export const STEP_TOP = 0.31;
 
 /** The game's own player, put down behind the lens: he is the Boss too. */
 export const away = (x: number, z: number): string => `spot=${String(x)},${String(z)},90`;
@@ -284,6 +284,8 @@ const KEY: FilmShot = {
   ...staged({
     seconds: 9.6,
     stage: {
+      /* At four nobody else is up: the Row's walkers went through the four of them. */
+      alone: true,
       cast: [
         /* Under the pot, where a sensible household would keep a spare. */
         actor('billpayer', STEP.x + 1.55, STEP.z - 0.75, 205, {
@@ -630,12 +632,12 @@ const SAMPLE: FilmShot = {
 
 /* ------------------------------------------------------ the friend's home */
 
-const GLASS = 'set=flat&home=glasshouse&outside=winter';
+export const GLASS = 'set=flat&home=glasshouse&outside=winter';
 const seated = (id: Parameters<typeof actor>[0], thing: string, seat: number): typeof OWL =>
   actor(id, 0, 0, 0, { on: { home: 'glasshouse', thing, seat } });
 
 /** His bag in the armchair by the fire, as it got there first. */
-const BAG_SEAT = {
+export const BAG_SEAT = {
   id: 'his-bag',
   good: 'duffel-bag',
   x: 1.45,
@@ -644,7 +646,7 @@ const BAG_SEAT = {
   turn: 90,
 } as const;
 /** Everybody but him, helpless about something we came in too late for. */
-const HOME_CREW = [
+export const HOME_CREW = [
   { ...seated('techbro', 'chair-woven-2', 0), face: 'giggle', clip: 'seated-talk' },
   { ...seated('boss', 'sofa-long', 0), face: 'cheeky', clip: 'seated-talk' },
   { ...seated('billpayer', 'sofa-long', 1), face: 'giggle' },

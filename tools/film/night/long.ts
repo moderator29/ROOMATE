@@ -14,6 +14,7 @@ import {
   DOOR,
   FAR_OFF,
   FLAT,
+  GLASS,
   HIS_PHONE,
   OWL,
   OWL_AT_DOOR,
@@ -25,6 +26,8 @@ import {
   PHONE_LAMP,
   PHONE_LENS,
   SHOTS as FIRST_CUT,
+  STEP,
+  STEP_TOP,
   STREET,
 } from './shots.ts';
 
@@ -743,6 +746,175 @@ const HIS_HOURS_LONG: FilmShot = {
   },
 };
 
+/* ------------------------------------------------- the night, further out */
+
+const TOWN = 'mainland/riverside';
+
+/** The Green's rink: the lake is frozen, and he shows them how it is done. */
+const ICE = { x: 11.5, y: -0.32, z: 24.6 } as const;
+const RINK: FilmShot = {
+  id: 'rink',
+  stage: 'acted',
+  page: 'districts.html',
+  query: 'district=green&panel=off&season=winter&hour=19.8',
+  ...staged({
+    seconds: lasts('N-29') + 0.7,
+    stage: {
+      cast: [
+        actor('gymbro', ICE.x, ICE.z, 20, { y: ICE.y, clip: 'pose-flex', face: 'cheeky' }),
+        actor('freeloader', ICE.x + 1.5, ICE.z - 0.5, 340, {
+          y: ICE.y,
+          clip: 'listen',
+          face: 'happy',
+        }),
+        actor('boss', ICE.x - 1.6, ICE.z - 0.7, 30, { y: ICE.y, clip: 'hands-hips' }),
+        actor('billpayer', ICE.x - 2.7, ICE.z + 0.1, 40, { y: ICE.y, face: 'deadpan' }),
+      ],
+      /* The cafe's lamps, on the faces turned from it. */
+      light: {
+        fill: 46,
+        face: { from: [ICE.x + 1, 2.4, ICE.z + 5], color: '#ffe0b4', strength: 1.5 },
+      },
+    },
+    said: [{ id: 'N-29', t: 0.2, over: true }],
+    beats: [
+      { t: 1.9, cast: { gymbro: { clip: 'slip-fall', face: 'gasp' } } },
+      {
+        t: 2.6,
+        cast: { freeloader: { clip: 'laugh', face: 'laughing' }, boss: { clip: 'facepalm' } },
+      },
+    ],
+    cuts: [
+      {
+        t: 0,
+        from: lens([ICE.x + 1.2, 1.3, ICE.z + 5.2], [ICE.x - 0.4, 0.45, ICE.z], 44),
+        to: lens([ICE.x + 0.9, 1.15, ICE.z + 4.5], [ICE.x - 0.4, 0.4, ICE.z], 42),
+      },
+    ],
+  }),
+};
+
+/** The Glasshouse's front door, from the hall: in he comes. */
+const LET_IN: FilmShot = {
+  id: 'let-in',
+  stage: 'acted',
+  page: 'stills.html',
+  query: `${GLASS}&hour=0.7`,
+  ...staged({
+    seconds: lasts('N-36') + 1.3,
+    stage: {
+      cast: [
+        actor('freeloader', 1.75, 6.9, 285, { face: 'happy' }),
+        actor('gymbro', FAR_OFF, 7.6, 90, { face: 'deadpan' }),
+      ],
+      light: { fill: 10, face: { from: [2.4, 1.9, 8.6], color: WARM, strength: 1 } },
+    },
+    said: [{ id: 'N-36', t: 0.75 }],
+    beats: [
+      { t: 0.25, cast: { gymbro: { x: -0.7 } } },
+      { t: 0.7, cast: { freeloader: { clip: 'cheer' } } },
+      { t: 0.75 + lasts('N-36'), cast: { gymbro: { clip: 'eye-roll' } } },
+    ],
+    cuts: [
+      {
+        t: 0,
+        from: lens([3.3, 1.2, 8.35], [0.9, 0.92, 7.2], 46),
+        to: lens([3.05, 1.18, 8.2], [0.85, 0.92, 7.2], 44),
+      },
+    ],
+  }),
+};
+
+/* -------------------------------------------------- the one with no joke */
+
+const Q = (() => {
+  const loved = 0.8;
+  const next = loved + lasts('N-32') + 0.9;
+  const ticket = next + lasts('N-33') + 1.0;
+  return { loved, next, ticket, end: ticket + lasts('N-34') + 1.7 };
+})();
+const QUIET: FilmShot = {
+  id: 'quiet',
+  stage: 'acted',
+  page: 'index.html',
+  query: `${STREET}&at=home-kerb&${away(30, 18.75)}&hour=4.33`,
+  ...staged({
+    seconds: Q.end,
+    stage: {
+      alone: true,
+      cast: [
+        /* On the step, close together: it is four, and it is cold. */
+        actor('boss', STEP.x - 0.32, 17.45, 8, { seat: STEP_TOP, face: 'neutral' }),
+        actor('freeloader', STEP.x + 0.42, 17.45, 352, { seat: STEP_TOP, face: 'sleepy' }),
+        actor('billpayer', STEP.x + 1.25, STEP.z - 0.85, 335, { y: PAVE, face: 'neutral' }),
+        actor('gymbro', STEP.x - 1.2, STEP.z - 0.8, 25, { y: PAVE, face: 'neutral' }),
+      ],
+      light: { fill: 16, face: { from: [STEP.x, 2.2, 20.6], color: WARM, strength: 0.7 } },
+    },
+    said: [
+      { id: 'N-32', t: Q.loved },
+      { id: 'N-33', t: Q.next },
+      { id: 'N-34', t: Q.ticket },
+    ],
+    beats: [
+      { t: Q.next - 0.3, cast: { boss: { look: [STEP.x - 1.2, 1.0, STEP.z - 0.8] } } },
+      {
+        t: Q.ticket + lasts('N-34') + 0.1,
+        cast: {
+          boss: { look: [STEP.x + 1.25, 1.0, STEP.z - 0.85] },
+          freeloader: { look: [STEP.x + 1.25, 1.0, STEP.z - 0.85], face: 'happy' },
+          gymbro: { look: [STEP.x + 1.25, 1.0, STEP.z - 0.85] },
+        },
+      },
+    ],
+    cuts: [
+      {
+        t: 0,
+        from: lens([STEP.x + 0.2, 1.0, 21.4], [STEP.x, 0.74, 17.8], 38),
+        to: lens([STEP.x + 0.15, 0.98, 20.9], [STEP.x, 0.74, 17.8], 36),
+      },
+      {
+        t: Q.next - 0.45,
+        from: lens([STEP.x - 0.55, 1.08, STEP.z + 1.35], [STEP.x - 1.2, 0.98, STEP.z - 0.8], 32),
+      },
+      {
+        t: Q.ticket - 0.5,
+        from: lens([STEP.x + 0.75, 1.1, STEP.z + 1.35], [STEP.x + 1.25, 0.99, STEP.z - 0.85], 33),
+        to: lens([STEP.x + 0.8, 1.1, STEP.z + 1.1], [STEP.x + 1.25, 1.0, STEP.z - 0.85], 31),
+      },
+      {
+        t: Q.ticket + lasts('N-34') + 0.35,
+        from: lens([STEP.x + 0.1, 1.0, 21.2], [STEP.x, 0.76, 17.8], 38),
+        to: lens([STEP.x + 0.1, 1.05, 21.7], [STEP.x, 0.8, 17.8], 38),
+      },
+    ],
+  }),
+};
+
+/** Up at the window, awake: he heard them. */
+const WINDOW: FilmShot = {
+  id: 'window',
+  stage: 'acted',
+  page: 'stills.html',
+  query: `${FLAT}&hour=23.2`,
+  ...staged({
+    seconds: lasts('N-35') + 1.3,
+    stage: {
+      cast: [actor('nightowl', 5.45, 0.8, 200, { face: 'neutral' })],
+      light: { face: { from: [4.3, 1.9, 2.6], color: WARM, strength: 1.2 } },
+    },
+    said: [{ id: 'N-35', t: 0.7, over: true }],
+    beats: [{ t: 1.5, over: 0.9, cast: { nightowl: { facing: 335, face: 'happy' } } }],
+    cuts: [
+      {
+        t: 0,
+        from: lens([4.75, 1.2, 2.75], [5.45, 0.98, 0.7], 38),
+        to: lens([4.85, 1.18, 2.4], [5.45, 1.0, 0.7], 36),
+      },
+    ],
+  }),
+};
+
 /* ------------------------------------------- the city, with nobody in the way */
 
 const keys = (...list: readonly WorldKey[]): WorldMove => ({ kind: 'keys', keys: list });
@@ -852,6 +1024,41 @@ const PLACES: readonly FilmShot[] = [
     'N-15',
   ),
   ...SMALL_HOURS,
+  /* Twelve floors up is his own window. */
+  place(
+    'tower-quay',
+    'index.html',
+    `play&debug=1&season=winter&at=place:${TOWN}/tower-quay&hour=20.6`,
+    lasts('N-30') + 0.5,
+    keys(
+      { t: 0, pos: [-40, 5, 44], look: [-13, 16, 0], fov: 50 },
+      { t: 4.6, pos: [-30, 9, 34], look: [-13, 34, -4], fov: 46 },
+    ),
+    'N-30',
+  ),
+  place(
+    'airport-night',
+    'airport.html',
+    'view=aerial&panel=off&people=1&hour=22',
+    lasts('N-31') + 0.5,
+    keys(
+      { t: 0, pos: [96, 46, 118], look: [24, 4, 6], fov: 46 },
+      { t: 5, pos: [70, 26, 92], look: [26, 5, 8], fov: 46 },
+    ),
+    'N-31',
+  ),
+  /* A crossroads of the Row at night: bicycles, scooters, a taxi, the tram stop. */
+  place(
+    'wheels',
+    'index.html',
+    `${CITY}&hour=18.7`,
+    lasts('N-37') + 0.5,
+    keys(
+      { t: 0, pos: [9, 2.6, 30], look: [-14, 1.6, 23], fov: 48 },
+      { t: 4, pos: [5, 2.0, 29], look: [-18, 1.6, 23.5], fov: 46 },
+    ),
+    'N-37',
+  ),
   place(
     'late-aerial',
     'index.html',
@@ -878,6 +1085,10 @@ export const SHOTS: readonly FilmShot[] = [
   SEAT,
   BAR,
   HIS_HOURS_LONG,
+  RINK,
+  LET_IN,
+  QUIET,
+  WINDOW,
   ROW_LONG,
   ...PLACES,
 ];

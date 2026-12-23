@@ -18,3 +18,11 @@ const HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pend
 export const CEILING_FIXTURES: readonly string[] = FLAT_3B.objects
   .filter((object) => HUNG.has(object.kind) && (object.elevation ?? 0) > 1.5)
   .map((object) => object.id);
+
+/** The console behind the sofa and what stands on it, for scenes played back there. */
+export const SOFA_CONSOLE: readonly string[] = [
+  'console-sofa',
+  'plant-corner',
+  'plant-forgotten',
+  'book-console',
+];

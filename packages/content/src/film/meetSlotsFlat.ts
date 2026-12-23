@@ -15,7 +15,7 @@
 
 import { ECONOMY } from '../economy.js';
 import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
-import { CEILING_FIXTURES } from '../comedy/film1Set.js';
+import { CEILING_FIXTURES, SOFA_CONSOLE } from '../comedy/film1Set.js';
 import { FLOOR_DIRT } from '../apartment/floorDirt.js';
 import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
 import type { InteriorObjectDef } from '../apartment/types.js';
@@ -561,7 +561,7 @@ export const MEET_LANDLORD: MeetSlotTake = {
     fridge: [],
     dressing: [FAN],
     /* The lamp is the crash in the laundry: it is not where it stood. */
-    struck: ['plant-corner', ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
+    struck: [...SOFA_CONSOLE, ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
     camera: [
       /* The whisper, close. */
       face(0, HALL_BOSS, 90, 0.86, 1.8),

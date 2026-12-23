@@ -59,21 +59,21 @@ function inAndOut(
 
 export const GREEN_CRATE_CROWD: PlaceCrowdDef = {
   interior: GREEN_CRATE,
-  posted: [{ id: 'crate-orla', model: 'cook', x: 11.55, z: 2.6, facing: 270, busy: true }],
+  posted: [{ id: 'crate-orla', model: 'cook', x: 2.6, z: 1.2, facing: 0, busy: true }],
   walkers: [],
   visitors: [
     {
       id: 'crate-shelf',
       model: 'banker',
       seats: [],
-      stand: { x: 1.15, z: 5.2, facing: 270 },
+      stand: { x: 1.8, z: 6.3, facing: 270 },
       busy: true,
     },
     {
       id: 'crate-undecided',
       model: 'student',
       seats: [],
-      stand: { x: 2.7, z: 1.2, facing: 180 },
+      stand: { x: 3.55, z: 6.45, facing: 180 },
       busy: false,
     },
   ],
@@ -83,10 +83,11 @@ export const GREEN_CRATE_CROWD: PlaceCrowdDef = {
     SHOP_DAY,
     { x: 5.2, z: 9.2 },
     [
-      at('low-shelf', 1.15, 3.6, 270),
-      at('back-shelf', 4.6, 1.2, 180),
-      at('back-shelf-end', 7.6, 1.2, 180),
-      at('till', 9.4, 2.6, 90, { min: 8, max: 16 }),
+      at('fruit', 1.8, 5, 270),
+      at('island', 4.4, 3.5, 0),
+      at('dry-goods', 7.6, 6.1, 180),
+      at('back-shelf', 7.2, 1.2, 180),
+      at('till', 3.3, 3.1, 180, { min: 8, max: 16 }),
     ],
     0.8,
   ),

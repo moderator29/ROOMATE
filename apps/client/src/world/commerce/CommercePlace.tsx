@@ -81,7 +81,8 @@ function EscalatorHead({ night }: { readonly night: boolean }): React.JSX.Elemen
         <group key={side} position={[side * 0.75, 0, 0]}>
           <mesh position={[0, 0.97, 0]}>
             <boxGeometry args={[0.09, 0.06, 1.4]} />
-            <meshStandardMaterial color="#26292c" roughness={0.6} />
+            {/* The rail goes with its pane: it ran across his middle. */}
+            <ClearGlass color="#26292c" opacity={1} roughness={0.6} />
           </mesh>
           <mesh position={[0, 0.5, 0]}>
             <boxGeometry args={[0.02, 0.9, 1.34]} />

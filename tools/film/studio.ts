@@ -125,8 +125,6 @@ const SIGHTED = 3;
 const SETTLED = 8;
 /** Steps a shot waits for its cyclist: two minutes of the street. */
 const LONGEST_MEET = 1440;
-/** Strides of a warm start: three seconds. The street lays its snow on what was drawn every second and a half. */
-const WARM_STEPS = 36;
 const JPEG = 95;
 /** A body drawn less solid than this has been faded for standing near the lens. */
 const WHOLE = 0.99;
@@ -497,10 +495,6 @@ export class Studio {
     /* A pose and a crossfade come to rest before the shutter opens. */
     if (shot.stage === 'acted') await run(16, STRIDE, true);
     await run(sighted, 1, false);
-    if (shot.warm === true) {
-      await run(WARM_STEPS, STRIDE, true);
-      await run(sighted, 1, false);
-    }
     await place.page.evaluate(() => {
       const g = globalThis as Stage;
       g.roomateWorldStart?.(0);

@@ -16,14 +16,18 @@ const GLASS = { x: 11.3, y: 1.5 } as const;
 /** High over the west end, the long avenue ahead: held, then down it to his house. */
 const HIGH = { pos: [-214, 72, 24], look: [40, 15, -4], fov: 48 } as const;
 
+/** Rolled before the film cuts in: far lots are bare until the lens has been under way for three seconds. */
+const ROLL = 3.6;
+
 const DOWN: readonly Waypoint[] = [
-  { t: 0, ...HIGH },
-  { t: 3.4, pos: [-206, 69, 24], look: [40, 15, -4], fov: 48 },
-  { t: 6.6, pos: [-152, 50, 24.5], look: [20, 12, 6], fov: 50 },
-  { t: 9.4, pos: [-90, 27, 25], look: [-4, 9, 15], fov: 52 },
-  { t: 11.6, pos: [-48, 15.5, 25.6], look: [-12, 9.6, 16], fov: 52 },
-  { t: 13.3, pos: [-23.4, 11.3, 23.4], look: [-17.6, 10.8, 14], fov: 50 },
-  { t: 14.6, pos: [WINDOW.x, WINDOW.y, WINDOW.z + 1.1], look: [WINDOW.x, WINDOW.y, 8], fov: 46 },
+  { t: 0, pos: [-223, 75.5, 24], look: [40, 15, -4], fov: 48 },
+  { t: 3.6, ...HIGH },
+  { t: 7, pos: [-206, 69, 24], look: [40, 15, -4], fov: 48 },
+  { t: 10.2, pos: [-152, 50, 24.5], look: [20, 12, 6], fov: 50 },
+  { t: 13, pos: [-90, 27, 25], look: [-4, 9, 15], fov: 52 },
+  { t: 15.2, pos: [-48, 15.5, 25.6], look: [-12, 9.6, 16], fov: 52 },
+  { t: 16.9, pos: [-23.4, 11.3, 23.4], look: [-17.6, 10.8, 14], fov: 50 },
+  { t: 18.2, pos: [WINDOW.x, WINDOW.y, WINDOW.z + 1.1], look: [WINDOW.x, WINDOW.y, 8], fov: 46 },
 ];
 
 const UP: readonly Waypoint[] = [
@@ -72,8 +76,8 @@ export const FLIGHTS: readonly ActedShot[] = [
     stage: 'acted',
     page: 'index.html',
     query: STREET(7.4),
-    seconds: 14.6,
-    warm: true,
+    seconds: 14.6 + ROLL,
+    cut: [ROLL, 14.6 + ROLL],
     grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.28 },
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
   },
@@ -101,7 +105,6 @@ export const FLIGHTS: readonly ActedShot[] = [
     page: 'index.html',
     query: STREET(13),
     seconds: 4,
-    warm: true,
     grade: DAY,
     at: (t) => ({ outdoor: true, cam: flight(OUT, t), cast: [] }),
   },
@@ -178,7 +181,6 @@ export const FLIGHTS: readonly ActedShot[] = [
     page: 'index.html',
     query: STREET(0.3),
     seconds: 11.5,
-    warm: true,
     at: (t) => ({ outdoor: true, cam: flight(UP, t), cast: [] }),
   },
 ];

@@ -129,10 +129,12 @@ export const HOMES: readonly ActedShot[] = [
     page: 'stills.html',
     query:
       'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s2,chair-s3,fruit-table,vase-table,plant-dining',
-    seconds: 3,
+    /* The bite comes three seconds in: the film joins him on the way to it. */
+    seconds: 4.4,
+    cut: [1.2, 4.4],
     at: (t) => {
       const { actor, chair } = sitting(
-        { x: 6.22, y: 0, z: 6.8, turn: -72 },
+        { x: 6.22, y: 0, z: 6.8, turn: -90 },
         { id: 'freeloader', clip: 'eat-sandwich', face: 'love-struck' },
       );
       const him = [6.22, 0.8, 6.8] as const;
@@ -147,15 +149,15 @@ export const HOMES: readonly ActedShot[] = [
           { pos: [5.25, 1.45, 8.8], look: [5.2, 0.72, 6.5], fov: 50 },
           { pos: [5.45, 1.3, 8.55], look: [5.45, 0.74, 6.5], fov: 46 },
           t,
-          0,
-          3,
+          1.2,
+          4.4,
         ),
         chair: { ...chair, lit: { power: 9, color: '#ffd9a6', height: 2.2 } },
         food: SUPPER,
         cast: [
           actor,
           guest('banker', 4.15, 6.05, { clip: 'seated-talk', face: 'happy' }),
-          guest('shopkeeper', 4.85, 6.05, { clip: 'seated-listen', face: 'giggle', look: him }),
+          guest('shopkeeper', 4.85, 6.05, { clip: 'seated-sip', face: 'giggle' }),
           guest('caretaker', 5.55, 6.05, { clip: 'seated-talk', face: 'suspicious', look: him }),
           guest('student', 4.15, 7.55, { clip: 'seated-doze', face: 'asleep' }),
         ],

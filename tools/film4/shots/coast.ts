@@ -12,6 +12,7 @@ export const COAST: readonly ActedShot[] = [
   {
     id: 'sunset',
     stage: 'acted',
+    grade: { curve: '0/0 0.12/0.17 0.45/0.57 0.8/0.9 1/1', saturation: 1.12 },
     page: 'coast.html',
     query: 'district=coast&panel=off&hour=17&minute=50',
     seconds: 5,
@@ -25,10 +26,10 @@ export const COAST: readonly ActedShot[] = [
       });
       return {
         outdoor: true,
-        light: { fill: 1.4 },
+        light: { fill: 2.4 },
         cam: glide(
           {
-            pos: [SPOT.x + 3.2, SPOT.y + 1.1, SPOT.z + 5.4],
+            pos: [SPOT.x + 3.2, SPOT.y + 1.3, SPOT.z + 5],
             look: [SPOT.x - 1.8, SPOT.y + 1.15, SPOT.z - 10],
             fov: 46,
           },

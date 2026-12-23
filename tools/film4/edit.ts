@@ -15,17 +15,17 @@ const place = (text: string, under: string): readonly Title[] => [
 export const PIECES = {
   ridge: { shot: 'ridge' },
   'map-day': { shot: 'map-day', melt: 0.4 },
-  'map-ride': { shot: 'map-ride' },
+  /* The city already open; out while his face is on its way. */
+  'map-ride': { shot: 'map-ride', from: 0.4, to: 4.7 },
   tub: { shot: 'tub', titles: place('The Green', '14:10') },
   queue: { shot: 'queue' },
   biscuit: { shot: 'biscuit' },
+  escalator: { shot: 'escalator', titles: place('Glasswharf', '15:20') },
   'map-train': { shot: 'map-train' },
   /* It settles for its first four frames, and no corner of it is free for a title. */
   platform: { shot: 'platform', from: 0.2 },
   'taken-wide': { shot: 'taken-wide' },
   taken: { shot: 'taken' },
-  escalator: { shot: 'escalator', titles: place('Glasswharf', '15:50') },
-  'map-dusk': { shot: 'map-dusk' },
   gate: { shot: 'gate', titles: place('Riverside International', '16:40') },
   belted: { shot: 'belted' },
   sunset: { shot: 'sunset', melt: 0.5, titles: place('Gull Point', '17:50') },

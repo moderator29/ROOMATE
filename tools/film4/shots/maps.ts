@@ -49,24 +49,17 @@ export const MAPS: readonly FilmShot[] = [
     ],
   },
   {
-    /* To the mall: the ways there, the train among them. */
+    /* Told that it is 130 metres, he picks the airport: a taxi, or the train, which he takes. */
     id: 'map-train',
     stage: 'play',
-    ...map('spot:43:-15.2:180', 15.2),
-    seconds: 4.6,
+    ...map('spot:43:-15.2:180', 15.7),
+    seconds: 4.7,
     hands: [
-      { kind: 'tap', t: 0.6, on: mark('glasswharf') },
-      { kind: 'tap', t: 1.8, on: mark('glasswharf/plaza-block/glasswharf-plaza') },
-      { kind: 'tap', t: 3, on: id('panel-go') },
+      { kind: 'tap', t: 0.7, on: AIRPORT },
+      { kind: 'tap', t: 1.7, on: `${id('panel-inside')} button` },
+      { kind: 'tap', t: 2.6, on: id('panel-go') },
+      { kind: 'tap', t: 3.8, on: id('go-confirm') },
     ],
-  },
-  {
-    /* Told that it is 130 metres, he picks the airport. */
-    id: 'map-dusk',
-    stage: 'play',
-    ...map('spot:43:-15.2:180', 16.4),
-    seconds: 3.5,
-    hands: [{ kind: 'tap', t: 1.6, on: AIRPORT }],
   },
   {
     /* Ninety metres from home, at eleven at night. */

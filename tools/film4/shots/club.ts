@@ -30,8 +30,8 @@ export const CLUB: readonly ActedShot[] = [
         light: { fill: 2 },
         /* Over their heads the whole way, and down in the gap in front of him. */
         cam: crane(
-          { pos: [-8.6, 2.2, 1.6], look: [2, -0.4, -0.2], fov: 44 },
-          [-5.2, 2.1, -1.9],
+          { pos: [-8.7, 2.3, -2.2], look: [2, -0.4, 0.5], fov: 44 },
+          [-4.7, 2.2, -3.3],
           { pos: [-2.95, -0.2, -1.6], look: [-1.42, -0.6, -0.4], fov: 42 },
           t,
           0.2,

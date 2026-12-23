@@ -260,13 +260,17 @@ export class Walk {
 /** Out of the picture, or behind something but for a third of him. */
 export const lost = ({ hidden, seen }: Frame): boolean => hidden || seen < 0.34;
 
-/** The longest he is lost without a break, in seconds, and where that was. */
-export function longestLost(frames: readonly Frame[], dt = 1 / 60): { s: number; where: string } {
+/** The longest one thing lasts without a break, in seconds, and where that was. */
+export function longest(
+  frames: readonly Frame[],
+  which: (frame: Frame) => boolean,
+  dt = 1 / 60,
+): { s: number; where: string } {
   let most = 0;
   let where = '';
   let run = 0;
   for (const frame of frames) {
-    run = lost(frame) ? run + 1 : 0;
+    run = which(frame) ? run + 1 : 0;
     if (run > most) {
       most = run;
       where = `${frame.x.toFixed(1)}, ${frame.z.toFixed(1)}`;

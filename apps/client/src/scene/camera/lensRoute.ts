@@ -1,13 +1,13 @@
 /**
  * The way for the lens round whatever stands between it and where it goes:
- * a flood over a small grid about him, asked only while it cannot go there
+ * a flood over a small grid about the two of them, asked only while it cannot go there
  * straight.
  */
 import { clearReach, insideAny, type SolidBox } from './clearance.ts';
 
-/** The grid: how wide a cell, and how many each way. Five metres and a half, with him in the middle. */
+/** The grid: how wide a cell, and how many each way. Seven metres, with him and the lens about its middle. */
 const CELL_M = 0.12;
-const SIDE = 47;
+const SIDE = 59;
 
 const steps = new Int16Array(SIDE * SIDE);
 const queue = new Int16Array(SIDE * SIDE);
@@ -29,7 +29,12 @@ export function goesTo(
   const dx = (toX - x) / far;
   const dz = (toZ - z) / far;
   /* Already as near a corner as that, it may come off it. */
-  const keeps = insideAny(boxes, x, y, z, spare) ? 0 : spare;
+  const least = spare * 0.85;
+  const keeps = !insideAny(boxes, x, y, z, spare)
+    ? spare
+    : insideAny(boxes, x, y, z, least)
+      ? 0
+      : least;
   return clearReach(boxes, x, y, z, dx, dz, y, far, keeps) >= far - 1e-6;
 }
 
@@ -42,8 +47,8 @@ export function routeRound(
   toZ: number,
   spare: number,
 ): boolean {
-  const left = him.x - (SIDE * CELL_M) / 2;
-  const back = him.z - (SIDE * CELL_M) / 2;
+  const left = (him.x + from.x) / 2 - (SIDE * CELL_M) / 2;
+  const back = (him.z + from.z) / 2 - (SIDE * CELL_M) / 2;
   const cellOf = (x: number, z: number): number => {
     const i = Math.floor((x - left) / CELL_M);
     const j = Math.floor((z - back) / CELL_M);

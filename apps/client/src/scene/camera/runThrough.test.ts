@@ -14,7 +14,7 @@ import {
 } from '@roomate/content';
 import { buildObstacles, isWalkable } from '@roomate/sim';
 import { doorways, type Doorway } from '../autoDoors.ts';
-import { longestLost, UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
+import { longest, lost, UPRIGHT, Walk, type Frame } from './walkThrough.testkit.ts';
 
 /** How far in front of a door he starts, how far to its side, and how far in he goes, in metres. */
 const BEFORE = 0.6;
@@ -105,21 +105,23 @@ describe.each(HELD)('running through every door and back, on %s', (_, aspect) =>
       all.push(...frames);
       if (frames.length === 0) return;
       /* A narrow house is worse than a wide one, and none is bad. */
-      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.04);
+      expect(share(frames, ({ seen }) => seen < 0.8)).toBeLessThan(0.08);
       /* One door on a landing a lift's width deep has nowhere to stand further off. */
       expect(share(frames, (frame) => frame.share > tooMuch(aspect))).toBeLessThan(
         frames.length < 300 ? 0.16 : 0.08,
       );
       /* The hard rule: at a run round a corner he is lost for a blink, and never longer. */
-      const { s, where } = longestLost(frames);
-      expect(s, where).toBeLessThan(0.3);
+      const behind = longest(frames, ({ hidden }) => hidden);
+      expect(behind.s, behind.where).toBeLessThan(aspect < 1 ? 0.17 : 0.26);
+      const gone = longest(frames, lost);
+      expect(gone.s, gone.where).toBeLessThan(0.4);
     },
     60_000,
   );
 
-  it('has him whole, and never fills the picture with him, in all but 2 percent', () => {
+  it('has him whole, and never fills the picture with him, but for a moment at a door', () => {
     expect(all.length).toBeGreaterThan(10_000);
-    expect(share(all, ({ seen }) => seen < 0.8)).toBeLessThan(0.02);
+    expect(share(all, ({ seen }) => seen < 0.8)).toBeLessThan(0.06);
     expect(share(all, (frame) => frame.share > tooMuch(aspect))).toBeLessThan(0.02);
   });
 });

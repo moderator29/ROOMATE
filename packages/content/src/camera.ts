@@ -919,10 +919,10 @@ export const CAMERA_FOLLOW = {
     hidden: 8,
     gathers: 40,
     easesMs: 70,
-    turns: 120,
-    turnsLate: 180,
+    turns: 180,
+    turnsLate: 270,
     turnGathers: 1800,
-    late: 8,
+    late: 14,
     /** This much further off the middle, it holds back in the way it looks, and comes round as it turns. */
     round: 8,
   },

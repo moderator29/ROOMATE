@@ -932,8 +932,8 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   eye.x = fromX + (toX - fromX) * share;
   const y = eye.y + (ideal.y - eye.y) * share;
   eye.z = fromZ + (toZ - fromZ) * share;
-  /* Nor down onto the top of anything. */
-  if (y >= eye.y || !insideAny(near, eye.x, y, eye.z, GRAZES)) eye.y = y;
+  /* Nor down onto the top of anything, or up under a shelf. */
+  if (!insideAny(near, eye.x, y, eye.z, GRAZES)) eye.y = y;
 }
 
 /** The lens itself comes this near a corner on its way round it, in metres. */

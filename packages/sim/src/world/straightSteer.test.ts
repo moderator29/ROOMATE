@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, INTERIORS } from '@roomate/content';
 import { stepMovement } from '../core/movement.js';
+import { restAnchorsFor, restFrame } from '../interact/rest.js';
+import type { Obstacles } from './collision.js';
 import { buildObstacles, gapsTooNarrow } from './obstacles.js';
 import { stopsOf } from './straightSteer.testkit.js';
 
@@ -61,4 +63,43 @@ describe('a gap a little too narrow for him', () => {
     ]);
     for (const gap of [0, 0.2, 0.61, 2]) expect(gapsTooNarrow([wall, sofa(gap)])).toEqual([]);
   });
+
+  it('keeps nobody where he gets up, comes in or stands to use a thing', () => {
+    /** How far he gets in a second, whichever way serves him best. */
+    const away = (from: { readonly x: number; readonly z: number }, among: Obstacles): number => {
+      let furthest = 0;
+      for (let turn = 0; turn < 360; turn += 15) {
+        const facing = (turn * Math.PI) / 180;
+        const push = { x: Math.sin(facing), z: Math.cos(facing), run: false };
+        let him = { x: from.x, z: from.z, facing, speed: 0 };
+        for (let i = 0; i < 30; i += 1) him = stepMovement(him, push, 1 / 30, among);
+        furthest = Math.max(furthest, Math.hypot(him.x - from.x, him.z - from.z));
+      }
+      return furthest;
+    };
+    const kept: string[] = [];
+    let places = 0;
+    for (const home of Object.values(INTERIORS)) {
+      const now = buildObstacles(home);
+      const { boxes, solid = boxes } = now;
+      const real = { ...now, boxes: solid };
+      const spots = [
+        ...home.spawnPoints,
+        ...home.objects.flatMap((object) => [
+          ...(object.interactAt === undefined ? [] : [object.interactAt]),
+          ...(['sit', 'lie'] as const).flatMap((pose) =>
+            restAnchorsFor(object, pose).flatMap((anchor) => [anchor, restFrame(anchor).origin]),
+          ),
+        ]),
+      ];
+      for (const spot of spots) {
+        places += 1;
+        const least = Math.min(0.5, away(spot, real));
+        if (away(spot, now) < least - 0.01)
+          kept.push(`${home.id} at ${spot.x.toFixed(2)}, ${spot.z.toFixed(2)}`);
+      }
+    }
+    expect(places).toBeGreaterThan(500);
+    expect(kept).toEqual([]);
+  }, 60_000);
 });

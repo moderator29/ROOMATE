@@ -7,7 +7,13 @@
  */
 
 import { interiorAt, portalsAt } from '@roomate/content';
-import { buildObstacles, type GuideArea, type GuidePoint } from '@roomate/sim';
+import {
+  buildObstacles,
+  guideSolids,
+  type Bounds,
+  type GuideArea,
+  type GuidePoint,
+} from '@roomate/sim';
 
 export function roomArea(place: string): GuideArea | null {
   const interior = interiorAt(place);
@@ -22,6 +28,17 @@ export function roomArea(place: string): GuideArea | null {
     landmarks: [],
     streetNames: new Map(),
   };
+}
+
+/** No wall is thicker, and next to no furniture is as thin, in metres. */
+const WALL_MOST_M = 0.26;
+
+/** The walls a room's plan is drawn with: of what is really there, never of a gap he does not fit through. */
+export function wallsDrawn(area: GuideArea): readonly Bounds[] {
+  const { boxes, solid = boxes } = guideSolids(area);
+  return solid.filter(
+    ({ minX, maxX, minZ, maxZ }) => Math.min(maxX - minX, maxZ - minZ) <= WALL_MOST_M,
+  );
 }
 
 export interface WayOutOf {

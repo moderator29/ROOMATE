@@ -181,18 +181,26 @@ export const GLASSHOUSE_FIRE = shot(
     scene: {
       seconds: L + 3.2,
       hour: 13,
-      struck: ['vase-coffee', 'tree-living'],
+      struck: ['coffee-table', 'books-coffee', 'vase-coffee', 'mug-coffee', 'tree-living'],
       cast: [
         {
           id: 'gymbro',
           blocking: [
             {
               from: 0,
+              to: GRIND + 1.7,
+              at: [2.4, 3.28],
+              look: [5.2, 3.7],
+              clip: 'pose-flex',
+              expression: 'proud',
+            },
+            {
+              from: GRIND + 1.7,
               to: 20,
               at: [2.4, 3.28],
-              look: [5.2, 3.3],
+              look: [5.2, 3.7],
               clip: 'pose-flex',
-              expression: 'smug',
+              expression: 'wink',
             },
           ],
         },
@@ -209,8 +217,8 @@ export const GLASSHOUSE_FIRE = shot(
         }),
       ],
       camera: [
-        { t: 0, target: [2.3, 0.72, 2.8], azimuth: 80, pitch: 12, distance: 3.0, fov: 40 },
-        { t: L + 3.2, target: [2.3, 0.78, 2.85], azimuth: 82, pitch: 10, distance: 2.6, fov: 40 },
+        { t: 0, target: [2.3, 0.72, 2.8], azimuth: 72, pitch: 12, distance: 3.0, fov: 40 },
+        { t: L + 3.2, target: [2.3, 0.78, 2.85], azimuth: 70, pitch: 10, distance: 2.6, fov: 40 },
       ],
     },
   },

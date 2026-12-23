@@ -344,7 +344,7 @@ export const REST = {
       Record<string, number | 'along'>
     >,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
-    kneeClearM: 0.08,
+    kneeClearM: 0.045,
     /**
      * How much of a seat's depth is behind his back: the backrest, and on
      * the boucle sofa the scatter cushions he leans on. Asked by the piece of

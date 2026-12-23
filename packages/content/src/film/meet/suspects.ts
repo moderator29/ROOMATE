@@ -208,14 +208,16 @@ export const THE_BOSS_LADY = shot('bosslady', {
     ],
     camera: [
       { t: 0, target: [12.95, 0.78, 5.9], azimuth: 188, pitch: 6, distance: 2.3, fov: 38 },
-      { t: L + 3, target: [12.95, 0.9, 5.4], azimuth: 190, pitch: 4, distance: 1.45, fov: 38 },
+      /* Waist up before she puts the clipboard away. */
+      { t: L + 1.4, target: [12.95, 0.99, 5.58], azimuth: 189, pitch: 5, distance: 1.5, fov: 38 },
+      { t: L + 3, target: [12.95, 0.96, 5.4], azimuth: 190, pitch: 4, distance: 1.35, fov: 38 },
     ],
   },
 });
 
-/** 5b. What she sees. */
+/** 5b. What she sees: three who know nothing, till two of them turn to the third. */
 export const IN_A_ROW = shot('row', {
-  light: 'morning',
+  light: 'breakfast',
   scene: {
     seconds: L + 2.2,
     hour: 9.5,
@@ -223,19 +225,31 @@ export const IN_A_ROW = shot('row', {
     cast: [
       {
         id: 'boss',
-        blocking: [{ from: 0, to: 20, at: [7.98, 2.5], facing: 0, expression: 'nervous' }],
+        blocking: [
+          { from: 0, to: L + 0.8, at: [7.98, 2.5], facing: 0, expression: 'nervous' },
+          { from: L + 0.8, to: 20, at: [7.98, 2.5], look: [9.6, 3.6], expression: 'suspicious' },
+        ],
       },
       {
         id: 'billpayer',
         blocking: [
           {
             from: 0,
-            to: 20,
+            to: L + 1.05,
             at: [8.68, 2.5],
             facing: 0,
             clip: 'phone-type',
             held: 'log',
             expression: 'nervous',
+          },
+          {
+            from: L + 1.05,
+            to: 20,
+            at: [8.68, 2.5],
+            look: [9.5, 3.4],
+            clip: 'phone-type',
+            held: 'log',
+            expression: 'deadpan',
           },
         ],
       },
@@ -244,12 +258,21 @@ export const IN_A_ROW = shot('row', {
         blocking: [
           {
             from: 0,
-            to: 20,
+            to: L + 1.5,
             at: [9.36, 2.5],
             facing: 0,
             clip: 'hide-behind-back',
             crumbs: 1,
             expression: 'guilty',
+          },
+          {
+            from: L + 1.5,
+            to: 20,
+            at: [9.36, 2.5],
+            facing: 0,
+            clip: 'hide-behind-back',
+            crumbs: 1,
+            expression: 'cheeky',
           },
         ],
       },

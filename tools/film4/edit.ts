@@ -23,8 +23,8 @@ export const PIECES = {
   biscuit: { shot: 'biscuit' },
   escalator: { shot: 'escalator', titles: place('Glasswharf', '15:20') },
   'map-train': { shot: 'map-train' },
-  /* It settles for its first four frames, and no corner of it is free for a title. */
-  platform: { shot: 'platform', from: 0.2 },
+  /* No corner of it is free for a title. */
+  platform: { shot: 'platform' },
   'taken-wide': { shot: 'taken-wide' },
   taken: { shot: 'taken' },
   /* The map has just named it, and a title would lie on the chair. */

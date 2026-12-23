@@ -4676,3 +4676,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Why:** the founder stood too long at the airport's door: "it open instantly ... make it fast users don't have the patience, should be less than 2 seconds".
 - **What it does not do:** nothing black, unbuilt or missing near him is ever shown to save time. What comes into the picture while the door is shut is built before it opens (`docs/design/ARRIVALS.md`).
 - **Cost:** a canvas keeps up to 320 shaders it has built, for the next visit (`perf/keepShaders.ts`).
+
+## 23 December 2026: every place its own way in, drawn from outside
+
+- **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
+- **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.

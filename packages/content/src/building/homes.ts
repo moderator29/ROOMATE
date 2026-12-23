@@ -5,6 +5,7 @@
  */
 
 import { SEED_PLACES } from '../city/places.js';
+import { LANDLORD_HOME_PLACE } from '../landlord/places.js';
 import { INTERIORS, PORTALS } from './index.js';
 import { interiorSetting } from './surround.js';
 
@@ -26,6 +27,13 @@ const HOMES: ReadonlySet<string> = new Set(
 export function drawsItsOwnWalls(interiorId: string): boolean {
   const { ownGrounds, openAir } = interiorSetting(interiorId);
   return ownGrounds === true && openAir !== true && !isHomeInterior(interiorId);
+}
+
+/** Whether a place is somebody's home, by its address: let as one, up its own stairs, or the landlord's. */
+export function isHomePlace(place: string): boolean {
+  if (place === LANDLORD_HOME_PLACE) return true;
+  const interior = INTERIORS[place];
+  return interior !== undefined && isHomeInterior(interior.id);
 }
 
 export function isHomeInterior(interiorId: string): boolean {

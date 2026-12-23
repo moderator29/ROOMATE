@@ -460,7 +460,6 @@ export class Studio {
       await this.step(place, shot, 0, behind / even / FRAME_MS, true);
       await this.breathe();
     }
-    if (shot.warm === true) await grow();
     const lead = Math.round(((shot.lead ?? 0) * FPS) / STRIDE);
     for (let i = 0; i < lead; i += 1) {
       await this.step(place, shot, 0, STRIDE, true);

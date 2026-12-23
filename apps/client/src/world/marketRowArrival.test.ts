@@ -9,7 +9,7 @@ import { MARKET_ROW_CAMERA_BLOCKERS } from './marketRow.ts';
 import { signalPoles } from './road/signalPoles.ts';
 import { streetlightSpots } from './road/streetlights.ts';
 import { streetPieces } from './road/furnish.ts';
-import { districtDoors } from './road/doors.ts';
+import { furnitureDoors } from './road/doors.ts';
 
 const ways = {
   'the door of Number 14': streetDoorstep(),
@@ -33,8 +33,8 @@ describe('arriving on Market Row', () => {
         x > b.minX - margin && x < b.maxX + margin && z > b.minZ - margin && z < b.maxZ + margin,
     );
     expect(inside).toEqual([]);
-    const pieces = streetPieces(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT));
-    const lamps = streetlightSpots(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT));
+    const pieces = streetPieces(marketRowRoads(), furnitureDoors(MARKET_ROW_LAYOUT));
+    const lamps = streetlightSpots(marketRowRoads(), furnitureDoors(MARKET_ROW_LAYOUT));
     const standing = [...pieces.map((p) => p.at), ...lamps.map((lamp) => lamp.foot)];
     expect(Math.min(...standing.map((p) => Math.hypot(p.x - x, p.z - z)))).toBeGreaterThan(1);
   });
@@ -46,7 +46,7 @@ describe('arriving on Market Row', () => {
       const back = { x: metres * 0.97, y: metres * 0.22, z: 0 };
       expect(clearCameraFraction(MARKET_ROW_CAMERA_BLOCKERS, look, back)).toBe(1);
     }
-    const lamps = streetlightSpots(marketRowRoads(), districtDoors(MARKET_ROW_LAYOUT));
+    const lamps = streetlightSpots(marketRowRoads(), furnitureDoors(MARKET_ROW_LAYOUT));
     const between = lamps.filter(
       ({ foot }) => Math.abs(foot.z - look.z) < 0.6 && foot.x > look.x - 4 && foot.x < look.x + 6,
     );
@@ -55,7 +55,7 @@ describe('arriving on Market Row', () => {
 
   it('has no post, bin or pole in the lens: five metres behind him and nearly three in front', () => {
     const { x, z } = ROW_ARRIVAL;
-    const doors = districtDoors(MARKET_ROW_LAYOUT);
+    const doors = furnitureDoors(MARKET_ROW_LAYOUT);
     const posts = [
       ...streetPieces(marketRowRoads(), doors).map((p) => p.at),
       ...streetlightSpots(marketRowRoads(), doors).map((lamp) => lamp.foot),

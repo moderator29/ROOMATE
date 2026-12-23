@@ -37,8 +37,9 @@ export interface StreetFrame {
   readonly covered: number;
   /** His height as a share of the picture's. */
   readonly tall: number;
-  /** The lens is inside a wall or a thing. */
+  /** The lens is inside a thing, or a wall. */
   readonly inside: boolean;
+  readonly walled: boolean;
 }
 
 const FRAME_S = 1 / 60;
@@ -190,23 +191,22 @@ export function filmStreet(
       yaw: Math.atan2(eye.x - look.x, eye.z - look.z) / DEG,
       covered: coveredBy(near, x, z, eye),
       tall: TALL / (2 * away * Math.tan((framing.fov * DEG) / 2)),
-      inside:
-        near.some(
-          (b) =>
-            eye.y < b.top &&
-            eye.y > b.base &&
-            Math.abs((eye.x - b.x) * b.cos - (eye.z - b.z) * b.sin) < b.halfWidth &&
-            Math.abs((eye.x - b.x) * b.sin + (eye.z - b.z) * b.cos) < b.halfDepth,
-        ) ||
-        blockers.some(
-          (b) =>
-            eye.y < b.top &&
-            eye.y > (b.base ?? 0) &&
-            eye.x > b.minX &&
-            eye.x < b.maxX &&
-            eye.z > b.minZ &&
-            eye.z < b.maxZ,
-        ),
+      inside: near.some(
+        (b) =>
+          eye.y < b.top &&
+          eye.y > b.base &&
+          Math.abs((eye.x - b.x) * b.cos - (eye.z - b.z) * b.sin) < b.halfWidth &&
+          Math.abs((eye.x - b.x) * b.sin + (eye.z - b.z) * b.cos) < b.halfDepth,
+      ),
+      walled: blockers.some(
+        (b) =>
+          eye.y < b.top &&
+          eye.y > (b.base ?? 0) &&
+          eye.x > b.minX &&
+          eye.x < b.maxX &&
+          eye.z > b.minZ &&
+          eye.z < b.maxZ,
+      ),
     });
   }
   return frames;

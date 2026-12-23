@@ -5,7 +5,7 @@
  * hang from are the same lamps.
  */
 
-import { DEEP_END_FRONT, DEEP_END_LOT } from '@roomate/content';
+import { DEEP_END_FRONT, DEEP_END_LOT, PORTALS } from '@roomate/content';
 import type { DistrictLayout } from '@roomate/world';
 import type { P2 } from './geometry2d.ts';
 
@@ -30,4 +30,30 @@ export function districtDoors(layout: DistrictLayout): readonly P2[] {
       out.push({ x: door.x + along.x * k, z: door.z + along.z * k });
     return out;
   });
+}
+
+/** How far to either side of a door he can walk in at the kerb stays bare, metres. */
+const WAY_IN_M = 3.5;
+
+/**
+ * The doors as the street's furniture minds them: the wide ones and those a
+ * raccoon walks in at are clear for some way to either side, so neither he
+ * nor the camera behind him comes up to one past a trunk.
+ */
+export function furnitureDoors(layout: DistrictLayout): readonly P2[] {
+  const waysIn = new Set(
+    PORTALS.filter(({ from }) => from === layout.def.id).map((p) => p.objectId),
+  );
+  return [
+    ...districtDoors(layout),
+    ...layout.buildings
+      .filter(({ id, landmarkId }) => waysIn.has(id) || waysIn.has(landmarkId ?? ''))
+      .flatMap(({ entrance, facing }) => {
+        const f = (facing * Math.PI) / 2;
+        return [-WAY_IN_M, WAY_IN_M].map((k) => ({
+          x: entrance.x + Math.cos(f) * k,
+          z: entrance.z - Math.sin(f) * k,
+        }));
+      }),
+  ];
 }

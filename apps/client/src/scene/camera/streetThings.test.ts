@@ -128,6 +128,49 @@ describe.each(SIZES)('running down Market Row at %s', (_, aspect) => {
   }, 60_000);
 });
 
+/** Out of the doors with a front of their own, and out of two without: where he is put down, looking west along the street. */
+const DOORS = [
+  ['the hospital', -36.2, -34],
+  ['the hotel', 44, -70],
+  ['Number 14', -21.3, 18],
+  ['the market hall', 41, 18],
+] as const;
+const outOf = (
+  x: number,
+  z: number,
+  east: boolean,
+  aspect: number,
+  aside = true,
+): Seen & { stood: number } => {
+  const frames = filmStreet(
+    [
+      [x, z],
+      [x + (east ? 12 : -12), z],
+    ],
+    aspect,
+    aside,
+    EVERY,
+    0,
+    { facing: 270, waitS: 1.5 },
+  );
+  const standing = frames.filter((frame) => Math.abs(frame.x - x) < 0.02);
+  return { ...judge(frames), stood: Math.max(...standing.map((frame) => frame.covered)) };
+};
+
+describe.each(DOORS)('out of %s', (_, x, z) => {
+  it('he is seen while he stands and as he runs on, either way', () => {
+    for (const [size, aspect] of SIZES) {
+      for (const east of [true, false]) {
+        const seen = outOf(x, z, east, aspect);
+        const where = `${size}, ${east ? 'east' : 'west'}, worst at ${seen.at}`;
+        expect(seen.stood, `standing, ${where}`).toBeLessThan(0.05);
+        expect(seen.longest, `covered, ${where}`).toBeLessThanOrEqual(LONGEST_S + 1e-6);
+        expect(seen.walled, `in a wall, ${where}`).toBe(0);
+      }
+    }
+  });
+});
+
 describe('when he stops', () => {
   it('the lens stops too', () => {
     /* To a stand among the posts, and four seconds there. */

@@ -331,7 +331,7 @@ const ROPE: FilmShot = {
       light: {
         fill: 12,
         /* The lit shop window along the street, on the one it leaves dark. */
-        face: { from: [-82, 1.8, -33.5], color: '#e8ecf6', strength: 4, who: ['boss'] },
+        face: { from: [-82, 1.8, -33.5], color: '#e8ecf6', strength: 7, who: ['boss'] },
       },
     },
     said: [

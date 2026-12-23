@@ -4633,3 +4633,9 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **Out of doors the glow starts above the brightest white the sun can make at that hour,** 1.45 times it (`glowsFrom.ts`, `bloomOverSunlitWhite`), and comes down with the sun to 0.92 at night, where the lamps are the bright things. At 0.92 all day, sunlit snow (measured 1.6) glowed over the whole picture like a white veil. Rooms keep 0.92. The beach, the ride and the park have no glow at all.
 - **A ground as wide as a district comes in squares of 32 metres** (`wideGround.ts`). As one sheet it came out in front of the road two centimetres above it at 46 of 259 spots of the lens, and the tarmac went white. Pushing it back in depth still failed at 12 spots, five centimetres lower at 3; in squares, or ten centimetres lower, at none. Squares move nothing.
+
+## 23 December 2026: the room stays solid and one follow camera is used everywhere
+
+- **Decision:** the play camera stands inside the space the player is in, close behind the raccoon, on a swept arm. Walls, doors and furniture are never faded or removed for it. One camera with a profile per kind of place.
+- **Why:** the founder's recordings of the live game show furniture, doors and walls vanishing, because the camera was let out of the room on 22 December. A "dynamic wide" football view was considered and rejected by the founder: it does not suit rooms.
+- **Details and numbers:** `docs/team/t23/THE-ROOM-STAYS.md`.

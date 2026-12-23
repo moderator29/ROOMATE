@@ -92,11 +92,24 @@ const TOLD: Readonly<Record<string, (shot: FilmShot) => FilmShot>> = {
   photo: (shot) => {
     const { at } = shot;
     if (at === undefined) return shot;
-    return { ...shot, at: (t) => (t < 4.9 ? at(t) : { ...at(t), light: { fill: 11 } }) };
+    /* He answers alone: the head beside the lens filled a third of the picture. */
+    return {
+      ...shot,
+      at: (t) => {
+        const spec = at(t);
+        return t < 4.9
+          ? spec
+          : {
+              ...spec,
+              light: { fill: 11 },
+              cast: (spec.cast ?? []).filter((one) => one.id !== 'billpayer'),
+            };
+      },
+    };
   },
   drop: (shot) => told(shot, 'F2-27', 0.35),
   'last-train': (shot) => told(shot, 'N-18', 5.75),
-  map: (shot) => told(shot, 'N-19', 6.95, [10.6, 12.4]),
+  map: (shot) => told(shot, 'N-19', 3.85, [6.4, 7.9]),
   'bag-has-a-chair': (shot) => told(shot, 'N-20', 0.1),
   afters: (shot) => told(shot, 'N-21', 2.75),
   'no-taxis': (shot) => told(shot, 'N-24', 6.7),

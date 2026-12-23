@@ -196,6 +196,14 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
+    /* The city by night, all of it, on the phone in his paw. */
+    shot: 'map',
+    from: 3.5,
+    to: 5.3,
+    phoneOver: { ...LEFT_BEHIND, high: [0.96, 1.06], middle: [0.5, 0.46] },
+    sounds: [bed('tone-night', -16), at(0.05, 'tap-on', -10), at(1.3, 'tap-on', -10)],
+  },
+  {
     shot: 'map',
     from: 6.4,
     to: 9.2,

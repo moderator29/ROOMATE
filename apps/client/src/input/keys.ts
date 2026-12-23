@@ -5,6 +5,10 @@
  * that can swallow the release: the window losing focus, a sheet opening, a
  * chord with the command, control or alt key (the system keeps the release
  * of the other key for itself), a context menu.
+ *
+ * A card over the game is not one of those: its release still reaches the
+ * page. `setAside` rests the keys under it and `takeUp` gives back the ones
+ * that never came up.
  */
 
 import type { StickVector } from './stick.ts';
@@ -34,6 +38,8 @@ export interface KeyPress {
 
 export class KeyMachine {
   private readonly down = new Set<string>();
+  /** Still down under a card, which rested them. */
+  private readonly waiting = new Set<string>();
   private shift = false;
 
   /** True when the press is a movement key this took, so the page must not scroll for it. */
@@ -56,8 +62,9 @@ export class KeyMachine {
     if (!(event.code in KEY_VECTORS)) return false;
     /*
      * Only a fresh press puts a key down. The system's own repeat of a held
-     * key would otherwise put it straight back after a sheet or a focus
-     * change had cleared it, and he would walk off with nobody having pressed anything new.
+     * key would otherwise put it straight back after a focus change had
+     * cleared it, or under a card, and he would walk off with nobody having
+     * pressed anything new.
      */
     if (event.repeat !== true) this.down.add(event.code);
     return true;
@@ -69,12 +76,32 @@ export class KeyMachine {
       return;
     }
     this.down.delete(event.code);
+    this.waiting.delete(event.code);
     if (event.key === 'Shift') this.shift = false;
   }
 
   clear(): void {
     this.down.clear();
+    this.waiting.clear();
     this.shift = false;
+  }
+
+  /** To rest under a card, remembering what is held. Shift is only a pace, and stays. */
+  setAside(): void {
+    for (const code of this.down) this.waiting.add(code);
+    this.down.clear();
+  }
+
+  /** The card is gone: the keys that never came up walk again. True if there are any. */
+  takeUp(): boolean {
+    for (const code of this.waiting) this.down.add(code);
+    this.waiting.clear();
+    return this.held;
+  }
+
+  /** Whether any movement key is down, two that cancel out included. */
+  get held(): boolean {
+    return this.down.size > 0;
   }
 
   get vector(): StickVector {

@@ -2847,6 +2847,12 @@ Round two (22 December 2026, lane `d22-goods`):
 3. **The tray with one thing too many.** Each extra plate makes him step more carefully, and the stack leans before it goes. Needs the two-paw hold. Medium.
 4. **The good knife.** One roommate owns it and notices from any room when somebody else picks it up. Small.
 
+## Seats (23 December 2026, lane `t23-seats`)
+
+1. **The other player sits down in the flat too.** In public rooms the room's `holds` say who is in which seat, and he is drawn in it. In the flat the game never asks for one, so a second player stands beside the sofa on your screen. The flat's own claim (`claimSeat` in `localGame.ts`) would have to be sent: the piece he is on, which place on it, the verb (sitting or lying), and the thing he is working at where that is another piece (the table, from chair 3); then the same hold drives the same frame. Until then he is drawn standing, never on the floor. Medium.
+2. **"Budge up."** With every place on the sofa taken, a press asks the nearest sitter to move, and he does or he does not, by temperament. Turns "Seat taken" into a joke. Small.
+3. **His chair.** Each roommate has one dining chair he believes is his, and says so when somebody else is in it. Small.
+
 ## The train's picture (23 December 2026, lane `t23-smooth`)
 
 The five dearest things in the ride's dearest frame, 636 thousand triangles (`pnpm perf:late --places train --largest`):

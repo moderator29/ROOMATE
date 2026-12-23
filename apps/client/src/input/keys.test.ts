@@ -66,6 +66,30 @@ describe('the movement keys', () => {
     expect(keys.vector.x).toBe(1);
   });
 
+  it('rest under a card, and walk on when it goes if they never came up', () => {
+    const keys = new KeyMachine();
+    keys.press({ code: 'KeyW', key: 'w' }, false);
+    keys.press({ code: 'KeyD', key: 'd' }, false);
+    keys.setAside();
+    expect(keys.vector).toEqual({ x: 0, z: 0, run: false });
+    keys.press({ code: 'KeyW', key: 'w', repeat: true }, true);
+    expect(keys.held).toBe(false);
+    keys.release({ code: 'KeyD', key: 'd' });
+    /* A second card over the first, and the closing of each, rest them again. */
+    keys.setAside();
+    expect(keys.takeUp()).toBe(true);
+    expect(keys.vector).toEqual({ x: 0, z: -1, run: false });
+  });
+
+  it('do not walk on after a card if the window lost focus under it', () => {
+    const keys = new KeyMachine();
+    keys.press({ code: 'KeyW', key: 'w' }, false);
+    keys.setAside();
+    keys.clear();
+    expect(keys.takeUp()).toBe(false);
+    expect(keys.vector).toEqual({ x: 0, z: 0, run: false });
+  });
+
   it('clear a held shift too', () => {
     const keys = new KeyMachine();
     keys.press({ code: 'ShiftLeft', key: 'Shift' }, false);

@@ -90,7 +90,7 @@ const PIECES: readonly Piece[] = [
   { kind: 'park-arch', x: 6, z: -16.2, width: 4.2, depth: 1.1, height: 3.4 },
   { kind: 'fountain', x: 5, z: 0, width: 3.6, depth: 3.6, height: 1.6, solid: true },
   { kind: 'bandstand', x: 14, z: -8, width: 5.2, depth: 5.2, height: 3.6, solid: true },
-  { kind: 'sculpture', x: 14, z: 9, width: 1.4, depth: 1.4, height: 2.4, solid: true },
+  { kind: 'sculpture', x: 14.2, z: -3.6, width: 1.4, depth: 1.4, height: 2.4, solid: true },
 
   // --- Seats round the fountain, each one facing the water ---
   { kind: 'park-bench', x: 5, z: -4.2, width: 1.7, depth: 0.7, height: 0.85, rotation: 0 },
@@ -101,8 +101,8 @@ const PIECES: readonly Piece[] = [
   { kind: 'park-bin', x: 2.6, z: 4.2, width: 0.52, depth: 0.52, height: 0.95, solid: true },
 
   // --- The lawn end: tables, planting, the drinking fountain ---
-  { kind: 'picnic-table', x: 16, z: 2.5, width: 1.9, depth: 1.7, height: 0.8, rotation: 340 },
-  { kind: 'picnic-table', x: 18, z: 5.6, width: 1.9, depth: 1.7, height: 0.8, rotation: 20 },
+  { kind: 'picnic-table', x: 11.8, z: 13.8, width: 1.9, depth: 1.7, height: 0.8, rotation: 340 },
+  { kind: 'picnic-table', x: 15.4, z: 14.8, width: 1.9, depth: 1.7, height: 0.8, rotation: 20 },
   { kind: 'drinking-fountain', x: 11, z: 5.2, width: 0.52, depth: 0.52, height: 1.0, solid: true },
   { kind: 'flowerbed', x: 17.5, z: -2.6, width: 3.2, depth: 1.3, height: 0.55 },
   { kind: 'flowerbed', x: 9.5, z: 10.4, width: 3.2, depth: 1.3, height: 0.55, rotation: 90 },
@@ -110,8 +110,12 @@ const PIECES: readonly Piece[] = [
   { kind: 'park-railing', x: 19.6, z: -5.4, width: 2.6, depth: 0.3, height: 0.95, rotation: 90 },
   { kind: 'park-railing', x: 19.6, z: -2.6, width: 2.6, depth: 0.3, height: 0.95, rotation: 90 },
 
-  // --- The play corner, furthest from the carriageway ---
-  { kind: 'climbing-frame', x: 16.5, z: 12.2, width: 3.4, depth: 2.6, height: 2.8, rotation: 290 },
+  /*
+   * The play corner. Whoever crosses at the lights cuts from the block's
+   * corner to the fountain: that way in stays free of frames and trunks, and
+   * so does the side the camera follows from, where only low things stand.
+   */
+  { kind: 'climbing-frame', x: 17.2, z: 4.6, width: 3.4, depth: 2.6, height: 2.8, rotation: 290 },
   { kind: 'swing-set', x: 20, z: 8.4, width: 3.2, depth: 1.8, height: 2.5, rotation: 90 },
 
   // --- The north edge, beside the way in off the Row ---
@@ -119,8 +123,8 @@ const PIECES: readonly Piece[] = [
   { kind: 'bike-rack', x: 2.4, z: -14.6, width: 1.7, depth: 0.55, height: 0.78, solid: true },
 
   // --- Trees, at the corners and along the venue’s side ---
-  { kind: 'park-tree', x: 19, z: -13.5, width: 3.4, depth: 3.4, height: 4.6, solid: true },
-  { kind: 'park-tree', x: 19.5, z: 14, width: 3.0, depth: 3.0, height: 4.2, solid: true },
+  { kind: 'park-tree', x: 20.4, z: -10.6, width: 3.4, depth: 3.4, height: 4.6, solid: true },
+  { kind: 'park-tree', x: 20.6, z: 11.8, width: 3.0, depth: 3.0, height: 4.2, solid: true },
   { kind: 'park-tree', x: -0.5, z: -12, width: 3.2, depth: 3.2, height: 4.4, solid: true },
   { kind: 'park-tree', x: -0.5, z: 12.5, width: 3.0, depth: 3.0, height: 4.2, solid: true },
   { kind: 'park-tree', x: 11.5, z: -10.5, width: 2.8, depth: 2.8, height: 4.0, solid: true },

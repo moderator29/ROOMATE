@@ -44,7 +44,7 @@ import { streetPieces } from './road/furnish.ts';
 import { StreetFurniture } from './road/StreetFurniture.tsx';
 import { roadLightsOf } from './road/Streetlights.tsx';
 import { streetlightSpots } from './road/streetlights.ts';
-import { districtDoors } from './road/doors.ts';
+import { furnitureDoors } from './road/doors.ts';
 import { StreetMotion, stallVents } from './life/StreetMotion.tsx';
 import { signalBodyParts, TrafficSignals } from './road/TrafficSignals.tsx';
 
@@ -123,7 +123,7 @@ export function DistrictView({
     [poles, roads],
   );
   /* Doors are kept clear on the furniture line. */
-  const doors = useMemo(() => districtDoors(street), [street]);
+  const doors = useMemo(() => furnitureDoors(street), [street]);
   const lamps = useMemo(() => streetlightSpots(roads, doors), [roads, doors]);
   const pieces = useMemo(() => streetPieces(roads, doors), [roads, doors]);
   const lampLights = useMemo(() => roadLightsOf(lamps), [lamps]);

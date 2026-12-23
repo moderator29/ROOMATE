@@ -186,7 +186,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean):
           {
             geometry: BOX,
             material: roadMaterials().grate,
-            local: m4(0, 0.006, 0, K.treePit.size, 0.012, K.treePit.size),
+            local: m4(0, 0.006, -K.treePit.inM, K.treePit.size, 0.012, K.treePit.deep),
           },
           { geometry: BARE.near.bark, ...bark, local: m4(0, 0, 0, 1, 1, 1) },
           { geometry: BARE.near.snow, ...lying, local: m4(0, 0, 0, 1, 1, 1) },
@@ -195,7 +195,7 @@ function partsOf(kind: StreetPieceKind, sign: Material | null, winter: boolean):
         {
           geometry: BOX,
           material: roadMaterials().grate,
-          local: m4(0, 0.006, 0, K.treePit.size, 0.012, K.treePit.size),
+          local: m4(0, 0.006, -K.treePit.inM, K.treePit.size, 0.012, K.treePit.deep),
         },
         {
           geometry: POST,

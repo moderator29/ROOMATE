@@ -88,6 +88,7 @@ import {
   MARKET_ROW_KIT_PLAN,
   MARKET_ROW_BOX_LAYOUT,
 } from './marketRow.ts';
+import { marketRowStanding, parkedBoxes } from './marketRowStanding.ts';
 import { KitStreet } from './kit/KitStreet.tsx';
 import { CityTowers } from './city/CityTowers.tsx';
 import { CitySigns } from './city/CitySigns.tsx';
@@ -462,6 +463,8 @@ export function StreetScene({
   );
   /* The blocks and the towers, so the camera behind the raccoon never ends up inside one. */
   const blockers = MARKET_ROW_CAMERA_BLOCKERS;
+  /* And what stands on the street, cars at the kerb included, so nothing is between it and him. */
+  const standing = useMemo(() => [...marketRowStanding(), ...parkedBoxes(parked)], [parked]);
   /*
    * What is under his feet out here. The flat's reader answers for the
    * flat's rooms and `board` for everywhere else, so until now a raccoon on
@@ -603,6 +606,7 @@ export function StreetScene({
             zoom="wide"
             blockers={blockers}
             ways={MARKET_ROW_WAYS}
+            things={standing}
           />
         )}
         <DistrictView

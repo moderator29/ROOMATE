@@ -134,16 +134,16 @@ export const FLAT: readonly ActedShot[] = [
       const { actor, chair } = sitting(GAP, {
         id: 'freeloader',
         clip: 'seated-listen',
-        face: t < 1 ? 'sleepy' : 'smug',
+        face: t < 0.8 ? 'sleepy' : 'smug',
         /* Along the table at all of them, then at us, and there he stays. */
-        look: [6.4 + ease(t, 1, 1.5) * 2.6, 0.8 + ease(t, 1, 1.5) * 0.45, 3.1],
+        look: [6.4 + ease(t, 0.7, 1.2) * 2.6, 0.8 + ease(t, 0.7, 1.2) * 0.45, 3.1],
       });
       return {
         light: LIGHT,
         food: LEFT_OVER,
         cam: glide(
           { pos: [9.45, 1.5, 3.1], look: [7.1, 0.68, 3.3], fov: 48 },
-          { pos: [9.05, 1.2, 3.05], look: [7.5, 0.76, 3.65], fov: 42 },
+          { pos: [9.2, 1.22, 3.2], look: [7.55, 0.76, 3.82], fov: 38 },
           t,
           0,
           3.6,

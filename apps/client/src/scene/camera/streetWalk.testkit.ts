@@ -90,13 +90,15 @@ export function filmStreet(
   aside: boolean,
   every = 3,
   standsS = 0,
+  /** The way he faces when he is put down, in degrees, and how long he stands there first, in seconds. */
+  { facing: faces, waitS = 1 / 3 }: { readonly facing?: number; readonly waitS?: number } = {},
 ): readonly StreetFrame[] {
   const frames: StreetFrame[] = [];
   const [first, second] = way;
   if (first === undefined || second === undefined) return frames;
   let [x, z] = first;
   const blockers = MARKET_ROW_CAMERA_BLOCKERS;
-  let facing = Math.atan2(second[0] - x, second[1] - z) / DEG;
+  let facing = faces ?? Math.atan2(second[0] - x, second[1] - z) / DEG;
   const heading = arriveHeading(MARKET_ROW_WAYS, blockers, x, z, facing);
   const turn = { at: facing + 180, speed: 0 };
   const square = { at: heading.kind === 'square' ? 1 : 0, speed: 0 };
@@ -113,7 +115,7 @@ export function filmStreet(
   for (let rest = 0; leg < way.length || after > 0;) {
     const placed = count < 2;
     /* He stands for a third of a second first, as he does when he is put down. */
-    if (rest < 20) rest += 1;
+    if (rest < waitS / FRAME_S) rest += 1;
     else if (leg >= way.length) after -= 1;
     else {
       const to = way[leg] ?? first;

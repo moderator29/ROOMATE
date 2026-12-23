@@ -45,7 +45,7 @@ import { cameraOffset } from './cameraFraming.ts';
 import { lightHour } from '../world/winter/light.ts';
 import { LIVELY_ROOMS, RoomLife } from '../world/rooms/livelyRooms.ts';
 import { SunRig } from './lighting/SunRig.tsx';
-import { SceneLife } from './lighting/SceneLife.tsx';
+import { SceneLife, beforeWindow } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
 import { Landings, Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
@@ -243,10 +243,7 @@ export function HouseScene({
     return {
       centre: mid,
       steamAt: mug ? topOf(mug) : undefined,
-      // Dust hangs in the light in front of the window, not inside the glass.
-      motesAt: window
-        ? ([window.x, (window.elevation ?? 0) - 0.2, window.z + 0.9] as const)
-        : undefined,
+      motesAt: window === undefined ? undefined : beforeWindow(window),
     };
   }, [interior, rooms]);
 

@@ -15,7 +15,7 @@ import {
   SphereGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { LampsDef, RoomDressDef } from '@roomate/content';
+import { PROPS, type InteriorDef, type LampsDef, type RoomDressDef } from '@roomate/content';
 
 export interface DressGeometry {
   readonly solid: BufferGeometry | null;
@@ -29,8 +29,8 @@ interface Floor {
   readonly depth: number;
 }
 
-const CORD = '#2a2c2f';
-const CORD_M = 0.018;
+const FRAME = '#2a2c2f';
+const CORD_M = 0.012;
 const LEAVES = ['#4d7a45', '#5f8f50', '#3f6b3c'] as const;
 const TROUGH = '#6b5038';
 const DAY = '#dcebf2';
@@ -110,7 +110,11 @@ function beams({ beams: def, ceiling }: RoomDressDef, floor: Floor): BufferGeome
   });
 }
 
-function pipes({ pipes: defs = [], ceiling }: RoomDressDef, floor: Floor): BufferGeometry[] {
+function pipes(
+  { pipes: defs = [], ceiling }: RoomDressDef,
+  floor: Floor,
+  cord: string,
+): BufferGeometry[] {
   return defs.flatMap(({ along, at, y, radius, colour }) => {
     const long = along === 'x' ? floor.width : floor.depth;
     const tube = new CylinderGeometry(radius, radius, long, 10, 1, true);
@@ -122,7 +126,7 @@ function pipes({ pipes: defs = [], ceiling }: RoomDressDef, floor: Floor): Buffe
       ...Array.from({ length: hangers }, (_, i) => {
         const middle = (long * (i + 0.5)) / hangers;
         const drop = Math.max(0.01, ceiling - y);
-        return box(CORD, along === 'x' ? [middle, y + drop / 2, at] : [at, y + drop / 2, middle], [
+        return box(cord, along === 'x' ? [middle, y + drop / 2, at] : [at, y + drop / 2, middle], [
           0.03,
           drop,
           0.03,
@@ -172,7 +176,7 @@ function lamp({ shape, radius: r, shade, light }: LampsDef): {
   };
 }
 
-function plants({ plants: defs = [], ceiling }: RoomDressDef): BufferGeometry[] {
+function plants({ plants: defs = [], ceiling }: RoomDressDef, cord: string): BufferGeometry[] {
   return defs.flatMap(({ x, z, y, long, along }, which) => {
     const at = (o: number, up: number, off = 0): readonly [number, number, number] =>
       along === 'x' ? [x + o, y + up, z + off] : [x + off, y + up, z + o];
@@ -180,7 +184,7 @@ function plants({ plants: defs = [], ceiling }: RoomDressDef): BufferGeometry[] 
     return [
       box(TROUGH, at(0, 0.1), along === 'x' ? [long, 0.18, 0.24] : [0.24, 0.18, long]),
       ...[-0.42, 0.42].map((end) =>
-        box(CORD, at(end * long, (ceiling - y) / 2 + 0.1), [CORD_M, ceiling - y - 0.1, CORD_M]),
+        box(cord, at(end * long, (ceiling - y) / 2 + 0.1), [CORD_M, ceiling - y - 0.1, CORD_M]),
       ),
       ...Array.from({ length: trails }, (_, i) => {
         const seed = which * 100 + i;
@@ -202,12 +206,12 @@ function plants({ plants: defs = [], ceiling }: RoomDressDef): BufferGeometry[] 
   });
 }
 
-function banners({ banners: defs = [], ceiling }: RoomDressDef): BufferGeometry[] {
+function banners({ banners: defs = [], ceiling }: RoomDressDef, cord: string): BufferGeometry[] {
   return defs.flatMap(({ x, z, top, width, drop, facing, colour, stripe }) =>
     [
-      box(CORD, [0, top + 0.02, 0], [width + 0.16, 0.04, 0.04]),
-      box(CORD, [-width / 2, (ceiling + top) / 2, 0], [CORD_M, ceiling - top, CORD_M]),
-      box(CORD, [width / 2, (ceiling + top) / 2, 0], [CORD_M, ceiling - top, CORD_M]),
+      box(FRAME, [0, top + 0.02, 0], [width + 0.16, 0.04, 0.04]),
+      box(cord, [-width / 2, (ceiling + top) / 2, 0], [CORD_M, ceiling - top, CORD_M]),
+      box(cord, [width / 2, (ceiling + top) / 2, 0], [CORD_M, ceiling - top, CORD_M]),
       box(colour, [0, top - drop / 2, 0], [width, drop, 0.02]),
       box(stripe, [0, top - drop + 0.14, 0], [width, 0.12, 0.026]),
     ].map((part) => part.rotateY((facing * Math.PI) / 180).translate(x, 0, z)),
@@ -240,12 +244,17 @@ function merged(parts: BufferGeometry[]): BufferGeometry | null {
   return whole;
 }
 
-export function dressGeometry(def: RoomDressDef, floor: Floor): DressGeometry {
+/** The colour of the ceiling a room is drawn under (`Apartment`). */
+export const overheadOf = ({ paint }: Pick<InteriorDef, 'paint'>): string =>
+  paint?.ceiling ?? PROPS.applianceWhite;
+
+/** `cord` is what everything hangs by, painted as the ceiling is: a dark one reads as a bar in the air. */
+export function dressGeometry(def: RoomDressDef, floor: Floor, cord: string): DressGeometry {
   const solid = [
     ...beams(def, floor),
-    ...pipes(def, floor),
-    ...plants(def),
-    ...banners(def),
+    ...pipes(def, floor, cord),
+    ...plants(def, cord),
+    ...banners(def, cord),
     ...mats(def),
   ];
   const glow: BufferGeometry[] = [];
@@ -253,11 +262,11 @@ export function dressGeometry(def: RoomDressDef, floor: Floor): DressGeometry {
   for (const lamps of def.lamps ?? [])
     for (const [x, z] of lamps.at) {
       const one = lamp(lamps);
-      const cord = def.ceiling - lamps.y - one.tall;
+      const drop = def.ceiling - lamps.y - one.tall;
       for (const part of one.solid) solid.push(part.translate(x, lamps.y, z));
       for (const part of one.glow) glow.push(part.translate(x, lamps.y, z));
-      if (cord > 0)
-        solid.push(box(CORD, [x, lamps.y + one.tall + cord / 2, z], [CORD_M, cord, CORD_M]));
+      if (drop > 0)
+        solid.push(box(cord, [x, lamps.y + one.tall + drop / 2, z], [CORD_M, drop, CORD_M]));
       pools.push(pool(x, z, 0.8 + lamps.y * 0.42, lamps.light));
     }
   for (const { x, z, width, depth } of def.skylights ?? []) {
@@ -265,9 +274,11 @@ export function dressGeometry(def: RoomDressDef, floor: Floor): DressGeometry {
     glow.push(box(DAY, [x, y, z], [width, 0.01, depth]));
     const bars = Math.max(1, Math.round(width / 0.9));
     for (let i = 0; i <= bars; i += 1)
-      solid.push(box(CORD, [x - width / 2 + (width * i) / bars, y - 0.03, z], [0.05, 0.06, depth]));
+      solid.push(
+        box(FRAME, [x - width / 2 + (width * i) / bars, y - 0.03, z], [0.05, 0.06, depth]),
+      );
     for (const side of [-1, 1])
-      solid.push(box(CORD, [x, y - 0.03, z + (side * depth) / 2], [width + 0.05, 0.06, 0.06]));
+      solid.push(box(FRAME, [x, y - 0.03, z + (side * depth) / 2], [width + 0.05, 0.06, 0.06]));
   }
   return { solid: merged(solid), glow: merged(glow), pools: merged(pools) };
 }

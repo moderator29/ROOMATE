@@ -48,7 +48,10 @@ function told(shot: FilmShot, id: string, t: number, again?: readonly [number, n
     cuts: [],
     said: [{ id, t, over: true }] satisfies readonly Said[],
   });
-  const words = over.captions.map((one) => ({ ...one, until: Math.min(one.until, shot.seconds) }));
+  const words = over.captions.map((one) => ({
+    ...one,
+    until: Math.min(one.until, shot.seconds, (again?.[0] ?? Infinity) - 0.2),
+  }));
   return {
     ...shot,
     captions: [
@@ -109,7 +112,7 @@ const TOLD: Readonly<Record<string, (shot: FilmShot) => FilmShot>> = {
   },
   drop: (shot) => told(shot, 'F2-27', 0.35),
   'last-train': (shot) => told(shot, 'N-18', 5.75),
-  map: (shot) => told(shot, 'N-19', 3.85, [6.4, 7.9]),
+  map: (shot) => told(shot, 'N-19', 4.15, [6.4, 7.9]),
   'bag-has-a-chair': (shot) => told(shot, 'N-20', 0.1),
   afters: (shot) => told(shot, 'N-21', 2.75),
   'no-taxis': (shot) => told(shot, 'N-24', 6.7),

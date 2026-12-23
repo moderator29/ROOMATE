@@ -11,10 +11,10 @@ Friends' homes have their own page: `visits.md`.
 
 ## Checks that run with the unit tests
 
-| Test (in `apps/client/src/scene/`) | Asks |
-| --- | --- |
-| `rigDraws.test.ts` | the whole rig mounted and played for a second: is he drawn, and his own size |
-| `clips/seatOverTime.test.ts` | every seated clip played through on every shape of seat, and the heads of two neighbours |
-| `clips/onWheels.test.ts` | all twenty in every seat of the car; six riders on bicycles |
-| `clips/neckHolds.test.ts` | the face against the chest, in every clip and all the way round |
-| `outside/doorLanding.test.ts` | what stands behind an upper home's front door |
+| Test (in `apps/client/src/scene/`) | Asks                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| `rigDraws.test.ts`                 | the whole rig mounted and played for a second: is he drawn, and his own size             |
+| `clips/seatOverTime.test.ts`       | every seated clip played through on every shape of seat, and the heads of two neighbours |
+| `clips/onWheels.test.ts`           | all twenty in every seat of the car; six riders on bicycles                              |
+| `clips/neckHolds.test.ts`          | the face against the chest, in every clip and all the way round                          |
+| `outside/doorLanding.test.ts`      | what stands behind an upper home's front door                                            |

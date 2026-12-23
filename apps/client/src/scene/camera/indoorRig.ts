@@ -14,6 +14,8 @@ import type { Orbit } from '../../input/orbitGesture.ts';
 
 export interface IndoorAsk {
   readonly room: LensRoom;
+  /** Which place this is: a new one is a new view, however near he is put down in it. */
+  readonly place: string;
   readonly x: number;
   readonly z: number;
   /** The way he faces, in radians, and whether he walks. */
@@ -46,6 +48,7 @@ export class IndoorRig {
   tilt = 0;
   #fov = 0;
   #last: { x: number; z: number } | null = null;
+  #place: string | null = null;
   #shown = false;
   /** The view is the player's: he turned it, and has not walked long enough since. */
   #his = false;
@@ -58,6 +61,7 @@ export class IndoorRig {
     tilt: 0,
     fov: 60,
     widest: 60,
+    aspect: 1,
     leans: 0,
     handTurn: 0,
     his: false,
@@ -89,7 +93,8 @@ export class IndoorRig {
 
   step(now: IndoorAsk): FollowState {
     const { x, z, orbit, seconds } = now;
-    if (putDown(this.#last, x, z)) {
+    if (now.place !== this.#place || putDown(this.#last, x, z)) {
+      this.#place = now.place;
       this.#shown = false;
       this.#his = false;
       orbit.yaw = 0;
@@ -117,6 +122,7 @@ export class IndoorRig {
     ask.others = now.others;
     ask.seconds = seconds;
     ask.placed = placed;
+    ask.aspect = now.aspect;
     stepFollow(this.lens, now.room, ask);
     return this.lens;
   }

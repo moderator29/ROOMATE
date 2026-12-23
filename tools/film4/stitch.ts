@@ -6,7 +6,9 @@
  *
  *   npx tsx tools/film4/stitch.ts --takes <folder> --keep <folder> [--out <film.mp4>] [--preset medium]
  *
- * Without `--out` it only makes the pieces that can be made. Cuts, captions,
+ * Without `--out` it only makes the pieces that can be made. `--drawn` leaves
+ * out whatever is still to be drawn, and `--size 960x540` with a folder of
+ * its own makes a quick one for a phone. Cuts, captions,
  * sound and checks are `tools/film/`'s own.
  */
 
@@ -23,7 +25,14 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { onFilm, pieces, type Piece, type Placed, type Title } from '../film/edit.ts';
+import {
+  onFilm,
+  pieces,
+  type FilmEdit,
+  type Piece,
+  type Placed,
+  type Title,
+} from '../film/edit.ts';
 import { gradeFilter } from '../film/grade.ts';
 import { finish, lay } from '../film/mix.ts';
 import { sheets } from '../film/sheet.ts';
@@ -32,8 +41,8 @@ import { faults, FFMPEG, framesIn, looksOf } from '../film/verdict.ts';
 import { Words } from '../film/words.ts';
 import { flag } from '../perf/browser.ts';
 import { EDIT } from './edit.ts';
+import { musicFor } from './music.ts';
 
-const SIZE = { width: 1920, height: 1080 } as const;
 const CAPTION_FADE = 0.12;
 const TITLE_FADE = 0.3;
 const TO_RGB =
@@ -48,6 +57,9 @@ const takes = resolve(flag('takes') ?? '');
 const keep = resolve(flag('keep') ?? '');
 const out = flag('out');
 const preset = flag('preset') ?? 'medium';
+const crf = flag('crf') ?? '16';
+const [width = 1920, height = 1080] = (flag('size') ?? '1920x1080').split('x').map(Number);
+const SIZE = { width, height };
 if (flag('takes') === undefined || flag('keep') === undefined)
   throw new Error('--takes <folder> --keep <folder> [--out <film.mp4>]');
 mkdirSync(keep, { recursive: true });
@@ -57,7 +69,7 @@ const ffmpeg = (args: readonly string[]): void => {
 };
 /* No frame leans on a later one, so pieces lie end to end without a seam. */
 const squeeze = (file: string): string[] => [
-  ...['-an', '-c:v', 'libx264', '-profile:v', 'high', '-preset', preset, '-crf', '16', '-bf', '0'],
+  ...['-an', '-c:v', 'libx264', '-profile:v', 'high', '-preset', preset, '-crf', crf, '-bf', '0'],
   ...['-pix_fmt', 'yuv420p', '-g', '48', '-r', String(FPS), '-video_track_timescale', '24000'],
   ...[...BT709, file],
 ];
@@ -67,8 +79,12 @@ const drawn = (shot: string): boolean => existsSync(join(takes, `${shot}.json`))
 
 type Over = Placed<Caption | Title> & { readonly fade: number };
 
-const { list, end } = pieces(EDIT);
-const total = end + Math.round(EDIT.end.seconds * FPS);
+const cuts = process.argv.includes('--drawn')
+  ? EDIT.cuts.filter(({ shot }) => drawn(shot))
+  : EDIT.cuts;
+const FILM: FilmEdit = { ...EDIT, cuts, music: musicFor(cuts, EDIT.end.seconds) };
+const { list, end } = pieces(FILM);
+const total = end + Math.round(FILM.end.seconds * FPS);
 const over: Over[] = list.flatMap((piece) => {
   const start = piece.at / FPS;
   return [
@@ -85,7 +101,8 @@ const over: Over[] = list.flatMap((piece) => {
 /** Frames `from` to `to` of a take, in its own grade. */
 function grab({ shot }: Piece, input: number, from: number, to: number): string {
   const grade = shot.grade === undefined ? '' : `,${TO_RGB},${gradeFilter(shot.grade)},${TO_FILM}`;
-  return `[${String(input)}:v]trim=start_frame=${String(from)}:end_frame=${String(to)},setpts=PTS-STARTPTS${grade},setsar=1,format=yuv420p`;
+  const small = width === 1920 ? '' : `,scale=${String(width)}:${String(height)}:flags=bicubic`;
+  return `[${String(input)}:v]trim=start_frame=${String(from)}:end_frame=${String(to)},setpts=PTS-STARTPTS${small}${grade},setsar=1,format=yuv420p`;
 }
 
 /** One piece with its words, from the frame it starts on up to where the next one melts in. */
@@ -189,7 +206,7 @@ try {
     const got = framesIn(picture);
     if (got !== total)
       throw new Error(`The film has ${String(got)} frames where ${String(total)} were planned`);
-    const laid = lay(EDIT, list, end, total);
+    const laid = lay(FILM, list, end, total);
     for (const line of laid.said) console.log(`SOUND ${line}`);
     const heard = finish(picture, laid, join(dir, 'mix.wav'), resolve(out));
     const fine = Math.abs(heard.loudness + 14) <= 0.5 && heard.peak <= -1;

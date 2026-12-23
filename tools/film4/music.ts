@@ -47,15 +47,18 @@ export function musicFor(cuts: readonly Cut[], endSeconds: number): FilmEdit['mu
     music: [],
     end: { seconds: endSeconds, line: '' },
   });
+  /* A cut without a shot that is still to be drawn: its tune waits for the next one there is. */
+  const order = SHOTS.map(({ id }) => id);
   const at = (id: string): number => {
-    const piece = list.find(({ cut }) => cut.shot === id);
-    if (piece === undefined) throw new Error(`The music waits for ${id}, which is not in the cut`);
-    return piece.at / 24;
+    const from = order.indexOf(id);
+    if (from < 0) throw new Error(`The music waits for ${id}, which is not in the film`);
+    const piece = list.find(({ cut }) => order.indexOf(cut.shot) >= from);
+    return (piece?.at ?? end) / 24;
   };
   return CUES.map(({ file, from, upTo, late = 0, gain = 0 }) => ({
     file,
     t: at(from) + late,
     until: upTo === null ? end / 24 + endSeconds : at(upTo),
     gain,
-  }));
+  })).filter(({ t, until }) => until > t);
 }

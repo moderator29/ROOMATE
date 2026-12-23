@@ -63,6 +63,8 @@ export interface Frame {
   readonly away: number;
   /** The way the view looks, in degrees. */
   readonly looks: number;
+  /** How wide it sees, top to bottom, in degrees. */
+  readonly fov: number;
 }
 
 export function roomOf(place: InteriorDef): LensRoom {
@@ -226,6 +228,7 @@ export class Walk {
       share: shareOf(this.lens, x, z),
       away: this.lens.away,
       looks: this.lens.looks,
+      fov: this.lens.fov,
     });
     this.#placed = false;
   }

@@ -926,7 +926,7 @@ export const CAMERA_FOLLOW = {
     turnsLate: 270,
     turnGathers: 1800,
     /** He is about to leave the picture from this share of the way to its edge. */
-    leaves: 0.9,
+    leaves: 0.4,
     /** From this share it holds back in the way it looks, and comes round as it turns: wholly so, this many degrees on. */
     holds: 0.4,
     round: 4,

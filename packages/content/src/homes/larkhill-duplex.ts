@@ -376,7 +376,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       to: [2.6, DEPTH],
       kind: 'partition',
       thickness: 0.14,
-      openings: [{ at: 5.25, width: DOORWAY_M.inner }],
+      /* The landing runs on into the corridor. A leaf hung here stood open against the next one. */
+      openings: [{ at: 5.25, width: DOORWAY_M.inner, doorless: true }],
     },
     {
       id: 'bath-south',

@@ -25,6 +25,17 @@ const OWL_SHOES = {
 } as const;
 const OWL_LENS = lens([4.0, 1.0, 1.35], [4.4, 0.56, 3.9], 38);
 
+const OWL_CLOSER = lens([4.0, 0.98, 1.65], [4.4, 0.62, 3.9], 36);
+/** His phone, near the edge of the low table: it buzzes itself towards the drop. */
+const HIS_PHONE = {
+  id: 'his-phone',
+  good: 'phone-handset',
+  x: 4.62,
+  y: 0.41,
+  z: 2.52,
+  turn: 35,
+} as const;
+
 const PLAN: FilmShot = {
   id: 'plan',
   stage: 'acted',
@@ -45,18 +56,19 @@ const PLAN: FilmShot = {
         OWL,
       ],
       /* He came from outside, early: his things are where he stepped out of them. */
-      food: [OWL_SHOES],
+      food: [OWL_SHOES, HIS_PHONE],
     },
     said: [
-      { id: 'F2-01', t: 0.35 },
-      { id: 'F2-19', t: 5.15 },
+      { id: 'F2-42', t: 0.45 },
+      { id: 'F2-19', t: 4.35 },
     ],
     beats: [
-      { t: 4.6, cast: { boss: { clip: 'listen', facing: 70, look: [4.2, 0.8, 3.9] } } },
-      { t: 5.0, cast: { nightowl: { face: 'sleepy' } } },
-      { t: 6.75, cast: { nightowl: { face: 'asleep' } } },
+      { t: 2.4, cast: { boss: { clip: 'listen', facing: 70, look: [4.2, 0.8, 3.9] } } },
+      /* A clear second and more of him fast asleep, one eye for the line, and gone again. */
+      { t: 4.2, cast: { nightowl: { face: 'sleepy' } } },
+      { t: 5.9, cast: { nightowl: { face: 'asleep' } } },
       {
-        t: 6.9,
+        t: 6.7,
         over: 1.1,
         cast: {
           boss: { clip: 'sneak', speed: 0.8, facing: 275, x: 1.55, z: 2.4, face: 'cheeky' },
@@ -72,8 +84,8 @@ const PLAN: FilmShot = {
         from: lens([4.75, 0.98, 1.72], [1.7, 0.76, 2.6], 46),
         to: lens([4.5, 0.98, 1.78], [1.7, 0.78, 2.55], 43),
       },
-      { t: 4.9, from: OWL_LENS },
-      { t: 6.9, from: lens([4.75, 0.98, 1.72], [1.1, 0.72, 2.65], 42) },
+      { t: 2.75, from: OWL_LENS, to: OWL_CLOSER },
+      { t: 6.6, from: lens([4.75, 0.98, 1.72], [1.1, 0.72, 2.65], 42) },
     ],
   }),
 };
@@ -85,7 +97,7 @@ const UNREAD: FilmShot = {
   query: `${FLAT}&hour=23.5`,
   ...staged({
     seconds: 2.6,
-    stage: { cast: [OWL], food: [OWL_SHOES] },
+    stage: { cast: [OWL], food: [OWL_SHOES, HIS_PHONE] },
     cuts: [{ t: 0, from: OWL_LENS }],
   }),
 };
@@ -504,7 +516,7 @@ const SAMPLE: FilmShot = {
   page: 'mall.html',
   query: 'panel=off&hour=19&view=r-long-pull',
   ...staged({
-    seconds: 6.3,
+    seconds: 6.7,
     stage: {
       cast: [
         actor('freeloader', AISLE.x - 0.3, AISLE.z, 12, {
@@ -517,20 +529,18 @@ const SAMPLE: FilmShot = {
       food: [{ id: 'noodle-bowl', held: 'freeloader' }],
     },
     said: [
-      { id: 'F2-05', t: 0.7 },
-      { id: 'F2-07', t: 3.4 },
+      { id: 'F2-40', t: 0.5 },
+      { id: 'F2-41', t: 3.05 },
+      { id: 'F2-07', t: 4.0 },
     ],
-    beats: [
-      { t: 2.3, cast: { freeloader: { face: 'cheeky' }, billpayer: { face: 'eye-roll' } } },
-      { t: 3.3, cast: { billpayer: { face: 'deadpan', facing: 340 } } },
-    ],
+    beats: [{ t: 2.9, cast: { freeloader: { face: 'cheeky' }, billpayer: { facing: 340 } } }],
     cuts: [
       {
         t: 0,
         from: lens([18.35, L2 + 1.2, -13.1], [18.05, L2 + 0.85, AISLE.z], 40),
         to: lens([18.3, L2 + 1.15, -13.6], [18.1, L2 + 0.85, AISLE.z], 36),
       },
-      { t: 3.2, from: lens([18.0, L2 + 1.1, -13.9], [18.75, L2 + 0.95, AISLE.z + 0.3], 34) },
+      { t: 2.85, from: lens([18.0, L2 + 1.1, -13.9], [18.75, L2 + 0.95, AISLE.z + 0.3], 34) },
     ],
   }),
 };
@@ -567,20 +577,20 @@ const BAG: FilmShot = {
   page: 'stills.html',
   query: `${GLASS}&hour=0.7`,
   ...staged({
-    seconds: 4.2,
+    seconds: 4.9,
     stage: {
       cast: [...HOME_CREW, actor('gymbro', 2.95, OUT_OF_ROOM, 305, { face: 'deadpan' })],
       food: [BAG_SEAT],
     },
     /* What he sees first, and then him, seeing it. */
-    beats: [{ t: 1.9, cast: { gymbro: { z: 1.3 } } }],
+    beats: [{ t: 2.9, cast: { gymbro: { z: 1.3 } } }],
     cuts: [
       {
         t: 0,
         from: lens([4.0, 1.0, 1.75], [1.75, 0.6, 2.95], 40),
         to: lens([3.6, 0.95, 1.8], [1.6, 0.6, 2.7], 36),
       },
-      { t: 2, from: lens([1.75, 0.95, 3.0], [2.95, 0.95, 1.3], 34) },
+      { t: 3, from: lens([1.75, 0.95, 3.0], [2.95, 0.95, 1.3], 34) },
     ],
   }),
 };
@@ -622,7 +632,7 @@ const HIS_HOURS: FilmShot = {
   page: 'stills.html',
   query: `${FLAT}&hour=4.4`,
   ...staged({
-    seconds: 5.4,
+    seconds: 6.9,
     stage: {
       cast: [
         actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
@@ -633,12 +643,12 @@ const HIS_HOURS: FilmShot = {
       ],
     },
     said: [
-      { id: 'F2-09', t: 1.35 },
-      { id: 'F2-35', t: 4.25 },
+      { id: 'F2-09', t: 2.75 },
+      { id: 'F2-35', t: 5.55 },
     ],
     beats: [
       {
-        t: 0.05,
+        t: 0.6,
         cast: {
           boss: { x: DOOR.x - 1.1 },
           billpayer: { x: DOOR.x - 1.25 },
@@ -646,18 +656,21 @@ const HIS_HOURS: FilmShot = {
           freeloader: { x: DOOR.x - 1.7 },
         },
       },
-      /* The yawn is a whole stretch, and then he is awake. */
-      { t: 0.4, cast: { nightowl: { face: 'yawn' } } },
-      { t: 1.25, cast: { nightowl: { face: 'happy' } } },
-      { t: 2.9, cast: { boss: { face: 'sad' } } },
-      { t: 3.2, cast: { gymbro: { face: 'sad' } } },
-      { t: 3.5, cast: { billpayer: { face: 'deadpan' } } },
+      { t: 5.45, cast: { boss: { face: 'sad' }, gymbro: { face: 'sad' } } },
+      { t: 5.45, cast: { billpayer: { face: 'deadpan' } } },
     ],
     cuts: [
-      { t: 0, from: lens([4.2, 1.15, 2.0], [0.2, 0.82, 2.7], 34) },
-      { t: 1.25, from: lens([0.0, 1.05, 2.5], [1.95, 0.92, 2.82], 44) },
+      /* His face, wide awake, before we know who is at the door. */
       {
-        t: 2.75,
+        t: 0,
+        from: lens([0.75, 1.05, 3.0], [1.95, 0.95, 2.8], 42),
+        to: lens([0.85, 1.05, 2.98], [1.95, 0.97, 2.8], 38),
+      },
+      /* The four of them, who have been up all night. */
+      { t: 1.3, from: lens([1.05, 1.08, 2.66], [-1.2, 0.88, 2.7], 48) },
+      { t: 2.6, from: lens([0.4, 1.05, 2.9], [1.95, 0.94, 2.8], 44) },
+      {
+        t: 5.4,
         from: lens([1.0, 1.08, 2.62], [-1.2, 0.88, 2.68], 48),
         to: lens([0.75, 1.06, 2.66], [-1.2, 0.9, 2.7], 46),
       },

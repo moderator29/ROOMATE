@@ -9,9 +9,12 @@ import type {
   StillLens,
   StillSpec,
 } from '../../../apps/client/src/stills/stillStage.ts';
+import { envelopeOf, LIP_RATE } from '../../../apps/client/src/scene/face/lipFlap.ts';
 import { PITCH2_LINES, PITCH2_TAKES } from '../../../packages/content/src/film/pitch2.ts';
+import { cleanTake } from '../../audio/voiceover.ts';
 import { specAt, type Beat } from '../../stills/clip.ts';
 import type { Caption, SoundCue } from '../shot.ts';
+import { FFMPEG } from '../verdict.ts';
 
 export type Who = StillActor['id'];
 
@@ -36,8 +39,6 @@ export interface Said {
   readonly t: number;
 }
 
-/** Levels a second in `lips.json` (`LIP_RATE` in `scene/face/lipFlap.ts`). */
-const LIP_RATE = 60;
 const LIPS = JSON.parse(
   readFileSync(
     new URL('../../../apps/client/public/assets/voiceover/lips.json', import.meta.url),
@@ -49,9 +50,33 @@ const LEVELS = new Map(
   Object.entries(LIPS.takes).map(([id, packed]) => [id, Buffer.from(packed, 'base64')]),
 );
 
+/**
+ * Takes that are not in `PITCH2_LINES`. F2-42 is cut from one the library
+ * holds: F2-01 without its middle ("Market, train, club"), joined in the two
+ * pauses.
+ */
+const OWN_TAKES: readonly { readonly id: string; readonly who: Who; readonly text: string }[] = [
+  { id: 'F2-42', who: 'boss', text: 'Plan. Home by one.' },
+  /* Recorded for the noodle bar, 16 December; the game's own line list stops at F2-39. */
+  { id: 'F2-40', who: 'freeloader', text: 'Do noodles count as a free sample?' },
+  { id: 'F2-41', who: 'billpayer', text: 'No.' },
+];
+/** The rate the mouths of the other takes were measured at is as good as any for these. */
+const MEASURED_AT = 24_000;
+const OWN_SECONDS = new Map<string, number>();
+for (const { id } of OWN_TAKES) {
+  const heard = cleanTake('assets/library/voiceover', id, MEASURED_AT, FFMPEG);
+  if (heard === null) throw new Error(`No take ${id}`);
+  OWN_SECONDS.set(id, heard.length / MEASURED_AT);
+  LEVELS.set(
+    id,
+    Buffer.from(Uint8Array.from(envelopeOf(heard, MEASURED_AT).levels, (x) => Math.round(x * 255))),
+  );
+}
+
 function lineOf(id: string): { who: string; text: string; seconds: number } {
-  const line = PITCH2_LINES.find((one) => one.id === id);
-  const seconds = PITCH2_TAKES[id];
+  const line = OWN_TAKES.find((one) => one.id === id) ?? PITCH2_LINES.find((one) => one.id === id);
+  const seconds = OWN_SECONDS.get(id) ?? PITCH2_TAKES[id];
   if (line === undefined || seconds === undefined) throw new Error(`No take ${id}`);
   return { who: line.who, text: line.text, seconds };
 }
@@ -176,6 +201,9 @@ function sized(one: StillActor): StillActor {
   return one;
 }
 
+/** Clear seconds between two captions: long enough for one to fade before the other. */
+const CAPTION_GAP_S = 0.2;
+
 /** An acted shot's `at`, and the captions and voices that go with its lines. */
 export function staged({
   seconds,
@@ -217,11 +245,13 @@ export function staged({
             }),
       };
     },
-    captions: said.map(({ id, t }) => {
+    captions: said.map(({ id, t }, i) => {
       const line = lineOf(id);
+      /* Never two at once: a caption is gone before the next line begins. */
+      const next = said[i + 1]?.t ?? seconds;
       return {
         t,
-        until: Math.min(seconds, t + line.seconds + 0.35),
+        until: Math.min(seconds, next - CAPTION_GAP_S, t + line.seconds + 0.35),
         who: line.who,
         text: line.text,
       };

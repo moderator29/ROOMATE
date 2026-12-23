@@ -45,15 +45,15 @@ export const EDIT: FilmEdit = {
       titles: [{ t: 0.3, until: 2.6, kind: 'place', text: '17:05', under: 'Number 14' }],
       sounds: [
         bed('tone-room', -14),
-        noise(4.75, 'nightowl-snore', -8),
-        at(6.95, 'step-tile-walk-1', -14),
-        at(7.25, 'step-tile-walk-2', -15),
+        noise(2.85, 'nightowl-snore', -6),
+        at(6.8, 'step-tile-walk-1', -14),
+        at(7.15, 'step-tile-walk-2', -15),
         at(7.6, 'latch', -4),
       ],
     },
     {
       shot: 'row-out',
-      to: 2.4,
+      to: 2,
       sounds: [bed('tone-street', -10), bed('walla-out-busy', -15), bed('tone-snow-hush', -14)],
     },
     { shot: 'row-play', to: 2, sounds: [bed('tone-street', -10), bed('walla-out-busy', -15)] },
@@ -112,14 +112,14 @@ export const EDIT: FilmEdit = {
     /* His phone, over the platform he was left on. The two stretches are set again on the take. */
     {
       shot: 'map',
-      from: 3,
+      from: 3.4,
       to: 6.2,
       phoneOver: LEFT_BEHIND,
       sounds: [bed('tone-night', -16), at(0.4, 'tap-on', -10), at(2.4, 'tap-on', -10)],
     },
     {
       shot: 'map',
-      from: 9.6,
+      from: 10.4,
       to: 13.4,
       phoneOver: LEFT_BEHIND,
       sounds: [bed('tone-night-city', -12), at(0.3, 'car-start', -10), bed('car-drive', -16)],
@@ -127,13 +127,13 @@ export const EDIT: FilmEdit = {
     {
       shot: 'bag-has-a-chair',
       titles: [{ t: 0.2, until: 1.9, kind: 'place', text: '00:47', under: 'Fern Close' }],
-      sounds: [bed('tone-room', -15), noise(0.1, 'boss-laugh', -6), at(2.0, 'sit', -10)],
+      sounds: [bed('tone-room', -15), noise(0.1, 'boss-laugh', -6), noise(3.6, 'gymbro-oof', -9)],
     },
     { shot: 'afters', sounds: [bed('tone-room', -15), noise(0.2, 'boss-laugh', -7)] },
     {
       shot: 'no-taxis',
-      from: 6.2,
-      to: 9.2,
+      from: 6.4,
+      to: 9,
       phoneOver: { shot: 'afters', at: 4.6 },
       titles: [{ t: 0.1, until: 2.2, kind: 'place', text: '04:03', under: 'Fern Close' }],
       sounds: [bed('tone-room', -18), at(2.2, 'tap-on', -10)],
@@ -149,7 +149,7 @@ export const EDIT: FilmEdit = {
     },
     {
       shot: 'his-hours',
-      sounds: [at(0, 'door-unlock', -2), at(0.25, 'door-open', -5), bed('tone-room', -16)],
+      sounds: [at(0.35, 'door-unlock', -2), at(0.9, 'door-open', -5), bed('tone-room', -16)],
     },
   ],
   music: [],

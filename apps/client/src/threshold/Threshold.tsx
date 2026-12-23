@@ -107,7 +107,7 @@ export function Threshold({
   named = false,
   children,
 }: ThresholdProps): React.JSX.Element {
-  const { opening, leaves, opens, ground, someoneIn }: ThresholdScene = THRESHOLDS[door];
+  const { opening, leaves, opens, ground, someoneIn } = THRESHOLDS[door] as ThresholdScene;
   const { x, y, width, height } = opening;
   const right = x + width;
   const foot = y + height;

@@ -44,11 +44,9 @@ const ENTERED = [
  * Nothing may ever be added: a new place comes with its door.
  */
 const STILL_TO_DRAW: readonly string[] = [
-  'motor-row/short-lease-glasswharf',
   'larkhill/fern-close',
   'number-4/f1',
   'number-14/f5',
-  'block-h/short-lease',
   'the-overnight/f9',
   'f9/room-904',
   'the-overnight/roof',

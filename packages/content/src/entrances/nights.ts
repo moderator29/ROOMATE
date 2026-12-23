@@ -1,9 +1,11 @@
 /** Nights out, the hotel, showrooms and lettings. Pictures: `tools/render/thresholds/entrances/nights.py`. */
 
 import {
+  DEALER,
   DEEP_END_PLACE,
   KEYTURN_PLACE,
   OVERNIGHT_LOBBY,
+  SHORT_LEASE_SHOWROOM_PLACE,
   SHOWROOM,
   SOCIAL_VENUE,
 } from '../city/places.js';
@@ -49,5 +51,21 @@ export const NIGHTS_ENTRANCES = {
     leaves: 1,
     opens: 'slide',
     ground: '#6e7582',
+  },
+  /** A gabled garage in sage brick; its glazed door goes up. */
+  'short-lease': {
+    place: DEALER,
+    opening: { x: 0.3889, y: 0.4965, width: 0.2222, height: 0.3299 },
+    leaves: 1,
+    opens: 'up',
+    ground: '#a59586',
+  },
+  /** A drive-in bay under a long mustard canopy, the name standing on it. */
+  'short-lease-glasswharf': {
+    place: SHORT_LEASE_SHOWROOM_PLACE,
+    opening: { x: 0.3942, y: 0.5299, width: 0.2115, height: 0.2938 },
+    leaves: 1,
+    opens: 'slide',
+    ground: '#988374',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

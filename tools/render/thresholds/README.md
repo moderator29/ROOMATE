@@ -17,7 +17,6 @@ venv/bin/python tools/render/thresholds/crop.py $THRESHOLD_WORK/home.png home
 - `set.py`: materials, boxes, turned shapes, letters, light and the straight-on camera.
 - `bits.py`: the umbrella and the plant. `look.py`: a roommate's own shoes.
 - `door3b.py`, `door14.py`: the two house doors.
-- `front.py`: a door with no number, `home` for anybody's home and `hotel` for a room's.
 - `away.py`: the first doors away from home. Theirs go as the entrances below land. Start nothing new here.
 - `entrance.py` and `entrances/`: every place's own way in, seen from outside. Start a new one there.
 
@@ -113,7 +112,7 @@ part of it, and real things inside.
 
 ### The shape of every way in
 
-One leaf or two, and how they go. _Up_ is a shutter: say so and draw it shut or half up, the game's side of it comes later.
+One leaf or two, and how they go. _Up_ is a shutter: `opens: 'up'`, drawn shut.
 
 | Place                         | Shape                                                                            | Leaves                   | Lettering                   |
 | ----------------------------- | -------------------------------------------------------------------------------- | ------------------------ | --------------------------- |
@@ -132,7 +131,7 @@ One leaf or two, and how they go. _Up_ is a shutter: say so and draw it shut or 
 | The Late Shelf                | A narrow corner-shop door beside one bright window, late evening                 | 1 swing                  | `enamel`, halo              |
 | Forkyard                      | Broad steps up to a glass food hall, the kitchens glowing                        | 1 swing, a pivoting pane | `round`, lit from behind    |
 | Second Thread                 | A door set back between two dressed bay windows                                  | 1 swing                  | `script` on timber          |
-| Nail and Bucket               | A hardware shop's rolling shutter, half up, tools hung outside                   | 1 up                     | `stencil` on timber         |
+| Nail and Bucket               | A blue tin shed, its rolling shutter shut on a line of light, tools hung outside | 1 up                     | `stencil` on timber         |
 | **C** The Long Night          | A theatre front: a marquee of bulbs, padded doors with portholes, a velvet rope  | 2 swing                  | `deco`, bulbs               |
 | The Deep End                  | The old baths: a pale stone arch up three steps, tiled pilasters, a neon wave    | 1 slide                  | `neon`                      |
 | The Overnight, lobby          | A hotel's revolving door in a brass drum, awning and lamps either side           | 2 slide, curved          | `deco`, brass               |

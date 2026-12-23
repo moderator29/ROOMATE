@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SEED_DISTRICT, SQUARE_PLACE, coins } from '@roomate/content';
+import { SEED_DISTRICT, SQUARE_PLACE, THE_GREEN, coins } from '@roomate/content';
 import { REGISTRY, playerPoint } from '../../map/registry.ts';
 import { WORLD } from '../../world/place/arrive.ts';
 import { goPlaces, type GoFrom } from './goPlaces.ts';
@@ -25,6 +25,7 @@ describe('goPlaces', () => {
     expect(ids).not.toContain(FLAT);
     expect(ids).toContain(SEED_DISTRICT);
     expect(ids).toContain(SQUARE_PLACE);
+    expect(ids).toContain(THE_GREEN);
     expect(ids.length).toBeGreaterThan(3);
   });
 

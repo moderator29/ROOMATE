@@ -5,6 +5,7 @@ import {
   CORNER_SHOP,
   FORKYARD_PLACE,
   GROCER,
+  HARDWARE_STALL,
   MARKET_BUILDING,
 } from '../city/places.js';
 import type { Entrance } from './types.js';
@@ -49,6 +50,14 @@ export const SHOPS_ENTRANCES = {
     leaves: 1,
     opens: 'swing',
     ground: '#afa093',
+  },
+  /** A blue tin shed: a rolling shutter with the light on behind it, tools outside, a bucket and nail on the roof. */
+  'nail-and-bucket': {
+    place: HARDWARE_STALL,
+    opening: { x: 0.4242, y: 0.5013, width: 0.1515, height: 0.2841 },
+    leaves: 1,
+    opens: 'up',
+    ground: '#afa8a0',
   },
   /** Nobody's name on it: what a shop, a club or a showroom borrows until its own is drawn. */
   shopfront: {

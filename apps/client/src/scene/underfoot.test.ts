@@ -66,6 +66,7 @@ describe('the shade under a walker', () => {
         obstacles: OPEN,
         input: {
           read: () => (how === 'standing' ? AT_REST : { x: 0.4, z: 0.9, run: how === 'running' }),
+          setStick: () => undefined,
         },
         shaded: true,
       });

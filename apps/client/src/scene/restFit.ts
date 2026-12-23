@@ -54,8 +54,6 @@ export interface SitDrawing {
   lip: Vector3 | null;
   /** That edge is upholstery down to the floor. */
   lipSoft: boolean;
-  /** How far his feet hang off the floor, 0 with them on it to 1 (`seatedFeet.ts`). */
-  hang: number;
   /** Puts him on the seat, called when his clip is on his bones; null where nothing stages him. */
   land: (() => void) | null;
 }

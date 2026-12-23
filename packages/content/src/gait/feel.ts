@@ -168,6 +168,11 @@ export const GAIT_FEEL = {
     /** A foot travelling this fast over the floor, metres a second, is at least this far off it, metres. */
     skimSpeed: 0.8,
     skimM: 0.03,
+    /**
+     * How far his toes reach past the ball of the foot, as a share of ankle to
+     * ball: at the push-off they bend up as far as it takes to stay out of the floor.
+     */
+    toes: 1.3,
     /** How far past straight a planted foot may pull the leg, as a share of its length. */
     reach: 0.985,
     /** Tries at bending a leg to its foot's place, and how near is there: metres per metre of height scale. */

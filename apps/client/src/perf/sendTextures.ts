@@ -8,6 +8,33 @@ import { type Material, type Mesh, type Object3D, Texture, type WebGLRenderer } 
 
 /** Milliseconds of one frame spent sending. */
 const BUDGET_MS = 10;
+/**
+ * And the most all late arrivals together send in one frame while he plays.
+ * The page hands a picture over in no time and the card takes it in later,
+ * so by the clock alone fourteen megabytes went in one frame (23 December).
+ */
+export const FRAME_BYTES = 2_000_000;
+
+let frame = -1;
+let sent = 0;
+
+/** What a picture weighs on its way to the card, smaller copies of it included. */
+export function weightOf(texture: Texture): number {
+  const levels = (texture.mipmaps ?? []) as readonly { readonly data?: ArrayBufferView | null }[];
+  const packed = levels.reduce((sum, { data }) => sum + (data?.byteLength ?? 0), 0);
+  if (packed > 0) return packed;
+  const { width = 0, height = 0 } = texture.image as { width?: number; height?: number };
+  return width * height * 4;
+}
+
+/** Whether this frame may still send. `current` is the renderer's own frame number. */
+function roomToSend(current: number): boolean {
+  if (current !== frame) {
+    frame = current;
+    sent = 0;
+  }
+  return sent < FRAME_BYTES;
+}
 
 /** Every texture the materials under `root` hold themselves: not one only their shader code knows. Hidden parts are left out. */
 export function texturesUnder(root: Object3D): Texture[] {
@@ -29,12 +56,30 @@ export function texturesUnder(root: Object3D): Texture[] {
   return [...found];
 }
 
-/** Sends from the end of `queue` until this frame's share is spent. True once it is empty. */
-export function sendSome(gl: WebGLRenderer, queue: Texture[], now: number): boolean {
+/**
+ * Sends from the end of `queue` until this frame's share is spent. True once
+ * it is empty. Behind the door (`hurry`) only the clock counts.
+ */
+export function sendSome(
+  gl: WebGLRenderer,
+  queue: Texture[],
+  now: number,
+  hurry: boolean,
+): boolean {
   while (queue.length > 0) {
+    if (!hurry && !roomToSend(gl.info.render.frame)) return false;
     const next = queue.pop();
-    if (next !== undefined && next.image !== null && next.version > 0) gl.initTexture(next);
+    if (next !== undefined && next.image !== null && next.version > 0 && !onCard(gl, next)) {
+      gl.initTexture(next);
+      sent += weightOf(next);
+    }
     if (performance.now() - now > BUDGET_MS) return queue.length === 0;
   }
   return true;
+}
+
+/** Whether the card has this picture as it is now: shared by two models, it is sent once. */
+function onCard(gl: WebGLRenderer, texture: Texture): boolean {
+  const known = gl.properties.get(texture) as { readonly __version?: number };
+  return known.__version === texture.version;
 }

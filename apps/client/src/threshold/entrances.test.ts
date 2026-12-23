@@ -56,7 +56,6 @@ const STILL_TO_DRAW: readonly string[] = [
   'number-14/f0',
   'number-14/f3',
   'number-14/f5',
-  'block-b/market-hall',
   'block-c/late-shelf',
   'block-d/green-crate',
   'block-e/second-thread',

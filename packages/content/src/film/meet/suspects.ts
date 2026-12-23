@@ -140,7 +140,7 @@ export const THE_BILL_PAYER = shot(
         /* Under the brim of the notebook, up at his eyes. */
         { t: 0, target: [10.75, 0.86, 2.35], azimuth: -72, pitch: -9, distance: 1.7, fov: 36 },
         {
-          t: PAYS - 0.02,
+          t: PAYS - 0.06,
           target: [10.75, 0.86, 2.35],
           azimuth: -72,
           pitch: -8,
@@ -149,7 +149,7 @@ export const THE_BILL_PAYER = shot(
         },
         /* He looks up on a cut to his eyes, which has the notebook put away unseen; then back for the rest of him. */
         {
-          t: PAYS,
+          t: PAYS - 0.04,
           target: [10.75, 1.02, 2.35],
           azimuth: -70,
           pitch: 2,

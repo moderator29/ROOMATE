@@ -7,10 +7,10 @@ Every ask he made on 21 and 22 December, with its status and proof: `docs/founde
 Lane `d22-crowd-wall` (districts), next after the plaza and the front doors: **friends' weight, for every public place.** To be done before a game server is connected on the live site; none is today. Up to 16 players share a public place. Measured on Glasswharf Plaza at its dearest spot, sideways, with test raccoons 1.7 to 2.8 m round him, limit 300,000 triangles:
 
 | Friends beside him | Triangles | Draws |
-| --- | --- | --- |
-| 0 | 185,142 | 111 |
-| 3 | 224,274 | 117 |
-| 15 | 379,106 | 142 |
+| ------------------ | --------- | ----- |
+| 0                  | 185,142   | 111   |
+| 3                  | 224,274   | 117   |
+| 15                 | 379,106   | 142   |
 
 - [ ] Count every public place with 0, 3, 8 and 15 friends beside him
 - [ ] The nearest eight in full and the rest light, fewer in full if the measured 300,000 with 15 friends asks for it (`net/RemoteRaccoons.tsx`); the place sends home one of its own per extra friend, furthest first

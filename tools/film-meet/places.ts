@@ -1,0 +1,341 @@
+/**
+ * Each roommate in the part of the world that suits them, and the streets
+ * with everybody busy in them. Marks and lenses measured for The World
+ * (`tools/film4/shots/`), with other people and other jokes on them.
+ */
+
+import { readFileSync } from 'node:fs';
+import type { CharacterId } from '../../packages/content/src/index.ts';
+import type { WorldKey, WorldMove } from '../../packages/content/src/film/worldTour.ts';
+import type { StillActor } from '../../apps/client/src/stills/stillStage.ts';
+import { ease, glide, mix } from '../film4/shot.ts';
+import type { FilmShot, SoundCue } from '../film/shot.ts';
+
+const LIPS = JSON.parse(
+  readFileSync(
+    new URL('../../apps/client/public/assets/voiceover/lips.json', import.meta.url),
+    'utf8',
+  ),
+) as { readonly rate: number; readonly takes: Readonly<Record<string, string>> };
+
+/** How far his mouth is open, `t` seconds into a take. */
+function mouth(id: string, t: number): number {
+  const bytes = Buffer.from(LIPS.takes[id] ?? '', 'base64');
+  return t < 0 ? 0 : (bytes[Math.floor(t * LIPS.rate)] ?? 0) / 255;
+}
+
+const VOICES = 'assets/library/voiceover';
+const says = (id: string, t: number): SoundCue => ({ t, file: `${VOICES}/${id}.mp3`, voice: true });
+const bed = (file: string, gain: number): SoundCue => ({ t: 0, file, gain, bed: true });
+
+/** The end of the ducks' queue at The Green, and the floor there. */
+const LAST = { x: 46.9, z: 44.95, y: 2.9 } as const;
+const DUCK_LINE = 5;
+
+/** The first car of the train: on from the second, metres. */
+const CAR = 20.4;
+const rider = (
+  id: CharacterId,
+  x: number,
+  far: boolean,
+  rest: Partial<StillActor>,
+): StillActor => ({
+  id,
+  x: x + CAR,
+  z: far ? -30.39 : -32.41,
+  facing: far ? 180 : 0,
+  seat: 0.15,
+  ...rest,
+});
+const ABOARD: readonly StillActor[] = [
+  rider('caretaker', 16.4, true, { clip: 'seated-doze', face: 'asleep' }),
+  rider('musician', 17.4, true, { clip: 'seated-sip' }),
+  rider('student', 16.5, false, { clip: 'seated-phone' }),
+  rider('nurse', 17.6, false, { clip: 'seated-doze', face: 'asleep' }),
+  rider('cook', 21.7, true, { clip: 'seated-talk', face: 'happy' }),
+  rider('shopkeeper', 22.7, true, { clip: 'seated-listen', face: 'giggle' }),
+  rider('techbro', 21.7, false, { clip: 'seated-phone' }),
+  rider('banker', 22.7, false, { clip: 'seated-listen', face: 'suspicious' }),
+];
+const FASTER = 4.1;
+
+/** The end of the mole at Gull Point, the harbour behind her. */
+const MOLE = { x: 97.5, y: 0.6, z: -102.6 } as const;
+/** A gap on the floor of the Deep End. */
+const FLOOR = { x: -1.5, y: -1.15, z: -0.4 } as const;
+const MORNING = 0.8;
+
+export const PLACES: readonly FilmShot[] = [
+  {
+    id: 'ducks',
+    stage: 'acted',
+    page: 'districts.html',
+    query: 'district=green&panel=off&hour=14&minute=40',
+    seconds: 8,
+    at: (t) => {
+      const talk = mouth('M-29', t - DUCK_LINE);
+      return {
+        cam:
+          t < DUCK_LINE - 0.3
+            ? glide(
+                { pos: [40.2, 1.85, 39.5], look: [38, 1.25, 35], fov: 44 },
+                { pos: [47.4, 3.95, 48.1], look: [44.8, 3.05, 42.7], fov: 44 },
+                t,
+                0.1,
+                3.9,
+              )
+            : glide(
+                { pos: [44.6, 3.95, 43.6], look: [46.8, 3.72, 44.9], fov: 38 },
+                { pos: [44.95, 3.9, 43.75], look: [46.8, 3.76, 44.9], fov: 36 },
+                t,
+                DUCK_LINE - 0.3,
+                8,
+              ),
+        cast: [
+          {
+            id: 'freeloader',
+            ...LAST,
+            facing: -125,
+            face: t < DUCK_LINE ? 'hungry' : 'pleading',
+            clip: t < DUCK_LINE ? 'listen' : 'talk',
+            talk,
+            look: t < DUCK_LINE ? [44, 3, 42] : [44.9, 3.7, 43.6],
+          },
+          {
+            id: 'caretaker',
+            x: 44.95,
+            y: 2.66,
+            z: 41.7,
+            facing: 31,
+            clip: 'hands-hips',
+            face: 'suspicious',
+            look: [LAST.x, LAST.y + 0.8, LAST.z],
+          },
+        ],
+      };
+    },
+    sounds: [bed('wind-light', -14), bed('walla-out-sparse', -18), says('M-29', DUCK_LINE)],
+    captions: [
+      {
+        t: DUCK_LINE,
+        until: DUCK_LINE + 2.7,
+        who: 'freeloader',
+        text: 'Excuse me. I was behind the duck.',
+      },
+    ],
+  },
+  {
+    id: 'train-gym',
+    stage: 'acted',
+    grade: { curve: '0/0 0.25/0.16 0.7/0.66 1/0.97', saturation: 1.1 },
+    page: 'rail.html',
+    query: 'view=interior&panel=off&hour=13',
+    seconds: 7,
+    at: (t) => ({
+      light: { fill: 1.2 },
+      cam: glide(
+        { pos: [16.3 + CAR, 1.55, -31.4], look: [20 + CAR, 0.72, -31.35], fov: 48 },
+        { pos: [17.7 + CAR, 1.15, -31.4], look: [20 + CAR, 0.84, -31.35], fov: 42 },
+        t,
+        0,
+        FASTER,
+      ),
+      cast: [
+        {
+          id: 'gymbro',
+          x: 19.7 + CAR,
+          z: -31.35,
+          facing: -90,
+          clip: t < FASTER ? 'pose-flex' : 'cheer',
+          face: t < FASTER ? 'proud' : 'happy',
+          talk: mouth('F3-15', t - FASTER),
+        },
+        ...ABOARD,
+      ],
+    }),
+    sounds: [bed('train-run', -9), says('F3-15', FASTER)],
+    captions: [
+      {
+        t: FASTER,
+        until: FASTER + 2.6,
+        who: 'gymbro',
+        text: 'Faster! I can carry the car from here!',
+      },
+    ],
+  },
+  {
+    id: 'harbour-lady',
+    stage: 'acted',
+    page: 'coast.html',
+    query: 'district=coast&panel=off&hour=17&minute=20',
+    seconds: 5.2,
+    at: (t) => {
+      const round = ease(t, 2.9, 3.6);
+      return {
+        light: { fill: 1.6 },
+        cam: glide(
+          { pos: [94.7, 2.1, -105.6], look: [99.5, 1.35, -100.4], fov: 44 },
+          { pos: [95.7, 1.65, -104.6], look: [98, 1.4, -102.2], fov: 40 },
+          t,
+          0,
+          5,
+        ),
+        cast: [
+          {
+            id: 'bosslady',
+            ...MOLE,
+            facing: mix(35, -128, round),
+            clip: 'pose-arms-folded',
+            face: t < 3.3 ? 'suspicious' : 'side-eye',
+          },
+        ],
+      };
+    },
+    sounds: [
+      bed('tone-lapping', -8),
+      bed('halyard-tick', -16),
+      { t: 0.5, file: 'gulls', gain: -12 },
+    ],
+  },
+  {
+    id: 'club-owl',
+    stage: 'acted',
+    page: 'nightlife.html',
+    query: 'inside=deep-end&panel=off',
+    seconds: 5,
+    at: (t) => ({
+      light: { fill: 2.4 },
+      cam: glide(
+        { pos: [-4.9, 0.75, -2.9], look: [-1.5, -0.4, -0.4], fov: 46 },
+        { pos: [-3.2, 0.0, -1.6], look: [-1.5, -0.25, -0.4], fov: 40 },
+        t,
+        0,
+        3.2,
+      ),
+      cast: [
+        {
+          id: 'nightowl',
+          ...FLOOR,
+          facing: -125,
+          clip: t < MORNING ? 'dance-groove' : t < 3 ? 'cheer' : 'dance-groove',
+          face: 'happy',
+          talk: mouth('M-32', t - MORNING),
+        },
+      ],
+    }),
+    sounds: [bed('club-deep-drums', -7), bed('club-deep-bass', -7), says('M-32', MORNING)],
+    captions: [
+      { t: MORNING, until: MORNING + 1.9, who: 'nightowl', text: 'Good morning, everybody!' },
+    ],
+  },
+  {
+    id: 'biscuit',
+    stage: 'acted',
+    page: 'districts.html',
+    query: 'district=green&panel=off&hour=14&minute=40',
+    seconds: 3.4,
+    at: (t) => ({
+      cam: glide(
+        { pos: [16.7, 1.75, 3.3], look: [14.6, 1.12, 1.9], fov: 48 },
+        { pos: [16.3, 1.6, 3.05], look: [14.7, 1.14, 2.0], fov: 43 },
+        t,
+        0,
+        3.4,
+      ),
+      cast: [
+        {
+          id: 'freeloader',
+          x: 14.55,
+          y: 0.42,
+          z: 2.05,
+          facing: 80,
+          clip: 'sip-mug',
+          face: 'love-struck',
+        },
+      ],
+    }),
+    sounds: [bed('tone-cafe', -8), { t: 0.4, file: 'kettle-click', gain: -10 }],
+  },
+];
+
+const keys = (...list: readonly WorldKey[]): WorldMove => ({ kind: 'keys', keys: list });
+const ROW = 'play&at=home-kerb&debug=1&weather=bright';
+const life = (
+  id: string,
+  page: string,
+  query: string,
+  seconds: number,
+  move: WorldMove,
+  sounds: readonly SoundCue[],
+  lead = 0,
+): FilmShot => ({ id, stage: 'empty', page: `${page}.html`, query, seconds, move, sounds, lead });
+
+/** The streets, with everybody on some errand of their own. */
+export const STREETS: readonly FilmShot[] = [
+  life(
+    'up-row',
+    'index',
+    `${ROW}&hour=13`,
+    3,
+    keys(
+      { t: 0, pos: [-40, 9, 27], look: [-90, 4, 0] },
+      { t: 3, pos: [-22, 72, 82], look: [-70, 0, -30] },
+    ),
+    [bed('tone-street', -14), bed('wind-light', -10)],
+  ),
+  life(
+    'bikes',
+    'index',
+    `${ROW}&hour=16.6`,
+    3,
+    keys(
+      { t: 0, pos: [-30, 1.35, 20.3], look: [-6, 0.9, 22.6], fov: 36 },
+      { t: 3, pos: [-31.2, 1.3, 20.3], look: [-9, 0.95, 22.4], fov: 40 },
+    ),
+    [bed('tone-street', -10), { t: 0.4, file: 'bike-pass', gain: -4 }],
+    8,
+  ),
+  life(
+    'walkers',
+    'index',
+    `${ROW}&hour=12`,
+    3.6,
+    keys(
+      { t: 0, pos: [-36, 1.55, 19.7], look: [-8, 1, 18.4], fov: 38 },
+      { t: 3.6, pos: [-33.8, 1.5, 19.7], look: [-6, 1, 18.6], fov: 36 },
+    ),
+    [bed('tone-street', -10), bed('walla-out-sparse', -12)],
+    6,
+  ),
+  life(
+    'junction',
+    'index',
+    `${ROW}&hour=8.7`,
+    3.6,
+    keys(
+      { t: 0, pos: [-10.5, 2.1, 17.4], look: [8, 0.8, 30], fov: 50 },
+      { t: 3.6, pos: [-9.6, 1.7, 16.8], look: [6, 0.9, 32], fov: 46 },
+    ),
+    [bed('tone-street', -8), { t: 0.6, file: 'car-pass', gain: -8 }],
+    6,
+  ),
+  life(
+    'green-above',
+    'districts',
+    'district=green&view=above&panel=off&hour=14',
+    3,
+    { kind: 'push', metres: 24, rise: -10, pan: 5 },
+    [bed('wind-light', -8)],
+  ),
+  {
+    ...life('drive', 'car', 'lens=follow&beat=away&play=1', 6.6, { kind: 'hold' }, [
+      bed('car-drive', -10),
+      says('F3-13', 0.3),
+      says('F3-14', 3.9),
+    ]),
+    captions: [
+      { t: 0.3, until: 3.7, who: 'boss', text: 'I do not need the map. I am the map.' },
+      { t: 3.9, until: 6.5, who: 'billpayer', text: 'We have passed that bakery three times.' },
+    ],
+  },
+];

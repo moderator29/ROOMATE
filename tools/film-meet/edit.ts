@@ -52,9 +52,9 @@ export const CUTS: readonly Cut[] = [
   { shot: 'morning', ...told(['M-01', 0.7]) },
   { shot: 'box', ...told(['M-02', 0.5]) },
   /* The motto, three voices over the city. */
-  { shot: 'city-skyline', from: 0.4, to: 2.7, ...told(['M-03', 0.2]) },
-  { shot: 'city-river', from: 0.5, to: 2.3, ...told(['M-04', 0.15]) },
-  { shot: 'city-row', from: 0, to: 3, ...told(['M-05', 0.05]) },
+  { shot: 'up-row', to: 2.6, ...told(['M-03', 0.4]) },
+  { shot: 'bikes', to: 2.3, ...told(['M-04', 0.3]) },
+  { shot: 'walkers', ...told(['M-05', 0.2]) },
   /* How it began. */
   {
     shot: 'billpayer',
@@ -112,19 +112,33 @@ export const CUTS: readonly Cut[] = [
   },
   { shot: 'post', to: 5.1, ...told(['M-16', 2.55]) },
   { shot: 'lamps', titles: [place('Next door', 'Flat 3C')] },
-  /* Out. */
-  { shot: 'map', from: 0.4, to: 3.6, ...told(['M-17', 0.1]) },
-  { shot: 'ride', to: 5.4 },
+  /* Out: the captain at the wheel, one lamp at the mall. */
+  { shot: 'map', from: 0.4, to: 3.8, ...told(['M-17', 0.1]) },
+  { shot: 'ride', to: 5.6, titles: [place('Market Row', 'Outside Number 14')] },
+  { shot: 'drive' },
   { shot: 'mall-in', to: 2.4, titles: [place('Quay Galleria', 'Glasswharf')] },
   { shot: 'mall-lamp' },
   { shot: 'mall-card' },
   { shot: 'mall-declined' },
-  /* The city, on the words. */
+  /* The city, on the words; then each of them where they belong. */
   { shot: 'city-square', to: 2.7, ...told(['M-18', 0]) },
   { shot: 'city-train', to: 1.5 },
   { shot: 'city-beach', to: 1.5 },
-  { shot: 'city-boats', to: 1.5 },
-  { shot: 'city-club', to: 2.3, ...told(['M-19', 0.15]) },
+  { shot: 'city-boats', to: 1.8 },
+  { shot: 'green-above', to: 2.2, titles: [place('The Green', 'The lake', 0.1, 2.1)] },
+  { shot: 'ducks', ...told(['M-28', 0.2]) },
+  {
+    shot: 'train-gym',
+    ...told(['M-30', 0.3]),
+    titles: [place('Riverside line', 'Off-peak', 0.2, 2.8)],
+  },
+  {
+    shot: 'harbour-lady',
+    ...told(['M-31', 0.2]),
+    titles: [place('Gull Point', 'The harbour', 0.2, 2.8)],
+  },
+  { shot: 'club-owl', ...told(['M-33', 2.6]), titles: [place('The Deep End', '00:00', 0.1, 2.2)] },
+  { shot: 'biscuit', to: 3, ...told(['M-19', 0.4]) },
   /* Friends. */
   { shot: 'knock', ...told(['M-20', 0.1]), titles: [place('Tern House', 'Twelfth floor')] },
   { shot: 'nightowl', titles: [name('nightowl', 'The Night Owl', 'Studio 12A', 0.3, 2.4)] },
@@ -133,6 +147,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'six', ...told(['M-22', 0.2]), titles: [place('Number 4', 'Fern Close')] },
   /* Home. */
   { shot: 'bills', titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
+  { shot: 'home', titles: [place('Number 14', 'Third floor', 0, 1.6)] },
   { shot: 'hug', ...told(['M-23', 3.3]) },
   { shot: 'laughing', from: 0.6, to: 3.2, ...told(['M-24', 1.7]) },
   { shot: 'chairs', melt: 0.5, ...told(['M-25', 1], ['M-26', 5.3]) },
@@ -151,12 +166,18 @@ export const EDIT: FilmEdit = {
   ...FILM,
   music: [
     /* It opens with the city, plays the walk-out, and stops dead at the fridge. */
-    { file: 'music-title', t: starts('city-skyline'), until: starts('row'), gain: -11 },
+    { file: 'music-title', t: starts('up-row'), until: starts('row'), gain: -11 },
     { file: 'music-play', t: starts('star-owl'), until: starts('thief'), gain: -11 },
     { file: 'music-title', t: starts('alarm') + 0.6, until: starts('hide'), gain: -14 },
     /* The lift: out of the door, and everywhere. */
     { file: 'music-play', t: starts('map'), until: starts('city-square') + 0.5, gain: -12 },
-    { file: 'music-play', from: 8, t: starts('city-square'), until: starts('knock') + 1, gain: -5 },
+    {
+      file: 'music-play',
+      from: 8,
+      t: starts('city-square'),
+      until: starts('club-owl') + 0.2,
+      gain: -5,
+    },
     { file: 'music-title', t: starts('nightowl'), until: starts('bills'), gain: -14 },
     { file: 'story-arrive', t: starts('hug') + 2.6, gain: -10 },
     { file: 'music-title', t: starts('laughing'), until: starts('untouched'), gain: -11 },

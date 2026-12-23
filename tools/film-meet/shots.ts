@@ -6,6 +6,7 @@
 
 import { DOOR_KNOCK_RAPS, MEET_SHOTS } from '../../packages/content/src/index.ts';
 import { worldShot } from '../../packages/content/src/film/worldTour.ts';
+import { PLACES, STREETS } from './places.ts';
 import type { FilmShot, SoundCue } from '../film/shot.ts';
 
 const VOICES = 'assets/library/voiceover';
@@ -83,7 +84,12 @@ const SOUNDS: Readonly<Record<string, readonly SoundCue[]>> = {
     ...laughter(0),
     { t: 2.4, file: voice('freeloader-munch'), gain: -6 },
   ],
-  home: [room('tone-next-door', -20), ...steps(0, 5, 0.3, -9), { t: 0.9, file: 'keys', gain: -6 }],
+  home: [
+    { t: 0.05, file: voice('M-34'), voice: true },
+    room('tone-next-door', -20),
+    ...steps(0, 5, 0.3, -9),
+    { t: 0.9, file: 'keys', gain: -6 },
+  ],
   laughing: [
     room('walla-in-sparse', -18),
     { t: 0, file: 'door-open', gain: -8 },
@@ -297,4 +303,11 @@ const CITY: readonly FilmShot[] = [
 ];
 
 /** Shot by shot as the cut runs, then the played ones, the old sets and the city. */
-export const SHOTS: readonly FilmShot[] = [...STAGED, ...PLAYED, ...OLD_SETS, ...CITY];
+export const SHOTS: readonly FilmShot[] = [
+  ...STAGED,
+  ...PLAYED,
+  ...OLD_SETS,
+  ...CITY,
+  ...PLACES,
+  ...STREETS,
+];

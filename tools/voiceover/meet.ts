@@ -57,4 +57,22 @@ export const MEET_FILM_LINES: readonly VoiceJob[] = [
   line('M-25', 'billpayer', 'Five chairs. Four of us.', 2.6, ['[warmly]']),
   line('M-26', 'billpayer', 'We keep that one for you.', 2.2, ['[warmly]']),
   line('M-27', 'boss', 'Your flat. Your roommates. Your problem.', 3.6, ['[proudly]']),
+  /* Each roommate in the place that suits them. */
+  line(
+    'M-28',
+    'billpayer',
+    'The Freeloader lines up with the ducks. He heard there was bread.',
+    4.2,
+    ['[deadpan]'],
+  ),
+  line('M-29', 'freeloader', 'Excuse me. I was behind the duck.', 2.8, ['[politely]']),
+  line('M-30', 'billpayer', 'The Gym Bro takes the train. He thinks he is helping.', 3.8, [
+    '[deadpan]',
+  ]),
+  line('M-31', 'billpayer', 'The Boss Lady inspects the harbour. The boats sit up straight.', 4.2, [
+    '[whispering]',
+  ]),
+  line('M-32', 'nightowl', 'Good morning, everybody!', 2.0, ['[cheerfully]']),
+  line('M-33', 'billpayer', 'It was midnight.', 1.4, ['[deadpan]']),
+  line('M-34', 'boss', 'Everybody walk normally.', 2.0, ['[whispering]']),
 ];

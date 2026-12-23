@@ -862,5 +862,33 @@
   "M-27": {
     "take": 1,
     "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-28": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-29": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-30": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-31": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-32": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-33": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
+  },
+  "M-34": {
+    "take": 1,
+    "why": "Speech to text returns exactly the words; the only take made."
   }
 }

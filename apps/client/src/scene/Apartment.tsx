@@ -695,7 +695,12 @@ const WholeInterior = memo(function WholeInterior({
    */
   const lowCamera = useLowCamera(style !== undefined && focusRef !== undefined);
   const low = cutFrom === undefined && lowCamera;
-  const playerRoom = useFocusRoom(visible, focusRef, style !== undefined && (close || low));
+  /*
+   * Only a view from above cuts its walls for the room he is in. Followed
+   * under the low camera too, it had the whole flat merged again and sent to
+   * the card at every doorway he walked through, for the same picture.
+   */
+  const playerRoom = useFocusRoom(visible, focusRef, style !== undefined && close && !low);
   const focusRoom = cutFrom === undefined ? playerRoom : null;
 
   const bounds = useMemo<Bounds>(

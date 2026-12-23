@@ -22,6 +22,7 @@ import { debugEnabled, perfStats } from '../perf/stats.ts';
 import { playerBody, playerFacing } from './cameraView.ts';
 import type { AnimHint } from '@roomate/content';
 import type { Gesture, RestFrame } from '@roomate/sim';
+import { standsAt } from '../world/place/standing.ts';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
@@ -250,6 +251,7 @@ export function LocalPlayer({
     // behind the shoulder. One write a frame, no re-render.
     playerFacing.radians = next.facing;
     perfStats.facing = next.facing;
+    standsAt(next, placed.current, obstacles);
     /* Riding, he is sitting: the rest frame puts him in the seat and the
        sit clip folds him into it. Without the clip he stands in the car and
        his head comes through the roof. */

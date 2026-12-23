@@ -83,18 +83,18 @@ const BEDROOM_BOSS: readonly Blocking[] = [
 const IN_BED = { rest: 'bed-b', restPose: 'lie' } as const;
 
 const BEDROOM_FREELOADER: readonly Blocking[] = [
-  { from: 0, to: 6.6, at: [6.8, 7.5], ...IN_BED, expression: 'asleep' },
-  { from: 6.6, to: 10.4, at: [6.8, 7.5], ...IN_BED, expression: 'sleepy' },
+  { from: 0, to: 6.6, at: [6.8, 7.78], ...IN_BED, expression: 'asleep' },
+  { from: 6.6, to: 10.4, at: [6.8, 7.78], ...IN_BED, expression: 'sleepy' },
   {
     from: 10.4,
     to: 15.0,
-    at: [6.8, 7.5],
+    at: [6.8, 7.78],
     ...IN_BED,
     action: 'eat',
     expression: 'smug',
     sauce: 0.6,
   },
-  { from: 15.0, to: BED_END, at: [6.8, 7.5], ...IN_BED, expression: 'asleep', sauce: 0.6 },
+  { from: 15.0, to: BED_END, at: [6.8, 7.78], ...IN_BED, expression: 'asleep', sauce: 0.6 },
 ];
 
 export const MEET_BEDROOM: MeetSlotTake = {
@@ -113,8 +113,8 @@ export const MEET_BEDROOM: MeetSlotTake = {
     lines: [],
     doors: [],
     props: [
-      { id: 'bed-box', kind: 'pizza-box', at: [6.95, 0.56, 8.1], turn: 20 },
-      { id: 'bed-slice', kind: 'pizza-slice', at: [6.55, 0.58, 7.6], turn: -30, takenAt: 10.6 },
+      { id: 'bed-box', kind: 'pizza-box', at: [6.95, 0.56, 8.38], turn: 20 },
+      { id: 'bed-slice', kind: 'pizza-slice', at: [6.55, 0.58, 7.88], turn: -30, takenAt: 10.6 },
     ],
     fridge: [],
     dressing: [],

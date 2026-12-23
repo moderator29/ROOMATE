@@ -28,3 +28,9 @@ Then (the contact address they gave is left out of the repository):
 > And after fixing that send it as a save able pdf the updated one and after send the pdf push all work to main... and clean okay ?
 
 > You sign up and you are in the flat or you sign in and you in the flat there is login bro
+
+> The 3 videos are not on the pdf why ?
+
+> Can't I change the Claude in that link to something different or how do I get the video embedded or how can we do that users can see it high hd when sent I want to sent to my boss via online
+
+The answers to the two questions asked: put the proposal live at www.getroomate.app/invest, and they will make the GitHub code private.

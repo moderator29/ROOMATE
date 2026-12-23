@@ -80,6 +80,13 @@ async function left(page: Page, breakfast: 'asked' | 'errand', step: number | nu
   );
 }
 
+/** The loading door has come, and gone. */
+async function doorOpen(page: Page): Promise<void> {
+  const door = page.getByTestId('game-reveal');
+  await door.waitFor({ state: 'attached', timeout: 60_000 });
+  await door.waitFor({ state: 'detached', timeout: 200_000 });
+}
+
 const once = (name: string): void => {
   test.skip(name !== 'phone-upright', 'a rule, checked once');
 };
@@ -143,7 +150,7 @@ test('closed on the errand, it opens on the errand, and the map loses nothing', 
   await page.goto('/#map');
   await page.waitForTimeout(4_000);
   await page.goto('/#play');
-  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 150_000 });
+  await doorOpen(page);
   await expect(page.getByTestId('story-card')).toContainText('Buy breakfast');
   /* Long enough for a scene to open, if one were going to. */
   await page.waitForTimeout(3_000);
@@ -158,7 +165,7 @@ test('cereal at The Late Shelf, with his own coins, and a word from Mirek', asyn
   test.setTimeout(400_000);
   await left(page, 'errand', 0);
   await page.goto('/?at=corner-shop&debug=1#play');
-  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 250_000 });
+  await doorOpen(page);
   await page.getByTestId('counter-prompt').tap({ timeout: 60_000 });
   const purse = page.getByTestId('counter-purse');
   const coins = async (): Promise<number> => Number((await purse.innerText()).replace(/\D/g, ''));

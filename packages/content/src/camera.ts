@@ -770,6 +770,21 @@ export const CAMERA_INDOOR = {
 } as const;
 
 /**
+ * The indoor camera in a public room: the same lens, lower and nearer level.
+ *
+ * At home the lens looks down eighteen degrees, so the floor is a plan to
+ * walk on. In a shop or a hall that made the lower half of a phone bare
+ * floor, and the place itself a strip along the top. Here it stands just
+ * over his ears and looks nearly straight in: the far side of the room fills
+ * the picture down to his knees. His size on the glass is the same share.
+ */
+export const CAMERA_PUBLIC = {
+  pitch: 5,
+  aimHeight: 1.15,
+  upright: { pitch: 4, aimHeight: 1.35 },
+} as const;
+
+/**
  * Drag to orbit (VISUAL-REBOOT §2.1). One finger, or the mouse, dragged
  * across the world turns the camera round him. Pinch still zooms.
  */

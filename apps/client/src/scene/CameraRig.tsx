@@ -734,7 +734,7 @@ export function CameraRig({
 
       const high = { ...framingAt(easedPosition.current, aspect), fov: CAMERA.fov, aimLift: 0 };
       lowShare = outdoors ? 0 : lowCameraShare(easedPosition.current);
-      const low = indoorLens(aspect, restAs ?? undefined);
+      const low = indoorLens(aspect, restAs ?? undefined, home);
       const framing = outdoors
         ? streetFramingAt(easedPosition.current, aspect, squareShare.current.at)
         : lowShare <= 0

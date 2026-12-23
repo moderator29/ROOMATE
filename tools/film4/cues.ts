@@ -125,12 +125,12 @@ export const CUES: Readonly<Record<string, Cues>> = {
   },
   down: { sounds: [bed('tone-room', -18), bed('clock-tick', -18), at(1.72, 'creak', -8)] },
   sits: {
-    captions: [boss(0.7, 2.2, 'Where is the chair?'), him(2.7, 4.2, NEARLY)],
+    captions: [boss(1.1, 2.5, 'Where is the chair?'), him(2.9, 4.6, NEARLY)],
     sounds: [
       bed('tone-room', -18),
       bed('clock-tick', -18),
-      at(0, 'sit', -10),
-      at(0.5, 'phone-buzz', -12),
+      at(0.95, 'sit', -10),
+      at(1, 'phone-buzz', -12),
       at(2.6, 'typing', -18),
     ],
   },

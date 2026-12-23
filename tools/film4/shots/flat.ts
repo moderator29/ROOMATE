@@ -130,6 +130,8 @@ export const FLAT: readonly ActedShot[] = [
     id: 'sits',
     stage: 'acted',
     seconds: 5,
+    /* In on his face: before it there is only hair. */
+    cut: [0.95, 5],
     at: (t) => {
       /* A little askew, towards us, as one sits who has only just sat down: his head has less far to turn. */
       const { actor, chair } = sitting(

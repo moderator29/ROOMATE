@@ -75,7 +75,8 @@ export const CUTS: readonly Cut[] = [
   {
     shot: 'junction',
     ...told(['M-07', 0.15]),
-    titles: [place('Number 14, Market Row', 'Flat 3B. Third floor', 0.3, 3.6)],
+    /* High: the people crossing are the picture. */
+    titles: [{ ...place('Number 14, Market Row', 'Flat 3B. Third floor', 0.3, 3.6), at: 'high' }],
   },
   { shot: 'row', to: 1.7, ...told(['M-08', 0]) },
   /* The suspects. */
@@ -125,14 +126,14 @@ export const CUTS: readonly Cut[] = [
   },
   { shot: 'post', to: 5.1, ...told(['M-16', 2.55]) },
   /* Out: the captain at the wheel, one lamp at the mall. */
-  { shot: 'map', from: 0.4, to: 3.8, ...told(['M-17', 0.1]) },
+  { shot: 'map', to: 3.2, ...told(['M-17', 0.05]) },
   { shot: 'ride', to: 4.35, titles: [place('Market Row', 'Outside Number 14')] },
   { shot: 'drive', from: 0.125 },
   { shot: 'mall-lamp', titles: [place('Quay Galleria', 'Glasswharf', 0.1, 2.6)] },
   { shot: 'mall-card' },
   { shot: 'mall-declined' },
   /* The city, on the words; then each of them where they belong. */
-  { shot: 'city-lampside', to: 2.7, ...told(['M-18', 0]) },
+  { shot: 'city-lampside', to: 2.7, ...told(['M-18', 0.25]) },
   { shot: 'city-train', to: 1.5 },
   { shot: 'city-beach', to: 1.5 },
   { shot: 'city-harbour' },
@@ -162,7 +163,8 @@ export const CUTS: readonly Cut[] = [
   /* Home, with everybody; the bills; and the one moment nobody is funny. */
   { shot: 'home', titles: [place('Number 14', 'Third floor', 0, 1.6)] },
   { shot: 'laughing', from: 0.6, to: 3.2 },
-  { shot: 'bills', titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
+  { shot: 'bills', to: 11.75, titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
+  { shot: 'shares', to: 3.05 },
   { shot: 'warm-hug', from: 0.25, to: 3.5 },
   /* He is already on his shoulder: his turn on the spot is not seen. */
   { shot: 'warm-hug', from: 3.875, to: 5 },

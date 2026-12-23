@@ -56,6 +56,7 @@ body{--u:${String(u)}px;font-family:'Mona Sans',sans-serif;color:${CREAM};-webki
 .said{font-weight:640;font-size:calc(var(--u)*27);line-height:1.22;text-wrap:balance}
 .place{position:absolute;left:calc(var(--u)*${upright ? '24' : '44'});bottom:${upright ? '34%' : '28%'};max-width:${upright ? '88%' : '56%'};
   padding:calc(var(--u)*15) calc(var(--u)*24) calc(var(--u)*17) calc(var(--u)*20);border-radius:calc(var(--u)*16);background:rgb(15 16 18/78%)}
+.place.high{bottom:auto;top:${upright ? '14%' : '9%'}}
 .rule{display:block;width:calc(var(--u)*50);height:calc(var(--u)*4);margin-bottom:calc(var(--u)*10);border-radius:9px;background:${GOLD}}
 .big{font-weight:780;font-size:calc(var(--u)*46);line-height:1.05;letter-spacing:-.01em}
 .small{margin-top:calc(var(--u)*5);font-weight:600;font-size:calc(var(--u)*36);line-height:1.12;color:#d5d8df}
@@ -86,10 +87,11 @@ function titleHtml(title: Title): string {
   const big = `<p class="big">${escaped(title.text)}</p>`;
   if (title.kind === 'line')
     return `<div class="line ${title.at ?? ''}"><p>${escaped(title.text)}</p></div>`;
+  const high = title.at === 'high' ? ' high' : '';
   if (title.kind === 'place')
-    return `<div class="place"><span class="rule"></span>${big}${small}</div>`;
+    return `<div class="place${high}"><span class="rule"></span>${big}${small}</div>`;
   const colour = title.who === undefined ? GOLD : speaker(title.who).colour;
-  return `<div class="place name"><span class="bar" style="background:${colour}"></span><div>${big}${small}</div></div>`;
+  return `<div class="place name${high}"><span class="bar" style="background:${colour}"></span><div>${big}${small}</div></div>`;
 }
 
 const clamp = (k: number): number => Math.min(1, Math.max(0, k));

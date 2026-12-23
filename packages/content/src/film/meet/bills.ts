@@ -203,3 +203,46 @@ export const BILLS_NIGHT = shot(
     line('boss', SHARES, 2.6, 'Equal shares. Starting tomorrow.'),
   ],
 );
+
+/** The Boss settles it. On his own: from here the lens stands where the Bill-Payer stood. */
+export const EQUAL_SHARES = shot(
+  'shares',
+  {
+    light: 'evening',
+    voices: [{ id: 'F1-28', who: 'boss', at: L + 0.1 }],
+    scene: {
+      seconds: L + 3.2,
+      hour: 21.5,
+      struck: ['chair-1', 'chair-3', 'slippers-living'],
+      cast: [
+        {
+          id: 'boss',
+          blocking: [
+            { from: 0, to: 60, at: CAPTAIN, look: [4.9, 1], clip: 'talk', expression: 'wink' },
+          ],
+        },
+        sits('nightowl', 1, US, 0, 'cheeky'),
+        sits('freeloader', 0, [3.9, 0.9], 0, 'side-eye'),
+      ],
+      camera: [
+        {
+          t: 0,
+          target: [CAPTAIN[0], 0.95, CAPTAIN[1]],
+          azimuth: 196,
+          pitch: 7,
+          distance: 1.6,
+          fov: 38,
+        },
+        {
+          t: L + 3.2,
+          target: [CAPTAIN[0], 0.97, CAPTAIN[1]],
+          azimuth: 198,
+          pitch: 6,
+          distance: 1.3,
+          fov: 38,
+        },
+      ],
+    },
+  },
+  [line('boss', L + 0.1, 2.6, 'Equal shares. Starting tomorrow.')],
+);

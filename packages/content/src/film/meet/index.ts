@@ -11,7 +11,7 @@ import {
   THE_KNOCK,
   THE_NIGHT_OWL,
 } from './visits.js';
-import { BILLS_NIGHT } from './bills.js';
+import { BILLS_NIGHT, EQUAL_SHARES } from './bills.js';
 import { THE_ALARM, THE_BATHROOM, THE_QUEUE } from './morning.js';
 import { EXHIBIT_A } from './thief.js';
 import { EVERYBODY_HIDE, LAUNDRY_DAY, SPARE_LAMPS } from './chaos.js';
@@ -53,4 +53,5 @@ export const MEET_SHOTS: readonly MeetShot[] = [
   /* New shots go here, at the end: a shot's place on the page is counted from the front. */
   WARM_HUG,
   HELD_HUG,
+  EQUAL_SHARES,
 ];

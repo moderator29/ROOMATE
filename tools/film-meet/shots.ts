@@ -66,6 +66,7 @@ const SOUNDS: Readonly<Record<string, readonly SoundCue[]>> = {
   ],
   post: [room('tone-room')],
   lamps: [room('tone-room'), { t: 0, file: 'door-close', gain: -12 }],
+  shares: [room('tone-room')],
   bills: [room('tone-room'), { t: 0.1, file: 'page-turn', gain: -6 }],
   knock: [
     room('tone-next-door', -20),
@@ -351,6 +352,7 @@ const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   knock: DAY,
   protein: GLASS,
   bills: DAY,
+  shares: DAY,
   'city-beach': SNOW,
   'harbour-lady': DUSK,
   'mall-lamp': DAY,

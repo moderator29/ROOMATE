@@ -179,6 +179,13 @@
   }
 }
 
+/* Folded on a small phone it leaves the room the width; open, it takes it back. */
+@media (orientation: portrait) and (max-width: 379px) {
+  .card:has([data-testid='quest-toggle'][aria-expanded='false']) {
+    max-width: 184px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .count {
     animation: none;

@@ -70,3 +70,15 @@ export const UPRIGHT_QUERY = '(orientation: portrait)';
 export function useIsUpright(): boolean {
   return useMediaQuery(UPRIGHT_QUERY);
 }
+
+/**
+ * A small phone held upright. Its screen is the smallest the game is played
+ * on, so the HUD draws its arc a size down and folds the reactions into the
+ * actions wheel. The same query is in `styles/tokens.css`,
+ * `hud/hud.module.css` and `ui/QuestCard.module.css`.
+ */
+export const SMALL_UPRIGHT_QUERY = '(orientation: portrait) and (max-width: 379px)';
+
+export function useIsSmallUpright(): boolean {
+  return useMediaQuery(SMALL_UPRIGHT_QUERY);
+}

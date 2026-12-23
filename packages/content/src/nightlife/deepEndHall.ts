@@ -120,6 +120,30 @@ export interface ClubPerson {
   /** Degrees: 0 faces +Z, 90 faces +X. */
   readonly facingDeg: number;
   readonly clip: CharacterClip;
+  /** Sat down: the top of what he is on, over his floor, metres. */
+  readonly seatY?: number;
+}
+
+/**
+ * The bench down a booth's left side, across to its table: a regular's place.
+ * The end of the back bench is the player's.
+ */
+const SIDE_BENCH = { from: 0.13, to: 0.63, near: 1.55, far: 0.65, seatY: 0.48 } as const;
+
+/** A regular on the side bench of booth `n`, his front to the table. */
+function inBooth(n: number, model: CharacterId, clip: CharacterClip): ClubPerson {
+  const { x0, pitch } = DEEP_END_HALL.booths;
+  const { from, to, near, far, seatY } = SIDE_BENCH;
+  return {
+    id: `booth-${String(n)}`,
+    model,
+    x: x0 + (n - 1) * pitch + (from + to) / 2,
+    y: 0,
+    z: DEEP_END_HALL.halfWidth - (near + far) / 2,
+    facingDeg: 90,
+    clip,
+    seatY,
+  };
 }
 
 const FLOOR = -DEEP_END_HALL.pool.depth;
@@ -176,9 +200,9 @@ export const DEEP_END_PEOPLE: readonly ClubPerson[] = [
   { id: 'bar-pax-2', model: 'student', x: -4.2, y: 0, z: -5.7, facingDeg: 170, clip: 'laugh' },
   { id: 'bar-pax-3', model: 'shopkeeper', x: 0.4, y: 0, z: -5.6, facingDeg: 20, clip: 'listen' },
   /* In the booths. */
-  { id: 'booth-1', model: 'influencer', x: -9.6, y: 0, z: 7.4, facingDeg: 180, clip: 'laugh' },
-  { id: 'booth-2', model: 'techbro', x: -4.6, y: 0, z: 7.4, facingDeg: 180, clip: 'talk' },
-  { id: 'booth-3', model: 'cryptodegen', x: 0.4, y: 0, z: 7.4, facingDeg: 180, clip: 'cheer' },
+  inBooth(1, 'influencer', 'seated-talk'),
+  inBooth(3, 'techbro', 'seated-argue'),
+  inBooth(5, 'cryptodegen', 'seated-sip'),
   /* The bouncer on the rope at the booths' end, arms folded. */
   { id: 'bouncer', model: 'caretaker', x: 3.6, y: 0, z: 5.8, facingDeg: 250, clip: 'hands-hips' },
   /* Collecting glasses round the deck. */
@@ -262,7 +286,15 @@ function boothPieces(): InteriorObjectDef[] {
     const end = left + pitch;
     out.push(
       block(`booth-wall-${n}`, 'rope-barrier', left - 0.06, left + 0.06, back - depth, back, 1.6),
-      block(`booth-side-${n}`, 'rope-barrier', left + 0.13, left + 0.63, back - 1.55, back, 0.48),
+      block(
+        `booth-side-${n}`,
+        'rope-barrier',
+        left + SIDE_BENCH.from,
+        left + SIDE_BENCH.to,
+        back - SIDE_BENCH.near,
+        back,
+        SIDE_BENCH.seatY,
+      ),
       block(
         `booth-table-${n}`,
         'rope-barrier',

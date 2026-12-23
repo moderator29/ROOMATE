@@ -610,7 +610,8 @@ function CrowdDrawn({
         slot.model = info.model;
         slot.x = x;
         slot.y = y;
-        slot.floorY = ground;
+        /* What his feet come down to: the floor, or the lounger he has them up on. */
+        slot.floorY = sits && person.legsAlong === true ? ground + person.seatY : ground;
         slot.z = z;
         slot.facing = info.facing;
         slot.speed = person.speed;

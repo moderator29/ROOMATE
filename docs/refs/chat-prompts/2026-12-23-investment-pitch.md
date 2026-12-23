@@ -34,3 +34,5 @@ Then (the contact address they gave is left out of the repository):
 > Can't I change the Claude in that link to something different or how do I get the video embedded or how can we do that users can see it high hd when sent I want to sent to my boss via online
 
 The answers to the two questions asked: put the proposal live at www.getroomate.app/invest, and they will make the GitHub code private.
+
+> Nothing on the /invest and also send the updated pdf and also area in pdf should say watch game play demo and when click the button make it big in the pdf but not too big then it takes them to the /invest of our website and then the 3 videos are there with some captions you get me clean sharp lovely and do it fast very fast okay ? And when done pish all your work across all sessions to main okay ?

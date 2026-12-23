@@ -105,6 +105,9 @@ const WHOLE = 0.99;
 const HIDE_HTML =
   'body *:not(:has(canvas)):not(canvas) { visibility: hidden !important; } html, body, body * { background-color: transparent !important; }';
 
+/* This machine has no game server: the chip that says nobody was found is about it, not about the game. */
+const NO_SERVER = '[data-testid="net-here"] { display: none !important; }';
+
 const CHROME = [
   '--no-sandbox',
   '--use-gl=angle',
@@ -466,9 +469,10 @@ export class Studio {
       hasTouch: touch,
       isMobile: touch,
     });
-    const hide = `document.addEventListener('DOMContentLoaded', () => {
+    const style = html ? NO_SERVER : HIDE_HTML;
+    const dress = `document.addEventListener('DOMContentLoaded', () => {
       const style = document.createElement('style');
-      style.textContent = ${JSON.stringify(HIDE_HTML)};
+      style.textContent = ${JSON.stringify(style)};
       document.head.appendChild(style);
     });`;
     const scripts = [
@@ -477,7 +481,7 @@ export class Studio {
       `(${takeClock.toString()})(); (${blindDraws.toString()})(); (${handScript.toString()})();`,
       playerScript(shot.player),
       `globalThis.__filmShot = ${JSON.stringify(lensOf(shot))};`,
-      ...(html ? [] : [hide]),
+      dress,
     ];
     for (const content of scripts) await context.addInitScript({ content });
     const page = await context.newPage();

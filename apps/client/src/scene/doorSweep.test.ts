@@ -214,7 +214,9 @@ describe('a door object, a flat’s front door', () => {
           advance(swing, door.x, door.z, [body], 0.05, inwardReach(door));
           const want = Math.abs(doorObjectAngle(door, swing.open));
           const angle = side * clearAngle(leaf, side, want, [body]);
-          if (gap(leaf, angle, body) < MOVEMENT.radius - BRUSH) {
+          /* Leant on the hinge itself no angle is further from him than that is (`leafClear.ts`). */
+          const hinge = Math.hypot(body.x - leaf.x, body.z - leaf.z);
+          if (gap(leaf, angle, body) < Math.min(hinge, MOVEMENT.radius - BRUSH) - 1e-9) {
             wrong.push(`${id}/${door.id} from ${off.toFixed(1)}`);
             break;
           }

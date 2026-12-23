@@ -24,4 +24,11 @@ describe('the pass along the top', () => {
     expect(passLine({ ...ticket, cleared: true }, shuts - 1)).toContain('called');
     expect(passLine({ ...ticket, cleared: true }, shuts)).toBe(AIRPORT_FLIGHT_COPY.missed.chip);
   });
+
+  it('says tomorrow when the flight is, and not when it is today', () => {
+    const next = { ...ticket, departsAt: 1440 + 5 * 60 + 40 };
+    expect(passLine(next, 21 * 60)).toContain(AIRPORT_FLIGHT_COPY.missed.tomorrow);
+    expect(passLine(next, 1440 + 60)).not.toContain(AIRPORT_FLIGHT_COPY.missed.tomorrow);
+    expect(passLine(ticket, 800)).not.toContain(AIRPORT_FLIGHT_COPY.missed.tomorrow);
+  });
 });

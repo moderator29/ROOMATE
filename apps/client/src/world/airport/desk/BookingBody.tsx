@@ -144,7 +144,7 @@ export function BookingBody({
   if (ticket !== null) {
     return (
       <div className={styles.desk}>
-        <BoardingPass ticket={ticket} testId="air-ticket" />
+        <BoardingPass ticket={ticket} now={now} testId="air-ticket" />
         {ticket.holdBag && !ticket.bagDropped ? (
           <Button
             variant="primary"

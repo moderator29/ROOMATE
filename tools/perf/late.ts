@@ -10,6 +10,9 @@
  * that came by itself. A person who walks in was there already, out of the
  * picture, and is not counted; nor is what the lens turns to.
  *
+ * It also says how long the door stayed shut, from the page being opened with
+ * nothing cached (`--throttle 4` slows the processor, `--door-only` stops there).
+ *
  * Draws are not made, so nothing here is a phone's speed: it says what came
  * and in which order, not how it looked.
  */
@@ -120,7 +123,13 @@ async function main(): Promise<void> {
     page.on('pageerror', (error) => {
       console.log(`  ERROR ${error.message}`);
     });
+    const open = new Set<string>();
+    page.on('request', (one) => open.add(one.url()));
+    for (const over of ['requestfinished', 'requestfailed'] as const)
+      page.on(over as 'requestfinished', (one) => open.delete(one.url()));
     const cdp = await context.newCDPSession(page);
+    if (has('throttle'))
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(flag('throttle')) });
     await cdp.send('Network.enable');
     await cdp.send('Network.emulateNetworkConditions', {
       offline: false,
@@ -130,11 +139,13 @@ async function main(): Promise<void> {
     });
     await page.addInitScript(COUNTER);
     await page.addInitScript(seedScript('medium'));
+    let from = Date.now();
     await page.goto(`${served.url}?debug=1&hour=15#play`);
     await page.waitForFunction('window.__trip !== undefined', undefined, { timeout: 60_000 });
     await page.evaluate('window.__frameCost.dry = true');
     for (const name of (flag('places') ?? 'flat').split(',')) {
       const place = PLACES[name] === undefined ? name : PLACES[name];
+      if (place !== null) from = Date.now();
       if (RIDES.includes(name)) {
         await page.evaluate(`window.__trip.ride(${JSON.stringify(name)})`);
         await page.waitForTimeout(400);
@@ -145,6 +156,10 @@ async function main(): Promise<void> {
         await page.waitForTimeout(400);
       }
       await page.waitForFunction(OPEN, undefined, { timeout: 90_000 });
+      console.log(
+        `${name}: the door opened after ${((Date.now() - from) / 1000).toFixed(1)} s, ${String(open.size)} files still on their way`,
+      );
+      if (has('door-only')) continue;
       came += await stand(page, name, Number(flag('seconds') ?? '14'));
     }
   } finally {

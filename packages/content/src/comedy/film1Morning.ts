@@ -34,7 +34,7 @@ const NIGHT_OWL: readonly Blocking[] = [
   {
     from: 0,
     to: 5.4,
-    at: [6.8, 7.5],
+    at: [6.8, 7.78],
     rest: 'bed-b',
     restPose: 'lie',
     action: 'lie',

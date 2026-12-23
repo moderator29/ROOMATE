@@ -177,7 +177,7 @@ export const MEET_NIGHT: MeetFlatSet = {
 
 /* ------------------------------------------------------------ morning */
 
-const BED_B: PlanPoint = [6.8, 7.5];
+const BED_B: PlanPoint = [6.8, 7.78];
 const BED_A: PlanPoint = [1.2, 7.5];
 const BED_C: PlanPoint = [12.6, 8.0];
 const BESIDE_BED: PlanPoint = [5.75, 7.3];

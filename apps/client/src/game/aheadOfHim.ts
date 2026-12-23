@@ -19,9 +19,8 @@ const asked = new Set<string>();
 export function fetchPlace(place: string): void {
   if (asked.has(place)) return;
   asked.add(place);
-  void fetchPlaceCode(place)
-    /* Met at the door, where there is another try. */
-    .catch(() => asked.delete(place));
+  /* A failure is met at the door, where there is another try. */
+  fetchPlaceCode(place).catch(() => asked.delete(place));
   /*
    * Read to the end and dropped: it is the browser's cache that is being
    * filled. Behind whatever the place he is in still wants.

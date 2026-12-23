@@ -12,6 +12,15 @@ Lane `t23-lead` (23 December): players will see these, so they come first.
 - [ ] The first view at 3B's front door comes to rest at -95, -30, 63 or 145 degrees from one start to the next. It should be the same every time
 - [ ] The door rule for the lens (`t23-door-lens-2`): measured on the corner cure, then filmed
 
+Lane `place-speed` (23 December): from choosing a place to seeing it, under two seconds on a phone.
+
+- [x] The airport's door waits for 2 MB in 36 files; it was 16.8 MB in 129. The rest comes in after it
+- [x] Files and code are fetched from the moment a place is picked, or its door is in reach (`game/aheadOfHim.ts`)
+- [ ] Before and after with the same lead, three runs each in turn, median: every place, the Row and the plaza twice
+- [ ] The plaza out of the street must open no slower than it did; the view is looked at again before the door opens (`WorldWarmUp.tsx`), not yet measured
+- [ ] The Row: its mount is most of what is left (furniture, crowd, fleet, the sky's bake). Its people do not come after the door yet
+- [ ] Timed on a real phone: nobody has
+
 Lane `t22-world` (23 December): the homes and the public rooms.
 
 - [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.

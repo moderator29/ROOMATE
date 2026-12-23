@@ -10,6 +10,7 @@
 
 import {
   INTERIORS,
+  MOVEMENT,
   SEED_PLACES,
   counterpartOf,
   interiorAt,
@@ -25,7 +26,7 @@ import {
   type Landing,
   type Mouth,
 } from '@roomate/world';
-import { findPath, navGridFor } from '@roomate/sim';
+import { buildObstacles, clearanceAt, findPath, navGridFor, wallBetween } from '@roomate/sim';
 import { buildingOnRow, streetDoorstep } from '../marketRowLayout.ts';
 
 /** Built once. The world is data and it never changes while the tab is open. */
@@ -180,6 +181,40 @@ function stepIn(interior: InteriorDef, at: Landing, kind: PortalDef['kind']): La
   return at;
 }
 
+/** The room he has round him when he is put down, and how far off it is looked for, in metres. */
+const ROOM_ROUND = { least: 0.12, step: 0.05, within: 0.8, ways: 16 } as const;
+
+/**
+ * Put down a hair's breadth from a sofa he had to feel his way out. He is a
+ * few centimetres off instead, on the nearest spot with a little room every
+ * way; where there is none he stays.
+ */
+function withRoomRound(interior: InteriorDef, at: Landing): Landing {
+  const obstacles = buildObstacles(interior);
+  const roomy = (x: number, z: number): boolean =>
+    clearanceAt(x, z, obstacles) >= MOVEMENT.radius + ROOM_ROUND.least;
+  if (roomy(at.x, at.z)) return at;
+  for (let off = 1; off * ROOM_ROUND.step <= ROOM_ROUND.within; off += 1)
+    for (let way = 0; way < ROOM_ROUND.ways; way += 1) {
+      const turn = at.facing + (way * 2 * Math.PI) / ROOM_ROUND.ways;
+      const x = at.x + Math.sin(turn) * off * ROOM_ROUND.step;
+      const z = at.z + Math.cos(turn) * off * ROOM_ROUND.step;
+      if (roomy(x, z) && !wallBetween(interior, at, { x, z })) return { ...at, x, z };
+    }
+  return at;
+}
+
+/** The door's own word on it: a little further in, and turned the way the place goes on. */
+function turnedIn(at: Landing, lands: PortalDef['lands']): Landing {
+  if (lands === undefined) return at;
+  const { turned, further = 0 } = lands;
+  return {
+    x: at.x + Math.sin(at.facing) * further,
+    z: at.z + Math.cos(at.facing) * further,
+    facing: at.facing + (turned * Math.PI) / 180,
+  };
+}
+
 /**
  * Where to stand the raccoon after crossing this portal, in the destination
  * place's own metres, with `facing` in the radians a mover reads.
@@ -195,9 +230,9 @@ export function landingFor(portal: PortalDef, outdoor?: Landing): Landing {
   const landing = arriveThrough(mouthOf(portal), fallback);
   const interior = interiorAt(portal.to);
   if (interior === null) return landing;
-  const put = stepIn(interior, landing, portal.kind);
+  const put = turnedIn(stepIn(interior, landing, portal.kind), portal.lands);
   /* Home from out of doors, the first look is into the house. */
   const from = interiorAt(portal.from);
   const outside = from === null || interiorSetting(from.id).openAir === true;
-  return outside ? facesIn(interior, put) : put;
+  return withRoomRound(interior, outside ? facesIn(interior, put) : put);
 }

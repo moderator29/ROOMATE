@@ -434,6 +434,7 @@ export const PORTALS: readonly PortalDef[] = [
     kind: 'street',
     to: HOSPITAL,
     label: 'Into the Mend',
+    lands: { turned: -25, further: 0.5 },
     note: 'Desk, ward and pharmacy',
     seconds: PORTAL_TIMING.street,
   },

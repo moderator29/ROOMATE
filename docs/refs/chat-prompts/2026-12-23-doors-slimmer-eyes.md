@@ -13,3 +13,11 @@ Picture: `img/2026-12-23-wrong-door.png` (flat 3B's door, on the way to the airp
 Frames of his screen recording: `img/2026-12-23-villa-eye-view.jpg`, a walk through a villa at eye height, no body in view.
 
 What the recording shows, to learn from and never copy: eye height, a wide calm lens, slow easing, doors opening ahead of the walk; warm slatted timber against pale limestone; an open timber stair; an oval ring light over a stone dining table with upholstered chairs; a carved round wall piece lit from above; a corner sofa, oval timber table, vase and books; a big landscape picture; a drum lamp on a round table; built-in ovens and lit counters; a panelled bedroom wall with globe lights and sheer curtains; a covered terrace with a slatted roof and two armchairs; a pool garden; day and dusk; the name of the room, quietly.
+
+## 23 December 2026, about 21:16 UTC, on the sheet of the first nine entrances
+
+> That's not all the places bro so do for all places
+
+## 23 December 2026, about 21:27 UTC, while the full test ran before the push
+
+> Bro still look into the laggy and slow stuffs in the game too and push to main with the one not in this pish

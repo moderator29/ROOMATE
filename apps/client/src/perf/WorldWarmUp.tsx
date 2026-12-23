@@ -15,8 +15,9 @@
  *     by side where the browser can (`KHR_parallel_shader_compile`), with the
  *     page still alive;
  *  3. its textures are on the card, a few milliseconds' worth a frame;
- *  4. every shader has been drawn with, a few to a draw (`firstUse.ts`);
- *  5. two frames have been drawn, whole.
+ *  4. every shader has been drawn with, a few to a draw (`firstUse.ts`),
+ *     and nothing has come into the picture since that was not built for;
+ *  5. two frames have been drawn, whole, and the card has done them.
  *
  * Only then is the world `ready` (`worldLoad.ts`), and whatever covers it
  * may lift. What was out of the first view is built after that, a little a
@@ -141,11 +142,13 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   const queue = useRef<Texture[]>([]);
   /* Counted from the renderer: the frame that lets go is not yet a frame drawn. */
   const drawnAtRelease = useRef(-1);
+  const wholeDrawn = useRef<(() => boolean) | null>(null);
   const [held, setHeld] = useState(true);
 
   const using = useRef<Using | null>(null);
   /* What the first view leaves out, and the work of building it once he is in. */
   const unseen = useRef<readonly Drawable[]>([]);
+  const built = useRef(new WeakSet<Drawable>());
   const rest = useRef<RestOfPlace | null>(null);
   const shaders = useRef(0);
   const textures = useRef(0);
@@ -234,8 +237,18 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
     const waited = now - playerAt.current;
     const silent = now - Math.max(files.cameAt, playerAt.current);
     if (!quiet && silent < STRAGGLERS_MS && waited < FILES_MS) return;
-    to('shaders');
-    void build();
+    void build(newInView());
+  }
+
+  /**
+   * What the picture holds that nothing was built for yet. Asked again before
+   * anything is drawn: the lens may have moved since, or something come in,
+   * and whatever is drawn unbuilt holds the whole page still while it is.
+   */
+  function newInView(): readonly Drawable[] {
+    const { first, rest: later } = splitView(scene, camera);
+    unseen.current = later.filter((thing) => !built.current.has(thing));
+    return first.filter((thing) => !built.current.has(thing));
   }
 
   /**
@@ -253,22 +266,22 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
     return asked;
   }
 
-  /** Builds the shaders of the first view. */
-  async function build(): Promise<void> {
+  /** Builds the shaders of the first view, or of what has come into it. */
+  async function build(things: readonly Drawable[]): Promise<void> {
+    to('shaders');
     lastTouches(scene, scene);
-    const { first, rest: later } = splitView(scene, camera);
-    unseen.current = later;
-    const built = whereDrawn(() => gl.compileAsync(new Only(first), camera, scene));
+    for (const thing of things) built.current.add(thing);
+    const building = whereDrawn(() => gl.compileAsync(new Only(things), camera, scene));
     const total = gl.info.programs?.length ?? 0;
     const counting = window.setInterval(() => {
       const ready = (gl.info.programs ?? []).filter(isBuilt).length;
       worldProgress('shaders', ready, total * 2);
     }, 100);
-    await built;
+    await building;
     window.clearInterval(counting);
     shaders.current = total;
     if (step.current !== 'shaders') return;
-    queue.current = texturesOf(first);
+    queue.current = texturesOf(things);
     textures.current = queue.current.length;
     to('textures');
   }
@@ -277,7 +290,9 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
     const all = sendSome(gl, queue.current, now, true);
     worldMoved('textures', textures.current - queue.current.length);
     if (!all) return;
-    to('first use');
+    const missed = newInView();
+    if (missed.length > 0) void build(missed);
+    else to('first use');
   }
 
   /** One draw with a few new shaders in it, then nothing until the card has done it. */
@@ -294,8 +309,15 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
       batches.took(now - batch.at);
       worldMoved('first use', batches.used());
       worldProgress('shaders', shaders.current + batches.used(), shaders.current * 2);
-      if (batches.complete() || now - startedAt.current > GIVE_UP_MS * 3) {
+      const tooLong = now - startedAt.current > GIVE_UP_MS * 3;
+      if (batches.complete() || tooLong) {
         batches.end();
+        const missed = newInView();
+        if (missed.length > 0 && !tooLong) {
+          using.current = null;
+          void build(missed);
+          return;
+        }
         rest.current = restOfPlace(gl, scene, camera, unseen.current, whereDrawn);
         unseen.current = [];
         setWarming(false);
@@ -315,8 +337,11 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
     if (held || placeOnItsWay()) return;
     if (drawnAtRelease.current < 0) drawnAtRelease.current = gl.info.render.frame;
     /* Frames of nothing are not a place: a scene that never filled stays behind its door. */
-    if (gl.info.render.frame - drawnAtRelease.current >= FRAMES_FIRST && hasSomething(scene))
-      finish();
+    if (gl.info.render.frame - drawnAtRelease.current < FRAMES_FIRST || !hasSomething(scene))
+      return;
+    /* And the card has to have done them: the batches before drew one thing of each kind, not the place. */
+    wholeDrawn.current ??= whenDrawn(gl);
+    if (wholeDrawn.current()) finish();
   }
 
   return null;

@@ -217,7 +217,14 @@
     "market-front-window-s-16": "204c44d821",
     "market-front-window-s-20": "204c44d821",
     "market-front-window-e-3": "204c44d821",
-    "market-front-window-e-10.4": "204c44d821"
+    "market-front-window-e-10.4": "204c44d821",
+    "market-mat-west-door": "f552e73313",
+    "market-mat-west-back": "f552e73313",
+    "market-mat-east-door": "f552e73313",
+    "market-mat-east-back": "f552e73313",
+    "market-mat-bread": "eb7282bcb7",
+    "market-mat-cheese": "eb7282bcb7",
+    "market-mat-counter": "77a8e085e0"
   },
   "the-long-night": {
     "venue-plant-23": "c805d72fa3",

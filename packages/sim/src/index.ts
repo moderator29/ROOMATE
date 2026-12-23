@@ -1,4 +1,5 @@
 export * from './world/collision.js';
+export { wallBetween } from './world/wallBetween.js';
 export * from './world/obstacles.js';
 export * from './world/discovery.js';
 export * from './world/comfort.js';

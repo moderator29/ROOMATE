@@ -30,7 +30,8 @@ it('changes nothing for a lift heard in the frame it was made', () => {
 it('pulls him up sooner the later the lift is heard, and never backwards', () => {
   const asBefore = glide(1 / 30, 0.1, false);
   const [soon, late, veryLate] = [0.05, 0.1, 0.4].map((s) => glide(1 / 30, s, true));
-  expect(asBefore).toBeGreaterThan(0.2);
+  /* Without the brake he goes on for more than a twentieth of a second at a run. */
+  expect(asBefore).toBeGreaterThan(MOVEMENT.runSpeed * 0.055);
   expect(soon).toBeLessThan(asBefore);
   expect(late).toBeLessThan(asBefore / 3);
   expect(veryLate).toBe(0);

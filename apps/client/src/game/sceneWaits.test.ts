@@ -57,7 +57,7 @@ async function play(
   day: number,
   hour: number,
   seed: string,
-  { touring = false, behindTheDoor = false, owing = false } = {},
+  { touring = false, behindTheDoor = false, owing = false, energy = -1 } = {},
 ) {
   const { createLocalGame } = await import('./localGame.ts');
   const { useGameStore } = await import('./store.ts');
@@ -70,7 +70,7 @@ async function play(
   const held = useGameStore.getState();
   useGameStore.setState({
     clock: { day, minuteOfDay: hour * 60 },
-    needs: { ...held.needs, hunger: 40 },
+    needs: { ...held.needs, hunger: 40, ...(energy < 0 ? {} : { energy }) },
     household: {
       ...held.household,
       cleanliness: 50,
@@ -166,6 +166,22 @@ describe('a job the player chose finishes before a scene starts', () => {
     expect(flat.hud().action).not.toBeNull();
     flat.run(60, () => flat.scene() !== null);
     expect(flat.scene()).toBe('The Midnight Snack');
+  });
+});
+
+describe('a night in bed', () => {
+  it.each(['a', 'b', 'c'])('%s: undisturbed, he is up within a minute, rested', async (seed) => {
+    const flat = await play(1, 20, seed, { energy: 30 });
+    flat.run(1);
+    flat.game.interactNearest(['sleep']);
+    flat.run(60, () => flat.hud().action !== null);
+    expect(flat.hud().action).not.toBeNull();
+    const lay = livedMinutes(flat);
+    const inBed = flat.run(120, () => flat.hud().action === null);
+    expect(flat.hud().action).toBeNull();
+    expect(inBed).toBeLessThan(60);
+    expect(livedMinutes(flat) - lay).toBeGreaterThan(410);
+    expect(flat.hud().needs.energy).toBeGreaterThan(95);
   });
 });
 

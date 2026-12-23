@@ -118,7 +118,7 @@ export const MESS_STATES: readonly MessStateDef[] = [
     cause: cleanlinessBelow(64),
     room: 'bedroom-b',
     x: 6.8,
-    z: 7.5,
+    z: 7.78,
     width: 1.2,
     depth: 2,
     height: 0.3,

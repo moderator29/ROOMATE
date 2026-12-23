@@ -16,6 +16,7 @@ interface Gltf {
   readonly buffers: { byteLength: number }[];
   readonly bufferViews: View[];
   readonly images?: { readonly bufferView?: number }[];
+  readonly meshes?: { extras?: unknown }[];
 }
 
 const HEADER = 12;
@@ -31,7 +32,8 @@ function chunk(type: number, bytes: Buffer, fill: number): Buffer {
   return Buffer.concat([head, bytes, Buffer.alloc(pad(bytes.length), fill)]);
 }
 
-export function withImage(glb: Buffer, image: Uint8Array): Buffer {
+/** With `extras`, its first mesh is given them as well: data beside the shape, not part of it. */
+export function withImage(glb: Buffer, image: Uint8Array, extras?: object): Buffer {
   const jsonLength = glb.readUInt32LE(HEADER);
   const binAt = HEADER + CHUNK + jsonLength;
   if (glb.readUInt32LE(binAt + 4) !== BIN_CHUNK) throw new Error('No stored data in this file.');
@@ -58,6 +60,8 @@ export function withImage(glb: Buffer, image: Uint8Array): Buffer {
     block.byteLength = bytes.length;
     at += bytes.length + pad(bytes.length);
   }
+  const [mesh] = gltf.meshes ?? [];
+  if (extras !== undefined && mesh !== undefined) mesh.extras = extras;
   store.byteLength = at;
   const body = Buffer.concat([
     chunk(JSON_CHUNK, Buffer.from(JSON.stringify(gltf)), 0x20),

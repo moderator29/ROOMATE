@@ -483,7 +483,7 @@ export const CROWD = {
      */
     preferencePasses: 3,
     /** Most rounds of the final separation, after the stalls have had their say. */
-    settlePasses: 8,
+    settlePasses: 12,
     /**
      * A gap this close to whole is whole. Without it a pair pushed exactly to
      * its gap came out a rounding error short and was pushed again, so every
@@ -914,8 +914,8 @@ export const GROUND_SHADOW = {
    * pavement, a mall's floor. The ground's own height is the caller's.
    */
   heightMetres: 0.015,
-  /** Sides on the fan. Sixteen is round at the distance it is seen from. */
-  sides: 16,
+  /** Sides on the fan: round at the distance it is seen from, and its edge is faded away. */
+  sides: 10,
   /**
    * How much of the disc is solid before the fade starts, as a fraction of
    * the radius. All fade and it reads as a smudge; none and it reads as a
@@ -1446,14 +1446,11 @@ export const PASSER_CROSSING = {
   hurry: 1.4,
   /**
    * Where the groups waiting at one kerb stand: on the right of the way over,
-   * so the ones coming the other way pass, and the second behind the first.
-   * With both taken a group walks on: they all used to wait on the one spot,
-   * seven of them inside each other at the corner by Number 14. Metres.
+   * so the ones coming the other way pass. One group at a time, for a second
+   * behind the first would stand in the clear lane (`PAVEMENT_ROOM`): with the
+   * place taken a group walks on. Metres.
    */
-  waits: [
-    { right: 0.75, back: 0 },
-    { right: 0.75, back: 1.35 },
-  ],
+  waits: [{ right: 0.75, back: 0 }],
 } as const;
 
 /**
@@ -1481,18 +1478,15 @@ export const TERRACE_SITTERS = {
  * the counter, so the player's own place in front of it stays free. Metres.
  */
 export const COUNTER_QUEUE = {
-  most: 3,
-  /** Along the front from the middle of the counter to the one being served. */
-  firstM: 0.75,
+  most: 2,
   /**
-   * The two behind stand past the counter's end, tucked in by the glass: in
-   * line with the first they filled the footway from the wall to the walkers.
+   * How far from the player's own place at the counter the first of them
+   * waits, metres: room to be served in, and out of the way of the lens,
+   * which looks past them at him.
    */
-  nextM: 1.8,
-  tuckM: 0.75,
-  spacingM: 0.7,
-  /** Nobody queues in a ruler-straight line. */
-  staggerM: 0.1,
+  fromM: 1.6,
+  /** One behind the other along the wall. */
+  spacingM: 0.8,
   drawWithinM: 60,
 } as const;
 
@@ -1583,9 +1577,9 @@ export const NUDGE_REACTION = {
 } as const;
 
 /**
- * The busy city's people furthest off, drawn as the welded far figure
- * (`crowdBake.ts`, `FarLite`): a few hundred triangles instead of eleven
- * hundred, where a figure is a dozen pixels. The coast has done this since
+ * The busy city's people furthest off, drawn as the thinned far figure
+ * (`crowdBake.ts`, `FarLite`): two hundred triangles instead of eleven
+ * hundred, where a figure is thirty pixels and less. The coast has done this since
  * it was built (`COAST_CROWD_LITE`); the street, the station, the mall and
  * the airport do it since they got busy (16 December), so more than twice
  * the people cost about the triangles the quiet street did.
@@ -1593,7 +1587,11 @@ export const NUDGE_REACTION = {
  * `fromMetres` is the distance on the high tier; a phone's tiers bring it
  * closer (`GRAPHICS_TIERS.crowdLiteM`).
  */
-export const CITY_CROWD_LITE = { fromMetres: 46, cell: 0.11 } as const;
+export const CITY_CROWD_LITE = {
+  fromMetres: 30,
+  /** On the street, past this from the lens nobody is drawn: a dozen pixels, behind forty others. */
+  untilMetres: 48,
+} as const;
 
 /**
  * What the crowd costs, and where it stops paying full price.
@@ -1629,6 +1627,10 @@ export const CROWD_LOD = {
   nearFetchMetres: 12,
   /** The far copy's triangle target, before meshoptimizer's own rounding. */
   farTriangles: 1100,
+  /** And of the figure furthest off, over the far copy's own points (`FarLite`). */
+  liteTriangles: 240,
+  /** Somebody drawn as that one comes this much nearer before he is the far copy again, metres. */
+  liteBackM: 1.5,
   farTexturePx: 256,
   /**
    * How near the lens the far copy may be drawn, metres: it starts to go at

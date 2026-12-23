@@ -239,7 +239,7 @@ export function NavHarness(): React.JSX.Element {
           <GuideTrail />
         </StreetScene>
       </Suspense>
-      <Joystick onChange={input.setStick} side="left" />
+      <Joystick onChange={input.setStick} />
       <StreetHud />
       {/* The HUD lane's own boxes, to the pixel: `map` on foot, `drive-map` at the wheel. */}
       {driving ? (

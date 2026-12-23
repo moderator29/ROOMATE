@@ -52,6 +52,8 @@ export interface StillActor {
    * how high off his floor and how far apart they are, metres.
    */
   readonly armful?: { readonly ahead: number; readonly up: number; readonly apart: number };
+  /** What he has picked up, by item id, as the game puts it on him. */
+  readonly carrying?: readonly string[];
   /** What his paw is closed on. */
   readonly held?: HandTool;
   /** Things from the wardrobe, by where they are worn. */

@@ -11,11 +11,12 @@
 /**
  * How a stall is built around its serving spot.
  *
- * `stand` is where a purchase happens, which is the counter — not a place
- * a body fits. Agent 3 found the crowd standing inside the stall with the
- * counter drawn over them to the waist, and the player buys from the same
- * number. So the prop is set back from the spot by half its own depth and
- * a little more, and the spot stays where the rules already put it.
+ * Every stall is a cart pushed flat against the hall, its keeper at one end
+ * and whoever is buying at the other, both with the wall at their shoulder.
+ * That way the whole market, queues and all, stands in the first strip of the
+ * pavement and the clear lane goes by outside it (`PAVEMENT_ROOM`). Until 22
+ * December the stalls stood across the footway, keeper behind and customer in
+ * front, and left a third of a metre to walk in.
  */
 
 import { REST } from '../interactions.js';
@@ -31,28 +32,12 @@ export const MARKET_STALL = {
    * 14 December: at today's height that is a chin, and the keepers and
    * shoppers looked like heads left on the counter.
    */
-  width: 2.4,
+  width: 1.24,
   height: REST.cutFor.worktopM / BUILD_SCALE,
-  /**
-   * Front to back.
-   *
-   * 1.2 m until 9 December, which did not fit. Measured off the district
-   * the generator actually builds: the hall's frontage has **2.4 m** of
-   * pavement between its wall and the kerb, and into that must go a
-   * keeper, a counter and somebody being served. At 1.2 m the counter took
-   * half of it and the serving spot ended up over the kerb, which is how
-   * the queue came to be standing inside the stall in
-   * `docs/screens/street/day-market-stalls-844x390.jpg`.
-   */
-  depth: 0.9,
-  /**
-   * How far behind the serving spot the counter's near face stands —
-   * behind meaning **the way the customer is facing**, which is towards
-   * the hall. It used to be read the other way round, so the renderer put
-   * the counter on the street side of the spot and the crowd put the queue
-   * on the street side of the counter, in the gutter.
-   */
-  setbackM: 0.45,
+  /** Front to back, from the wall out. */
+  depth: 0.5,
+  /** From the end of the cart to the middle of whoever stands at it, keeper or customer. */
+  setbackM: 0.33,
   /**
    * The canopy over the counter.
    *
@@ -63,8 +48,8 @@ export const MARKET_STALL = {
    * hanging over bare paving with no stall under them at all. It is the
    * counter's own width and depth now, and it stands on two legs.
    */
-  awningWidth: 2.6,
-  awningDepth: 1.1,
+  awningWidth: 1.4,
+  awningDepth: 0.62,
   awningHeight: 1.8,
   awningTilt: -0.18,
   /** The legs at the counter's front corners, which hold the canopy up. */
@@ -125,16 +110,9 @@ export const MARKET_ROW_MARKET = {
   /*
    * **Where the four stalls stand, along the hall's own frontage.**
    *
-   * They were at -7.5, 0, 7.5 and **14** local metres, and the hall is
-   * 23.3 m wide: so the fourth stall stood two metres past the end of its
-   * own building and off the end of the block, which put its counter, its
-   * keeper and everybody queueing at it **in the road**. Measured off the
-   * generated district rather than read off the file — the block runs
-   * 9 to 53 and the pavement 2.4 m outside that.
-   *
-   * Six metres apart now, with the run shifted back towards the hall, so
-   * that the longest queue the simulation will form (five people, 0.9 m
-   * apart, running along the frontage) still stands on paving.
+   * `stand` is the customer's end, in the hall's own metres: 0.4 m out from
+   * its wall and looking along it at the keeper. Each has room behind it for
+   * its queue before the next stall's keeper, and the hall's door at 0 is clear.
    *
    * Who is behind each counter.
    *
@@ -155,7 +133,7 @@ export const MARKET_ROW_MARKET = {
       kind: 'dry-goods' as const,
       itemIds: ['instant-noodles', 'biscuit-tin'],
       priceMultiplier: 0.72,
-      stand: { x: -12, z: 7.3, facing: Math.PI },
+      stand: { x: -9.6, z: 5.55, facing: -Math.PI / 2 },
     },
     {
       id: 'stall-coffee',
@@ -164,7 +142,7 @@ export const MARKET_ROW_MARKET = {
       kind: 'street-food' as const,
       itemIds: ['good-coffee'],
       priceMultiplier: 0.84,
-      stand: { x: -6, z: 7.3, facing: Math.PI },
+      stand: { x: -4.2, z: 5.55, facing: -Math.PI / 2 },
     },
     {
       id: 'stall-house',
@@ -173,7 +151,7 @@ export const MARKET_ROW_MARKET = {
       kind: 'household' as const,
       itemIds: ['rubber-gloves', 'house-plant', 'hall-rug'],
       priceMultiplier: 0.78,
-      stand: { x: 0, z: 7.3, facing: Math.PI },
+      stand: { x: 3.6, z: 5.55, facing: -Math.PI / 2 },
     },
     {
       id: 'stall-secondhand',
@@ -182,7 +160,7 @@ export const MARKET_ROW_MARKET = {
       kind: 'secondhand' as const,
       itemIds: ['desk-lamp', 'tool-box', 'flat-cap'],
       priceMultiplier: 0.65,
-      stand: { x: 6, z: 7.3, facing: Math.PI },
+      stand: { x: 8.9, z: 5.55, facing: -Math.PI / 2 },
     },
   ],
 } as const;

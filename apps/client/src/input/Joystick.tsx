@@ -31,7 +31,7 @@ import { thumbLifted } from './lift.ts';
 import { inputSuspended, onFreed, onRest } from './lifecycle.ts';
 import { oursToMove } from './oursToMove.ts';
 import { clickForSecondThumb } from './secondThumb.ts';
-import { thumbOnStick } from './thumb.ts';
+import { heldToWalk } from './walking.ts';
 import { StickMachine, type PointerKind, type Spot } from './stick.ts';
 import styles from './joystick.module.css';
 
@@ -80,7 +80,7 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
   const publish = useCallback((): void => {
     const { x, z, run } = machine.vector;
     changed.current(x, z, run);
-    if (!trial) thumbOnStick(machine.held && !inputSuspended());
+    if (!trial) heldToWalk('stick', machine.held && !inputSuspended());
 
     const ground = zone.current;
     if (ground === null) return;

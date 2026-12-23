@@ -176,12 +176,12 @@ describe('a question that comes while his thumb is on the stick', () => {
     flat.run(60, () => flat.scene() !== null);
     const { useComedy } = await import('../state/comedy.ts');
     const { useComedyView } = await import('../comedy/useComedyView.ts');
-    const { useThumb } = await import('../input/thumb.ts');
+    const { useWalking } = await import('../input/walking.ts');
     const waiting = () => useComedy.getState().soloFlat?.desk.director.running ?? null;
     const run = waiting();
     if (run === null) throw new Error('nobody asked him anything');
     const thumb = (walking: boolean): void => {
-      useThumb.setState({ walking });
+      useWalking.setState({ walking });
     };
     return {
       flat,

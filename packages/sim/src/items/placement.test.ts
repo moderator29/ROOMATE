@@ -167,6 +167,15 @@ describe('a spot that will not do', () => {
     });
   });
 
+  it('lets a rug lie under a table and its chairs, and nothing else', () => {
+    const table = FLAT_3B.objects.find(({ id }) => id === 'coffee-table');
+    const cooker = FLAT_3B.objects.find(({ id }) => id === 'cooker');
+    if (table === undefined || cooker === undefined) throw new Error('the flat has lost one');
+    expect(canPlace(context(), snapPlacement(1, 'hall-rug', table.x - 0.5, 2.75)).ok).toBe(true);
+    expect(canPlace(context(), snapPlacement(1, 'footstool', table.x, 2.5)).ok).toBe(false);
+    expect(canPlace(context(), snapPlacement(1, 'hall-rug', cooker.x, 1)).ok).toBe(false);
+  });
+
   it('refuses a spot outside the flat altogether', () => {
     expect(canPlace(context(), snapPlacement(1, LAMP, -2, -2)).ok).toBe(false);
     expect(canPlace(context(), snapPlacement(1, LAMP, 40, 40)).ok).toBe(false);

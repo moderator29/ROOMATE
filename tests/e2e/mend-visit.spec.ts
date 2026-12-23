@@ -104,7 +104,7 @@ test('a visit to the Mend, from the desk to the door', async ({ page }) => {
     timeout: 240_000,
   });
 
-  /* The door holds while the bill is unpaid. The desk takes the exact bill. */
+  /* The bill is still open on coming back. The desk takes it exactly. */
   await open(page, 'the-mend');
   await page.getByTestId('mend-desk-prompt').click();
   await expect(page.getByTestId('mend-bill-total')).toHaveText(quoted);

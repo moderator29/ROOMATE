@@ -7,11 +7,11 @@
  * the jar the flat shares (`household.balance`). Lane 5 labels the two.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MEND, coins } from '@roomate/content';
-import { createNeeds, simMinute } from '@roomate/sim';
+import { MEND, MEND_COPY, coins } from '@roomate/content';
+import { createNeeds, openBill, simMinute } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
 import { useJar } from './jar.ts';
-import { useMend } from './mend.ts';
+import { parseMend, useMend } from './mend.ts';
 import { useProfile } from './profile.ts';
 
 const RUN_DOWN = createNeeds({ energy: 20, hygiene: 24, hunger: 50, social: 50, sanity: 50 });
@@ -61,5 +61,67 @@ describe('paying the Mend', () => {
     useProfile.setState({ coinsMinor: 0 });
     useGameStore.setState((s) => ({ household: { ...s.household, balance: coins(5000) } }));
     expect(useMend.getState().join('seen-now', NOON, RUN_DOWN).ok).toBe(false);
+  });
+});
+
+describe('a bill left open', () => {
+  /** Seen, treated and discharged: what he owes, and the minute it is. */
+  function treated(): { readonly over: number; readonly total: number } {
+    expect(useMend.getState().join('seen-now', NOON, RUN_DOWN).ok).toBe(true);
+    const called = useMend.getState().stay?.calledAt ?? 0;
+    expect(useMend.getState().lieDown(called).ok).toBe(true);
+    const over = called + MEND.treatment.minutes;
+    return { over, total: openBill(useMend.getState().stay, over) };
+  }
+  const clockAt = (minute: number): { day: number; minuteOfDay: number } => ({
+    day: Math.floor(minute / 1440) + 1,
+    minuteOfDay: minute % 1440,
+  });
+
+  it('goes out of the door with him, still owed, and says where it waits', () => {
+    const { over, total } = treated();
+    expect(total).toBeGreaterThan(0);
+    expect(useMend.getState().leave(over)).toEqual({ ok: true, line: MEND_COPY.billWaits });
+    expect(openBill(useMend.getState().stay, over + 5000)).toBe(total);
+    /* Out by the door twice changes nothing either. */
+    expect(useMend.getState().leave(over + 5000).ok).toBe(true);
+    expect(openBill(useMend.getState().stay, over + 5000)).toBe(total);
+  });
+
+  it('is still owed when Go took him out, which asks no door', () => {
+    const { over, total } = treated();
+    useMend.getState().tick(over);
+    expect(openBill(useMend.getState().stay, over + 3 * 1440)).toBe(total);
+    /* The flat's clock starts over after a reload, before the hour he lay down. */
+    useMend.getState().tick(600);
+    expect(openBill(useMend.getState().stay, 600)).toBe(total);
+  });
+
+  it('comes back from a save as it was, and an older save still reads', () => {
+    const { over, total } = treated();
+    useMend.getState().leave(over);
+    const { stay, rng } = useMend.getState();
+    const saved: unknown = JSON.parse(JSON.stringify({ stay, rng }));
+    expect(openBill(parseMend(saved).stay, 5)).toBe(total);
+    const older = { stay: { ...stay, treated: undefined }, rng };
+    expect(openBill(parseMend(JSON.parse(JSON.stringify(older))).stay, over)).toBe(total);
+  });
+
+  it('is paid once, never twice, and the flat covers what a short purse cannot', () => {
+    const { over, total } = treated();
+    useMend.getState().leave(over);
+    useProfile.setState({ coinsMinor: coins(20) });
+    const paid = useMend.getState().pay(over, clockAt(over));
+    expect(paid).toMatchObject({ ok: true, paidMinor: coins(20), coveredMinor: total - coins(20) });
+    expect(useProfile.getState().coinsMinor).toBe(0);
+    useProfile.setState({ coinsMinor: OWN });
+    expect(useMend.getState().pay(over, clockAt(over)).ok).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBe(OWN);
+    expect(openBill(useMend.getState().stay, over)).toBe(0);
+  });
+
+  it('holds him only in the bed, and the door says why', () => {
+    const { over } = treated();
+    expect(useMend.getState().leave(over - 1)).toEqual({ ok: false, line: MEND_COPY.inBedDoor });
   });
 });

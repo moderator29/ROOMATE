@@ -16,6 +16,7 @@ import {
   admit,
   bedLapsed,
   createRng,
+  dischargeStay,
   leaveMend,
   rebaseStay,
   settleStay,
@@ -44,6 +45,8 @@ const staySchema = z.object({
   medicineId: z.string().max(40).nullable(),
   bill: z.array(lineSchema).max(4),
   paid: z.boolean(),
+  /* Not in a save from before a bill could be carried out of the door. */
+  treated: z.boolean().default(false),
 });
 
 const savedSchema = z.object({
@@ -102,7 +105,7 @@ export interface MendStore {
   readonly pay: (nowMinute: number, at: WalletClock) => PaidAnswer | MendAnswer;
   /** The clock moved: a called player who never came loses the bed. */
   readonly tick: (nowMinute: number) => MendStay | null;
-  /** Walking out of the door. Says whether the door lets them. */
+  /** Walking out of the door. Says whether the door lets them; an open bill stays open. */
   readonly leave: (nowMinute: number) => MendAnswer;
   readonly reset: () => void;
 }
@@ -166,6 +169,8 @@ export const useMend = create<MendStore>((set, get) => {
       const moved = rebaseStay(held, nowMinute);
       if (moved !== null) keep({ stay: moved, rng: get().rng });
       const stay = moved ?? held;
+      const over = dischargeStay(stay, nowMinute);
+      if (over !== null) keep({ stay: over, rng: get().rng });
       const lapsed = bedLapsed(stay, nowMinute);
       if (lapsed === null) return null;
       keep({ stay: lapsed, rng: get().rng });
@@ -173,9 +178,14 @@ export const useMend = create<MendStore>((set, get) => {
     },
 
     leave: (nowMinute) => {
-      const way = leaveMend(get().stay, nowMinute);
-      if (way === 'bill-unpaid') return { ok: false, line: MEND_COPY.billFirst };
-      if (way === 'in-bed') return { ok: false, line: MEND_COPY.treating };
+      const stay = get().stay;
+      const way = leaveMend(stay, nowMinute);
+      if (way === 'bill-open') {
+        const over = stay === null ? null : dischargeStay(stay, nowMinute);
+        if (over !== null) keep({ stay: over, rng: get().rng });
+        return { ok: true, line: MEND_COPY.billWaits };
+      }
+      if (way === 'in-bed') return { ok: false, line: MEND_COPY.inBedDoor };
       if (way === 'gives-up-place') {
         keep({ stay: null, rng: get().rng });
         return { ok: true, line: MEND_COPY.leftList };

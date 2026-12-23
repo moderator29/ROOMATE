@@ -66,6 +66,12 @@ export interface MendStay {
   /** Every line of the bill, fixed when the desk took your name. */
   readonly bill: readonly MendBillLine[];
   readonly paid: boolean;
+  /**
+   * The treatment is over and the bill is open, for good: written once, so
+   * no clock starting over, reload or journey puts him back in the bed or
+   * takes the bill away. Only paying ends it.
+   */
+  readonly treated: boolean;
 }
 
 export type StayStage = 'waiting' | 'called' | 'treating' | 'discharged' | 'paid';
@@ -73,6 +79,7 @@ export type StayStage = 'waiting' | 'called' | 'treating' | 'discharged' | 'paid
 /** Where a stay is at, at a given sim minute. */
 export function stayStage(stay: MendStay, now: number): StayStage {
   if (stay.paid) return 'paid';
+  if (stay.treated) return 'discharged';
   if (stay.bedAt === null) return now < stay.calledAt ? 'waiting' : 'called';
   return now < stay.bedAt + MEND.treatment.minutes ? 'treating' : 'discharged';
 }
@@ -172,8 +179,8 @@ export type AdmitResult =
 /**
  * Ask the desk to take your name.
  *
- * Refused, in this order: a tier that does not exist; a stay already under
- * way and not yet paid; a raccoon healthy enough to be sent home (Health at
+ * Refused, in this order: a tier that does not exist; a bill still open from
+ * the last time; a stay already under way and not yet paid; a raccoon healthy enough to be sent home (Health at
  * or over `MEND.treatment.wellAbove`); a purse that cannot cover the quote.
  * The free list can never be refused for money.
  */
@@ -181,6 +188,7 @@ export function admit(input: AdmitInput): AdmitResult {
   const tier = careTier(input.tierId);
   if (tier === undefined) return { ok: false, reason: 'unknown-tier' };
   const now = simMinute(input.now);
+  if (openBill(input.current, now) > 0) return { ok: false, reason: 'bill-open' };
   if (input.current !== null && stayStage(input.current, now) !== 'paid') {
     return { ok: false, reason: 'already-in' };
   }
@@ -204,6 +212,7 @@ export function admit(input: AdmitInput): AdmitResult {
       medicineId: priced.medicineId,
       bill: priced.bill,
       paid: false,
+      treated: false,
     },
   };
 }
@@ -238,7 +247,7 @@ export function bedLapsed(stay: MendStay, now: number): MendStay | null {
  * Null when the clock did not go back and nothing needs moving.
  */
 export function rebaseStay(stay: MendStay, now: number): MendStay | null {
-  if (stay.paid || now >= stay.queuedAt) return null;
+  if (stay.paid || stay.treated || now >= stay.queuedAt) return null;
   const shift = now - stay.queuedAt;
   return {
     ...stay,
@@ -254,7 +263,7 @@ export function treatmentGain(
   fromMinute: number,
   toMinute: number,
 ): Partial<Record<NeedKey, number>> {
-  if (stay.bedAt === null) return {};
+  if (stay.bedAt === null || stay.treated) return {};
   const start = Math.max(fromMinute, stay.bedAt);
   const end = Math.min(toMinute, stay.bedAt + MEND.treatment.minutes);
   const minutes = end - start;
@@ -308,18 +317,34 @@ export function settleStay(stay: MendStay, now: number, purseMinor: number): Men
 }
 
 /**
+ * What he owes the Mend right now, in minor units: the stay's own bill from
+ * the moment he is discharged until he pays it at the desk, wherever he goes
+ * in between. Nothing is ever added to it. Zero is nothing owed.
+ */
+export function openBill(stay: MendStay | null, now: number): number {
+  if (stay === null || stayStage(stay, now) !== 'discharged') return 0;
+  return stayBillTotal(stay.bill);
+}
+
+/** The stay with its end written down, once; null when there is nothing to write. */
+export function dischargeStay(stay: MendStay, now: number): MendStay | null {
+  if (stay.treated || stayStage(stay, now) !== 'discharged') return null;
+  return { ...stay, treated: true };
+}
+
+/**
  * What walking out of the door does to a stay. Waiting or called, the place
- * is given up and nothing is owed. Discharged with the bill unpaid, the door
- * holds. In a bed, nobody walks anywhere.
+ * is given up and nothing is owed. Discharged with the bill open, he goes
+ * and the bill stays. In a bed, nobody walks anywhere.
  */
 export function leaveMend(
   stay: MendStay | null,
   now: number,
-): 'free' | 'gives-up-place' | 'bill-unpaid' | 'in-bed' {
+): 'free' | 'gives-up-place' | 'bill-open' | 'in-bed' {
   if (stay === null) return 'free';
   const stage = stayStage(stay, now);
   if (stage === 'paid') return 'free';
-  if (stage === 'discharged') return 'bill-unpaid';
+  if (stage === 'discharged') return openBill(stay, now) > 0 ? 'bill-open' : 'free';
   if (stage === 'treating') return 'in-bed';
   return 'gives-up-place';
 }

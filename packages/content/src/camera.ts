@@ -769,6 +769,18 @@ export const CAMERA_INDOOR = {
   fadeEaseMs: 260,
 } as const;
 
+/** The lens in a hall whose walls do not fade (`scene/camera/insideHall.ts`), metres. */
+export const CAMERA_HALL = {
+  /** How far off a wall it stands: clear of a door's frame and of what stands along the wall. */
+  wallMetres: 1,
+  /** He may stand nearer one than that, and then so may the lens, to this. */
+  leastMetres: 0.35,
+  /** As high as it climbs when a wall keeps it near him. */
+  topMetres: 4.4,
+  /** Nearer over his head than this it looks past him, into the hall. */
+  overheadMetres: 1.8,
+} as const;
+
 /**
  * Drag to orbit (VISUAL-REBOOT §2.1). One finger, or the mouse, dragged
  * across the world turns the camera round him. Pinch still zooms.

@@ -571,7 +571,7 @@ const NO_TAXIS: FilmShot = {
   id: 'no-taxis',
   stage: 'play',
   page: 'index.html',
-  query: `debug=1&season=winter&at=place:${GLASSHOUSE}&hour=4.05#play`,
+  query: `debug=1&season=winter&at=place:${GLASSHOUSE}&hour=3.8#play`,
   seconds: 9.5,
   across: 390,
   player: { id: 'gymbro', coins: 17, name: 'Gym Bro' },

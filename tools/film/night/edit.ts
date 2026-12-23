@@ -131,7 +131,7 @@ export const EDIT: FilmEdit = {
     },
     {
       shot: 'bag-has-a-chair',
-      titles: [{ t: 0.2, until: 1.9, kind: 'place', text: '00:47', under: 'Fern Close' }],
+      titles: [{ t: 0.2, until: 1.9, kind: 'place', text: '00:58', under: 'Fern Close' }],
       sounds: [bed('tone-room', -15), noise(0.1, 'boss-laugh', -6), noise(3.6, 'gymbro-oof', -9)],
     },
     { shot: 'afters', sounds: [bed('tone-room', -15), noise(0.2, 'boss-laugh', -7)] },
@@ -140,7 +140,6 @@ export const EDIT: FilmEdit = {
       from: 6.4,
       to: 9,
       phoneOver: { shot: 'afters', at: 4.6 },
-      titles: [{ t: 0.1, until: 2.2, kind: 'place', text: '04:03', under: 'Fern Close' }],
       sounds: [bed('tone-room', -18), at(2.2, 'tap-on', -10)],
     },
     {

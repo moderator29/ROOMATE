@@ -75,6 +75,7 @@ import {
   type OutdoorWays,
   type StreetHeading,
 } from './camera/streetHeading.ts';
+import { drawnYaw } from './camera/drawnYaw.ts';
 import { holdLens, newLeash } from './camera/streetLeash.ts';
 import { newAside, offPosts, outOfWalls, stepAside } from './camera/streetThings.ts';
 import { useDriving } from '../state/driving.ts';
@@ -1100,6 +1101,11 @@ export function CameraRig({
       held.set(at.x, at.y, at.z);
       camera.lookAt(held.lerpVectors(look.current, held, lowShare));
     } else camera.lookAt(look.current);
+    /* The stick is read against the picture as it is drawn, wherever the lens is on its way to. */
+    const seenFrom =
+      shot === null && (goesRound || follows)
+        ? drawnYaw(camera, easedYaw.current, held)
+        : easedYaw.current;
     if (!manual && 'isPerspectiveCamera' in camera) {
       ride.finish(
         camera,
@@ -1124,8 +1130,8 @@ export function CameraRig({
     cameraView.distance = framed;
     cameraView.x = look.current.x;
     cameraView.z = look.current.z;
-    cameraView.yaw = easedYaw.current;
-    perfStats.cameraYaw = easedYaw.current;
+    cameraView.yaw = seenFrom;
+    perfStats.cameraYaw = seenFrom;
     perfStats.cameraDistance = framed;
     perfStats.cameraLevel = cameraView.level;
     /* The proof that a room shot is the room: how much of the frame it fills. */

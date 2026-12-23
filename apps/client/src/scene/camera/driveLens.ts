@@ -17,7 +17,7 @@ import {
 } from '@roomate/content';
 import { seatHeight } from '@roomate/sim';
 import { useProfile } from '../../state/profile.ts';
-import type { DriveStage } from '../../state/driving.ts';
+import { useDriving, type DriveStage } from '../../state/driving.ts';
 import type { DrawnVehicle } from '../../world/vehicle/drawn.ts';
 
 const RAD = Math.PI / 180;
@@ -52,6 +52,13 @@ export function insideTheCar(): boolean {
 
 export function driveViewNow(): DriveView {
   return useProfile.getState().settings.driveView;
+}
+
+/** Whether he is driving with the driver's-seat view on, for the glass. */
+export function useDriverView(): boolean {
+  const riding = useDriving((s) => s.riding);
+  const seat = useProfile((s) => s.settings.driveView === 'seat');
+  return seat && riding !== null && hasDriverSeat(riding.kindId);
 }
 
 export function toggleDriveView(): void {

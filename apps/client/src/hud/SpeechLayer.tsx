@@ -33,6 +33,7 @@ import { readPlacement } from '../overlay/placements.ts';
 import { settleBubbles, type BodyBox } from '../overlay/bubbleLayout.ts';
 import { topBands } from '../overlay/topBands.ts';
 import { playerBody } from '../scene/cameraView.ts';
+import { insideTheCar, useDriverView } from '../scene/camera/driveLens.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { isSelf } from '../comedy/names.ts';
@@ -87,6 +88,13 @@ const FIT_MS = 180;
 /** A line on screen: the flat's own, or a comedy bit's with its own hold. */
 type Line = Bubble & { readonly holdMs?: number };
 
+/** A bubble on its anchor, and whether the player said it. */
+interface SaidHere {
+  readonly element: HTMLDivElement;
+  readonly bornAt: number;
+  readonly own: boolean;
+}
+
 /** A bubble whose speaker is in shot, and where its centre stands across the screen. */
 interface Shown {
   readonly id: number;
@@ -139,7 +147,7 @@ export function SpeechLayer(): React.JSX.Element | null {
    * without that the bubble would flap between the two places.
    */
   const [adrift, setAdrift] = useState<readonly number[]>([]);
-  const anchors = useRef(new Map<number, { element: HTMLDivElement; bornAt: number }>());
+  const anchors = useRef(new Map<number, SaidHere>());
 
   /*
    * Two clocks on purpose. Where a bubble sits is written every frame, like
@@ -175,7 +183,13 @@ export function SpeechLayer(): React.JSX.Element | null {
       };
       const out: number[] = [];
       const shown: Shown[] = [];
-      for (const [id, { element, bornAt }] of anchors.current) {
+      for (const [id, { element, bornAt, own }] of anchors.current) {
+        /* Behind his own eyes at the wheel there is no head to talk over, only the road. */
+        if (own && insideTheCar()) {
+          element.style.setProperty('--off', '1');
+          out.push(id);
+          continue;
+        }
         const seen = fitAnchor(element, width, height, inset);
         if (!seen) {
           /*
@@ -216,7 +230,11 @@ export function SpeechLayer(): React.JSX.Element | null {
         clearAnchor(key);
         return;
       }
-      anchors.current.set(bubble.id, { element, bornAt: bubble.bornAt });
+      anchors.current.set(bubble.id, {
+        element,
+        bornAt: bubble.bornAt,
+        own: isPlayer(bubble),
+      });
       setAnchor(key, element, () => {
         if (isPlayer(bubble)) return [playerBody.x, BUBBLE_HEIGHT, playerBody.z];
         const agent = useGameStore.getState().agents.find((a) => a.id === bubble.actorId);
@@ -225,6 +243,8 @@ export function SpeechLayer(): React.JSX.Element | null {
     },
     [],
   );
+
+  const atTheWheel = useDriverView();
 
   if (bubbles.length === 0) return null;
 
@@ -237,7 +257,11 @@ export function SpeechLayer(): React.JSX.Element | null {
   return (
     <>
       {mine.length === 0 ? null : (
-        <div className={styles.selfBubbles} data-testid="speech-layer">
+        <div
+          className={styles.selfBubbles}
+          data-wheel={atTheWheel ? '' : undefined}
+          data-testid="speech-layer"
+        >
           {mine.map((bubble) => (
             <span
               key={bubble.id}

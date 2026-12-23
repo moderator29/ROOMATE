@@ -2805,3 +2805,9 @@
     visibility var(--motion-smooth),
     translate var(--motion-smooth) var(--ease-smooth);
 }
+
+/* Driving from the seat, his own line is read off the sky: the road, the wheel and the pedals stay clear. */
+.hud .selfBubbles[data-wheel] {
+  top: calc(var(--safe-top) + 68px);
+  bottom: auto;
+}

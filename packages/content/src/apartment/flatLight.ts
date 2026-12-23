@@ -6,6 +6,7 @@
  */
 
 import type { HomeLight, RoomLamp } from '../interior/shell.js';
+import { STREET_GLOW } from '../render/citySky.js';
 
 /** Lamps in a room at once. The number is compiled into every shader, so it is one for the whole flat. */
 export const FLAT_LAMPS_DRAWN = 3;
@@ -36,8 +37,9 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('kitchen', 'over-island', [9.3, UNDER_CEILING, 3], 5, 5, WARM, 1.2),
   lamp('kitchen', 'next-door', [7, 1.62, 3.2], 6, 5.5),
 
-  lamp('hall', 'near-door', [1.25, UNDER_CEILING, 1.6], 5, 5),
-  lamp('hall', 'far', [1.25, UNDER_CEILING, 3.8], 4, 4.5, WARM, 1),
+  /* The colour the street has at night: he does not change it on the step. */
+  lamp('hall', 'near-door', [1.25, UNDER_CEILING, 3.7], 5, 5, STREET_GLOW.colour, 0.6),
+  lamp('hall', 'far', [1.25, UNDER_CEILING, 1.6], 4, 4.5, WARM, 1),
   lamp('hall', 'next-door', [2.95, 1.42, 1.2], 5, 5, SHADE),
 
   lamp('corridor', 'west', [3, UNDER_CEILING, 5.65], 3.2, 4.4, WARM, 0.8),

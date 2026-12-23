@@ -592,7 +592,7 @@ export function floorLamp(o: InteriorObjectDef): Part[] {
   return [
     cylinder(C.metal, [0, 0.012, 0], [r * 0.7, r * 0.75, 0.024]),
     cylinder(C.metal, [0, (h - shade) / 2, 0], [0.012, 0.012, h - shade]),
-    cylinder(C.curtain, [0, h - shade / 2, 0], [r, r, shade], { surface: 'glow', opacity: 0.92 }),
+    cylinder(PROPS.glowWarm, [0, h - shade / 2, 0], [r, r, shade], { surface: 'glow' }),
     disc(C.bulb, [0, h - shade + 0.004, 0], r * 0.85, { surface: 'glow', turn: [Math.PI, 0, 0] }),
     ...lightPool(C.bulb, [0, 0.013, 0], 1.3),
   ];

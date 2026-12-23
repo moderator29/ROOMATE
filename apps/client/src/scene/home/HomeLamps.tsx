@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Object3D, type DirectionalLight, type PointLight } from 'three';
 import {
+  eveningShare,
   homeLightAt,
   lampAt,
   ROOM_LAMPS_DRAWN,
@@ -22,6 +23,7 @@ import {
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useStillShadows } from '../../render/useStillShadows.ts';
 import { setWallLight } from '../lighting/placeLight.ts';
+import { setShadesLit } from '../props/litShades.ts';
 import { setPoolsPainted } from '../props/materials.ts';
 
 /** Metres the key's shadow is drawn either side of the room's middle. */
@@ -53,6 +55,7 @@ export function HomeLamps({
       scene.environmentIntensity = before;
     };
   }, [scene]);
+  useEffect(() => setShadesLit(eveningShare(hour)), [hour]);
   const { homeShadowMapSize } = useGraphicsTier().settings;
   const { key, reflection, onBodies } = homeLightAt(shell, hour);
   useEffect(() => {

@@ -343,6 +343,8 @@ export function StillStage(): React.JSX.Element {
     if (spec.alone !== true) return;
     /* The player and the neighbours load when they like, so this looks each frame. */
     scene.traverseVisible((node) => {
+      /* A street's crowd goes whole: its far copies and the shade under its feet are no skinned bodies. */
+      if (node.name === 'crowd') node.visible = false;
       if (!(node instanceof SkinnedMesh)) return;
       for (let up: Object3D | null = node; up !== null; up = up.parent)
         if (up === cast.current) return;

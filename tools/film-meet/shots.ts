@@ -325,6 +325,25 @@ const USED: Readonly<Record<string, number>> = {
 };
 /** The laundry begins at the squat; the sock before it is not in the cut. */
 const SQUAT = 3.05;
+/** Faces up a little by day; the thief's kitchen down to three in the morning. */
+const DAY = { curve: '0/0 0.22/0.27 0.55/0.63 1/1', saturation: 1.08 } as const;
+const NIGHT = { curve: '0/0 0.25/0.2 0.6/0.5 1/0.94', saturation: 0.96 } as const;
+const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
+  hide: DAY,
+  post: DAY,
+  billpayer: DAY,
+  bosslady: DAY,
+  alarm: DAY,
+  bathroom: DAY,
+  queue: DAY,
+  laundry: DAY,
+  thief: NIGHT,
+};
+function graded(shot: FilmShot): FilmShot {
+  const grade = GRADES[shot.id];
+  return grade === undefined ? shot : { ...shot, grade };
+}
+
 function used(shot: FilmShot): FilmShot {
   const seconds = USED[shot.id];
   if (seconds !== undefined) return { ...shot, seconds };
@@ -350,4 +369,6 @@ export const SHOTS: readonly FilmShot[] = [
   ...CITY,
   ...PLACES,
   ...STREETS,
-].map(used);
+]
+  .map(used)
+  .map(graded);

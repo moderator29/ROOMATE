@@ -1449,7 +1449,7 @@ def short_lease_glasswharf():
     mustard, white = mat("mustard", "#e9ab22", 0.42, coat=0.3), mat("white", "#f4f1e8", 0.5)
     chrome = mat("chrome", "#dfe4e8", 0.12, 1)
     orange = mat("orange", "#d9662b", 0.35, coat=0.5)
-    glass = pane(shine=0.04)
+    glass = pane(shine=0.0)  # any shine comes out as grain over the car at few samples
     concrete = mat("concrete", "#a9a6a2", tex="microcement", tile=3.2, bump=0.1)
     paint = mat("paint", "#f4efe2", 0.7)
 
@@ -1538,7 +1538,7 @@ def short_lease_glasswharf():
     glow((4.4, 0.9, 3.2), (4.4, 1.6, 0.5), 3.0, 200, "#fff0d6", 0.5)
     for k in range(5):
         box((0, 1.0 + k * 0.85, 0.002), (2.4, 0.4, 0.006), paint, 0)
-    car("ace11", (0, 3.6, 0), -20, mat("slate paint", "#3f7488", 0.22, 0.3, coat=1))
+    car("sigil07", (0, 3.6, 0), -20, mat("slate paint", "#3f7488", 0.22, 0.3, coat=1))
     car("compact07", (4.9, 5.2, 0), -35)
     lathe([(0, 0.08), (1.9, 0.08), (1.95, 0.0)], (4.4, 1.9, 0), white, 64)
     for k in range(4):

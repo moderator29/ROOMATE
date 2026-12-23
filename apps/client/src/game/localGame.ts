@@ -220,6 +220,7 @@ import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
 import { lensStands } from '../scene/cameraView.ts';
+import { NO_STRANGERS, strangersNow } from './strangers.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
 import { readLine, unread } from './readBack.ts';
 import { TOUR_START, stepTour, tourHolds, type Tour } from './tour.ts';
@@ -665,6 +666,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   let viewKept = true;
   /* Who is stepping out of the line to him in ordinary play. */
   let leaving = NOBODY_LEAVING;
+  let strangers = NO_STRANGERS;
 
   const roommates = startingRoommates(options.playerId, cast);
   /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
@@ -1172,7 +1174,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       within: offered(GO_TO.offerMetres)
         .filter((item) => !reachable.some((near) => near.objectId === item.objectId))
         .slice(0, GO_TO.offerMax),
-      greetable: greetablesInRange(state.agents.agents, { x: state.x, z: state.z }, state.met),
+      greetable: offeredHello(performance.now()),
       action: state.action
         ? {
             objectId: state.action.effects.objectId,
@@ -1455,6 +1457,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.steer = step.intent;
     note('approach', nowMs);
     push();
+  }
+
+  /** Who he may say hello to, as the key and its press both see it. */
+  function offeredHello(nowMs: number): readonly CharacterId[] {
+    const inReach = greetablesInRange(state.agents.agents, here(), state.met);
+    strangers = strangersNow(strangers, inReach, state.met, nowMs);
+    return strangers.offered;
   }
 
   /** Beside him: a stranger gets his hello, and anybody else gets the chips. */
@@ -2446,12 +2455,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
     },
     greet: (characterId: CharacterId) => {
-      // Reach is checked here, not trusted from the button: the roommate is
-      // walking, so he can leave while the prompt is still on screen.
-      const here = { x: state.x, z: state.z };
-      const inReach = greetablesInRange(state.agents.agents, here, state.met);
+      // Reach is checked here, not trusted from the button, by the rule the
+      // button is drawn by: he is held for a beat after he has walked by.
       const nowMs = performance.now();
-      if (!inReach.includes(characterId)) {
+      if (!offeredHello(nowMs).includes(characterId)) {
         // He walked out of reach between the button being drawn and the
         // thumb landing on it. Say so: a button that does nothing at all
         // reads as broken, which is worse than missing him.

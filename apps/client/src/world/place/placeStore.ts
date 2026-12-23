@@ -16,18 +16,20 @@
 import { create } from 'zustand';
 import {
   FLAT_START,
+  interiorAt,
   HOME_UNIT,
   MARKET_ROW,
   portalById,
   type PortalDef,
   type ThresholdRide,
 } from '@roomate/content';
+import { buildObstacles } from '@roomate/sim';
 import { generateDistrict, type Landing } from '@roomate/world';
 import { beginWorld } from '../../perf/worldLoad.ts';
 import { placeId } from '@roomate/world';
 import { sentBackTo } from '../../platform/comeBack.ts';
 import { WORLD, landingFor } from './arrive.ts';
-import { standingSince } from './standing.ts';
+import { onFreeFloor, standingSince } from './standing.ts';
 import { standingAt } from '../venue/stands.ts';
 
 export interface Crossing {
@@ -126,11 +128,15 @@ function asked(): { readonly place: string; readonly landing: Landing } | null {
   return { ...stood, landing: { x, z, facing: (turn * Math.PI) / 180 } };
 }
 
-/* A place this build does not have is no place to stand: he starts at home. */
+/* A place this build does not have is no place to stand: he starts at home. And what was floor may be a counter by now. */
 function kept(): { readonly place: string; readonly landing: Landing } | null {
   const spot = sentBackTo();
   if (spot === null) return null;
-  return WORLD.nodes.has(placeId(...spot.place.split('/'))) ? spot : null;
+  if (!WORLD.nodes.has(placeId(...spot.place.split('/')))) return null;
+  const interior = interiorAt(spot.place);
+  if (interior === null) return spot;
+  const landing = onFreeFloor(spot.landing, buildObstacles(interior));
+  return landing === null ? null : { ...spot, landing };
 }
 
 const OPENED = asked() ?? kept();

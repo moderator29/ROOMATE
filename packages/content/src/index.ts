@@ -104,6 +104,8 @@ export * from './city/square.js';
 export * from './city/social-venue.js';
 export * from './city/hospital.js';
 export * from './city/people.js';
+export { MARKET_HALL_INTERIOR } from './city/marketHall.js';
+export { BEHIND_COUNTERS, MARKET_STALLS } from './city/marketHallDressing.js';
 export * from './city/marketHallPeople.js';
 export * from './city/roomDress.js';
 export * from './city/roomLife.js';

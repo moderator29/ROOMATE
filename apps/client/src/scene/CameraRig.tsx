@@ -38,6 +38,7 @@ import {
   CAMERA_INDOOR,
   CAMERA_ORBIT,
   CAMERA_READABILITY,
+  CAMERA_SPEAKER,
   CAMERA_STREET,
   CAMERA_VIEWS,
   CAMERA_ZOOM,
@@ -64,6 +65,7 @@ import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival, takesFirstLook } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { RideStage } from './camera/rideLens.ts';
+import { NO_TURN, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
 import {
   arriveHeading,
   followRide,
@@ -106,6 +108,7 @@ import {
   playerFacing,
   setCameraLevel,
   topReachableIndex,
+  lensStands,
 } from './cameraView.ts';
 import {
   ceilingAt,
@@ -514,6 +517,14 @@ export function CameraRig({
   /** The first look on arrival, and whether the player has been able to see it yet. */
   const arrival = useRef<ArrivalClock | null>(null);
   const arrivalSeen = useRef(false);
+  /** Who is speaking, and how far the lens has turned and stepped back for them. */
+  const speaker = useRef<SpeakerWatch>({ shot: NO_TURN, id: null, quietMs: 0 });
+  const speakerYaw = useRef<Turning>({ at: 0, speed: 0 });
+  const speakerArm = useRef<Turning>({ at: 1, speed: 0 });
+  /** And how far the aim has moved towards them, in metres. */
+  const speakerAim = useRef({ x: { at: 0, speed: 0 }, z: { at: 0, speed: 0 } });
+  /** The arm with nobody speaking, and the longest the ceiling allows, along the floor. */
+  const speakerReach = useRef({ arm: 1, longest: 1 });
   /** The body's write count last frame, and the point watched this frame (reused). */
   const bodyStamp = useRef(playerBody.stamp);
   const watched = useMemo<[number, number, number]>(
@@ -772,16 +783,17 @@ export function CameraRig({
        * high view on the way up to the map.
        */
       if (lowShare > 0) {
-        const wantedArm =
+        const restArm =
           armAt(easedPosition.current, ladderIndexOf('room'), low) * easedPush.current;
+        const wantedArm = restArm * speakerArm.current.at;
         /* Held under the ceiling and by nothing else: the lens may stand outside (`indoorArm.ts`). */
         /* Under this room's own ceiling: a taller room lets the arm run, a lower one holds it. */
-        const arm = indoorArm(
-          wantedArm,
-          ceilingAt(rooms, t[0], t[2], ceilingY),
-          pitch,
-          low.aimHeight,
-        );
+        const ceiling = ceilingAt(rooms, t[0], t[2], ceilingY);
+        const arm = indoorArm(wantedArm, ceiling, pitch, low.aimHeight);
+        const along = Math.cos((pitch * Math.PI) / 180);
+        speakerReach.current.arm = indoorArm(restArm, ceiling, pitch, low.aimHeight) * along;
+        speakerReach.current.longest =
+          indoorArm(Number.POSITIVE_INFINITY, ceiling, pitch, low.aimHeight) * along;
         if (easedArm.current === null || reducedMotion) easedArm.current = arm;
         perfStats.cameraArm = arm;
         perfStats.cameraArmWanted = wantedArm;
@@ -845,9 +857,9 @@ export function CameraRig({
       const bearing = (easedYaw.current * Math.PI) / 180;
       const aside = sideShift * (stickSide === 'right' ? -1 : 1) + lead.current.at;
       wantedPoint.current.set(
-        t[0] + Math.cos(bearing) * aside,
+        t[0] + Math.cos(bearing) * aside + speakerAim.current.x.at,
         t[1] + aimLift,
-        t[2] - Math.sin(bearing) * aside,
+        t[2] - Math.sin(bearing) * aside + speakerAim.current.z.at,
       );
     } else wantedPoint.current.set(shot.at.x, shot.at.y, shot.at.z);
     const room =
@@ -987,6 +999,26 @@ export function CameraRig({
         wantedYaw += first.turn * left;
         perfStats.arrivalLook = left;
       }
+      if (indoors && lowShare > 0) {
+        const wanted = watchSpeaker(
+          speaker.current,
+          {
+            yaw: wantedYaw,
+            from: CAMERA.yaw - CAMERA_ORBIT.indoorRange,
+            to: CAMERA.yaw + CAMERA_ORBIT.indoorRange,
+            ...speakerReach.current,
+            halfView: (Math.atan(Math.tan((fov * Math.PI) / 360) * aspect) * 180) / Math.PI,
+          },
+          { x: t[0], z: t[2] },
+          delta * 1000,
+        );
+        const settle = reducedMotion ? 1 : CAMERA_SPEAKER.settleMs;
+        easeTo(speakerYaw.current, wanted.turn, settle, delta);
+        easeTo(speakerArm.current, wanted.arm, settle, delta);
+        easeTo(speakerAim.current.x, (speaking.x - t[0]) * wanted.aim, settle, delta);
+        easeTo(speakerAim.current.z, (speaking.z - t[2]) * wanted.aim, settle, delta);
+        wantedYaw += speakerYaw.current.at;
+      }
       pitch = Math.min(Math.max(pitch + turned.tilt, 4), 88);
     }
     if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;
@@ -1084,6 +1116,9 @@ export function CameraRig({
     const fadeEase = 1 - Math.exp((-delta * 1000) / CAMERA_INDOOR.fadeEaseMs);
     wallFadeUniforms.uFadeStrength.value +=
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
+    lensStands.x = camera.position.x;
+    lensStands.z = camera.position.z;
+    lensStands.live = indoors;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
     /* Furniture in the way, and what hangs on a faded wall, in the same pass. */

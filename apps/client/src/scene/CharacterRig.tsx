@@ -8,7 +8,7 @@
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
@@ -85,6 +85,7 @@ import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnviro
 import { CharacterSunburn } from './lighting/characterEnv.ts';
 import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { speaking } from './camera/speakerTurn.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
@@ -111,7 +112,7 @@ import {
   isAuthoredClip,
   type MoodPosture,
 } from '@roomate/content';
-import { authoredClips } from './clips/authorClips.ts';
+import { authoredClips, workOutAhead } from './clips/authorClips.ts';
 import { onTheMark } from './clips/onTheMark.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
@@ -121,6 +122,7 @@ import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
+import { bodyReady } from './bodyReady.ts';
 import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
@@ -143,7 +145,7 @@ import { softDisc } from './softDisc.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
-import { findArms, gripPaws } from './pawGrip.ts';
+import { findArms, gripPaws, type Arm } from './pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from './seatedPaws.ts';
 import { createSpots, leaveSeat, pressSeat } from './seatDent.ts';
 import { createStand, stepStand, useGround } from './walk/ground.ts';
@@ -256,6 +258,8 @@ function GlbRig({
   const camera = useThree((state) => state.camera);
   const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
+  /* His skin is got ready between frames, not on the one he comes in on. */
+  use(bodyReady(gltf.scene));
   const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
@@ -270,6 +274,9 @@ function GlbRig({
     ],
     [characterId, gltf.animations, gltf.scene],
   );
+  useEffect(() => {
+    if (player) workOutAhead(clips);
+  }, [player, clips]);
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
   /** The clip he stands at rest in, his own (`clips/standing.ts`). */
@@ -529,7 +536,8 @@ function GlbRig({
      */
     const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
     const playCamera = playCameraLive();
-    const wantedSolid = solidity(!player && !framed && !inBed, playCamera, fromCamera, () =>
+    const mayGo = !player && !framed && !inBed && speaking.framed !== characterId;
+    const wantedSolid = solidity(mayGo, playCamera, fromCamera, () =>
       occlusionFade(camera.position, nearPoint, focus, solid.current < 0.5),
     );
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
@@ -540,6 +548,7 @@ function GlbRig({
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
+      if (!player) perfStats.others[characterId] = { x: nearPoint.x, z: nearPoint.z };
     }
 
     /* On the first frame his clip has posed, and again if he grows up (`firstPlaced.ts`). */
@@ -1452,6 +1461,17 @@ const spotAt = new Vector3();
 const spotTo = new Vector3();
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
 
+const ARMS = new WeakMap<object, readonly Arm[]>();
+
+/** The arms of the body `bones` were found on, looked for once a body. */
+function armsOf(bones: object, him: Object3D): readonly Arm[] {
+  const known = ARMS.get(bones);
+  if (known !== undefined) return known;
+  const found = findArms((name) => him.getObjectByName(name.replace(':', '')));
+  ARMS.set(bones, found);
+  return found;
+}
+
 /** Where in the world his paws go round what he carries, written into `out`; null with his arms empty. */
 function pawsRound(
   load: Load | undefined,
@@ -2103,6 +2123,7 @@ export function CharacterRig({
           if (bones !== null && room !== null && moment.legsUp > 0) {
             g.updateMatrixWorld(true);
             const top = room.localToWorld(footGoal.set(0, plan.mattressY - REST.bed.sinkM, 0)).y;
+            const bare = seat.covered === true ? null : REST.bed.bare;
             for (let i = 0; i < 2; i += 1) {
               const thigh = bones.thighs[i];
               const knee = bones.knees[i];
@@ -2113,11 +2134,26 @@ export function CharacterRig({
                 knee,
                 ankle,
                 top,
-                REST.bed.kneeM * scale[1],
-                REST.bed.footM * scale[1],
+                (bare ?? REST.bed).kneeM * scale[1],
+                (bare ?? REST.bed).footM * scale[1],
                 moment.legsUp,
                 legsWere.current,
               );
+            }
+            /* And his arms: the one under him went into the front of the cushion. */
+            if (bare !== null && tipper !== null) {
+              for (const { upper, fore, hand } of armsOf(bones, tipper)) {
+                restLegOn(
+                  upper,
+                  fore,
+                  hand,
+                  top,
+                  bare.elbowM * scale[1],
+                  bare.wristM * scale[1],
+                  moment.legsUp,
+                  legsWere.current,
+                );
+              }
             }
           }
         }

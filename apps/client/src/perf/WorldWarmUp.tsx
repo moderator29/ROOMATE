@@ -41,6 +41,7 @@ import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { lastTouches } from '../render/lastTouches.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesUnder } from './sendTextures.ts';
+import { isBuilt } from './isBuilt.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
 import {
   beginWorld,
@@ -93,15 +94,6 @@ function listen(): void {
   };
 }
 listen();
-
-/** three's own program has this and its types do not say so: built, asked without stalling. */
-interface Buildable {
-  readonly isReady?: () => boolean;
-}
-
-function isBuilt(program: object): boolean {
-  return (program as Buildable).isReady?.() ?? true;
-}
 
 function hasSomething(scene: Object3D): boolean {
   let found = false;

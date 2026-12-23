@@ -297,6 +297,21 @@ function facesNow(bone: Object3D, ahead: Vector3, out: Vector3): boolean {
   return true;
 }
 
+/** Out along a chest, towards the neck: every joint in the cast points at its child. */
+const ALONG = new Vector3(0, 1, 0);
+
+/**
+ * How far over he is, 0 upright to 1 lying down. A look is a turn about the
+ * upright, which lying down is no turn of the neck but a roll of the whole
+ * head over the cushion.
+ */
+function lyingDown(rig: LifeRig): number {
+  if (rig.chest === undefined) return 0;
+  const { from, to } = LOOK_AT.lying;
+  axisUp.copy(ALONG).applyQuaternion(rig.chest.getWorldQuaternion(headTurn));
+  return 1 - MathUtils.smoothstep(axisUp.y, to, from);
+}
+
 /** Takes this share of whatever turn his head has now back towards the way his body faces. */
 function faceForward(rig: LifeRig, share: number): void {
   if (share < 1e-3 || rig.head === undefined || rig.faceAhead === null) return;
@@ -478,7 +493,8 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
   }
   /* Told where to look, he looks there: the clip's own turn of the head is given back first. */
-  const aimed = target !== null && input.headActs !== true ? 1 - (input.sipping ?? 0) : 0;
+  const up = 1 - lyingDown(rig);
+  const aimed = target !== null && input.headActs !== true ? (1 - (input.sipping ?? 0)) * up : 0;
   state.aimed = MathUtils.damp(state.aimed, aimed, LOOK_AT.rate, input.delta);
   faceForward(rig, state.aimed);
   /* Eyes, then the head, then whatever is left over from the shoulders. */
@@ -490,7 +506,9 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const rate = target === null ? life.look.rate : LOOK_AT.rate;
   state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
   state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);
-  const free = 1 - (input.sipping ?? 0) * (1 - LOOK_AT.sippingShare);
+  const free =
+    (1 - (input.sipping ?? 0) * (1 - LOOK_AT.sippingShare)) *
+    MathUtils.lerp(LOOK_AT.lying.share, 1, up);
   if (target === null) {
     const looking = (0.3 + 0.7 * still) * rig.lookScale * free;
     turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);

@@ -1,0 +1,46 @@
+import { expect, it } from 'vitest';
+import { SkinnedMesh, type Object3D } from 'three';
+import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { bodyReady } from './bodyReady.ts';
+import { loadFile } from './clips/posedBody.testkit.ts';
+import { jointPaws } from './handheld/pawJoints.ts';
+import { mendWeights } from './tailWeights.ts';
+
+/** The Boss, whose feet are parted (which gives him new points), and one whose are not. */
+const BODIES = ['/assets/raccoon/boss.glb', '/assets/raccoon/nurse.glb'];
+
+/** Everything about a mounted raccoon's skin that any of this changes. */
+function worn(model: Object3D): unknown[] {
+  const own = cloneSkeleton(model);
+  mendWeights(own);
+  jointPaws(own);
+  const out: unknown[] = [];
+  own.traverse((node) => {
+    if (!(node instanceof SkinnedMesh)) return;
+    const { geometry, skeleton } = node as SkinnedMesh;
+    out.push(
+      ...['position', 'skinIndex', 'skinWeight'].map((name) =>
+        Array.from(geometry.getAttribute(name).array),
+      ),
+      Array.from(geometry.getIndex()?.array ?? []),
+      skeleton.bones.map((bone) => [bone.name, ...bone.position.toArray()]),
+    );
+  });
+  return out;
+}
+
+it.each(BODIES)('gives %s the skin he would have had all at once', async (url) => {
+  const [slowly, atOnce] = await Promise.all([loadFile(url), loadFile(url)]);
+  await bodyReady(slowly.scene);
+  expect(worn(slowly.scene)).toEqual(worn(atOnce.scene));
+});
+
+it('is finished on the spot for somebody who cannot wait', async () => {
+  const url = BODIES[0] ?? '';
+  const [asked, atOnce] = await Promise.all([loadFile(url), loadFile(url)]);
+  const ready = bodyReady(asked.scene);
+  const early = worn(asked.scene);
+  expect(early).toEqual(worn(atOnce.scene));
+  await ready;
+  expect(worn(asked.scene)).toEqual(early);
+});

@@ -46,9 +46,13 @@ function isIndoors(place: string): boolean {
 export function doorsOut(interior: InteriorDef, bounds: PlanBounds): readonly DoorOut[] {
   return interior.objects.flatMap((object): DoorOut[] => {
     if (object.kind !== 'door') return [];
+    /* By its id: a set with a thing taken out of it is still that home. */
     const leads = PORTALS.some(
       ({ objectId, from, to }) =>
-        objectId === object.id && to !== null && interiorAt(from) === interior && isIndoors(to),
+        objectId === object.id &&
+        to !== null &&
+        interiorAt(from)?.id === interior.id &&
+        isIndoors(to),
     );
     if (!leads) return [];
     if (object.x - bounds.minX < IN_WALL_M) return [{ x: bounds.minX, z: object.z, out: 'west' }];

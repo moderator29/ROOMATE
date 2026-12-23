@@ -4,6 +4,7 @@
 
 export * from './expressions.js';
 export * from './rigs.js';
+export { LENS_PLANES } from './lensPlanes.js';
 export * from './state.js';
 export * from './reactions.js';
 export * from './crowdFaces.js';

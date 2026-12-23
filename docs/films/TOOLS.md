@@ -44,12 +44,15 @@ Keep faces and anything that must be read between 16% and 72% of the height: a p
 
 `play` shots are taken again upright, at 432 CSS pixels across, because the interface lays itself out for the hold.
 
+`phoneOver: { shot, at, high?, middle? }` lays an upright take over a blurred frame of another shot. `high` is the phone's height as a share of the frame's, `middle` which height of its screen is in the middle of the frame; each a number, or `[from, to]` eased over the piece. A 1080x1920 take stays sharp up to `high: 1.75`. A rough cut lays its upright stills the same way.
+
 ## What is checked without being asked
 
 - Every take has a slip beside it, `<shot>.json`: the frozen build it was filmed on and a mark of the shot as written. A game fix that touches none of a shot leaves its take good. The join lists which build drew which shots. No final is filmed on a build frozen with uncommitted game code.
 - A shot changed since its take is named in the log and left alone; `--again` films it again.
 - A take with a blank frame, a flash of one frame, a picture that stands still, or a missing frame is thrown away and filmed again, three times at most. A shot that stands still on purpose says `held: true`.
 - `LOOK: the light jumps at 2.79 s` in the log: the whole picture went lighter or darker in one frame while nothing else changed. The take is kept, because a lamp may have been switched on there. Look at that frame; if nobody touched a lamp, it is a fault of the page and no final is drawn.
+- A hand presses only what is in the picture and on top. A tap on a row under the edge of a list, or on something covered, stops the take and says which.
 - Beside every take, draft or final: `<shot>-look-N.jpg`, every sixth frame at 640 across with its frame number and second. A draft is judged from these, never from a few stills. For an older take: `npx tsx tools/film/sheet.ts <take.mp4> --take`.
 - A take cut short goes on at its first missing frame. The frame before is drawn again and compared (50 dB); if it differs, the take starts over.
 - The finished film has exactly the frames it was planned with, -14 LUFS within half a unit and no peak over -1 dBTP, both measured on the finished file.

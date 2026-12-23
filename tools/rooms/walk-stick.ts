@@ -4,7 +4,7 @@
  *
  *   pnpm rooms:walk --base-url http://localhost:4173 --out /tmp/walk
  *   pnpm rooms:walk ... --steer thumb        corrects a little, as a player does
- *   pnpm rooms:walk ... --thumbs             every thumb: still, trembling, a whole hand, steering; PASS or FAIL
+ *   pnpm rooms:walk ... --thumbs             every thumb: still, trembling, turning back, a whole hand; PASS or FAIL
  *   pnpm rooms:walk ... --leg kitchen        one leg only
  *   pnpm rooms:walk ... --hold still         presses once and never moves the thumb: does he keep his line
  *   pnpm rooms:walk ... --hold drift         the same with a hand's own tremble, under two pixels at a time
@@ -13,6 +13,8 @@
  *   pnpm rooms:walk ... --px 30              the thumb that far out; the stick's rim is at 38, and 44 is past it
  *   pnpm rooms:walk ... --lens never         a trial build's lens, by its name in the address
  *   pnpm rooms:walk ... --turns              far past the rim and back, and straight to the other side: does he turn
+ *   pnpm rooms:walk ... --rest -95           the lens dragged to rest on this bearing first; -95 by the front door is the hard case
+ *   pnpm rooms:walk ... --swing 90           sets off while the lens is still that far round from behind him
  *   pnpm rooms:walk ... --aside 0.15         starts that far to the side, to walk a leg again
  *
  * The page runs on a steady clock: a thirtieth of a second for each frame it
@@ -30,8 +32,15 @@
  * and at most two frames against the thumb on open floor. Two and not none: a
  * hand a fifth of a second late is a frame or two behind a picture that turns.
  *
- * Counts told before 23 December 2026 ("3 of 5") came from a walker that looked
- * only every five or six frames, and are not a player's odds.
+ * He sets off when the lens has come to rest, and each walk tells where that
+ * was: compare two builds only where it was the same. A lens bearing of 90
+ * looks the way he faces as he comes home, and -95 looks at his face. By the
+ * front door the wall is at his back and it rests wherever it can, so the
+ * ordinary start is where coming home puts him, `bathroom-from-home`.
+ *
+ * Counts told before 16:20 UTC on 23 December 2026 are not to be compared with
+ * later ones: the first looked only every five or six frames, and the rest set
+ * off with the lens still swinging.
  *
  * Every leg is a page of its own under the render lock, so that none is cut
  * off by it. `turns.csv` holds every frame the lens turned more than 6
@@ -50,6 +59,8 @@ import { FIND_STORE, ROOTS } from '../perf/sceneStore.ts';
 type Spot = readonly [x: number, z: number];
 
 const FRONT: Spot = [0.9, 2.7];
+/** Where coming home puts him. Set down further off, the lens keeps the side it had. */
+const HOME: Spot = [3.5, 3.1];
 /** The way in between the sofa and the coffee table, clear of the pouf and the dining table. */
 const BY_THE_SOFA: readonly Spot[] = [
   [2.4, 3.06],
@@ -73,6 +84,8 @@ const LEGS: Readonly<Record<string, readonly Spot[]>> = {
     [2.4, 3.06],
     FRONT,
   ],
+  /* From where a player coming home is really put, with the lens behind him. */
+  'bathroom-from-home': [HOME, [2.45, 3.1], [2.38, 4.6], [2.38, 5.5], [10.64, 5.5], [10.6, 6.9]],
   study: [FRONT, [2.38, 4.6], [2.38, 5.5], [12.9, 5.5], [12.9, 4.4]],
   terrace: [
     [12.9, 4.4],
@@ -318,6 +331,29 @@ const pass = async (page: Page, frames: number): Promise<void> => {
     polling: 10,
   });
 };
+
+/** Turning less than this in as many frames, the lens stands still. */
+const STILL_DEG = 0.5;
+const STILL_FRAMES = 20;
+
+/**
+ * Set down, he waits until the lens has done swinging in behind him. Walked
+ * off in the middle of it, the same start told one thing on one run and
+ * another on the next, by where the lens happened to be.
+ */
+async function settled(page: Page): Promise<string> {
+  let was = await look(page);
+  for (let waited = 0; waited < 300; waited += STILL_FRAMES) {
+    await pass(page, STILL_FRAMES);
+    const now = await look(page);
+    const still = Math.abs(wrap(now.yaw - was.yaw)) < STILL_DEG * DEG;
+    if (still && waited > 0) return `${(now.yaw / DEG).toFixed(0)} deg`;
+    was = now;
+  }
+  return `${(was.yaw / DEG).toFixed(0)} deg, still turning,`;
+}
+
+const REST_WITHIN_DEG = 10;
 
 /** A way round what stopped him, on open floor. */
 function wayRound(from: Spot, to: Spot): readonly Spot[] {
@@ -682,6 +718,8 @@ async function turns(page: Page, say: (line: string) => void, fresh: () => Thumb
 /** The bar: 150 frames for the bathroom leg's 13 m, and as many for each metre of any other. */
 const FRAMES_A_METRE = 11.6;
 const OFF_BAR_M = 0.5;
+/** Aimed straight at a place with a sofa between: to get there is the bar, and neither frames nor line. */
+const ROUND_SOMETHING: ReadonlySet<string> = new Set(['bathroom-home']);
 const AGAINST_BAR = 2;
 
 async function walkLeg(name: string, url: string, out: string): Promise<void> {
@@ -715,10 +753,55 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     await page.evaluate(SAMPLE);
     await page.evaluate('window.__steady.start()');
     const aside = Number(flag('aside') ?? '0');
-    await page.evaluate(
-      `window.__roomatePlace(${String(start[0])}, ${String(start[1] + aside)}, 1.57)`,
-    );
-    await pass(page, 30);
+    const swing = Number(flag('swing') ?? '0') * DEG;
+    const place = (facing: number): Promise<unknown> =>
+      page.evaluate(
+        `window.__roomatePlace(${String(start[0])}, ${String(start[1] + aside)}, ${String(facing)})`,
+      );
+    const put = await look(page);
+    say(`the game put him at ${put.x.toFixed(2)}, ${put.z.toFixed(2)}`);
+    if (Math.hypot(put.x - start[0], put.z - start[1] - aside) > 0.02 || swing !== 0)
+      await place(1.57 + swing);
+    let stood = await settled(page);
+    const wanted = flag('rest');
+    if (wanted !== undefined) {
+      /* By the front door the lens has several places to rest: a finger drags it to this one, as a player's would. */
+      const offBy = async (): Promise<number> =>
+        wrap(Number(wanted) * DEG - (await look(page)).yaw) / DEG;
+      const finger = await context.newCDPSession(page);
+      let perPx = 0.3;
+      for (let tries = 0; tries < 5 && Math.abs(await offBy()) >= REST_WITHIN_DEG; tries += 1) {
+        const before = await offBy();
+        const px = Math.max(-150, Math.min(150, -before / perPx));
+        const touch = (
+          type: 'touchStart' | 'touchMove' | 'touchEnd',
+          x: number,
+        ): Promise<unknown> =>
+          finger.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: type === 'touchEnd' ? [] : [{ x, y: 260, id: 2 }],
+          });
+        await touch('touchStart', 195 - px / 2);
+        for (let step = 1; step <= 10; step += 1) {
+          await touch('touchMove', 195 - px / 2 + (px * step) / 10);
+          await pass(page, 1);
+        }
+        await touch('touchEnd', 0);
+        stood = await settled(page);
+        const came = wrap((before - (await offBy())) * DEG) / DEG;
+        if (Math.abs(came / px) > 0.05) perPx = -came / px;
+        say(`  dragged ${px.toFixed(0)} px, the lens rests at ${stood}`);
+      }
+      if (Math.abs(await offBy()) >= REST_WITHIN_DEG)
+        throw new Error(`the lens would not rest at ${wanted}, but at ${stood}`);
+    }
+    if (swing !== 0) {
+      /* The lens is behind the way he faced; he turns and is off before it has come round. */
+      await place(1.57);
+      await pass(page, 2);
+      stood = `${((await look(page)).yaw / DEG).toFixed(0)} deg, on its way round,`;
+    }
+    say(`the lens stood at ${stood} when he set off`);
     await page.evaluate('window.__steady.trace.length = 0');
 
     const pad = await page.locator('[data-testid="joystick"]').boundingBox();
@@ -781,8 +864,12 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     const bar: readonly (readonly [string, boolean])[] = [
       ['did not get there', home],
       [`wrong room ${wrong.join(', ')}`, wrong.length === 0],
-      [`over ${String(most)} frames`, trace.length <= most],
-      [`over ${String(OFF_BAR_M)} m off the way`, off < OFF_BAR_M],
+      ...(ROUND_SOMETHING.has(name)
+        ? []
+        : ([
+            [`over ${String(most)} frames`, trace.length <= most],
+            [`over ${String(OFF_BAR_M)} m off the way`, off < OFF_BAR_M],
+          ] as const)),
       [`over ${String(AGAINST_BAR)} against on open floor`, felt.open <= AGAINST_BAR],
     ];
     const failed = bar.filter(([, held]) => !held).map(([what]) => what);
@@ -802,17 +889,19 @@ const out = flag('out') ?? '/tmp/walk-stick';
 const url = flag('base-url');
 if (url === undefined) throw new Error('--base-url: where the build to walk is served');
 mkdirSync(out, { recursive: true });
-/** The thumbs a new stick has to pass before anybody plays with it. */
+/** Every thumb a new stick or lens has to pass before anybody plays with it. */
+const WALKED_BY_HAND: readonly (readonly string[])[] = [
+  ...['-0.15', '0', '0.15'].map((aside) => ['--leg', 'bathroom-from-home', '--aside', aside]),
+  ...['-0.15', '0'].map((aside) => ['--leg', 'bathroom-home', '--aside', aside]),
+  /* The hard one: by the front door with the lens looking at his face, so it comes half round in the hall. */
+  ['--leg', 'bathroom', '--aside', '-0.15', '--rest', '-95'],
+];
 const THUMBS: readonly (readonly string[])[] = [
   ['--hold', 'still', '--first'],
   ['--hold', 'drift', '--first', '--tremble', '4'],
   ['--hold', 'drift', '--first', '--tremble', '6'],
-  ...['hand', 'thumb'].flatMap((steer) =>
-    ['-0.30', '-0.15', '0', '0.15', '0.30'].map((aside) => [
-      ...['--leg', 'bathroom', '--steer', steer, '--late', '6'],
-      ...['--aside', aside],
-    ]),
-  ),
+  ['--turns'],
+  ...WALKED_BY_HAND.map((walk) => ['--steer', 'hand', ...walk]),
 ];
 
 /** A page of its own for each, under the render lock, so that none is cut off by it. */

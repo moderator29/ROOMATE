@@ -43,13 +43,7 @@ const ENTERED = [
  * family with nobody's name on it. Take a line out as its picture lands.
  * Nothing may ever be added: a new place comes with its door.
  */
-const STILL_TO_DRAW: readonly string[] = [
-  'number-4/f1',
-  'number-14/f5',
-  'the-overnight/f9',
-  'f9/room-904',
-  'the-overnight/roof',
-];
+const STILL_TO_DRAW: readonly string[] = ['number-4/f1', 'number-14/f5'];
 
 /** What may be lent: no name on any of them. */
 const BORROWED: readonly ThresholdId[] = ['front', 'hotel', 'outdoors', 'shopfront'];

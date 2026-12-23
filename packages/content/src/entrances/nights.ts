@@ -4,7 +4,10 @@ import {
   DEALER,
   DEEP_END_PLACE,
   KEYTURN_PLACE,
+  OVERNIGHT_FLOOR_9,
   OVERNIGHT_LOBBY,
+  OVERNIGHT_ROOF,
+  OVERNIGHT_ROOM_904,
   SHORT_LEASE_SHOWROOM_PLACE,
   SHOWROOM,
   SOCIAL_VENUE,
@@ -76,5 +79,29 @@ export const NIGHTS_ENTRANCES = {
     leaves: 1,
     opens: 'swing',
     ground: '#b0a08c',
+  },
+  /** The ninth floor: a brass lift with a sun on its doors, 9 on the dial over it. */
+  'overnight-ninth': {
+    place: OVERNIGHT_FLOOR_9,
+    opening: { x: 0.4254, y: 0.4591, width: 0.1491, height: 0.3509 },
+    leaves: 2,
+    opens: 'slide',
+    ground: '#98705c',
+  },
+  /** A glass porch on the hotel's roof under its name in lights, the pool and the city behind. */
+  'overnight-roof': {
+    place: OVERNIGHT_ROOF,
+    opening: { x: 0.4412, y: 0.5282, width: 0.1176, height: 0.2941 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#4a4058',
+  },
+  /** A terracotta door with 904 on it, the card's own light, a covered supper on the carpet. */
+  'room-904': {
+    place: OVERNIGHT_ROOM_904,
+    opening: { x: 0.4357, y: 0.3452, width: 0.1286, height: 0.4365 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#8d5a4a',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

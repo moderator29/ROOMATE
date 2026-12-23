@@ -23,6 +23,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
+  brandOpenAt,
   mallLetBrands,
   MALL_FRONT,
   MALL_KIOSKS,
@@ -158,26 +159,33 @@ export function buildShopFronts(b: MallBuilder<MallMaterialKey>, hour: number): 
       return;
     }
     frame(b, contract, brand);
-    fitOut(b, contract, brand, index * 7);
+    /* Not trading at all: nothing behind the shutter to light or to see. */
+    if (brand.shut === undefined) fitOut(b, contract, brand, index * 7);
     /* Shut outside the brand's own hours: the shutter comes down behind the glass. */
-    if (!openAt(brand, hour * 60)) shutter(b, contract);
+    if (!brandOpenAt(brand, hour * 60)) shutter(b, contract);
   });
 }
 
-/** Whether a brand trades at this minute of the day; hours past midnight wrap. */
-export function openAt(brand: Brand, minute: number): boolean {
-  const { opens, closes } = brand.hours;
-  return opens <= closes ? minute >= opens && minute < closes : minute >= opens || minute < closes;
-}
+/** The words on every shut shop's shutter, in the order their panels are painted. */
+const SHUT_WORDS = MALL_UNITS.flatMap(({ brandId }) => {
+  const words = brandId === null ? undefined : mallTenantById(brandId)?.shut;
+  return words === undefined ? [] : [words];
+});
 
-/** The hoarding panels of every shuttered unit, one geometry. */
+/** The panels of every shuttered unit, one geometry: the building's own on one not let, the shop's words on one shut. */
 function hoardingQuads(): BufferGeometry | null {
   const quads: BufferGeometry[] = [];
+  const rows = SHUT_WORDS.length + 1;
+  let shut = 0;
   for (const unit of MALL_UNITS) {
-    if (unit.brandId !== null) continue;
+    const words = unit.brandId === null ? undefined : mallTenantById(unit.brandId)?.shut;
+    if (unit.brandId !== null && words === undefined) continue;
+    const row = words === undefined ? 0 : (shut += 1);
     const { front, frontage } = unitContract(unit);
     const width = Math.min(frontage - 1.4, 5);
     const panel = new PlaneGeometry(width, width / 2);
+    const uv = panel.getAttribute('uv');
+    for (let i = 0; i < uv.count; i += 1) uv.setY(i, (rows - 1 - row + uv.getY(i)) / rows);
     panel.rotateY(Math.atan2(front.nx, front.nz));
     panel.translate(front.x - front.nx * 0.3, front.y + 1.7, front.z - front.nz * 0.3);
     quads.push(panel);
@@ -209,7 +217,7 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
     [],
   );
   const hoarding = useMemo(() => {
-    const texture = hoardingTexture();
+    const texture = hoardingTexture(SHUT_WORDS);
     return new MeshStandardMaterial({ map: texture, roughness: 0.6, side: DoubleSide });
   }, []);
   const target = useMemo(
@@ -235,7 +243,9 @@ export function ShopFronts({ night, onEnter }: ShopFrontsProps): React.JSX.Eleme
 
   const doorways = useMemo(
     () =>
-      MALL_UNITS.filter((unit) => unit.brandId !== null).map((unit) => {
+      MALL_UNITS.filter(
+        ({ brandId }) => brandId !== null && mallTenantById(brandId)?.shut === undefined,
+      ).map((unit) => {
         const contract = unitContract(unit);
         const { front, door } = contract;
         const alongX = front.nz !== 0;

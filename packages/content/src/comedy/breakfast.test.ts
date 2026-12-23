@@ -15,7 +15,7 @@ import {
   wearsCrumbs,
   type BreakfastCast,
 } from './breakfast.js';
-import type { DirectedScene } from './directed.js';
+import type { DirectedScene, ShotKey } from './directed.js';
 
 const TABLE = breakfastTable(FLAT_3B.objects);
 if (TABLE === undefined) throw new Error('no table');
@@ -128,6 +128,43 @@ describe('breakfast, for every raccoon a player can be', () => {
       expect(scene.lines).toHaveLength(1);
       expect(scene.lines[0]?.who).toBe(cast.you === 'freeloader' ? cast.accuser : cast.crumbs);
       expect(scene.props[0]).toMatchObject({ standing: true, label: calledToHisFace(cast.you) });
+    }
+  });
+});
+
+describe('whoever speaks is on an upright phone', () => {
+  /** How far across the picture somebody's head is, -1 to 1, and whether he is before the lens. */
+  function across(key: ShotKey, [x, z]: readonly [number, number]): number {
+    const [sin, cos] = [
+      Math.sin((key.azimuth * Math.PI) / 180),
+      Math.cos((key.azimuth * Math.PI) / 180),
+    ];
+    const back = key.distance * Math.cos((key.pitch * Math.PI) / 180);
+    const [dx, dz] = [x - key.target[0], z - key.target[2]];
+    const depth = back - (dx * sin + dz * cos);
+    const half = Math.tan((((key.fov ?? CAMERA.fov) / 2) * Math.PI) / 180) * (390 / 844);
+    return depth <= 0.5 ? Infinity : (dx * cos - dz * sin) / (depth * half);
+  }
+
+  it('in every scene, for every cast and every answer', () => {
+    for (const cast of FLATS) {
+      const scenes = [
+        breakfastHomePlay(cast, TABLE).scene,
+        ...[null, ...breakfastAnswers(cast.you).map((one) => one.kind)].map(
+          (choice) => breakfastPlay(cast, TABLE, { choice }).scene,
+        ),
+      ];
+      for (const scene of scenes) {
+        for (const line of scene.lines) {
+          const middle = (line.from + line.to) / 2;
+          const key = scene.camera.filter((one) => one.t <= middle).at(-1);
+          const beat = scene.cast
+            .find((one) => one.id === line.who)
+            ?.blocking.find((one) => one.from <= middle && one.to > middle);
+          if (key === undefined || beat?.at === undefined) throw new Error('nobody to look at');
+          expect(Math.abs(across(key, beat.at)), `${line.who}: ${line.text}`).toBeLessThan(0.6);
+        }
+      }
     }
   });
 });

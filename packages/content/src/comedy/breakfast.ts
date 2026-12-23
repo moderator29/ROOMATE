@@ -565,6 +565,15 @@ export function breakfastPlay(
 /** The box on the table and the four of them, then one line, then all of it again. */
 const HOME_LOOK_S = 1.6;
 
+/** Where the new box stands, which way the camera looks at it from, and what it looks at. */
+interface Placed {
+  readonly box: PlanPoint;
+  readonly round: number;
+  readonly towards: PlanPoint;
+}
+const BY_THE_CRUMBS: Placed = { box: [0.42, 0.12], round: -52, towards: [0.74, -0.02] };
+const BY_THE_ACCUSER: Placed = { box: [-0.05, 0.05], round: -20, towards: [0.12, -0.25] };
+
 /** Who says the last of it. It is the one who did it, unless that is the player. */
 const lastWord = (cast: BreakfastCast): Said =>
   theFreeloader(cast)
@@ -597,12 +606,16 @@ export function breakfastHomePlay(
   const [line] = laid([lastWord(cast)], HOME_LOOK_S);
   if (line === undefined) throw new Error('Breakfast came home and nobody said anything.');
   const seconds = line.to_ + LAST_LOOK_S + 0.6;
-  /* Whoever speaks is behind the box, so the camera goes round to have him there. */
-  const round = line.part === 'crumbs' ? -38 : 6;
+  /* The box is put down before whoever speaks, and the camera has the two of them in one line. */
+  const { box, round, towards } = line.part === 'crumbs' ? BY_THE_CRUMBS : BY_THE_ACCUSER;
   const parts = ['you', 'accuser', 'clue', 'crumbs'] as const;
-  const look = ({ azimuth, pitch, distance, at: y, fov }: Shot, t: number): ShotKey => ({
+  const look = (
+    { azimuth, pitch, distance, at: y, fov }: Shot,
+    t: number,
+    [x, z]: PlanPoint = [0, 0],
+  ): ShotKey => ({
     t,
-    target: [table.x, y, table.z],
+    target: [table.x + x, y, table.z + z],
     azimuth,
     pitch,
     distance,
@@ -664,7 +677,7 @@ export function breakfastHomePlay(
         {
           id: 'breakfast-box',
           kind: 'cereal-box',
-          at: [table.x, TABLE_TOP, table.z],
+          at: [table.x + box[0], TABLE_TOP, table.z + box[1]],
           turn: round,
           standing: true,
           label: calledToHisFace(cast.you),
@@ -675,7 +688,7 @@ export function breakfastHomePlay(
       struck: [],
       camera: [
         look(ALL_FOUR, 0),
-        look({ ...THE_NAME, azimuth: round }, HOME_LOOK_S - BREATH_S / 2),
+        look({ ...THE_NAME, azimuth: round }, HOME_LOOK_S - BREATH_S / 2, towards),
         look(ALL_FOUR, line.to_ + 0.15),
       ],
     },

@@ -46,6 +46,8 @@ describe.each([
   /*
    * Upright, six runs in thirty go to 0.55 s: he turns right round at the front
    * door and runs past the lens, and half a turn takes it that long at its cap.
+   * The lens before it looked ahead: four runs in thirty, but up to 0.9 s, and
+   * in his face for 4.5 % of the way, where this one never is.
    */
   ['upright', UPRIGHT, 0.6, 0.56],
   ['sideways', 844 / 390, 0.75, 0.5],

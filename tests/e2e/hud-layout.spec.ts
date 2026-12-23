@@ -659,6 +659,62 @@ test.describe('HUD layout', () => {
 
     expect(small, small.join('\n')).toEqual([]);
   });
+  /* Six rows in one stack stood on the clock, the coins and the phone at 780x360. */
+  for (const side of ['left', 'right'] as const) {
+    test(`the open Do menu stands on no other key, stick on the ${side}`, async ({
+      page,
+    }, info) => {
+      await openFlat(page, side);
+      await page.getByTestId('radial-centre').dispatchEvent('click');
+      const rows = page.locator(
+        'button[data-testid^="radial-"]:not([data-testid="radial-centre"])',
+      );
+      await expect(rows.first()).toBeVisible({ timeout: 20_000 });
+      /* In one look: a machine that draws slowly answers one question a frame. */
+      const look = () =>
+        page.evaluate(() => {
+          const boxOf = (key: Element) => {
+            const { x, y, width, height } = key.getBoundingClientRect();
+            return { id: key.getAttribute('data-testid') ?? '', x, y, width, height };
+          };
+          const all = [...document.querySelectorAll('[data-testid]')].filter((key) =>
+            key.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+          );
+          const ids =
+            /^(hud-clock|phone-key|pause-button|greet-button|action-button|go-slot|joystick-pad)$/;
+          return {
+            menu: all.filter((key) => key.matches('button[data-testid^="radial-"]')).map(boxOf),
+            keys: all.filter((key) => ids.test(key.getAttribute('data-testid') ?? '')).map(boxOf),
+            wide: window.innerWidth,
+          };
+        });
+      await expect(async () => {
+        const { menu, keys, wide } = await look();
+        const said = menu.filter((row) => row.id !== 'radial-centre');
+        expect(said.length).toBeGreaterThanOrEqual(5);
+        expect(keys.map((key) => key.id)).toEqual(
+          expect.arrayContaining(['hud-clock', 'phone-key', 'pause-button', 'joystick-pad']),
+        );
+        const hits = said.flatMap((row, at) =>
+          [...said.slice(at + 1), ...keys]
+            .filter((other) => overlap(row, other) !== null)
+            .map((other) => `${row.id} at ${say(row)} on ${other.id} at ${say(other)}`),
+        );
+        expect(hits).toEqual([]);
+        for (const row of said) {
+          expect(row.height, row.id).toBeGreaterThanOrEqual(43.5);
+          expect(row.x, row.id).toBeGreaterThanOrEqual(0);
+          expect(row.x + row.width, row.id).toBeLessThanOrEqual(wide);
+        }
+      }).toPass({ timeout: 40_000 });
+      await page.screenshot({
+        path: info.outputPath(`menu-${side}.jpg`),
+        type: 'jpeg',
+        quality: 80,
+      });
+    });
+  }
+
   /*
    * The founder's ruling, measured: the HUD lives in the corners and the
    * room is the game. Two numbers. Nothing the HUD draws may reach into the

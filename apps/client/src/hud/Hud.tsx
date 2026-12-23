@@ -291,6 +291,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
              pills together, so the five stack straight up from it instead:
              a pill and a gap apart, and the first clear of the key. */
           column={48}
+          /* Six in one stack would stand on the hour, the coins and the phone. */
+          {...(smallSideways ? { rows: 3 } : {})}
           centreIcon={
             <>
               <Sparkles size={18} aria-hidden />

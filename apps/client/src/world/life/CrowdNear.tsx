@@ -14,7 +14,7 @@
  * on drawing that person, so nobody blinks out while a file loads.
  */
 
-import { use, useEffect, useMemo, useRef } from 'react';
+import { use, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
@@ -168,7 +168,11 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   /* Their skin is got ready between frames, not on the one they step up in. */
   use(bodyReady(gltf.scene, 'passerby'));
 
-  useEffect(() => {
+  /*
+   * Dressed before a frame can be drawn: a moment later and he was drawn once
+   * in his file's own material, a shader and four megabytes nobody wears.
+   */
+  useLayoutEffect(() => {
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
       child.material = material;

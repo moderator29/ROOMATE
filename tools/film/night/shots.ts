@@ -439,25 +439,27 @@ const GLASSHOUSE = `${RIVERSIDE}/larkhill/fern-close/glasshouse`;
 const FLAT_3B = `${RIVERSIDE}/market-row/block-a/number-14/f3/flat-3b`;
 
 /**
- * Real play, held upright (filmed with `--upright`): the city opens, he
- * finds the house, takes the taxi, and his own face runs along the road.
- * Longer than the film needs; the cut takes the best of it.
+ * Real play, held upright (filmed with `--upright`): out comes the phone,
+ * the city opens, he finds the house, takes the taxi, and his own face runs
+ * along the road. Longer than the film needs; the cut takes the best of it.
  */
 const MAP: FilmShot = {
   id: 'map',
   stage: 'play',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&spot=60,18.2,90&hour=0.52#map`,
-  seconds: 14,
+  query: `${STREET}&at=home-kerb&spot=60,18.2,90&hour=0.52`,
+  seconds: 14.5,
   across: 390,
-  /* The taxi's 43 really leave the purse. */
+  /* The taxi's fare really leaves the purse. */
   player: { id: 'gymbro', coins: 60, name: 'Gym Bro' },
   hands: [
-    { kind: 'tap', t: 2.4, on: byId(`mark-${RIVERSIDE}/larkhill`) },
-    { kind: 'tap', t: 4.4, on: byId(`mark-${GLASSHOUSE}`) },
-    { kind: 'tap', t: 6.2, on: byId('panel-go') },
-    { kind: 'tap', t: 7.8, on: byId('travel-taxi') },
-    { kind: 'tap', t: 9, on: byId('go-confirm') },
+    { kind: 'tap', t: 0.7, on: byId('phone-key') },
+    { kind: 'tap', t: 2, on: byId('phone-place-city') },
+    { kind: 'tap', t: 4.8, on: byId(`mark-${RIVERSIDE}/larkhill`) },
+    { kind: 'tap', t: 6.3, on: `${byId('panel-inside')} li:nth-child(1) button` },
+    { kind: 'tap', t: 7.7, on: byId('panel-go') },
+    { kind: 'tap', t: 9, on: byId('travel-taxi') },
+    { kind: 'tap', t: 10.2, on: byId('go-confirm') },
   ],
 };
 
@@ -466,14 +468,17 @@ const NO_TAXIS: FilmShot = {
   id: 'no-taxis',
   stage: 'play',
   page: 'index.html',
-  query: `play&debug=1&season=winter&at=place:${GLASSHOUSE}&hour=4.05#map`,
-  seconds: 8,
+  query: `play&debug=1&season=winter&at=place:${GLASSHOUSE}&hour=4.05`,
+  seconds: 9.5,
   across: 390,
   player: { id: 'gymbro', coins: 17, name: 'Gym Bro' },
   hands: [
-    { kind: 'tap', t: 2, on: byId(`mark-${FLAT_3B}`) },
-    { kind: 'tap', t: 3.8, on: byId('panel-go') },
-    { kind: 'tap', t: 6.6, on: byId('travel-longwalk') },
+    { kind: 'tap', t: 0.7, on: byId('phone-key') },
+    { kind: 'tap', t: 2, on: byId('phone-place-city') },
+    /* Away from his own street the map puts the way home first. */
+    { kind: 'tap', t: 4.4, on: byId(`quick-${FLAT_3B}`) },
+    { kind: 'tap', t: 5.8, on: byId('panel-go') },
+    { kind: 'tap', t: 8.2, on: byId('travel-longwalk') },
   ],
 };
 

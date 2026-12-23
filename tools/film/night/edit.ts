@@ -112,15 +112,15 @@ export const EDIT: FilmEdit = {
     /* His phone, over the platform he was left on. The two stretches are set again on the take. */
     {
       shot: 'map',
-      from: 2,
-      to: 5.2,
+      from: 3,
+      to: 6.2,
       phoneOver: LEFT_BEHIND,
       sounds: [bed('tone-night', -16), at(0.4, 'tap-on', -10), at(2.4, 'tap-on', -10)],
     },
     {
       shot: 'map',
-      from: 9.2,
-      to: 13,
+      from: 9.6,
+      to: 13.4,
       phoneOver: LEFT_BEHIND,
       sounds: [bed('tone-night-city', -12), at(0.3, 'car-start', -10), bed('car-drive', -16)],
     },
@@ -132,8 +132,8 @@ export const EDIT: FilmEdit = {
     { shot: 'afters', sounds: [bed('tone-room', -15), noise(0.2, 'boss-laugh', -7)] },
     {
       shot: 'no-taxis',
-      from: 4.4,
-      to: 7.4,
+      from: 6.2,
+      to: 9.2,
       phoneOver: { shot: 'afters', at: 4.6 },
       titles: [{ t: 0.1, until: 2.2, kind: 'place', text: '04:03', under: 'Fern Close' }],
       sounds: [bed('tone-room', -18), at(2.2, 'tap-on', -10)],

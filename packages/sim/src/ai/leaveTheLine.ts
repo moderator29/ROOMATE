@@ -10,8 +10,8 @@
  * caller names whoever is talking.
  *
  * Idle is how he looks. A job done sitting, at a thing with no seat of its
- * own (the table, spread with papers), is drawn as a raccoon standing about
- * for an hour, and that was most of it.
+ * own (the table, spread with papers), has him on the open floor beside it for
+ * an hour with no chair under him, and that was most of it.
  *
  * Looked at once a second and only while the player stands. Pure: the state
  * is handed in and handed back.
@@ -91,7 +91,7 @@ export function hidesFromLens(player: Spot, at: Spot, lens: Lens, spare = 0): bo
   return Math.abs(dx * z - dz * x) < half + half * (1 - share) + spare;
 }
 
-/** Whether he is only standing there, to look at. */
+/** Whether he is only there, to look at: nothing in his paws and no seat under him. */
 export function looksIdle(agent: Agent, apartment: InteriorDef): boolean {
   const { activity, targetObjectId, verb, seat } = agent;
   if (activity !== 'using') return activity === 'idle';

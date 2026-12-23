@@ -26,6 +26,7 @@ const RESTED: Partial<Readonly<Record<ObjectKind, number>>> = {
   sofa: cut.cushionM,
   ottoman: cut.cushionM,
   'park-bench': cut.cushionM,
+  'park-chair': cut.cushionM,
   'waiting-bench': cut.cushionM,
   'gate-seats': cut.cushionM,
   'bar-stool': cutFor.stoolM,

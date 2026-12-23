@@ -32,7 +32,8 @@ import {
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { FoodCounter } from './FoodCounter.tsx';
 import { isNight } from './finish.ts';
-import { ForkyardTotem, MallDoors, Podium, WaterGrid } from './PlazaParts.tsx';
+import { MallDoors } from './MallDoors.tsx';
+import { ForkyardTotem, Podium, WaterGrid } from './PlazaParts.tsx';
 import { PlazaKiosk } from './PlazaKiosk.tsx';
 import { PlazaNeighbours } from './PlazaNeighbours.tsx';
 import { ShopFront } from './ShopFront.tsx';

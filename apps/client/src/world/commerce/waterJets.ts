@@ -23,7 +23,7 @@ export interface Drop {
 
 export const WATER_JETS = {
   /** Drops in the air over one jet at a time. */
-  dropsEach: 16,
+  dropsEach: 22,
   /** The top of a jet at the wave's foot and at its crest, metres: under his chin. */
   low: 0.18,
   high: 0.78,
@@ -31,7 +31,7 @@ export const WATER_JETS = {
   waveHz: 0.22,
   /** How far a drop has wandered from its nozzle by the time it lands, metres. */
   spread: 0.13,
-  drop: { min: 0.016, max: 0.034 },
+  drop: { min: 0.007, max: 0.017 },
 } as const;
 
 const J = WATER_JETS;

@@ -9,7 +9,6 @@
  */
 
 import type { InteriorObjectDef, RestAnchor } from '../apartment/types.js';
-import { REST } from '../interactions.js';
 
 const ROOM = 'glasswharf-plaza';
 
@@ -102,22 +101,24 @@ const SETS: readonly (readonly [number, number])[] = [
 ];
 
 /** A chair from the middle of its table, metres. */
-const CHAIR_OUT = 0.78;
+const CHAIR_OUT = 0.82;
+/** The chair's own height and seat, before the room is cut to a raccoon (`cutToSize`). */
+const CHAIR = { height: 0.85, seatY: 0.42 } as const;
 
 function cafeSet([x, z]: readonly [number, number], n: number): InteriorObjectDef[] {
   const chair = (side: 1 | -1): InteriorObjectDef => {
     /* Each faces its table. */
     const facing = side < 0 ? 90 : 270;
     const at = { x: x + side * CHAIR_OUT, z };
-    const rest: RestAnchor = { ...at, surfaceY: REST.seat.cut.cushionM, facing, pose: 'sit' };
+    const rest: RestAnchor = { ...at, surfaceY: CHAIR.seatY, facing, pose: 'sit' };
     return {
       id: `gw-set-${n}-${side < 0 ? 'west' : 'east'}`,
-      kind: 'chair',
+      kind: 'park-chair',
       room: ROOM,
       ...at,
-      width: 0.48,
-      depth: 0.48,
-      height: 0.85,
+      width: 0.58,
+      depth: 0.52,
+      height: CHAIR.height,
       rotation: facing,
       solid: true,
       restAt: [rest],

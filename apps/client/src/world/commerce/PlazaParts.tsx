@@ -8,13 +8,7 @@ import { useMemo, useRef } from 'react';
 import { Pane } from './Pane.tsx';
 import { useFrame } from '@react-three/fiber';
 import { Object3D, type InstancedMesh } from 'three';
-import {
-  FORKYARD_TENANTS,
-  GLASSWHARF_DOORS,
-  WATER_GRID,
-  brandById,
-  type Brand,
-} from '@roomate/content';
+import { FORKYARD_TENANTS, WATER_GRID, brandById, type Brand } from '@roomate/content';
 import { directoryTexture } from './brandTextures.ts';
 import { WATER_JETS, dropAt, jetTop, type JetCell } from './waterJets.ts';
 
@@ -64,47 +58,6 @@ export function Podium({
       <mesh position={[width / 2, 9.6, 0.2]}>
         <boxGeometry args={[width, 1.2, 0.4]} />
         <meshStandardMaterial color={STONE} roughness={0.8} />
-      </mesh>
-    </group>
-  );
-}
-
-/** The mall's own doors: a glass box with a revolving drum and the complex's name. */
-export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Element {
-  const x = GLASSWHARF_DOORS.from + GLASSWHARF_DOORS.width / 2;
-  const w = GLASSWHARF_DOORS.width;
-  return (
-    <group position={[x, 0, 0]}>
-      <mesh position={[0, 2.2, 2.4]}>
-        <boxGeometry args={[w - 0.2, 4.4, 4.8]} />
-        {night ? (
-          <meshBasicMaterial color={NIGHT_ROOM} toneMapped={false} />
-        ) : (
-          <meshStandardMaterial color="#f2ece2" roughness={0.6} />
-        )}
-      </mesh>
-      <mesh position={[0, 1.6, 5.02]}>
-        <boxGeometry args={[w - 0.4, 3.2, 0.04]} />
-        <Pane />
-      </mesh>
-      {/* The revolving drum. */}
-      <mesh position={[0, 1.2, 5.2]}>
-        <cylinderGeometry args={[1.1, 1.1, 2.4, 24, 1, true]} />
-        <Pane />
-      </mesh>
-      <mesh position={[0, 2.45, 5.2]}>
-        <cylinderGeometry args={[1.15, 1.15, 0.1, 24]} />
-        <meshStandardMaterial color="#c3c8cd" metalness={0.6} roughness={0.3} />
-      </mesh>
-      {/* The canopy over the doors. */}
-      <mesh position={[0, 3.55, 5.6]}>
-        <boxGeometry args={[w, 0.16, 1.6]} />
-        <meshStandardMaterial color="#2f3438" metalness={0.4} roughness={0.4} />
-      </mesh>
-      {/* What the way up is called stands on the canopy: its back and two stays. */}
-      <mesh position={[0, 4.1, 6.36]}>
-        <boxGeometry args={[3.72, 1.0, 0.1]} />
-        <meshStandardMaterial color="#2f3438" metalness={0.4} roughness={0.4} />
       </mesh>
     </group>
   );
@@ -225,12 +178,12 @@ export function WaterGrid({ night }: { readonly night: boolean }): React.JSX.Ele
         args={[undefined, undefined, cells.length * WATER_JETS.dropsEach]}
         frustumCulled={false}
       >
-        <icosahedronGeometry args={[1, 0]} />
+        <sphereGeometry args={[1, 7, 5]} />
         <meshStandardMaterial
           color={wet}
           emissive={night ? '#4fb9dc' : '#000000'}
           transparent
-          opacity={0.72}
+          opacity={0.55}
           roughness={0.08}
           depthWrite={false}
         />

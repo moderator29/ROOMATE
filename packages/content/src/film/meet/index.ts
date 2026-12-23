@@ -13,10 +13,12 @@ import {
 } from './visits.js';
 import { BILLS_NIGHT } from './bills.js';
 import { THE_ALARM, THE_BATHROOM, THE_QUEUE } from './morning.js';
+import { EXHIBIT_A } from './thief.js';
+import { EVERYBODY_HIDE, LAUNDRY_DAY, SPARE_LAMPS } from './chaos.js';
 import { IN_THE_POST, THE_LANDLORD } from './landlord.js';
 import { ALREADY_LAUGHING, HOME_WITH_IT, QUICK_HUG } from './evening.js';
 
-export { BREAKFAST_LIGHT, SUPPER_LIGHT, VISIT_LIGHT } from './light.js';
+export { BREAKFAST_LIGHT, SUPPER_LIGHT, THIEF_LIGHT, VISIT_LIGHT } from './light.js';
 export type { MeetLight, MeetShot, ChairLight } from './shot.js';
 
 export const MEET_SHOTS: readonly MeetShot[] = [
@@ -27,11 +29,15 @@ export const MEET_SHOTS: readonly MeetShot[] = [
   THE_BOSS_LADY,
   IN_A_ROW,
   THE_FREELOADER,
+  EXHIBIT_A,
   THE_ALARM,
   THE_BATHROOM,
   THE_QUEUE,
+  LAUNDRY_DAY,
+  EVERYBODY_HIDE,
   THE_LANDLORD,
   IN_THE_POST,
+  SPARE_LAMPS,
   THE_KNOCK,
   THE_NIGHT_OWL,
   THE_FRIDGE,

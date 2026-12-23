@@ -20,6 +20,7 @@ import {
   MEET_SHOTS,
   MORNING_HOME,
   SUPPER_LIGHT,
+  THIEF_LIGHT,
   VISIT_LIGHT,
   type HomeLightLook,
   type MeetLight,
@@ -46,6 +47,7 @@ const LIGHT: Readonly<Record<MeetLight, HomeLightLook>> = {
   day: VISIT_LIGHT,
   evening: SUPPER_LIGHT,
   night: DEAD_OF_NIGHT_HOME,
+  thief: THIEF_LIGHT,
 };
 
 interface Placed {

@@ -32,6 +32,7 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
+import { joinHouse } from './houseFamily.ts';
 import { copyShade, lightShade } from './litShades.ts';
 import { takeCutaway } from './materials.ts';
 import { takeSeat } from '../seatDent.ts';
@@ -61,6 +62,7 @@ function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureMode
   const { tint, glow } = look;
   if (prepared.has(scene)) return;
   prepared.add(scene);
+  joinHouse(scene);
   const by = tint === undefined ? null : new Color(tint);
   scene.traverse((child) => {
     if (!(child instanceof Mesh)) return;

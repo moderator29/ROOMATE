@@ -809,7 +809,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'A club in the old baths. Dance in the drained pool.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 26, depth: 17 },
-    arrival: { x: 1.4, z: 8.5, facing: EAST },
+    /* Its own walls do not fade: far enough in for the lens to stand inside them (`arrival.test.ts`). */
+    arrival: { x: 4, z: 9, facing: EAST },
     status: 'open',
   },
   /*
@@ -858,7 +859,8 @@ export const SEED_PLACES: readonly SeedPlace[] = [
     line: 'Check in, drop the bag, sit at the gate.',
     position: { x: 0, y: 0, z: 0 },
     size: { width: 44, depth: 34 },
-    arrival: { x: 7, z: 32.4, facing: NORTH },
+    /* Its own walls do not fade: far enough in for the lens to stand inside them (`arrival.test.ts`). */
+    arrival: { x: 7, z: 27.6, facing: NORTH },
     status: 'open',
   },
   {

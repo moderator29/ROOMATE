@@ -35,6 +35,7 @@ import { compareVenues, isOpenAt, orderTotalMinor, keeperLine } from '@roomate/w
 import { nextOnAt, whoIsOn, type SimClock } from '@roomate/sim';
 import { Button, Chip, CoinChip, Sheet, tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
+import { ItemThumb, shelfInOrder } from '../../thumbs/index.ts';
 import { KeeperFace } from './KeeperFace.tsx';
 import styles from './counter.module.css';
 import { OnDutyList } from '../people/OnDutyList.tsx';
@@ -81,7 +82,7 @@ export function CounterPanel({
     shelf !== null && shelves.includes(shelf as CatalogueCategory) ? shelf : (shelves[0] ?? null);
 
   const onShelf = useMemo(
-    () => stock.filter((item) => item.category === shownShelf),
+    () => shelfInOrder(stock.filter((item) => item.category === shownShelf)),
     [stock, shownShelf],
   );
 
@@ -147,7 +148,7 @@ export function CounterPanel({
            */}
           <span className={styles.face}>
             {open ? (
-              <KeeperFace look={venue.keeper.look} name={venue.keeper.name} />
+              <KeeperFace keeper={venue.keeper} />
             ) : (
               <Lock size={20} strokeWidth={2.5} aria-hidden />
             )}
@@ -212,6 +213,11 @@ export function CounterPanel({
                       }}
                       data-testid={`stock-${item.id}`}
                     >
+                      <ItemThumb
+                        kind="prop"
+                        id={item.id}
+                        fallback={<ShoppingBasket size={20} strokeWidth={2.4} />}
+                      />
                       <span className={styles.what}>
                         <span className={styles.itemName}>{item.name}</span>
                         <span className={styles.itemLine}>{item.line}</span>
@@ -281,7 +287,7 @@ export function CounterPanel({
                             </button>
                           </div>
                           <Button
-                            variant="primary"
+                            variant="gold"
                             size="m"
                             disabled={!afford}
                             icon={<ShoppingBasket size={18} strokeWidth={2.6} aria-hidden />}

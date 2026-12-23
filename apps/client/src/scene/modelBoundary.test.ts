@@ -8,7 +8,14 @@
 import { createElement as h, type ReactNode, useEffect } from 'react';
 import { act, createRoot, extend, type RootStore, useThree } from '@react-three/fiber';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { Group, Mesh, MeshStandardMaterial, type Scene, type WebGLRenderer } from 'three';
+import {
+  BoxGeometry,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  type Scene,
+  type WebGLRenderer,
+} from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
 import { beginWorld, placeOnItsWay, worldReady } from '../perf/worldLoad.ts';
 import { ModelBoundary, type ModelBoundaryProps, ShownAtOnce } from './ModelBoundary.tsx';
@@ -42,6 +49,8 @@ interface Stage {
   readonly land: () => Promise<void>;
   /** The driver has built every shader asked for so far. */
   readonly built: () => Promise<void>;
+  /** The player looks the other way, or back at it. */
+  readonly look: (away: boolean) => void;
   /** The place is left. */
   readonly leave: () => Promise<void>;
   /** One frame; what the model wore while it was drawn, or null if it was not. */
@@ -57,7 +66,7 @@ async function stage(
 ): Promise<Stage> {
   const builds: (() => void)[] = [];
   let seen: { opacity: number } | null = null;
-  const mesh = new Mesh(undefined, new MeshStandardMaterial());
+  const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
   const renderer = {
     render: (scene: Scene) => {
       const draw = [renderer, scene, null, null] as unknown as Parameters<Scene['onBeforeRender']>;
@@ -130,6 +139,11 @@ async function stage(
         for (const done of builds.splice(0)) done();
         await Promise.resolve();
       }),
+    look: (away) => {
+      const { camera } = getState();
+      camera.rotation.y = away ? Math.PI : 0;
+      camera.updateMatrixWorld();
+    },
     leave: () =>
       act(async () => {
         root.unmount();
@@ -173,6 +187,26 @@ describe('a late model', () => {
   it('fades in what is asked for late, even when its file is already here', async () => {
     const page = await stage('demand', undefined, true, false, true);
     expect(await page.frame()).toBeNull();
+    await page.built();
+    expect((await page.frame())?.opacity).toBe(0);
+  });
+
+  it('builds no fade for what is out of sight, and is simply there', async () => {
+    const page = await stage('demand', undefined, true, false, true);
+    page.look(true);
+    await page.frame();
+    await page.built();
+    expect(await page.frame()).toEqual({ opacity: 1 });
+  });
+
+  it('fades up after all for somebody who turned round before it was there', async () => {
+    const page = await stage('demand', undefined, true, false, true);
+    page.look(true);
+    await page.frame();
+    page.look(false);
+    await page.built();
+    expect(await page.frame()).toBeNull();
+    await page.frame();
     await page.built();
     expect((await page.frame())?.opacity).toBe(0);
   });

@@ -81,9 +81,11 @@ export const CAMERA_CLEARANCE = {
   margin: 0.6,
   /**
    * Metres of air between the lens and the front he stands at: past the
-   * hanging signs, which reach 0.84 m out from the wall over his head.
+   * hanging signs over his head and the awnings beside them, which reach
+   * 1.35 m out from the wall. One distance for every front, so the lens is
+   * still while he walks along a row of awnings and bare walls.
    */
-  signs: 1.3,
+  signs: 2,
   /**
    * Metres of air the lens needs **above** a roof before flying over it
    * counts as clear.

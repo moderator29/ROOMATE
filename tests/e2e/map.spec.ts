@@ -189,6 +189,34 @@ test('the map reads the city, the district and the street, and finds places', as
   expect(errors).toEqual([]);
 });
 
+test('a place opens at its top, and the list comes back where he left it', async ({ page }) => {
+  const errors = watchConsole(page);
+  await seed(page, 54_000);
+  await page.goto('/#map');
+  await expect(page.getByTestId('map-screen')).toBeVisible({ timeout: 30_000 });
+  await openList(page);
+  /* The part of the sheet that scrolls: the handle and the filters over it stay. */
+  const body = page.locator('[data-testid="map-sheet"] > div').first();
+  const down = (): Promise<number> => body.evaluate((sheet) => Math.round(sheet.scrollTop));
+  await body.evaluate((sheet) => {
+    sheet.scrollTop = 160;
+  });
+  await expect.poll(down).toBe(160);
+  /* Pressed where it is: a click of Playwright's own would bring the row into view first. */
+  await page
+    .getByTestId('map-list')
+    .getByRole('button', { name: /Flat 3B/ })
+    .first()
+    .dispatchEvent('click');
+  await expect(page.getByTestId('place-panel')).toBeVisible();
+  await settle(page);
+  expect(await down(), 'pixels down the card').toBe(0);
+  await page.getByTestId('panel-back').click();
+  await expect(page.getByTestId('place-panel')).toHaveCount(0);
+  await expect.poll(down, 'pixels down the list again').toBe(160);
+  expect(errors).toEqual([]);
+});
+
 test('go here: confirm, pay only on setting off, travel, arrive inside', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('This spec needs a fixed viewport.');

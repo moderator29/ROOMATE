@@ -5,7 +5,6 @@
  * shape the server will broadcast.
  */
 
-import { useState } from 'react';
 import { CircleAlert, Heart, MessageCircle, Moon, Smile } from '../ui/icons/index.ts';
 import type { EmoteMark } from '@roomate/shared';
 import { EMOTE_COPY, t } from '@roomate/content';
@@ -27,11 +26,20 @@ const EXIT_MS = 180;
 
 export interface EmoteButtonProps {
   readonly game: GameApi;
+  readonly open: boolean;
+  readonly onOpen: (open: boolean) => void;
+  /** Folded into the actions wheel: its key is drawn only while the marks are out. */
+  readonly folded: boolean;
 }
 
-export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
-  const [open, setOpen] = useState(false);
+export function EmoteButton({
+  game,
+  open,
+  onOpen,
+  folded,
+}: EmoteButtonProps): React.JSX.Element | null {
   const { mounted } = usePresence(open, EXIT_MS);
+  if (folded && !open && !mounted) return null;
 
   return (
     <div className={styles.emoteWrap} data-due="all">
@@ -50,7 +58,7 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
                 onClick={() => {
                   feedback('select');
                   game.emote(mark);
-                  setOpen(false);
+                  onOpen(false);
                 }}
               >
                 <Icon size={20} aria-hidden />
@@ -66,7 +74,7 @@ export function EmoteButton({ game }: EmoteButtonProps): React.JSX.Element {
         data-testid="emote-button"
         onClick={() => {
           feedback(open ? 'close' : 'open');
-          setOpen(!open);
+          onOpen(!open);
         }}
       >
         <Smile size={18} aria-hidden />

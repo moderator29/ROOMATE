@@ -23,6 +23,7 @@ import { reliefAllowed, useRelief } from './relief.ts';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useBudgetProbe } from './useBudgetProbe.ts';
 import { timesCovered } from './worldCovered.ts';
+import { drawingHeld, worldCovered } from './worldLoad.ts';
 import { useProfile } from '../state/profile.ts';
 
 /*
@@ -66,11 +67,13 @@ export function AdaptiveQuality(): null {
   }, []);
 
   useEffect(() => {
-    const asked = quality === 'auto' ? LADDER[0] : PINNED[quality];
+    const { keepSharp, rung } = useRelief.getState();
+    /* Asked once a visit, not at every door: a phone held at 30 frames would blur each time,
+       and one that needed fewer points in the last place would crawl into this one. */
+    state.current = { ...FRESH_QUALITY, ...(keepSharp ? { pixelsMatter: false } : rung) };
+    const asked = quality === 'auto' ? (LADDER[state.current.step] ?? 1) : PINNED[quality];
     const device = window.devicePixelRatio || 1;
     const ceiling = Math.min(device, asked);
-    /* Asked once a visit, not at every door: a phone held at 30 frames would blur each time. */
-    state.current = { ...FRESH_QUALITY, pixelsMatter: !useRelief.getState().keepSharp };
     setDpr(ceiling);
     perfStats.dpr = ceiling;
     perfStats.deviceDpr = device;
@@ -112,8 +115,9 @@ export function AdaptiveQuality(): null {
     perfStats.nearestRaccoonM = Infinity;
     perfStats.nearFadeMin = 1;
     const now = performance.now();
-    /* It rested under another screen since the last count: that is not a slow frame. */
-    if (covered.current !== timesCovered()) {
+    /* It rested under another screen since the last count, or is still being got ready behind
+       its card: neither is a slow frame. */
+    if (covered.current !== timesCovered() || drawingHeld() || worldCovered()) {
       covered.current = timesCovered();
       frames.current = 0;
       sampleStart.current = now;
@@ -137,9 +141,11 @@ export function AdaptiveQuality(): null {
     // move anything under their feet.
     if (quality !== 'auto') return;
     const was = state.current;
-    const next = nextQuality(was, fps, now, LADDER.length);
+    const next = nextQuality(was, fps, now, LADDER);
     state.current = next;
     if (next.step !== was.step) {
+      if (reliefAllowed())
+        useRelief.setState({ rung: { step: next.step, fpsAtTop: next.fpsAtTop } });
       const ratio = Math.min(window.devicePixelRatio || 1, LADDER[next.step] ?? 1);
       perfStats.dpr = ratio;
       setDpr(ratio);

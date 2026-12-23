@@ -13,12 +13,15 @@ interface Relief {
   readonly tierDown: boolean;
   /** Fewer pixels were tried and made nothing faster: keep the sharp picture. */
   readonly keepSharp: boolean;
+  /** The rung of the pixel ladder the last scene was left on, and the frame rate that cost it the top one. */
+  readonly rung: { readonly step: number; readonly fpsAtTop: number };
 }
 
 export const useRelief = create<Relief>(() => ({
   strained: false,
   tierDown: false,
   keepSharp: false,
+  rung: { step: 0, fpsAtTop: 0 },
 }));
 
 /**

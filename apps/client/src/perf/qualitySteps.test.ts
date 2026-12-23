@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { RENDER_QUALITY } from '@roomate/content';
 import { FRESH_QUALITY, nextQuality, type QualityState } from './qualitySteps.ts';
 
-const RUNGS = RENDER_QUALITY.handheldLadder.length;
+const LADDER = RENDER_QUALITY.handheldLadder;
+const RUNGS = LADDER.length;
 
 /** Play for so many seconds on a device that runs at `fps(state)`. */
 function play(
@@ -13,7 +14,7 @@ function play(
 ): QualityState {
   let state = from;
   for (let s = 0; s < seconds; s += 1) {
-    state = nextQuality(state, fps(state), start + s * 1000, RUNGS);
+    state = nextQuality(state, fps(state), start + s * 1000, LADDER);
   }
   return state;
 }
@@ -27,6 +28,18 @@ describe('what is given up when frames are slow', () => {
     const state = play(60, (s) => [22, 45, 60][s.step] ?? 60);
     expect(state.step).toBe(1);
     expect(state.strained).toBe(false);
+  });
+
+  it('goes straight to the rung that could be enough, in one second', () => {
+    expect(play(1, () => 18).step).toBe(RUNGS - 1);
+    expect(play(1, () => 30).step).toBe(1);
+  });
+
+  it('never draws under one pixel a point', () => {
+    expect(Math.min(...LADDER, ...RENDER_QUALITY.ladder)).toBe(1);
+    for (const fps of [1, 5, 12, 20, 26, 34])
+      for (let s = 1; s < 60; s += 1)
+        expect(LADDER[play(s, () => fps).step]).toBeGreaterThanOrEqual(1);
   });
 
   it('keeps the sharp picture on a phone whose frame rate is capped at 30', () => {

@@ -11,6 +11,7 @@
 
 import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
+import { useCountedPrompt } from './promptsUp.ts';
 import styles from './prompt.module.css';
 
 export interface PromptPillProps {
@@ -35,6 +36,7 @@ export function PromptPill({
   data,
   onPress,
 }: PromptPillProps): React.JSX.Element {
+  useCountedPrompt();
   return (
     <div className={styles.prompt}>
       <button

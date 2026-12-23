@@ -11,12 +11,14 @@
 
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Server } from '@colyseus/core';
+import { Server, matchMaker } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
 import {
   COIN_SEND,
+  HOLDS,
   HOME_UNIT,
+  INTERIORS,
   LIVE_VOICE,
   MULTIPLAYER,
   SEED_DISTRICT,
@@ -24,18 +26,23 @@ import {
 } from '@roomate/content';
 import {
   CLIENT_MESSAGE,
+  HOLD_MESSAGE,
+  MAX_HOLD_SEATS,
   PLACE_ROOM,
   PRESENCE_MESSAGE,
   SERVER_MESSAGE,
+  claimResultSchema,
   coinReceivedSchema,
   coinResultSchema,
   rtcSignalSchema,
+  type ClaimIntent,
+  type ClaimResult,
   type CoinReceived,
   type CoinResult,
   type RtcSignal,
 } from '@roomate/shared';
 import { PlaceRoom } from './PlaceRoom.js';
-import { STARTER_PURSE_RULES } from '@roomate/sim';
+import { STARTER_PURSE_RULES, seatsOf } from '@roomate/sim';
 import { CoinDesk, type Fetcher } from './coin.js';
 import { Purse, accountPlayerId } from '../purse/service.js';
 import { MemoryPurseStore } from '../purse/store.js';
@@ -73,6 +80,9 @@ async function balance(playerId: string): Promise<number> {
   return (await purse.view(playerId)).balanceMinor;
 }
 
+/** How long a dropped player keeps their place here. */
+let reconnectSeconds: number = MULTIPLAYER.reconnectSeconds;
+
 /** The place room with a Supabase that answers from the table above. */
 class TestPlaceRoom extends PlaceRoom {
   protected override coinDesk(): CoinDesk {
@@ -81,6 +91,10 @@ class TestPlaceRoom extends PlaceRoom {
 
   protected override purse(): Purse {
     return purse;
+  }
+
+  protected override reconnectSeconds(): number {
+    return reconnectSeconds;
   }
 }
 
@@ -685,5 +699,127 @@ describe('a shared place and the flat’s own geometry', () => {
     await until(() => playersOf(watcher.room).get(walker.room.sessionId)?.x === 8);
 
     for (const one of [walker, watcher]) await one.room.leave();
+  });
+});
+
+describe('a seat in a public room', () => {
+  const LOBBY = Object.entries(INTERIORS).find(([, room]) => room.id === 'tern-house-lobby');
+  if (LOBBY === undefined) throw new Error('no lobby');
+  const [area, lobby] = LOBBY;
+  const bench = lobby.objects.find(({ id }) => id === 'bench-lift-hall');
+  if (bench === undefined) throw new Error('no bench');
+  const seats = seatsOf(bench);
+
+  /** Asks, and gives back what the server said to it. */
+  function askFrom(room: Room): (intent: Omit<ClaimIntent, 'requestId'>) => Promise<ClaimResult> {
+    const answers: ClaimResult[] = [];
+    let presses = 0;
+    room.onMessage(HOLD_MESSAGE.claimResult, (payload: unknown) => {
+      answers.push(claimResultSchema.parse(payload));
+    });
+    return async (intent) => {
+      presses += 1;
+      const requestId = `press-${String(presses)}`;
+      room.send(HOLD_MESSAGE.claim, { requestId, ...intent });
+      await until(() => answers.some((answer) => answer.requestId === requestId));
+      const answer = answers.find((one) => one.requestId === requestId);
+      if (answer === undefined) throw new Error('no answer');
+      return answer;
+    };
+  }
+
+  const near = { pose: { ...(seats[0]?.approach ?? { x: 0, z: 0 }), facing: 0, speed: 0 } };
+  const sit = { objectId: bench.id, verb: 'sit' as const };
+
+  it("is one raccoon's, the one he asked for, and everybody sees whose", async () => {
+    const a = await stepIn(area, 'Ada', near);
+    const b = await stepIn(area, 'Bo', near);
+    const [askA, askB] = [askFrom(a.room), askFrom(b.room)];
+    expect(await askA({ ...sit, seat: 1 })).toMatchObject({ ok: true, seat: 1, phase: 'settled' });
+    expect(await askB({ ...sit, seat: 1 })).toMatchObject({ ok: false, code: 'taken' });
+    await settle(300);
+    expect(await askB({ ...sit, seat: 0 })).toMatchObject({ ok: true, seat: 0 });
+    const seen = (): string[] => {
+      const out: string[] = [];
+      const { holds } = b.room.state as {
+        holds: { forEach: (cb: (hold: { by: string; seat: number }) => void) => void };
+      };
+      holds.forEach(({ by, seat }) => out.push(`${by}:${String(seat)}`));
+      return out.sort();
+    };
+    const both = [`${a.room.sessionId}:1`, `${b.room.sessionId}:0`].sort();
+    await until(() => seen().length === 2);
+    expect(seen()).toEqual(both);
+    a.room.send(HOLD_MESSAGE.release, {});
+    await until(() => seen().length === 1);
+    await Promise.all([a.room.leave(), b.room.leave()]);
+  });
+
+  it('is counted by the server: no such seat, no such thing, nothing but sitting, nobody far off', async () => {
+    const a = await stepIn(area, 'Cy', near);
+    const ask = askFrom(a.room);
+    expect(await ask({ ...sit, seat: seats.length })).toMatchObject({ code: 'unknown' });
+    await settle(300);
+    expect(await ask({ objectId: 'throne', verb: 'sit', seat: 0 })).toMatchObject({
+      code: 'unknown',
+    });
+    expect(await ask({ ...sit, verb: 'nap', seat: 0 })).toMatchObject({ code: 'not-that' });
+    await a.room.leave();
+    const far = await stepIn(area, 'Di', { pose: { x: 90, z: 90, facing: 0, speed: 0 } });
+    expect(await askFrom(far.room)({ ...sit, seat: 0 })).toMatchObject({ code: 'too-far' });
+    await far.room.leave();
+  });
+
+  it('is not sat in from across the room, only promised', async () => {
+    const [first] = seats;
+    if (first === undefined) throw new Error('no seat');
+    const across = { x: first.x + 6, z: first.z, facing: 0, speed: 0 };
+    const a = await stepIn(area, 'Ed', { pose: across });
+    const ask = askFrom(a.room);
+    expect(await ask({ ...sit, seat: 0 })).toMatchObject({ ok: true, phase: 'approach' });
+    expect(await ask({ ...sit, seat: 0 })).toMatchObject({ ok: true, phase: 'approach' });
+    await a.room.leave();
+  });
+
+  it('goes to exactly one of two who ask at the same moment', async () => {
+    const a = await stepIn(area, 'Flo', near);
+    const b = await stepIn(area, 'Gus', near);
+    const both = await Promise.all([a, b].map(({ room }) => askFrom(room)({ ...sit, seat: 0 })));
+    expect(both.filter(({ ok }) => ok)).toHaveLength(1);
+    await Promise.all([a.room.leave(), b.room.leave()]);
+  });
+
+  it('is free again when he leaves the room', async () => {
+    const a = await stepIn(area, 'Hal', near);
+    const b = await stepIn(area, 'Ida', near);
+    const ask = askFrom(b.room);
+    expect(await askFrom(a.room)({ ...sit, seat: 0 })).toMatchObject({ ok: true });
+    expect(await ask({ ...sit, seat: 0 })).toMatchObject({ code: 'taken' });
+    await a.room.leave();
+    await settle(300);
+    expect(await ask({ ...sit, seat: 0 })).toMatchObject({ ok: true });
+    await b.room.leave();
+  });
+
+  it('is free again when his tab closes or his connection dies', async () => {
+    reconnectSeconds = 1;
+    const a = await stepIn(area, 'Jo', near);
+    const b = await stepIn(area, 'Kit', near);
+    a.room.reconnection.enabled = false;
+    const ask = askFrom(b.room);
+    expect(await askFrom(a.room)({ ...sit, seat: 0 })).toMatchObject({ ok: true });
+    const held = matchMaker
+      .getLocalRoomById(a.room.roomId)
+      .clients.find(({ sessionId }) => sessionId === a.room.sessionId);
+    (held as unknown as { ref: { terminate: () => void } }).ref.terminate();
+    await until(() => !playersOf(b.room).has(a.room.sessionId), 6000);
+    await settle(300);
+    expect(await ask({ ...sit, seat: 0 })).toMatchObject({ ok: true });
+    reconnectSeconds = MULTIPLAYER.reconnectSeconds;
+    await b.room.leave();
+  }, 15_000);
+
+  it('can be asked for by its number on the wire, every seat there is', () => {
+    expect(HOLDS.seatsAtMost).toBeLessThanOrEqual(MAX_HOLD_SEATS);
   });
 });

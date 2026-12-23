@@ -541,20 +541,27 @@ export const DRIVING = {
   /** Reverse tops out at this share of the forward speed. */
   reverseShare: 0.3,
   /**
-   * How fast the front wheels come over, in radians a second, and how much
-   * of that is left at speed.
-   *
-   * Full lock parked and a fifth of it at the top of the dial: a car that
-   * steers as hard at fifty as it does in a parking space spins on the
-   * spot, which reads as ice rather than as a car.
+   * How fast the front wheels come over, in shares of full lock a second:
+   * quick in a parking space, slower at speed so that a twitch of the thumb
+   * is not a swerve, and quicker again on the way back to straight.
    */
-  steerRateRadPerS: 2.6,
-  steerAtSpeed: 0.2,
+  steerRateRadPerS: 2.4,
+  steerRateAtSpeed: 0.55,
+  steerBack: 1.5,
+  /** How much of full lock is left at top speed: a car that steers as hard at forty as when parking spins. */
+  steerAtSpeed: 0.13,
   /**
    * How much of the steering becomes a turn, as radians a second per metre
-   * a second. Multiplied by the speed, so a standing car does not pivot.
+   * a second: full lock is a circle of about three metres' radius at a crawl.
+   * Multiplied by the speed, so a standing car does not pivot.
    */
-  turnPerSteer: 0.55,
+  turnPerSteer: 0.34,
+  /**
+   * Holding a lane. With nobody steering, a car within this many degrees of
+   * the street's own line straightens to it, closing this share a second,
+   * once it rolls faster than this.
+   */
+  lane: { withinDeg: 9, perSecond: 1.3, aboveMps: 2 },
   /** Below this, in metres a second, the car counts as stopped. */
   stoppedMps: 0.25,
   /** How close a raccoon must be to a vehicle to get in, in metres. */
@@ -578,6 +585,19 @@ export const DRIVING = {
    * lets it squeeze down the Row without snagging on a kerbstone.
    */
   bumpRadiusFrac: 0.82,
+} as const;
+
+/**
+ * What a thumb on the stick asks of the car: across is the wheel, up is go,
+ * down is the brake and then reverse. Shares of the stick's own travel.
+ */
+export const DRIVE_STICK = {
+  /** A thumb pushing up is never quite straight: this much across is still straight ahead. */
+  steerDead: 0.14,
+  /** Over 1, small pushes steer gently and only the last of the travel is full lock. */
+  steerCurve: 1.6,
+  /** Up or down this much before it is go or brake, so steering alone is neither. */
+  goDead: 0.2,
 } as const;
 
 /**

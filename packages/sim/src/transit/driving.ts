@@ -42,6 +42,8 @@ export interface DriveInput {
   readonly steer: number;
   /** True while the brake is held. Beats the throttle. */
   readonly brake: boolean;
+  /** Which way the street under it runs, radians, if it is on one: what it straightens to. */
+  readonly road?: number | undefined;
 }
 
 export const STOPPED: DriveInput = { throttle: 0, steer: 0, brake: false };
@@ -62,6 +64,29 @@ function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
 }
 
+/** `from` moved towards `to`, by no more than `most`. */
+function towards(from: number, to: number, most: number): number {
+  return Math.abs(to - from) <= most ? to : from + Math.sign(to - from) * most;
+}
+
+/** The turn that eases a car nobody is steering onto the street's own line, radians. */
+function straighten(
+  facing: number,
+  input: DriveInput,
+  steer: number,
+  speed: number,
+  seconds: number,
+): number {
+  const { lane } = DRIVING;
+  if (input.road === undefined || input.steer !== 0 || steer !== 0 || speed < lane.aboveMps) {
+    return 0;
+  }
+  /* The street runs both ways: a half turn either way is the same street. */
+  const off = Math.atan(Math.tan(input.road - facing));
+  if (Math.abs(off) > (lane.withinDeg * Math.PI) / 180) return 0;
+  return off * (1 - Math.exp(-lane.perSecond * seconds));
+}
+
 /**
  * One step of a drive.
  *
@@ -80,16 +105,18 @@ export function stepDrive(
   const floor = -top * DRIVING.reverseShare;
 
   /* The throttle, the brake, or neither — in that order, because a brake
-     that the throttle could cancel is not a brake. */
+     that the throttle could cancel is not a brake. Asked to go the other way
+     from the way it rolls, it brakes first. Half a push is half the speed,
+     held there, not full speed arrived at slowly. */
+  const throttle = clamp(input.throttle, -1, 1);
+  const wanted = throttle * (throttle < 0 ? -floor : top);
   let speed = state.speedMps;
-  if (input.brake) {
-    const drop = DRIVING.brakeMps2 * seconds;
-    speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
-  } else if (input.throttle !== 0) {
-    speed += clamp(input.throttle, -1, 1) * DRIVING.accelMps2 * seconds;
+  if (input.brake || throttle * speed < 0) {
+    speed = towards(speed, 0, DRIVING.brakeMps2 * seconds);
+  } else if (Math.abs(speed) > Math.abs(wanted)) {
+    speed = towards(speed, wanted, DRIVING.coastMps2 * seconds);
   } else {
-    const drop = DRIVING.coastMps2 * seconds;
-    speed = speed > 0 ? Math.max(0, speed - drop) : Math.min(0, speed + drop);
+    speed = towards(speed, wanted, DRIVING.accelMps2 * seconds);
   }
   speed = clamp(speed, floor, top);
   if (Math.abs(speed) < DRIVING.stoppedMps && input.throttle === 0) speed = 0;
@@ -99,12 +126,11 @@ export function stepDrive(
    * stick: a steer that is instant looks like the car sliding sideways,
    * and the front wheels are drawn from this number.
    */
+  const fast = Math.min(1, Math.abs(speed) / Math.max(top, 0.001));
   const want = clamp(input.steer, -1, 1);
-  const rate = DRIVING.steerRateRadPerS * seconds;
-  const steer =
-    Math.abs(want - state.steer) <= rate
-      ? want
-      : state.steer + Math.sign(want - state.steer) * rate;
+  const back = Math.abs(want) < Math.abs(state.steer) ? DRIVING.steerBack : 1;
+  const rate = DRIVING.steerRateRadPerS * (1 - (1 - DRIVING.steerRateAtSpeed) * fast) * back;
+  const steer = towards(state.steer, want, rate * seconds);
 
   /*
    * How much of that becomes a turn. Proportional to speed, so a standing
@@ -112,10 +138,9 @@ export function stepDrive(
    * reverse the car turns the other way about, which is what makes backing
    * into a space feel like backing into a space.
    */
-  const fast = Math.min(1, Math.abs(speed) / Math.max(top, 0.001));
   const bite = 1 - (1 - DRIVING.steerAtSpeed) * fast;
   const turn = steer * DRIVING.turnPerSteer * bite * speed * seconds;
-  const facing = state.facing + turn;
+  const facing = state.facing + turn + straighten(state.facing, input, steer, speed, seconds);
 
   const step = speed * seconds;
   return {

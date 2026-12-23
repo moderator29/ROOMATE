@@ -62,7 +62,6 @@ export interface Ticket {
   readonly gate: string;
   readonly group: 1 | 2 | 3 | 4;
   readonly departsAt: number;
-  readonly boardsAt: number;
   readonly holdBag: boolean;
   readonly lines: readonly TicketLine[];
   readonly paidMinor: number;
@@ -190,7 +189,6 @@ export function buyAtDesk(input: {
       gate: departure.gate,
       group,
       departsAt: departure.departsAt,
-      boardsAt: departure.departsAt - FLIGHTS.boardingOpensSimMinutes,
       holdBag,
       lines: quote.lines,
       paidMinor: quote.totalMinor,
@@ -233,8 +231,9 @@ export function dropBag(
 }
 
 /** When the gate calls this ticket's group: group 1 at boarding, then one every few minutes. */
-export function groupCalledAt(ticket: Pick<Ticket, 'boardsAt' | 'group'>): number {
-  return ticket.boardsAt + (ticket.group - 1) * FLIGHTS.groupCallSimMinutes;
+export function groupCalledAt(ticket: Pick<Ticket, 'departsAt' | 'group'>): number {
+  const opens = ticket.departsAt - FLIGHTS.boardingOpensSimMinutes;
+  return opens + (ticket.group - 1) * FLIGHTS.groupCallSimMinutes;
 }
 
 export type BoardRefusal =

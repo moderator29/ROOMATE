@@ -25,7 +25,6 @@ function ticket(cleared: boolean, departsAt: number): Ticket {
     gate: '2',
     group: 1,
     departsAt,
-    boardsAt: departsAt - 30,
     holdBag: false,
     lines: [],
     paidMinor: 0,

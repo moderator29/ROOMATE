@@ -1,7 +1,7 @@
 /** Every flight the desk sells can be boarded: on time or late, by every group, and never outside its minutes. */
 
 import { describe, expect, it } from 'vitest';
-import { FLIGHTS, coins } from '@roomate/content';
+import { CLOCK, FLIGHTS, coins } from '@roomate/content';
 import { createRng } from '../core/rng.js';
 import { flightsFrom } from './schedule.js';
 import {
@@ -62,8 +62,9 @@ describe('the minutes a flight can be boarded', () => {
           if (done.ok) minutes.push(now);
           else expect(done.reason).toBe(now < called ? 'not-called' : 'gate-closed');
         }
-        /* Ten sim minutes at the very least: about a quarter of a real minute. */
-        expect(minutes.length, departure.flightId).toBeGreaterThanOrEqual(10);
+        /* A sim minute is a second and a half: a whole real minute, for the last group too. */
+        const seconds = (minutes.length * CLOCK.secondsPerSimHour) / 60;
+        expect(seconds, departure.flightId).toBeGreaterThanOrEqual(60);
         expect(minutes[0]).toBe(called);
         expect(minutes.at(-1)).toBe(shuts - 1);
       }

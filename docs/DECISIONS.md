@@ -4639,3 +4639,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** the play camera stands inside the space the player is in, close behind the raccoon, on a swept arm. Walls, doors and furniture are never faded or removed for it. One camera with a profile per kind of place.
 - **Why:** the founder's recordings of the live game show furniture, doors and walls vanishing, because the camera was let out of the room on 22 December. A "dynamic wide" football view was considered and rejected by the founder: it does not suit rooms.
 - **Details and numbers:** `docs/team/t23/THE-ROOM-STAYS.md`.
+
+## 23 December 2026: a flight waits a whole minute for the last group
+
+- **Decision:** boarding opens 60 game minutes before departure and the gate shuts at 5 (`FLIGHTS` in `packages/content/src/flight/routes.ts`). It was 35 and 10.
+- **Why:** a game minute is a second and a half. The last of the four groups is called 15 minutes after the first, so it had 10 minutes, fifteen real seconds, between its call and a shut gate. Played on 23 December: a walk that had bought, scanned and reached the gate missed the moment three times. Now the last group has 40 minutes, one real minute.
+- **One set of numbers.** The boards, the gate's screen, the pass, the chip and the gate all work the times out from `FLIGHTS` and the departure. The ticket no longer carries its own boarding time.
+- "Go to gate" is on the boards for the ten minutes before boarding opens (`DEPARTURES_SHOW.goToGateFor`). Check-in still closes at 40, while boarding is under way.

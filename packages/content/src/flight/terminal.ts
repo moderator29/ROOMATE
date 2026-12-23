@@ -1116,7 +1116,7 @@ export const AIRPORT_FLIGHT_COPY = {
     'not-cleared': 'Through security first, please.',
     'bag-not-dropped': 'Your bag is still with you. Desk first.',
     'not-called': 'Your group is not called yet.',
-    'gate-closed': 'The gate has closed. The desk can rebook you.',
+    'gate-closed': 'The gate has closed. The desk sells the next one.',
     'wrong-gate': 'Wrong gate. Yours is on your pass.',
     'already-boarded': 'You are already on board.',
   },

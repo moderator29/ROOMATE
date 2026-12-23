@@ -14,7 +14,7 @@ import {
   soldAtDesk,
   type FlightDeparture,
 } from '@roomate/sim';
-import { useFlight } from './flight.ts';
+import { parseFlight, useFlight } from './flight.ts';
 import { useJar } from './jar.ts';
 import { useProfile } from './profile.ts';
 
@@ -79,5 +79,17 @@ describe('buying a ticket', () => {
     } finally {
       useJar.setState({ spend: real });
     }
+  });
+});
+
+describe('a ticket with a bag and a chosen seat', () => {
+  it('comes back whole from a save: four lines on it, and none dropped', () => {
+    useProfile.setState({ coinsMinor: OWN });
+    const departure = openDeparture();
+    const seat = freeSeats(departure.flightId, FLIGHTS.scheduleSeed, 'economy')[0] ?? null;
+    expect(useFlight.getState().buy(departure, 'economy', true, seat, NOON, AT).ok).toBe(true);
+    const { ticket, rng } = useFlight.getState();
+    expect(ticket?.lines).toHaveLength(4);
+    expect(parseFlight(JSON.parse(JSON.stringify({ ticket, rng }))).ticket).toEqual(ticket);
   });
 });

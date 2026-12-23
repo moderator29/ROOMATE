@@ -38,7 +38,6 @@ const ticketSchema = z.object({
   gate: z.string().max(4),
   group: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   departsAt: z.number().int().min(0),
-  boardsAt: z.number().int().min(0),
   holdBag: z.boolean(),
   lines: z
     .array(
@@ -47,7 +46,7 @@ const ticketSchema = z.object({
         amountMinor: z.number().int().min(0),
       }),
     )
-    .max(3),
+    .max(5),
   paidMinor: z.number().int().min(0),
   cleared: z.boolean(),
   bagDropped: z.boolean(),

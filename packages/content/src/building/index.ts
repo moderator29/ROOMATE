@@ -459,16 +459,16 @@ export const PORTALS: readonly PortalDef[] = [
     seconds: PORTAL_TIMING.street,
   },
 
-  // ---- Glasswharf: the plaza's lift to the food court, and the escalator down ----
+  // ---- Glasswharf: the escalator inside the doors, up to the food court and down again ----
   {
     id: 'glasswharf-up',
     from: GLASSWHARF,
     objectId: 'gw-doors',
-    kind: 'lift',
+    kind: 'stair',
     to: FORKYARD_PLACE,
     label: 'Up to Forkyard',
     note: 'Top floor, the food court',
-    seconds: lift(2),
+    seconds: flights(2),
   },
   {
     id: 'forkyard-down',

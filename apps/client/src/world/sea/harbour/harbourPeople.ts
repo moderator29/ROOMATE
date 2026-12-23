@@ -43,7 +43,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
       for (const side of [-1, 1]) {
         if (hash2(cafe * 10 + t, side) > 0.62) continue;
         out.push({
-          x: tx + side * 0.62,
+          x: tx + side * 0.7,
           z: tz,
           floorY: top,
           facing: side === 1 ? -Math.PI / 2 : Math.PI / 2,
@@ -64,7 +64,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
     if (hash2(i, 8.8) < 0.6) {
       out.push({
         x: x - 0.4,
-        z: HARBOUR.apron.quayZ + 3.0,
+        z: HARBOUR.apron.quayZ + 3.2,
         floorY: top,
         facing: SEA,
         activity: 'sitting',

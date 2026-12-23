@@ -121,8 +121,8 @@ export interface MeetSlotTake {
 const SOCK_AT: PlanPoint = [5.3, 3.12];
 const PICK_MARK: PlanPoint = [5.3, 2.72];
 const SOCKET_AT: PlanPoint = [4.38, 0.62];
-const FAN_AT: PlanPoint = [7.0, 1.6];
-const FAN_SEES: PlanPoint = [6.45, 1.85];
+const FAN_AT: PlanPoint = [7.2, 1.65];
+const FAN_SEES: PlanPoint = [6.6, 1.75];
 
 const SWEEP_FROM = 0;
 const SWEEP_TO = 8.0;
@@ -200,7 +200,8 @@ export const CHORES_LOOK: MeetSlotTake = {
     props: [],
     fridge: [],
     dressing: [],
-    struck: CEILING_FIXTURES,
+    /* He crosses to the socket where the pouf stands. */
+    struck: [...CEILING_FIXTURES, 'pouf-blue-living'],
     camera: [
       /* Hip height, three-quarter on: he sweeps towards us, the crumbs coming with the broom. */
       { t: 0, target: [3.7, 0.4, 1.76], azimuth: 102, pitch: 11, distance: 3.1 },

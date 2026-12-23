@@ -47,13 +47,11 @@ describe('two bodies, one place', () => {
   });
 
   it('asks for anybody with a body, whatever his id: a player on the server is a session', () => {
-    const counter = FLAT_3B.objects.find((o) => o.kind === 'counter');
-    if (counter === undefined) throw new Error('no counter in the flat');
-    const player = { id: 'session-7f3a', seat: 0, mover: { x: 6, z: 2, facing: 0, speed: 0 } };
+    const player = { id: 'session-7f3a', mover: { x: 6, z: 2, facing: 0, speed: 0 } };
     const beside = { id: 'boss', x: 6.1, z: 2 };
-    expect(placeIsFree(player, counter, 'stand-use', [beside])).toBe(false);
+    expect(placeIsFree(player, null, [beside])).toBe(false);
     /* His own body is never in his way. */
-    expect(placeIsFree(player, counter, 'stand-use', [{ ...beside, id: player.id }])).toBe(true);
-    expect(placeIsFree(player, counter, 'stand-use', [{ ...beside, x: 7.5 }])).toBe(true);
+    expect(placeIsFree(player, null, [{ ...beside, id: player.id }])).toBe(true);
+    expect(placeIsFree(player, null, [{ ...beside, x: 7.5 }])).toBe(true);
   });
 });

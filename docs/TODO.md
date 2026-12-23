@@ -4,6 +4,28 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `t22-world` (23 December): the homes and the public rooms.
+
+- [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.
+- [x] Two of 3B's doors were blocked by the bed and a plant; a test holds every door clear
+- [x] Every door of every home a metre clear past its frame and its open leaf (`DOORWAY_M`)
+- [ ] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa
+- [ ] The ways still under their numbers (`WAYS`, `tools/rooms/measure-ways.ts`), Number 14's stairs, the Mend's queue, 84 dead ends
+- [ ] The five places, Keyhole first
+
+Lane `d21-upright` (23 December): cards and the hands that walk.
+
+- [x] No card opens on a walking thumb or a held key; what is still held walks on when it goes (`apps/client/src/input/walking.ts`)
+- [ ] The same for a gamepad: `heldToWalk('pad', ...)` from its stick, let go when the pad is unplugged, taken up when a card has gone
+      Lane `d22-still` (23 December): nothing built or sent in one lump while he walks. Check: `pnpm perf:walk --place <flat|row|shop|lobby|airport|beach>` (no shader after the door, 6 MB a frame at most).
+
+- [x] A passer-by is never drawn in his file's own material: one shader and a 4.2 MB picture less for each new kind (`CrowdNear.tsx`)
+- [x] Still shadows have every shader before the door opens (`StillShadows.ts`); Market Row went from 3 shaders after the door to 0 in a 64 s walk
+- [ ] First next: the towers' glass when the sky changes with the hour (`world/city/cityReflection.ts`). Measured 58 s into a walk on Market Row: 8.4 MB of sky sent, 13 MB with the rest of that frame, 2 shaders built, six views of the city drawn in one frame. One view a frame, the sky sent in a frame of its own and smaller, one kept filter (`prefilter.ts`) in place of a new one each time
+- [ ] The market hall: one shadow shader half a second after the door (`HouseShaders`' own, in the lamp's bake), and a passer-by's far level whose shader is let go with its last wearer and built again for the next
+- [ ] The Green Crate, the hotel lobby and the beach walked again after these cures; the Glasshouse's 8.7 MB frame on the first steps; the airport's many frames of 6 to 8 MB
+- [ ] The first load: what the first room does not need, out of the ten largest script files
+
 Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
 
 - [x] Audit of the 354 non-food, non-worn things by category, with route and order

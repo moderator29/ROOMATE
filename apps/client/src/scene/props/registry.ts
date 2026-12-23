@@ -56,6 +56,9 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   sink: withLook(plumbing.sink, modern.sink),
   counter: withLook(kitchen.counter, modern.counter),
   cupboard: kitchen.cupboard,
+  /* Both are drawn from the kit; these only stand in for a model that never came. */
+  'extractor-hood': walls.shelf,
+  dumbbell: clutter.books,
   kettle: kitchen.kettle,
   washer: kitchen.washer,
   'drying-rack': kitchen.dryingRack,

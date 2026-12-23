@@ -60,7 +60,9 @@ function board(w: number, y: number, z: number, ground: string, ink: string): Pa
 /** The greengrocer: tilted crates of fruit and veg under a green-and-white awning. */
 export function produceStall(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d } = o;
-  const parts: Part[] = [...awning(w, d, 2.3, '#3f7a3a', '#f3efe2')];
+  /* In a shop it is a display and no taller than whoever buys from it: no awning, no scale. */
+  const roofed = o.height > 1.6;
+  const parts: Part[] = roofed ? [...awning(w, d, 2.3, '#3f7a3a', '#f3efe2')] : [];
   parts.push(box(PALETTE.woodWarm, [0, 0.35, 0], [w - 0.1, 0.7, d - 0.2]));
   const produce = ['#d64545', '#f28c28', '#f2d43a', '#6ba539', '#3f7a3a', '#7a2e4a', '#e9e1c8'];
   const crates = Math.max(3, Math.floor((w - 0.2) / 0.55));
@@ -80,6 +82,7 @@ export function produceStall(o: InteriorObjectDef): Part[] {
       );
       if (row === 0) parts.push(...tag(x + 0.12, y + 0.2, z + 0.2));
     }
+  if (!roofed) return parts;
   /* The hanging scale and a stack of paper bags at the end. */
   parts.push(
     box(PROPS.steel, [w / 2 - 0.4, 1.7, d / 2 - 0.2], [0.01, 0.6, 0.01]),

@@ -36,8 +36,8 @@ export function orbitBy(
     ? Math.min(range, Math.max(-range, turned))
     : ((((turned + 180) % 360) + 360) % 360) - 180;
   const tilt = Math.min(
-    CAMERA_ORBIT.tiltRange,
-    Math.max(-CAMERA_ORBIT.tiltRange, orbit.tilt + dy * CAMERA_ORBIT.tiltPerPixel),
+    CAMERA_ORBIT.tiltDown,
+    Math.max(-CAMERA_ORBIT.tiltUp, orbit.tilt + dy * CAMERA_ORBIT.tiltPerPixel),
   );
   return { yaw, tilt };
 }

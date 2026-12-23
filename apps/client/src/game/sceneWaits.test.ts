@@ -169,6 +169,61 @@ describe('a job the player chose finishes before a scene starts', () => {
   });
 });
 
+describe('a question that comes while his thumb is on the stick', () => {
+  /** The opening he was promised, asked: the card is what `ComedyLayer` draws of this. */
+  async function asked() {
+    const flat = await play(1, 19, 'a');
+    flat.run(60, () => flat.scene() !== null);
+    const { useComedy } = await import('../state/comedy.ts');
+    const { useComedyView } = await import('../comedy/useComedyView.ts');
+    const { useWalking } = await import('../input/walking.ts');
+    const waiting = () => useComedy.getState().soloFlat?.desk.director.running ?? null;
+    const run = waiting();
+    if (run === null) throw new Error('nobody asked him anything');
+    const thumb = (walking: boolean): void => {
+      useWalking.setState({ walking });
+    };
+    return {
+      flat,
+      thumb,
+      ask: () => {
+        useComedyView.getState().set({
+          choice: { runId: run.runId, title: '', options: run.setup.choice?.options ?? [] },
+        });
+      },
+      still: () => waiting()?.runId === run.runId,
+      left: () => useComedyView.getState().answerIn,
+    };
+  }
+  /** What he gets to answer in, in seconds: to read it, and then the desk's own wait. */
+  const WHOLE =
+    COMEDY_TUNING.choiceReadSeconds +
+    (COMEDY_TUNING.choiceTimeoutMinutes * CLOCK.secondsPerSimHour) / 60;
+
+  it('is never answered for him unseen, and opens with its whole time', async () => {
+    const { flat, thumb, ask, still, left } = await asked();
+    thumb(true);
+    ask();
+    flat.run(60);
+    expect(still()).toBe(true);
+
+    thumb(false);
+    flat.run(STEP);
+    expect(left()).toBeGreaterThanOrEqual(WHOLE - 2);
+    flat.run(WHOLE - 3);
+    expect(still()).toBe(true);
+    flat.run(6);
+    expect(still()).toBe(false);
+  });
+
+  it('is answered for him, as ever, when it stood on the screen all that time', async () => {
+    const { flat, ask, still } = await asked();
+    ask();
+    flat.run(60);
+    expect(still()).toBe(false);
+  });
+});
+
 describe('a night in bed', () => {
   it.each(['a', 'b', 'c'])('%s: undisturbed, he is up within a minute, rested', async (seed) => {
     const flat = await play(1, 20, seed, { energy: 30 });

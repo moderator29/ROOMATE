@@ -6,6 +6,9 @@
  * `reset`: a lift, a cancel, lost capture, the window losing focus, a sheet
  * opening, the stick leaving the screen. Nothing else writes the vector.
  *
+ * A card over the game is not an ending: `setAside` puts the stick to rest
+ * and remembers the thumb, and `takeUp` gives it back if it never lifted.
+ *
  * A stick that follows is centred where the thumb landed, so a press is
  * never a push. When the thumb goes past the rim the centre is towed along
  * behind it, exactly one travel away: turning back is felt from the first
@@ -91,6 +94,8 @@ export interface StickTuning {
 
 export class StickMachine {
   private holder: { id: number; kind: PointerKind; x: number; y: number } | null = null;
+  /** Still on the glass under a card, which rested the stick. */
+  private waiting: { id: number; kind: PointerKind; x: number; y: number } | null = null;
   private fixed = false;
   private middle: Spot = { x: 0, y: 0 };
   private travel: number;
@@ -108,9 +113,9 @@ export class StickMachine {
     return this.holder !== null;
   }
 
-  /** The kind of pointer holding it, or null at rest. */
+  /** The kind of pointer holding it, or waiting under a card to. Null at rest. */
   get heldBy(): PointerKind | null {
-    return this.holder?.kind ?? null;
+    return (this.holder ?? this.waiting)?.kind ?? null;
   }
 
   get vector(): StickVector {
@@ -136,6 +141,7 @@ export class StickMachine {
   press(press: StickPress): boolean {
     if (this.holder !== null && !(press.primary && press.kind === this.holder.kind)) return false;
     this.holder = { id: press.id, kind: press.kind, x: press.x, y: press.y };
+    this.waiting = null;
     this.fixed = press.centre !== undefined;
     this.middle = press.centre ?? { x: press.x, y: press.y };
     this.travel =
@@ -149,6 +155,10 @@ export class StickMachine {
 
   /** The holding pointer moving. Any other pointer is ignored. */
   move(id: number, x: number, y: number): boolean {
+    if (this.waiting?.id === id) {
+      this.waiting.x = x;
+      this.waiting.y = y;
+    }
     const holder = this.holder;
     if (holder === null || holder.id !== id) return false;
     holder.x = x;
@@ -159,6 +169,7 @@ export class StickMachine {
 
   /** The holding pointer ending, however it ended. True if that put the stick down. */
   release(id: number): boolean {
+    if (this.waiting?.id === id) this.waiting = null;
     if (this.holder === null || this.holder.id !== id) return false;
     return this.reset();
   }
@@ -167,8 +178,26 @@ export class StickMachine {
   reset(): boolean {
     const was = this.holder !== null;
     this.holder = null;
+    this.waiting = null;
     this.current = STICK_REST;
     return was;
+  }
+
+  /** To rest under a card, with the thumb still down. True if it was held. */
+  setAside(): boolean {
+    const under = this.holder ?? this.waiting;
+    const was = this.reset();
+    this.waiting = under;
+    return was;
+  }
+
+  /** The card is gone: the thumb that never lifted pushes again, from the same centre. */
+  takeUp(): boolean {
+    if (this.waiting === null) return false;
+    this.holder = this.waiting;
+    this.waiting = null;
+    this.read();
+    return true;
   }
 
   private read(): void {

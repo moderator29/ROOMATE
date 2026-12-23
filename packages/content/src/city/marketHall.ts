@@ -11,16 +11,20 @@
  * `marketHallDressing.ts`.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
-import { MARKET_HALL_DRESSING } from './marketHallDressing.js';
+import { cutToSize } from '../furniture/cutToSize.js';
+import { marketHallDressing } from './marketHallDressing.js';
 
 /** The plan, in metres: the place's own footprint in `places.ts`. */
 const MARKET_HALL_SIZE = { width: 24, depth: 14 } as const;
 const W = MARKET_HALL_SIZE.width;
 const D = MARKET_HALL_SIZE.depth;
+/** Metres: high enough for lamps over a stall's awning. */
+export const MARKET_HALL_CEILING = 4.4;
 /** Where the street door sits along the front wall, and its width. */
 const DOOR_AT = W / 2;
-const DOOR_WIDTH = 2.4;
+const DOOR_WIDTH = 2;
 
 /** The door object's id: the street portals hang on it. */
 export const MARKET_HALL_DOOR_ID = 'market-hall-door-street';
@@ -32,11 +36,11 @@ const WALLS: readonly WallDef[] = [
     id: 'market-south',
     from: [0, D],
     to: [W, D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.25,
     openings: [{ at: DOOR_AT, width: DOOR_WIDTH }],
   },
-  { id: 'market-east', from: [W, 0], to: [W, D], kind: 'low', thickness: 0.25 },
+  { id: 'market-east', from: [W, 0], to: [W, D], kind: 'exterior', thickness: 0.25 },
 ];
 
 const FITTINGS: readonly InteriorObjectDef[] = [
@@ -58,7 +62,8 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     id: 'market-hall-sign',
     kind: 'sign',
     room: 'hall',
-    x: DOOR_AT,
+    /* Beside the board over the counter, which hangs before the wall's middle. */
+    x: 8.9,
     z: 0.16,
     width: 3.2,
     depth: 0.06,
@@ -75,7 +80,7 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     x: DOOR_AT,
     z: D - 0.16,
     width: 0.12,
-    depth: DOOR_WIDTH * 0.66,
+    depth: DOOR_WIDTH - 0.05,
     height: 2.4,
     rotation: 90,
     solid: false,
@@ -83,17 +88,36 @@ const FITTINGS: readonly InteriorObjectDef[] = [
   },
 ];
 
+/** A market's: from the hip to well over his head. */
+const BIG_WINDOW = { width: 2.6, height: 2.2, sill: 0.95 } as const;
+
 export const MARKET_HALL_INTERIOR: InteriorDef = {
   id: 'market-hall',
   name: 'Market hall',
   style: 'hall',
-  ceiling: 4.2,
+  ceiling: MARKET_HALL_CEILING,
+  paint: { wall: '#e6c79a', ceiling: '#5b6f68' },
   width: W,
   depth: D,
   cellSize: 0.25,
-  rooms: [{ id: 'hall', name: 'The hall', x: [0, W], z: [0, D], floor: 'stone', warmth: 'warm' }],
+  rooms: [
+    {
+      id: 'hall',
+      name: 'The hall',
+      x: [0, W],
+      z: [0, D],
+      floor: 'stone',
+      surface: 'flagstone',
+      warmth: 'warm',
+    },
+  ],
   walls: WALLS,
-  objects: [...FITTINGS, ...MARKET_HALL_DRESSING],
+  objects: cutToSize([
+    ...FITTINGS,
+    ...marketHallDressing(),
+    ...frontWindows('market', 'hall', { z: D }, [4, 8, 16, 20], BIG_WINDOW),
+    ...frontWindows('market', 'hall', { x: W }, [3, 10.4], BIG_WINDOW),
+  ]),
   /* Just inside the door, looking up the hall. */
   spawnPoints: [{ x: DOOR_AT, z: D - 1.8 }],
 };

@@ -14,7 +14,7 @@
  * what is built by default. Pass `rooms` to draw a subset.
  */
 
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { MakeWay } from './MakeWay.tsx';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
@@ -28,8 +28,6 @@ import {
   SURROUND,
   homeLightAt,
   interiorSetting,
-  drawsItsOwnWalls,
-  isHomeInterior,
   type CameraZoom,
   type HomeLightLook,
   type InteriorDef,
@@ -41,15 +39,13 @@ import { InteriorRender } from './InteriorRender.tsx';
 import { useGameStore } from '../game/store.ts';
 import { LitHome } from './home/LitHome.tsx';
 import { lightStep } from './home/lightStep.ts';
-import { unfading } from './camera/unfading.ts';
+import { lensRoom } from './camera/lensRoom.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { lightHour } from '../world/winter/light.ts';
-import { isInterior } from './cameraLadder.ts';
-import { useCameraLevel } from './cameraView.ts';
-import { Cutaway } from './lighting/Cutaway.tsx';
+import { LIVELY_ROOMS, RoomLife } from '../world/rooms/livelyRooms.ts';
 import { SunRig } from './lighting/SunRig.tsx';
-import { SceneLife } from './lighting/SceneLife.tsx';
+import { SceneLife, beforeWindow } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
 import { Landings, Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
@@ -228,9 +224,6 @@ export function HouseScene({
   // A caller's zoom wins; `?zoom=` is the dev override behind it.
   const activeZoom = zoom ?? devZoom() ?? 'close';
   const range = distance ?? devNumber('distance') ?? undefined;
-  // Which stop the camera has climbed to. It changes a handful of times in a
-  // session, so a render on each is nothing.
-  const lookingIn = isInterior(useCameraLevel());
 
   // The rig settles the real distance once it knows the viewport; this is
   // only where the camera starts, so the first frame is not from the origin.
@@ -250,10 +243,7 @@ export function HouseScene({
     return {
       centre: mid,
       steamAt: mug ? topOf(mug) : undefined,
-      // Dust hangs in the light in front of the window, not inside the glass.
-      motesAt: window
-        ? ([window.x, (window.elevation ?? 0) - 0.2, window.z + 0.9] as const)
-        : undefined,
+      motesAt: window === undefined ? undefined : beforeWindow(window),
     };
   }, [interior, rooms]);
 
@@ -266,9 +256,19 @@ export function HouseScene({
   const ownLight =
     lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
 
-  const solids = useMemo(() => unfading(interior.objects), [interior]);
-  /* The plan starts at nought in every interior. */
-  const floor = useMemo(() => ({ width: interior.width, depth: interior.depth }), [interior]);
+  /* Everything the follow camera may not stand behind, what the player put down included. */
+  const solid = useMemo(
+    () =>
+      lensRoom({
+        walls: interior.walls,
+        objects: extras === undefined ? interior.objects : [...interior.objects, ...extras],
+        rooms: interior.rooms,
+        ceiling: interior.ceiling ?? interior.shell?.ceiling,
+        floor: { width: interior.width, depth: interior.depth },
+        openAir: interiorSetting(interior.id).openAir,
+      }),
+    [interior, extras],
+  );
 
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
@@ -344,23 +344,10 @@ export function HouseScene({
           plan={plan}
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
-          openAir={interiorSetting(interior.id).openAir === true}
-          home={isHomeInterior(interior.id)}
-          ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
-          floor={floor}
-          solids={solids}
-          hall={drawsItsOwnWalls(interior.id)}
+          solid={solid}
         />
       )}
-      {/*
-        Nothing tall is allowed to stand between the camera and the player —
-        while the camera is still looking into the flat. From the building
-        stop up it is looking at a world rather than into a room, and a tube
-        of dissolved geometry punched through the middle of it would read as
-        damage, so the cutaway eases shut on the way up.
-      */}
-      <Cutaway focus={aim} focusRef={focusRef} enabled={!plan && lookingIn && !director} />
       {outside === 'own' ? null : (
         <ModelBoundary name="interior light" fade={false}>
           <InteriorRender hour={skyHour} focus={aim} />
@@ -396,6 +383,12 @@ export function HouseScene({
         )}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         <MakeWay interior={interior} />
+        {LIVELY_ROOMS.has(interior.id) && outside !== 'own' ? (
+          /* Who works and shops in it, and the boards over them. */
+          <Suspense fallback={null}>
+            <RoomLife interior={interior} />
+          </Suspense>
+        ) : null}
         {children}
         <WorldLens />
       </ModelBoundary>

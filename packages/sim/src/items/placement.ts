@@ -31,6 +31,7 @@
  */
 
 import {
+  OVER_A_RUG,
   PLACEMENT,
   placeableFor,
   type ApartmentDef,
@@ -154,6 +155,20 @@ export interface PlaceContext {
   readonly placed: readonly Placement[];
 }
 
+const isRug = ({ itemId }: Placement): boolean => placeableFor(itemId)?.kind === 'rug';
+
+const NEAR_M = 1e-6;
+const same = (a: Bounds, b: Bounds): boolean =>
+  Math.abs(a.minX - b.minX) < NEAR_M &&
+  Math.abs(a.maxX - b.maxX) < NEAR_M &&
+  Math.abs(a.minZ - b.minZ) < NEAR_M &&
+  Math.abs(a.maxZ - b.maxZ) < NEAR_M;
+
+/** The furniture a rug may lie under, as the walking code has it. */
+function overRugs({ objects }: ApartmentDef): readonly Bounds[] {
+  return objects.filter(({ kind }) => OVER_A_RUG.includes(kind)).map(boxBounds);
+}
+
 /**
  * Whether this thing can stand here.
  *
@@ -170,8 +185,10 @@ export function canPlace(context: PlaceContext, placement: Placement): PlaceChec
    * flat runs along one; naming the wall is the more useful of the two
    * answers, so it is asked first.
    */
+  const under = isRug(placement) ? overRugs(context.apartment) : [];
   for (const box of context.obstacles.boxes) {
-    if (overlaps(footprint, box)) return { ok: false, reason: PLACE_REFUSAL.intoSomething };
+    if (!overlaps(footprint, box) || under.some((piece) => same(piece, box))) continue;
+    return { ok: false, reason: PLACE_REFUSAL.intoSomething };
   }
   if (roomHolding(context.apartment, footprint) === null) {
     return { ok: false, reason: PLACE_REFUSAL.outsideRoom };

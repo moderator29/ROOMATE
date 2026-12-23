@@ -71,6 +71,8 @@ import {
   NEEDS,
   NEED_KEYS,
   TOUR,
+  FLATMATES,
+  type AnimHint,
 } from '@roomate/content';
 import type { EmoteMark } from '@roomate/shared';
 import {
@@ -83,7 +85,6 @@ import {
   allBusy,
   clearTheView,
   createAgents,
-  firstLens,
   cueExpression,
   reactionCues,
   reactionFace,
@@ -94,6 +95,7 @@ import {
   NOBODY_LEAVING,
   stepAgents,
   stepRest,
+  type Agent,
   type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
@@ -116,7 +118,6 @@ import {
   createQuestState,
   createRng,
   findInteraction,
-  freeSeat,
   gestureFor,
   noticeOf,
   adjustRelationship,
@@ -149,9 +150,12 @@ import {
   rollHandheld,
   withHandheldOutcome,
   roommateCatches,
-  atTable,
-  restFrameFor,
-  seatsTaken,
+  poseOf,
+  releaseAll,
+  reserveSeat,
+  restCapacity,
+  seatingFor,
+  type SeatRef,
   roomAt,
   rollEvent,
   seedFromString,
@@ -208,6 +212,7 @@ import {
   stepHome,
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
+import { useWalking } from '../input/walking.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { staged, useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
@@ -227,6 +232,7 @@ import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
+import { lensBehind } from '../scene/camera/arriveBehind.ts';
 import { lensStands } from '../scene/cameraView.ts';
 import { NO_STRANGERS, strangersNow } from './strangers.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
@@ -245,6 +251,7 @@ import {
   soloScene,
   tickSolo,
   tickSoloAway,
+  timeFromNow,
   type SoloComedy,
   type SoloFlat,
   type SoloShop,
@@ -427,7 +434,7 @@ interface LocalState {
 export interface LocalGameOptions {
   /** Anything stable: a room code, a house id. Same seed, same week. */
   readonly seed?: string;
-  readonly spawn: { readonly x: number; readonly z: number };
+  readonly spawn: { readonly x: number; readonly z: number; readonly facing?: number };
   /**
    * Which roommate the player has taken over. That one is left out of the
    * household AI, so the flat does not also run a copy of him.
@@ -443,17 +450,10 @@ export interface LocalGameOptions {
   readonly getsOn?: boolean;
 }
 
-/** The clip a roommate should be blending to, read from the catalogue. */
-function agentAnim(
-  home: InteriorDef,
-  objectId: string | null,
-  verb: InteractionVerb | null,
-  activity: string,
-): AgentView['anim'] {
-  if (activity !== 'using' || objectId === null || verb === null) return null;
-  const kind = home.objects.find((o) => o.id === objectId)?.kind;
-  if (kind === undefined) return null;
-  return findInteraction(kind, verb)?.anim ?? null;
+/** What a roommate's body is doing, and the seat it is on: never one without the other. */
+function agentPose(home: InteriorDef, agent: Agent): Pick<AgentView, 'anim' | 'rest'> {
+  const pose = agent.activity === 'using' ? poseOf(home, agent) : null;
+  return { anim: pose?.anim ?? null, rest: pose?.frame ?? null };
 }
 
 /** An object in the place being played, by id. */
@@ -497,27 +497,6 @@ function switchLine(interactionId: string): string | undefined {
 
 function objectOf(home: InteriorDef, objectId: string): InteriorObjectDef | undefined {
   return home.objects.find((o) => o.id === objectId);
-}
-
-/**
- * Where an object puts a raccoon, when the clip is one you do *on* it.
- *
- * Null for everything you do on your feet, which is almost everything: a
- * cooker has nowhere to sit and never did. `seat` is the cushion claimed —
- * a sofa has two, so two roommates sit together rather than inside each
- * other.
- */
-function restOf(
-  home: InteriorDef,
-  objectId: string | null,
-  anim: AgentView['anim'],
-  seat: number,
-): RestFrame | null {
-  if (objectId === null || anim === null) return null;
-  const object = objectOf(home, objectId);
-  if (object === undefined) return null;
-  const frame = restFrameFor(object, anim, seat);
-  return frame === undefined ? null : atTable(frame, home.objects);
 }
 
 /** The personality whose idle habits a raccoon has. The player gets one too. */
@@ -621,6 +600,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   const household = { ...resumed.household, rentMinor: weeklyRentForHome(home.id) };
   /* Who else lives here: when the flat is full, one AI roommate makes way, by the house seed. */
   const cast = houseCast(options.playerId, options.seed ?? home.id);
+  /* Whose place he has here, he has their bed. */
+  const playersBeds = FLATMATES.filter(({ id }) => !cast.some((mate) => mate.id === id)).map(
+    ({ bedObjectId }) => bedObjectId,
+  );
   const state: LocalState = {
     clock: resumed.clock,
     home: createHomeState(FLAT_3B, INSULATION[FLAT_3B.id] ?? 0.5),
@@ -639,7 +622,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
-    facing: 0,
+    facing: options.spawn.facing ?? 0,
     action: null,
     approach: null,
     visiting: null,
@@ -674,7 +657,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLeftAt: null,
   };
   /* The line from him to the lens starts clear, and whether it was being kept so a step ago. */
-  state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
+  state.agents = clearTheView(state.agents, state, lensBehind(state), home.spawnPoints, seatedAt);
   lensStands.live = false;
   let viewKept = true;
   /* The household living ahead of his clock until the door opens, or null once it need not. */
@@ -763,6 +746,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     return {
       apartment: home,
       devices: state.home.devices,
+      reservations: state.agents.reservations,
       clock: state.clock,
       household: state.household,
       /* What the player buys for himself comes out of his own coins (SYS-117). */
@@ -1081,9 +1065,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     else say(def.coming, nowMs, 'local', 'think');
   }
 
-  /** Opens it, in the first quiet moment, or after an hour of never having one. */
+  /** Opens it, in the first quiet moment, or after an hour of never having one. Never mid-step. */
   function answerCaller(): void {
     if (caller === null || state.confrontationId !== null || hasHim()) return;
+    if (useWalking.getState().walking) return;
     if (leftAlone() && simMinute() - caller.since < CALLER_WAITS_MINUTES) return;
     const { def } = caller;
     caller = null;
@@ -1276,7 +1261,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         };
       }),
       agents: state.agents.agents.map((agent): AgentView => {
-        const anim = agentAnim(home, agent.targetObjectId, agent.verb, agent.activity);
         const using = agent.activity === 'using' ? agentInteraction(home, agent) : undefined;
         return {
           id: agent.id,
@@ -1284,7 +1268,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
           z: agent.mover.z,
           facing: agent.mover.facing,
           speed: agent.mover.speed,
-          anim,
+          ...agentPose(home, agent),
           clip:
             using === undefined
               ? null
@@ -1294,7 +1278,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
                 ),
           held: using === undefined ? null : (PICKED_UP[using.id] ?? null),
           sweeping: agentSweep(home, agent, using),
-          rest: restOf(home, agent.targetObjectId, anim, agent.seat),
           /*
            * One gesture system, three sources, in order of how much they
            * mean: the answer this raccoon just gave the player, then a look
@@ -1348,24 +1331,38 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   }
 
   /**
-   * Which cushion the player takes.
-   *
-   * The roommates claim theirs through the reservation table; the player is
-   * not in it, so he takes the lowest one none of them is on. Two raccoons
-   * must never end up inside each other, and on a two-seater sofa that is
-   * the only thing stopping it.
+   * The player claims his seat in the table the roommates claim theirs in,
+   * from the moment he sets off for it until he is up again: nobody sits down
+   * on him, and he is never sent to a seat somebody has.
    */
-  function playerSeat(objectId: string, anim: AgentView['anim']): number {
-    const object = objectOf(home, objectId);
-    if (object === undefined || anim === null) return 0;
-    const taken = seatsTaken(state.agents.reservations, objectId, 'local');
-    return freeSeat(object, anim, taken) ?? 0;
+  function claimSeat(on: SeatRef | null, anim: AnimHint): void {
+    leaveSeat();
+    const object = on === null ? undefined : objectOf(home, on.objectId);
+    if (on === null || object === undefined) return;
+    const { reservations } = state.agents;
+    const capacity = restCapacity(object, anim);
+    state.agents = {
+      ...state.agents,
+      reservations: reserveSeat(reservations, on.objectId, on.seat, 'local', capacity),
+    };
+  }
+
+  /** Whether he could do this now: false where somebody has the seat or the bed it wants. */
+  function seatOpen(object: InteriorObjectDef, def: InteractionDef): boolean {
+    return seatingFor(home, object, def, state.agents.reservations, 'local') !== null;
+  }
+
+  function leaveSeat(): void {
+    if (!Object.values(state.agents.reservations).includes('local')) return;
+    const reservations = releaseAll(state.agents.reservations, 'local');
+    state.agents = { ...state.agents, reservations };
   }
 
   /** When he last read each thing that is read (`readBack.ts`). */
   const readAt = new Map<string, number>();
 
   function clearApproach(): void {
+    if (state.approach !== null && state.action === null) leaveSeat();
     state.approach = null;
     state.visiting = null;
     state.steer = null;
@@ -1379,6 +1376,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   function startAction(objectId: string, verb: InteractionVerb, nowMs: number): void {
     const result = resolveInteraction(world(), 'local', objectId, verb);
     if (!result.ok) {
+      leaveSeat();
       say(result.reason, nowMs);
       note('refuse', nowMs);
       push();
@@ -1395,6 +1393,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       return;
     }
     const def = interactionFor(home, objectId, verb);
+    claimSeat(result.on, result.effects.anim);
     /*
      * A meal, a coffee, a long shower: paid from the purse at the start, the
      * way a till takes the money before the food. The Jar has the last word;
@@ -1436,7 +1435,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       objectName: objectNameOf(home, objectId),
       remainingMinutes: effects.durationMinutes,
       totalMinutes: effects.durationMinutes,
-      rest: restOf(home, objectId, effects.anim, playerSeat(objectId, effects.anim)),
+      rest:
+        result.on === null
+          ? null
+          : (poseOf(home, {
+              targetObjectId: objectId,
+              verb,
+              seatOn: result.on.objectId,
+              seat: result.on.seat,
+            })?.frame ?? null),
       startedMinute: simMinute(),
     };
     note('start', nowMs);
@@ -1458,9 +1465,22 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       push();
       return;
     }
-    const approach = planApproach(home, here(), object, verb);
+    const def = findInteraction(object.kind, verb);
+    const { reservations } = state.agents;
+    const seating = def === undefined ? null : seatingFor(home, object, def, reservations, 'local');
+    if (def !== undefined && seating === null) {
+      say(REFUSAL.seatTaken, nowMs);
+      note('refuse', nowMs);
+      push();
+      return;
+    }
+    const on = seating?.on ?? null;
+    const at = on === null ? undefined : objectOf(home, on.objectId);
+    if (seating !== null) claimSeat(on, seating.anim);
+    const approach = planApproach(home, here(), object, verb, at);
     const step = stepApproach(approach, here(), 0, obstacles);
     if (step.kind === 'stuck') {
+      leaveSeat();
       say(ACTION_COPY.cannotReach, nowMs);
       note('refuse', nowMs);
       push();
@@ -1530,6 +1550,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const step = stepApproach(approach, here(), elapsed, obstacles);
     if (step.kind === 'arrived') {
       const mate = state.visiting;
+      /* Straight on to the job: the seat he walked to stays his. */
+      state.approach = null;
       clearApproach();
       if (mate !== null) reach(mate, nowMs);
       else startAction(approach.objectId, approach.verb, nowMs);
@@ -1559,6 +1581,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const inFlight = state.action;
     if (!inFlight) return;
     state.action = null;
+    leaveSeat();
     oncePlugged = null;
     if (paidByTheHour(inFlight.effects.verb)) return;
     const done = 1 - inFlight.remainingMinutes / Math.max(1, inFlight.totalMinutes);
@@ -1572,6 +1595,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const inFlight = state.action;
     if (!inFlight) return;
     state.action = null;
+    leaveSeat();
     note('finish', nowMs);
 
     const effects = inFlight.effects;
@@ -1753,9 +1777,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
   /** The seat a flatmate is drawn on, which is not where he stopped walking. */
   function seatedAt(agent: AgentsState['agents'][number]): RestFrame['origin'] | null {
-    const { targetObjectId, verb, activity, seat } = agent;
-    const anim = agentAnim(home, targetObjectId, verb, activity);
-    return restOf(home, targetObjectId, anim, seat)?.origin ?? null;
+    return agentPose(home, agent).rest?.origin ?? null;
   }
 
   /** Sim minutes of his new life he has been able to see. */
@@ -1903,7 +1925,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const back = store.soloAway ? askAgain(last, state.clock) : { solo: last, setup: null };
     useComedy.setState({ soloAway: false });
     if (back.setup !== null) store.receive(back.setup);
-    const before = startDueShowcase(back.solo);
+    /* He is walking, so the card has not opened: the time to answer it has not begun. */
+    const unseen = useWalking.getState().walking && useComedyView.getState().choice !== null;
+    const before = startDueShowcase(unseen ? timeFromNow(back.solo, state.clock) : back.solo);
     const ran = tickSolo(before, soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
@@ -1956,13 +1980,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       obstacles,
       apartment: home,
       player: { id: 'local', x: state.x, z: state.z },
+      playersBeds,
       dtSeconds,
       dtMinutes: dtHours * 60,
     });
     /* While the room is hidden, and until a newcomer has walked, nobody comes between him and the lens. */
     const hidden = !roomInSight();
     const keep = firstSteps() || hidden;
-    const lens = lensStands.live ? lensStands : firstLens(state);
+    const lens = lensStands.live ? lensStands : lensBehind(state);
     state.agents = keep ? keepTheView(state.agents, flat.state, state, lens, seatedAt) : flat.state;
     if (hidden || (keep && !viewKept)) {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);
@@ -1972,7 +1997,6 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       player: { x: state.x, z: state.z },
       lens: lensStands,
       obstacles,
-      apartment: home,
       dtSeconds,
       held: keep || !lensStands.live || state.action !== null || inAScene(),
       talking: (id) => inTalk(id, nowMs),
@@ -2157,7 +2181,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const step = stepChoiceHold(
       choiceHold,
       inTheFlat() && !comedy.soloAway && (comedy.soloFlat?.desk.director.running ?? null) !== null,
-      useComedyView.getState().choice !== null,
+      /* Asked, and on the screen: a card waiting until he stops has not opened yet. */
+      useComedyView.getState().choice !== null && !useWalking.getState().walking,
       nowMs,
       COMEDY_TUNING.choiceReadSeconds * 1000,
     );
@@ -2172,7 +2197,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const from = performance.now();
     /* The floor they will walk on first, a row at a time. */
     while (performance.now() - from < GET_AHEAD_MS) if (floor.next().done === true) break;
-    const lens = lensStands.live ? lensStands : firstLens(state);
+    const lens = lensStands.live ? lensStands : lensBehind(state);
     const player = { id: 'local', x: state.x, z: state.z };
     const { household } = state;
     while (performance.now() - from < GET_AHEAD_MS) {
@@ -2392,8 +2417,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     interactNearest: (verbs: readonly InteractionVerb[], first?: readonly InteractionVerb[]) => {
       const nowMs = performance.now();
       const found =
-        (first === undefined ? undefined : nearestOffering(home, here(), first)) ??
-        nearestOffering(home, here(), verbs);
+        (first === undefined ? undefined : nearestOffering(home, here(), first, seatOpen)) ??
+        nearestOffering(home, here(), verbs, seatOpen);
       if (!found) {
         state.emote = { mark: 'question', at: nowMs };
         push();

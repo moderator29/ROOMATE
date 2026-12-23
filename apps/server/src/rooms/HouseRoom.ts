@@ -33,7 +33,7 @@ import {
   isIncoming,
   type Txn,
   interactSpot,
-  interactionsForKind,
+  interactionsOf,
   restCapacity,
   wholeMinute,
   type Calendar,
@@ -1145,7 +1145,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
   protected holdable(objectId: string, verb: ClaimIntent['verb']): Holdable | 'not-that' | null {
     const object = FLAT_3B.objects.find((candidate) => candidate.id === objectId);
     if (object === undefined) return null;
-    const def = interactionsForKind(object.kind).find((candidate) => candidate.verb === verb);
+    const def = interactionsOf(object).find((candidate) => candidate.verb === verb);
     if (def === undefined && object.verbs?.some((allowed) => allowed === verb) !== true) {
       return 'not-that';
     }

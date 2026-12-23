@@ -17,6 +17,16 @@ interface Stop {
 
 const panelHeight = (): number => PANEL_WIDTH / boardAspect(KERB_BOARD_ROWS);
 
+/** A stop's post, flag and panel as sizes, for the lens to keep clear of. */
+export const KERB_POST = {
+  pole: 0.05,
+  poleHeight: POLE_HEIGHT,
+  panel: { width: PANEL_WIDTH + 0.08, height: panelHeight() + 0.08 },
+  panelY: PANEL_Y,
+  flag: 0.5,
+  flagY: POLE_HEIGHT - 0.22,
+} as const;
+
 function joined(parts: BufferGeometry[]): BufferGeometry {
   const whole = mergeGeometries(parts);
   for (const part of parts) part.dispose();
@@ -28,9 +38,7 @@ export function postsOf(stops: readonly Stop[]): BufferGeometry {
   return joined(
     stops.flatMap(({ x, z }) => [
       new CylinderGeometry(0.045, 0.05, POLE_HEIGHT, 12).translate(x, POLE_HEIGHT / 2, z),
-      new BoxGeometry(PANEL_WIDTH + 0.08, panelHeight() + 0.08, 0.06)
-        .rotateY(Math.PI / 2)
-        .translate(x, PANEL_Y, z),
+      new BoxGeometry(PANEL_WIDTH + 0.08, panelHeight() + 0.08, 0.06).translate(x, PANEL_Y, z),
     ]),
   );
 }
@@ -44,15 +52,16 @@ export function flagsOf(stops: readonly Stop[]): BufferGeometry {
   );
 }
 
-/** One panel, read from either side, turned along the pavement at reading height. */
+/**
+ * One panel, read from the footway and from the road: along the kerb, so it
+ * is a thin edge to whoever walks past and never a board across the way.
+ */
 export function panelFaces(): BufferGeometry {
   return joined(
     [1, -1].map((side) =>
       new PlaneGeometry(PANEL_WIDTH, panelHeight())
         .rotateY(side > 0 ? 0 : Math.PI)
-        .translate(0, 0, 0.032 * side)
-        .rotateY(Math.PI / 2)
-        .translate(0, PANEL_Y, 0),
+        .translate(0, PANEL_Y, 0.032 * side),
     ),
   );
 }

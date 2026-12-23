@@ -82,3 +82,13 @@ export const SMALL_UPRIGHT_QUERY = '(orientation: portrait) and (max-width: 379p
 export function useIsSmallUpright(): boolean {
   return useMediaQuery(SMALL_UPRIGHT_QUERY);
 }
+
+/**
+ * The same small phone, turned by whoever holds it: the reactions fold into the
+ * wheel here too. The same query is in `ui/QuestCard.module.css`.
+ */
+export const SMALL_SIDEWAYS_QUERY = '(orientation: landscape) and (max-height: 379px)';
+
+export function useIsSmallSideways(): boolean {
+  return useMediaQuery(SMALL_SIDEWAYS_QUERY);
+}

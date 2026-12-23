@@ -13,6 +13,7 @@ import { useAnimations, useGLTF } from '@react-three/drei';
 import { Box3, Mesh, Vector3, type Group } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CAT_LOOK, type CatClip } from '@roomate/content';
+import { throwsShadow } from './sunBody.ts';
 
 const MODEL = '/assets/pets/tuesday.glb';
 
@@ -30,7 +31,7 @@ export function CatRig({ clip, position, facing }: CatRigProps): React.JSX.Eleme
     const copy = cloneSkeleton(scene) as Group;
     copy.traverse((o) => {
       if (o instanceof Mesh) {
-        o.castShadow = true;
+        throwsShadow(o as Mesh);
         o.receiveShadow = true;
       }
     });

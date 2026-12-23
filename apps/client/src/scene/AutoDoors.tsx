@@ -9,10 +9,11 @@
  *
  * Who counts: everybody drawn (`bodiesHere`) and whoever the camera follows.
  * A leaf is wide open before a body can touch it (`openAtLeast`) and is
- * never drawn through one (`clearAngle`).
+ * never drawn through one (`clearAngle`). The lens counts at a doorway it is
+ * nearly in: a door does not shut between it and him.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   BoxGeometry,
@@ -25,19 +26,23 @@ import {
 } from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
+import { throwsShadow } from './sunBody.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
 import {
   doorObjectAngle,
   doorways,
   easeSwing,
+  holdsForLens,
   inwardReach,
   inwardSide,
   knockedAt,
   leafAt,
   objectLeaf,
   opensOnApproach,
+  solidToTheLens,
   sideOf,
+  swingOf,
   advance,
   type Doorway,
   type Swing,
@@ -45,12 +50,13 @@ import {
 import { bodiesHere } from './bodiesHere.ts';
 import { LEVER_HEIGHT_M, leverGeometry } from './props/doorLever.ts';
 import { clearAngle, type FloorSpot } from './leafClear.ts';
-import { fadeNearCamera } from './camera/wallFade.ts';
+import { dropLeaf, hangLeaf, setLeaf } from './camera/doorLeaves.ts';
+import { lensStands } from './cameraView.ts';
 
 /** Who a door that is being knocked at opens for. */
 const NOBODY: readonly FloorSpot[] = [];
 
-const DEG = Math.PI / 180;
+const leafId = (door: string, index: number): string => `${door}#${String(index)}`;
 
 interface AutoDoorsProps {
   readonly walls: readonly WallDef[];
@@ -90,11 +96,12 @@ export function AutoDoors({
     for (const door of list) {
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       const wasShut = swing.open <= 0;
+      const held = lensStands.live ? holdsForLens(door, swing, lensStands, { x: px, z: pz }) : null;
       const nearest = advance(
         swing,
         door.x,
         door.z,
-        knockedAt(door, bodies) ? NOBODY : people,
+        knockedAt(door, bodies) ? NOBODY : held === null ? people : [...people, held],
         step,
         AUTO_DOOR,
       );
@@ -105,10 +112,21 @@ export function AutoDoors({
 
       const leaves = hinges.current.get(door.id);
       if (leaves === undefined) continue;
-      const want = easeSwing(swing.open) * AUTO_DOOR.swing * DEG;
       leaves.forEach((hinge, index) => {
         const side = index === 0 ? swing.side : flip(swing.side);
-        hinge.rotation.y = side * clearAngle(leafAt(door, index), side, want, bodies);
+        const leaf = leafAt(door, index);
+        const want = easeSwing(swing.open) * swingOf(door, index, side);
+        const angle = side * clearAngle(leaf, side, want, bodies);
+        hinge.rotation.y = angle;
+        setLeaf(
+          hangLeaf(leafId(door.id, index)),
+          leaf.x,
+          leaf.z,
+          leaf.heading + angle,
+          leaf.length,
+          doorHead,
+          !solidToTheLens(swing),
+        );
       });
     }
 
@@ -145,8 +163,18 @@ export function AutoDoors({
       if (leaf !== undefined) {
         const want = doorObjectAngle(object, swing.open);
         const side = inwardSide(object);
-        leaf.rotation.y =
-          side * clearAngle(objectLeaf(object, leaf.position), side, Math.abs(want), bodies);
+        /* It opens into the room and stands there, so open or shut the lens goes round it. */
+        const flat = objectLeaf(object, leaf.position);
+        const angle = side * clearAngle(flat, side, Math.abs(want), bodies);
+        leaf.rotation.y = angle;
+        setLeaf(
+          hangLeaf(leafId(object.id, 0)),
+          flat.x,
+          flat.z,
+          flat.heading + angle,
+          flat.length,
+          object.height,
+        );
       }
     }
 
@@ -155,6 +183,16 @@ export function AutoDoors({
     perfStats.doorsHung = list.length + front.length;
     perfStats.doorsOpen = open;
   });
+
+  /* A door that is not hung any more is nothing to the lens. */
+  useEffect(
+    () => () => {
+      for (const door of list)
+        for (let index = 0; index < door.leaves; index += 1) dropLeaf(leafId(door.id, index));
+      for (const object of front) dropLeaf(leafId(object.id, 0));
+    },
+    [list, front],
+  );
 
   return (
     <group name="auto-doors">
@@ -177,6 +215,7 @@ export function AutoDoors({
               key={`${piece}-${String(most)}`}
               ref={(mesh) => {
                 drawn.current[piece] = mesh;
+                if (mesh !== null && piece === 'leaf') throwsShadow(mesh);
               }}
               args={[pieceGeometry(piece), doorMaterials()[piece], most]}
               /* A lever casts nothing: a hand's breadth of handle, and the edge is inside the leaf's own shadow. */
@@ -247,9 +286,7 @@ function sound(id: 'doorOpen' | 'doorClose', x: number, z: number, px: number, p
 }
 
 /**
- * The leaves' three materials, made once and shared by every door. A leaf
- * is part of the wall it hangs in, so it fades near the low indoor camera
- * the same way the wall does (`camera/wallFade.ts`).
+ * The leaves' three materials, made once and shared by every door.
  */
 let leafMaterials: {
   readonly leaf: MeshStandardMaterial;
@@ -265,7 +302,6 @@ function doorMaterials(): NonNullable<typeof leafMaterials> {
     pull: new MeshStandardMaterial({ color: colours.pull, roughness: 0.35, metalness: 0.6 }),
     edge: new MeshStandardMaterial({ color: colours.edge, roughness: 0.6 }),
   };
-  for (const material of Object.values(made)) fadeNearCamera(material);
   leafMaterials = made;
   return made;
 }

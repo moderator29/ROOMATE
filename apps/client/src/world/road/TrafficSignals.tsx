@@ -30,6 +30,7 @@ import { SIGNAL_HARDWARE as HW } from '@roomate/content';
 import { signalAt, type Aspect, type JunctionSignal } from '@roomate/sim';
 import type { RoadLight } from './RoadKit.tsx';
 import { KIT_PAINTED, KIT_STEEL, type Part } from './StreetFurniture.tsx';
+import { drawSignalFigure } from './signalFigure.ts';
 import type { SignalPole } from './signalPoles.ts';
 import { buttonPieces, trafficHeadPieces, walkHeadPieces, type HeadPiece } from './signalHead.ts';
 
@@ -41,47 +42,14 @@ const LENS = new CircleGeometry(1, 16);
 LENS.rotateY(Math.PI);
 LENS.translate(0, 0, -0.5);
 
-/** A walking or standing figure, white on clear, for the pedestrian lenses. */
+/** The raccoon on the pedestrian lenses, striding or standing. */
 function figure(walking: boolean): CanvasTexture {
-  const size = 64;
+  const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const g = canvas.getContext('2d');
-  if (g) {
-    g.fillStyle = '#000000';
-    g.fillRect(0, 0, size, size);
-    g.strokeStyle = '#ffffff';
-    g.fillStyle = '#ffffff';
-    g.lineCap = 'round';
-    g.lineWidth = 6;
-    g.beginPath();
-    g.arc(32, 12, 6, 0, Math.PI * 2);
-    g.fill();
-    g.beginPath();
-    g.moveTo(32, 20);
-    g.lineTo(32, 38);
-    if (walking) {
-      g.moveTo(32, 38);
-      g.lineTo(22, 56);
-      g.moveTo(32, 38);
-      g.lineTo(42, 54);
-      g.moveTo(32, 24);
-      g.lineTo(20, 34);
-      g.moveTo(32, 24);
-      g.lineTo(44, 32);
-    } else {
-      g.moveTo(29, 38);
-      g.lineTo(29, 58);
-      g.moveTo(35, 38);
-      g.lineTo(35, 58);
-      g.moveTo(32, 24);
-      g.lineTo(25, 38);
-      g.moveTo(32, 24);
-      g.lineTo(39, 38);
-    }
-    g.stroke();
-  }
+  if (g) drawSignalFigure(g, size, walking);
   const t = new CanvasTexture(canvas);
   t.colorSpace = SRGBColorSpace;
   return t;

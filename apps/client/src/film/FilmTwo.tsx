@@ -165,6 +165,8 @@ function acted(shot: Pitch2Shot, actor: StagedActor): void {
     if (a.who !== actor.character || s < a.fromS || s >= a.toS) continue;
     if (a.clip !== undefined) {
       actor.motion.clip = a.clip;
+      /* The shot has put him on the carriage's own seat, which is no piece of a room. */
+      actor.motion.aboard = true;
       actor.motion.action = null;
     }
     if (a.lift !== undefined) lift = a.lift;

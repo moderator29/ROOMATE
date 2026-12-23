@@ -51,7 +51,6 @@ import {
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
-  CUTAWAY,
   CROWD_LOD,
   STRAINED_CROWD_NEAR,
   CYCLING,
@@ -75,8 +74,6 @@ import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCast
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear, type NearBands } from './nearTier.ts';
-import { playerBody } from '../../scene/cameraView.ts';
-import { occlusionFade, playCameraLive } from '../../scene/nearFade.ts';
 import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
@@ -556,10 +553,6 @@ function CrowdDrawn({
       if (id !== null) holderOf.set(id, i);
     });
 
-    const him =
-      playCameraLive() && playerBody.stamp > 0
-        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
-        : null;
     const shownNow: typeof visible = [];
     let farNearestM = Infinity;
     for (const entry of visible) {
@@ -568,7 +561,17 @@ function CrowdDrawn({
       const height = FIGURE_HEIGHT_M * person.look.height;
       const seat = bake.seat[m] ?? 0.4;
       const ground = person.floorY ?? 0;
-      const y = ground + (person.seatY === null ? 0 : Math.max(0, person.seatY - seat * height));
+      /* With no seat of his own he is drawn on his feet: nobody sits on the pavement (`scene/poseGuard.ts`). */
+      const sits = person.activity === 'sitting' && person.seatY !== null;
+      /*
+       * The spot a sitter is given is the seat, and his hips go on it: as high
+       * as its top, and back by as much as the pose brings them forward. On
+       * something low his legs go out along the ground in front (`CrowdNear`).
+       */
+      const y = ground + (sits ? person.seatY - seat * height : 0);
+      const back = sits ? (bake.ahead[m] ?? 0) * height : 0;
+      const x = info.at.x - Math.sin(info.facing) * back;
+      const z = info.at.z - Math.cos(info.facing) * back;
       s.coat.set(person.look.coat);
       s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
 
@@ -584,6 +587,7 @@ function CrowdDrawn({
           model: info.model,
           x: 0,
           y: 0,
+          floorY: 0,
           z: 0,
           facing: 0,
           speed: 0,
@@ -597,12 +601,14 @@ function CrowdDrawn({
         };
         slot.id = person.id;
         slot.model = info.model;
-        slot.x = info.at.x;
+        slot.x = x;
         slot.y = y;
-        slot.z = info.at.z;
+        /* What his feet come down to: the floor, or the lounger he has them up on. */
+        slot.floorY = sits && person.legsAlong === true ? ground + person.seatY : ground;
+        slot.z = z;
         slot.facing = info.facing;
         slot.speed = person.speed;
-        slot.activity = person.activity;
+        slot.activity = person.activity === 'sitting' && !sits ? 'standing' : person.activity;
         slot.height = height;
         slot.young = person.look.kind.young === true;
         slot.tint.copy(s.colour);
@@ -615,17 +621,7 @@ function CrowdDrawn({
       const drawnNear = slotIndex !== undefined && near.ready[slotIndex] === person.id;
       /* Never a far copy beside the lens: he is left out, with his shadow and all he holds. */
       info.solid = farSolid(drawnNear ? 1 : info.solid, fromLens, delta);
-      /*
-       * Nor is anybody drawn across the bottom of the picture, between the
-       * lens and the player (`scene/nearFade.ts`). A full model eases itself
-       * out; what would be left without him goes the same way.
-       */
-      let across = false;
-      if (him !== null) {
-        s.sphere.center.set(info.at.x, y + height / 2, info.at.z);
-        across = occlusionFade(camera.position, s.sphere.center, him) === 0;
-      }
-      const out = across || (!drawnNear && info.solid === 0);
+      const out = !drawnNear && info.solid === 0;
       leaveOut(person.id, out);
       if (out) continue;
       shownNow.push(entry);
@@ -635,7 +631,7 @@ function CrowdDrawn({
         let a: number = FRAME.idle;
         let b: number = FRAME.idle;
         let blend = 0;
-        if (person.activity === 'sitting') {
+        if (sits) {
           a = FRAME.sit;
           b = FRAME.sit;
         } else if (person.speed > 0.02) {
@@ -658,7 +654,7 @@ function CrowdDrawn({
         const sway = Math.sin(t * 0.9) * 0.05 * idle;
         const breath = 1 + Math.sin(t * 1.7) * 0.012 * idle;
         s.rotation.setFromAxisAngle(s.up, info.facing + sway);
-        s.position.set(info.at.x, y, info.at.z);
+        s.position.set(x, y, z);
         s.scale.set(height, height * breath, height);
         s.matrix.compose(s.position, s.rotation, s.scale);
         const w = packed(blend, info.solid);
@@ -697,7 +693,7 @@ function CrowdDrawn({
       if (pastime !== null) {
         placeProp(
           pastime,
-          { x: info.at.x, y, z: info.at.z, facing: info.facing },
+          { x, y, z, facing: info.facing },
           height / FIGURE_HEIGHT_M,
           drawnNear,
           state.clock.elapsedTime + hashUnit(person.id) * 3,

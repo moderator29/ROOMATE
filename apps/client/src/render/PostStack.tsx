@@ -38,6 +38,7 @@ import {
   EffectPass,
   HueSaturationEffect,
   LUT3DEffect,
+  type LuminanceMaterial,
   RenderPass,
   SMAAEffect,
   SMAAPreset,
@@ -78,11 +79,18 @@ interface PostStackProps {
   readonly settings: TierSettings;
   /** The grade as a 3D lookup table; without one, the fixed gentle grade. */
   readonly lut?: Texture;
+  /** How bright a thing is, in the scene's own light, before it glows (`glowsFrom.ts`). */
+  readonly glowsFrom?: number;
   /** The physical sky's effects, run before everything else; kept by the caller. */
   readonly sky?: readonly Effect[] | undefined;
 }
 
-export function PostStack({ settings, lut, sky }: PostStackProps): null {
+export function PostStack({
+  settings,
+  lut,
+  glowsFrom = POST_FX.bloomThreshold,
+  sky,
+}: PostStackProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -91,6 +99,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
   const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
   const composer = useRef<EffectComposer | null>(null);
+  const glowing = useRef<BloomEffect | null>(null);
   const get = useThree((state) => state.get);
 
   /*
@@ -146,6 +155,7 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     const { width, height } = get().size;
     made.setSize(width, height);
     composer.current = made;
+    glowing.current = glow;
 
     /* Said as it is built, not when it first draws: a model that lands behind
        the loading card has its shaders built for where they will be drawn. */
@@ -155,12 +165,19 @@ export function PostStack({ settings, lut, sky }: PostStackProps): null {
     gl.toneMapping = NoToneMapping;
     return () => {
       composer.current = null;
+      glowing.current = null;
       gl.toneMapping = before === NoToneMapping ? AgXToneMapping : before;
       gl.info.autoReset = true;
       perfStats.postPasses = 0;
       made.dispose();
     };
   }, [gl, scene, camera, get, postSamples, Occlusion, bloom, bloomSteps, edgeFilter, lut, sky]);
+
+  /* It follows the daylight all day long: a number set, never a stack built again. Every render, for a new stack too. */
+  useEffect(() => {
+    if (glowing.current !== null)
+      (glowing.current.luminancePass.fullscreenMaterial as LuminanceMaterial).threshold = glowsFrom;
+  });
 
   /* A resize resizes the stack rather than rebuilding every pass. */
   useEffect(() => {

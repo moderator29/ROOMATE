@@ -11,6 +11,7 @@
 import { useMemo, type ComponentProps } from 'react';
 import type { DeviceTier } from '@roomate/content';
 import { PostStack } from '../../render/PostStack.tsx';
+import { glowsFrom } from '../../render/glowsFrom.ts';
 import { HOUR_STEP, useGradeLut, useLook } from '../../render/foundation/hooks.ts';
 import { Dome } from '../sea/SkyDome.tsx';
 import { winterGrade } from '../winter/winterLook.ts';
@@ -39,12 +40,13 @@ export function CityPost({
     [winter, look.grade],
   );
   const lut = useGradeLut(grade);
+  const from = glowsFrom(hour, clear ? 0 : 1);
   const step = Math.round(hour / HOUR_STEP) * HOUR_STEP;
   const sky = useMemo(() => citySkyAt(step, clear), [step, clear]);
   return (
     <>
       <Dome sky={sky} tier={tier} />
-      {settings.post ? <PostStack settings={settings} lut={lut} /> : null}
+      {settings.post ? <PostStack settings={settings} lut={lut} glowsFrom={from} /> : null}
     </>
   );
 }

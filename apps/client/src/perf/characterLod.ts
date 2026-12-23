@@ -19,6 +19,7 @@
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
  */
 
+import { throwsShadow } from '../scene/sunBody.ts';
 import { handNameOf, jointMesh } from '../scene/handheld/pawJoints.ts';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -108,7 +109,7 @@ export function attachLods(scene: Object3D, far: readonly Object3D[]): SkinnedMe
       /* His fingers, where the near mesh has them: a far paw left open would let go of its bottle. */
       if ([...bones.keys()].some((name) => handNameOf(name) !== name)) jointMesh(mesh);
       followFur(mesh, base.material);
-      mesh.castShadow = base.castShadow;
+      if (base.castShadow) throwsShadow(mesh);
       mesh.receiveShadow = base.receiveShadow;
       mesh.frustumCulled = base.frustumCulled;
       mesh.userData[FAR_LEVEL] = true;
@@ -143,7 +144,7 @@ export function castLight(
     mesh.bindMode = lod.bindMode;
     mesh.bind(lod.skeleton, lod.bindMatrix);
     mesh.layers.set(SHADOW_ONLY_LAYER);
-    mesh.castShadow = true;
+    throwsShadow(mesh);
     mesh.frustumCulled = lod.frustumCulled;
     mesh.userData[FAR_LEVEL] = true;
     lod.parent?.add(mesh);
@@ -199,7 +200,7 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
     .setMeshoptDecoder(MeshoptDecoder)
     .setKTX2Loader(ktx2LoaderFor(gl));
   const promise = loader.loadAsync(url).then(async ({ scene }) => {
-    await bodyReady(scene, true);
+    await bodyReady(scene, 'far');
     return scene;
   });
   fetched.set(url, promise);

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { Color, MeshStandardMaterial } from 'three';
 import { HOMES_TO_ENTER, furnitureModelFor } from '@roomate/content';
 import { EVERY_BUILDER } from './everyBuilder.testkit.ts';
-import { copyShade, lightShade, setShadesLit } from './litShades.ts';
+import { lightShade, setShadesLit } from './litShades.ts';
 
 const warm = ({ emissive: { r, g, b }, emissiveIntensity }: MeshStandardMaterial): boolean =>
   emissiveIntensity > 0.5 && r > g && g > b;
@@ -11,11 +11,8 @@ it('warms the shade of every kind of lamp in the evening, and not by day', () =>
   for (const kind of ['lamp', 'floor-lamp', 'table-lamp'] as const) {
     const shade = new MeshStandardMaterial();
     lightShade(kind, [shade]);
-    const copy = shade.clone();
-    copyShade(shade, copy);
     setShadesLit(1);
     expect(warm(shade), kind).toBe(true);
-    expect(warm(copy), kind).toBe(true);
     setShadesLit(0);
     expect(shade.emissiveIntensity).toBe(0);
   }

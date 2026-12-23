@@ -13,6 +13,7 @@
  * - `elevation` is the height of the object's underside above the floor.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import { INTERIOR_KIT } from '../interior/kit.js';
 import { FLAT_LIGHT } from './flatLight.js';
 import type { ApartmentDef } from './types.js';
@@ -49,14 +50,12 @@ const MOUNT = {
 
 /**
  * Where a new session stands him: on the rug between the sofa and the
- * coffee table, at the table's east end. The flat's lens stands at a fixed
- * bearing (`CAMERA.yaw`, 45 degrees), so he faces 10: that is already a
- * quarter to his front, the camera's first look needs no turn, and the
- * frame behind him is the television, the north window and the two
- * roommates, who start beside him and by that window facing the same lens.
- * Radians, 0 facing +Z.
+ * coffee table, at the table's east end. The camera opens behind him
+ * (`CAMERA_FOLLOW`), so he faces east: the hall is clear at his back, and
+ * ahead of him are the dining table, the window and the kitchen. Radians, 0
+ * facing +Z.
  */
-export const FLAT_START = { x: 4.75, z: 3, facing: (10 * Math.PI) / 180 } as const;
+export const FLAT_START = { x: 4.75, z: 3, facing: Math.PI / 2 } as const;
 
 export const FLAT_3B: ApartmentDef = {
   id: 'flat-3b',
@@ -161,7 +160,7 @@ export const FLAT_3B: ApartmentDef = {
       to: [0, 9],
       kind: 'exterior',
       thickness: 0.2,
-      openings: [{ at: 2.7, width: 1 }], // front door
+      openings: [{ at: 2.7, width: DOORWAY_M.front }], // front door
     },
     { id: 'wall-south', from: [0, 9], to: [7.5, 9], kind: 'exterior', thickness: 0.2 },
     /* The balcony is outside: a glass rail on a low upstand, not a wall. */
@@ -203,7 +202,7 @@ export const FLAT_3B: ApartmentDef = {
       to: [15, 9],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 2.5, width: 1 }],
+      openings: [{ at: 2.63, width: DOORWAY_M.inner }],
     },
 
     /*
@@ -228,10 +227,10 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.3, width: 1 }, // in line with bedroom A's door
-        { at: 6, width: 1 }, // in line with bedroom B's door
-        { at: 9, width: 1 },
-        { at: 12.9, width: 1 }, // the study, from the corridor
+        { at: 2.38, width: DOORWAY_M.inner }, // in line with bedroom A's door
+        { at: 5.86, width: DOORWAY_M.inner }, // in line with bedroom B's door
+        { at: 9, width: DOORWAY_M.inner },
+        { at: 12.9, width: DOORWAY_M.inner }, // the study, from the corridor
       ],
     },
     {
@@ -246,11 +245,11 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.3, width: 0.9 }, // bedroom A
-        { at: 6, width: 0.9 }, // bedroom B
-        { at: 8.25, width: 0.95 }, // the balcony
-        { at: 10.5, width: 0.85 }, // the bathroom
-        { at: 12.9, width: 0.9 }, // bedroom C
+        { at: 2.38, width: DOORWAY_M.inner }, // bedroom A
+        { at: 5.86, width: DOORWAY_M.inner }, // bedroom B
+        { at: 8.25, width: DOORWAY_M.inner }, // the balcony
+        { at: 10.64, width: DOORWAY_M.inner }, // the bathroom
+        { at: 12.9, width: DOORWAY_M.inner }, // bedroom C
       ],
     },
     /* The sleeping half: a wall between every two rooms. */
@@ -306,7 +305,7 @@ export const FLAT_3B: ApartmentDef = {
     /* The hood over the hob, on the north wall: the cooker reads as built in. */
     {
       id: 'hood-kitchen',
-      kind: 'shelf',
+      kind: 'extractor-hood',
       kit: 'kit/kitchen/extractor-hood',
       room: 'kitchen',
       x: 10.4,
@@ -474,7 +473,7 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'counter',
       room: 'kitchen',
       x: 10.2,
-      z: 3.6,
+      z: 3.1,
       width: 1.2,
       depth: 0.7,
       height: MOUNT.worktop,
@@ -487,7 +486,7 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'bar-stool',
       room: 'kitchen',
       x: 9.9,
-      z: 4.3,
+      z: 3.8,
       width: 0.4,
       depth: 0.4,
       height: 0.68,
@@ -499,7 +498,7 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'bar-stool',
       room: 'kitchen',
       x: 10.5,
-      z: 4.3,
+      z: 3.8,
       width: 0.4,
       depth: 0.4,
       height: 0.68,
@@ -511,7 +510,7 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'bowl',
       room: 'kitchen',
       x: 10.5,
-      z: 3.55,
+      z: 3.05,
       width: 0.3,
       depth: 0.3,
       height: 0.14,
@@ -524,7 +523,7 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'mug',
       room: 'kitchen',
       x: 9.85,
-      z: 3.7,
+      z: 3.2,
       width: 0.11,
       depth: 0.11,
       height: 0.1,
@@ -576,8 +575,9 @@ export const FLAT_3B: ApartmentDef = {
       id: 'pouf-blue-living',
       kind: 'pouf',
       room: 'living',
-      x: 2.95,
-      z: 2.9,
+      /* Tight to the coffee table's far end and level with it: at the near one it stopped him dead on his way in. */
+      x: 5.02,
+      z: 2.35,
       width: 0.5,
       depth: 0.5,
       height: 0.42,
@@ -630,7 +630,7 @@ export const FLAT_3B: ApartmentDef = {
     /* The Boss's weight, left where someone will trip on it. */
     {
       id: 'dumbbell-living',
-      kind: 'books',
+      kind: 'dumbbell',
       kit: 'kit/living/dumbbell-stray',
       room: 'living',
       x: 5.55,
@@ -647,7 +647,7 @@ export const FLAT_3B: ApartmentDef = {
       kit: 'kit/hall/umbrella-stand',
       room: 'hall',
       x: 0.32,
-      z: 3.35,
+      z: 3.52,
       width: 0.38,
       depth: 0.25,
       height: 0.98,
@@ -658,8 +658,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'bin-bag',
       kind: 'bin-bag',
       room: 'kitchen',
-      x: 11.62,
-      z: 3.97,
+      x: 11.04,
+      z: 3.2,
       width: 0.45,
       depth: 0.45,
       height: 0.6,
@@ -670,10 +670,10 @@ export const FLAT_3B: ApartmentDef = {
       id: 'plant-corner',
       kit: 'kit/living/plant-calathea',
       kind: 'plant',
-      room: 'kitchen',
-      /* Beside the corridor's door, never in it. */
-      x: 8.12,
-      z: 4.55,
+      room: 'living',
+      /* Behind the sofa's shoulder, at the mouth of a strip too thin to walk; its old corner is the way round the table. */
+      x: 3.42,
+      z: 4.65,
       width: 0.6,
       depth: 0.52,
       height: 0.6,
@@ -762,7 +762,7 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
       powered: true,
       verbs: ['use'],
-      interactAt: { x: 5.3, z: 1.9, facing: 200 },
+      interactAt: { x: 5.65, z: 1.95, facing: 243 },
     },
     {
       id: 'sideboard',
@@ -917,7 +917,7 @@ export const FLAT_3B: ApartmentDef = {
       room: 'living',
       /* In the corner by the sideboard, out of the walkway the broom sweeps. */
       x: 7.6,
-      z: 1.25,
+      z: 0.98,
       width: 0.7,
       depth: 0.62,
       height: 0.8,
@@ -930,22 +930,22 @@ export const FLAT_3B: ApartmentDef = {
       id: 'table',
       kind: 'table',
       room: 'living',
-      x: 7,
-      z: 3.2,
+      x: 7.35,
+      z: 3.12,
       width: 1.4,
       depth: 0.9,
       height: 0.75,
       rotation: 0,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 7, z: 4.1, facing: 0 },
+      interactAt: { x: 7.35, z: 4.02, facing: 0 },
     },
     {
       id: 'chair-1',
       kind: 'chair',
       room: 'living',
-      x: 6.4,
-      z: 2.5,
+      x: 6.75,
+      z: 2.475,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -956,8 +956,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'chair-2',
       kind: 'chair',
       room: 'living',
-      x: 7.6,
-      z: 2.5,
+      x: 7.95,
+      z: 2.475,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -968,8 +968,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'chair-3',
       kind: 'chair',
       room: 'living',
-      x: 6.4,
-      z: 3.9,
+      x: 6.75,
+      z: 3.765,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -980,8 +980,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'chair-4',
       kind: 'chair',
       room: 'living',
-      x: 7.6,
-      z: 3.9,
+      x: 7.95,
+      z: 3.765,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -992,8 +992,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'laptop-table',
       kind: 'laptop',
       room: 'living',
-      x: 7.05,
-      z: 3.15,
+      x: 7.4,
+      z: 3.07,
       width: 0.34,
       depth: 0.26,
       height: 0.22,
@@ -1005,8 +1005,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'mug-table',
       kind: 'mug',
       room: 'living',
-      x: 6.55,
-      z: 3.35,
+      x: 6.9,
+      z: 3.27,
       width: 0.12,
       depth: 0.12,
       height: 0.1,
@@ -1025,7 +1025,7 @@ export const FLAT_3B: ApartmentDef = {
       x: 0.1,
       z: 2.7,
       width: 0.1,
-      depth: 1,
+      depth: DOORWAY_M.frontLeaf,
       height: SCALE.door.height,
       rotation: 0,
       solid: true,
@@ -1764,8 +1764,8 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'pendant-lamp',
       kit: 'kit/luxe/pendant-rattan-cluster',
       room: 'living',
-      x: 7,
-      z: 3.2,
+      x: 7.35,
+      z: 3.12,
       width: 1.16,
       depth: 0.71,
       height: 1.16,
@@ -2089,14 +2089,14 @@ export const FLAT_3B: ApartmentDef = {
       id: 'fan-standing',
       kind: 'standing-fan',
       room: 'living',
-      x: 7.0,
-      z: 2.2,
+      x: 7.2,
+      z: 2.25,
       width: 0.42,
       depth: 0.42,
       height: 1.25,
       rotation: 0,
       solid: true,
-      interactAt: { x: 7.0, z: 1.6, facing: 0 },
+      interactAt: { x: 7.2, z: 1.65, facing: 0 },
     },
     {
       id: 'aircon-living',
@@ -2686,7 +2686,7 @@ export const FLAT_3B: ApartmentDef = {
     },
     {
       id: 'bags-dressing',
-      kind: 'shelf',
+      kind: 'bookcase',
       kit: 'kit/luxe/bag-shelf',
       room: 'dressing',
       x: 17.75,
@@ -2875,8 +2875,8 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'shelf',
       room: 'dressing',
       x: 15.19,
-      z: 8.45,
-      width: 0.8,
+      z: 8.56,
+      width: 0.66,
       depth: 0.26,
       height: 0.3,
       elevation: MOUNT.shelf,
@@ -2940,7 +2940,7 @@ export const FLAT_3B: ApartmentDef = {
   spawnPoints: [
     { x: FLAT_START.x, z: FLAT_START.z },
     { x: 2.95, z: 1.65 },
-    { x: 5.1, z: 2 },
-    { x: 9.35, z: 2.65 },
+    { x: 5.75, z: 1.7 },
+    { x: 9.15, z: 2.4 },
   ],
 };

@@ -33,8 +33,8 @@ function context(placed: readonly Placement[] = []): PlaceContext {
   return { apartment: FLAT_3B, obstacles: OBSTACLES, placed };
 }
 
-/** The middle of the living room's open floor, clear of the sofa and the rug. */
-const OPEN_LIVING = { x: 5.5, z: 2.5 };
+/** The middle of the living room's open floor, clear of the pouf and the dining table. */
+const OPEN_LIVING = { x: 5.9, z: 1.75 };
 
 const LAMP = 'desk-lamp';
 
@@ -165,6 +165,15 @@ describe('a spot that will not do', () => {
       ok: false,
       reason: PLACE_REFUSAL.onTopOfYours,
     });
+  });
+
+  it('lets a rug lie under a table and its chairs, and nothing else', () => {
+    const table = FLAT_3B.objects.find(({ id }) => id === 'coffee-table');
+    const cooker = FLAT_3B.objects.find(({ id }) => id === 'cooker');
+    if (table === undefined || cooker === undefined) throw new Error('the flat has lost one');
+    expect(canPlace(context(), snapPlacement(1, 'hall-rug', table.x - 0.5, 2.75)).ok).toBe(true);
+    expect(canPlace(context(), snapPlacement(1, 'footstool', table.x, 2.5)).ok).toBe(false);
+    expect(canPlace(context(), snapPlacement(1, 'hall-rug', cooker.x, 1)).ok).toBe(false);
   });
 
   it('refuses a spot outside the flat altogether', () => {

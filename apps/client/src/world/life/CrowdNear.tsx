@@ -14,7 +14,7 @@
  * on drawing that person, so nobody blinks out while a file loads.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { use, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
@@ -37,11 +37,9 @@ import {
   CROWD,
   CROWD_LOD_BANDS,
   CROWD_LOD_WORTH_FETCHING,
-  CUTAWAY,
   FACE_RIGS,
   GATE_TIER,
   MOVEMENT,
-  NEAR_FADE,
   LOOK_SCALE,
   PASTIMES,
   STAGE_FACING,
@@ -58,14 +56,14 @@ import {
   resolveLifeRig,
   type LifeRig,
 } from '../../scene/motionLife.ts';
-import { playerBody } from '../../scene/cameraView.ts';
-import { applyFade, occlusionFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
+import { applyFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
 import { useCharacterLods } from '../../perf/characterLod.ts';
+import { bodyReady } from '../../scene/bodyReady.ts';
 import { FurDriver, installFur, type FurUniforms } from '../../scene/furLife.ts';
 import { installFace, type FaceSlots } from '../../scene/face/faceMesh.ts';
 import { FaceDriver } from '../../scene/face/faceDriver.ts';
@@ -77,6 +75,8 @@ export interface NearSlot {
   model: CrowdModelId;
   x: number;
   y: number;
+  /** What is under his feet: `y` is lower than it when he sits on something low. */
+  floorY: number;
   z: number;
   facing: number;
   speed: number;
@@ -165,7 +165,14 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const laughs = useRef(0);
   const lastTalk = useRef<NearSlot['talk']>(null);
 
-  useEffect(() => {
+  /* Their skin is got ready between frames, not on the one they step up in. */
+  use(bodyReady(gltf.scene, 'passerby'));
+
+  /*
+   * Dressed before a frame can be drawn: a moment later and he was drawn once
+   * in his file's own material, a shader and four megabytes nobody wears.
+   */
+  useLayoutEffect(() => {
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
       child.material = material;
@@ -264,21 +271,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     body.rotation.y = (STAGE_FACING[model] ?? 0) * still.current;
 
     group.position.set(slot.x, slot.y, slot.z);
-    /* Gone while they stand across the picture, like a flatmate (`scene/nearFade.ts`). */
+    /* Whole, unless the lens is inside him (`scene/nearFade.ts`). */
     chest.set(slot.x, slot.y + slot.height * CHEST, slot.z);
     const fromLens = camera.position.distanceTo(chest);
     const live = playCameraLive();
-    const him =
-      playerBody.stamp > 0
-        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
-        : null;
-    const wantedSolid = solidity(true, live, fromLens, () =>
-      occlusionFade(camera.position, chest, him, solid.current < 0.5),
-    );
     const before = solid.current;
-    solid.current = live
-      ? before + (wantedSolid - before) * Math.min(1, (delta * 1000) / NEAR_FADE.easeMs)
-      : wantedSolid;
+    solid.current = solidity(live, fromLens);
     if (Math.abs(solid.current - before) > 0.002) applyFade(worn(scene), solid.current);
     group.rotation.y = slot.facing;
     group.scale.setScalar(slot.height);
@@ -305,7 +303,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     if (legs.length > 0 && sat.current > 0.001) {
       group.updateMatrixWorld(true);
       group.getWorldQuaternion(seatTurn);
-      bendLegs(legs, seatAhead.set(0, 0, 1).applyQuaternion(seatTurn), sat.current);
+      const floor = group.getWorldPosition(chest).y - slot.y + slot.floorY;
+      bendLegs(
+        legs,
+        seatAhead.set(0, 0, 1).applyQuaternion(seatTurn),
+        sat.current,
+        floor + measure.ankle * slot.height,
+      );
     }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */
     const beat = life.current.elapsed;

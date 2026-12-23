@@ -99,8 +99,8 @@ export function upperFloor(
   const walls: readonly WallDef[] = [
     { id: `${id}-north`, from: [0, 0], to: [w, 0], kind: 'exterior', thickness: 0.2 },
     { id: `${id}-west`, from: [0, 0], to: [0, d], kind: 'exterior', thickness: 0.2 },
-    { id: `${id}-south`, from: [0, d], to: [w, d], kind: 'low', thickness: 0.2 },
-    { id: `${id}-east`, from: [w, 0], to: [w, d], kind: 'low', thickness: 0.2 },
+    { id: `${id}-south`, from: [0, d], to: [w, d], kind: 'exterior', thickness: 0.2 },
+    { id: `${id}-east`, from: [w, 0], to: [w, d], kind: 'exterior', thickness: 0.2 },
     ...spec.inner,
   ];
   return floorOf(spec, walls, []);

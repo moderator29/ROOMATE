@@ -23,6 +23,7 @@
  * Pure data. Nothing here draws, rolls a number or reads a clock.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type {
   InteractionPoint,
   InteriorDef,
@@ -87,11 +88,17 @@ export function shellWalls(spec: ShellSpec): readonly WallDef[] {
       id: `${prefix}-south`,
       from: [0, depth],
       to: [width, depth],
-      kind: 'low',
+      kind: 'exterior',
       thickness: 0.2,
       openings: [{ at: doorAt, width: doorWidth }, ...(spec.southOpenings ?? [])],
     },
-    { id: `${prefix}-east`, from: [width, 0], to: [width, depth], kind: 'low', thickness: 0.2 },
+    {
+      id: `${prefix}-east`,
+      from: [width, 0],
+      to: [width, depth],
+      kind: 'exterior',
+      thickness: 0.2,
+    },
     ...(spec.inner ?? []),
   ];
 }
@@ -113,7 +120,9 @@ export function streetDoor(spec: ShellSpec, room: string): InteriorObjectDef {
     x: spec.doorAt,
     z: spec.depth - 0.16,
     width: 0.12,
-    depth: (spec.doorWidth ?? 1.6) - 0.55,
+    /* A house's own front door is one leaf and fills its hole; a shop's stands half back. */
+    depth:
+      spec.doorWidth === DOORWAY_M.front ? DOORWAY_M.frontLeaf : (spec.doorWidth ?? 1.6) - 0.55,
     height: 2.1,
     rotation: 90,
     solid: false,

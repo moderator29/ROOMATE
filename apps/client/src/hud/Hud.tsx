@@ -58,7 +58,13 @@ import { ConfrontationLayer } from '../screens/confrontation/index.ts';
 import { useChatStore } from './chat/chatStore.ts';
 import { JourneySheet } from '../screens/journey/index.ts';
 import { IconButton } from '../kit/index.ts';
-import { RadialMenu, useIsSmallUpright, useIsUpright, type RadialAction } from '../ui/index.ts';
+import {
+  RadialMenu,
+  useIsSmallSideways,
+  useIsSmallUpright,
+  useIsUpright,
+  type RadialAction,
+} from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import { useOpeningScene } from './useOpeningScene.ts';
@@ -99,8 +105,11 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   /* Sideways the phone carries its own hour and purse; the chip would sit half under it. */
   const phoneOpen = usePhone((s) => s.open);
   const upright = useIsUpright();
+  /* No room on the line for the days: they are read in the status card, as they are upright. */
+  const smallSideways = useIsSmallSideways();
   /* A small phone has room for one key where the others have Do and React. */
-  const foldReact = useIsSmallUpright();
+  const smallUpright = useIsSmallUpright();
+  const foldReact = smallUpright || smallSideways;
   const [reacting, setReacting] = useState(false);
   useStreakKeeper();
   useFirstMinute();
@@ -234,7 +243,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         */}
         {focused || hidden ? null : (
           <>
-            {phoneOpen || upright ? null : <StreakChip />}
+            {phoneOpen || upright || smallSideways ? null : <StreakChip />}
             {phoneOpen && !upright ? null : (
               <div className={cx(styles.card, styles.chip)} data-testid="hud-clock" data-due="self">
                 <HourAndRent game={game} />
@@ -282,6 +291,8 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
              pills together, so the five stack straight up from it instead:
              a pill and a gap apart, and the first clear of the key. */
           column={48}
+          /* Six in one stack would stand on the hour, the coins and the phone. */
+          {...(smallSideways ? { rows: 3 } : {})}
           centreIcon={
             <>
               <Sparkles size={18} aria-hidden />

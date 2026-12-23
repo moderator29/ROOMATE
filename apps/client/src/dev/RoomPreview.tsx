@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, SkinnedMesh, Vector3 } from 'three';
-import { wallFadeUniforms } from '../scene/camera/wallFade.ts';
 import { posedPoints } from '../scene/posedPoints.ts';
 import { characterIdSchema } from '@roomate/shared';
 import {
@@ -369,8 +368,6 @@ function DevEye({ query }: { readonly query: URLSearchParams }): null {
     }
     camera.position.set(eye[0], eye[1], eye[2]);
     camera.lookAt(look[0], look[1], look[2]);
-    /* The near walls fade for this lens, as they do for the rig's own. */
-    wallFadeUniforms.uFadeEye.value.copy(camera.position);
   });
   return null;
 }

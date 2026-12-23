@@ -44,6 +44,7 @@ import { Traffic } from '../transit/Traffic.tsx';
 import { SquareView } from '../SquareView.tsx';
 import { Planting } from '../landscape/Planting.tsx';
 import { MARKET_ROW_PLANTING } from '../marketRow.ts';
+import { devEye } from './devEye.ts';
 import './preview.css';
 
 /** How far back the camera sits at each framing, in metres. */
@@ -127,7 +128,9 @@ export function DistrictPreview(): React.JSX.Element {
     return { x: Math.sin(angle), z: Math.cos(angle) };
   }, [framing, hall, home]);
 
-  const viewerRef = useRef({ ...start });
+  /* `?eye=` and `?look=` stand the lens anywhere, for a close look at one person. */
+  const [close] = useState(devEye);
+  const viewerRef = useRef(close === null ? { ...start } : { x: close.eye[0], z: close.eye[2] });
   const [cost, setCost] = useState<RenderCost | null>(null);
   const [plan, setPlan] = useState<{ cells: number; near: number; instances: number }>({
     cells: 0,
@@ -248,8 +251,13 @@ export function DistrictPreview(): React.JSX.Element {
           toneMapping: NeutralToneMapping,
           toneMappingExposure: LIGHTING.exposure,
         }}
-        camera={{ fov: 42, near: 0.5, far: 900, position: camera }}
-        onCreated={({ camera: cam }) => cam.lookAt(aim[0], aim[1], aim[2])}
+        camera={{
+          fov: close === null ? 42 : 50,
+          near: close === null ? 0.5 : 0.1,
+          far: 900,
+          position: close === null ? camera : [...close.eye],
+        }}
+        onCreated={({ camera: cam }) => cam.lookAt(...(close === null ? aim : close.at))}
       >
         <OutdoorLight hours={hour} weather={sky} />
         <DistrictView

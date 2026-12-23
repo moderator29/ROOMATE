@@ -22,22 +22,22 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-22T20:21:58.695Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-22T23:21:10.869Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 7.0 MB as served, against 8.0 MB (7.5 MB uncompressed).
+**PASS**: 6.7 MB as served, against 8.0 MB (7.1 MB uncompressed).
 
-Script for the first screen: 133 KB as served, against 450 KB (pass).
+Script for the first screen: 135 KB as served, against 450 KB (pass).
 
 The first load ends at a defined moment, not when the network goes quiet: the `roomate:first-playable` mark, set once the player's raccoon has loaded and the flat has drawn it, plus 1 s. A file asked for after that arrives late. Late files are measured in the same run and held to their own budget below.
 
-**Arrives late: PASS**: 3.9 MB as served, against 4.0 MB.
+**Arrives late: PASS**: 3.8 MB as served, against 4.0 MB.
 
 | Step | What happens | Counts toward | Files | As served | Uncompressed |
 | --- | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | first load | 28 | 0.9 MB | 1.0 MB |
-| Character studio | They go on to make their raccoon. | first load | 198 | 2.5 MB | 2.9 MB |
-| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 53 | 3.6 MB | 3.6 MB |
-| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 71 | 3.9 MB | 3.9 MB |
+| Title | A new player opens the game: the title screen. | first load | 29 | 1.0 MB | 1.0 MB |
+| Character studio | They go on to make their raccoon. | first load | 203 | 3.8 MB | 4.1 MB |
+| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 47 | 1.9 MB | 1.9 MB |
+| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 69 | 3.8 MB | 3.9 MB |
 
 Arrives late, largest first:
 
@@ -58,13 +58,13 @@ Arrives late, largest first:
 
 | Kind | As served |
 | --- | ---: |
-| model | 3.1 MB |
-| script | 1.8 MB |
+| model | 2.9 MB |
+| script | 1.9 MB |
 | image | 1.7 MB |
-| other | 0.2 MB |
 | style | 0.1 MB |
 | font | 0.1 MB |
 | document | 0.0 MB |
+| other | 0.0 MB |
 
 The twelve largest files:
 
@@ -73,15 +73,15 @@ The twelve largest files:
 | `/assets/raccoon/freeloader.glb` | 567 KB |
 | `/assets/raccoon/boss.glb` | 547 KB |
 | `/assets/raccoon/billpayer.glb` | 547 KB |
-| `/basis/basis_transcoder.wasm` | 248 KB |
 | `/media/landing/hero-morning-wide-2880.webp` | 231 KB |
-| `/assets/FlatScreen-U2Xp6mSS.js` | 214 KB |
+| `/assets/FlatScreen-CWEkhq6V.js` | 215 KB |
 | `/assets/three-DPrYDdkE.js` | 212 KB |
 | `/media/landing/facade-wide.webp` | 173 KB |
-| `/assets/raccoon/lod/boss.lod1.glb` | 167 KB |
 | `/media/landing/flat-wide.webp` | 147 KB |
-| `/assets/raccoon/lod/boss.lod2.glb` | 133 KB |
 | `/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb` | 118 KB |
+| `/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb` | 118 KB |
+| `/assets/backdrops/view-duplex-row-day.webp` | 116 KB |
+| `/assets/textures/pbr/oak-boards/1k/color.webp` | 108 KB |
 
 ## Scenes
 

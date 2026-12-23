@@ -30,6 +30,7 @@ import { readPlacement } from '../overlay/placements.ts';
 import { useGameStore } from '../game/store.ts';
 import { vars } from '../ui/index.ts';
 import styles from './hud.module.css';
+import { screenSize } from '../overlay/measured.ts';
 
 export function OffscreenMarkers(): React.JSX.Element | null {
   const quest = useGameStore((s) => s.quest?.id ?? null);
@@ -49,8 +50,7 @@ export function OffscreenMarkers(): React.JSX.Element | null {
     let frame = 0;
     const tick = (): void => {
       frame = requestAnimationFrame(tick);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = screenSize();
       /** The unmet, out of shot: the first of them is the one pointed at. */
       let next: { element: HTMLDivElement; x: number; y: number } | null = null;
       let company = false;

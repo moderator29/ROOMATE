@@ -148,10 +148,14 @@ export function CreateCharacterScreen(): React.JSX.Element {
     setHistory((current) => applyChange(current, kind, { ...current.current, ...next }));
   };
 
-  /* The ones beside him in the tray, nearest first. */
+  /*
+   * The next two in the tray, and no more: a whole body is half a megabyte,
+   * and these came down for a player who never looks at them. The two after
+   * the Boss live in the flat he is on his way to, and are wanted there anyway.
+   */
   const soon = useMemo(() => {
     const at = PLAYABLE_CHARACTERS.findIndex((one) => one.id === characterId);
-    return [1, 2, 3, -1, 4]
+    return [1, 2]
       .map((step) => PLAYABLE_CHARACTERS[at + step]?.id)
       .filter((id) => id !== undefined);
   }, [characterId]);

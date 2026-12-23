@@ -36,6 +36,7 @@ import {
   BODY_FEEL,
   CROWD,
   CROWD_LOD_BANDS,
+  CROWD_LOD_WORTH_FETCHING,
   CUTAWAY,
   FACE_RIGS,
   GATE_TIER,
@@ -188,7 +189,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   }, [scene, material, mixer, near, index, model]);
 
   /* Far levels on this person's own bones (`perf/characterLod.ts`), wearing copies of the material above. */
-  useCharacterLods(scene, nearUrl(model), material, CROWD_LOD_BANDS[GATE_TIER]);
+  useCharacterLods(
+    scene,
+    nearUrl(model),
+    material,
+    CROWD_LOD_BANDS[GATE_TIER],
+    CROWD_LOD_WORTH_FETCHING,
+  );
 
   useFrame((_, delta) => {
     const group = outer.current;

@@ -102,6 +102,7 @@ import { usePlace } from './place/placeStore.ts';
 import { useDriving } from '../state/driving.ts';
 import { marketStallInstances } from './MarketStalls.tsx';
 import { installHeightFog } from '../render/heightFog.ts';
+import '../render/goodPixels.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';

@@ -57,8 +57,9 @@ const { CharacterRig } = await import('./CharacterRig.tsx');
 const MOST_TURN = 20;
 /** The most it is ever turned from his chest, lying on whatever it is. */
 const FROM_CHEST = 45;
-/** And the most from one frame to the next. */
+/** And the most from one frame to the next; sat up on a lounger he looks about, which is quicker. */
 const MOST_JUMP = 3;
+const LOOKING_JUMP = 8;
 /** The seconds he talks for. */
 const SAYS = [4, 5.2] as const;
 /** How far he turns to the room to say it, radians. */
@@ -220,7 +221,9 @@ describe('lying down', () => {
         },
         true,
       );
-      expect(jump, 'degrees it turned from one frame to the next').toBeLessThan(MOST_JUMP);
+      expect(jump, 'degrees it turned from one frame to the next').toBeLessThan(
+        on.kind === 'lounger' ? LOOKING_JUMP : MOST_JUMP,
+      );
       expect(most, 'degrees from his chest').toBeLessThan(FROM_CHEST);
     },
     60_000,

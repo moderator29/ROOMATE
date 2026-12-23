@@ -5,6 +5,9 @@
  *   pnpm rooms:walk --base-url http://localhost:4173 --out /tmp/walk
  *   pnpm rooms:walk ... --steer thumb        corrects a little, as a player does
  *   pnpm rooms:walk ... --leg kitchen        one leg only
+ *   pnpm rooms:walk ... --hold still         presses once and never moves the thumb: does he keep his line
+ *   pnpm rooms:walk ... --hold drift         the same with a hand's own tremble, under two pixels at a time
+ *   pnpm rooms:walk ... --aside 0.15         starts that far to the side, to walk a leg again
  *
  * The page runs on a steady clock: a thirtieth of a second for each frame it
  * draws, however long that took. So he moves and the lens turns exactly as at
@@ -78,18 +81,28 @@ const LEGS: Readonly<Record<string, readonly Spot[]>> = {
   'bedroom-a': [FRONT, [2.38, 4.6], [2.38, 6.5], [2.4, 7.5], [2.38, 6.4], [2.38, 4.5], FRONT],
 };
 
+/** A thumb pressed once and held: where from, which way he had been going, and what he pushes for. */
+const HOLDS: readonly (readonly [name: string, from: Spot, facing: number, to: Spot])[] = [
+  ['out of the hall door and along the corridor', [2.4, 5.5], 0, [10.6, 5.5]],
+  ['up the kitchen, with the lens looking east', [9, 4.6], 1.57, [9, 1.6]],
+  ['down the kitchen, at the lens', [9, 1.8], 3.14, [9, 4.7]],
+];
+
 const STEADY = `(() => {
   const raf = window.requestAnimationFrame.bind(window);
   const now = performance.now.bind(performance), date = Date.now.bind(Date);
   let on = false, at = 0, from = 0, day = 0, drawn = -1;
-  const w = window.__steady = { frames: 0, trace: [], sample: null, start() { on = true; at = from = now(); day = date(); } };
-  window.requestAnimationFrame = (call) => raf((t) => {
+  /* gate: the last frame that may be drawn; the page waits there for the thumb. */
+  const w = window.__steady = { frames: 0, gate: Infinity, trace: [], sample: null, start() { on = true; at = from = now(); day = date(); } };
+  const draw = (call) => (t) => {
     if (!on) { call(t); return; }
     const first = t !== drawn;
+    if (first && w.frames >= w.gate) { raf(draw(call)); return; }
     if (first) { drawn = t; at += 1000 / 30; w.frames += 1; }
     call(at);
     if (first && w.sample) Promise.resolve().then(() => w.trace.push(w.sample()));
-  });
+  };
+  window.requestAnimationFrame = (call) => raf(draw(call));
   performance.now = () => (on ? at : now());
   Date.now = () => (on ? Math.round(day + at - from) : date());
 })()`;
@@ -123,7 +136,9 @@ interface Now extends Frame {
 const DEG = Math.PI / 180;
 /** Past this the game takes a held stick's direction from the lens again. */
 const REAIM = Math.PI / 5;
-const THUMB_PX = 34;
+const RUN_PX = 44;
+/** Half out, he walks. */
+const THUMB_PX = flag('pace') === 'walk' ? 24 : RUN_PX;
 const THERE_M = 0.22;
 /** Held a second with less than this to show for it, he is stopped. */
 const STOPPED_M = 0.06;
@@ -203,13 +218,20 @@ class Thumb {
     if (Math.abs(off) < REAIM) this.held += off * 0.5;
   }
 
+  /** The thumb where it is, moved by a hand's tremble and no more. */
+  async tremble(dx: number, dy: number): Promise<void> {
+    await this.touch('touchMove', this.at[0] + dx, this.at[1] + dy);
+  }
+
   async lift(): Promise<void> {
     if (!this.down) return;
     this.down = false;
     await this.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 
+  private at: Spot = [0, 0];
   private async touch(type: 'touchStart' | 'touchMove', x: number, y: number): Promise<void> {
+    this.at = [x, y];
     await this.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
   }
 }
@@ -219,12 +241,14 @@ const look = async (page: Page): Promise<Now> =>
     "({ ...window.__steady.sample(), frames: window.__steady.frames, card: document.querySelector('[data-move-card]') !== null })",
   );
 
+/** Lets the page draw this many frames, and no more. */
 const pass = async (page: Page, frames: number): Promise<void> => {
-  await page.waitForFunction(
-    `window.__steady.frames >= ${String((await look(page)).frames + frames)}`,
-    undefined,
-    { timeout: 60_000 },
-  );
+  const to = (await look(page)).frames + frames;
+  await page.evaluate(`window.__steady.gate = ${String(to)}`);
+  await page.waitForFunction(`window.__steady.frames >= ${String(to)}`, undefined, {
+    timeout: 90_000,
+    polling: 10,
+  });
 };
 
 /** A way round what stopped him, on open floor. */
@@ -260,6 +284,9 @@ function wayRound(from: Spot, to: Spot): readonly Spot[] {
 
 type Went = 'there' | 'stopped' | 'slow';
 
+/** Frames between what is on the glass and what the thumb does about it. A person's is about six. */
+const LATE = Number(flag('late') ?? '6');
+
 async function goTo(
   page: Page,
   thumb: Thumb,
@@ -269,6 +296,8 @@ async function goTo(
   let mark = await look(page);
   const began = mark.frames;
   let was = mark;
+  let was2 = mark;
+  const seen: Now[] = [mark];
   for (;;) {
     let he = await look(page);
     thumb.learn(was, he);
@@ -282,8 +311,10 @@ async function goTo(
       he = await look(page);
       mark = he;
     }
-    const [dx, dz] = [to[0] - he.x, to[1] - he.z];
-    const far = Math.hypot(dx, dz);
+    seen.push(he);
+    const saw = seen[Math.max(0, seen.length - 1 - LATE)] ?? he;
+    const [dx, dz] = [to[0] - saw.x, to[1] - saw.z];
+    const far = Math.hypot(to[0] - he.x, to[1] - he.z);
     if (far < THERE_M) return 'there';
     if (Math.hypot(he.x - mark.x, he.z - mark.z) > STOPPED_M) mark = he;
     else if (he.frames - mark.frames > HELD_FRAMES) {
@@ -291,8 +322,13 @@ async function goTo(
       return 'stopped';
     }
     if (he.frames - began > LEG_FRAMES) return 'slow';
-    await thumb.push(Math.atan2(dx, dz), he.yaw, Math.min(1, Math.max(0.6, far / 0.6)));
-    await page.waitForFunction(`window.__steady.frames > ${String(he.frames)}`);
+    await thumb.push(Math.atan2(dx, dz), saw.yaw, Math.min(1, Math.max(0.6, far / 0.6)));
+    if (has('trace'))
+      say(
+        `    f ${String(he.frames)} at ${he.x.toFixed(2)},${he.z.toFixed(2)} went ${(Math.atan2(he.x - was2.x, he.z - was2.z) / DEG).toFixed(0)} by ${Math.hypot(he.x - was2.x, he.z - was2.z).toFixed(2)} wants ${(Math.atan2(dx, dz) / DEG).toFixed(0)} lens ${(he.yaw / DEG).toFixed(0)} to ${to.join(',')}`,
+      );
+    was2 = he;
+    await pass(page, 1);
   }
 }
 
@@ -358,6 +394,63 @@ function report(leg: string, trace: readonly Frame[], out: string, say: (line: s
       );
 }
 
+/** Presses once, holds through the turn, and tells how far off his first line he was led. */
+async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: string) => void) {
+  for (const [name, from, facing, to] of HOLDS.slice(0, has('first') ? 1 : 9)) {
+    await page.evaluate(
+      `window.__roomatePlace(${String(from[0])}, ${String(from[1])}, ${String(facing)})`,
+    );
+    await pass(page, 45);
+    await page.evaluate('window.__steady.trace.length = 0');
+    const start = await look(page);
+    const aim = Math.atan2(to[0] - start.x, to[1] - start.z);
+    await thumb.push(aim, start.yaw, 1);
+    const full = Math.hypot(to[0] - start.x, to[1] - start.z);
+    let [x, y, step] = [0, 0, 0];
+    let mark = start;
+    let prev = start;
+    for (;;) {
+      const he = await look(page);
+      if (has('trace'))
+        say(
+          `    h ${String(he.frames)} at ${he.x.toFixed(2)},${he.z.toFixed(2)} aim ${(aim / DEG).toFixed(0)} went ${(Math.atan2(he.x - prev.x, he.z - prev.z) / DEG).toFixed(0)} lens ${(he.yaw / DEG).toFixed(0)} thumb off ${x.toFixed(1)},${y.toFixed(1)}`,
+        );
+      prev = he;
+      if (he.card || Math.hypot(he.x - start.x, he.z - start.z) > full) break;
+      if (Math.hypot(he.x - mark.x, he.z - mark.z) > STOPPED_M) mark = he;
+      else if (he.frames - mark.frames > HELD_FRAMES) break;
+      if (drifts) {
+        /* A slow round of 1.4 px steps, never further than 4 px from where it was put. */
+        step += 1;
+        const [nx, ny] = [4 * Math.sin(step * 0.35), 4 * Math.sin(step * 0.23)];
+        await thumb.tremble(nx - x, ny - y);
+        [x, y] = [nx, ny];
+      }
+      await pass(page, 1);
+    }
+    await thumb.lift();
+    const trace = await page.evaluate<Frame[]>('window.__steady.trace');
+    const first = trace[0];
+    const last = trace.at(-1);
+    if (first === undefined || last === undefined) continue;
+    let led = 0;
+    let far = 0;
+    trace.slice(1).forEach((at, i) => {
+      const was = trace[i];
+      const gone = was === undefined ? 0 : Math.hypot(at.x - was.x, at.z - was.z);
+      const off = (at.x - first.x) * Math.cos(aim) - (at.z - first.z) * Math.sin(aim);
+      if (Math.abs(off) > Math.abs(far)) far = off;
+      if (was === undefined || gone < 0.05 || gone > SET_DOWN_M) return;
+      led = Math.max(led, Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG);
+    });
+    const lens = Math.abs(wrap(last.yaw - first.yaw)) / DEG;
+    say(
+      `  ${name}: ${Math.hypot(last.x - first.x, last.z - first.z).toFixed(1)} m, the lens came round ${lens.toFixed(0)} deg, ` +
+        `he was led off by at most ${led.toFixed(1)} deg and ${Math.abs(far).toFixed(2)} m; ended ${last.x.toFixed(2)}, ${last.z.toFixed(2)} by ${beside(last.x, last.z)}`,
+    );
+  }
+}
+
 async function walkLeg(name: string, url: string, out: string): Promise<void> {
   const [start, ...stops] = LEGS[name] ?? [];
   if (start === undefined) throw new Error(`No leg called ${name}: ${Object.keys(LEGS).join(' ')}`);
@@ -387,7 +480,10 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     );
     await page.evaluate(SAMPLE);
     await page.evaluate('window.__steady.start()');
-    await page.evaluate(`window.__roomatePlace(${String(start[0])}, ${String(start[1])}, 1.57)`);
+    const aside = Number(flag('aside') ?? '0');
+    await page.evaluate(
+      `window.__roomatePlace(${String(start[0])}, ${String(start[1] + aside)}, 1.57)`,
+    );
     await pass(page, 30);
     await page.evaluate('window.__steady.trace.length = 0');
 
@@ -398,7 +494,15 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
       [pad.x + Math.min(66, pad.width / 2), pad.y + pad.height - 66],
       flag('steer') !== 'thumb',
     );
-    say(`${name}, steering by the ${flag('steer') === 'thumb' ? 'thumb' : 'rule'}`);
+    const held = flag('hold');
+    if (held !== undefined) {
+      say(`a thumb held ${held}`);
+      await hold(page, thumb, held === 'drift', say);
+      return;
+    }
+    say(
+      `${name}, steering by the ${flag('steer') === 'thumb' ? 'thumb' : 'rule'}, ${aside.toFixed(2)} m aside`,
+    );
     for (const stop of stops) {
       const went = await goTo(page, thumb, stop, say);
       if (went === 'there') continue;
@@ -426,7 +530,7 @@ const out = flag('out') ?? '/tmp/walk-stick';
 const url = flag('base-url');
 if (url === undefined) throw new Error('--base-url: where the build to walk is served');
 mkdirSync(out, { recursive: true });
-const leg = flag('leg');
+const leg = flag('leg') ?? (flag('hold') === undefined ? undefined : 'kitchen');
 if (leg !== undefined) await walkLeg(leg, url, out);
 else
   for (const name of Object.keys(LEGS)) {

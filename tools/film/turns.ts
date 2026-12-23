@@ -77,6 +77,11 @@ export class Turns {
     return this.holder !== null && Date.now() - this.since > this.rules.seconds * 1000;
   }
 
+  /** Between two shots: a turn younger than this many seconds goes on with the next one. */
+  async giveAfter(seconds: number): Promise<void> {
+    if (Date.now() - this.since >= seconds * 1000) await this.give();
+  }
+
   /** Lets go of the lock and starts the rest. */
   async give(): Promise<void> {
     const child = this.holder;

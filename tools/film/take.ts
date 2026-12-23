@@ -50,6 +50,8 @@ const ROOM = 3e9;
 /** How far a redrawn frame may be from the one on disk: 50 dB is under what an eye can find. */
 const SAME_DB = 50;
 const TRIES = 3;
+/** A turn on the machine this young takes the next shot too, seconds; `turns` ends it in time all the same. */
+const ANOTHER = 100;
 
 interface Film {
   readonly name: string;
@@ -228,11 +230,12 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
         break;
       } finally {
         await studio.close();
-        await turns.give();
+        await turns.giveAfter(ANOTHER);
       }
     }
   }
 }
+await turns.give();
 for (const { name: called, folder } of films)
   console.log(
     `${called}: ${String(readdirSync(folder).filter((f) => /^[a-z0-9-]+\.mp4$/.test(f)).length)} takes in ${folder}`,

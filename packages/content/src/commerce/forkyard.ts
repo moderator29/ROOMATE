@@ -325,7 +325,16 @@ export const FORKYARD: InteriorDef = {
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
-  rooms: [{ id: ROOM, name: 'Forkyard', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
+  rooms: [
+    {
+      id: ROOM,
+      name: 'Forkyard',
+      x: [0, WIDTH],
+      z: [0, DEPTH],
+      floor: 'stone',
+      surface: 'terracotta',
+    },
+  ],
   walls: WALLS,
   objects: cutToSize([...FITTINGS, ...TABLES]),
   /* Off the escalator, looking up the aisle at the counters. */

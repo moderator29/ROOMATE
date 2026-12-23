@@ -115,18 +115,6 @@ const BAYS = (['kitchen', 'home', 'plants', 'tools'] as const).map((name, i) =>
   }),
 );
 
-/** Lamps in two rows over the lanes, hung from the hall's own ceiling. */
-const LAMP_DROP = 0.9;
-const lamps = (ceiling: number): readonly InteriorObjectDef[] =>
-  [4.4, 7.6, 12, 16.4, 19.6].flatMap((x, i) =>
-    [2.8, 7.6, 12.4].map((z, k) =>
-      thing(`lamp-${String(i)}-${String(k)}`, 'pendant-lamp', [x, z], [0.5, 0.5, LAMP_DROP], {
-        elevation: ceiling - LAMP_DROP,
-        solid: false,
-      }),
-    ),
-  );
-
 const CRATES = [
   ['1', 1.2, 2.6, 0.9],
   ['2', 1.9, 2.6, 0.6],
@@ -139,7 +127,7 @@ const CRATES = [
   ['9', 2.7, 9.85, 0.9],
 ] as const;
 
-export const marketHallDressing = (ceiling: number): readonly InteriorObjectDef[] => [
+export const marketHallDressing = (): readonly InteriorObjectDef[] => [
   ...MARKET_STALLS.map((stall) =>
     thing(
       `stall-${stall.id}`,
@@ -150,7 +138,6 @@ export const marketHallDressing = (ceiling: number): readonly InteriorObjectDef[
     ),
   ),
   ...BAYS,
-  ...lamps(ceiling),
   ...tableForTwo('cafe-1', 22.3, 5),
   ...tableForTwo('cafe-2', 22.3, 8.6),
   ...tableForTwo('cafe-3', 22.3, 12.2),

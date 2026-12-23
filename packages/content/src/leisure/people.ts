@@ -230,7 +230,7 @@ export const OVERNIGHT_GUESTS: readonly GuestSlotDef[] = [
   {
     id: 'g-lobby-armchair-a',
     area: 'lobby',
-    model: 'nightowl',
+    model: 'cook',
     spot: { kind: 'seat', objectId: 'overnight-armchair-a', seat: 0 },
   },
   {

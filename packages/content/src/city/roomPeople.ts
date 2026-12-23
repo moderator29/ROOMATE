@@ -98,7 +98,7 @@ export const LONG_NIGHT_CROWD: PlaceCrowdDef = {
   posted: [{ id: 'long-night-bar', model: 'server', x: 2.6, z: 0.75, facing: 0, busy: true }],
   walkers: [],
   visitors: [
-    { id: 'long-night-armchair', model: 'nightowl', seats: ['venue-armchair-14'] },
+    { id: 'long-night-armchair', model: 'banker', seats: ['venue-armchair-14'] },
     { id: 'long-night-friend', model: 'musician', seats: ['venue-armchair-15'] },
     { id: 'long-night-bench', model: 'techbro', seats: ['venue-banquette-11'] },
     {

@@ -158,8 +158,11 @@ const LOBBY_WALLS: readonly WallDef[] = [
 ];
 
 const LOBBY_ROOMS: readonly InteriorRoomDef[] = [
-  room('lobby-hall', 'Lobby', [0, LIFT_HALL_X], [0, LOBBY_D], 'tile'),
-  room('lobby-lifts', 'Lifts', [LIFT_HALL_X, LOBBY_W], [0, 5.5], 'tile', 'cool'),
+  { ...room('lobby-hall', 'Lobby', [0, LIFT_HALL_X], [0, LOBBY_D], 'tile'), surface: 'hotel-tile' },
+  {
+    ...room('lobby-lifts', 'Lifts', [LIFT_HALL_X, LOBBY_W], [0, 5.5], 'tile', 'cool'),
+    surface: 'hotel-tile',
+  },
   room('lobby-lounge', 'Lounge', [LIFT_HALL_X, LOBBY_W], [5.5, LOBBY_D], 'board'),
 ];
 

@@ -76,6 +76,23 @@ const visitors = [
   ];
 });
 
+/** Two who have met with their bags full, near the way in and off the walk. */
+const MET: readonly VisitorDef[] = [
+  {
+    id: 'market-met-a',
+    model: 'banker',
+    seats: [],
+    stand: { x: 14.4, z: 12.75, facing: 70 },
+  },
+  {
+    id: 'market-met-b',
+    model: 'server',
+    seats: [],
+    stand: { x: 15.3, z: 13, facing: 255 },
+    busy: true,
+  },
+];
+
 /** Three tables of the café: some sit all morning over one cup. */
 const SITTERS: readonly (readonly [string, CharacterId])[] = [
   ['market-cafe-1-a', 'musician'],
@@ -143,7 +160,7 @@ export const MARKET_HALL_CROWD: PlaceCrowdDef = {
     },
   ],
   walkers: [],
-  visitors: [...visitors, ...seated],
+  visitors: [...visitors, ...MET, ...seated],
   bustle: MARKET_HALL_BUSTLE,
   together: true,
 };

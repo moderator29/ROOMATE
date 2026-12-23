@@ -26,6 +26,16 @@ export const ROOM_DRESS = {
       { x: 7, z: 3.6, width: 7, depth: 1.5 },
       { x: 17, z: 3.6, width: 7, depth: 1.5 },
     ],
+    lamps: [
+      {
+        shape: 'dome',
+        y: 3.15,
+        radius: 0.3,
+        shade: '#33463f',
+        light: WARM,
+        at: rows([4.4, 10.3, 13.7, 19.6], [3, 7.75, 12]),
+      },
+    ],
     banners: [
       {
         x: 10.6,
@@ -49,6 +59,9 @@ export const ROOM_DRESS = {
       },
     ],
     mats: [
+      { x: 10.3, z: 7.4, width: 0.12, depth: 9.4, edge: '#e8dcc0', field: '#e8dcc0' },
+      { x: 13.7, z: 7.4, width: 0.12, depth: 9.4, edge: '#e8dcc0', field: '#e8dcc0' },
+
       {
         x: 13.4,
         z: 14.6,
@@ -174,6 +187,9 @@ export const ROOM_DRESS = {
       },
     ],
     mats: [
+      { x: 12, z: 8, width: 0.12, depth: 15.4, edge: '#f4c542', field: '#f4c542' },
+      { x: 19.6, z: 11, width: 0.12, depth: 9.4, edge: '#f4c542', field: '#f4c542' },
+
       {
         x: 14.6,
         z: 16.6,
@@ -205,6 +221,15 @@ export const ROOM_DRESS = {
       },
     ],
     mats: [
+      ...[2.6, 3.5, 4.4, 5.3, 6.2].map((z) => ({
+        x: 12.9,
+        z: z + 5,
+        width: 1.8,
+        depth: 0.45,
+        edge: '#f4efe2',
+        field: '#f4efe2',
+      })),
+
       {
         x: 14.6,
         z: 16.6,

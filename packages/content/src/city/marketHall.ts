@@ -95,9 +95,19 @@ export const MARKET_HALL_INTERIOR: InteriorDef = {
   width: W,
   depth: D,
   cellSize: 0.25,
-  rooms: [{ id: 'hall', name: 'The hall', x: [0, W], z: [0, D], floor: 'stone', warmth: 'warm' }],
+  rooms: [
+    {
+      id: 'hall',
+      name: 'The hall',
+      x: [0, W],
+      z: [0, D],
+      floor: 'stone',
+      surface: 'flagstone',
+      warmth: 'warm',
+    },
+  ],
   walls: WALLS,
-  objects: cutToSize([...FITTINGS, ...marketHallDressing(MARKET_HALL_CEILING)]),
+  objects: cutToSize([...FITTINGS, ...marketHallDressing()]),
   /* Just inside the door, looking up the hall. */
   spawnPoints: [{ x: DOOR_AT, z: D - 1.8 }],
 };

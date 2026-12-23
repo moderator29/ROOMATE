@@ -236,11 +236,7 @@ const PIECES: readonly Piece[] = [
     height: 1.0,
     rotation: 180,
     solid: true,
-    seats: [
-      { dx: 1, dz: -0.05, facing: 180 },
-      { dx: 0, dz: -0.05, facing: 180 },
-      { dx: -1, dz: -0.05, facing: 180 },
-    ],
+    seats: [1.24, 0.62, 0, -0.62, -1.24].map((dx) => ({ dx, dz: 0, facing: 180 })),
   },
   { kind: 'cafe-table', room: 'venue-floor', x: 1.6, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },
   { kind: 'cafe-table', room: 'venue-floor', x: 3.3, z: 9.6, width: 0.8, depth: 0.8, height: 0.74 },

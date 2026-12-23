@@ -51,7 +51,18 @@ export type RoomWarmth = 'warm' | 'cool';
 
 /** The interior kit's floor materials: `interior/styles.ts` says how each is laid. */
 export type FloorSurface =
-  'oak' | 'oak-wide' | 'checks' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
+  | 'oak'
+  | 'oak-wide'
+  | 'checks'
+  | 'walnut'
+  | 'porcelain'
+  | 'terrazzo'
+  | 'concrete'
+  | 'vinyl'
+  | 'flagstone'
+  | 'hotel-tile'
+  | 'polished-dark'
+  | 'terracotta';
 
 /** The wall treatments: `interior/treatments.ts` says how each is drawn. */
 export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';

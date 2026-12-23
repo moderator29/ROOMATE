@@ -58,6 +58,18 @@ export interface Showroom {
   readonly arrival: { readonly x: number; readonly z: number; readonly facing: number };
 }
 
+/** What makes one showroom not the other. */
+interface ShowroomLook {
+  readonly paint: NonNullable<InteriorDef['paint']>;
+  readonly floor: NonNullable<InteriorDef['rooms'][number]['surface']>;
+  /** What stands left of the way in. */
+  readonly byTheDoor: (room: string, id: string) => InteriorObjectDef;
+  /** Who is talking beside the way in: whoever asks, and whoever answers. */
+  readonly talking: readonly [CharacterId, CharacterId];
+  /** Who looks at the first bay, who sells it, who looks at the second. */
+  readonly looking: readonly [CharacterId, CharacterId, CharacterId];
+}
+
 const SEAT_Y = 0.49;
 /** A sofa cushion's top, as the sofa prop draws it (`KIND_POINTS.sofa`). */
 const SOFA_SEAT_Y = 0.45;
@@ -104,7 +116,7 @@ function walls(prefix: string): readonly WallDef[] {
 }
 
 /** What every showroom has whatever it sells: desks, lounge, service, handover. */
-function fittings(prefix: string, room: string): InteriorObjectDef[] {
+function fittings(prefix: string, room: string, look: ShowroomLook): InteriorObjectDef[] {
   /* The sofa's two cushions, where `KIND_POINTS.sofa` puts them on the prop. */
   const sofaSeats: RestAnchor[] = [-0.48, 0.48].map((dx) => ({
     x: 15.6 + dx,
@@ -139,7 +151,7 @@ function fittings(prefix: string, room: string): InteriorObjectDef[] {
     piece(room, `${prefix}-sofa`, 'sofa', 15.6, 13.6, [2.2, 0.9, 0.85], 180, { restAt: sofaSeats }),
     piece(room, `${prefix}-lounge-table`, 'coffee-table', 15.6, 12.0, [1.2, 0.6, 0.42]),
     piece(room, `${prefix}-coffee`, 'drinks-machine', 19.6, 14.9, [0.9, 0.7, 1.8], 180),
-    piece(room, `${prefix}-brochures`, 'display-case', 11.6, 14.9, [1.4, 0.5, 1.1], 180),
+    look.byTheDoor(room, `${prefix}-brochures`),
     piece(room, `${prefix}-plant-1`, 'potted-tree', 21.8, 14.6, [0.8, 0.8, 2.0]),
     piece(room, `${prefix}-plant-2`, 'potted-tree', 0.8, 14.6, [0.8, 0.8, 2.0]),
   ];
@@ -164,6 +176,7 @@ const STAFF_MODELS: readonly CharacterId[] = ['banker', 'influencer', 'shopkeepe
 function people(
   prefix: string,
   bays: readonly ShowroomBay[],
+  { talking, looking }: ShowroomLook,
 ): { posted: StanderDef[]; visitors: VisitorDef[]; walkers: RoundsDef[] } {
   const posted: StanderDef[] = [
     /* Sales, one at the desk and one out on the floor with a customer. */
@@ -180,8 +193,8 @@ function people(
   ];
   /* Beside the way in, one of each: she has decided, he is walking round it again. */
   posted.push(
-    { id: `${prefix}-asking`, model: 'musician', x: 12.25, z: 9.5, facing: 270, busy: false },
-    { id: `${prefix}-answering`, model: 'shopkeeper', x: 12.2, z: 10.5, facing: 215, busy: true },
+    { id: `${prefix}-asking`, model: talking[0], x: 12.25, z: 9.5, facing: 270, busy: false },
+    { id: `${prefix}-answering`, model: talking[1], x: 12.2, z: 10.5, facing: 215, busy: true },
   );
   const [first, second] = bays;
   /* Out on the floor: an advisor and a customer in front of the first bay, one more at the second. */
@@ -190,7 +203,7 @@ function people(
     posted.push(
       {
         id: `${prefix}-sales-2`,
-        model: 'influencer',
+        model: looking[1],
         x: first.x - 0.5,
         z: front,
         facing: 180,
@@ -198,7 +211,7 @@ function people(
       },
       {
         id: `${prefix}-browser-1`,
-        model: 'student',
+        model: looking[0],
         x: first.x + 0.5,
         z: front + 0.3,
         facing: 200,
@@ -209,7 +222,7 @@ function people(
   if (second !== undefined) {
     posted.push({
       id: `${prefix}-browser-2`,
-      model: 'gymbro',
+      model: looking[2],
       x: second.x,
       z: second.z + plinthSize(second.size) / 2 + 0.6,
       facing: 180,
@@ -218,7 +231,7 @@ function people(
   }
   const visitors: VisitorDef[] = [
     { id: `${prefix}-signing`, model: 'billpayer', seats: [`${prefix}-desk-chair-1`], busy: true },
-    { id: `${prefix}-waiting`, model: 'nightowl', seats: [`${prefix}-sofa`] },
+    { id: `${prefix}-waiting`, model: 'cook', seats: [`${prefix}-sofa`] },
   ];
   const walkers: RoundsDef[] = [
     {
@@ -243,10 +256,7 @@ function showroom(
   prefix: string,
   name: string,
   floorFinish: { lower: string; upper: string; trim: string },
-  look: {
-    readonly paint: NonNullable<InteriorDef['paint']>;
-    readonly floor: NonNullable<InteriorDef['rooms'][number]['surface']>;
-  },
+  look: ShowroomLook,
   bays: readonly ShowroomBay[],
 ): Showroom {
   const room = `${prefix}-floor`;
@@ -262,10 +272,10 @@ function showroom(
     cellSize: 0.25,
     rooms: [{ id: room, name, x: [0, WIDTH], z: [0, DEPTH], floor: 'tile', surface: look.floor }],
     walls: walls(prefix),
-    objects: cutToSize([...fittings(prefix, room), ...bayObjects(room, bays)]),
+    objects: cutToSize([...fittings(prefix, room, look), ...bayObjects(room, bays)]),
     spawnPoints: [{ x: DOOR_AT, z: DEPTH - 1.2 }],
   };
-  const crowd = people(prefix, bays);
+  const crowd = people(prefix, bays, look);
   return {
     brandId,
     interior,
@@ -283,7 +293,13 @@ export const KEYTURN_SHOWROOM: Showroom = showroom(
   'Keyturn Motors',
   { lower: '#2b2f36', upper: '#f4f5f7', trim: '#8f949b' },
   /* A gallery: charcoal walls, pale stone, the cars lit like pictures. */
-  { paint: { wall: '#3d4650', ceiling: '#23282e' }, floor: 'terrazzo' },
+  {
+    paint: { wall: '#3d4650', ceiling: '#23282e' },
+    floor: 'polished-dark',
+    byTheDoor: (room, id) => piece(room, id, 'sculpture', 11.6, 14.9, [0.7, 0.7, 1.5]),
+    talking: ['caretaker', 'banker'],
+    looking: ['techbro', 'influencer', 'cook'],
+  },
   [
     {
       id: 'kt-bay-1',
@@ -331,7 +347,13 @@ export const SHORT_LEASE_SHOWROOM: Showroom = showroom(
   'The Short Lease, Glasswharf',
   { lower: '#4e6470', upper: '#fafaf6', trim: '#e0a53f' },
   /* A garage: sunny brickish paint over bare concrete. */
-  { paint: { wall: '#e2b45c', ceiling: '#7f8f94' }, floor: 'concrete' },
+  {
+    paint: { wall: '#e2b45c', ceiling: '#7f8f94' },
+    floor: 'concrete',
+    byTheDoor: (room, id) => piece(room, id, 'crate-stack', 11.6, 14.9, [1.1, 0.7, 1.0]),
+    talking: ['student', 'meterreader'],
+    looking: ['rider', 'server', 'musician'],
+  },
   [
     {
       id: 'sl-bay-1',

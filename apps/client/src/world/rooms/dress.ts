@@ -209,6 +209,8 @@ function banners({ banners: defs = [], ceiling }: RoomDressDef): BufferGeometry[
 
 function mats({ mats: defs = [] }: RoomDressDef): BufferGeometry[] {
   return defs.flatMap(({ x, z, width, depth, edge, field, stripe }) => {
+    /* Narrower than a border on both sides: a painted line. */
+    if (Math.min(width, depth) < 0.5) return [box(edge, [x, 0.008, z], [width, 0.01, depth])];
     const bands = stripe === undefined ? 0 : Math.round(depth / 0.45);
     return [
       box(edge, [x, 0.006, z], [width, 0.012, depth]),

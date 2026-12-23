@@ -166,8 +166,10 @@ function synth(theme: string, seconds: number): readonly [Float32Array, Float32A
 function stereo(file: string): readonly [Float32Array, Float32Array] {
   const path = [resolve(file), join(AUDIO, `${file}.mp3`)].find((p) => existsSync(p));
   if (path === undefined) throw new Error(`No music called ${file}`);
-  const side = (c: string): Float32Array => readMono(path, RATE, FFMPEG, `pan=mono|c0=${c}`);
-  return [side('FL'), side('FR')];
+  /* Asked for as two channels first: a tune recorded in one has no left to take, and came out silent. */
+  const side = (c: number): Float32Array =>
+    readMono(path, RATE, FFMPEG, `aformat=channel_layouts=stereo,pan=mono|c0=c${String(c)}`);
+  return [side(0), side(1)];
 }
 
 interface Heard {

@@ -8,7 +8,8 @@ import { actor, lens, staged } from './kit.ts';
 
 /* ---------------------------------------------------------------- the flat */
 
-const FLAT = 'set=flat&outside=winter';
+/** With the street outside, the flat's front door has its landing behind it. */
+const FLAT = 'set=flat';
 const OWL = actor('nightowl', 4.2, 3.9, 180, {
   on: { home: 'flat', thing: 'sofa', seat: 0 },
   clip: 'seated-doze',
@@ -279,16 +280,16 @@ const WALK: FilmShot = {
     seconds: 3,
     stage: {
       cast: (['boss', 'billpayer', 'gymbro', 'freeloader'] as const).map((id, i) =>
-        actor(id, -26 - i * 1.4, 19.05, 90, { y: PAVE, face: 'sleepy' }),
+        actor(id, -20.6 - i * 1.15, 18.75, 90, { y: PAVE, face: 'sleepy' }),
       ),
     },
     walks: {
-      boss: [-22.6, 19.05],
-      billpayer: [-24.1, 19.05],
-      gymbro: [-25.5, 19.05],
-      freeloader: [-27.1, 19.05],
+      boss: [-17.4, 18.75],
+      billpayer: [-18.6, 18.8],
+      gymbro: [-19.7, 18.7],
+      freeloader: [-21.1, 18.75],
     },
-    cuts: [{ t: 0, from: lens([-42, 11, 27.5], [-18, 1, 19], 32) }],
+    cuts: [{ t: 0, from: lens([-9.5, 7.2, 31], [-19.4, 1.1, 18.2], 30) }],
   }),
 };
 
@@ -551,6 +552,9 @@ const HOME_CREW = [
   { ...seated('freeloader', 'sofa-return', 0), face: 'giggle' },
 ] as const;
 
+/** Behind the lens, beyond the wall. */
+const OUT_OF_ROOM = -8;
+
 const BAG: FilmShot = {
   id: 'bag-has-a-chair',
   stage: 'acted',
@@ -559,11 +563,17 @@ const BAG: FilmShot = {
   ...staged({
     seconds: 4.2,
     stage: {
-      cast: [...HOME_CREW, actor('gymbro', 2.95, 1.3, 305, { face: 'deadpan' })],
+      cast: [...HOME_CREW, actor('gymbro', 2.95, OUT_OF_ROOM, 305, { face: 'deadpan' })],
       food: [BAG_SEAT],
     },
+    /* What he sees first, and then him, seeing it. */
+    beats: [{ t: 1.9, cast: { gymbro: { z: 1.3 } } }],
     cuts: [
-      { t: 0, from: lens([3.5, 1.1, 1.05], [1.5, 0.62, 2.7], 42) },
+      {
+        t: 0,
+        from: lens([4.0, 1.0, 1.75], [1.75, 0.6, 2.95], 40),
+        to: lens([3.6, 0.95, 1.8], [1.6, 0.6, 2.7], 36),
+      },
       { t: 2, from: lens([1.75, 0.95, 3.0], [2.95, 0.95, 1.3], 34) },
     ],
   }),
@@ -609,11 +619,11 @@ const HIS_HOURS: FilmShot = {
     seconds: 5.4,
     stage: {
       cast: [
-        actor('nightowl', DOOR.x + 1.75, DOOR.z + 0.1, 268, { face: 'happy' }),
-        actor('boss', FAR_OFF, DOOR.z - 0.2, 90, { face: 'sleepy' }),
-        actor('billpayer', FAR_OFF, DOOR.z + 0.42, 82, { face: 'sleepy' }),
-        actor('gymbro', FAR_OFF, DOOR.z - 0.62, 98, { face: 'sleepy' }),
-        actor('freeloader', FAR_OFF, DOOR.z + 0.15, 90, { face: 'happy' }),
+        actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
+        actor('boss', FAR_OFF, DOOR.z - 0.12, 90, { face: 'sleepy' }),
+        actor('billpayer', FAR_OFF, DOOR.z + 0.5, 78, { face: 'sleepy' }),
+        actor('gymbro', FAR_OFF, DOOR.z - 0.68, 102, { face: 'sleepy' }),
+        actor('freeloader', FAR_OFF, DOOR.z + 0.16, 90, { face: 'happy' }),
       ],
     },
     said: [
@@ -624,10 +634,10 @@ const HIS_HOURS: FilmShot = {
       {
         t: 0.05,
         cast: {
-          boss: { x: DOOR.x - 0.75 },
-          billpayer: { x: DOOR.x - 0.95 },
-          gymbro: { x: DOOR.x - 1.05 },
-          freeloader: { x: DOOR.x - 1.4 },
+          boss: { x: DOOR.x - 1.1 },
+          billpayer: { x: DOOR.x - 1.25 },
+          gymbro: { x: DOOR.x - 1.35 },
+          freeloader: { x: DOOR.x - 1.7 },
         },
       },
       /* The yawn is a whole stretch, and then he is awake. */
@@ -638,12 +648,12 @@ const HIS_HOURS: FilmShot = {
       { t: 3.5, cast: { billpayer: { face: 'deadpan' } } },
     ],
     cuts: [
-      { t: 0, from: lens([4.1, 1.12, 2.15], [0.3, 0.82, 2.72], 36) },
-      { t: 1.25, from: lens([-0.35, 1.08, 2.35], [1.85, 0.92, 2.8], 40) },
+      { t: 0, from: lens([4.2, 1.15, 2.0], [0.2, 0.82, 2.7], 34) },
+      { t: 1.25, from: lens([0.0, 1.05, 2.5], [1.95, 0.92, 2.82], 44) },
       {
         t: 2.75,
-        from: lens([2.9, 1.1, 2.3], [-0.7, 0.88, 2.65], 34),
-        to: lens([2.5, 1.08, 2.4], [-0.8, 0.9, 2.7], 32),
+        from: lens([1.0, 1.08, 2.62], [-1.2, 0.88, 2.68], 48),
+        to: lens([0.75, 1.06, 2.66], [-1.2, 0.9, 2.7], 46),
       },
     ],
   }),

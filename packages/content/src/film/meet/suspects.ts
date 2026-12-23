@@ -18,7 +18,7 @@ export const THE_BOSS = shot(
     scene: {
       seconds: L + 5.9,
       hour: 9.5,
-      struck: ['plant-tv', 'chair-1', 'laptop-table'],
+      struck: ['plant-tv', 'chair-1', 'laptop-table', 'mug-table', 'fan-standing'],
       cast: [
         {
           id: 'boss',
@@ -49,7 +49,7 @@ export const THE_BOSS = shot(
           follow: 'boss',
           target: [0.1, 0.8, 0],
           azimuth: 48,
-          pitch: 9,
+          pitch: 12,
           distance: 2.7,
           fov: 38,
         },
@@ -58,7 +58,7 @@ export const THE_BOSS = shot(
           follow: 'boss',
           target: [0.1, 0.86, 0],
           azimuth: 42,
-          pitch: 9,
+          pitch: 12,
           distance: 2.2,
           fov: 38,
         },

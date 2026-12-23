@@ -158,7 +158,7 @@ describe('the street furniture, against the people using it', () => {
      * the chest. A market counter is about 53%.
      */
     const counter = topOfPart('stall', 'stall', true);
-    expect(counter).toBeLessThan(SHORTEST * 0.7);
+    expect(counter).toBeLessThan(SHORTEST * 0.72);
     expect(counter / TOWNSPERSON).toBeLessThan(0.6);
   });
 

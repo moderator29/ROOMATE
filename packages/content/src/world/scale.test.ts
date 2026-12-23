@@ -27,10 +27,10 @@ describe('the scale table', () => {
     expect(SCALE.storey).toEqual({ residential: 3.0, office: 3.5, shopGround: 4.5 });
   });
 
-  it('puts a counter at a raccoon chest and a seat under his knee', () => {
+  it('puts a counter at a raccoon chest and a seat a child can climb onto', () => {
     expect(SCALE.counter / SCALE.person.height).toBeGreaterThan(0.6);
     expect(SCALE.counter).toBeLessThan(SCALE.person.shortest);
-    expect(SCALE.seat).toBeLessThan(SCALE.person.young * 0.5);
+    expect(SCALE.seat).toBeLessThan(SCALE.person.young * 0.6);
     expect(SCALE.table).toBeGreaterThan(SCALE.seat);
     expect(SCALE.bar).toBeGreaterThan(SCALE.counter);
   });

@@ -26,7 +26,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { EMOTE_COPY, CHARACTERS, t } from '@roomate/content';
+import { EMOTE_COPY, CHARACTERS, PERSON_HEIGHT_M, t } from '@roomate/content';
 import { ReactionMark } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useCameraLevel } from '../scene/cameraView.ts';
@@ -52,7 +52,7 @@ import styles from './reactions.module.css';
  * this is where the stem's last dot lands, not where the plate does: a touch
  * over the ears, with the plate floating clear above them.
  */
-const MARK_HEIGHT = 1.32;
+const MARK_HEIGHT = PERSON_HEIGHT_M + 0.01;
 
 /** The actor id the flat gives the player's own marks. */
 const LOCAL = 'local';

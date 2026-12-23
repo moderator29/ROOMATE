@@ -13,7 +13,7 @@ import { CHARACTERS, FLAT_3B, HEAD_AHEAD, type CharacterClip } from '@roomate/co
 import { restFrameFor } from '@roomate/sim';
 import { bodyReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
-import type { Motion } from './motion.ts';
+import { LOOK_HEIGHT_M, type Motion } from './motion.ts';
 import { played, standIn } from './wholeRig.testkit.ts';
 
 const files = vi.hoisted(() => new Map<string, unknown>());
@@ -43,6 +43,11 @@ const SLACK = 2;
 /** Degrees his head may turn from one frame to the next as he is told where to look, and let go: under 400 a second. */
 const MOST_JUMP = 13;
 
+/** The world's degrees his face may be up, and down, and his head over to one shoulder. */
+const MOST_UP = 24;
+const MOST_DOWN = 38;
+const MOST_ROLL = 12;
+
 const stood: Motion = { x: 2, z: 2, facing: 0, speed: 0, action: null };
 const chair = FLAT_3B.objects.find(({ kind }) => kind === 'chair');
 const rest = chair === undefined ? undefined : restFrameFor(chair, 'sit', 0);
@@ -70,6 +75,7 @@ describe('nobody told him where to look', () => {
     { id, model }: (typeof CAST)[number],
     motion: Motion,
     each: (t: number) => void = () => undefined,
+    level: (now: { readonly pitch: number; readonly roll: number }) => void = () => undefined,
   ): Promise<number[]> {
     const file = loaded.get(model);
     if (file === undefined) throw new Error('no model');
@@ -83,7 +89,9 @@ describe('nobody told him where to look', () => {
     };
     file.scene.updateMatrixWorld(true);
     const built = bone(file.scene, 'mixamorigHead').getWorldQuaternion(new Quaternion());
-    const ahead = new Vector3(0, 0, 1).applyQuaternion(built.invert());
+    const into = built.invert();
+    const ahead = new Vector3(0, 0, 1).applyQuaternion(into);
+    const across = new Vector3(1, 0, 0).applyQuaternion(into);
     const facing = motion.rest === undefined || motion.rest === null ? 0 : motion.rest.facing;
     const seen: number[] = [];
     await played(CharacterRig, id, motion, WATCHED, (now, t) => {
@@ -92,6 +100,10 @@ describe('nobody told him where to look', () => {
       now.scene.updateMatrixWorld(true);
       const turn = bone(now.scene, 'mixamorigHead').getWorldQuaternion(new Quaternion());
       const face = ahead.clone().applyQuaternion(turn);
+      level({
+        pitch: (Math.asin(face.y) * 180) / Math.PI,
+        roll: (Math.asin(across.clone().applyQuaternion(turn).y) * 180) / Math.PI,
+      });
       const round = Math.atan2(face.x, face.z) - facing;
       seen.push((Math.atan2(Math.sin(round), Math.cos(round)) * 180) / Math.PI);
     });
@@ -103,6 +115,34 @@ describe('nobody told him where to look', () => {
     async ({ clip, motion, ...one }) => {
       const seen = await faces(one, { ...motion, clip });
       expect(Math.max(...seen.map(Math.abs))).toBeLessThan(HEAD_AHEAD.degrees + SLACK);
+    },
+    60_000,
+  );
+
+  /*
+   * And level: neither at the ceiling nor lying on his shoulder, whoever he
+   * looks at, somebody on the floor, at his own height or up a ladder.
+   */
+  it.each(CAST)(
+    '$id holds his head up, looking down, level and up',
+    async ({ ...one }) => {
+      const pitches: number[] = [];
+      for (const y of [0.35, LOOK_HEIGHT_M, 2.2]) {
+        const seen: { pitch: number; roll: number }[] = [];
+        const lookAt = { x: stood.x + 1.05, y, z: stood.z + 0.75 };
+        await faces(one, { ...stood, lookAt, talk: 0.5 }, undefined, (now) => seen.push(now));
+        const pitch = seen.map((now) => now.pitch);
+        expect(Math.max(...pitch), `degrees up, looking at ${y} m`).toBeLessThan(MOST_UP);
+        expect(Math.min(...pitch), `degrees down, looking at ${y} m`).toBeGreaterThan(-MOST_DOWN);
+        expect(
+          Math.max(...seen.map(({ roll }) => Math.abs(roll))),
+          `degrees over to a shoulder, looking at ${y} m`,
+        ).toBeLessThan(MOST_ROLL);
+        pitches.push(pitch.reduce((sum, now) => sum + now, 0) / pitch.length);
+      }
+      const [down, level, up] = pitches as [number, number, number];
+      expect(down).toBeLessThan(level - 3);
+      expect(up).toBeGreaterThan(level + 3);
     },
     60_000,
   );

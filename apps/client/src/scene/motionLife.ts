@@ -289,6 +289,7 @@ function holdIdleHead(rig: LifeRig, state: LifeState, input: LifeInput, up: numb
 }
 
 const chestNow = new Vector3();
+const across = new Vector3();
 const axisUp = new Vector3();
 /** Nearer to straight up or down than this, a bone faces no way in particular. */
 const FACES_LEAST = 0.4;
@@ -341,18 +342,20 @@ function holdNeck(rig: LifeRig, free: number, up: number): void {
   if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
     return;
   if (up <= 0) return;
+  /*
+   * Not so far up that we look at the underside of his chin, nor down till he
+   * has no face. First of the two: a face straight down faces no way round.
+   */
+  faceNow.copy(faceAhead).applyQuaternion(head.getWorldQuaternion(headTurn));
+  const chin = Math.asin(MathUtils.clamp(faceNow.y, -1, 1));
+  const over = (chin - MathUtils.clamp(chin, -LOOK_AT.mostDown, LOOK_AT.mostUp)) * (1 - free) * up;
+  axisUp.crossVectors(UP, faceNow);
+  if (axisUp.lengthSq() > 1e-6) turnInWorld(head, axisUp.normalize(), over);
   if (!facesNow(chest, chestAhead, chestNow) || !facesNow(head, faceAhead, faceNow)) return;
   const yaw = Math.atan2(chestNow.z * faceNow.x - chestNow.x * faceNow.z, chestNow.dot(faceNow));
   const fix = (MathUtils.clamp(yaw, -LOOK_AT.mostYaw, LOOK_AT.mostYaw) - yaw) * up;
   turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
   turnInWorld(head, UP, fix * (1 - IDLE_HEAD.neck));
-  /* Nor so far up that we look at the underside of his chin, nor down till he has no face. */
-  faceNow.copy(faceAhead).applyQuaternion(head.getWorldQuaternion(headTurn));
-  const chin = Math.asin(MathUtils.clamp(faceNow.y, -1, 1));
-  const over = (chin - MathUtils.clamp(chin, -LOOK_AT.mostDown, LOOK_AT.mostUp)) * (1 - free) * up;
-  if (Math.abs(over) < 1e-4) return;
-  axisUp.crossVectors(UP, faceNow).normalize();
-  turnInWorld(head, axisUp, over);
 }
 
 /**
@@ -542,8 +545,16 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
     MathUtils.lerp(own * looking, given, state.told) * free;
   turnInWorld(rig.neck, UP, state.lookYaw * share(0.4, LOOK_AT.neck));
   turnInWorld(rig.head, UP, state.lookYaw * share(0.6, LOOK_AT.head));
-  turnInWorld(rig.neck, side, state.lookPitch * share(0, LOOK_AT.neck));
-  turnInWorld(rig.head, side, state.lookPitch * share(1, LOOK_AT.head));
+  /* Up or down the way he is looking: about his body's own side it laid his head on his shoulder. */
+  if (
+    rig.head === undefined ||
+    rig.faceAhead === null ||
+    !facesNow(rig.head, rig.faceAhead, faceNow)
+  )
+    across.copy(side);
+  else across.crossVectors(UP, faceNow).normalize();
+  turnInWorld(rig.neck, across, state.lookPitch * share(0, LOOK_AT.neck));
+  turnInWorld(rig.head, across, state.lookPitch * share(1, LOOK_AT.head));
   turnInWorld(rig.head, side, (input.nod ?? 0) * free);
 
   /* The idle's offered paw let down, so both arms hang when he just stands. */

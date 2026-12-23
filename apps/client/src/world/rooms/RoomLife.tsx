@@ -11,7 +11,7 @@ import {
 import { useUnderCeiling } from './useUnderCeiling.ts';
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { boardsGeometry, boardsTexture } from './boards.ts';
-import { dressGeometry } from './dress.ts';
+import { dressGeometry, overheadOf } from './dress.ts';
 
 /** How much of a lamp's light shows on the floor under it. */
 const POOL = 0.3;
@@ -19,16 +19,18 @@ const POOL = 0.3;
 function Boards({
   boards,
   ceiling,
+  overhead,
 }: {
   readonly boards: readonly HangingBoard[];
   readonly ceiling: number;
+  readonly overhead: string;
 }): React.JSX.Element {
   const { geometry, material } = useMemo(
     () => ({
       geometry: boardsGeometry(boards, ceiling),
-      material: new MeshStandardMaterial({ map: boardsTexture(boards), roughness: 0.75 }),
+      material: new MeshStandardMaterial({ map: boardsTexture(boards, overhead), roughness: 0.75 }),
     }),
-    [boards, ceiling],
+    [boards, ceiling, overhead],
   );
   useEffect(
     () => () => {
@@ -45,16 +47,18 @@ function Dress({
   dress,
   width,
   depth,
+  overhead,
 }: {
   readonly dress: RoomDressDef;
   readonly width: number;
   readonly depth: number;
+  readonly overhead: string;
 }): React.JSX.Element {
   const built = useMemo(() => {
     const solid = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
     const glow = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
     return {
-      parts: dressGeometry(dress, { width, depth }),
+      parts: dressGeometry(dress, { width, depth }, overhead),
       solid,
       glow,
       pool: new MeshBasicMaterial({
@@ -65,7 +69,7 @@ function Dress({
         depthWrite: false,
       }),
     };
-  }, [dress, width, depth]);
+  }, [dress, width, depth, overhead]);
   useEffect(
     () => () => {
       for (const part of [built.parts.solid, built.parts.glow, built.parts.pools]) part?.dispose();
@@ -104,9 +108,16 @@ export function RoomLife({
     <>
       {life.crowd === undefined ? null : <PlacePeople crowd={life.crowd} />}
       {life.boards.length === 0 || !under ? null : (
-        <Boards boards={life.boards} ceiling={life.dress.ceiling} />
+        <Boards boards={life.boards} ceiling={life.dress.ceiling} overhead={overheadOf(interior)} />
       )}
-      {under ? <Dress dress={life.dress} width={interior.width} depth={interior.depth} /> : null}
+      {under ? (
+        <Dress
+          dress={life.dress}
+          width={interior.width}
+          depth={interior.depth}
+          overhead={overheadOf(interior)}
+        />
+      ) : null}
     </>
   );
 }

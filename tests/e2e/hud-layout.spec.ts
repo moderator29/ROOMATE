@@ -734,6 +734,28 @@ test.describe('HUD layout', () => {
     await cornerRuling(page, viewport);
   });
 
+  test('the objective, read open, stays out of the middle too', async ({ page }, info) => {
+    const viewport = page.viewportSize();
+    if (!viewport) throw new Error('This spec needs a fixed viewport.');
+    await openFlat(page, 'left');
+    const line = page.getByTestId('quest-toggle');
+    if ((await line.getAttribute('aria-expanded')) !== 'true') await line.dispatchEvent('click');
+    await expect(line).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
+    /* Unfolded, and before it folds itself again. */
+    await page.waitForTimeout(700);
+    const card = (await readBoxes(page))['hud-cards'];
+    if (card === undefined) throw new Error('No objective on the screen.');
+    const middle = {
+      x: viewport.width / 4,
+      y: viewport.height / 4,
+      width: viewport.width / 2,
+      height: viewport.height / 2,
+    };
+    expect(overlap(card, middle), say(card)).toBeNull();
+    await expect(page.getByTestId('quest-condition')).toBeVisible();
+    await page.screenshot({ path: info.outputPath('open.jpg'), type: 'jpeg', quality: 80 });
+  });
+
   /**
    * The same ruling, with other people in the game.
    *

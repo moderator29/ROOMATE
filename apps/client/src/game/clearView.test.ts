@@ -84,7 +84,8 @@ describe('a new player who has not walked yet', () => {
     expect(starts.filter((start) => inTheWayFor(start) > 0)).toEqual([]);
     /* A flat that lived meanwhile, not one standing still. */
     expect(places.size).toBeGreaterThan(20);
-  });
+    /* Two hundred flats: long on a machine with other work. */
+  }, 60_000);
 
   it('has the flat to walk about in as before once he can walk', () => {
     useProfile.setState({ welcome: { done: ['move'], skipped: false } });

@@ -8,15 +8,16 @@
 
 import { useEffect, useMemo } from 'react';
 import { useGameStore } from '../../game/store.ts';
+import { useMinute, useSteadyHousehold } from '../../game/steady.ts';
 import { CHARACTERS, type CharacterId } from '@roomate/content';
 import { keepLines, useFlatLog, type FlatLogLine } from '../../state/flatLog.ts';
 import { flatThread, type FlatMessage } from './flatThread.ts';
 import { useComedyView, type ChatPost } from '../../comedy/useComedyView.ts';
 
 export function useFlatThread(): readonly FlatMessage[] {
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const daysUntilRent = useGameStore((s) => s.daysUntilRent);
-  const household = useGameStore((s) => s.household);
+  const household = useSteadyHousehold();
   const quest = useGameStore((s) => s.quest);
   const roommates = useGameStore((s) => s.roommates);
 

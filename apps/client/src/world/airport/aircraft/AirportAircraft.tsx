@@ -35,6 +35,7 @@ import {
 } from './airframeGeometry.ts';
 import { LIVERY_ATTRIBUTE, paintMaterial, plainMaterials } from './aircraftMaterials.ts';
 import { liveryBand, paintLiveryAtlas } from './liveryAtlas.ts';
+import { drawFront, sendFront } from '../../../render/sendUsed.ts';
 
 /** The most aircraft of one shape drawn at one detail level at once. */
 const PER_BUCKET = 18;
@@ -233,17 +234,15 @@ export function AirportAircraft(): React.JSX.Element {
     for (const [key, bucket] of built.buckets) {
       const n = s.counts.get(key) ?? 0;
       for (const mesh of Object.values(bucket.meshes)) {
-        mesh.count = n;
+        drawFront(mesh, n);
         mesh.visible = n > 0;
-        mesh.instanceMatrix.needsUpdate = true;
       }
-      bucket.livery.needsUpdate = true;
+      sendFront(bucket.livery, n);
     }
     for (const [id, shade] of built.shadows) {
       const n = s.shadowCounts.get(id) ?? 0;
-      shade.count = n;
+      drawFront(shade, n);
       shade.visible = n > 0;
-      shade.instanceMatrix.needsUpdate = true;
     }
   });
 

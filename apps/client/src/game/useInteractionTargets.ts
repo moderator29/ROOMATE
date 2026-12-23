@@ -17,6 +17,7 @@ import { INTERACT, getCharacter, type CharacterId } from '@roomate/content';
 import { interactionTargets, type GreetableTarget, type RunningTarget } from '@roomate/sim';
 import type { InteractionTarget } from '@roomate/shared';
 import { useGameStore } from './store.ts';
+import { useSteadyHousehold, useSteadyNeeds } from './steady.ts';
 
 /**
  * Roommates close enough to say hello to.
@@ -39,8 +40,8 @@ export function useInteractionTargets(): readonly InteractionTarget[] {
   const within = useGameStore((s) => s.within);
   const greetable = useGameStore((s) => s.greetable);
   const action = useGameStore((s) => s.action);
-  const needs = useGameStore((s) => s.needs);
-  const household = useGameStore((s) => s.household);
+  const needs = useSteadyNeeds();
+  const household = useSteadyHousehold();
 
   return useMemo(() => {
     const running: RunningTarget | null =

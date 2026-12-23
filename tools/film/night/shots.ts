@@ -754,9 +754,9 @@ const HIS_HOURS_STAGE = staged({
   stage: {
     cast: [
       actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
-      actor('boss', FAR_OFF, DOOR.z - 0.24, 92, { face: 'cheeky' }),
-      actor('billpayer', FAR_OFF, DOOR.z + 0.62, 74, { face: 'sleepy' }),
-      actor('gymbro', FAR_OFF, DOOR.z - 0.74, 106, { face: 'yawn' }),
+      actor('boss', FAR_OFF, DOOR.z - 0.26, 92, { face: 'cheeky' }),
+      actor('billpayer', FAR_OFF, DOOR.z + 0.64, 70, { face: 'sleepy' }),
+      actor('gymbro', FAR_OFF, DOOR.z - 0.86, 112, { face: 'yawn' }),
       actor('freeloader', FAR_OFF, DOOR.z + 0.3, 84, { face: 'happy' }),
     ],
     /* The hall's lamp behind him falls on the four; the landing's falls on him. */
@@ -764,7 +764,7 @@ const HIS_HOURS_STAGE = staged({
       face: {
         from: [2.6, 1.7, 3.3],
         color: '#ffd9a8',
-        strength: 1,
+        strength: 1.4,
         who: ['boss', 'billpayer', 'gymbro', 'freeloader'],
       },
     },
@@ -774,12 +774,13 @@ const HIS_HOURS_STAGE = staged({
     { id: 'F2-35', t: 5.8 },
   ],
   beats: [
+    { t: 2.6, cast: { nightowl: { clip: 'talk' } } },
     {
       t: 0.6,
       cast: {
         boss: { x: DOOR.x - 1 },
-        billpayer: { x: DOOR.x - 1.1 },
-        gymbro: { x: DOOR.x - 1.4 },
+        billpayer: { x: DOOR.x - 1.15 },
+        gymbro: { x: DOOR.x - 1.1 },
         freeloader: { x: DOOR.x - 1.75 },
       },
     },
@@ -795,12 +796,12 @@ const HIS_HOURS_STAGE = staged({
       to: lens([0.72, 1.34, 2.98], [1.95, 1.0, 2.8], 36),
     },
     /* The four of them, who have been up all night. */
-    { t: 1.3, from: lens([1.15, 0.92, 2.7], [0.35, 0.93, 2.7], 42) },
+    { t: 1.3, from: lens([0.78, 0.92, 2.7], [0.1, 0.93, 2.7], 48) },
     { t: 2.6, from: lens([0.45, 1.34, 2.9], [1.95, 0.97, 2.8], 38) },
     {
       t: 5.6,
-      from: lens([1.15, 0.92, 2.7], [0.35, 0.93, 2.7], 42),
-      to: lens([0.95, 0.92, 2.7], [0.35, 0.93, 2.7], 40),
+      from: lens([0.78, 0.92, 2.7], [0.1, 0.93, 2.7], 48),
+      to: lens([0.66, 0.92, 2.7], [0.1, 0.93, 2.7], 46),
     },
   ],
 });
@@ -815,7 +816,7 @@ const HIS_HOURS: FilmShot = {
     const spec = HIS_HOURS_STAGE.at(t);
     if ((t >= 1.3 && t < 2.6) || t >= 5.6) return spec;
     /* The lens is on him: the landing's lamp, over their heads, in his face. */
-    const lamp = { from: [-1.8, 1.86, 3.4], color: '#ffd9a0', strength: 2.4 } as const;
+    const lamp = { from: [-1.8, 1.86, 3.4], color: '#ffd9a0', strength: 1.7 } as const;
     return { ...spec, light: { face: { ...lamp, who: ['nightowl'] } } };
   },
 };

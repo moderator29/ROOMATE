@@ -574,6 +574,28 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
   };
 }
 
+/** Each model's poses, once a session: working them out is most of what a crowd costs to start. */
+const kept = new WeakMap<GLTF, ModelFrames | null>();
+
+function framesKept(gltf: GLTF, id: CrowdModelId | undefined): ModelFrames | null {
+  const known = kept.get(gltf);
+  if (known !== undefined) return known;
+  const made = framesOf(gltf, id !== undefined && RIDERS.includes(id));
+  kept.set(gltf, made);
+  return made;
+}
+
+/** The same work a model at a time, for a crowd that comes in while he plays (`perf/inTurn.ts`). */
+export function* poseInTurn(
+  gltfs: readonly GLTF[],
+  ids: readonly CrowdModelId[],
+): Generator<undefined, void> {
+  for (const [m, gltf] of gltfs.entries()) {
+    framesKept(gltf, ids[m]);
+    yield undefined;
+  }
+}
+
 function atlasOf(gltfs: readonly GLTF[], cells: number): CanvasTexture {
   const cell = CROWD_LOD.farTexturePx;
   const canvas = document.createElement('canvas');
@@ -685,10 +707,7 @@ export function bakeFar(
   capacity: number,
   thinned = false,
 ): FarBake {
-  const models = gltfs.map((gltf, m) => {
-    const id = ids[m];
-    return framesOf(gltf, id !== undefined && RIDERS.includes(id));
-  });
+  const models = gltfs.map((gltf, m) => framesKept(gltf, ids[m]));
   const corners = Math.max(3, ...models.map((model) => model?.index.length ?? 0));
   const cells = Math.ceil(Math.sqrt(Math.max(1, ids.length)));
 

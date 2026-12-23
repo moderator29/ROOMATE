@@ -26,8 +26,8 @@ export interface ThresholdScene {
   };
   /** One leaf swings from its left edge; two part in the middle. */
   readonly leaves: 1 | 2;
-  /** Glass doors slide into the wall; the rest swing. */
-  readonly opens: 'swing' | 'slide';
+  /** Glass doors slide into the wall, a shutter goes up over the doorway, the rest swing. */
+  readonly opens: 'swing' | 'slide' | 'up';
   /** The picture's own ground, painted until it lands. */
   readonly ground: string;
   /** Somebody is in: their feet go past the gap under the door. */

@@ -4,7 +4,7 @@
  *
  * `OBJECT_BOOTH=http://localhost:<port> pnpm goods-pictures`, against a client
  * dev server that is already running. It drives the booth at
- * `apps/client/objects.html` and writes `public/media/goods/<id>.webp`, one
+ * `apps/client/objects.html` and writes `public/assets/goods/<id>.webp`, one
  * camera and one light for all of them, on nothing. With ids after it, only
  * those are taken; `GOODS_OUT` and `GOODS_SIZE` are for trying a size.
  */
@@ -19,7 +19,7 @@ const BOOTH = process.env['OBJECT_BOOTH'];
 if (BOOTH === undefined) throw new Error('Set OBJECT_BOOTH to a running client dev server.');
 const OUT =
   process.env['GOODS_OUT'] ??
-  fileURLToPath(new URL('../../apps/client/public/media/goods/', import.meta.url));
+  fileURLToPath(new URL('../../apps/client/public/assets/goods/', import.meta.url));
 /** Shown at 56 px, so this is sharp on a phone that draws three to one. */
 const SIZE = Number(process.env['GOODS_SIZE'] ?? 160);
 /** Pictures before the page is opened afresh: a software card runs out of room. */

@@ -36,7 +36,7 @@ describe('the pictures in the shops and in the bag', () => {
         file.split('/').at(-1),
       ),
     );
-    const shipped = readdirSync(`${PUBLIC}/media/goods`);
+    const shipped = readdirSync(`${PUBLIC}/assets/goods`);
     expect(shipped.filter((file) => !asked.has(file))).toEqual([]);
   });
 

@@ -53,7 +53,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'box', ...told(['M-02', 0.5]) },
   /* The motto, three voices over the city. */
   { shot: 'tub', from: 0.9, to: 3.5, ...told(['M-03', 0.4]) },
-  { shot: 'city-boats', ...told(['M-04', 0.2]) },
+  { shot: 'plane', ...told(['M-04', 0.3]) },
   { shot: 'dusk', ...told(['M-05', 0.2]) },
   /* How it began. */
   {
@@ -124,7 +124,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'city-lampside', to: 2.7, ...told(['M-18', 0]) },
   { shot: 'city-train', to: 1.5 },
   { shot: 'city-beach', to: 1.5 },
-  { shot: 'city-harbour' },
+  { shot: 'city-boats' },
   {
     shot: 'ducks',
     to: 7.7,

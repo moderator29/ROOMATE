@@ -924,6 +924,9 @@ export const CAMERA_FOLLOW = {
     easesMs: 70,
     turns: 180,
     turnsLate: 270,
+    /** With him wholly out of the picture, further off than this many times the way to its edge. */
+    turnsLost: 450,
+    lost: 1.4,
     turnGathers: 1800,
     /** He is about to leave the picture from this share of the way to its edge. */
     leaves: 0.4,

@@ -98,12 +98,6 @@ const tooMuch = (aspect: number): number => (aspect < 1 ? 0.6 : 0.7);
 /** Places still worse than the rule, each held where it stands so that it gets no worse. To be cured. */
 const KNOWN = new Map<string, (aspect: number) => number | undefined>([
   /*
-   * Two doors stand open against each other upstairs at Number 4. Hidden 0.28 s
-   * here; the lens before it looked ahead, 0.18 s. That one was too close to him
-   * for up to 2.5 s at a time, and this one for 0.95 s.
-   */
-  ['larkhill-duplex-upper', () => 0.29],
-  /*
    * The tower's lobby, upright, at 14.6, 0.8. Hidden 0.23 s here; the lens before,
    * 0.17 s. That one was too close for up to 0.23 s, and this one never is.
    */

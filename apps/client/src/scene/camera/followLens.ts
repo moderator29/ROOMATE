@@ -1158,13 +1158,15 @@ function lookAt(state: FollowState, ask: FollowAsk, placed: boolean): void {
   /* It turns no faster than anybody can watch, but for keeping him off the edge. */
   const wide = Math.atan2(look.x - eye.x, look.z - eye.z) / DEG;
   const off = wrap(wide - state.looks);
-  const { turns, turnsLate, turnGathers, leaves, easesMs } = CAMERA_FOLLOW.cap;
+  const { turns, turnsLate, turnsLost, lost, turnGathers, leaves, easesMs } = CAMERA_FOLLOW.cap;
   const eased =
     (Math.abs(off) * (1 - Math.exp((-seconds * 1000) / easesMs))) / Math.max(seconds, 1e-4);
   const gained = turnGathers * seconds;
   /* Faster only while he goes out of the picture, or is out of it. */
   const side = offMiddle(state) / halfWide(state, ask);
-  const ceiling = side > 1 || (side > leaves && side > state.side) ? turnsLate : turns;
+  const late = side > 1 || (side > leaves && side > state.side);
+  /* Wholly out of it there is nothing to watch, and only the way back to him counts. */
+  const ceiling = side > lost ? turnsLost : late ? turnsLate : turns;
   state.side = side;
   const same = Math.sign(off) === Math.sign(state.sweep) ? Math.abs(state.sweep) : 0;
   const speed = Math.min(eased, same + gained, Math.max(ceiling, same - gained));

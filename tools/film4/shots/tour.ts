@@ -100,7 +100,6 @@ export const TOUR: readonly FilmShot[] = [
     lead: 6,
   },
   inside('market-hall', `${ROW}/block-b/market-hall`, 10.5, 4.6, walk(2, 10)),
-  empty('corner-shop', 'index', 'play&at=corner-shop&debug=1&hour=10.8', 5.4, walk(1, 6, 1.5, 3)),
   empty(
     'square',
     'index',
@@ -120,7 +119,6 @@ export const TOUR: readonly FilmShot[] = [
   ),
   empty('ward', 'index', 'play&at=the-mend-ward&debug=1&hour=11', 3, walk(1.6, 10)),
   inside('hotel-lobby', `${ROW}/block-j/the-overnight/f0`, 12, 4.6, walk(2.2, 10)),
-  inside('hotel-roof', `${ROW}/block-j/the-overnight/roof`, 12.5, 3.2, walk(2, 14, 1.7)),
   inside('hotel-room', `${ROW}/block-j/the-overnight/f9/room-904`, 12.5, 4, walk(0.8, 14)),
   empty(
     'green-above',

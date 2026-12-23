@@ -26,7 +26,6 @@ export const PIECES: readonly Cut[] = [
   { shot: 'reception' },
   { shot: 'ward' },
   { shot: 'hotel-lobby', titles: place('The Overnight', '12:00') },
-  { shot: 'hotel-roof' },
   { shot: 'hotel-room' },
   { shot: 'up-row' },
   { shot: 'map-day', to: 4.1, melt: 0.4 },

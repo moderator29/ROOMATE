@@ -59,7 +59,6 @@ const ORDER = [
   'reception',
   'ward',
   'hotel-lobby',
-  'hotel-roof',
   'hotel-room',
   'up-row',
   'map-day',

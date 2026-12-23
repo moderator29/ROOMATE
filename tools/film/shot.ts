@@ -97,7 +97,7 @@ export interface FilmShot {
   readonly from?: number;
   /** The world runs this long, unseen, before the first frame: people reach their places. */
   readonly lead?: number;
-  /** The first frame is drawn over and over for a minute: far ground has its snow shader only once it is built. */
+  /** Drawn once and left for three seconds before it is filmed: far ground takes its snow only after it was seen. */
   readonly warm?: boolean;
   /** The lead runs on until a cyclist rides into this piece of street: metres east and south, from and to. */
   readonly meet?: { readonly x: readonly [number, number]; readonly z: readonly [number, number] };

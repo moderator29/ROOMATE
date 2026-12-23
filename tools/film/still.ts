@@ -90,6 +90,7 @@ try {
           const faces = facesIn(file, await studio.faces())
             .map(({ id, light }) => `${id} ${String(light)}${light < DARK ? ' DARK' : ''}`)
             .join(', ');
+          if (has('find')) console.log(await studio.found());
           console.log(faces === '' ? file : `${file}  faces: ${faces}`);
         },
       );

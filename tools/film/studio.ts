@@ -79,6 +79,11 @@ type Stage = typeof globalThis & {
     world: () => string;
     tally: () => { readonly cast: number };
     faces?: () => Face[];
+    find?: () => {
+      readonly heads: readonly { readonly name: string; readonly head: readonly number[] }[];
+      readonly eye: readonly number[];
+      readonly toward: readonly number[];
+    };
   };
 };
 
@@ -120,9 +125,8 @@ const SIGHTED = 3;
 const SETTLED = 8;
 /** Steps a shot waits for its cyclist: two minutes of the street. */
 const LONGEST_MEET = 1440;
-/** A warm start: the same frame drawn this often, this many real milliseconds apart. */
-const WARM_DRAWS = 40;
-const WARM_MS = 1000;
+/** Strides of a warm start: three seconds. The street lays its snow on what was drawn every second and a half. */
+const WARM_STEPS = 36;
 const JPEG = 95;
 /** A body drawn less solid than this has been faded for standing near the lens. */
 const WHOLE = 0.99;
@@ -200,6 +204,19 @@ export class Studio {
       (await this.place?.page.evaluate(
         () => (globalThis as Stage).roomateStill?.faces?.() ?? [],
       )) ?? []
+    );
+  }
+
+  /** Where the page's lens stands and looks, and whose heads are near it: for staging a shot there. */
+  async found(): Promise<string> {
+    return (
+      (await this.place?.page.evaluate(() => {
+        const found = (globalThis as Stage).roomateStill?.find?.();
+        if (found === undefined) return '';
+        const short = (v: readonly number[]): string => v.map((n) => n.toFixed(2)).join(', ');
+        const heads = found.heads.map(({ name, head }) => `${name} (${short(head)})`).join('; ');
+        return `eye ${short(found.eye)} toward ${short(found.toward)} heads ${heads}`;
+      })) ?? ''
     );
   }
 
@@ -474,12 +491,10 @@ export class Studio {
     if (shot.stage === 'acted')
       for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
     for (let i = 0; i < sighted; i += 1) await this.step(place, shot, 0, 1, false);
-    if (shot.warm === true)
-      for (let i = 0; i < WARM_DRAWS; i += 1) {
-        await pause(WARM_MS);
-        await this.step(place, shot, 0, 0, false);
-        await this.breathe();
-      }
+    if (shot.warm === true) {
+      for (let i = 0; i < WARM_STEPS; i += 1) await this.step(place, shot, 0, STRIDE, true);
+      for (let i = 0; i < sighted; i += 1) await this.step(place, shot, 0, 1, false);
+    }
     await place.page.evaluate(() => {
       const g = globalThis as Stage;
       g.roomateWorldStart?.(0);

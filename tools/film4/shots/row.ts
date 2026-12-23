@@ -1,7 +1,7 @@
 /** Market Row: a chair going along the street above the ploughed snow, all by itself. Then him. */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { crane, glide, onHead, walk, type ActedShot } from '../shot.ts';
+import { crane, glide, onHead, sitting, walk, type ActedShot } from '../shot.ts';
 
 /** The pavement outside the shops, and its height. */
 const PAVEMENT = { z: 18.35, y: 0.14 } as const;
@@ -88,6 +88,82 @@ export const ROW: readonly ActedShot[] = [
             facing: -15,
             face: t < 2.6 ? 'gasp' : 'giggle',
             look: seen,
+          },
+        ],
+      };
+    },
+  },
+  {
+    /* The Late Shelf would like a word about his tab. He has brought a seat for it. */
+    id: 'corner-shop',
+    stage: 'acted',
+    grade: GRADE,
+    page: 'index.html',
+    query: 'play&at=home-kerb&debug=1&hour=10.8&weather=bright',
+    seconds: 5.4,
+    at: (t) => {
+      const { actor, chair } = sitting(
+        { x: -31.5, y: PAVEMENT.y, z: 18.3, turn: 55 },
+        {
+          id: 'freeloader',
+          clip: t < 3.6 ? 'seated-sip' : 'seated-listen',
+          face: t < 3.6 ? 'happy' : 'side-eye',
+          look: t < 3.6 ? [-28.6, 1, 19.4] : [-30.1, 1.05, 17.9],
+        },
+      );
+      const him = [-31.4, 0.95, 18.35] as const;
+      return {
+        outdoor: true,
+        alone: true,
+        without: ['street-traffic'],
+        light: { haze: 0.0015, fill: 0.6, room: 0.6 },
+        sun: {
+          from: [58, 24],
+          at: [-30, 0.5, 18.4],
+          power: 3,
+          color: '#ffc890',
+          reach: 12,
+          shadow: false,
+        },
+        cam: glide(
+          { pos: [-28.3, 1.35, 21.9], look: [-30.3, 0.95, 18], fov: 46 },
+          { pos: [-28.9, 1.2, 21.1], look: [-30.5, 0.88, 18], fov: 42 },
+          t,
+          0,
+          5.4,
+        ),
+        chair,
+        cast: [
+          actor,
+          {
+            id: 'shopkeeper',
+            x: -30.1,
+            y: PAVEMENT.y,
+            z: 17.75,
+            facing: -65,
+            clip: t < 3 ? 'argue-point' : 'hands-hips',
+            face: 'frustrated',
+            look: him,
+          },
+          /* The queue behind the tab, which is long, as is the queue. */
+          {
+            id: 'student',
+            x: -29,
+            y: PAVEMENT.y,
+            z: 17.7,
+            facing: -70,
+            clip: 'phone',
+            face: 'deadpan',
+          },
+          {
+            id: 'caretaker',
+            x: -28.1,
+            y: PAVEMENT.y,
+            z: 17.75,
+            facing: -60,
+            clip: 'eye-roll',
+            face: 'suspicious',
+            look: him,
           },
         ],
       };

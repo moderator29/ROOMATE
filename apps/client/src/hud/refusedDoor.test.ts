@@ -9,14 +9,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   MEND,
   HOSPITAL,
-  MEND_COPY,
   OVERNIGHT_COPY,
   OVERNIGHT_KEYED_DOORS,
   PORTALS,
   coins,
   type PortalDef,
 } from '@roomate/content';
-import { createNeeds, type SimClock } from '@roomate/sim';
+import { createNeeds, simMinute, type SimClock } from '@roomate/sim';
 import { useJar } from '../state/jar.ts';
 import { useMend } from '../state/mend.ts';
 import { useProfile } from '../state/profile.ts';
@@ -84,9 +83,12 @@ function inBed(): SimClock {
 
 describe('a door that says no', () => {
   it('at the Mend, with him still in the bed, says so, and the sheet stays', async () => {
-    await standAt(MEND_DOOR, inBed());
+    const clock = inBed();
+    const no = useMend.getState().leave(simMinute(clock));
+    expect(no.ok).toBe(false);
+    await standAt(MEND_DOOR, clock);
     await press(`portal-${MEND_DOOR.id}`);
-    expect(line()).toBe(MEND_COPY.treating);
+    expect(line()).toBe(no.line);
     expect(byTestId('go-sheet') === null).toBe(false);
   });
 

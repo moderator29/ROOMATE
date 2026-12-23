@@ -955,6 +955,11 @@ export const CAMERA_FOLLOW = {
     /** Somebody within `wide` metres of the line to him. */
     person: 0.25,
     wide: 0.32,
+    /** Somebody who sits, and stays: across him, within `wideSeated` metres of the line; and at the lens, within `elbow` metres of it. */
+    seated: 1,
+    wideSeated: 0.45,
+    besides: 1,
+    elbow: 1,
     stray: 0.05,
     change: 0.15,
     own: 0.15,
@@ -971,6 +976,13 @@ export const CAMERA_FOLLOW = {
     /** And never closer past him on the way than this, in metres. */
     restsPast: 1.4,
   },
+
+  /**
+   * Over the head of somebody who sits, `top` metres off the floor, it sees him
+   * from `point` metres up. It climbs `most` metres for it, for a body within
+   * `half` metres of its line wholly and from `elbow` metres a little.
+   */
+  over: { top: 1.5, point: 0.6, most: 0.6, half: 0.4, elbow: 0.9, settleMs: 600, fastest: 1 },
 
   /**
    * Held in close it does not climb: it stays behind his shoulder and looks

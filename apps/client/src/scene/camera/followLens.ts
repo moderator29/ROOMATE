@@ -18,7 +18,7 @@
 import { CAMERA_FOLLOW, CAMERA_SUBJECT } from '@roomate/content';
 import { clearReach, enters, insideAny, seesPast, type SolidBox } from './clearance.ts';
 import { doorLeaves } from './doorLeaves.ts';
-import { lookAhead, type Choice } from './lensAhead.ts';
+import { lookAhead, type Body, type Choice } from './lensAhead.ts';
 import { goesTo, route, routeRound } from './lensRoute.ts';
 import type { LensRoom } from './lensRoom.ts';
 import { ceilingAt } from '../roomFrame.ts';
@@ -51,7 +51,7 @@ export interface FollowAsk {
   /** An extra turn on top that is not kept: the first look, a talker. */
   extraTurn: number;
   /** Everybody else on their feet or in a seat here, on the floor. */
-  others: Iterable<{ readonly x: number; readonly z: number }>;
+  others: Iterable<Body>;
   seconds: number;
   /** Put down here this frame: nothing eases from where it was. */
   placed: boolean;
@@ -114,6 +114,9 @@ export interface FollowState {
   sweep: number;
   /** How far to the edge of the picture he is, 0 to 1. */
   side: number;
+  /** How much higher it stands to see over somebody seated, in metres, and how fast that goes. */
+  lift: number;
+  lifts: number;
   looks: number;
   readonly look: { x: number; y: number; z: number };
   fov: number;
@@ -158,6 +161,8 @@ export function newFollow(yaw = 0): FollowState {
     farthest: 0,
     sweep: 0,
     side: 0,
+    lift: 0,
+    lifts: 0,
     looks: 0,
     look: { x: 0, y: 0, z: 0 },
     fov: 60,
@@ -851,7 +856,9 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   if (!ask.his) keepInSight(state, x, z, wanted, ask.tilt, ask.seconds);
   stepOut(state, place.soft);
   state.farthest = wanted;
+  state.eye.y -= state.lift;
   follow(state, ask, placed);
+  riseOver(state, ask, Math.min(ceiling, underLamps(place.hung, state.eye.x, state.eye.z)), placed);
   lookAt(state, ask, placed);
   state.away = Math.hypot(state.eye.x - ask.x, state.eye.y - chestY, state.eye.z - ask.z);
   /* Held in close it sees as much wider as he needs to leave some of the picture to the room. */
@@ -1018,6 +1025,46 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   keepOff(state);
   /* Nor down onto the top of anything, or up under a shelf. */
   if (!insideAny(near, eye.x, y, eye.z, GRAZES)) eye.y = y;
+}
+
+/**
+ * Over the heads of those who sit: with one of them between the lens and him,
+ * or at its elbow, it stands higher, softly, and comes down as softly.
+ */
+function riseOver(state: FollowState, ask: FollowAsk, highest: number, placed: boolean): void {
+  const { top, half, elbow, point, most, settleMs, fastest } = CAMERA_FOLLOW.over;
+  const { eye, x, z } = state;
+  const long = Math.hypot(x - eye.x, z - eye.z);
+  let lift = 0;
+  if (!ask.his && long > 0.3)
+    for (const body of ask.others) {
+      if (body.resting !== true) continue;
+      const [ux, uz] = [(x - eye.x) / long, (z - eye.z) / long];
+      const along = (body.x - eye.x) * ux + (body.z - eye.z) * uz;
+      const across = Math.abs((body.x - eye.x) * uz - (body.z - eye.z) * ux);
+      if (along < -elbow || along > long - 0.4) continue;
+      /* The nearer the line to him, the more of it counts: it does not start from one step to the next. */
+      const counts = smooth((elbow - across) / (elbow - half));
+      const share = Math.max(0, along) / long;
+      const over = (top - point * share) / (1 - share);
+      lift = Math.max(lift, counts * Math.min(most, over - (eye.y - ask.y)));
+    }
+  lift = Math.max(0, Math.min(lift, highest - eye.y));
+  if (placed) {
+    state.lift = lift;
+    state.lifts = 0;
+  } else {
+    const rate = 4.7 / (settleMs / 1000);
+    const steps = Math.max(1, Math.ceil(ask.seconds / 0.02));
+    const dt = ask.seconds / steps;
+    for (let i = 0; i < steps; i += 1) {
+      const speed = state.lifts + (rate * rate * (lift - state.lift) - 2 * rate * state.lifts) * dt;
+      state.lifts = Math.max(-fastest, Math.min(fastest, speed));
+      state.lift = Math.max(0, state.lift + state.lifts * dt);
+    }
+  }
+  if (insideAny(near, eye.x, eye.y + state.lift, eye.z, GRAZES)) state.lift = 0;
+  eye.y += state.lift;
 }
 
 /** How far off the middle of the picture he is, in degrees across, and how far that goes. */

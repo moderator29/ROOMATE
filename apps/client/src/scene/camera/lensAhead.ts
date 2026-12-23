@@ -46,24 +46,31 @@ const sees = (boxes: readonly SolidBox[], him: Spot, x: number, y: number, z: nu
   );
 };
 
-/** How many of the others stand between a spot and him, or where the lens would be. */
-function crossed(
-  others: Iterable<{ x: number; z: number }>,
-  him: Spot,
-  x: number,
-  z: number,
-): number {
-  const { wide } = CAMERA_FOLLOW.ahead;
+/** Somebody else in the place, on the floor, and whether they sit. */
+export interface Body {
+  readonly x: number;
+  readonly z: number;
+  readonly resting?: boolean;
+}
+
+/** What the others cost who stand between a spot and him, or where the lens would be. */
+function crossed(others: Iterable<Body>, him: Spot, x: number, z: number): number {
+  const { person, seated, wide, wideSeated, elbow, besides } = CAMERA_FOLLOW.ahead;
   const long = apart(x, z, him.x, him.z) || 1;
   const ux = (him.x - x) / long;
   const uz = (him.z - z) / long;
-  let count = 0;
+  let sum = 0;
   for (const body of others) {
     const along = (body.x - x) * ux + (body.z - z) * uz;
     const across = Math.abs((body.x - x) * uz - (body.z - z) * ux);
-    if (along > -wide && along < long - 0.5 && across < wide) count += 1;
+    if (body.resting === true) {
+      /* They stay where they are: neither across him, nor with their hair at the lens. */
+      if (along > -0.3 && along < long - 0.5 && across < wideSeated) sum += seated;
+      const far = apart(body.x, body.z, x, z);
+      if (along > -0.3 && far < elbow) sum += besides * (1 - far / elbow);
+    } else if (along > -wide && along < long - 0.5 && across < wide) sum += person;
   }
-  return count;
+  return sum;
 }
 
 /** Moves `choice` to the best spot; `ideal` is where the rules would have it, and wins where it is about as good. */
@@ -76,7 +83,7 @@ export function lookAhead(
   ideal: Spot,
   looks: number,
   wanted: number,
-  others: Iterable<{ x: number; z: number }>,
+  others: Iterable<Body>,
   /** How long he has stood still, in seconds. */
   still: number,
 ): void {
@@ -89,7 +96,6 @@ export function lookAhead(
     turn,
     visible,
     route,
-    person,
     stray,
     change,
     metres,
@@ -112,7 +118,7 @@ export function lookAhead(
     /* At the least; the way there really is comes last, it costs the most to know. */
     const straight = apart(x, z, eye.x, eye.z);
     sum += straight / CAMERA_FOLLOW.cap.hidden;
-    sum += person * crossed(others, soon, x, z);
+    sum += crossed(others, soon, x, z);
     if (sum >= best || insideAny(boxes, x, eye.y, z, SPARE)) return Math.max(sum, best);
     if (!sees(boxes, him, x, eye.y, z)) sum += hidden;
     if (sum >= best) return sum;

@@ -358,7 +358,7 @@ def fairlight_square():
     kerb(-4.6, stone, mat("road", "#4a4c50", 0.75, noise=160, bump=0.4))
     box((0, 24, -0.07), (70, 48, 0.1), grass, 0)
     flags(-1.6, 1.6, 0, 8, slab, joint, 0.9, 0.9)
-    lathe([(0, 0.0), (5.2, 0.0), (5.2, -0.05)], (0, 12.0, 0.004), slab, 64)
+    lathe([(0, 0.0), (5.2, 0.0), (5.2, -0.05)], (0, 9.6, 0.004), slab, 64)
 
     # the arch: one wall with a round head cut out of it, piers, a cornice
     outer = [(-2.0, 0), (2.0, 0), (2.0, 4.95), (-2.0, 4.95)]
@@ -393,13 +393,17 @@ def fairlight_square():
         prop("kit-street-bench-iron", (q * 1.95, 6.6, 0), -90 * q)
 
     # the fountain, the bandstand, the square's own houses
-    water = pane(tint="#dff4fb", shine=0.5, rough=0.12)
-    lathe([(0, 0.05), (1.6, 0.05), (1.6, 0.5), (1.8, 0.5), (1.85, 0.4), (1.85, 0)], (0, 11.0, 0), stone, 48)
-    lathe([(0, 0.42), (1.6, 0.42)], (0, 11.0, 0), mat("pool", "#6fb7cf", 0.06, coat=1), 48)
-    lathe([(0.25, 0), (0.16, 0.8), (0.2, 1.0), (0.85, 1.22), (0.88, 1.3), (0.2, 1.2), (0.12, 1.7), (0.42, 1.86), (0.44, 1.92), (0, 1.88)], (0, 11.0, 0), stone, 48)
-    for r0, r1, z0, z1 in ((0.88, 1.15, 1.3, 0.44), (0.43, 0.62, 1.9, 1.28)):
-        lathe([(r0, z0), ((r0 + r1) / 2 + 0.04, z0 - 0.06), (r1, z1)], (0, 11.0, 0), water, 40)
-    lathe([(0.02, 1.9), (0.05, 2.35), (0, 2.5)], (0, 11.0, 0), water, 12)
+    foam = mat("foam", "#ffffff", 0.35, emit=("#f4fbff", 0.35))
+    lathe([(1.45, 0.46), (1.45, 0.52), (1.75, 0.52), (1.8, 0.42), (1.7, 0.34), (1.7, 0.08), (1.85, 0)], (0, 9.6, 0), stone, 64)
+    lathe([(0, 0.4), (1.5, 0.4)], (0, 9.6, 0), mat("pool", "#8fc3d2", 0.12, coat=1), 64)
+    lathe([(0.24, 0.3), (0.14, 0.7), (0.16, 0.95), (0.62, 1.12), (0.68, 1.2), (0.6, 1.2), (0, 1.12)], (0, 9.6, 0), stone, 48)
+    lathe([(0.02, 1.1), (0.035, 1.5), (0.06, 1.85), (0.03, 2.0), (0, 2.02)], (0, 9.6, 0), foam, 12)
+    for k in range(18):
+        a = k * math.tau / 18
+        for start, high, out in ((0.02, 1.95, 0.5), (0.66, 1.2, 0.95)) if k % 2 else ((0.66, 1.2, 0.95),):
+            fall = 1.2 if start < 0.1 else 0.42
+            path = [(start + (out - start) * t, high + (0.06 if t < 0.4 else 0) - (high - fall) * t**2.2) for t in (0, 0.35, 0.7, 1)]
+            rod([(math.cos(a) * d, 9.6 + math.sin(a) * d, z) for d, z in path], 0.013, foam, True)
     with placed((3.4, 17.5, 0)):
         lathe([(0, 0.6), (2.5, 0.6), (2.5, 0)], (0, 0, 0), stone, 8)
         for k in range(8):
@@ -410,7 +414,7 @@ def fairlight_square():
         glow((0, 0, 2.9), (0, 0, 0.6), 1.2, 160, "#ffd9a0")
     walls = [brickwork("#b8674a", "#a65a3f"), brickwork("#d6bd95", "#c5aa80"), mat("rose", "#d8a08c", 0.85)]
     houses(30, walls, [(cream, red)], None, 8, 5.4, 11.0, -29.7, 11)
-    for x, y, tall, seed in ((-3.6, 9.5, 5.0, 1), (-5.5, 16, 6.2, 2), (6.8, 12, 5.6, 3), (-2.4, 22, 6.0, 4), (1.4, 24, 5.6, 5)):
+    for x, y, tall, seed in ((-4.4, 12.5, 5.0, 1), (-5.5, 16, 6.2, 2), (6.8, 12, 5.6, 3), (-2.4, 22, 6.0, 4), (1.4, 24, 5.6, 5)):
         tree(x, y, tall, leaf, seed)
     for y in (5.0, 9.0):
         bulbs([(-2.9, y, 3.3), (2.9, y, 3.3)], 0.5, 0.36)
@@ -521,9 +525,8 @@ def fern_close():
     box((-0.62, 20, -0.03), (2.9, 54, 0.04), lane, 0)
     for q in (-1, 1):
         box((-0.62 + q * 1.52, 20, -0.01), (0.14, 54, 0.08), stone, 0.02)
-    turf = mat("turf", "#79a94f", 0.7)
-    for x0, x1 in ((-7.5, -2.25), (1.0, 7.5)):
-        leaves(((x0 + x1) / 2, -2.6, -0.05), (x1 - x0, 5.2, 0.1), turf, 26000, 0.045, 40)
+    lawn(-8, -2.2, -6.5, 0.0)
+    lawn(0.95, 8, -6.5, 0.0)
     # the gate and its posts
     for x in (-1.78, 0.54):
         box((x, 0, 0.75), (0.24, 0.24, 1.5), wood, 0.03)
@@ -537,16 +540,20 @@ def fern_close():
     for q in (-1, 1):
         box((at + q * width / 4, 0.02, 0.62), (long, 0.04, 0.085), wood, 0.008, (0, q * 0.75, 0))
     box((at + width / 2 - 0.12, -0.06, 1.09), (0.18, 0.03, 0.05), iron, 0.01)
-    # the stone with the name
-    points = [(-0.52, 0), (0.52, 0), (0.55, 1.35), (0.46, 1.72), (0.2, 1.86), (-0.2, 1.84), (-0.48, 1.7), (-0.54, 1.3)]
-    cutout(points, (1.18, 0.02, 0), 0.22, stone, 0.03)
-    lettering("FERN", (1.18, -0.123, 1.32), 0.8, ink, font="carved", depth=0.006)
-    lettering("CLOSE", (1.18, -0.123, 0.95), 0.84, ink, font="carved", depth=0.006)
+    # the street's plate, painted, low on its two posts
+    paint = mat("plate", "#fbf8ef", 0.35, coat=0.5)
+    green = mat("plate green", "#24503a", 0.4)
+    for x in (0.78, 1.62):
+        box((x, -0.42, 0.55), (0.08, 0.08, 1.1), green, 0.01)
+    box((1.2, -0.48, 0.86), (1.14, 0.035, 0.6), green, 0.03)
+    box((1.2, -0.5, 0.86), (1.08, 0.02, 0.54), paint, 0.02)
+    lettering("FERN", (1.2, -0.512, 0.99), 0.72, green, font="enamel", depth=0.003)
+    lettering("CLOSE", (1.2, -0.512, 0.73), 0.78, green, font="enamel", depth=0.003)
     for x0, x1, seed in ((-7.4, -1.95, 1), (1.85, 7.4, 2)):
         leaves(((x0 + x1) / 2, 0.45, 0), (x1 - x0, 0.95, 1.5), deep, seed=seed)
     fern = mat("fern", "#6fa04a", 0.55)
     pick = random.Random(6)
-    for x in (0.78, 1.0, 1.55, 1.75, -2.05, -2.5, 2.3, 2.9, -3.2):
+    for x in (-2.05, -2.5, 2.3, 2.9, -3.2, 3.6):
         for _ in range(11):
             a, far = pick.uniform(0, math.tau), pick.uniform(0.22, 0.42)
             tip = (x + math.cos(a) * far, -0.3 + math.sin(a) * far, pick.uniform(0.12, 0.34))

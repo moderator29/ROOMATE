@@ -381,17 +381,18 @@ def jet_bridge():
     for k in range(-16, 17):
         x = k * 0.62
         if abs(x) > 1.2:
-            box((x, face(1.75) - 0.012, 1.75), (0.27, 0.03, 0.38), dark, 0.09)
-            box((x, face(1.75) - 0.026, 1.75), (0.22, 0.02, 0.33), panes, 0.08)
+            cutout(rounded(0.3, 0.42, 0.13), (x, face(1.75) - 0.012, 1.75), 0.03, dark)
+            cutout(rounded(0.23, 0.35, 0.1), (x, face(1.75) - 0.03, 1.75), 0.02, panes)
     # its door: a rounded plug with its own small window and handle
     width, height, *_ = view.door
-    box((0, face(1.0) - 0.02, height / 2), (width + 0.2, 0.06, height + 0.16), dark, 0.16)
-    box((0, face(1.0) - 0.05, height / 2), (width, 0.06, height), skin, 0.14)
-    box((0, face(1.0) - 0.084, 1.5), (0.27, 0.02, 0.36), dark, 0.09)
-    box((0, face(1.0) - 0.096, 1.5), (0.21, 0.02, 0.3), panes, 0.07)
-    box((0.28, face(1.0) - 0.1, 1.02), (0.3, 0.04, 0.07), steel, 0.02)
-    for z0, m in ((0.23, navy), (0.46, gold)):
-        box((0, face(1.0) - 0.083, z0), (width - 0.02, 0.008, 0.37 if m is navy else 0.06), m, 0)
+    near = face(1.0)
+    cutout(rounded(width + 0.2, height + 0.18, 0.3), (0, near - 0.02, height / 2), 0.06, dark)
+    cutout(rounded(width, height, 0.24), (0, near - 0.05, height / 2), 0.06, skin)
+    cutout(rounded(0.3, 0.42, 0.13), (0, near - 0.082, 1.5), 0.02, dark)
+    cutout(rounded(0.23, 0.35, 0.1), (0, near - 0.094, 1.5), 0.02, panes)
+    box((0.26, near - 0.1, 1.02), (0.3, 0.05, 0.07), steel, 0.02)
+    box((0, near - 0.083, 0.3), (width - 0.02, 0.008, 0.26), navy, 0)
+    box((0, near - 0.083, 0.47), (width - 0.02, 0.008, 0.06), gold, 0)
     # the bridge: a floor, ribs of steel, glass sides and roof, and the soft collar round the door
     box((0, -4.1, -0.05), (3.6, 8.0, 0.1), deck, 0)
     box((0, -0.22, 0.012), (1.5, 0.34, 0.03), steel, 0.01)
@@ -419,4 +420,4 @@ def jet_bridge():
     box((0, 60, -3.2), (300, 200, 0.1), mat("apron", "#b9babb", 0.85, noise=12, bump=0.1), 0)
     person("server", "idle", (-0.9, -1.0), 16)
     sheen(((-3, 0.6), (3.4, 0.9)), power=0.4)
-    day(0.95, 3.8, (-0.6, -0.9, 1.0))
+    day(0.75, 2.9, (-0.75, -0.6, 0.9))

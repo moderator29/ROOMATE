@@ -327,6 +327,46 @@ def timber_leaves(wood, glass, metal, kick=0.62, stile=0.11, y=0.0, deep=0.07, b
         box((c, y - deep / 2 - 0.002, 0.09), (w - 0.05, 0.004, 0.12), metal, 0)
 
 
+def panel_leaves(wood, metal=None, rows=((0.14, 0.42), (0.47, 0.93)), lanes=1, y=0.0, deep=0.07, handle="knob"):
+    """Solid panelled doors. `rows` are the panels from the foot to the top, as shares of the height."""
+    width, height, count, _, x = view.door
+    each = width / count
+    meeting(wood, y, deep)
+    for k in range(count):
+        c, w = x - width / 2 + each * (k + 0.5), each - 0.004
+        box((c, y + 0.015, height / 2), (w, deep, height - 0.008), wood, 0.006)
+        lane = (w - 0.12) / lanes
+        for low, top in rows:
+            z, tall = (low + top) / 2 * height, (top - low) * height
+            for n in range(lanes):
+                cx = c - (w - 0.12) / 2 + lane * (n + 0.5)
+                near = y + 0.015 - deep / 2
+                for q in (-1, 1):
+                    box((cx + q * (lane / 2 - 0.05), near, z), (0.03, 0.024, tall), wood, 0.008)
+                    box((cx, near, z + q * (tall / 2 - 0.015)), (lane - 0.1, 0.024, 0.03), wood, 0.008)
+                box((cx, near, z), (lane - 0.2, 0.014, tall - 0.12), wood, 0.012)
+        if metal:
+            side = 1 if k == 0 else -1
+            hx = c + side * (w / 2 - 0.075)
+            if handle == "knob":
+                knob = [(0, 0.085), (0.034, 0.075), (0.042, 0.055), (0.03, 0.03), (0.014, 0.02), (0.014, 0.008), (0.035, 0.006), (0.036, 0)]
+                lathe(knob, (hx, y - 0.02, 1.02), metal, 32, (math.pi / 2, 0, 0))
+            else:
+                box((hx, y - 0.075, 1.05), (0.026, 0.026, 0.5), metal, 0.011)
+                for z in (0.87, 1.23):
+                    box((hx, y - 0.045, z), (0.018, 0.06, 0.018), metal, 0.004)
+            box((c, y - 0.024, 0.09), (w - 0.06, 0.006, 0.13), metal, 0)
+
+
+def sash(x, z, wide, tall, frame, panes, y=0.0, sill=None):
+    """A sash window let into a wall whose face is at y: two lights of two, a sill under it."""
+    box((x, y, z), (wide + 0.14, 0.12, tall + 0.14), frame, 0.01)
+    box((x, y - 0.055, z), (wide, 0.03, tall), panes, 0)
+    box((x, y - 0.075, z), (0.04, 0.03, tall), frame, 0)
+    box((x, y - 0.08, z), (wide, 0.03, 0.06), frame, 0)
+    box((x, y - 0.1, z - tall / 2 - 0.1), (wide + 0.3, 0.26, 0.09), sill or frame, 0.02)
+
+
 def bricks(x0, x1, z0, z1, y, tones, mortar, brick=(0.215, 0.065), gap=0.01, seed=3, deep=0.1):
     """A brick wall whose face is at depth y: whole courses, every other one shifted by half a brick."""
     pick = random.Random(seed)
@@ -552,6 +592,17 @@ def archway(half, spring, foot=0.0, steps=32):
     return [(half, foot), *((half * math.cos(a), spring + half * math.sin(a)) for a in turns), (-half, foot)]
 
 
+def rounded(wide, tall, radius, steps=8):
+    """Points of a rectangle with round corners, for `cutout`."""
+    out = []
+    for k, (q, w) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        cx, cz = q * (wide / 2 - radius), w * (tall / 2 - radius)
+        for n in range(steps + 1):
+            a = math.pi / 2 * (k + n / steps)
+            out.append((cx + radius * math.cos(a), cz + radius * math.sin(a)))
+    return out
+
+
 def heart(size):
     """Points of a heart `size` metres across, for `cutout`."""
     turns = [k * math.tau / 60 for k in range(60)]
@@ -629,6 +680,27 @@ def leaves(at, size, m, count=None, leaf=0.055, seed=1, soft=0.75):
     inner = [max(q - 0.32 * min(size), q * 0.6) for q in size]
     box((at[0], at[1], at[2] + h / 2), inner, mat("within", "#2c4326", 0.95), min(size) * 0.3)
     return link(bpy.data.objects.new("leaves", me))
+
+
+def lawn(x0, x1, y0, y1, tone="#86b45a", z=0.0, seed=1):
+    """Mown grass: fine blades, standing, in the two greens a mower leaves."""
+    pick = random.Random(seed)
+    for part, m in enumerate((mat("mown", tone, 0.8), mat("mown away", tone, 0.55))):
+        v, f = [], []
+        for _ in range(int((x1 - x0) * (y1 - y0) * 620)):
+            x, y = pick.uniform(x0, x1), pick.uniform(y0, y1)
+            if int((x + 100) / 0.55) % 2 != part:
+                continue
+            a, high, thin = pick.uniform(0, math.pi), pick.uniform(0.035, 0.06), 0.007
+            lean, n = pick.uniform(-0.02, 0.02), len(v)
+            c, s = math.cos(a) * thin, math.sin(a) * thin
+            v += [(x - c, y - s, z), (x + c, y + s, z), (x + lean, y + lean, z + high)]
+            f.append((n, n + 1, n + 2))
+        me = bpy.data.meshes.new("lawn")
+        me.from_pydata(v, [], f)
+        me.materials.append(m)
+        link(bpy.data.objects.new("lawn", me))
+    box(((x0 + x1) / 2, (y0 + y1) / 2, z - 0.045), (x1 - x0, y1 - y0, 0.1), mat("earth", tone, 0.95), 0)
 
 
 def tree(x, y, tall, leaf, seed=1, trunk="#6a5341"):

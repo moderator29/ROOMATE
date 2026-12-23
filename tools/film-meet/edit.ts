@@ -149,7 +149,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'home', titles: [place('Number 14', 'Third floor', 0, 1.6)] },
   { shot: 'laughing', from: 0.6, to: 3.2 },
   { shot: 'bills', titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
-  { shot: 'warm-hug', ...told(['M-23', 4.6]) },
+  { shot: 'warm-hug', ...told(['M-23', 3.55]) },
   { shot: 'chairs', melt: 0.5, ...told(['M-25', 1], ['M-26', 5.3]) },
   { shot: 'untouched', titles: [{ kind: 'place', text: '03:00', t: 0.2, until: 1.8 }] },
 ];

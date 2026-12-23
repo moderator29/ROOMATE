@@ -54,7 +54,7 @@ body{--u:${String(u)}px;font-family:'Mona Sans',sans-serif;color:${CREAM};-webki
 .caption.told{padding-left:calc(var(--u)*17)}
 .who{flex:none;padding:calc(var(--u)*4) calc(var(--u)*10);border-radius:calc(var(--u)*8);font-weight:750;font-size:calc(var(--u)*17);line-height:1.2}
 .said{font-weight:640;font-size:calc(var(--u)*27);line-height:1.22;text-wrap:balance}
-.place{position:absolute;left:calc(var(--u)*${upright ? '24' : '44'});bottom:${upright ? '34%' : '22%'};max-width:${upright ? '88%' : '56%'};
+.place{position:absolute;left:calc(var(--u)*${upright ? '24' : '44'});bottom:${upright ? '34%' : '26%'};max-width:${upright ? '88%' : '56%'};
   padding:calc(var(--u)*15) calc(var(--u)*24) calc(var(--u)*17) calc(var(--u)*20);border-radius:calc(var(--u)*16);background:rgb(15 16 18/78%)}
 .rule{display:block;width:calc(var(--u)*50);height:calc(var(--u)*4);margin-bottom:calc(var(--u)*10);border-radius:9px;background:${GOLD}}
 .big{font-weight:780;font-size:calc(var(--u)*46);line-height:1.05;letter-spacing:-.01em}

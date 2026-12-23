@@ -247,7 +247,7 @@ const CLOSE = YES + 3.2;
 const MELTS = CLOSE + 1.6;
 const PAYS_AT: PlanPoint = [4.3, 2.35];
 /** On his shoulder, turned enough for us to see who is holding on. */
-const LEANS_AT: PlanPoint = [4.72, 2.5];
+const LEANS_AT: PlanPoint = [4.85, 2.5];
 /** The hug, and nobody is funny in it. Every face is ours. */
 export const WARM_HUG = shot(
   'warm-hug',
@@ -256,7 +256,8 @@ export const WARM_HUG = shot(
     closerFrom: CLOSE,
     voices: [{ id: 'F1-29', who: 'billpayer', at: YES }],
     scene: {
-      seconds: L + 9,
+      /* As long as the arms stay round him. */
+      seconds: L + 6.9,
       hour: 23.2,
       struck: CLEARED,
       cast: [
@@ -291,7 +292,7 @@ export const WARM_HUG = shot(
               from: CLOSE,
               to: 20,
               at: LEANS_AT,
-              facing: 305,
+              facing: 314,
               clip: 'hug',
               crumbs: 1,
               expression: 'happy',
@@ -320,7 +321,7 @@ export const WARM_HUG = shot(
           fov: 38,
           cut: true,
         },
-        { t: L + 9, target: [4.47, 0.94, 2.4], azimuth: 2, pitch: 8, distance: 1.7, fov: 38 },
+        { t: L + 6.9, target: [4.55, 0.94, 2.4], azimuth: 2, pitch: 8, distance: 1.75, fov: 38 },
       ],
     },
   },

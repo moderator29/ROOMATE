@@ -12,7 +12,7 @@ const BOSS_SAYS = L + 0.4;
 export const THE_BOSS = shot(
   'boss',
   {
-    light: 'morning',
+    light: 'breakfast',
     voices: [{ id: 'F1-01', who: 'boss', at: BOSS_SAYS }],
     scene: {
       seconds: L + 5.9,

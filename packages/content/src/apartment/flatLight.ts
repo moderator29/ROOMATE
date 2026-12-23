@@ -6,7 +6,7 @@
  * hangs south-east of the middle of the room, never over his head.
  */
 
-import type { HomeLight, RoomLamp } from '../interior/shell.js';
+import { mixHex, type HomeLight, type RoomLamp } from '../interior/shell.js';
 import { STREET_GLOW } from '../render/citySky.js';
 
 /** Lamps in a room at once. The number is compiled into every shader, so it is one for the whole flat. */
@@ -18,6 +18,13 @@ const SHADE = '#ff9440';
 const UNDER_CEILING = 1.72;
 /** The corridor is a metre wide: what lights the side of him the lens sees hangs past its south wall. */
 const BY_CORRIDOR = 6.4;
+
+/**
+ * The lamp inside a front door: halfway from the street's own glow to a
+ * home's lamp, so he changes colour by degrees on the step. All of the
+ * street's, near white, was a cold hall beside warm rooms.
+ */
+export const DOORWAY = mixHex(STREET_GLOW.colour, WARM, 0.5);
 
 type At = readonly [number, number, number];
 
@@ -40,8 +47,7 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('kitchen', 'near', [10.9, UNDER_CEILING, 3.5], 3.8, 5, WARM, 1.2),
   lamp('kitchen', 'next-door', [7, 1.62, 3.2], 6, 5.5),
 
-  /* The colour the street has at night: he does not change it on the step. */
-  lamp('hall', 'near-door', [1.25, UNDER_CEILING, 3.7], 5, 5, STREET_GLOW.colour, 0.6),
+  lamp('hall', 'near-door', [1.9, UNDER_CEILING, 4.3], 3.2, 5, DOORWAY, 0.6),
   lamp('hall', 'far', [1.25, UNDER_CEILING, 1.6], 4, 4.5, WARM, 1),
   lamp('hall', 'next-door', [2.95, 1.42, 1.2], 5, 5, SHADE),
 

@@ -114,7 +114,7 @@ export function eveningShare(hour: number): number {
 
 const between = (a: number, b: number, t: number): number => a + (b - a) * t;
 
-function mixHex(a: string, b: string, t: number): string {
+export function mixHex(a: string, b: string, t: number): string {
   const x = parseInt(a.slice(1), 16);
   const y = parseInt(b.slice(1), 16);
   const part = (shift: number): string =>

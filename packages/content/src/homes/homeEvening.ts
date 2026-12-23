@@ -19,9 +19,8 @@ import type {
   InteriorRoomDef,
   WallDef,
 } from '../apartment/types.js';
-import { FLAT_LAMPS_DRAWN, FLAT_LIGHT } from '../apartment/flatLight.js';
+import { DOORWAY, FLAT_LAMPS_DRAWN, FLAT_LIGHT } from '../apartment/flatLight.js';
 import type { HomeLight, RoomLamp } from '../interior/shell.js';
-import { STREET_GLOW } from '../render/citySky.js';
 
 const WARM = '#ffa550';
 const SHADE = '#ff9440';
@@ -86,9 +85,8 @@ function lampsOf(home: InteriorDef, room: InteriorRoomDef): readonly RoomLamp[] 
 
   const [door] = doorwaysOf(home, room);
   if (door !== undefined) {
-    /* The street's own colour, so he does not change colour on the step. */
     const at: At = [door[0] + AT_DOOR.x, UNDER_CEILING, door[1] + AT_DOOR.z];
-    add('door', at, 2.5, 0.6, STREET_GLOW.colour);
+    add('door', at, 1.5, 0.6, DOORWAY);
   }
 
   if (long > LONG_M) {

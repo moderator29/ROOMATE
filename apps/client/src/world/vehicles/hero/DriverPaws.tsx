@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { Bone, Matrix4, Mesh, MeshStandardMaterial, Skeleton, SkinnedMesh } from 'three';
+import { Bone, Matrix4, MeshStandardMaterial, Skeleton, SkinnedMesh } from 'three';
 import {
   DRIVER_PAWS,
   HERO_CAR,
@@ -15,7 +15,7 @@ import {
   getCharacter,
   type CharacterId,
 } from '@roomate/content';
-import { cutPaws, type PawMesh } from './pawMesh.ts';
+import { bodyOf, cutPaws, type PawMesh } from './pawMesh.ts';
 import { pawOnRim, posePaws, type PawJoints } from './pawPose.ts';
 import { wheelAngle, type HeroCarState } from './heroCar.ts';
 
@@ -35,7 +35,7 @@ interface Drawn {
   readonly dispose: () => void;
 }
 
-function draw(paws: PawMesh, from: Mesh): Drawn {
+function draw(paws: PawMesh, from: SkinnedMesh): Drawn {
   const skin = Array.isArray(from.material) ? from.material[0] : from.material;
   const material = new MeshStandardMaterial({ roughness: 0.86, metalness: 0 });
   if (skin instanceof MeshStandardMaterial) {
@@ -81,10 +81,7 @@ export function DriverPaws({
   const { scene } = useGLTF(getCharacter(characterId)?.model ?? STAND_IN_MODEL);
   const drawn = useMemo(() => {
     const paws = cutPaws(scene);
-    let body: Mesh | null = null;
-    scene.traverse((node) => {
-      if (body === null && node instanceof SkinnedMesh) body = node;
-    });
+    const body = bodyOf(scene);
     return paws === null || body === null ? null : draw(paws, body);
   }, [scene]);
   useEffect(() => () => drawn?.dispose(), [drawn]);

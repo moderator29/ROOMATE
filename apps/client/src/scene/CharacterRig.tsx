@@ -377,6 +377,8 @@ function GlbRig({
    */
   /** The hip bone, always: the seat is fitted to where it really is. */
   const hipBone = useMemo(() => findBone(scene, 'mixamorig:Hips') ?? null, [scene]);
+  /** Where the lens behind his eyes is hung (`camera/eyeLens.ts`). */
+  const headBone = useMemo(() => findBone(scene, 'mixamorig:Head') ?? null, [scene]);
   /** The legs, bent over the clip while he sits (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
   /** His feet as he was built, set down flat or left to hang (`seatedFeet.ts`), and how long he has sat. */
@@ -1020,8 +1022,8 @@ function GlbRig({
 
     sit?.current.land?.();
 
+    if (player && headBone !== null) playerHead.y = worldY(headBone);
     if (spine) {
-      if (player) playerHead.y = worldY(spine.head);
       perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
       /*
        * The read-out says what he is doing, not which clip: at rest is `idle`

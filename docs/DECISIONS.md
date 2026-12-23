@@ -4681,3 +4681,13 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
 - **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.
+
+## 23 December 2026: he drives from the driver's seat
+
+- **Decision:** a drive opens at the driver's own eyes (`DRIVER_EYE`, `scene/camera/driveLens.ts`): windscreen, pillar, bonnet, dash, a sewn wheel that turns with the steering, his own paws on it, live needles and the speed in figures. The eye key, in its own place, goes behind the car and back, and the choice is kept with his settings (`driveView`).
+- **Why:** the founder sent `docs/refs/founder-2026-12-23/inside-the-car.jpg`: "you see the steering view of the game I want ... make it possible clean to drive car".
+- **One eye for everybody.** At today's size a raccoon's real eyes are under the dash and his arms stop short of the wheel, so the lens has a fixed place over the dash, and the paws are cut from his own body at one size and fixed to the rim (`hero/pawMesh.ts`). His body is not drawn from inside, as on foot. Seen from outside he sits on a cushion (`HERO_DRIVER_RAISE_M`); his paws do not reach the wheel there.
+- **Every car with a roof has this cabin.** The fleet's cars are shells with dark glass, so once the lens is in the seat the hero car's cabin is drawn instead, in the car's colour and at its driver's height. On two wheels the lens stays behind, and there is no key.
+- **The view is steady.** The lens takes the car's place and heading and none of its bounce; a third of the dip and lean is left in the dash, none with reduced motion.
+- **The stick is the car's.** Across is the wheel and up is go, whichever way the lens looks (it used to be a direction on the map). Two pedals under the right thumb: Go, and one that brakes and, pressed again at a standstill, reverses. The numbers are `DRIVING` and `DRIVE_STICK`. With nobody steering, a car nearly in line with its street straightens to it.
+- **A drive stops short of other vehicles** (`vehicleGap`), as it does of people: it used to pass through them, which from the seat is a view through nothing.

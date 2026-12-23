@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DRIVER_EYE, HERO_CAR, VEHICLE_KINDS, type VehicleKindId } from '@roomate/content';
+import { DRIVER_EYE, HERO_CAR, VEHICLE_KINDS } from '@roomate/content';
 import { useProfile } from '../../state/profile.ts';
 import type { DrawnVehicle } from '../../world/vehicle/drawn.ts';
 import {
@@ -97,8 +97,7 @@ describe("the driver's own eyes", () => {
 
 describe('which cars have a seat to look out of', () => {
   it('is everything with a roof, a taller one from higher up, and nothing on two wheels', () => {
-    for (const { id, wheels } of VEHICLE_KINDS)
-      expect(hasDriverSeat(id as VehicleKindId)).toBe(wheels > 2);
+    for (const { id, wheels } of VEHICLE_KINDS) expect(hasDriverSeat(id)).toBe(wheels > 2);
     expect(cabinLift('hatchback')).toBe(0);
     expect(cabinLift('van')).toBeGreaterThan(cabinLift('sedan'));
   });

@@ -12,7 +12,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
-  Matrix4,
+  type Matrix4,
   SkinnedMesh,
   Vector3,
   type Bone,
@@ -73,18 +73,22 @@ function sideOf(root: Object3D, mesh: SkinnedMesh, side: (typeof SIDES)[number])
   };
 }
 
+/** The mesh he is drawn in. */
+export function bodyOf(root: Object3D): SkinnedMesh | null {
+  const found: SkinnedMesh[] = [];
+  root.traverse((node) => {
+    if (node instanceof SkinnedMesh) found.push(node as SkinnedMesh);
+  });
+  return found.find((mesh) => mesh.geometry.getIndex() !== null) ?? null;
+}
+
 /** Cuts the two paws out of a body. Null for one with no arms to cut. */
 export function cutPaws(model: Object3D): PawMesh | null {
   const root = cloneSkeleton(model);
   jointPaws(root);
   root.updateMatrixWorld(true);
-  let body: SkinnedMesh | null = null;
-  root.traverse((node) => {
-    if (body === null && node instanceof SkinnedMesh && node.geometry.getIndex() !== null)
-      body = node as SkinnedMesh;
-  });
-  if (body === null) return null;
-  const mesh = body as SkinnedMesh;
+  const mesh = bodyOf(root);
+  if (mesh === null) return null;
   const [left, right] = SIDES.map((side) => sideOf(root, mesh, side));
   if (!left || !right) return null;
 

@@ -90,6 +90,19 @@ export function hangsOnWall(
   return (object.elevation ?? 0) >= HUNG_ABOVE_M && !FROM_CEILING.has(object.kind);
 }
 
+/** Stands on the floor, but its pipes or its glass are in the wall. */
+const PLUMBED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+  'basin',
+  'toilet',
+  'shower',
+  'socket',
+]);
+
+/** True for anything a wall takes with it: what hangs on it, and what is plumbed at it. */
+export function fixedAtWall(object: Parameters<typeof hangsOnWall>[0]): boolean {
+  return hangsOnWall(object) || PLUMBED.has(object.kind);
+}
+
 /**
  * How far from a wall's centre line a prop can be and still be on it, in
  * metres. A picture hangs within a few centimetres of its wall; half a metre

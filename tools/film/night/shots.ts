@@ -456,10 +456,10 @@ const TRAIN: FilmShot = {
     seconds: 8,
     stage: {
       cast: [
-        actor('boss', DOORS[0] - 0.1, -52.0, 180, { clip: 'argue-point', face: 'gasp' }),
+        actor('boss', DOORS[0] + 0.05, -52.1, 180, { clip: 'argue-point', face: 'gasp' }),
         actor('billpayer', DOORS[1], -51.75, 180, { face: 'deadpan' }),
         /* Already in, and glad of it. */
-        actor('freeloader', DOORS[0] + 0.75, -51.2, 205, { face: 'giggle' }),
+        actor('freeloader', DOORS[0] - 0.62, -51.85, 165, { face: 'giggle' }),
         actor('gymbro', DOORS[1], -54.9, 0, { face: 'gasp' }),
       ],
       /* It got on without him. */
@@ -469,7 +469,7 @@ const TRAIN: FilmShot = {
         face: {
           from: [14.5, 3, -55.5],
           color: '#e9eef6',
-          strength: 0.9,
+          strength: 2,
           who: ['boss', 'freeloader'],
         },
       },
@@ -504,7 +504,7 @@ const TRAIN: FilmShot = {
         to: lens([20.7, 1.1, -56.4], [19.75, 0.8, -52.6], 30),
       },
       /* Over the shut gate, from where the train was. */
-      { t: 5.9, from: lens([19.55, 1.5, -53.12], [19.85, 0.95, -54.9], 38) },
+      { t: 5.9, from: lens([19.0, 1.5, -53.12], [20.05, 0.95, -54.95], 38) },
     ],
   }),
 };

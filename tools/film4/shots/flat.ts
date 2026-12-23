@@ -131,13 +131,17 @@ export const FLAT: readonly ActedShot[] = [
     stage: 'acted',
     seconds: 5,
     at: (t) => {
-      const { actor, chair } = sitting(GAP, {
-        id: 'freeloader',
-        clip: 'seated-listen',
-        face: t < 0.8 ? 'sleepy' : 'smug',
-        /* Along the table at all of them, then at us, and there he stays. */
-        look: [6.4 + ease(t, 0.7, 1.2) * 2.6, 0.8 + ease(t, 0.7, 1.2) * 0.45, 3.1],
-      });
+      /* A little askew, towards us, as one sits who has only just sat down: his head has less far to turn. */
+      const { actor, chair } = sitting(
+        { ...GAP, turn: 152 },
+        {
+          id: 'freeloader',
+          clip: 'seated-listen',
+          face: t < 0.8 ? 'sleepy' : 'smug',
+          /* Along the table at all of them, then at us, and there he stays. */
+          look: [6.4 + ease(t, 0.7, 1.2) * 2.6, 0.8 + ease(t, 0.7, 1.2) * 0.45, 3.1],
+        },
+      );
       return {
         light: LIGHT,
         food: LEFT_OVER,

@@ -1,7 +1,7 @@
 # Creator Studio, one identity, player-hosted events (23 December 2026)
 
 **For later.** His words: "save it in this session this prompts we would work them later". In the pitch now as plans, in stages; not in the current build scope. First priority stays Life in the Trenches.
-"The current characters are 2% of the eventual characters": 20 today, so the plan is around 1,000.
+"The current characters are 2% of the eventual characters". Corrected by him the same day: **over 10,000 different characters** planned (20 today is 0.2%).
 
 Word for word:
 
@@ -309,3 +309,9 @@ One thought I want you to consider: what if the ultimate ambition for ROOMATE is
 
 That is a direction worth protecting in our long-term strategy.
 
+
+---
+
+His answer the same day, word for word:
+
+> Yes that's over 10,000 different characters in the near future okay yes new features are shown as plan and for fomo and roadmap stuffs make some unique roadmap vibes into it too and make it all clean high gen and beautiful

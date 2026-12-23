@@ -254,7 +254,7 @@ const sits = (
  * room: from its long side the lens would stand in the corridor, and the wall
  * between comes and goes.
  */
-const HEAD_CHAIR = { at: [TABLE.x - 1.05, 0, TABLE.z], turn: 90 } as const;
+const HEAD_CHAIR = { at: [TABLE.x - 1.05, 0, TABLE.z], turn: 270 } as const;
 const HEAD: PlanPoint = at(-1.05, 0);
 /** 17. Four of the five chairs are taken. The lens comes in behind the fifth. */
 export const FIVE_CHAIRS = shot('chairs', {
@@ -271,7 +271,7 @@ export const FIVE_CHAIRS = shot('chairs', {
       chair('seat-1', TABLE.x - 0.36, TABLE.z - 0.72, 0),
       chair('seat-2', TABLE.x + 0.46, TABLE.z - 0.72, 0),
       chair('seat-3', TABLE.x + 1.05, TABLE.z, 270),
-      chair('seat-4', TABLE.x + 0.1, TABLE.z + 0.72, 180),
+      chair('seat-4', TABLE.x + 0.4, TABLE.z + 0.72, 180),
     ],
     props: [
       { ...NEW_BOX, at: [TABLE.x - 0.4, TABLE.top, TABLE.z - 0.1], turn: -98 },
@@ -297,7 +297,7 @@ export const FIVE_CHAIRS = shot('chairs', {
       {
         id: 'bowl-4',
         kind: 'empty-bowl',
-        at: [TABLE.x + 0.14, TABLE.top, TABLE.z + 0.28],
+        at: [TABLE.x + 0.4, TABLE.top, TABLE.z + 0.28],
         turn: 300,
       },
     ],
@@ -305,31 +305,31 @@ export const FIVE_CHAIRS = shot('chairs', {
       sits('billpayer', 'seat-1', at(-0.36, -0.72), 'boss', 'happy'),
       sits('bosslady', 'seat-2', at(0.46, -0.72), 'freeloader', 'giggle'),
       sits('boss', 'seat-3', at(1.05, 0), 'bosslady', 'happy'),
-      sits('freeloader', 'seat-4', at(0.1, 0.72), 'billpayer', 'happy'),
+      sits('freeloader', 'seat-4', at(0.4, 0.72), 'billpayer', 'happy'),
     ],
     camera: [
       {
         t: 0,
-        target: [TABLE.x - 0.05, 0.62, TABLE.z],
-        azimuth: -112,
-        pitch: 22,
-        distance: 3.6,
+        target: [TABLE.x - 0.05, 0.72, TABLE.z],
+        azimuth: -76,
+        pitch: 19,
+        distance: 3.35,
         fov: 40,
       },
       {
         t: L + 1,
-        target: [TABLE.x - 0.05, 0.62, TABLE.z],
-        azimuth: -111,
-        pitch: 22,
-        distance: 3.55,
+        target: [TABLE.x - 0.05, 0.72, TABLE.z],
+        azimuth: -76.5,
+        pitch: 19,
+        distance: 3.3,
         fov: 40,
       },
       {
         t: L + 7.4,
-        target: [TABLE.x - 0.25, 0.6, TABLE.z],
-        azimuth: -98,
-        pitch: 18,
-        distance: 2.8,
+        target: [TABLE.x - 0.2, 0.7, TABLE.z],
+        azimuth: -87,
+        pitch: 16,
+        distance: 2.75,
         fov: 40,
       },
     ],

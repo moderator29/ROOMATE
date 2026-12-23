@@ -101,8 +101,8 @@ export const PLACES: readonly FilmShot[] = [
               )
             : /* Round behind him: he has turned on whoever is pushing in, and it is us. */
               glide(
-                { pos: [48.35, 3.95, 47.05], look: [47.15, 3.5, 44.6], fov: 42 },
-                { pos: [48.15, 3.9, 46.75], look: [47.1, 3.54, 44.6], fov: 41 },
+                { pos: [46.95, 4.0, 47.8], look: [46.0, 3.4, 44], fov: 42 },
+                { pos: [46.85, 3.95, 47.5], look: [46.0, 3.44, 44], fov: 41 },
                 t,
                 DUCK_LINE - 0.3,
                 8,
@@ -111,11 +111,11 @@ export const PLACES: readonly FilmShot[] = [
           {
             id: 'freeloader',
             ...LAST,
-            facing: t < DUCK_LINE - 0.3 ? -125 : 34,
+            facing: t < DUCK_LINE - 0.3 ? -125 : 4,
             face: t < DUCK_LINE ? 'hungry' : 'pleading',
             clip: t < DUCK_LINE ? 'listen' : 'talk',
             talk,
-            look: t < DUCK_LINE - 0.3 ? [44, 3, 42] : [48.2, 3.9, 46.8],
+            look: t < DUCK_LINE - 0.3 ? [44, 3, 42] : [46.9, 3.9, 47.6],
           },
           {
             id: 'caretaker',

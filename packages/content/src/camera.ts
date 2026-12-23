@@ -683,18 +683,20 @@ export const CAMERA_STREET = {
     front: 1.9,
     wall: 0.7,
     /** Nearer to the lens itself than this, in metres, a post is as good as in it. */
-    touch: 0.3,
+    touch: 0.45,
+    /** The least it keeps from a post's skin as it goes by, how far off it starts to step aside, and what is too wide to be a post, in metres. */
+    post: { clear: 0.28, over: 1.1, widest: 1 },
     /** Slower than this he stands, in metres a second, and the lens with him, unless where it is costs more than this. */
     stands: { pace: 0.6, cost: 1.8 },
     /** What each thing costs, weighed against the others: him covered, the picture covered, a front too near, a post at the lens, standing aside, moving, coming closer. */
     cost: {
-      him: 10,
+      him: 18,
       picture: 0.8,
-      front: 1.5,
+      front: 1,
       wall: 40,
-      touch: 3,
+      touch: 12,
       aside: 0.12,
-      move: 0.05,
+      move: 0.03,
       closer: 0.12,
     },
   },

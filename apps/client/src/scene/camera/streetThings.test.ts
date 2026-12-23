@@ -28,7 +28,7 @@ const COVERED = 1 / 3;
 const LONGEST_S = 0.5;
 /** Round him, in degrees a second, and along with him or against him, in metres a second. */
 const FASTEST_TURN = 90;
-const FASTEST_SLIDE = 5;
+const FASTEST_SLIDE = 6.5;
 
 interface Seen {
   /** The longest he is covered, in seconds, and where. */
@@ -40,6 +40,8 @@ interface Seen {
   readonly biggest: number;
   readonly inside: number;
   readonly walled: number;
+  /** The nearest the lens comes to a post, in metres. */
+  readonly gap: number;
 }
 
 function judge(frames: readonly StreetFrame[]): Seen {
@@ -67,6 +69,7 @@ function judge(frames: readonly StreetFrame[]): Seen {
     biggest: Math.max(...talls),
     inside,
     walled,
+    gap: Math.min(...frames.map((frame) => frame.gap)),
   };
 }
 
@@ -102,7 +105,9 @@ function holds(seen: Seen, way: string): void {
   expect(seen.slide, `slide, ${where}`).toBeLessThan(FASTEST_SLIDE);
   expect(seen.smallest, `size, ${where}`).toBeGreaterThan(0.155);
   expect(seen.biggest, `size, ${where}`).toBeLessThan(0.24);
-  /* A post at the very edge of the glass, or the hem of an awning, for a fifth of a second; never a wall. */
+  /* A post it goes by is a flash of dark: a hand's breadth off every one. */
+  expect(seen.gap, `past a post, ${where}`).toBeGreaterThan(0.22);
+  /* The hem of an awning, for a fifth of a second; never a wall. */
   expect(seen.inside, `inside, ${where}`).toBeLessThanOrEqual(4);
   expect(seen.walled, `in a wall, ${where}`).toBe(0);
 }

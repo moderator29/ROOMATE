@@ -76,7 +76,7 @@ import {
   type StreetHeading,
 } from './camera/streetHeading.ts';
 import { holdLens, newLeash } from './camera/streetLeash.ts';
-import { newAside, outOfWalls, stepAside } from './camera/streetThings.ts';
+import { newAside, offPosts, outOfWalls, stepAside } from './camera/streetThings.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { roomInSight, useWorldLoad } from '../perf/worldLoad.ts';
@@ -1077,6 +1077,7 @@ export function CameraRig({
      * last clear point, this frame.
      */
     if (goesRound) {
+      offPosts(aside.current, camera.position);
       outOfWalls(blockers, t[0], look.current.y, t[2], camera.position);
       const { held: his = false, yaw } = orbit.current;
       const free = placed || cutNow || his || Math.abs(yaw) > 3;

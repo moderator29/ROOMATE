@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE, FOOD_UNPICTURED, VENUES, hasArt, venueStock } from '@roomate/content';
 import { bakedPictureFor } from './shapes.ts';
+import { shelfInOrder } from './shelfOrder.ts';
 
 const PUBLIC = resolve(import.meta.dirname, '../../public');
 const sold = new Set([
@@ -38,6 +39,27 @@ describe('the pictures in the shops and in the bag', () => {
     );
     const shipped = readdirSync(`${PUBLIC}/assets/goods`);
     expect(shipped.filter((file) => !asked.has(file))).toEqual([]);
+  });
+
+  it('come first in a list, and nothing is lost or shuffled behind them', () => {
+    for (const venue of VENUES) {
+      const stock = venueStock(venue);
+      const order = shelfInOrder(stock).map(({ id }) => id);
+      const bare = order.map((id) => bakedPictureFor(id) === undefined);
+      expect(bare.lastIndexOf(false), venue.id).toBeLessThan(
+        bare.includes(true) ? bare.indexOf(true) : bare.length,
+      );
+      const asSold = (without: boolean): string[] =>
+        stock.map(({ id }) => id).filter((id) => (bakedPictureFor(id) === undefined) === without);
+      expect(order).toEqual([...asSold(false), ...asSold(true)]);
+    }
+  });
+
+  it('tell one thing in the pantry from the next: a box for them all told nobody anything', () => {
+    const signs = Object.values(FOOD_UNPICTURED);
+    const { 'table-salt': salt, 'tomato-paste': paste, 'stock-cubes': cubes } = FOOD_UNPICTURED;
+    expect(new Set([salt, paste, cubes, 'packet']).size).toBe(4);
+    expect(signs.filter((sign) => sign === 'packet').length).toBeLessThan(3);
   });
 
   it('leaves the list of foods without one only ever shorter', () => {

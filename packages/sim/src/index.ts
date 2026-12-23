@@ -10,6 +10,7 @@ export * from './clock/calendar.js';
 export * from './clock/passTime.js';
 export * from './interact/points.js';
 export * from './needs/needs.js';
+export * from './needs/rest.js';
 export * from './interact/catalogue.js';
 export * from './interact/interact.js';
 export * from './interact/handheld.js';

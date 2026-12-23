@@ -91,12 +91,14 @@ import {
   leaveTheLine,
   NOBODY_LEAVING,
   stepAgents,
+  stepRest,
   type AgentsState,
   activeQuest,
   applyInteractionToHousehold,
   payIntoRent,
   applyNeedDeltas,
   emptiesBin,
+  paidByTheHour,
   partialNeedDeltas,
   timeScaleFor,
   treatmentGain,
@@ -1542,6 +1544,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const inFlight = state.action;
     if (!inFlight) return;
     state.action = null;
+    oncePlugged = null;
+    if (paidByTheHour(inFlight.effects.verb)) return;
     const done = 1 - inFlight.remainingMinutes / Math.max(1, inFlight.totalMinutes);
     state.needs = applyNeedDeltas(
       state.needs,
@@ -1557,7 +1561,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     const effects = inFlight.effects;
     state.inHand = takenAlong(effects.interactionId);
-    state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
+    if (!paidByTheHour(effects.verb)) {
+      state.needs = applyNeedDeltas(state.needs, effects.needDeltas);
+    }
     state.household = applyInteractionToHousehold(state.household, effects, state.clock.day);
     /* The plug is home, the fan is on: the device answers as the body finishes. */
     if (effects.setsDevice !== undefined) {
@@ -1613,6 +1619,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       // as in the corner of the screen.
       state.emote = { mark: 'heart', at: nowMs };
     }
+    if (oncePlugged?.socketId === effects.objectId) oncePlugged.go();
   }
 
   /*
@@ -1631,6 +1638,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   /* What the house has yet to roll for: it waits for him, and is never let go. */
   let owed = { argument: false, phase: false };
   let tour: Tour = TOUR_START;
+  /** What he asked of a thing that had no power: he does it once its plug is home. */
+  let oncePlugged: { readonly socketId: string; readonly go: () => void } | null = null;
   /** Sim minutes of this visit that went by behind the loading door. */
   let unseenMinutes = 0;
   const soloShop: SoloShop = {
@@ -1914,6 +1923,14 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     state.needs = stepNeeds(previousNeeds, dtHours, {
       gainPerHour: { sanity: -grimySanityDrain(state.household) },
     });
+    if (state.action) {
+      const { effects, totalMinutes, remainingMinutes } = state.action;
+      state.needs = stepRest(
+        state.needs,
+        { verb: effects.verb, needDeltas: effects.needDeltas, totalMinutes, remainingMinutes },
+        dtHours * 60,
+      );
+    }
 
     // The flat lives whether or not anybody is watching: the three of them
     // keep their own hours, use the same objects the player does and say so.
@@ -2280,10 +2297,27 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       // A second ask replaces the walk the first one started, rather than
       // being refused by a flat that is already busy walking.
       clearApproach();
+      oncePlugged = null;
       const result = resolveInteraction(world(), 'local', objectId, verb);
       if (!result.ok) {
         if (result.reason === REFUSAL.outOfRange) {
           beginApproach(objectId, verb, nowMs);
+          return;
+        }
+        const socket =
+          result.reason === REFUSAL.unplugged
+            ? home.objects.find((object) => object.powers === objectId)
+            : undefined;
+        /* He says it is not plugged in, sees to it, and comes back for what he asked. */
+        if (socket !== undefined) {
+          say(result.reason, nowMs);
+          api.interact(socket.id, 'switch-on');
+          oncePlugged = {
+            socketId: socket.id,
+            go: () => {
+              api.interact(objectId, verb);
+            },
+          };
           return;
         }
         say(result.reason, nowMs);
@@ -2322,21 +2356,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
         push();
         return;
       }
-      clearApproach();
-      const result = resolveInteraction(world(), 'local', found.object.id, found.verb);
-      if (result.ok) {
-        startAction(found.object.id, found.verb, nowMs);
-        return;
-      }
-      if (result.reason === REFUSAL.outOfRange) {
-        beginApproach(found.object.id, found.verb, nowMs);
-        return;
-      }
-      say(result.reason, nowMs);
-      note('refuse', nowMs);
-      push();
+      api.interact(found.object.id, found.verb);
     },
     cancelApproach: () => {
+      oncePlugged = null;
       if (!state.approach) return;
       clearApproach();
       note('cancel', performance.now());

@@ -213,6 +213,16 @@ function streetStand(
   };
 }
 
+/** `in:<interior id>`: just inside the door of any place with a room, as somebody walks in. */
+function doorStand(
+  interiorId: string,
+): { readonly place: string; readonly landing: Landing } | null {
+  const entry = SEED_PLACES.find(({ id }) => interiorAt(id)?.id === interiorId);
+  if (entry?.arrival === undefined) return null;
+  const { x, z, facing } = entry.arrival;
+  return { place: entry.id, landing: { x, z, facing } };
+}
+
 /** `spot:<x>:<z>:<degrees>`: anywhere on the Row's ground, for a repeatable still of one view. */
 function spotStand(
   layout: DistrictLayout,
@@ -301,6 +311,7 @@ function openPlace(
   }
   if (id.startsWith('street:')) return streetStand(layout, id);
   if (id.startsWith('spot:')) return spotStand(layout, id);
+  if (id.startsWith('in:')) return doorStand(id.slice('in:'.length));
   if (id.startsWith('the-overnight')) return overnightStand(layout, id);
   if (id === 'the-mend-front') {
     const stand = mendFrontStand(layout);

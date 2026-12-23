@@ -79,7 +79,9 @@ import {
   type ComedyChoiceIntent,
   type ComedyStageMessage,
 } from '@roomate/shared';
+import { MULTIPLAYER } from '@roomate/content';
 import { serverUrl } from './config.ts';
+import { inTime } from './inTime.ts';
 import { canSendCoin } from '../state/sendCoin.ts';
 import type { GiftPress } from '../state/giftPress.ts';
 
@@ -389,6 +391,13 @@ function describe(error: unknown, joiningExisting: boolean): Failure {
   };
 }
 
+/** A room that answers in time; one that answers later is left again, with nobody in it. */
+function walkIn(joining: Promise<Room>): Promise<Room> {
+  return inTime(joining, MULTIPLAYER.answerSeconds, (room) => {
+    void room.leave(true);
+  });
+}
+
 export class HouseConnection {
   readonly #client: Client;
   readonly #endpoint: string;
@@ -457,7 +466,7 @@ export class HouseConnection {
   async #joinPlace(area: string, request: JoinFields): Promise<void> {
     try {
       await this.#settle(
-        await this.#client.joinOrCreate(PLACE_ROOM, { area, ...joinOptions(request) }),
+        await walkIn(this.#client.joinOrCreate(PLACE_ROOM, { area, ...joinOptions(request) })),
       );
     } catch (error) {
       this.#setStatus('failed', describe(error, false));
@@ -468,7 +477,7 @@ export class HouseConnection {
   async #joinExisting(code: string, request: JoinFields): Promise<void> {
     const options = { code, ...joinOptions(request) };
     try {
-      await this.#settle(await this.#client.join(ROOM_NAME, options));
+      await this.#settle(await walkIn(this.#client.join(ROOM_NAME, options)));
     } catch (error) {
       let failure = describe(error, true);
       // Matchmaking hides a full room rather than reporting it, so "no such
@@ -493,14 +502,14 @@ export class HouseConnection {
   async #openNew(request: JoinFields & { readonly house: Promise<OpenHouse> }): Promise<void> {
     let opened: OpenHouse;
     try {
-      opened = await request.house;
+      opened = await inTime(request.house, MULTIPLAYER.answerSeconds);
     } catch (error) {
       this.#setStatus('failed', houseRefused(error));
       return;
     }
     const options = { code: opened.code, ...joinOptions(request) };
     try {
-      await this.#settle(await this.#client.joinById(opened.roomId, options));
+      await this.#settle(await walkIn(this.#client.joinById(opened.roomId, options)));
     } catch (error) {
       this.#setStatus('failed', describe(error, false));
     }

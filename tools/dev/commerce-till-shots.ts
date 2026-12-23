@@ -26,7 +26,7 @@ const PROFILE = {
   personality: 'chill',
   created: true,
   coinsMinor: 125_000,
-  settings: { soundVolume: 0, musicVolume: 0, muted: true, quality: 'auto', reducedMotion: true },
+  settings: { soundVolume: 0, musicVolume: 0, muted: true, quality: 'auto', reducedMotion: false },
   build: { height: 1, girth: 1 },
   welcome: { done: [], skipped: true },
 };

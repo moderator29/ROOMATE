@@ -109,6 +109,15 @@ describe('the city drawing', () => {
     }
   });
 
+  it('gives the Old Lanes a road of their own to the ring, as the others have', () => {
+    const straight = AVENUES.filter(({ joins }) => joins.some((stop) => stop === 'central-bus'))
+      .flatMap(({ joins }) => joins)
+      .filter((stop) => stop !== 'central-bus');
+    expect(straight).toEqual(
+      expect.arrayContaining(['tower-quay', 'hillcrest', 'harbour', 'old-lanes']),
+    );
+  });
+
   it('only says a road can be driven inside a built district', () => {
     for (const road of drawing.roads.filter((entry) => entry.drivable))
       expect(KIT_DISTRICTS.map((entry) => entry.id)).toContain(road.district);

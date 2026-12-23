@@ -32,6 +32,7 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
+import { copyShade, lightShade } from './litShades.ts';
 import { takeCutaway } from './materials.ts';
 import { takeSeat } from '../seatDent.ts';
 import { watchForeground } from '../camera/foregroundFade.ts';
@@ -53,7 +54,10 @@ const CUT_ABOVE = 1.2;
 /** How bright a lamp model's glow burns: over one, so the post stack's bloom takes it. */
 const GLOW_INTENSITY = 3;
 
-function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureModel): void {
+function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureModel): void {
+  const tall = object.height > CUT_ABOVE;
+  const soft = REST.seat.soft.includes(object.kind);
+  const worn = new Set<Material>();
   const { tint, glow } = look;
   if (prepared.has(scene)) return;
   prepared.add(scene);
@@ -64,6 +68,7 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
     child.receiveShadow = true;
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
+    for (const material of list) worn.add(material);
     if (tall) for (const material of list) takeCutaway(material);
     if (soft) for (const material of list) takeSeat(material);
     for (const material of list) {
@@ -76,6 +81,7 @@ function prepare(scene: Object3D, tall: boolean, soft: boolean, look: FurnitureM
       }
     }
   });
+  if (glow === undefined) lightShade(object.kind, [...worn]);
 }
 
 interface FurnitureModelProps {
@@ -117,6 +123,7 @@ export function ownMaterials(root: Object3D): readonly Faded[] {
       const copy = material.clone();
       copy.onBeforeCompile = material.onBeforeCompile.bind(material);
       copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
+      copyShade(material, copy);
       own.push({ material: copy, opacity: material.opacity, transparent: material.transparent });
       return copy;
     };
@@ -133,7 +140,7 @@ export function FurnitureModelView({
 }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
-    prepare(scene, object.height > CUT_ABOVE, REST.seat.soft.includes(object.kind), model);
+    prepare(scene, object, model);
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));

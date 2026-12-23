@@ -54,6 +54,7 @@ import {
   OVERNIGHT_ROOM_904,
   MEND_CROWD,
   interiorAt,
+  isPublicPlace,
   levelOf,
   neighbourAtDoor,
   type CharacterId,
@@ -108,6 +109,9 @@ import { useVenueSound } from '../audio/useVenueSound.ts';
 import { playSound } from '../audio/index.ts';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { perfStats } from '../perf/stats.ts';
+import { RoomKey } from '../world/room/RoomKey.tsx';
+import { RoomLine } from '../world/room/RoomLine.tsx';
+import { leaveRoomThing, roomWalk, stepRoomWalk, useRoomKey } from '../world/room/roomThing.ts';
 import { PlaceTitle } from '../world/place/PlaceTitle.tsx';
 import { PlaceTransition } from '../world/place/PlaceTransition.tsx';
 import { fetched } from '../world/place/placeCode.ts';
@@ -126,7 +130,6 @@ import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter
 import { PlacePeople, type LeadRequest } from '../world/people/PlacePeople.tsx';
 import { LandlordAtDoor } from '../world/landlord/LandlordAtDoor.tsx';
 import { LandlordPeople } from '../world/landlord/LandlordPeople.tsx';
-import { lampsOn } from '../world/visits/lampsOn.ts';
 import { callOn } from '../world/visits/callOn.ts';
 import { HostAtHome } from '../world/visits/HostAtHome.tsx';
 import { ActivityDesk } from '../world/activity/ActivityDesk.tsx';
@@ -431,12 +434,15 @@ export function FlatGame({
           own,
           held,
           /* A knock is a walk to something he chose to use, like any other. */
-          approach: knock ?? (inFlat ? game.autoWalk() : null),
+          approach: knock ?? roomWalk() ?? (inFlat ? game.autoWalk() : null),
           /* A journey playing on this street walks the raccoon itself. */
           story: inFlat || held ? null : storySteer(motion.current),
           cancelTilt: APPROACH.cancelTilt,
         });
-        if (held || drive.dropApproach) cancelKnock();
+        if (held || drive.dropApproach) {
+          cancelKnock();
+          leaveRoomThing();
+        }
         if (drive.dropApproach) game.cancelApproach();
         walkedByFlat.current = drive.driver === 'approach' && knock === null;
         driveNow.driver = drive.driver;
@@ -508,11 +514,13 @@ export function FlatGame({
     [called],
   );
   const hotelAsleep = useStay((s) => s.asleep) && place === OVERNIGHT_ROOM_904;
+  /* In a chair in a public room (`world/room/roomThing.ts`). */
+  const roomSeat = useRoomKey((s) => s.rest);
   const lying = inBed || (hotelAsleep && HOTEL_BED_REST !== null);
   /* A pot on at the hob: his body cooks while the Larder's sheet counts it down. */
   const cooking = useKitchen((s) => s.cooking);
-  const playerAction = lying ? 'lie' : flatAction;
-  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : flatRest;
+  const playerAction = lying ? 'lie' : roomSeat !== null ? 'sit' : flatAction;
+  const playerRest = inBed ? MEND_BED_REST : hotelAsleep ? HOTEL_BED_REST : (roomSeat ?? flatRest);
   const playerGesture = useGameStore((s) => s.gesture);
   const playerFace = useGameStore((s) => s.expression);
   const onMove = useCallback(
@@ -533,6 +541,7 @@ export function FlatGame({
       perfStats.x = state.x;
       perfStats.z = state.z;
       game.onMove(state, walkedByFlat.current ? steppedSeconds : 0);
+      stepRoomWalk(state, steppedSeconds);
       walkedByFlat.current = false;
     },
     [game],
@@ -558,6 +567,8 @@ export function FlatGame({
     () => portals.filter((item) => item.portal.kind !== 'lift'),
     [portals],
   );
+  /** The pills in the thumb's column under the lift's own. */
+  const belowLift = Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1);
 
   /*
    * The counter the raccoon is standing at, and the panel it opens.
@@ -837,11 +848,10 @@ export function FlatGame({
               interior={interior}
               extras={scenery}
               director={showcaseOn}
-              byClock={inFlat}
+              byClock={inFlat || interior.light !== undefined}
               {...(showcaseOn ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME } : {})}
               {...(inDeepEnd || inClose ? { outside: 'own' as const } : {})}
               {...(commerceLight === undefined ? {} : { hours: commerceLight })}
-              {...lampsOn(place, interior, sceneHour)}
             >
               {filmShot === null && !showcaseOn ? (
                 /* Home from the coast, he wears the sun indoors too (`state/trip.ts`). */
@@ -973,6 +983,7 @@ export function FlatGame({
                 </>
               )}
               <PlayPresence motion={motion} projector={!inFlat} />
+              {inFlat ? null : <RoomLine motion={motion} />}
               <FilmSlot stage="airport" />
             </HouseScene>
           </DressLate.Provider>
@@ -1027,10 +1038,21 @@ export function FlatGame({
         <LiftPanel
           place={place}
           portals={liftPortals}
-          below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
+          below={belowLift}
           busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
+        {isPublicPlace(place) && interiorAt(place) !== null && away === null ? (
+          <RoomKey
+            key={place}
+            room={interior}
+            obstacles={obstacles}
+            at={motion}
+            /* With two pills or more under the lift's there is room for it under the lift too. */
+            overLift={liftPortals.length > 0 && belowLift < 2}
+            enabled={crossing === null && !liftRiding && !driving && !carried && !lying}
+          />
+        ) : null}
         <OvernightLiftRide
           onArrive={(portal) => {
             /* The ride was the wait; stepping out is a door's beat. */

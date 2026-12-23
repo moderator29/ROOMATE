@@ -28,6 +28,7 @@ import {
   SURROUND,
   homeLightAt,
   interiorSetting,
+  drawsItsOwnWalls,
   isHomeInterior,
   type CameraZoom,
   type HomeLightLook,
@@ -40,6 +41,7 @@ import { InteriorRender } from './InteriorRender.tsx';
 import { useGameStore } from '../game/store.ts';
 import { LitHome } from './home/LitHome.tsx';
 import { lightStep } from './home/lightStep.ts';
+import { unfading } from './camera/unfading.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { lightHour } from '../world/winter/light.ts';
@@ -53,6 +55,7 @@ import { Landings, Surround, planBounds } from './Surround.tsx';
 import { PropEnvironment } from './props/PropEnvironment.tsx';
 import { WinterView } from './outside/WinterView.tsx';
 import { WindowRain } from './WindowRain.tsx';
+import '../render/goodPixels.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { WorldLens } from '../film4/WorldLens.tsx';
 
@@ -105,7 +108,7 @@ interface HouseSceneProps {
    * than the interior's own setting (`?view=villas&storey=12`).
    */
   readonly outsideSetting?: Partial<Pick<InteriorSetting, 'view' | 'storey'>> | undefined;
-  /** True for the player's own home: its light goes by the game's clock. */
+  /** True for a home, his own or a friend's: its light goes by the game's clock. */
   readonly byClock?: boolean;
 }
 
@@ -263,6 +266,10 @@ export function HouseScene({
   const ownLight =
     lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
 
+  const solids = useMemo(() => unfading(interior.objects), [interior]);
+  /* The plan starts at nought in every interior. */
+  const floor = useMemo(() => ({ width: interior.width, depth: interior.depth }), [interior]);
+
   /* Held across renders: the water on the glass and the fall outside are built from these. */
   const glass = useMemo(
     () => ({
@@ -341,6 +348,9 @@ export function HouseScene({
           home={isHomeInterior(interior.id)}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
+          floor={floor}
+          solids={solids}
+          hall={drawsItsOwnWalls(interior.id)}
         />
       )}
       {/*

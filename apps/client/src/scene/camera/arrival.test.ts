@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CAMERA,
   CAMERA_ARRIVAL,
+  CAMERA_FOREGROUND,
   CAMERA_ORBIT,
   DUPLEX_GROUND,
   DUPLEX_UPPER,
@@ -10,32 +11,44 @@ import {
   GLASSHOUSE,
   HOME_GROUNDS,
   INTERIORS,
+  PORTALS,
   SEED_PLACES,
   TERN_HOUSE_12A,
   type InteriorDef,
+  drawsItsOwnWalls,
+  interiorAt,
   interiorSetting,
   isHomeInterior,
 } from '@roomate/content';
 import {
+  ARRIVAL_CUT,
   type ArrivalClock,
   arrivalShare,
   arrivalTurn,
   firstHold,
   firstTurn,
+  floorAlong,
   stepArrival,
   takesFirstLook,
 } from './arrival.ts';
+import { landingFor } from '../../world/place/arrive.ts';
+import { indoorLens } from '../cameraFraming.ts';
+import { coveredShare } from './foregroundFade.ts';
+import { insideHall } from './insideHall.ts';
+import { unfading } from './unfading.ts';
 
 const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
 
 describe('the first look at him', () => {
   it('is for rooms: on a street, facing a front door, it stood the lens in the house', () => {
     const openAir = (id: string): boolean => interiorSetting(id).openAir === true;
-    expect(takesFirstLook(true, openAir(FLAT_3B.id), false)).toBe(true);
+    expect(takesFirstLook(true, openAir(FLAT_3B.id), true, false)).toBe(true);
     for (const { id } of Object.values(HOME_GROUNDS)) {
-      expect(takesFirstLook(true, openAir(id), false), id).toBe(false);
+      expect(takesFirstLook(true, openAir(id), true, false), id).toBe(false);
     }
-    expect(takesFirstLook(true, false, true)).toBe(false);
+    /* With reduced motion: no flourish at home, and the place itself anywhere else. */
+    expect(takesFirstLook(true, false, true, true)).toBe(false);
+    expect(takesFirstLook(true, false, false, true)).toBe(true);
   });
 
   it('shows him his face in every home, and on the floor up its stairs', () => {
@@ -86,6 +99,11 @@ describe('the first look at him', () => {
     expect(arrivalShare(400, 400)).toBe(1);
     expect(arrivalShare(400 + CAMERA_ARRIVAL.easeMs / 2, 400)).toBeCloseTo(0.5, 6);
     expect(arrivalShare(400 + CAMERA_ARRIVAL.easeMs, 400)).toBe(0);
+  });
+
+  it('is gone at once when he walks, with reduced motion', () => {
+    expect(arrivalShare(400, 400, ARRIVAL_CUT)).toBe(1);
+    expect(arrivalShare(401, 400, ARRIVAL_CUT)).toBe(0);
   });
 
   it('is not shortened by a walk that starts after the ease has begun', () => {
@@ -163,19 +181,19 @@ describe('the clock of the first look', () => {
 /** How much floor lies before the lens and how much behind it, metres, along the way it looks past him. */
 function floorSeen(
   { width, depth }: InteriorDef,
-  at: { readonly x: number; readonly z: number },
+  { x, z }: { readonly x: number; readonly z: number },
   bearing: number,
 ): { readonly ahead: number; readonly behind: number } {
-  const to = (degrees: number): number => {
-    const [dx, dz] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
-    const along = (from: number, way: number, size: number): number =>
-      Math.abs(way) < 1e-9 ? Infinity : ((way > 0 ? size : 0) - from) / way;
-    return Math.min(along(at.x, dx, width), along(at.z, dz, depth));
-  };
-  return { ahead: to(bearing + 180), behind: to(bearing) };
+  const stands = { x, z, width, depth };
+  return { ahead: floorAlong(stands, bearing + 180), behind: floorAlong(stands, bearing) };
 }
 
 describe('the first picture of a place', () => {
+  const upright = indoorLens(390 / 844);
+  const LENS = {
+    flat: upright.roomArm * Math.cos((upright.pitch * Math.PI) / 180),
+    y: upright.aimHeight + upright.roomArm * Math.sin((upright.pitch * Math.PI) / 180),
+  };
   const arrivals = SEED_PLACES.flatMap(({ id, arrival }) => {
     const interior = INTERIORS[id];
     return interior === undefined ||
@@ -184,11 +202,29 @@ describe('the first picture of a place', () => {
       ? []
       : [{ interior, arrival }];
   });
-  /** Let in at the wall this camera looks at: no turn it may take shows the room. The list only shrinks. */
-  const BACKWARDS = ['overnight-roof', 'tern-house-12'];
-  const seen = ({ interior, arrival }: (typeof arrivals)[number], home: boolean) => {
+  /** Put down facing the wall he is beside. The list only shrinks. */
+  const BACKWARDS = ['tern-house-12'];
+  /** Where every door, lift and stair into one puts him down: a door's own spot, not the place's arrival. */
+  const doors = PORTALS.flatMap((portal) => {
+    const interior = portal.to === null ? null : interiorAt(portal.to);
+    return interior === null ||
+      isHomeInterior(interior.id) ||
+      interiorSetting(interior.id).openAir === true
+      ? []
+      : [{ id: portal.id, interior, arrival: landingFor(portal) }];
+  });
+  const seen = (
+    { interior, arrival }: Pick<(typeof doors)[number], 'interior' | 'arrival'>,
+    home: boolean,
+  ) => {
     const facing = (arrival.facing * 180) / Math.PI;
-    const turn = firstTurn(home, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange);
+    const turn = firstTurn(home, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange, {
+      ...arrival,
+      width: interior.width,
+      depth: interior.depth,
+      solids: unfading(interior.objects),
+      lens: LENS,
+    });
     return floorSeen(interior, arrival, CAMERA.yaw + turn);
   };
 
@@ -208,14 +244,118 @@ describe('the first picture of a place', () => {
     ]);
     for (const { interior, arrival } of halls) {
       const facing = (arrival.facing * 180) / Math.PI;
-      const at = CAMERA.yaw + firstTurn(false, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange);
-      const lens = {
+      const at =
+        CAMERA.yaw +
+        firstTurn(false, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange, {
+          ...arrival,
+          width: interior.width,
+          depth: interior.depth,
+        });
+      const wanted = {
         x: arrival.x + Math.sin((at * Math.PI) / 180) * FIRST_LOOK.reachMetres,
+        y: 2.4,
         z: arrival.z + Math.cos((at * Math.PI) / 180) * FIRST_LOOK.reachMetres,
       };
+      const { lens } = insideHall(wanted, { x: arrival.x, y: 0.7, z: arrival.z }, interior);
       /* The frame of a door stands out a step into the hall. */
       const clear = Math.min(lens.x, lens.z, interior.width - lens.x, interior.depth - lens.z);
-      expect(clear, interior.id).toBeGreaterThan(1);
+      expect(clear, interior.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('looks into it from every door that leads there, and not only from where it is opened', () => {
+    expect(doors.length).toBeGreaterThan(30);
+    const wrong = doors.filter((one) => {
+      const { ahead, behind } = seen(one, false);
+      return ahead < behind - 0.01;
+    });
+    expect(wrong.map(({ id }) => id)).toEqual([]);
+    /* Held to a drag's range, as it was, it looked back into the lift he had stepped out of. */
+    const held = doors.filter(({ interior, arrival }) => {
+      const turn = firstTurn(false, (arrival.facing * 180) / Math.PI, CAMERA.yaw, Infinity);
+      const range = CAMERA_ORBIT.indoorRange;
+      const { ahead, behind } = floorSeen(
+        interior,
+        arrival,
+        CAMERA.yaw + Math.max(-range, Math.min(range, turn)),
+      );
+      return ahead < behind - 0.01;
+    });
+    expect([...new Set(held.map(({ interior }) => interior.id))].sort()).toEqual([
+      'overnight-floor-9',
+      'overnight-roof',
+      'tern-house-12',
+    ]);
+  });
+
+  /** The lens as he comes in there, by the map, the address, a door, a stair or a lift. */
+  const lensAt = (
+    { interior, arrival }: Pick<(typeof doors)[number], 'interior' | 'arrival'>,
+    held: boolean,
+  ) => {
+    const lens = indoorLens(390 / 844);
+    const facing = (arrival.facing * 180) / Math.PI;
+    const turn = firstTurn(false, facing, CAMERA.yaw, CAMERA_ORBIT.indoorRange, {
+      ...arrival,
+      width: interior.width,
+      depth: interior.depth,
+      solids: unfading(interior.objects),
+      lens: LENS,
+    });
+    const way = ((CAMERA.yaw + turn) * Math.PI) / 180;
+    const flat = lens.roomArm * Math.cos((lens.pitch * Math.PI) / 180);
+    const look = { x: arrival.x, y: lens.aimHeight, z: arrival.z };
+    const at = {
+      x: arrival.x + Math.sin(way) * flat,
+      y: lens.aimHeight + lens.roomArm * Math.sin((lens.pitch * Math.PI) / 180),
+      z: arrival.z + Math.cos(way) * flat,
+    };
+    return held && drawsItsOwnWalls(interior.id) ? insideHall(at, look, interior).lens : at;
+  };
+  const inside = ({ x, z }: { x: number; z: number }, { width, depth }: InteriorDef): boolean =>
+    x > 0 && z > 0 && x < width && z < depth;
+
+  it('has nothing between the lens and him that does not fade, by whichever way he comes in', () => {
+    const ways = [...arrivals, ...doors];
+    const behindAWall = (held: boolean) =>
+      ways.filter(
+        (one) =>
+          /* The interior kit's walls fade for the lens; a hall that draws its own has walls that stay. */
+          drawsItsOwnWalls(one.interior.id) && !inside(lensAt(one, held), one.interior),
+      );
+    expect(behindAWall(true)).toEqual([]);
+    /* The club from the square: black, with him nowhere in it. */
+    expect(behindAWall(false).map(({ interior }) => interior.id)).toContain('the-deep-end');
+    for (const one of ways.filter(({ interior }) => drawsItsOwnWalls(interior.id))) {
+      const { x, y, z } = lensAt(one, true);
+      for (const thing of one.interior.objects) {
+        const box = {
+          x: thing.x,
+          z: thing.z,
+          halfWidth: thing.width / 2,
+          halfDepth: thing.depth / 2,
+          turn: (thing.rotation * Math.PI) / 180,
+          base: thing.elevation ?? 0,
+          top: (thing.elevation ?? 0) + thing.height,
+          hung: false,
+        };
+        const hides = coveredShare(box, [x, y, z], [one.arrival.x, 0, one.arrival.z]);
+        expect(hides, `${one.interior.id}: ${thing.id}`).toBeLessThan(0.5);
+      }
+    }
+  });
+
+  it('has none of the place’s own fittings between the lens and him, which do not fade', () => {
+    const ways = [...arrivals.map((one) => ({ id: 'the map', ...one })), ...doors];
+    expect(ways.some(({ interior }) => unfading(interior.objects).length > 0)).toBe(true);
+    for (const one of ways) {
+      const { x, y, z } = lensAt(one, true);
+      for (const thing of unfading(one.interior.objects)) {
+        const hides = coveredShare(thing, [x, y, z], [one.arrival.x, 0, one.arrival.z]);
+        expect(hides, `${one.interior.id} by ${one.id}: ${thing.id ?? ''}`).toBeLessThanOrEqual(
+          CAMERA_FOREGROUND.coverGone,
+        );
+      }
     }
   });
 

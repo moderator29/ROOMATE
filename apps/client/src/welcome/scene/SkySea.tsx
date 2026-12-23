@@ -86,7 +86,7 @@ void main() {
   vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
   vec3 v = normalize(cameraPosition - vWorld);
   float dist = length(vWorld.xz - cameraPosition.xz);
-  float fres = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+  float fres = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);
   vec3 water = mix(uNear, uDeep, smoothstep(10.0, 120.0, dist));
   vec3 col = mix(water, uSky, clamp(fres * 0.9 + 0.08, 0.0, 1.0));
   vec3 r = reflect(-v, n);

@@ -183,8 +183,8 @@ varying float vFacing;
 uniform vec3 uColour;
 uniform float uStrength;
 void main() {
-  float fade = pow(1.0 - vAlong, 1.6);
-  float soft = pow(vFacing, 2.0);
+  float fade = pow(max(1.0 - vAlong, 0.0), 1.6);
+  float soft = vFacing * vFacing;
   gl_FragColor = vec4(uColour * fade * soft * uStrength, 1.0);
 }`;
 

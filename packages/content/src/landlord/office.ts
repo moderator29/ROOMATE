@@ -225,6 +225,8 @@ const SHOP = shopInterior({
 
 export const KEYHOLE_LETTINGS: InteriorDef = {
   ...SHOP,
+  /* Sage and oak: an agent who read that green sells. */
+  style: 'grocer',
   objects: cutToSize([...SHOP.objects, ...ceilingLights(ROOMS)]),
 };
 

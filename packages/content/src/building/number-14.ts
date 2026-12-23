@@ -176,6 +176,8 @@ function landing(
     cellSize: 0.25,
     rooms: ROOMS,
     walls: WALLS,
+    /* A communal stair: cream over hard floors, the ceiling on. */
+    style: 'hall',
     objects: [...core(tag), ...extra],
     // Middle of the landing, clear of the lift and the flight. Arrival is a
     // place's own business; this is only where a lone test or harness starts.

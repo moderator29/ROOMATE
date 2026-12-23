@@ -15,7 +15,7 @@
  * says what moved.
  */
 
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy';
 import { playTogether } from './helpers/together.ts';
 
@@ -670,34 +670,43 @@ test.describe('HUD layout', () => {
         'button[data-testid^="radial-"]:not([data-testid="radial-centre"])',
       );
       await expect(rows.first()).toBeVisible({ timeout: 20_000 });
-      const boxOf = async (key: Locator): Promise<Box> => {
-        const box = await key.boundingBox();
-        if (box === null) throw new Error('A key that is not on the screen.');
-        return box;
-      };
+      /* In one look: a machine that draws slowly answers one question a frame. */
+      const look = () =>
+        page.evaluate(() => {
+          const boxOf = (key: Element) => {
+            const { x, y, width, height } = key.getBoundingClientRect();
+            return { id: key.getAttribute('data-testid') ?? '', x, y, width, height };
+          };
+          const all = [...document.querySelectorAll('[data-testid]')].filter((key) =>
+            key.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+          );
+          const ids =
+            /^(hud-clock|phone-key|pause-button|greet-button|action-button|go-slot|joystick-pad)$/;
+          return {
+            menu: all.filter((key) => key.matches('button[data-testid^="radial-"]')).map(boxOf),
+            keys: all.filter((key) => ids.test(key.getAttribute('data-testid') ?? '')).map(boxOf),
+            wide: window.innerWidth,
+          };
+        });
       await expect(async () => {
-        const menu = await Promise.all((await rows.all()).map(boxOf));
-        const size = page.viewportSize();
-        for (const [at, row] of menu.entries()) {
-          expect(row.height).toBeGreaterThanOrEqual(43.5);
-          expect(row.x).toBeGreaterThanOrEqual(0);
-          expect(row.x + row.width).toBeLessThanOrEqual(size?.width ?? 0);
-          for (const other of menu.slice(at + 1)) expect(overlap(row, other)).toBeNull();
-          for (const id of [
-            'hud-clock',
-            'phone-key',
-            'pause-button',
-            'greet-button',
-            'action-button',
-            'go-slot',
-            'joystick-pad',
-          ]) {
-            const key = page.getByTestId(id);
-            if ((await key.count()) === 0) continue;
-            expect(overlap(row, await boxOf(key.first())), id).toBeNull();
-          }
+        const { menu, keys, wide } = await look();
+        const said = menu.filter((row) => row.id !== 'radial-centre');
+        expect(said.length).toBeGreaterThanOrEqual(5);
+        expect(keys.map((key) => key.id)).toEqual(
+          expect.arrayContaining(['hud-clock', 'phone-key', 'pause-button', 'joystick-pad']),
+        );
+        const hits = said.flatMap((row, at) =>
+          [...said.slice(at + 1), ...keys]
+            .filter((other) => overlap(row, other) !== null)
+            .map((other) => `${row.id} at ${say(row)} on ${other.id} at ${say(other)}`),
+        );
+        expect(hits).toEqual([]);
+        for (const row of said) {
+          expect(row.height, row.id).toBeGreaterThanOrEqual(43.5);
+          expect(row.x, row.id).toBeGreaterThanOrEqual(0);
+          expect(row.x + row.width, row.id).toBeLessThanOrEqual(wide);
         }
-      }).toPass({ timeout: 30_000 });
+      }).toPass({ timeout: 40_000 });
       await page.screenshot({
         path: info.outputPath(`menu-${side}.jpg`),
         type: 'jpeg',

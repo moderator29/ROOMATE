@@ -136,9 +136,16 @@ export const THE_FRIDGE = shot('fridge', {
   scene: {
     seconds: L + 2.9,
     hour: 11,
-    struck: ['hall-plant', 'fig'],
+    struck: [
+      'hall-plant',
+      'fig',
+      'dining-table',
+      'dining-chair-west',
+      'dining-chair-east',
+      'fruit-table',
+    ],
     fridge: ['milk', 'eggs', 'leftover-pizza'],
-    doors: [{ objectId: 'fridge', opens: L + 0.5, shuts: 99 }],
+    doors: [{ objectId: 'fridge', opens: 0.1, shuts: 99 }],
     cast: [
       stays('nightowl', [5.2, 2.25], { look: [6.6, 4.4], clip: 'talk', expression: 'neutral' }),
       {
@@ -146,29 +153,19 @@ export const THE_FRIDGE = shot('fridge', {
         blocking: [
           {
             from: 0,
-            to: L + 0.4,
-            path: [
-              [3.2, 1.7],
-              [2.05, 1.25],
-            ],
-            expression: 'scheming',
-          },
-          { from: L + 0.4, to: L + 1.5, at: [2.05, 1.25], facing: 180, expression: 'love-struck' },
-          {
-            from: L + 1.5,
             to: 20,
-            at: [2.05, 1.25],
-            look: [6.4, 4.8],
-            chews: true,
+            at: [2.65, 1.75],
+            look: [6.2, 4.1],
+            clip: 'eat-sandwich',
             crumbs: 1,
-            expression: 'happy',
+            expression: 'love-struck',
           },
         ],
       },
     ],
     camera: [
-      { t: 0, target: [3.75, 0.7, 2.35], azimuth: 48, pitch: 17, distance: 4.4, fov: 38 },
-      { t: L + 2.9, target: [3.3, 0.72, 2.05], azimuth: 48, pitch: 16, distance: 4.0, fov: 38 },
+      { t: 0, target: [3.7, 0.7, 1.95], azimuth: 48, pitch: 14, distance: 3.9, fov: 38 },
+      { t: L + 2.9, target: [3.6, 0.74, 1.8], azimuth: 48, pitch: 12, distance: 3.3, fov: 38 },
     ],
   },
 });

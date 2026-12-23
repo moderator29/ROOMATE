@@ -82,6 +82,8 @@ export interface HostState {
   readonly facing: number;
   readonly speed: number;
   readonly seated: boolean;
+  /** The visitor has been further in than the doorstep: back by the door now, he is leaving. */
+  readonly cameIn: boolean;
   /** What is left of the way he is walking. */
   readonly path: readonly Point[];
   readonly line: string | null;
@@ -118,6 +120,7 @@ export function welcomeHost(host: HomeHostDef, name: string, visits: number): Ho
     facing: facing * DEG,
     speed: 0,
     seated: false,
+    cameIn: false,
     path: [],
     line: wordsOf(host.lines.welcome, visits, name),
     said: 1,
@@ -163,6 +166,18 @@ function walkOn(state: HostState, input: HostInput): HostState {
   return { ...state, x, z, path, facing, speed: path.length === 0 ? 0 : F.pace };
 }
 
+/** Up, and to the door after him. */
+function seeOut(state: HostState, room: InteriorDef, host: HomeHostDef): HostState {
+  return {
+    ...state,
+    phase: 'see-out',
+    seconds: 0,
+    speed: 0,
+    seated: false,
+    path: wayTo(room, state, host.welcomeAt),
+  };
+}
+
 /** The host a moment later. */
 export function stepHost(before: HostState, input: HostInput): HostState {
   const { host, room, visitor, name, visits, dt } = input;
@@ -173,7 +188,9 @@ export function stepHost(before: HostState, input: HostInput): HostState {
     sinceLine: before.sinceLine + dt,
   };
   if (state.line !== null && state.sinceLine >= F.lineSeconds) state = { ...state, line: null };
-  const leaving = apart(visitor, host.doorway) < F.leavingWithin;
+  const fromDoor = apart(visitor, host.doorway);
+  if (fromDoor > F.leavingWithin + F.elbow) state = { ...state, cameIn: true };
+  const leaving = fromDoor < F.leavingWithin;
 
   switch (state.phase) {
     case 'welcome': {
@@ -184,6 +201,8 @@ export function stepHost(before: HostState, input: HostInput): HostState {
       );
     }
     case 'lead': {
+      /* Off again before he ever sat down: he is seen out all the same. */
+      if (leaving && state.cameIn) return seeOut(state, room, host);
       if (state.path.length > 0 && apart(state, visitor) > F.waitBeyond) {
         return { ...state, speed: 0, facing: turnedTo(state, visitor) };
       }
@@ -198,15 +217,7 @@ export function stepHost(before: HostState, input: HostInput): HostState {
       };
     }
     case 'settled': {
-      if (leaving) {
-        return {
-          ...state,
-          phase: 'see-out',
-          seconds: 0,
-          seated: false,
-          path: wayTo(room, state, host.welcomeAt),
-        };
-      }
+      if (leaving) return seeOut(state, room, host);
       const due = state.sinceLine > F.lineSeconds + F.lineGapSeconds;
       if (!due || apart(state, visitor) > F.earshot) return state;
       return saying(state, wordsOf(lines.settled, state.said, name));
@@ -232,7 +243,13 @@ export function stepHost(before: HostState, input: HostInput): HostState {
     case 'goodbye': {
       /* The visitor has thought better of it and stayed: back to the sofa. */
       if (!leaving && state.seconds > F.welcomeSeconds) {
-        return { ...state, phase: 'lead', seconds: 0, path: wayTo(room, state, host.seat.from) };
+        return {
+          ...state,
+          phase: 'lead',
+          seconds: 0,
+          cameIn: false,
+          path: wayTo(room, state, host.seat.from),
+        };
       }
       return { ...state, facing: turnedTo(state, visitor) };
     }

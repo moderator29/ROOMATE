@@ -77,6 +77,8 @@ export function lookAhead(
   looks: number,
   wanted: number,
   others: Iterable<{ x: number; z: number }>,
+  /** How long he has stood still, in seconds. */
+  still: number,
 ): void {
   const {
     broad,
@@ -90,9 +92,13 @@ export function lookAhead(
     person,
     stray,
     change,
-    own,
     metres,
+    rests,
+    restsMost,
+    restsAfter,
   } = CAMERA_FOLLOW.ahead;
+  const own =
+    CAMERA_FOLLOW.ahead.own + Math.min(restsMost, rests * Math.max(0, still - restsAfter));
   let flooded = false;
   /* What is cheap to know first: a spot that is no better by that is not looked at further. */
   const cost = (x: number, z: number, best: number): number => {

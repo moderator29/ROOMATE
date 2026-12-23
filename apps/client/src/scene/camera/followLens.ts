@@ -263,6 +263,7 @@ function chooseBearing(state: FollowState, ask: FollowAsk, wanted: number, heigh
   if (!moved) {
     /* Where he stands it stands, but for being held close with more room a little to one side. */
     if (state.still <= 0.2 || state.reach >= TURN.standsWith) return;
+    if (state.target !== null && Math.abs(wrap(state.target - state.yaw)) > TURN.until) return;
     const side = openSide(state, state.yaw, wanted, needs, TURN.cone);
     if (roomOn(state, side, wanted) < state.reach + 0.25) return;
     state.trailing = false;
@@ -290,6 +291,60 @@ function chooseBearing(state: FollowState, ask: FollowAsk, wanted: number, heigh
   }
   const open = came ? back.yaw : openSide(state, base, wanted, needs);
   if (Math.abs(wrap(open - state.yaw)) > 1) state.target = open;
+}
+
+/**
+ * He has stopped, and the lens stands somewhere it chose for itself round the
+ * other side of him: the rules go on from there. Back to their own bearing it
+ * would have to pass him by, right before his nose, or come in to him first.
+ */
+function takeOver(state: FollowState, ask: FollowAsk, wanted: number, height: number): void {
+  const { restsAfter, restsWithin, restsNearer } = CAMERA_FOLLOW.ahead;
+  if (ask.his || !state.choice.held || state.still < restsAfter) return;
+  const { eye, ideal, x, z } = state;
+  const bearing = Math.atan2(eye.x - x, eye.z - z) / DEG;
+  const far = Math.hypot(eye.x - x, eye.z - z);
+  const passes =
+    Math.abs(wrap(bearing - Math.atan2(ideal.x - x, ideal.z - z) / DEG)) >= restsWithin;
+  if (!passes && Math.hypot(ideal.x - x, ideal.z - z) > far - restsNearer) return;
+  state.yaw = wrap(bearing - ask.extraTurn);
+  state.speed = 0;
+  measureSoon(state, wanted, height);
+  const { goingX, goingZ } = state;
+  const behind = goingX === 0 && goingZ === 0 ? bearing : Math.atan2(-goingX, -goingZ) / DEG;
+  state.target = wrap(roomRound(bearing, behind, wanted) - ask.extraTurn);
+  state.trailing = false;
+  state.turning = false;
+  state.round = 0;
+  state.roundSpeed = 0;
+  state.reach = far;
+  /* There has been room behind it all along: back it goes at once. */
+  state.clearFor = CAMERA_FOLLOW.outAfterMs / 1000;
+  state.ideal.x = eye.x;
+  state.ideal.y = eye.y;
+  state.ideal.z = eye.z;
+}
+
+/** Round him from a bearing to where there is room for the whole arm, on the side he came from if it can, and nowhere past him closely. */
+function roomRound(from: number, behind: number, wanted: number): number {
+  const { restsRound, restsPast } = CAMERA_FOLLOW.ahead;
+  const least = Math.min(reachOn(from, wanted), restsPast);
+  let best = from;
+  let fewest = Number.POSITIVE_INFINITY;
+  for (const side of [1, -1])
+    for (let off = 0; off <= restsRound; off += STEP / 2) {
+      const yaw = from + off * side;
+      const reach = reachOn(yaw, wanted);
+      if (reach < least - 1e-3) break;
+      const cost =
+        3 * (1 - reach / wanted) +
+        0.5 * (off / TURN.openWithin) ** 2 +
+        0.25 * (wrap(yaw - behind) / TURN.openWithin) ** 2;
+      if (cost >= fewest) continue;
+      fewest = cost;
+      best = yaw;
+    }
+  return best;
 }
 
 /** Whether he walks at the lens. */
@@ -732,6 +787,7 @@ export function stepFollow(state: FollowState, place: LensRoom, ask: FollowAsk):
   state.yaw += ask.handTurn;
   if (ask.his) state.speed = 0;
   foresee(state, ask);
+  takeOver(state, ask, wanted, height);
   chooseBearing(state, ask, wanted, height);
   state.lastX = ask.x;
   state.lastZ = ask.z;
@@ -894,7 +950,18 @@ function follow(state: FollowState, ask: FollowAsk, placed: boolean): void {
   let fromX = eye.x + state.movedX;
   let fromZ = eye.z + state.movedZ;
   const lost = !seesPast(near, state.x, state.y, state.z, eye.x, eye.y, eye.z);
-  lookAhead(state.choice, near, state, soon, eye, ideal, state.looks, state.farthest, ask.others);
+  lookAhead(
+    state.choice,
+    near,
+    state,
+    soon,
+    eye,
+    ideal,
+    state.looks,
+    state.farthest,
+    ask.others,
+    state.still,
+  );
   /* Lost round a corner it goes straight for him, unless it has a place of its own to see him from. */
   const chases = lost && !state.choice.held;
   let toX = chases ? state.x : state.choice.x;

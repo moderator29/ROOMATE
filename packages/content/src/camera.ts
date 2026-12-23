@@ -641,7 +641,6 @@ export const CAMERA_STREET = {
     /** How straight down a crossing street, and how far from his own, for the view to take the corner. */
     corner: 0.85,
     leaves: 0.5,
-    legs: 0.4,
     /** In a square, the turn he has to make before the view follows, in degrees. */
     squareTurn: 30,
     /** What may be left of a turn once he has walked on from it, in degrees. */
@@ -959,6 +958,18 @@ export const CAMERA_FOLLOW = {
     stray: 0.05,
     change: 0.15,
     own: 0.15,
+    /** Once he stands the rules' own spot has this much more every second, to `restsMost`: the lens goes back to its distance. */
+    rests: 6,
+    restsMost: 4,
+    /** But it does not pass him by for that: further round him than this, in degrees, the rules go on from where it stands, after so many seconds. */
+    restsWithin: 90,
+    restsAfter: 0.12,
+    /** And they do where their own spot is this much nearer him, in metres: it does not come in to go out again. */
+    restsNearer: 0.4,
+    /** From there it goes round him as far as this for the room to stand back, in degrees. */
+    restsRound: 130,
+    /** And never closer past him on the way than this, in metres. */
+    restsPast: 1.4,
   },
 
   /**

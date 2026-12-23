@@ -31,3 +31,5 @@ With message 3 came two pictures, saved beside this file: the stick in the flat,
 13. (a few minutes later) "And also not only flat bro all areas flow of game outside the street inside malls in anywhere everywhere research and make it clean!"
 
 14. (23 December, 07:06 UTC, with a picture of the live game: the Freeloader sits on the open floor between the television and the dining table, no couch drawn) "Look at character sitting on the ground no couch bro make couch be and no one should sit on the ground either on the couch on the dining table okay ?! And find all cause of this and fix it appropriately"
+
+15. (23 December, about 07:11 UTC, with a recording of the landing page on a phone, ScreenRecording_12-23-2026_08-03-54) "Watch this character legs are not touching ground why ?! Make it touch ground and walk like human being and then fix it in landing page I actually like the landing page good work!!"

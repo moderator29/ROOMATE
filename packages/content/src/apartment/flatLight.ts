@@ -6,7 +6,7 @@
  * hangs south-east of the middle of the room, never over his head.
  */
 
-import { mixHex, type HomeLight, type RoomLamp } from '../interior/shell.js';
+import { mixHex, type GlowPatch, type HomeLight, type RoomLamp } from '../interior/shell.js';
 import { STREET_GLOW } from '../render/citySky.js';
 
 /** Lamps in a room at once. The number is compiled into every shader, so it is one for the whole flat. */
@@ -15,7 +15,7 @@ export const FLAT_LAMPS_DRAWN = 3;
 const WARM = '#ffa550';
 const SHADE = '#ff9440';
 /** Where a lit cream sofa and a white wall are both in the picture: warm, and they keep their own colours. */
-const SOFT = '#ffd0a0';
+const SOFT = '#ffd09c';
 /** Well under a downlight, so the ceiling and the wall beside it glow and are not burned. */
 const UNDER_CEILING = 1.72;
 /** The corridor is a metre wide: what lights the side of him the lens sees hangs past its south wall. */
@@ -43,7 +43,7 @@ const lamp = (
 const LAMPS: readonly RoomLamp[] = [
   lamp('living', 'pendant-dining', [7.35, 1.62, 3.12], 5, 6.5, SOFT),
   lamp('living', 'lamp-floor', [3.1, 1.42, 1.3], 3.2, 5.5, SOFT, 0.3),
-  lamp('living', 'near', [5.2, UNDER_CEILING, 3.2], 3.8, 6, SOFT, 1.4),
+  lamp('living', 'near', [5.2, UNDER_CEILING, 2.7], 7, 6.5, SOFT, 1.4),
 
   lamp('kitchen', 'over-hob', [10.6, UNDER_CEILING, 1.3], 6, 5),
   lamp('kitchen', 'near', [10.9, UNDER_CEILING, 3.5], 3.8, 5, WARM, 1.2),
@@ -86,20 +86,73 @@ const LAMPS: readonly RoomLamp[] = [
   lamp('dressing', 'rails', [16.5, UNDER_CEILING, 6], 4, 4.4),
 ];
 
+/** The strip behind a cove: a band along the ceiling, its own lip, and a fainter one down the wall. */
+const LED = '#ffcd8e';
+function cove(from: number, to: number, wall: 'north' | 'south'): readonly GlowPatch[] {
+  const EACH = 2;
+  const count = Math.round((to - from) / EACH);
+  const step = (to - from) / count;
+  const [off, face, z, lip] =
+    wall === 'north' ? [0.72, 'south', 0.1, 0.4] : [4.32, 'north', 4.94, 4.64];
+  return Array.from({ length: count }, (_, i) => from + step * (i + 0.5)).flatMap(
+    (x): GlowPatch[] => [
+      {
+        room: 'living',
+        at: [x, 2.8, off],
+        size: [step * 0.95, 0.62],
+        faces: 'down',
+        colour: LED,
+        strength: 0.95,
+        day: 0.12,
+      },
+      {
+        room: 'living',
+        at: [x, 2.3, z],
+        size: [step * 0.95, 0.62],
+        faces: face as 'south' | 'north',
+        colour: LED,
+        strength: 0.6,
+        day: 0.08,
+      },
+      {
+        room: 'living',
+        at: [x, 2.74, lip],
+        size: [step * 0.95, 0.14],
+        faces: face as 'south' | 'north',
+        colour: LED,
+        strength: 0.7,
+        day: 0.05,
+      },
+    ],
+  );
+}
+const COVES: readonly GlowPatch[] = [...cove(2.56, 7.94, 'north'), ...cove(0.1, 11.94, 'south')];
+
 export const FLAT_LIGHT: HomeLight = {
   day: {
     fill: 0.8,
+    fillTint: { colour: '#fff0dc', share: 0.6 },
     reflection: 0.6,
     onBodies: 0.24,
     key: { colour: '#ffe6bd', intensity: 4.8, from: [-4.5, 6, -7] },
   },
   evening: {
     fill: 0.12,
-    fillTint: { colour: '#ffd9b0', share: 0.9 },
+    fillTint: { colour: '#ffe0ac', share: 0.9 },
     reflection: 0.05,
     onBodies: 0.28,
     key: { colour: '#b4a898', intensity: 0.14, from: [-4.5, 6.5, -7] },
   },
+  /* White plaster, cream cloth and oak, by lamplight. */
+  room: { top: '#ffeed2', horizon: '#f5e2c4', bottom: '#b98f68' },
   lamps: LAMPS,
-  glows: [],
+  glows: COVES,
+  eveningGrade: {
+    lift: [0.008, 0.005, 0.003],
+    gain: [1.02, 1, 0.965],
+    gamma: 1.03,
+    contrast: 0.1,
+    saturation: 0.06,
+    temperature: 0.1,
+  },
 };

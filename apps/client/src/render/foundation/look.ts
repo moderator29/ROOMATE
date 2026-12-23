@@ -45,7 +45,8 @@ function mixHex(a: string, b: string, t: number): string {
   return `#${out.join('')}`;
 }
 
-function mixGrade(a: Grade, b: Grade, t: number): Grade {
+/** Between two grades. */
+export function mixGrade(a: Grade, b: Grade, t: number): Grade {
   return {
     lift: lerp3(a.lift, b.lift, t),
     gain: lerp3(a.gain, b.gain, t),

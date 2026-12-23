@@ -133,8 +133,18 @@ const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
  * or one that used to hold a print. A wall clock or a plaster relief is a
  * `picture` by kind too, and keeps its own model.
  */
-export function isPhotoFrame(object: Pick<InteriorObjectDef, 'kind' | 'kit'>): boolean {
-  return object.kind === 'picture' && (object.kit === undefined || object.kit.includes('/print-'));
+export function isPhotoFrame(object: Pick<InteriorObjectDef, 'kind' | 'kit' | 'width'>): boolean {
+  return (
+    object.kind === 'picture' &&
+    !isRiverPicture(object) &&
+    (object.kit === undefined || object.kit.includes('/print-'))
+  );
+}
+
+/** Wide enough for a wall of its own: it is the river picture, cut from board (`kinds/riverPicture.ts`). */
+const LARGE_PICTURE_M = 1.4;
+export function isRiverPicture(object: Pick<InteriorObjectDef, 'kind' | 'kit' | 'width'>): boolean {
+  return object.kind === 'picture' && object.kit === undefined && object.width >= LARGE_PICTURE_M;
 }
 
 /**
@@ -146,6 +156,9 @@ const LOFT_MODELS: Readonly<Record<string, FurnitureModel>> = {
   'loft/ukulele': model('ph-ukulele-01', 'height'),
 };
 
+/** Kit pieces whose polish threw a lamp back as a white disc: an old mirror, and still the brightest thing on its wall. */
+const KIT_FINISH: Readonly<Record<string, number>> = { 'kit/bath/mirror-round': 0.55 };
+
 export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | undefined {
   /* The loft's own pieces are built to a raccoon's sizes (`props/kinds/loft.ts`). */
   if (object.look === 'loft') return undefined;
@@ -155,7 +168,12 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     const picked = LOFT_MODELS[object.kit];
     if (picked !== undefined) return picked;
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
-    if (piece !== undefined) return model(piece.gallery);
+    if (piece !== undefined) {
+      const roughness = KIT_FINISH[piece.id];
+      return roughness === undefined
+        ? model(piece.gallery)
+        : { ...model(piece.gallery), roughness };
+    }
   }
   if (object.kind === 'floor-lamp') return FLOOR_LAMP;
   if (object.kind === 'lamp') {

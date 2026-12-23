@@ -577,9 +577,9 @@ export const FLAT_3B: ApartmentDef = {
       id: 'pouf-blue-living',
       kind: 'pouf',
       room: 'living',
-      /* By the coffee table's far end: at the near one it stopped him dead on his way in. */
-      x: 5.05,
-      z: 2.3,
+      /* Tight to the coffee table's far end and level with it: at the near one it stopped him dead on his way in. */
+      x: 5.02,
+      z: 2.35,
       width: 0.5,
       depth: 0.5,
       height: 0.42,

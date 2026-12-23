@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { useThumb } from '../../input/thumb.ts';
+import { useWalking } from '../../input/walking.ts';
 import { useInputHold } from '../../input/useInputHold.ts';
 import {
   Brush,
@@ -129,7 +129,7 @@ export function LightsOut(): React.JSX.Element | null {
   }, [newest, lastShown]);
 
   /* The card covers the flat: nobody walks under it, and it stops nobody in mid-step. */
-  const walking = useThumb((s) => s.walking);
+  const walking = useWalking((s) => s.walking);
   useInputHold(wrap !== null && showCard && pending === null && !walking);
   if (wrap === null || !showCard || pending !== null || walking) return null;
 

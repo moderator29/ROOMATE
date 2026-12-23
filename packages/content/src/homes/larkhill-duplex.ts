@@ -20,6 +20,7 @@
  * south and east walls cut to a lip.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
 
@@ -142,7 +143,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       to: [0, DEPTH],
       kind: 'exterior',
       thickness: 0.22,
-      openings: [{ at: DUPLEX_DOOR.z, width: 1.1 }],
+      openings: [{ at: DUPLEX_DOOR.z, width: DOORWAY_M.front }],
     },
     { id: 'south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.22 },
     { id: 'east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.22 },
@@ -160,7 +161,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       to: [2.6, 2.2],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.9, width: 0.8 }],
+      openings: [{ at: 1.9, width: DOORWAY_M.inner }],
     },
     /* The utility behind its own wall, a door into it from the kitchen side. */
     { id: 'utility-west', from: [7, 5], to: [7, DEPTH], kind: 'partition', thickness: 0.14 },
@@ -170,16 +171,24 @@ export const DUPLEX_GROUND: InteriorDef = {
       to: [WIDTH, 5],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.2, width: 0.9 }],
+      openings: [{ at: 1.2, width: DOORWAY_M.inner }],
     },
   ],
 
   objects: [
     // The hall: the door, the stair up, coats and shoes.
-    piece('door-front', 'door', 'hall', [0.11, DUPLEX_DOOR.z], [0.1, 1.0, 2.15], 0, {
-      verbs: ['open', 'close'],
-      interactAt: { x: DUPLEX_DOOR.x, z: DUPLEX_DOOR.z, facing: -90 },
-    }),
+    piece(
+      'door-front',
+      'door',
+      'hall',
+      [0.11, DUPLEX_DOOR.z],
+      [0.1, DOORWAY_M.frontLeaf, 2.15],
+      0,
+      {
+        verbs: ['open', 'close'],
+        interactAt: { x: DUPLEX_DOOR.x, z: DUPLEX_DOOR.z, facing: -90 },
+      },
+    ),
     stair('stair-up', 'hall', [1.85, 4.4]),
     piece('coat-stand', 'coat-stand', 'hall', [2.2, 8.55], [0.45, 0.45, 1.8]),
     piece('shoe-bench', 'sideboard', 'hall', [0.35, 6.4], [1.0, 0.4, 0.45], 90),
@@ -297,7 +306,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       MOUNT.pendant,
     ),
     piece('bin-kitchen', 'pedal-bin', 'kitchen', [11.65, 1.6], [0.34, 0.34, 0.55]),
-    piece('plant-kitchen', 'potted-tree', 'kitchen', [7.45, 4.4], [0.5, 0.5, 1.4]),
+    piece('plant-kitchen', 'potted-tree', 'kitchen', [7.36, 4.4], [0.5, 0.5, 1.4]),
 
     // The utility: the washer, the rack, the basket, the bins.
     piece('washer', 'washer', 'utility', [7.5, 8.45], [0.6, 0.6, 0.85], 0, {
@@ -367,7 +376,7 @@ export const DUPLEX_UPPER: InteriorDef = {
       to: [2.6, DEPTH],
       kind: 'partition',
       thickness: 0.14,
-      openings: [{ at: 5.25, width: 1.1 }],
+      openings: [{ at: 5.25, width: DOORWAY_M.inner }],
     },
     {
       id: 'bath-south',
@@ -375,7 +384,7 @@ export const DUPLEX_UPPER: InteriorDef = {
       to: [2.6, 2.2],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.9, width: 0.8 }],
+      openings: [{ at: 1.9, width: DOORWAY_M.inner }],
     },
     { id: 'bedrooms-split', from: [7, 0], to: [7, 4.5], kind: 'partition', thickness: 0.14 },
     { id: 'back-split', from: [7, 6], to: [7, DEPTH], kind: 'partition', thickness: 0.14 },
@@ -386,8 +395,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.2, width: 0.9 },
-        { at: 6.9, width: 0.9 },
+        { at: 2.2, width: DOORWAY_M.inner },
+        { at: 6.9, width: DOORWAY_M.inner },
       ],
     },
     {
@@ -397,8 +406,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 0.9, width: 0.9 },
-        { at: 6.9, width: 0.9 },
+        { at: 0.9, width: DOORWAY_M.inner },
+        { at: 6.9, width: DOORWAY_M.inner },
       ],
     },
   ],
@@ -487,8 +496,8 @@ export const DUPLEX_UPPER: InteriorDef = {
     // Turned to the TV, so it is sat in from the open floor, not the corner by the side table.
     piece('beanbag-snug', 'beanbag', 'snug', [6.3, 7.3], [0.7, 0.7, 0.5], 180),
     piece('bookcase-snug', 'bookcase', 'snug', [2.85, 7.5], [1.1, 0.34, 1.8], 90),
-    piece('tv-stand-snug', 'tv-stand', 'snug', [4.6, 6.4], [1.3, 0.4, 0.5]),
-    onTop('tv-snug', 'tv', 'snug', [4.6, 6.4], [0.95, 0.07, 0.56], 0.5),
+    piece('tv-stand-snug', 'tv-stand', 'snug', [4.74, 6.4], [1.3, 0.4, 0.5]),
+    onTop('tv-snug', 'tv', 'snug', [4.74, 6.4], [0.95, 0.07, 0.56], 0.5),
     piece('rug-snug', 'rug', 'snug', [4.6, 7.6], [2.4, 1.6, 0.01], 0, { solid: false }),
     onTop('mug-snug', 'mug', 'snug', [6.55, 8.6], [0.11, 0.11, 0.1], 0.55),
     piece('side-table-snug', 'side-table', 'snug', [6.55, 8.6], [0.42, 0.42, 0.55]),

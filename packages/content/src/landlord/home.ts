@@ -10,6 +10,7 @@
  * so he is never drawn perched on a chair.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import type { Piece } from '../city/shopfit.js';
 import { groundFloor, room } from '../homes/build.js';
@@ -341,7 +342,7 @@ const FLOOR = groundFloor({
   shell: {
     prefix: 'landlord-home',
     doorAt: 1.4,
-    doorWidth: 1.2,
+    doorWidth: DOORWAY_M.front,
     inner: [
       {
         id: 'landlord-home-hall',
@@ -350,8 +351,8 @@ const FLOOR = groundFloor({
         kind: 'partition',
         thickness: 0.12,
         openings: [
-          { at: 1.2, width: 0.9 },
-          { at: 8.6, width: 0.9 },
+          { at: 1.2, width: DOORWAY_M.inner },
+          { at: 8.6, width: DOORWAY_M.inner },
         ],
       },
       {

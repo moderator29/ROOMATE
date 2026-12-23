@@ -22,6 +22,7 @@
  * chunky low-poly kit.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type {
   InteriorDef,
   InteriorObjectDef,
@@ -819,7 +820,7 @@ const ROOM_WALLS: readonly WallDef[] = [
     to: [ROOM_W, ROOM_D],
     kind: 'low',
     thickness: 0.2,
-    openings: [{ at: ROOM_DOOR_AT, width: 1.1 }],
+    openings: [{ at: ROOM_DOOR_AT, width: DOORWAY_M.front }],
   },
   { id: 'r904-east', from: [ROOM_W, 0], to: [ROOM_W, ROOM_D], kind: 'low', thickness: 0.2 },
   /* The partition: the bathroom's east wall, then the bed's head wall. */
@@ -830,7 +831,7 @@ const ROOM_WALLS: readonly WallDef[] = [
     to: [PART_X, BATH_Z],
     kind: 'exterior',
     thickness: 0.14,
-    openings: [{ at: 1.6, width: 0.9 }],
+    openings: [{ at: 1.6, width: DOORWAY_M.inner }],
   },
 ];
 
@@ -1215,8 +1216,8 @@ const ROOF_WALLS: readonly WallDef[] = [
     kind: 'exterior',
     thickness: 0.16,
     openings: [
-      { at: 1.5, width: 0.95 },
-      { at: 4.5, width: 0.95 },
+      { at: 1.5, width: DOORWAY_M.inner },
+      { at: 4.5, width: DOORWAY_M.inner },
     ],
   },
 ];

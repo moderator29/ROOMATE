@@ -389,7 +389,7 @@ export function Scenery({
                   />
                 ))
               ) : (
-                <NodeMeshes node={node} piece={object.piece} />
+                <NodeMeshes node={node} piece={object.piece} casts={!shaded} />
               )}
             </group>
           ))}
@@ -410,9 +410,12 @@ const OWN_MATERIAL_NODES: ReadonlySet<string> = new Set(['screen']);
 function NodeMeshes({
   node,
   piece,
+  casts,
 }: {
   readonly node: MovingNode;
   readonly piece: number;
+  /** Not where the place lays shades of its own: a lid's shadow is inside its body's, and was a draw. */
+  readonly casts: boolean;
 }): React.JSX.Element {
   const meshes = useMemo(() => {
     const [x, y, z] = node.pivot;
@@ -431,7 +434,7 @@ function NodeMeshes({
           key={mesh.key}
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity)}
-          castShadow={mesh.surface === 'solid'}
+          castShadow={casts && mesh.surface === 'solid'}
           customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={takesShadow(mesh.surface)}
           renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}

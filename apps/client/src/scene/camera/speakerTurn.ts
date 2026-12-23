@@ -6,6 +6,10 @@
  * two if it must, that has the player and the speaker side by side in the
  * picture, neither behind the other. Where no turn the room allows does that, it stays where it is.
  *
+ * The player's own hand comes first: once he turns the lens it does not turn
+ * again until he has let it be and the talk is over. It used to turn back
+ * against him, and a drag looked as if it had been lost.
+ *
  * Pure: bearings in degrees, the lens standing at `yaw` from the player.
  */
 
@@ -104,14 +108,29 @@ export interface SpeakerWatch {
   shot: SpeakerShot;
   id: string | null;
   quietMs: number;
+  /** The player has taken the lens during this talk. */
+  his: boolean;
 }
+
+export const newWatch = (): SpeakerWatch => ({ shot: NO_TURN, id: null, quietMs: 0, his: false });
 
 export function watchSpeaker(
   watch: SpeakerWatch,
   scene: Omit<SpeakerScene, 'dx' | 'dz'>,
   player: { readonly x: number; readonly z: number },
   deltaMs: number,
+  /** Since the player last turned the lens himself: 0 while he is at it. */
+  sinceHisMs: number = Number.POSITIVE_INFINITY,
 ): SpeakerShot {
+  if (sinceHisMs < CAMERA_SPEAKER.yieldMs) watch.his = true;
+  if (watch.his) {
+    watch.quietMs = speaking.id === null ? watch.quietMs + deltaMs : 0;
+    watch.his = sinceHisMs < CAMERA_SPEAKER.yieldMs || watch.quietMs <= CAMERA_SPEAKER.holdMs;
+    watch.shot = NO_TURN;
+    watch.id = null;
+    speaking.framed = null;
+    return watch.shot;
+  }
   if (speaking.id === null) {
     watch.quietMs += deltaMs;
     if (watch.quietMs > CAMERA_SPEAKER.holdMs) {

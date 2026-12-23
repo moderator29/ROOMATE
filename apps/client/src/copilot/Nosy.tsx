@@ -146,7 +146,9 @@ export function Nosy(): React.JSX.Element | null {
     };
   }, [smarter]);
 
-  useQuietHint(hintsOn && !open && !away);
+  /* The room's comfort chip stands where the hint would: the hint waits. */
+  const atDevice = useGameStore((s) => s.deviceNear);
+  useQuietHint(hintsOn && !open && !away && !atDevice);
   useHudStepsBack(open);
 
   useEffect(() => {

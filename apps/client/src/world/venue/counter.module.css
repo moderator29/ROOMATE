@@ -99,11 +99,11 @@
   composes: row from '../../ui/family.module.css';
   composes: card from '../../ui/surface.module.css';
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   gap: var(--s-3);
   align-items: center;
   width: 100%;
-  padding: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
   text-align: left;
 }
 

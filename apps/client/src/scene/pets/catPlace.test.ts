@@ -1,30 +1,68 @@
 import { describe, expect, it } from 'vitest';
 import { CAT_LOOK, CAT_SPOTS, FLAT_3B } from '@roomate/content';
+import { seatGeometry } from '../props/seatGeometry.testkit.ts';
 import { catPlace, turnTowards, yawTowards } from './catPlace.ts';
 
+const OBJECTS = FLAT_3B.objects;
+const perchOf = (id: (typeof CAT_SPOTS)[number]['id']) => {
+  const spot = CAT_SPOTS.find((one) => one.id === id);
+  const object = OBJECTS.find((one) => one.id === spot?.objectId);
+  if (object === undefined) throw new Error(`Nothing in the flat at ${id}.`);
+  return { object, perch: CAT_LOOK.perch[id] };
+};
+const FEET = [
+  [0, 0],
+  [0.1, 0],
+  [-0.1, 0],
+] as const;
+
 describe('catPlace', () => {
-  it('puts her on top of a perch and in front of a floor spot', () => {
-    const counter = FLAT_3B.objects.find((one) => one.id === 'counter');
-    expect(counter).toBeDefined();
-    if (counter === undefined) return;
-    const top = catPlace(counter, 'top');
-    expect(top.y).toBeCloseTo((counter.elevation ?? 0) + counter.height);
-    const floor = catPlace(counter, 'floor');
-    expect(floor.y).toBe(0);
-    expect(Math.hypot(floor.x - counter.x, floor.z - counter.z)).toBeGreaterThan(counter.depth / 2);
+  it.each(CAT_SPOTS.map(({ id }) => id))(
+    'has something drawn right under her at %s',
+    async (id) => {
+      const { object, perch } = perchOf(id);
+      const place = catPlace(object, perch, OBJECTS, []);
+      /* The worktop is full of the kitchen's own things: she lies somewhere warm instead. */
+      if (place === null) {
+        expect(id).toBe('counter');
+        return;
+      }
+      expect(place.y + CAT_LOOK.heightM).toBeLessThan(2.8);
+      if (perch.on === 'floor') {
+        expect(place.y).toBe(0);
+        expect(
+          place.x > 0 && place.x < FLAT_3B.width && place.z > 0 && place.z < FLAT_3B.depth,
+        ).toBe(true);
+        return;
+      }
+      const drawn = await seatGeometry(object);
+      for (const [dx, dz] of FEET) {
+        const top = drawn.roofAt(place.x + dx, place.z + dz);
+        expect(top, 'nothing there').not.toBeNull();
+        expect(Math.abs(place.y - (object.elevation ?? 0) - (top ?? 9))).toBeLessThan(0.05);
+      }
+    },
+  );
+
+  it('is not where somebody sits: she moves along, or the spot is taken', () => {
+    const { object, perch } = perchOf('sofa-back');
+    for (const seat of object.restAt ?? []) {
+      const place = catPlace(object, perch, OBJECTS, [seat]);
+      if (place === null) continue;
+      expect(Math.hypot(place.x - seat.x, place.z - seat.z)).toBeGreaterThan(0.4);
+      /* And never over the cushions, in front of his face. */
+      expect(place.z).toBeGreaterThan(object.z + 0.2);
+    }
+    const everywhere = [3.2, 3.7, 4.2, 4.7, 5.2].map((x) => ({ x, z: 4.1 }));
+    expect(catPlace(object, perch, OBJECTS, everywhere)).toBeNull();
   });
 
-  it('finds every spot she uses in Flat 3B, inside the flat and under the ceiling', () => {
-    for (const spot of CAT_SPOTS) {
-      const object = FLAT_3B.objects.find((one) => one.id === spot.objectId);
-      expect(object, spot.id).toBeDefined();
-      if (object === undefined) continue;
-      const place = catPlace(object, CAT_LOOK.perch[spot.id]);
-      expect(place.x).toBeGreaterThan(0);
-      expect(place.x).toBeLessThan(FLAT_3B.width);
-      expect(place.z).toBeGreaterThan(0);
-      expect(place.z).toBeLessThan(FLAT_3B.depth);
-      expect(place.y + CAT_LOOK.heightM, spot.id).toBeLessThan(2.8);
+  it('keeps clear of what stands on the worktop', () => {
+    const { object, perch } = perchOf('counter');
+    const place = catPlace(object, perch, OBJECTS, []);
+    for (const thing of OBJECTS) {
+      if (thing.elevation !== object.height || place === null) continue;
+      expect(Math.hypot(thing.x - place.x, thing.z - place.z), thing.id).toBeGreaterThan(0.2);
     }
   });
 

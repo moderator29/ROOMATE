@@ -53,7 +53,7 @@ import {
 import { clearCameraFraction, outFromWall, type CameraBlocker } from '@roomate/world';
 import { useZoomGesture } from '../input/useZoomGesture.ts';
 import { useOrbitDrag } from '../input/useOrbitDrag.ts';
-import { orbitReturn } from '../input/orbitGesture.ts';
+import { orbitReturn, sinceHisTurn } from '../input/orbitGesture.ts';
 import { connectedPads, PadMachine } from '../input/gamepad.ts';
 import { padCamera } from '../input/padCamera.ts';
 import { inputSuspended, onRest } from '../input/lifecycle.ts';
@@ -65,7 +65,7 @@ import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import { type ArrivalClock, arrivalTurn, stepArrival, takesFirstLook } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { RideStage } from './camera/rideLens.ts';
-import { NO_TURN, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
+import { newWatch, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
 import {
   arriveHeading,
   followRide,
@@ -518,7 +518,7 @@ export function CameraRig({
   const arrival = useRef<ArrivalClock | null>(null);
   const arrivalSeen = useRef(false);
   /** Who is speaking, and how far the lens has turned and stepped back for them. */
-  const speaker = useRef<SpeakerWatch>({ shot: NO_TURN, id: null, quietMs: 0 });
+  const speaker = useRef<SpeakerWatch>(newWatch());
   const speakerYaw = useRef<Turning>({ at: 0, speed: 0 });
   const speakerArm = useRef<Turning>({ at: 1, speed: 0 });
   /** And how far the aim has moved towards them, in metres. */
@@ -593,7 +593,7 @@ export function CameraRig({
   const view = CAMERA_VIEWS[viewId];
   // One re-render when a chore starts and one when it ends, not one a tick.
   const interacting = useGameStore((s) => s.action !== null);
-  /* The piece he is using or walking to is never ghosted under him. */
+  /* The piece he is using or walking to is not cleared from under him. */
   const usingId = useGameStore((s) => s.action?.objectId ?? s.approach?.objectId ?? null);
   useEffect(
     () => () => {
@@ -1011,9 +1011,17 @@ export function CameraRig({
           },
           { x: t[0], z: t[2] },
           delta * 1000,
+          sinceHisTurn(orbit.current),
         );
         const settle = reducedMotion ? 1 : CAMERA_SPEAKER.settleMs;
-        easeTo(speakerYaw.current, wanted.turn, settle, delta);
+        if (speaker.current.his && speakerYaw.current.at !== 0) {
+          /* He takes the lens from where it is: what it had turned for the talk is his turn now. */
+          const had = speakerYaw.current.at;
+          const range = CAMERA_ORBIT.indoorRange;
+          orbit.current.yaw = Math.min(range, Math.max(-range, orbit.current.yaw + had));
+          speakerYaw.current = { at: 0, speed: 0 };
+          wantedYaw += had;
+        } else easeTo(speakerYaw.current, wanted.turn, settle, delta);
         easeTo(speakerArm.current, wanted.arm, settle, delta);
         easeTo(speakerAim.current.x, (speaking.x - t[0]) * wanted.aim, settle, delta);
         easeTo(speakerAim.current.z, (speaking.z - t[2]) * wanted.aim, settle, delta);
@@ -1117,12 +1125,13 @@ export function CameraRig({
     wallFadeUniforms.uFadeStrength.value +=
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
     lensStands.x = camera.position.x;
+    lensStands.y = camera.position.y;
     lensStands.z = camera.position.z;
     lensStands.live = indoors;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);
     wallFadeUniforms.uFadeFocus.value.set(t[0], t[1], t[2]);
     /* Furniture in the way, and what hangs on a faded wall, in the same pass. */
-    keepForeground(usingId, playerBody.y);
+    keepForeground(usingId);
     /* `?debug=1&camfade=0`: furniture is left alone, to measure what clearing it costs a frame. */
     fadeEye[0] = camera.position.x;
     fadeEye[1] = camera.position.y;

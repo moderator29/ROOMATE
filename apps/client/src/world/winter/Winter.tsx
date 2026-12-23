@@ -15,7 +15,7 @@ import { SLEET, WINTER } from '@roomate/content';
 import { touchUp } from '../../render/lastTouches.ts';
 import { STREET_SNOW, STREET_WET } from '../detailMap.ts';
 import { roadUniforms } from '../road/roadMaterials.ts';
-import { SNOW_COVER, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
+import { SNOW_COVER, SNOW_SKY, SNOW_VIEW_INVERSE, coverScene } from './snowCover.ts';
 import { Snowfall } from './Snowfall.tsx';
 import { Rainfall } from './Rainfall.tsx';
 import { coldFog } from './winterLook.ts';
@@ -90,6 +90,7 @@ export function Winter({
       wrote.current.density = fog.density;
     }
     SNOW_VIEW_INVERSE.value.copy(camera.matrixWorld);
+    SNOW_SKY.value = drawn.environmentIntensity;
     /* The street keeps writing its own wet with the hour; winter holds it up. */
     if (STREET_WET.value < wetTo) STREET_WET.value = wetTo;
     roadUniforms.uRoadSnow.value = 1;

@@ -26,7 +26,7 @@
         "triangles": 5000,
         "textureSize": 1024
       },
-      "bytes": 82136,
+      "bytes": 96216,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/rm-sink-unit-dark/rm-sink-unit-dark.glb"
@@ -46,7 +46,7 @@
         "triangles": 2000,
         "textureSize": 512
       },
-      "bytes": 42788,
+      "bytes": 48184,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/rm-sink-unit-dark/rm-sink-unit-dark.lod1.glb"
@@ -66,13 +66,13 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 17708,
+      "bytes": 20124,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/rm-sink-unit-dark/rm-sink-unit-dark.lod2.glb"
     }
   ],
-  "totalBytes": 142632,
+  "totalBytes": 164524,
   "downloadBudget": 800000,
   "pass": true,
   "date": "2026-12-15"

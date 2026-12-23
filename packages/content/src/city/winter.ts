@@ -91,14 +91,14 @@ export const WINTER = {
    */
   breath: {
     everyS: 3.2,
-    lifeS: 1.5,
-    driftM: 0.32,
-    riseM: 0.18,
-    startM: 0.05,
-    endM: 0.34,
+    lifeS: 0.5,
+    driftM: 0.14,
+    riseM: 0.03,
+    startM: 0.04,
+    endM: 0.15,
     opacity: 0.28,
     /** The mouth's height on an adult raccoon (1.31 m tall, the head is half of it), and its reach ahead of the face. */
-    mouthM: 0.86,
+    mouthM: 0.76,
     aheadM: 0.16,
     /** Only raccoons this near the lens breathe where it shows. */
     nearM: 22,

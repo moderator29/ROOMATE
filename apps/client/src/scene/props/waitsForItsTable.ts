@@ -35,7 +35,7 @@ export function createWaiting(): Waiting {
   let coming: Coming[] = [];
   let stops: (() => void)[] = [];
   const watch = ({ slot, thing }: BuiltPiece): void => {
-    stops.push(watchForeground(thing, (opacity) => setPieceSolid(slot, opacity), false));
+    stops.push(watchForeground(thing, (opacity) => setPieceSolid(slot, opacity)));
   };
   return {
     stand(pieces, late) {

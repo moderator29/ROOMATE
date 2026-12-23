@@ -6,6 +6,9 @@
  * The list of what is around him shows the thing itself, and a second live
  * 3D view beside the flat is not a price a phone should pay for that.
  *
+ * It shoots the shops' goods too, one picture each, for the shop's list and the
+ * bag (`tools/portraits/render-goods.ts`): one camera, one light, on nothing.
+ *
  * What is drawn is what stands in that room, by the room's own rule
  * (`scene/props/drawnAs.ts`) and in the room's own colours: the approved
  * model fitted to the object's box, or the code-built parts. It is shot the
@@ -34,16 +37,25 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
+  CATALOGUE,
+  GOODS_IDS,
   INTERIORS,
+  PRODUCE_PROPS,
   furnitureModelUrl,
   isGoodsKind,
   swapColour,
   type FurnitureModel,
+  type GoodsId,
   type InteriorDef,
   type InteriorObjectDef,
 } from '@roomate/content';
 import { hasPicture } from '../hud/around/pictures.ts';
 import { ktx2LoaderFor } from '../perf/gltfLoaders.ts';
+import '../styles/fonts.css';
+import { buildProp } from '../thumbs/render.ts';
+import { bakedPictureFor } from '../thumbs/shapes.ts';
+import { foodParts } from '../scene/props/food/index.ts';
+import { goodsParts } from '../scene/props/goods/index.ts';
 import { modelInRoom } from '../scene/props/drawnAs.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
 import { interiorSwap } from '../scene/props/swap.ts';
@@ -109,13 +121,15 @@ const built = (object: InteriorObjectDef): Part[] =>
 
 /** The code-built one, in the interior's own colours. */
 function fromParts({ home, object }: Subject): Object3D {
-  const subject = new Group();
   const swap = interiorSwap(home.id, home.style);
-  const painted = built(object).map((part) => ({
-    ...part,
-    colour: swapColour(swap, part.colour),
-  }));
-  const parts = placeParts(painted, composeMatrix([0, 0, 0], [0, 0, 0]));
+  return paintedUp(
+    built(object).map((part) => ({ ...part, colour: swapColour(swap, part.colour) })),
+  );
+}
+
+function paintedUp(painted: readonly Part[]): Object3D {
+  const subject = new Group();
+  const parts = placeParts([...painted], composeMatrix([0, 0, 0], [0, 0, 0]));
   for (const { surface, opacity, geometry } of paintParts(parts)) {
     /* The lamp's light on the floor and the shade under a chair are the room's. */
     if (surface === 'pool' || surface === 'soft') continue;
@@ -205,6 +219,32 @@ async function shoot(id: string): Promise<string> {
   const { object } = wanted;
   const look = modelInRoom(object, built(object));
   const subject = look === undefined ? fromParts(wanted) : await fromModel(object, look);
+  return taken(subject, look !== undefined);
+}
+
+const isGood = (id: string): id is GoodsId => (GOODS_IDS as readonly string[]).includes(id);
+
+/** Everything the shops sell that has a picture: the goods, the food and the furniture. */
+const SOLD = CATALOGUE.flatMap(({ id }) =>
+  bakedPictureFor(id) === `/assets/goods/${id}.webp` ? [id] : [],
+);
+
+/** One of them, as it is sold, its labels inked in the real type. */
+async function shootGood(id: string): Promise<string> {
+  await document.fonts.load('800 40px "Mona Sans"');
+  return taken(soldThing(id), false);
+}
+
+function soldThing(id: string): Object3D {
+  if (isGood(id)) return paintedUp(goodsParts(id));
+  const fresh = PRODUCE_PROPS[id];
+  if (fresh !== undefined) return paintedUp(foodParts(fresh.kind, fresh.height));
+  const subject = buildProp(id);
+  if (subject === null) throw new Error(`Nothing is sold by this id: ${id}`);
+  return subject;
+}
+
+function taken(subject: Object3D, ownPaint: boolean): string {
   const scene = new Scene();
   scene.environment = surroundings;
   scene.environmentIntensity = 0.55;
@@ -217,7 +257,7 @@ async function shoot(id: string): Promise<string> {
   scene.updateMatrixWorld(true);
   renderer.render(scene, frame(subject));
   const url = renderer.domElement.toDataURL('image/png');
-  letGo(subject, look !== undefined);
+  letGo(subject, ownPaint);
   return url;
 }
 
@@ -226,6 +266,9 @@ declare global {
     /** What the tool asks first, and what it calls once per picture. */
     roomateObjects?: readonly (readonly [id: string, looks: string])[];
     roomateObject?: (id: string) => Promise<string>;
+    /** And the shops' goods, by id. */
+    roomateShopGoods?: readonly string[];
+    roomateShopGood?: (id: string) => Promise<string>;
   }
 }
 
@@ -235,3 +278,5 @@ window.roomateObjects = [...subjects].map(([id, { home, object }]) => {
   return [id, JSON.stringify([drawn, interiorSwap(home.id, home.style)])];
 });
 window.roomateObject = shoot;
+window.roomateShopGoods = SOLD;
+window.roomateShopGood = shootGood;

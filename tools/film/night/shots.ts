@@ -319,7 +319,12 @@ const KEY: FilmShot = {
     cuts: [
       { t: 0, from: KEY_LENS },
       { t: 2.85, from: speaker(STEP.x - 1.25, STEP.z + 0.55, 0.7) },
-      { t: 4.4, from: KEY_LENS },
+      /* The one who planned it asks. */
+      {
+        t: 4.4,
+        from: speaker(STEP.x + 0.1, STEP.z - 0.35, -0.75),
+        to: speaker(STEP.x + 0.1, STEP.z - 0.35, -0.55),
+      },
       { t: 6.65, from: lens([STEP.x + 1.5, 0.85, 19.9], [STEP.x + 0.7, 0.72, 17.6], 34) },
     ],
   }),
@@ -372,23 +377,19 @@ const ROPE: FilmShot = {
       { id: 'F2-21', t: 3.05 },
       { id: 'F2-22', t: 4.55 },
     ],
+    /* Straight past everybody who has been standing there since nine. */
+    walks: {
+      boss: [-87.95, ROPE_Z + 0.5, 0, 2.7],
+      billpayer: [-86.95, ROPE_Z + 0.95, 0, 2.7],
+      freeloader: [-86.45, ROPE_Z + 0.3, 0, 2.7],
+    },
     beats: [
-      /* Straight past everybody who has been standing there since nine. */
-      {
-        t: 0,
-        over: 2.7,
-        cast: {
-          boss: { x: -87.95, z: ROPE_Z + 0.5, speed: 1.75 },
-          billpayer: { x: -86.95, z: ROPE_Z + 0.95, speed: 1.8 },
-          freeloader: { x: -86.45, z: ROPE_Z + 0.3, speed: 1.9 },
-        },
-      },
       {
         t: 2.7,
         cast: {
-          boss: { speed: 0, facing: 290, clip: 'hands-hips' },
-          billpayer: { speed: 0, facing: 325, clip: 'pose-arms-folded' },
-          freeloader: { speed: 0, facing: 285, clip: 'cheer' },
+          boss: { facing: 290, clip: 'hands-hips' },
+          billpayer: { facing: 325, clip: 'pose-arms-folded' },
+          freeloader: { facing: 285, clip: 'cheer' },
         },
       },
     ],
@@ -494,10 +495,10 @@ const TRAIN_STAGE = staged({
     { id: 'F2-14', t: 0.4 },
     { id: 'F2-16', t: 2.85 },
   ],
+  /* He comes running past the lens and stops a metre short. */
+  walks: { gymbro: [DOORS[1], -55, 2.7, 3.6] },
   beats: [
-    /* He comes running past the lens, one arm out, and stops a metre short. */
-    { t: 2.7, over: 1, cast: { gymbro: { z: -55.0, x: DOORS[1], speed: 3.2 } } },
-    { t: 3.7, cast: { gymbro: { speed: 0, clip: 'argue-point' } } },
+    { t: 3.6, cast: { gymbro: { clip: 'argue-point' } } },
     { t: 4.05, cast: { billpayer: { clip: 'shrug' } } },
     /* The doors: he pulls his paws back in. */
     { t: 4.95, cast: { gymbro: { clip: 'react-jump' } } },
@@ -683,11 +684,11 @@ const BAG: FilmShot = {
       food: [BAG_SEAT],
     },
     /* What he sees first, and then him, seeing it. */
+    /* In he comes, and stops where he sees it. */
+    walks: { gymbro: [2.95, 1.3, 2.85, 3.85] },
     beats: [
       { t: 2.85, cast: { gymbro: { x: 4.2, z: 0.95, facing: 285 } } },
-      /* In he comes, and stops where he sees it. */
-      { t: 3, over: 0.85, cast: { gymbro: { x: 2.95, z: 1.3, speed: 1.5 } } },
-      { t: 3.85, cast: { gymbro: { speed: 0, facing: 305 } } },
+      { t: 3.85, cast: { gymbro: { facing: 305 } } },
       { t: 4.15, cast: { gymbro: { clip: 'facepalm' } } },
     ],
     cuts: [
@@ -742,7 +743,7 @@ const DOOR = { x: 0.1, z: 2.7 } as const;
 /** Out of the door's reach, behind its shut leaf: where the four are before the first frame. */
 const FAR_OFF = -9;
 const HIS_HOURS_STAGE = staged({
-  seconds: 6.9,
+  seconds: 7.6,
   stage: {
     cast: [
       actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
@@ -763,7 +764,7 @@ const HIS_HOURS_STAGE = staged({
   },
   said: [
     { id: 'F2-09', t: 2.75 },
-    { id: 'F2-35', t: 5.55 },
+    { id: 'F2-35', t: 5.8 },
   ],
   beats: [
     {
@@ -775,8 +776,8 @@ const HIS_HOURS_STAGE = staged({
         freeloader: { x: DOOR.x - 1.75 },
       },
     },
-    { t: 5.45, cast: { boss: { face: 'deadpan' }, gymbro: { face: 'deadpan' } } },
-    { t: 5.45, cast: { billpayer: { face: 'deadpan' } } },
+    { t: 5.65, cast: { boss: { face: 'deadpan' }, gymbro: { face: 'deadpan' } } },
+    { t: 5.65, cast: { billpayer: { face: 'deadpan' } } },
   ],
   /* The lens on the four is level: tipped down past the wall, the stage takes the wall away. */
   cuts: [
@@ -790,7 +791,7 @@ const HIS_HOURS_STAGE = staged({
     { t: 1.3, from: lens([1.15, 0.92, 2.7], [0.35, 0.93, 2.7], 42) },
     { t: 2.6, from: lens([0.45, 1.34, 2.9], [1.95, 0.97, 2.8], 38) },
     {
-      t: 5.4,
+      t: 5.6,
       from: lens([1.15, 0.92, 2.7], [0.35, 0.93, 2.7], 42),
       to: lens([0.95, 0.92, 2.7], [0.35, 0.93, 2.7], 40),
     },
@@ -805,7 +806,7 @@ const HIS_HOURS: FilmShot = {
   ...HIS_HOURS_STAGE,
   at: (t) => {
     const spec = HIS_HOURS_STAGE.at(t);
-    if ((t >= 1.3 && t < 2.6) || t >= 5.4) return spec;
+    if ((t >= 1.3 && t < 2.6) || t >= 5.6) return spec;
     /* The lens is on him: the landing's lamp, over their heads, in his face. */
     const lamp = { from: [-1.8, 1.86, 3.4], color: '#ffd9a0', strength: 2.4 } as const;
     return { ...spec, light: { face: { ...lamp, who: ['nightowl'] } } };

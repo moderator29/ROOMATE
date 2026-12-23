@@ -150,6 +150,9 @@ function lensAt(cuts: readonly Cut[], seconds: number, t: number): StillLens {
   };
 }
 
+/** Where to, x and z, and between which seconds. */
+export type Walk = readonly [x: number, z: number, from?: number, until?: number];
+
 export interface Staged {
   readonly seconds: number;
   readonly stage: Omit<StillSpec, 'cam'>;
@@ -157,10 +160,11 @@ export interface Staged {
   readonly beats?: readonly Beat[];
   readonly said?: readonly Said[];
   /**
-   * Who walks the whole shot, from where he stands to here, at one even pace:
-   * his legs go by the ground he really covers, so no foot slides.
+   * Who walks, from where he stands to here, at one even pace: his legs go by
+   * the ground he really covers, so no foot slides. The whole shot, or from
+   * one second to another; then he stands there as the beats say.
    */
-  readonly walks?: Readonly<Partial<Record<Who, readonly [number, number]>>>;
+  readonly walks?: Readonly<Partial<Record<Who, Walk>>>;
   /** The station's clock runs with the shot, from the minute in its address. */
   readonly onTime?: boolean;
   /** The second the phone's flash goes off: three frames up and out. */
@@ -170,21 +174,20 @@ export interface Staged {
 /** How bright the flash is at its height, and seconds it takes to die. */
 const FLASH = { fill: 260, dies: 0.16 } as const;
 
-function walked(
-  one: StillActor,
-  to: readonly [number, number] | undefined,
-  seconds: number,
-  t: number,
-): StillActor {
+function walked(one: StillActor, to: Walk | undefined, seconds: number, t: number): StillActor {
   if (to === undefined) return one;
-  const [dx, dz] = [to[0] - one.x, to[1] - one.z];
-  const u = t / seconds;
+  const [x, z, from = 0, until = seconds] = to;
+  if (t < from) return one;
+  if (t > until) return { ...one, x, z };
+  const [dx, dz] = [x - one.x, z - one.z];
+  const u = (t - from) / (until - from);
   return {
     ...one,
     x: one.x + dx * u,
     z: one.z + dz * u,
     facing: (Math.atan2(dx, dz) * 180) / Math.PI,
-    speed: Math.hypot(dx, dz) / seconds,
+    clip: null,
+    speed: Math.hypot(dx, dz) / (until - from),
   };
 }
 

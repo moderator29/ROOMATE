@@ -76,9 +76,14 @@ export const EDIT: FilmEdit = {
         bed('walla-out-sparse', -15),
       ],
     },
-    { shot: 'drop', sounds: [at(0, 'door-open', -8), ...RECORD, bed('walla-in-packed', -11)] },
+    {
+      shot: 'drop',
+      to: 2.2,
+      sounds: [at(0, 'door-open', -8), ...RECORD, bed('walla-in-packed', -11)],
+    },
     {
       shot: 'dance-off',
+      to: 4.3,
       sounds: [...RECORD, bed('walla-in-packed', -11), at(3.6, 'applause', -10)],
     },
     {
@@ -144,6 +149,7 @@ export const EDIT: FilmEdit = {
     },
     {
       shot: 'long-walk',
+      to: 2.5,
       sounds: [bed('tone-snow-hush', -8), bed('wind-light', -18)],
     },
     {

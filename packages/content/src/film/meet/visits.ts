@@ -3,6 +3,7 @@
  * nothing like each other, and the same roommate eats in every one.
  */
 
+import type { InteriorDef } from '../../apartment/types.js';
 import type { Blocking, DirectedScene, PlanPoint, SceneProp } from '../../comedy/directed.js';
 import type { CharacterId } from '../../characters.js';
 import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../../clips/knock.js';
@@ -30,15 +31,22 @@ const KNOCKS: PlanPoint = [
 ];
 const SHUT = L + 0.04;
 /**
- * The door opens for whoever stands at it and is not knocking, so until the
- * first frame he waits down the landing. The cut starts just after.
+ * The landing with its door shut for good: in the game it opens for whoever
+ * comes near and is not knocking, and three of them are near.
  */
-const WAITS: PlanPoint = [9.4, 2.4];
+const LANDING_SHUT: InteriorDef = {
+  ...TERN_LANDING_12,
+  objects: TERN_LANDING_12.objects.map((one) =>
+    one.kind === 'door' && Math.abs(one.x - DOOR_12A.x) < 0.5
+      ? { ...one, id: `${one.id}-shut` }
+      : one,
+  ),
+};
 
 /** 9. The knock at 12A, and three behind him who are not with him. */
 export const THE_KNOCK = shot('knock', {
   light: 'day',
-  interior: TERN_LANDING_12,
+  interior: LANDING_SHUT,
   sounds: [{ at: SHUT + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
   scene: {
     seconds: SHUT + 3.4,
@@ -47,7 +55,7 @@ export const THE_KNOCK = shot('knock', {
       {
         id: 'billpayer',
         blocking: [
-          { from: 0, to: SHUT, at: WAITS, facing: 180, expression: 'nervous' },
+          { from: 0, to: SHUT, at: KNOCKS, facing: 180, expression: 'nervous' },
           {
             from: SHUT,
             to: 20,
@@ -58,18 +66,18 @@ export const THE_KNOCK = shot('knock', {
           },
         ],
       },
-      stays('boss', [4.6, 0.75], { look: [7.4, 0.9], expression: 'smug' }),
-      stays('bosslady', [4.2, 1.6], {
-        look: [6, 0.9],
+      stays('bosslady', [4.3, 1.7], {
+        look: [6.4, 0.9],
         clip: 'pose-arms-folded',
         expression: 'side-eye',
       }),
-      stays('freeloader', [4.85, 1.75], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
+      stays('freeloader', [4.75, 1.95], { look: [6.4, 0.8], crumbs: 1, expression: 'hungry' }),
+      stays('boss', [5.05, 2.65], { look: [7.4, 1.2], expression: 'smug' }),
     ],
     camera: [
       /* Along the wall: his fist on the wood, his face, and the three behind him in the depth. */
-      { t: 0, target: [5.85, 0.84, 0.62], azimuth: 94, pitch: 7, distance: 1.6, fov: 46 },
-      { t: SHUT + 3.4, target: [5.85, 0.86, 0.62], azimuth: 92, pitch: 7, distance: 1.4, fov: 46 },
+      { t: 0, target: [5.9, 0.84, 0.72], azimuth: 101, pitch: 7, distance: 1.85, fov: 46 },
+      { t: SHUT + 3.4, target: [5.9, 0.86, 0.72], azimuth: 99, pitch: 7, distance: 1.65, fov: 46 },
     ],
   },
 });

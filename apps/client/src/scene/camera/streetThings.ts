@@ -97,29 +97,57 @@ const walls: CameraBlocker[] = [];
 const later = new Float32Array(PLACES);
 const sooner = new Float32Array(PLACES);
 
-function gather(
+/** Everything within `within` metres of the stretch he is about to run. */
+function gatherThings(
   things: readonly SolidBox[],
+  x: number,
+  z: number,
+  aheadX: number,
+  aheadZ: number,
+  within: number,
+): void {
+  near.length = 0;
+  const long = aheadX * aheadX + aheadZ * aheadZ;
+  for (let i = 0; i < things.length; i += 1) {
+    const box = things[i];
+    if (box === undefined) continue;
+    const dx = box.x - x;
+    const dz = box.z - z;
+    const t = long < 1e-6 ? 0 : Math.min(1, Math.max(0, (dx * aheadX + dz * aheadZ) / long));
+    const reach = within + box.halfWidth + box.halfDepth;
+    if (Math.abs(dx - aheadX * t) < reach && Math.abs(dz - aheadZ * t) < reach && box.off !== true)
+      near.push(box);
+  }
+}
+
+/** What starts higher than this is over the lens on any street, in metres. */
+const OVERHEAD_M = 4;
+
+/** One box of a building inside another, a hand's breadth in or out: the frames round its glass, the floors of a tower. */
+const holds = (other: CameraBlocker, wall: CameraBlocker): boolean =>
+  wall.minX > other.minX - 0.1 &&
+  wall.maxX < other.maxX + 0.1 &&
+  wall.minZ > other.minZ - 0.1 &&
+  wall.maxZ < other.maxZ + 0.1 &&
+  Math.min(wall.top, OVERHEAD_M) <= other.top &&
+  (wall.base ?? 0) >= (other.base ?? 0);
+
+function gatherWalls(
   blockers: readonly CameraBlocker[],
   x: number,
   z: number,
   within: number,
 ): void {
-  near.length = 0;
-  for (let i = 0; i < things.length; i += 1) {
-    const box = things[i];
-    if (box === undefined || box.off === true) continue;
-    const reach = within + box.halfWidth + box.halfDepth;
-    if (Math.abs(box.x - x) < reach && Math.abs(box.z - z) < reach) near.push(box);
-  }
   walls.length = 0;
   for (let i = 0; i < blockers.length; i += 1) {
     const wall = blockers[i];
-    if (wall === undefined || wall.top < 2) continue;
+    if (wall === undefined || wall.top < 2 || (wall.base ?? 0) > OVERHEAD_M) continue;
     if (
       x > wall.minX - within &&
       x < wall.maxX + within &&
       z > wall.minZ - within &&
-      z < wall.maxZ + within
+      z < wall.maxZ + within &&
+      !walls.some((other) => holds(other, wall))
     )
       walls.push(wall);
   }
@@ -155,8 +183,10 @@ export function outOfWalls(
   z: number,
   eye: { x: number; y: number; z: number },
 ): void {
-  const [dx, dy, dz] = [eye.x - x, eye.y - y, eye.z - z];
-  gather([], blockers, x, z, Math.hypot(dx, dz) + 1);
+  const dx = eye.x - x;
+  const dy = eye.y - y;
+  const dz = eye.z - z;
+  gatherWalls(blockers, x, z, Math.hypot(dx, dz) + 1);
   for (let k = 1; k <= NET.steps; k += 1) {
     const t = k / NET.steps;
     for (let i = 0; i < walls.length; i += 1) {
@@ -381,7 +411,9 @@ export function stepAside(
     if (start || state.since >= T.stepS) {
       state.since = start ? 0 : Math.min(T.stepS, state.since - T.stepS);
       const pace = Math.hypot(state.paceX, state.paceZ);
-      gather(things, blockers, x, z, reach + 2 + pace * T.stepS * T.steps);
+      const soon = T.stepS * T.steps;
+      gatherThings(things, x, z, state.paceX * soon, state.paceZ * soon, reach + 0.6);
+      gatherWalls(blockers, x, z, reach + 2 + pace * soon);
       /* While he stands the lens stands, but for something between them. */
       const stays = !start && pace < T.stands.pace && standsWell(state, ask);
       /* Put down somewhere, it is there at once: as many steps as it takes to stand still. */

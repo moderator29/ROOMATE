@@ -40,6 +40,21 @@ const pushOf = (page: Page): Promise<number> =>
     return seen?.stickPush ?? -1;
   });
 
+/** The scene has got as far as asking him, whether or not the card is up. */
+async function asked(page: Page): Promise<void> {
+  await page.waitForFunction(
+    async () => {
+      const path = '/src/comedy/useComedyView.ts';
+      const { useComedyView } = (await import(/* @vite-ignore */ path)) as {
+        useComedyView: { getState: () => { choice: unknown } };
+      };
+      return useComedyView.getState().choice !== null;
+    },
+    undefined,
+    { timeout: 60_000 },
+  );
+}
+
 /** Into the flat with a thumb down on the stick and pushed to the right. */
 async function walkingThumb(
   page: Page,
@@ -70,18 +85,7 @@ test('a question waits for the thumb to leave the stick', async ({ page }, info)
   const { cdp } = await walkingThumb(page, '/?comedy=midnight-thief&pace=5&debug=1#play');
   const stick = page.getByTestId('joystick');
 
-  /* The scene has got as far as asking him, and he is still walking. */
-  await page.waitForFunction(
-    async () => {
-      const path = '/src/comedy/useComedyView.ts';
-      const { useComedyView } = (await import(/* @vite-ignore */ path)) as {
-        useComedyView: { getState: () => { choice: unknown } };
-      };
-      return useComedyView.getState().choice !== null;
-    },
-    undefined,
-    { timeout: 60_000 },
-  );
+  await asked(page);
   const card = page.getByTestId('comedy-choice');
   await page.waitForTimeout(1_500);
   await expect(card).toHaveCount(0);
@@ -166,4 +170,44 @@ test('the other thumb answers a card while the first rests, and he walks on', as
   await expect(stick).toHaveAttribute('data-held', '', { timeout: 20_000 });
   await expect.poll(() => pushOf(page), { timeout: 20_000 }).toBeGreaterThan(0);
   await touch(cdp, 'touchEnd');
+});
+
+test('a held key is asked nothing, and walks on when a card has gone', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone-upright', 'A key is a key at any size.');
+  test.setTimeout(170_000);
+  await page.addInitScript((profile) => {
+    window.localStorage.setItem('roomate.profile.v2', profile);
+  }, PROFILE);
+  await page.goto('/?comedy=midnight-thief&pace=5&debug=1#play');
+  await expect(page.getByTestId('hud')).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId('game-reveal')).toHaveCount(0, { timeout: 90_000 });
+  /* Whether he is being walked, and by what: read where the game reads it. */
+  const drivenBy = (): Promise<string> =>
+    page.evaluate(async () => {
+      const [store, drive] = ['/src/input/walking.ts', '/src/input/drive.ts'];
+      const { useWalking } = (await import(/* @vite-ignore */ store)) as {
+        useWalking: { getState: () => { walking: boolean } };
+      };
+      const { driveNow } = (await import(/* @vite-ignore */ drive)) as {
+        driveNow: { device: string };
+      };
+      return useWalking.getState().walking ? driveNow.device : 'resting';
+    });
+
+  /* Paused and back with the key down all the while: he goes on. */
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(drivenBy, { timeout: 20_000 }).toBe('keys');
+  await page.getByTestId('pause-button').dispatchEvent('click');
+  await expect(page.getByTestId('pause-sheet')).toBeVisible({ timeout: 20_000 });
+  await expect.poll(drivenBy, { timeout: 20_000 }).toBe('resting');
+  await page.getByTestId('pause-resume').dispatchEvent('click');
+  await expect.poll(drivenBy, { timeout: 20_000 }).toBe('keys');
+
+  await asked(page);
+  const card = page.getByTestId('comedy-choice');
+  await page.waitForTimeout(1_500);
+  await expect(card).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('key.jpg'), type: 'jpeg', quality: 80 });
+  await page.keyboard.up('ArrowDown');
+  await expect(card).toBeVisible({ timeout: 15_000 });
 });

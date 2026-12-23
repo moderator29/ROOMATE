@@ -12,7 +12,7 @@
  */
 
 import { create } from 'zustand';
-import { useThumb } from '../input/thumb.ts';
+import { useWalking } from '../input/walking.ts';
 import type { ConnectionStatus } from '../net/connection.ts';
 import { useNetStore } from '../net/store.ts';
 import { useDayRecap } from './dayRecap.ts';
@@ -46,7 +46,7 @@ export function simHeldNow(): boolean {
   if (momentHeld()) return true;
   const stopped =
     usePause.getState().paused ||
-    (useDayRecap.getState().pending !== null && !useThumb.getState().walking) ||
+    (useDayRecap.getState().pending !== null && !useWalking.getState().walking) ||
     useKitchen.getState().open ||
     usePhone.getState().open;
   return holdsSim(stopped, useNetStore.getState().status);

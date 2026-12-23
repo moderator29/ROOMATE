@@ -39,4 +39,12 @@ export const TRAVEL_ENTRANCES = {
     opens: 'slide',
     ground: '#d3d6d4',
   },
+  /** The great glazed arch of Riverside Central, its clock, the barriers and the trains behind. */
+  station: {
+    place: null,
+    opening: { x: 0.3906, y: 0.5365, width: 0.2188, height: 0.2708 },
+    leaves: 2,
+    opens: 'slide',
+    ground: '#4d4560',
+  },
 } as const satisfies Readonly<Record<string, Entrance>>;

@@ -27,7 +27,7 @@ import {
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
 import { throwsShadow } from './sunBody.ts';
-import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
+import { doorAnswered, doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
 import { useProfile } from '../state/profile.ts';
 import {
@@ -41,6 +41,7 @@ import {
   leafAt,
   objectLeaf,
   opensOnApproach,
+  waitsForAnswer,
   solidToTheLens,
   sideOf,
   swingOf,
@@ -81,7 +82,10 @@ export function AutoDoors({
   const list = useMemo(() => doorways(walls, objects, cut), [walls, objects, cut]);
   const who = useProfile((state) => state.characterId);
   const front = useMemo(
-    () => objects.filter((object) => opensOnApproach(object, who)),
+    () =>
+      objects
+        .filter((object) => opensOnApproach(object, who) || waitsForAnswer(object, who))
+        .map((object) => ({ object, asks: waitsForAnswer(object, who) })),
     [objects, who],
   );
   const scene = useThree((state) => state.scene);
@@ -136,7 +140,7 @@ export function AutoDoors({
     }
 
     /* The doors the data already has (a flat's front door) open on approach too. */
-    for (const object of front) {
+    for (const { object, asks } of front) {
       const swing = swings.current.get(object.id) ?? { open: 0, hold: 0, side: 1 };
       /* Somebody using it by its verb: `PropAnimator` has the leaf, and this
          follows it, so it closes from where the verb left it. */
@@ -151,9 +155,9 @@ export function AutoDoors({
         swing,
         object.x,
         object.z,
-        knockedAt(object, bodies) ? NOBODY : people,
+        (asks ? !doorAnswered(object.id) : knockedAt(object, bodies)) ? NOBODY : people,
         step,
-        inwardReach(object),
+        asks ? { ...inwardReach(object), openBy: null } : inwardReach(object),
       );
       cue(wasShut, swing, object.x, object.z, px, pz);
       swings.current.set(object.id, swing);
@@ -167,7 +171,7 @@ export function AutoDoors({
       }
       if (leaf !== undefined) {
         const want = doorObjectAngle(object, swing.open);
-        const side = inwardSide(object);
+        const side = asks ? flip(inwardSide(object)) : inwardSide(object);
         /* It opens into the room and stands there, so open or shut the lens goes round it. */
         const flat = objectLeaf(object, leaf.position);
         const angle = side * clearAngle(flat, side, Math.abs(want), bodies);
@@ -194,7 +198,7 @@ export function AutoDoors({
     () => () => {
       for (const door of list)
         for (let index = 0; index < door.leaves; index += 1) dropLeaf(leafId(door.id, index));
-      for (const object of front) dropLeaf(leafId(object.id, 0));
+      for (const { object } of front) dropLeaf(leafId(object.id, 0));
     },
     [list, front],
   );

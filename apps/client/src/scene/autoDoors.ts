@@ -245,6 +245,10 @@ export function opensOnApproach(door: InteriorObjectDef, who: CharacterId | null
   return host === null || host.who === who;
 }
 
+/** A friend's front door: it opens when he has come to it (`doorAnswered`), away from whoever knocked. */
+export const waitsForAnswer = (door: InteriorObjectDef, who: CharacterId | null): boolean =>
+  door.kind === 'door' && hostAtDoor(door.id) !== null && !opensOnApproach(door, who);
+
 /** When a door object starts to open and when it is done, as metres from its middle. */
 export function inwardReach(door: InteriorObjectDef): {
   readonly reach: number;
@@ -325,7 +329,8 @@ export function advance(
   z: number,
   people: readonly FloorSpot[],
   step: number,
-  { reach, openBy }: { readonly reach: number; readonly openBy: number },
+  /** `openBy` null: by its clock alone, for a door he already stands at. */
+  { reach, openBy }: { readonly reach: number; readonly openBy: number | null },
 ): FloorSpot | null {
   let nearest: FloorSpot | null = null;
   let best = reach;
@@ -339,7 +344,7 @@ export function advance(
   if (nearest !== null) {
     swing.hold = AUTO_DOOR.holdSeconds;
     swing.open = Math.max(
-      openAtLeast(best, reach, openBy),
+      openBy === null ? 0 : openAtLeast(best, reach, openBy),
       Math.min(1, swing.open + step / AUTO_DOOR.openSeconds),
     );
   } else if (swing.hold > 0) {

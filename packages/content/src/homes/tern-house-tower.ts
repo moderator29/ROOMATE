@@ -15,6 +15,7 @@
  * a desk and planting) for the quality, never the design.
  */
 
+import { SCALE } from '../world/scale.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
@@ -55,8 +56,8 @@ function lift(id: string, room: string, x: number): InteriorObjectDef {
 }
 
 /** A flat's front door on the corridor's north wall. */
-function flatDoor(id: string, x: number): InteriorObjectDef {
-  return piece(id, 'door', 'corridor', [x, 0.11], [0.1, 1.0, 2.1], 90, {
+function flatDoor(id: string, x: number, leaf = 1, high = 2.1): InteriorObjectDef {
+  return piece(id, 'door', 'corridor', [x, 0.11], [0.1, leaf, high], 90, {
     verbs: ['open', 'close'],
     interactAt: { x, z: 0.95, facing: 180 },
   });
@@ -242,7 +243,15 @@ export const TERN_LANDING_12: InteriorDef = {
   cellSize: 0.25,
   rooms: LANDING_ROOMS,
   walls: [
-    { id: 'north', from: [0, 0], to: [LANDING_W, 0], kind: 'exterior', thickness: 0.25 },
+    {
+      id: 'north',
+      from: [0, 0],
+      to: [LANDING_W, 0],
+      kind: 'exterior',
+      thickness: 0.25,
+      /* A friend lives behind 12A, and his door is seen to open. */
+      openings: [{ at: 6, width: DOORWAY_M.front }],
+    },
     {
       id: 'west',
       from: [0, 0],
@@ -285,7 +294,7 @@ export const TERN_LANDING_12: InteriorDef = {
     piece('bench-lift-12', 'waiting-bench', 'lift-lobby', [2.0, 4.15], [1.2, 0.4, 0.45]),
 
     // The corridor: three doors on this side, a runner, art, a bench, a bin.
-    flatDoor('door-12a', 6.0),
+    flatDoor('door-12a', 6.0, DOORWAY_M.frontLeaf, SCALE.door.height),
     flatDoor('door-12b', 9.2),
     flatDoor('door-12c', 12.4),
     piece('runner-12', 'rug', 'corridor', [9.1, 2.6], [9.0, 1.1, 0.01], 0, { solid: false }),

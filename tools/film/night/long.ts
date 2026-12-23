@@ -75,6 +75,10 @@ const danced = (shot: FilmShot): FilmShot => {
       const spec = at(t);
       return {
         ...spec,
+        light: {
+          fill: 9,
+          face: { from: [-1.5, 1.6, 2.4], color: '#ffcf9a', strength: 2, who: ['gymbro'] },
+        },
         cast: (spec.cast ?? []).map((one) => ({ ...one, clip: t < 3.7 ? 'dance' : 'pose-flex' })),
       };
     },
@@ -334,6 +338,7 @@ const ROW_LONG: FilmShot = (() => {
     {
       ...short,
       id: 'row-long',
+      across: 390,
       seconds,
       /* Along the houses, then over the crossing: not into those who wait for the bus. */
       hands: [
@@ -791,7 +796,13 @@ const RINK: FilmShot = {
       {
         t: 0,
         from: lens([ICE.x + 1.2, 1.3, ICE.z + 5.2], [ICE.x - 0.4, 0.45, ICE.z], 44),
-        to: lens([ICE.x + 0.9, 1.15, ICE.z + 4.5], [ICE.x - 0.4, 0.4, ICE.z], 42),
+        to: lens([ICE.x + 1.05, 1.2, ICE.z + 4.8], [ICE.x - 0.4, 0.42, ICE.z], 43),
+      },
+      /* Near enough to see his face go. */
+      {
+        t: 1.25,
+        from: lens([ICE.x + 0.75, 0.62, ICE.z + 2.7], [ICE.x - 0.02, 0.32, ICE.z], 42),
+        to: lens([ICE.x + 0.6, 0.45, ICE.z + 2.3], [ICE.x - 0.02, 0.12, ICE.z + 0.1], 42),
       },
     ],
   }),
@@ -836,13 +847,13 @@ const Q = (() => {
   const loved = 0.8;
   const next = loved + lasts('N-32') + 0.9;
   const ticket = next + lasts('N-33') + 1.0;
-  return { loved, next, ticket, end: ticket + lasts('N-34') + 1.7 };
+  return { loved, next, ticket, end: ticket + lasts('N-34') + 2.7 };
 })();
 const QUIET: FilmShot = {
   id: 'quiet',
   stage: 'acted',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&${away(30, 18.75)}&hour=4.33`,
+  query: `${STREET}&at=home-kerb&${away(30, 18.75)}&hour=4.33&weather=snow`,
   ...staged({
     seconds: Q.end,
     stage: {
@@ -924,7 +935,7 @@ const SMALL_HOURS: readonly FilmShot[] = [
   {
     ...split(
       /* From the street: the ward itself has no ceiling, and noon at its windows. */
-      place('ward', 'index.html', `${STREET}&at=the-mend-front&hour=3`, UP_LATE[0], {
+      place('ward', 'index.html', `${STREET}&at=the-mend-front&hour=21.5`, UP_LATE[0], {
         kind: 'walk',
         metres: 1.5,
         pan: 10,
@@ -970,6 +981,50 @@ const BIKES: FilmShot = told(
   1.35,
 );
 
+/** The square's lit side, and those who are not going home. */
+const STROLL = [
+  ['student', 'nurse', -66.4, -31.9, -1],
+  ['musician', 'influencer', -78.5, -32.45, 1],
+  ['caretaker', 'cook', -73, -34, -1],
+  ['rider', 'server', -87, -31.9, 1],
+] as const;
+const SQUARE: FilmShot = (() => {
+  const seconds = lasts('N-11') + 0.35;
+  /* Two and two, a walk of a metre a second and a bit. */
+  const paired = STROLL.flatMap(([a, b, x, z, way]) =>
+    [a, b].map((id, i) => ({ id, x: x + i * 0.15, z: z + i * 0.62, way })),
+  );
+  return told(
+    {
+      id: 'square-walk',
+      stage: 'acted',
+      page: 'index.html',
+      query: `${STREET}&at=deep-end-front&${away(-60, -31)}&hour=18.4`,
+      ...staged({
+        seconds,
+        stage: {
+          cast: paired.map(({ id, x, z, way }) =>
+            actor(id, x, z, way > 0 ? 90 : 270, { y: PAVE, face: 'happy' }),
+          ),
+          light: { fill: 14 },
+        },
+        walks: Object.fromEntries(
+          paired.map(({ id, x, z, way }) => [id, [x + way * 1.15 * seconds, z, 0, seconds]]),
+        ),
+        cuts: [
+          {
+            t: 0,
+            from: lens([-63, 2.6, -28.4], [-84, 2.6, -33.4], 46),
+            to: lens([-67.5, 1.7, -28.9], [-86, 2.1, -33.2], 44),
+          },
+        ],
+      }),
+    },
+    'N-11',
+    0.2,
+  );
+})();
+
 /** The hall's lamps are down for the night; the sleepers are to be seen all the same. */
 const LAMPS_UP: Grade = { curve: '0/0 0.2/0.3 0.6/0.74 1/1', saturation: 1 };
 
@@ -995,18 +1050,7 @@ const PLACES: readonly FilmShot[] = [
     push(3, 0, 8),
     'N-10',
   ),
-  place(
-    'square-walk',
-    'index.html',
-    /* Its lit north side, where everybody is: the middle of it is snow and one green bin. */
-    `${STREET}&at=deep-end-front&hour=18.4`,
-    lasts('N-11') + 0.35,
-    keys(
-      { t: 0, pos: [-63, 4.2, -26.6], look: [-90, 5.2, -34], fov: 48 },
-      { t: 4.4, pos: [-70, 2.1, -27.6], look: [-90, 3.4, -33.6], fov: 46 },
-    ),
-    'N-11',
-  ),
+  SQUARE,
   place(
     'station-front',
     'rail.html',
@@ -1036,7 +1080,10 @@ const PLACES: readonly FilmShot[] = [
     'airport.html',
     'view=hall&panel=off&people=1&hour=2.6',
     lasts('N-31') + 0.4,
-    push(5, 0.3, -6),
+    keys(
+      { t: 0, pos: [24, 1.6, 27.2], look: [21.2, 0.9, 20], fov: 50 },
+      { t: 3.4, pos: [22.9, 1.4, 25.2], look: [21.2, 0.85, 20], fov: 46 },
+    ),
     'N-31',
   ),
   place(
@@ -1045,8 +1092,8 @@ const PLACES: readonly FilmShot[] = [
     `${CITY}&hour=3.2`,
     lasts('N-23') + 1.0,
     keys(
-      { t: 0, pos: [-17, 70, 26.5], look: [-18, 0, 19] },
-      { t: 4.2, pos: [-11, 12, 25.6], look: [-18.3, 4, 17.3] },
+      { t: 0, pos: [44, 24, 25.6], look: [-40, 9, 20] },
+      { t: 4.2, pos: [14, 13, 25], look: [-40, 6, 20] },
     ),
     'N-23',
   ),

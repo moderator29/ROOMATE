@@ -66,6 +66,8 @@ const CUTS: readonly Cut[] = [
   },
   {
     shot: 'row-long',
+    /* The whole phone, as he holds it. */
+    phoneOver: { shot: 'market', at: 0.3, high: 0.96 },
     sounds: [
       bed('tone-street', -10),
       bed('walla-out-busy', -15),

@@ -159,7 +159,7 @@ export const PALS = [
   actor('freeloader', -9.3, 0.38, 258, {
     face: 'happy',
     look: AT_PHONE,
-    armful: { ahead: 0.12, up: 0.86, apart: 1.25 },
+    armful: { ahead: 0.2, up: 0.72, apart: 1.0 },
   }),
 ];
 /** From the phone that takes the picture; its own light is the flash. */

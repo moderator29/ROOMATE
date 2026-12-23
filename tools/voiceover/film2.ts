@@ -193,13 +193,10 @@ export const NIGHT_LINES: readonly VoiceJob[] = [
     '[proudly]',
     '[dry]',
   ]),
-  line(
-    'N-31',
-    'nightowl',
-    'The airport is awake. Somebody is always leaving. Somebody always packed the toaster.',
-    5,
-    ['[softly]', '[amused]'],
-  ),
+  line('N-31', 'nightowl', 'The airport is awake. Somebody is always leaving.', 5, [
+    '[softly]',
+    '[amused]',
+  ]),
   line('N-32', 'boss', 'He would have loved tonight.', 2.2, ['[softly]', '[tender]']),
   line('N-33', 'gymbro', 'Next time, we wake him.', 2, ['[softly]', '[gently]']),
   line('N-34', 'billpayer', 'I bought him a ticket. Every time.', 2.8, ['[quietly]', '[softly]']),

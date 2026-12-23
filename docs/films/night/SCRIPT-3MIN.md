@@ -40,7 +40,7 @@ The film is now 3:50 to 3:55. New stops, each told by the Owl over a journey:
 | 8     | 4       | The Row's crossroads: bicycles, scooters, cars  | VO: "Half the city is on wheels. Nobody is on time."                                                                                                         |
 | 10    | 4       | The Green, the frozen lake, Gym Bro on the ice  | VO: "The lake freezes, and dignity goes with it."                                                                                                            |
 | 15    | 4       | The Glasshouse's own door, opened by a friend   | Freeloader: "Come in! Your bag is already here."                                                                                                             |
-| 16    | 6       | Riverside International by night                | VO: "Somebody is always leaving. Somebody always packed the toaster."                                                                                        |
+| 16    | 6       | Riverside International by night                | VO: "Somebody is always leaving."                                                                                                                            |
 | 19    | 10      | The step, four in the morning, **with no joke** | Boss: "He would have loved tonight." Gym Bro: "Next time, we wake him." Bill-Payer: "I bought him a ticket. Every time." (the fifth ticket, the fifth water) |
 | 19    | 3       | The window above, the Owl awake                 | VO: "I was behind the door. I heard that part."                                                                                                              |
 

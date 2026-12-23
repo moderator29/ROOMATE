@@ -119,7 +119,15 @@ function fileOf(name: string, game: ts.SourceFile): string | null {
   )?.[1];
   if (from === undefined) return null;
   const path = resolve(dirname(game.fileName), from);
-  return existsSync(path) ? path : null;
+  if (!existsSync(path)) return null;
+  /* `places.tsx` only fetches it: `(await green()).GreenPlay`, and `green` says from where. */
+  const via = readFileSync(path, 'utf8');
+  const loader = via.match(new RegExp(`const ${name} = fetched\\([^;]*?await (\\w+)\\(`))?.[1];
+  if (loader === undefined) return path;
+  const behind = via.match(new RegExp(`\\b${loader} = [^;]*?import\\('([^']+)'`))?.[1];
+  if (behind === undefined) return null;
+  const real = resolve(dirname(path), behind);
+  return existsSync(real) ? real : null;
 }
 
 /** Whether somebody in this scene says it is ready: given to it by the game, or its own. */

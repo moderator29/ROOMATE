@@ -87,6 +87,8 @@ export const THE_BOSS = shot(
 
 const LEDGER: PlanPoint = [10.75, 2.35];
 const PAYS = L + 0.9;
+/** He has begun to look up when the lens cuts to his eyes. */
+const LOOKS_UP = PAYS - 0.12;
 /** 4. The Bill-Payer writes it down, says it, and writes that down. */
 export const THE_BILL_PAYER = shot(
   'billpayer',
@@ -106,7 +108,7 @@ export const THE_BILL_PAYER = shot(
           blocking: [
             {
               from: 0,
-              to: PAYS,
+              to: LOOKS_UP,
               at: LEDGER,
               facing: -78,
               clip: 'phone-type',
@@ -114,7 +116,7 @@ export const THE_BILL_PAYER = shot(
               expression: 'suspicious',
             },
             {
-              from: PAYS,
+              from: LOOKS_UP,
               to: PAYS + 2.4,
               at: LEDGER,
               facing: -70,
@@ -148,10 +150,10 @@ export const THE_BILL_PAYER = shot(
         /* He looks up on a cut to his eyes, which has the notebook put away unseen; then back for the rest of him. */
         {
           t: PAYS,
-          target: [10.75, 1.07, 2.35],
+          target: [10.75, 1.02, 2.35],
           azimuth: -70,
           pitch: 2,
-          distance: 0.85,
+          distance: 0.98,
           fov: 36,
           cut: true,
         },
@@ -160,7 +162,7 @@ export const THE_BILL_PAYER = shot(
           target: [10.75, 1.0, 2.35],
           azimuth: -69,
           pitch: 3,
-          distance: 1.15,
+          distance: 1.2,
           fov: 36,
         },
         { t: L + 4.6, target: [10.75, 0.92, 2.35], azimuth: -68, pitch: 3, distance: 1.6, fov: 36 },

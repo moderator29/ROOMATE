@@ -9,7 +9,7 @@
 import { MARGIN, TAIL_CORNER } from './anchorFit.ts';
 import { BUBBLE_GAP } from './bubbleLayout.ts';
 import { safeSides } from './safeArea.ts';
-import { topBands, type Band } from './topBands.ts';
+import { topBands, topBlocks, type Band } from './topBands.ts';
 import { screenSize, sizeOf } from './measured.ts';
 
 export interface Box {
@@ -110,26 +110,62 @@ const CONTROLS = [
 ].join();
 
 const FRESH_MS = 250;
-let read: { readonly at: number; readonly area: PlayArea } | null = null;
+let read: { at: number; area: PlayArea } | null = null;
 
-export function playArea(): PlayArea {
-  const now = performance.now();
+function areaOf(bands: readonly Band[], controls: readonly Box[]): PlayArea {
   const { width, height } = screenSize();
-  if (read !== null && now - read.at < FRESH_MS && read.area.width === width) return read.area;
   const safe = safeSides();
-  const controls = [...document.querySelectorAll(CONTROLS)]
-    .map((element) => element.getBoundingClientRect())
-    .filter((box) => box.height > 0);
-  const area = {
+  return {
     width,
     height,
     left: safe.left + MARGIN,
     right: width - safe.right - MARGIN,
-    bands: topBands(),
+    bands,
     controls,
   };
-  read = { at: now, area };
-  return area;
+}
+
+/**
+ * Where the bars and the controls stand. Read off the page the first time and
+ * when the phone is turned; after that the browser is asked, a few times a
+ * second, and answers once it has laid the page out for itself. Read in the
+ * middle of a frame, each time was a layout of the whole page.
+ */
+export function playArea(): PlayArea {
+  const now = performance.now();
+  if (read?.area.width !== screenSize().width || typeof IntersectionObserver === 'undefined') {
+    if (read !== null && now - read.at < FRESH_MS && read.area.width === screenSize().width)
+      return read.area;
+    const controls = [...document.querySelectorAll(CONTROLS)]
+      .map((element) => element.getBoundingClientRect())
+      .filter((box) => box.height > 0);
+    read = { at: now, area: areaOf(topBands(), controls) };
+  } else if (now - read.at >= FRESH_MS) {
+    read.at = now;
+    askWhereTheyStand();
+  }
+  return read.area;
+}
+
+/** Every bar and control watched once: the first word on each is where it stands. */
+function askWhereTheyStand(): void {
+  const blocks = new Set(topBlocks());
+  const controls = [...document.querySelectorAll(CONTROLS)];
+  if (blocks.size + controls.length === 0) {
+    /* Nothing to be told about: a film, a menu over the world. */
+    if (read !== null) read.area = areaOf([], []);
+    return;
+  }
+  const watcher = new IntersectionObserver((entries) => {
+    watcher.disconnect();
+    if (read === null) return;
+    const standing = entries.filter(({ boundingClientRect }) => boundingClientRect.height > 0);
+    read.area = areaOf(
+      standing.filter(({ target }) => blocks.has(target)).map((one) => one.boundingClientRect),
+      standing.filter(({ target }) => !blocks.has(target)).map((one) => one.boundingClientRect),
+    );
+  });
+  for (const element of [...blocks, ...controls]) watcher.observe(element);
 }
 
 /**

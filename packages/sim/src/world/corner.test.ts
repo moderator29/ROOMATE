@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MOVEMENT } from '@roomate/content';
-import { stepMovement, type MoverState } from '../core/movement.ts';
-import { moveWithCollision, type Obstacles, type Position } from './collision.ts';
+import { stepMovement, type MoverState } from '../core/movement.js';
+import { moveWithCollision, type Obstacles, type Position } from './collision.js';
 
 const R = MOVEMENT.radius;
 const STEP = MOVEMENT.walkSpeed / 30;

@@ -1446,7 +1446,7 @@ def short_lease_glasswharf():
     opening(3.3, 2.75, 1, "slide")
     slate, dark = mat("slate", "#4e6470", 0.42, coat=0.3), mat("dark slate", "#2b3840", 0.45, coat=0.3)
     mustard, white = mat("mustard", "#e9ab22", 0.42, coat=0.3), mat("white", "#f4f1e8", 0.5)
-    steel, chrome = mat("steel", "#9aa4aa", 0.3, 0.9), mat("chrome", "#dfe4e8", 0.12, 1)
+    chrome = mat("chrome", "#dfe4e8", 0.12, 1)
     orange = mat("orange", "#d9662b", 0.35, coat=0.5)
     glass = pane(shine=0.1)
     concrete = mat("concrete", "#a9a6a2", tex="microcement", tile=3.2, bump=0.1)
@@ -1603,8 +1603,8 @@ def overnight_ninth():
         wall(*sorted((q * 5.4, q * 5.9)), 0, 2.75, plaster)
         box((q * 2.79, -0.03, 1.38), (0.12, 0.12, 2.76), brass, 0.012)
         box((q * 5.36, -0.03, 1.38), (0.12, 0.12, 2.76), brass, 0.012)
-        box((q * 4.075, -0.03, 2.75), (2.7, 0.12, 0.12), brass, 0.012)
-    wall(-1.36, 1.36, 2.6, high, plaster)
+        box((q * 4.075, -0.03, 2.75), (2.44, 0.118, 0.12), brass, 0.012)
+    wall(-1.2, 1.2, 2.6, high, plaster)
 
     # the lift: a stepped brass surround, its doors with a sun on them
     for k, out in enumerate((0.04, 0.09, 0.14)):
@@ -1684,7 +1684,7 @@ def overnight_ninth():
     night_wall = mat("night", "#24306a", 1, emit=("#2a3a86", 0.8))
     sheet(-6, 16, -4, 12, 30, night_wall)
     panes = (mat("far lit", "#ffd9a0", 0.6, emit=("#ffc878", 2.0)), mat("far dark", "#1d2440", 0.3))
-    for k, (x, w, n) in enumerate(((5.2, 2.0, 5), (8.2, 2.4, 3), (11.2, 2.2, 6), (14.0, 2.4, 4))):
+    for k, (x, w, n) in enumerate(((5.0, 1.6, 2), (6.9, 1.7, 5), (8.8, 1.8, 3), (11.0, 2.0, 6), (13.4, 2.2, 4))):
         lit_block(x, 24 + k, w, n, mat("far", "#3c3a5c", 0.95), panes, mat("far ledge", "#4a4a70", 0.95), 0.62, 0.42, 2, 90 + k, 0.45)
     prop("kit-luxe-lounge-chair-velvet", (4.2, 2.7, 0), 20, scale=1.25)
     prop("kit-luxe-plant-bird-of-paradise", (3.25, 3.9, 0), 0, 1.6)
@@ -1696,4 +1696,255 @@ def overnight_ninth():
         o = sheet(x - w / 2, x + w / 2, 0.3, 3.7, -9.4, lit("#ffe3b8", power))
         o.visible_camera = o.visible_diffuse = o.visible_transmission = False
     indoors(high + 0.2)
+    night(0.2)
+
+
+def lounger(x, y, frame, cushion, towel, stripe, turn=0):
+    """A pool bed with its back up and a striped towel over it."""
+    with placed((x, y, 0), turn):
+        box((0, 0, 0.26), (0.66, 1.75, 0.05), frame, 0.01)
+        for q in (-1, 1):
+            for d in (-0.75, 0.7):
+                box((q * 0.29, d, 0.12), (0.045, 0.045, 0.25), frame, 0.006)
+        box((0, -0.28, 0.32), (0.6, 1.12, 0.09), cushion, 0.03)
+        box((0, 0.53, 0.5), (0.6, 0.66, 0.09), cushion, 0.03, (0.7, 0, 0))
+        box((0, -0.35, 0.372), (0.44, 0.8, 0.02), towel, 0.008)
+        for d in (-0.62, -0.08):
+            box((0, d, 0.384), (0.445, 0.07, 0.004), stripe, 0)
+
+
+def parasol(x, y, tall, canvas, pole, open_=1.15):
+    lathe([(0.02, 0), (0.02, tall)], (x, y, 0), pole, 16)
+    lathe([(0.24, 0), (0.24, 0.07), (0.03, 0.1)], (x, y, 0), pole, 32)
+    lathe([(0, 0.34), (open_ * 0.5, 0.19), (open_, 0), (open_, -0.12)], (x, y, tall - 0.3), canvas, 8)
+
+
+def overnight_roof():
+    """The Overnight's roof at night: a slim glass hut at the stairhead, the pool glowing behind it, the city all round."""
+    look(13.6, -1.45, eye=2.5)
+    opening(1.6, 2.4, 1, "swing")
+    bronze, brass = mat("bronze", "#4a4238", 0.35, 0.6), mat("brass", "#dfc878", 0.24, 1)
+    stone, joint = mat("stone", "#d8d0c0", tex="microcement", tile=2.6, bump=0.08), mat("joint", "#8f877a", 0.9)
+    deck = mat("deck", "#b98b62", tex="oak-boards", tile=2.0, bump=0.2)
+    glass = pane("#f2f8fa", 0.07)
+    leaf = mat("leaf", "#4f8050", 0.55)
+    canvas, cushion = mat("canvas", "#efe6d2", 0.85), mat("cushion", "#9fb3a6", 0.9)
+    towel, stripe = mat("towel", "#f4f1e8", 0.95), mat("stripe", "#3f6f9a", 0.95)
+
+    # the paving on our side, a mat, lights let into the floor
+    flags(-20, 20, -6.0, 0.4, stone, joint, 1.0, 0.7)
+    box((0, -0.62, 0.004), (1.9, 0.9, 0.014), mat("mat", PLUM, 0.95, noise=300, bump=0.6), 0.003)
+    dot = mat("dot", "#ffffff", emit=("#ffdfa8", 10))
+    for q in (-1, 1):
+        for y in (-1.3, -2.6, -3.9):
+            lathe([(0, 0.004), (0.05, 0.004)], (q * 1.35, y, 0), dot, 24)
+            glow((q * 1.35, y, 0.05), (q * 1.35, y, 2), 0.1, 3, "#ffdca8")
+
+    # the hut: bronze posts, glass walls, a thin roof with light under it
+    half, high = 2.05, 2.86
+    for q in (-1, 1):
+        box((q * 0.86, 0, high / 2), (0.12, 0.16, high), bronze, 0.008)
+        box((q * half, 0, high / 2), (0.12, 0.16, high), bronze, 0.008)
+        a, b = sorted((q * 0.92, q * (half - 0.06)))
+        sheet(a, b, 0.06, high, 0.01, glass)
+        box((q * (half + 0.86) / 2, 0.004, 0.05), (half - 0.98, 0.12, 0.1), bronze, 0.006)
+        box((q * half, 1.1, high - 0.05), (0.1, 2.2, 0.1), bronze, 0.006)
+        box((q * half, 2.2, high / 2), (0.12, 0.12, high), bronze, 0.008)
+    box((0, 0.004, 2.46), (1.6, 0.13, 0.11), bronze, 0.008)
+    sheet(-0.8, 0.8, 2.52, high, 0.01, glass)
+    box((0, 0.75, high + 0.09), (2 * half + 1.0, 3.9, 0.18), bronze, 0.03)
+    box((0, -1.21, high + 0.09), (2 * half + 0.96, 0.02, 0.04), brass, 0)
+    box((0, 0.75, high - 0.008), (2 * half + 0.8, 3.7, 0.016), mat("soffit", CREAM, 0.6, emit=("#ffd48e", 0.75)), 0)
+    for x in (-1.5, 0, 1.5):
+        for y in (-0.7, 0.9):
+            lathe([(0, 0), (0.055, 0)], (x, y, high - 0.02), dot, 24)
+    glow((0, 0.6, high - 0.05), (0, 0.6, 0), 3.4, 130, "#ffd8a0", 2.4)
+
+    # the door, one leaf of glass in bronze, a brass bar to pull it by
+    width, height = 1.6, 2.4
+    for q in (-1, 1):
+        box((q * (width / 2 - 0.037), 0.02, height / 2), (0.07, 0.05, height - 0.008), bronze, 0.006)
+    for z, tall in ((0.09, 0.17), (height - 0.04, 0.072)):
+        box((0, 0.024, z), (width - 0.14, 0.045, tall), bronze, 0.006)
+    sheet(-width / 2 + 0.07, width / 2 - 0.07, 0.17, height - 0.076, 0.02, glass)
+    rod([(0.68, 0.0, 0.7), (0.68, -0.09, 0.74), (0.68, -0.09, 1.72), (0.68, 0.0, 1.76)], 0.02, brass)
+
+    # the name in thin neon, standing on the hut's roof
+    warm = mat("warm neon", "#fff1cf", 0.4, emit=("#ffd27a", 5))
+    lilac = mat("lilac neon", "#efe2ff", 0.4, emit=("#b98cff", 5))
+    for words, z, fill, m, most, fat in (("THE OVERNIGHT", 4.76, 2.98, lilac, 1.0, 0.007), ("ROOF", 3.84, 2.55, warm, 1.35, 0.013)):
+        o = lettering(words, (0, -0.95, z), fill, m, None, "thin", 0.012, most)
+        o.data.offset, o.data.space_character = fat, 1.02
+    for z in (3.36, 4.42, 5.08):
+        rod([(-1.75, -0.86, z), (1.75, -0.86, z)], 0.012, bronze)
+    for x in (-1.75, -0.58, 0.58, 1.75):
+        rod([(x, -0.86, high + 0.1), (x, -0.86, 5.08)], 0.012, bronze)
+    glow((0, -1.4, 4.3), (0, 0, 3.0), 2.4, 14, "#ffd79a", 0.6)
+
+    # on either side, planting in bronze troughs under a glass rail
+    for q in (-1, 1):
+        box((q * 4.75, 0.02, 0.28), (5.1, 0.6, 0.56), bronze, 0.02)
+        leaves((q * 4.75, 0.02, 0.5), (5.0, 0.54, 0.42), leaf, seed=3 + q)
+        sheet(*sorted((q * 2.2, q * 7.4)), 0.56, 1.32, 0.32, glass)
+        box((q * 4.8, 0.32, 1.33), (5.2, 0.05, 0.04), brass, 0.006)
+        prop("kit-luxe-palm-bamboo-planter", (q * 2.72, -0.72, 0), 30 * q, 1.7)
+        for x in (3.4, 5.9):
+            glow((q * x, -0.5, 0.2), (q * x, 0.1, 1.2), 0.4, 10, "#ffd79a")
+
+    # the deck and the pool, lit from under its water
+    box((0, 8.6, -0.06), (30, 16.4, 0.1), deck, 0)
+    rim = mat("rim", "#e4dccb", 0.5)
+    x0, x1, y0, y1 = -5.6, 5.6, 4.2, 10.6
+    for at, size in (((0, y0, 0.12), (x1 - x0 + 0.5, 0.5, 0.26)), ((0, y1, 0.12), (x1 - x0 + 0.5, 0.5, 0.26)),
+                     ((x0, 7.4, 0.12), (0.5, 6.9, 0.26)), ((x1, 7.4, 0.12), (0.5, 6.9, 0.26))):
+        box(at, size, rim, 0.03)
+    water = mat("water", "#2f9fb3", 0.05, coat=1, noise=2.2, bump=0.5, emit=("#1fb7cf", 0.9))
+    box((0, 7.4, 0.1), (x1 - x0 - 0.4, 6.0, 0.16), water, 0)
+    for k in range(7):
+        box((-4.5 + k * 1.5, 5.4 + (k * 1.9) % 4.2, 0.184), (0.9, 0.06, 0.004), mat("ripple", "#c9f4f6", 0.3, emit=("#a8f0f4", 1.2)), 0)
+    for x in (-3.5, 0, 3.5):
+        glow((x, 7.4, 0.25), (x, 7.4, 4), 2.6, 40, "#4fd8e6")
+    person("gymbro", "wave", (-0.5, 6.0, -0.45), 14)
+    person("student", "idle", (0.75, 7.6, -0.5), -25)
+    person("influencer", "idle", (-2.6, 7.6, -0.5), 30)
+    for x, turn in ((-4.3, 8), (-3.1, 8), (3.0, -8), (4.2, -8)):
+        lounger(x, 2.7, bronze, cushion, towel, stripe, turn)
+    parasol(-3.7, 3.2, 2.35, canvas, bronze)
+    parasol(3.6, 3.2, 2.35, canvas, bronze)
+    person("billpayer", "idle", (1.86, 3.1), -25)
+
+    # the bar under its pergola at the far side, bulbs strung out to it
+    prop("kit-luxe-pergola-timber", (-3.4, 12.4, 0), 0, scale=1.05)
+    for x in (2.2, 4.8):
+        prop("ph-outdoor-table-chair-set-01", (x, 12.4, 0), 25 * x, 0.95)
+    for x in (-3.4,):
+        box((x, 12.2, 0.52), (2.5, 0.55, 1.04), deck, 0.02)
+        box((x, 12.15, 1.06), (2.7, 0.7, 0.06), rim, 0.01)
+        glow((x, 12.0, 2.6), (x, 12.2, 0.4), 1.8, 130, "#ffc27a")
+        for k in range(3):
+            lathe([(0, 0.7), (0.17, 0.7), (0.17, 0.75), (0, 0.76)], (x - 0.8 + k * 0.8, 11.5, 0), mat("stool", "#a63f35", 0.7), 24)
+            lathe([(0.02, 0), (0.02, 0.7)], (x - 0.8 + k * 0.8, 11.5, 0), bronze, 8)
+    person("server", "idle", (-2.9, 12.9, 0.3), 0)
+    bulbs([(-6.8, 3.0, 3.2), (-2.2, 6.5, 3.7), (2.4, 6.5, 3.7), (6.8, 3.0, 3.2)], 0.35, 0.36)
+    bulbs([(-6.8, 10.8, 3.5), (0, 11.4, 3.9), (6.8, 10.8, 3.5)], 0.35, 0.4)
+    for x, y in ((-6.6, 4.0), (6.6, 4.0), (-1.0, 13.6), (0.6, 13.8)):
+        prop("kit-luxe-palm-potted", (x, y, 0), x * 40, 2.3)
+    box((0, 15.2, 0.5), (30, 0.1, 1.0), rim, 0.01)
+
+    # the city, lower than here for the most part, with its lights on
+    panes = (mat("far lit", "#ffd9a0", 0.6, emit=("#ffc878", 1.6)), mat("far dark", "#232b52", 0.25, coat=1))
+    walls = [mat(f"block {k}", c, 0.95) for k, c in enumerate(("#3a4272", "#4a4378", "#313a66"))]
+    pick = random.Random(12)
+    for k in range(15):
+        x = -56 + k * 8
+        if abs(x) > 9:
+            lit_block(x, 62 + (k * 7) % 13, 7.2, pick.choice((3, 4, 5, 6, 7)), walls[k % 3], panes, walls[(k + 1) % 3], 2.6, 1.6, 8, 120 + k, 0.4)
+    # the streets between them, a dark band with a far row of lights behind it
+    box((0, 57, -12), (240, 1, 30), mat("streets", "#232a55", 0.95), 0)
+    for tone, power in (("#ffd59a", 5), ("#ffb870", 4), ("#bcd4ff", 3)):
+        spots = [(pick.uniform(-60, 60), 56.4, pick.uniform(-6, 2.6)) for _ in range(110)]
+        studs(spots, 0.13, mat("street light", tone, 0.5, emit=(tone, power)))
+    lit_block(0, 100, 60, 2, walls[2], panes, walls[0], 2.4, 1.5, 6, 141, 0.4)
+    glow((0, 3.4, 5.0), (0, 3.6, 0), 9, 330, "#ffdcb0", 2.0)
+    for q in (-1, 1):
+        glow((q * 3.65, 3.2, 1.2), (q * 3.65, 3.2, 2.4), 0.5, 18, "#ffd8a0")
+    heaven("#16245e", "#8f68ac", 0.7, 0.0, 0.5, "#5a4f94", 0.25)
+    sheen(((-4, 1.0), (2.6, 0.5), (6, 1.2)), "#a9b6ff", 0.2)
+    glow((0, -6, 6), (0, 0, 1.6), 10, 180, "#aab4f0", 4)
+
+
+def room_904():
+    """Room 904: the hotel's corridor as it is, a step further back: teal panels, a deep carpet, 904 in brass."""
+    look(8.4, -1.1)
+    opening(1.08, 2.2, 1, "swing")
+    brass = mat("brass", "#dfc878", 0.24, 1)
+    plaster, trim = mat("plaster", "#e6d9c2", 0.9, noise=30, bump=0.05), mat("trim", "#f1ebdf", 0.5, coat=0.2)
+    teal, deep = mat("teal", "#2f4f58", 0.5, coat=0.2), mat("deep teal", "#284550", 0.5, coat=0.2)
+    wood, groove = mat("mahogany", "#74402a", 0.32, coat=0.6, noise=3, bump=0.02), mat("groove", "#583020", 0.4, coat=0.4)
+    red, gold = mat("carpet", "#5f1c24", 0.95, sheen=0.15, noise=500, bump=0.3), mat("border", "#c9a96e", 0.85)
+    boards = mat("boards", "#6b3f22", tex="oak-boards", tile=1.6, bump=0.1)
+    high, near = 3.05, -8.0
+
+    box((0, near / 2, -0.05), (16, -near, 0.1), boards, 0)
+    box((0, -2.75, 0.004), (16, 4.7, 0.012), red, 0)
+    for y in (-0.56, -0.7, -4.8):
+        box((0, y, 0.0065), (16, 0.035, 0.012), gold, 0)
+    for row in range(6):
+        for k in range(-14, 15):
+            at = (k * 0.6 + (0.3 if row % 2 else 0), -1.1 - row * 0.62, 0.0085)
+            box(at, (0.09, 0.09, 0.004), gold, 0, (0, 0, math.pi / 4))
+    box((0, near / 2, high + 0.05), (16, -near, 0.1), mat("ceiling", "#efe6d4", 0.9), 0)
+    for y, size in ((-0.07, 0.14), (-0.2, 0.07)):
+        box((0, y, high - size / 2), (16, 0.14, size), trim, 0.02)
+    for y in (-1.15, -2.5, -3.9, -5.3):
+        box((0, y, high - 0.06), (16, 0.2, 0.12), trim, 0.02)
+    for x in (-3.3, -1.65, 1.65, 3.3):
+        box((x, near / 2, high - 0.055), (0.2, -near, 0.11), trim, 0.02)
+    glow((0, -2.2, 0.6), (0, -2.2, high), 6.0, 120, "#ffe6c4", 3.0)
+    lampish = mat("cove", "#fff3dc", 0.5, emit=("#ffdca4", 3))
+    box((0, -0.36, high - 0.006), (16, 0.05, 0.012), lampish, 0)
+    glow((0, -0.4, high - 0.03), (0, -0.1, 0), 8.0, 90, "#ffdcae", 0.1)
+
+    # the wall: panels to the rail, plaster over it, a door every so often
+    doors = (-3.3, 0.0, 3.3)
+    edges = [-8.0]
+    for x in doors:
+        edges += [x - 0.54, x + 0.54]
+    edges.append(8.0)
+    for a, b in zip(edges[::2], edges[1::2]):
+        c, w = (a + b) / 2, b - a
+        box((c, 0.1, high / 2), (w, 0.2, high), plaster, 0)
+        box((c, 0.0, 0.6), (w, 0.03, 1.2), teal, 0)
+        box((c, -0.02, 1.22), (w, 0.07, 0.08), trim, 0.012)
+        box((c, -0.02, 0.09), (w, 0.05, 0.18), trim, 0.012)
+        n = max(1, round(w / 1.1))
+        for k in range(n):
+            x, each = a + w / n * (k + 0.5), w / n
+            box((x, -0.012, 0.7), (each - 0.34, 0.03, 0.78), deep, 0.014)
+            box((x, -0.018, 0.7), (each - 0.42, 0.03, 0.7), teal, 0.012)
+    for x in doors:
+        box((x, 0.1, (2.2 + high) / 2), (1.08, 0.2, high - 2.2), plaster, 0)
+        for q in (-1, 1):
+            box((x + q * 0.62, -0.03, 1.16), (0.16, 0.12, 2.32), trim, 0.014)
+        box((x, -0.03, 2.28), (1.4, 0.13, 0.16), trim, 0.014)
+        box((x, -0.06, 2.4), (1.52, 0.18, 0.07), trim, 0.014)
+        # the leaf: two raised panels, a reader, a lever, a lit line under it
+        box((x, 0.02, 1.106), (1.072, 0.05, 2.18), wood, 0.004)
+        for z, tall in ((1.52, 1.06), (0.5, 0.62)):
+            box((x, -0.008, z), (0.78, 0.02, tall), groove, 0.008)
+            box((x, -0.014, z), (0.68, 0.03, tall - 0.1), wood, 0.014)
+        box((x + 0.45, -0.02, 1.18), (0.075, 0.035, 0.17), mat("reader", "#17181b", 0.3, coat=0.5), 0.01)
+        box((x + 0.45, -0.04, 1.235), (0.026, 0.004, 0.01), mat("green", "#b6ffd0", 0.4, emit=("#48f090", 6)), 0)
+        rod([(x + 0.45, -0.005, 1.02), (x + 0.45, -0.065, 1.02), (x + 0.33, -0.065, 1.02)], 0.013, brass)
+    box((0, 0.03, 0.008), (1.07, 0.05, 0.014), mat("under", "#ffe9c4", 0.5, emit=("#ffc56e", 7)), 0)
+    glow((0, -0.06, 0.03), (0, -0.8, 0.0), 0.9, 5, "#ffc56e", 0.03)
+
+    # the number, brass, as large as the door allows
+    number = mat("number", "#f0cf7c", 0.3, 0.5, emit=("#e8b44e", 0.55))
+    lettering("904", (0, -0.052, 1.7), 0.62, number, None, "didone", 0.018)
+    glow((0, -0.75, 2.75), (0, 0, 1.4), 0.9, 75, "#ffc676", 0.2)
+
+    # globes on brass arms, a picture each side, a console with a lamp, a palm, supper's tray
+    globe = mat("globe", "#fff3dc", 0.4, emit=("#ffe2b0", 6))
+    for x in (-4.15, -2.45, -0.98, 0.98, 2.45, 4.15):
+        box((x, -0.01, 1.95), (0.07, 0.03, 0.26), brass, 0.012)
+        rod([(x, -0.02, 1.95), (x, -0.13, 1.95)], 0.011, brass)
+        ball((x, -0.16, 2.03), 0.095, globe)
+        glow((x, -0.42, 2.03), (x, 0, 1.9), 0.3, 13, "#ffd9a0")
+    prop("kit-living-print-arches", (-1.71, -0.03, 1.5), 0, scale=0.95)
+    prop("kit-living-print-blocks", (1.71, -0.03, 1.45), 0, scale=0.9)
+    prop("kit-luxe-plant-bird-of-paradise", (-1.12, -0.42, 0), 20, 1.3)
+    box((1.75, -0.24, 0.8), (1.05, 0.34, 0.04), mat("console", "#5a3218", 0.35, coat=0.5), 0.01)
+    for q in (-1, 1):
+        for d in (-0.13, 0.13):
+            box((1.75 + q * 0.48, -0.24 + d, 0.4), (0.035, 0.035, 0.78), brass, 0.005)
+    prop("kit-luxe-bankers-lamp", (1.5, -0.24, 0.82), 0, 0.42)
+    prop("ph-ceramic-vase-01", (2.05, -0.24, 0.82), 0, 0.28)
+    steel = mat("steel", "#c9ced2", 0.18, 1)
+    lathe([(0, 0.012), (0.25, 0.012), (0.28, 0.03), (0.27, 0.03), (0.245, 0.018)], (0.78, -0.62, 0.01), steel, 48)
+    lathe([(0.17, 0.02), (0.165, 0.08), (0.13, 0.145), (0.06, 0.18), (0, 0.187)], (0.82, -0.6, 0.01), steel, 48)
+    ball((0.82, -0.6, 0.215), 0.02, brass)
+    person("caretaker", "walk", (-2.9, -1.3), 75)
+    glow((0, -4.0, 2.9), (0, -0.5, 0.6), 5, 170, "#fff0dc", 1.0)
+    indoors(high + 0.3)
     night(0.2)

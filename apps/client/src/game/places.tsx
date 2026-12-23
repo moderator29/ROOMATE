@@ -5,7 +5,7 @@
  * Overnight and the shops outright, so a player waited for the whole city's
  * code before they could stand in their own kitchen. Each group is one
  * download now, and the street, the one place everybody goes, is fetched in
- * quiet moments once the player is in (`warmStreet`).
+ * the moments he stands still once he is in (`warmStreet`).
  *
  * Every one of these is drawn inside a `Suspense` of its own at the call
  * site, so a place on its way never takes down what is already on screen.
@@ -15,7 +15,8 @@ import type * as StreetModule from '../world/StreetScene.tsx';
 import type * as AirportModule from './airportPlace.ts';
 import type * as OvernightModule from './overnightPlace.ts';
 import type * as FernCloseModule from '../world/homes/FernClosePlace.tsx';
-import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
+import { loadChunk } from '../platform/loadChunk.ts';
+import { whenStill } from './whenStill.ts';
 import { fetched } from '../world/place/placeCode.ts';
 import { MARKET_ROW_STEPS } from '../world/marketRowSolid.ts';
 
@@ -27,9 +28,6 @@ const overnight = (): Promise<typeof OvernightModule> =>
 
 const fernClose = (): Promise<typeof FernCloseModule> =>
   loadChunk(() => import('../world/homes/FernClosePlace.tsx'));
-
-/** The longest one quiet moment is waited for, in milliseconds. */
-const STEP_WAIT_MS = 3_000;
 
 /**
  * The street's code in the parts that take longest to start, each one started
@@ -45,8 +43,8 @@ const STREET_PARTS: readonly (() => Promise<unknown>)[] = [
 
 /**
  * Gets the street ready ahead of the front door: what stands on it is
- * worked out one piece to a quiet moment, then its code is fetched a part at
- * a time. All at once it was a stall in the middle of the player's first
+ * worked out one piece at a time while he stands still, then its code is
+ * fetched a part at a time. All at once it was a stall in the middle of the player's first
  * walk. A failure is met at the door, and so is a player who gets there first.
  */
 export function warmStreet(): () => void {
@@ -56,14 +54,14 @@ export function warmStreet(): () => void {
   const next = (at: number): void => {
     const step = steps[at];
     if (gone || step === undefined) return;
-    cancel = whenIdle(() => {
+    cancel = whenStill(() => {
       Promise.resolve(step()).then(
         () => {
           next(at + 1);
         },
         () => undefined,
       );
-    }, STEP_WAIT_MS);
+    });
   };
   next(0);
   return () => {

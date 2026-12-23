@@ -11,7 +11,7 @@ import { Quaternion, Vector3, type Object3D } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CHARACTERS, FLAT_3B, HEAD_AHEAD, type CharacterClip } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
-import { bodyReady } from './bodyReady.ts';
+import { wearerReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
 import { LOOK_HEIGHT_M, type Motion } from './motion.ts';
 import { played, standIn } from './wholeRig.testkit.ts';
@@ -80,7 +80,7 @@ describe('nobody told him where to look', () => {
     const file = loaded.get(model);
     if (file === undefined) throw new Error('no model');
     const scene = clone(file.scene);
-    await bodyReady(scene);
+    await wearerReady(scene, { characterId: id, animations: file.animations, young: false });
     files.set(model, { ...file, scene });
     const bone = (root: Object3D, name: string): Object3D => {
       const found = root.getObjectByName(name);

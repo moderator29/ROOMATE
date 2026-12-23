@@ -123,7 +123,7 @@ import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
-import { bodyReady } from './bodyReady.ts';
+import { wearerReady } from './bodyReady.ts';
 import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
@@ -265,7 +265,7 @@ function GlbRig({
   const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
   /* His skin is got ready between frames, not on the one he comes in on. */
-  use(bodyReady(gltf.scene, { characterId, animations: gltf.animations, young }));
+  use(wearerReady(gltf.scene, { characterId, animations: gltf.animations, young }));
   const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).

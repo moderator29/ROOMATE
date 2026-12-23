@@ -24,15 +24,17 @@ export interface Band {
  * `data-top-strip`; `"items"` means each child is its own block.
  */
 export function topBands(): readonly Band[] {
-  const bands: Band[] = [];
-  for (const strip of document.querySelectorAll<HTMLElement>('[data-top-strip]')) {
-    const blocks = strip.dataset['topStrip'] === 'items' ? [...strip.children] : [strip];
-    for (const block of blocks) {
-      const box = block.getBoundingClientRect();
-      if (box.height > 0) bands.push({ left: box.left, right: box.right, bottom: box.bottom });
-    }
-  }
-  return bands;
+  return topBlocks()
+    .map((block) => block.getBoundingClientRect())
+    .filter((box) => box.height > 0)
+    .map(({ left, right, bottom }) => ({ left, right, bottom }));
+}
+
+/** The bars themselves, each a block of its own. */
+export function topBlocks(): readonly Element[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-top-strip]')].flatMap((strip) =>
+    strip.dataset['topStrip'] === 'items' ? [...strip.children] : [strip],
+  );
 }
 
 /**

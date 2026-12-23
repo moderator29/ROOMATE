@@ -48,6 +48,8 @@ const PLACES: Readonly<Record<string, string | null>> = {
   row: ROW,
   shop: `${ROW}/block-d/green-crate`,
   beach: 'beach',
+  lobby: `${ROW}/block-j/the-overnight/f0`,
+  airport: 'mainland/riverside/airport-edge/terminal-block/riverside-international',
 };
 
 /** Counts at the WebGL calls themselves, a frame at a time. */

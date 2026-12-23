@@ -382,7 +382,7 @@ export const REST = {
      */
     recline: {
       softLeast: 20,
-      softMost: 50,
+      softMost: 60,
       hardMost: 14,
       /** How far his back presses into upholstery before it holds him. */
       pressM: 0.03,

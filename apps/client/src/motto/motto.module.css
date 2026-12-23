@@ -102,25 +102,6 @@
   }
 }
 
-/* --- a calm line on a loading card ---------------------------------------- */
-
-.calmLine {
-  display: block;
-  animation: calmSwap calc(var(--motion-smooth) * 1.6) var(--ease-smooth) both;
-}
-
-@keyframes calmSwap {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* --- the sign-off ----------------------------------------------------------- */
 
 .signOff {

@@ -12,7 +12,7 @@
  */
 
 import { useEffect } from 'react';
-import { Eye, EyeOff } from '../ui/icons/index.ts';
+import { Maximize, Minimize } from '../ui/icons/index.ts';
 import { matchesControl, t } from '@roomate/content';
 import { IconButton } from '../kit/index.ts';
 import { useHudHidden } from './hudHidden.ts';
@@ -55,7 +55,7 @@ export function HideHudKey(): React.JSX.Element {
 
   return (
     <IconButton
-      icon={hidden ? Eye : EyeOff}
+      icon={hidden ? Minimize : Maximize}
       size="s"
       label={hidden ? t('hud.show') : t('hud.hide')}
       pressed={hidden}

@@ -9,18 +9,15 @@
  * building the place.
  */
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   THRESHOLD_PICTURE,
   THRESHOLDS,
   t,
   thresholdPicture,
   type ThresholdScene,
-  THRESHOLD_VISITOR,
   type ThresholdId,
-  visitorPicture,
 } from '@roomate/content';
-import { visitorToday } from './fetchPictures.ts';
 import { cx, vars } from '../ui/index.ts';
 import styles from './threshold.module.css';
 
@@ -54,26 +51,6 @@ function Picture({ door }: { readonly door: ThresholdId }): React.JSX.Element {
         decoding="async"
       />
     </picture>
-  );
-}
-
-/** Whatever has turned up on the floor today, laid over its own patch of the picture. */
-function Visitor({ door }: { readonly door: ThresholdId }): React.JSX.Element | null {
-  const [visitor] = useState(() => visitorToday(door));
-  if (visitor === null) return null;
-  const { x, y, width, height } = THRESHOLD_VISITOR;
-  return (
-    <img
-      className={styles.visitor}
-      src={visitorPicture(door, visitor)}
-      style={{ left: percent(x), top: percent(y), width: percent(width), height: percent(height) }}
-      alt=""
-      draggable={false}
-      /* The picture under it is whole without it. */
-      onError={(event) => {
-        event.currentTarget.hidden = true;
-      }}
-    />
   );
 }
 
@@ -157,7 +134,6 @@ export function Threshold({
       >
         <span className={styles.wall} style={open ? { clipPath: hole } : undefined}>
           <Picture door={door} />
-          <Visitor door={door} />
         </span>
         {!open ? null : leaves === 1 ? (
           <Leaf door={door} {...opening} hinge="left" slides={slides} />

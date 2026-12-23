@@ -19,6 +19,7 @@ import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import {
+  Box3,
   BufferAttribute,
   BufferGeometry,
   Matrix4,
@@ -33,6 +34,7 @@ import { WORN_MODELS, meshPart, type CharacterId } from '@roomate/content';
 import { carry, fitted, openEdges, capsOf, withoutCaps, type FitSkeleton } from './liftedFit.ts';
 import { hemLegs } from './liftedHem.ts';
 import { tuck, type Tucked } from './liftedTuck.ts';
+import { drawIn, slimmedTo } from './slimBody.ts';
 import { mendSkin } from './tailWeights.ts';
 
 function isSkinned(object: Object3D): object is SkinnedMesh {
@@ -221,6 +223,10 @@ function fit(
   const renumber = from.joints.map((name) => Math.max(0, to.joints.indexOf(name)));
   const joints = new Uint16Array(skinIndex.length);
   for (let i = 0; i < skinIndex.length; i += 1) joints[i] = renumber[skinIndex[i] ?? 0] ?? 0;
+  /* Cut for the cast as they were modelled, it is taken in with him, about the same bones. */
+  whole.computeBoundingBox();
+  const { min, max } = whole.boundingBox ?? new Box3();
+  drawIn({ position, skinIndex: joints, skinWeight, ...to }, max.y - min.y, slimmedTo(whole));
 
   const bare = {
     position: plain(whole.getAttribute('position')),

@@ -42,12 +42,6 @@
   user-select: none;
 }
 
-/* Its edges are feathered in the file, so the patch has no outline. */
-.visitor {
-  position: absolute;
-  user-select: none;
-}
-
 /* Held upright, the file is only the middle of the picture. `THRESHOLD_PICTURE`. */
 @media (max-aspect-ratio: 75/100) {
   .picture {

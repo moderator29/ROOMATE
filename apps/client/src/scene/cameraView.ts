@@ -89,6 +89,12 @@ export function openViewAt(
  */
 export const playerBody = { x: 0, y: 0, z: 0, speed: 0, stamp: 0 };
 
+/**
+ * How high his head joint is drawn, in world metres, seated and lying too:
+ * what his eyes look from (`camera/eyeLens.ts`). Written after every pose.
+ */
+export const playerHead = { y: 0 };
+
 /** Where the room's lens stands, in world metres, written by the rig every frame. `live` once it has. */
 export const lensStands = { x: 0, y: 0, z: 0, live: false };
 

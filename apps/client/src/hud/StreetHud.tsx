@@ -12,6 +12,7 @@
 import { useRef } from 'react';
 import { ClockPill } from './ClockPill.tsx';
 import { CoinPill } from './CoinPill.tsx';
+import { EyesKey } from './EyesKey.tsx';
 import { HideHudKey } from './HideHudKey.tsx';
 import { HudSlot } from './HudSlot.tsx';
 import { useHudHidden } from './hudHidden.ts';
@@ -80,6 +81,9 @@ export function StreetHud(): React.JSX.Element {
         {hidden ? null : <HudSlot id="nosy" />}
         <HideHudKey />
       </div>
+
+      {/* At the wheel the car has the lens. */}
+      {hidden || atWheel ? null : <EyesKey />}
 
       <Phone />
     </div>

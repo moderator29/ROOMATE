@@ -339,6 +339,20 @@
   gap: var(--s-2);
 }
 
+/* The eye key: over the column of keys under the right thumb, and clear of what opens from the top. */
+.eyes {
+  position: absolute;
+  right: calc(var(--safe-right) + var(--s-6));
+  bottom: calc(var(--safe-bottom) + 172px);
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .eyes {
+    right: calc(var(--safe-right) + var(--s-3));
+    bottom: calc(var(--safe-bottom) + 72px);
+  }
+}
+
 .chip {
   display: flex;
   align-items: center;

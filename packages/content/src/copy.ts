@@ -934,6 +934,8 @@ export const SHELL_COPY = {
   'hud.coins.open': 'Your {coins} coins. Open the Wallet',
   'hud.devices.open': 'Fan and AC controls',
   'hud.devices.close': 'Put the controls away',
+  'hud.eyes.in': 'See through his eyes',
+  'hud.eyes.out': 'See my raccoon',
   'hud.hide': 'Hide buttons',
   'hud.show': 'Show buttons',
   'hud.emote': 'Emote',

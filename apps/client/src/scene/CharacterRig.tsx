@@ -128,6 +128,8 @@ import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
 import { applyFade, ownMaterials, playCameraLive, solidity } from './nearFade.ts';
+import { insideHisEyes } from './camera/eyeLens.ts';
+import { playerHead } from './cameraView.ts';
 import { useClipActions } from './clipActions.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
@@ -520,7 +522,7 @@ function GlbRig({
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
     const playCamera = playCameraLive();
-    const wantedSolid = solidity(playCamera, fromCamera);
+    const wantedSolid = player && insideHisEyes() ? 0 : solidity(playCamera, fromCamera);
     solid.current = wantedSolid;
     applyFade(fading.current, solid.current);
     light.current?.wear(scene, place);
@@ -1019,6 +1021,7 @@ function GlbRig({
     sit?.current.land?.();
 
     if (spine) {
+      if (player) playerHead.y = worldY(spine.head);
       perfStats.bodyTiltDeg = tiltOf(spine.hips, spine.head);
       /*
        * The read-out says what he is doing, not which clip: at rest is `idle`

@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { BUILD_SCALE, CITIZEN_ROLES, CROWD_KINDS, CROWD_LOOKS, WORKWEAR } from '@roomate/content';
+import { CITIZEN_ROLES, CROWD_KINDS, CROWD_LOOKS, PERSON_SCALE, WORKWEAR } from '@roomate/content';
 import { hairColour, makeCitizens, workwearFor } from './citizens.js';
 import type { CrowdGround } from './ground.js';
 
@@ -65,7 +65,7 @@ describe('a citizen look', () => {
        * what leaves the build roll on its own, which is what this is about:
        * a kind must vary within the band rather than sit at one height.
        */
-      const build = average / kind.heightScale / BUILD_SCALE;
+      const build = average / kind.heightScale / PERSON_SCALE;
       expect(build).toBeGreaterThan(CROWD_LOOKS.height.min * 0.95);
       expect(build).toBeLessThan(CROWD_LOOKS.height.max * 1.05);
     }

@@ -27,7 +27,7 @@ const VALUES: Readonly<Record<string, string>> = {
   '--rm-dur-enter-tall': '360ms',
   '--rm-dur-exit-tall': '240ms',
   '--rm-dur-scene': '520ms',
-  '--rm-dur-reveal': '760ms',
+  '--rm-dur-reveal': '460ms',
   '--rm-ease-out': 'cubic-bezier(0.16, 1, 0.3, 1)',
   '--rm-ease-in': 'cubic-bezier(0.55, 0, 0.75, 0.2)',
   '--rm-surface-over': 'color-mix(in srgb, var(--rm-ink-900) 74%, transparent)',

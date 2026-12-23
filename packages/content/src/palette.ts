@@ -195,7 +195,8 @@ export const WALL_TRIM = {
 export const MOVEMENT = {
   sneakSpeed: 1.0,
   walkSpeed: 2.2,
-  runSpeed: 3.6,
+  /* 3.6 until 23 December: on legs this much shorter it was a patter, not a run. */
+  runSpeed: 3.25,
   /** Collision circle radius in metres. */
   radius: 0.3,
   acceleration: 18,

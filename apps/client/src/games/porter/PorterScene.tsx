@@ -168,7 +168,7 @@ function happened(now: PorterFrame, event: PorterEvent): { x: number; y: number 
 }
 
 /** Just over their ears, where a bubble's tail points. */
-const KEEPER_HEAD = { x: 1.62, y: 1.36, z: -0.78 } as const;
+const KEEPER_HEAD = { x: 1.62, y: 1.14, z: -0.78 } as const;
 const FLATMATE_HEAD = { y: VAN.bed + 1.3, z: VAN.back - 0.55 } as const;
 
 const target = new Vector3();

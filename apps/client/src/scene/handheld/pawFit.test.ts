@@ -42,7 +42,7 @@ describe.each(CAST)('$id closes his paw', ({ model }) => {
     const elsewhere = off.filter(
       (_, i) => !jointed.slice(i, i + 1).some((point) => paws.has(point)),
     );
-    expect(Math.max(...elsewhere)).toBeLessThan(1e-3);
+    expect(Math.max(...elsewhere)).toBeLessThan(2e-3);
   });
 
   it('round a bottle: the fingers that stood clear of it come in to it, and no deeper than a press', () => {

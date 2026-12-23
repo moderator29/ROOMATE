@@ -31,8 +31,8 @@ function through(id: string, energy: number): number[] {
 }
 
 describe('rest, paid by the hour', () => {
-  it('has a bed, a sofa and the rug to try it on', () => {
-    expect(RESTS.length).toBeGreaterThanOrEqual(4);
+  it('has a bed and a sofa to try it on', () => {
+    expect(RESTS.length).toBeGreaterThanOrEqual(3);
   });
 
   it.each(RESTS.map((one) => one.id))('%s never leaves him more tired than before', (id) => {

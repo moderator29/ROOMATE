@@ -13,7 +13,7 @@
  * number, so the client's prediction and the server's answer agree.
  */
 
-import { REST, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
+import { REST, SEATING, type AnimHint, type RestAnchor, type RestPose } from '@roomate/content';
 import { kindRestAnchors } from './points.js';
 import { seatAt, toEdge, type SeatMeasure } from './seatMeasure.js';
 
@@ -23,6 +23,8 @@ import { seatAt, toEdge, type SeatMeasure } from './seatMeasure.js';
  * lying work wherever the player is, not only at home.
  */
 export interface RestObject {
+  /** Which piece it is, so whoever draws the sitter can ask whether it is there yet. */
+  readonly id?: string | undefined;
   readonly kind: string;
   readonly x: number;
   readonly z: number;
@@ -57,15 +59,16 @@ export function restPoseFor(anim: AnimHint): RestPose | undefined {
  * Authored anchors win. Without them a chair and a stool get one derived
  * from the footprint — the middle of the seat, at a share of the object's
  * own height, facing the way the object is turned, which is the way its
- * back is drawn away from. Anything else offers nowhere to sit, and the
- * caller falls back to the standing point it always used.
+ * back is drawn away from. Anything else offers nowhere to sit, and what is
+ * done there sitting is done in a seat nearby (`seating.ts`).
  */
 export function restAnchorsFor(object: RestObject, pose: RestPose): readonly RestAnchor[] {
   const authored = object.restAt?.filter((anchor) => anchor.pose === pose) ?? [];
   if (authored.length > 0) return authored;
+  if (object.kind !== 'chair' && object.kind !== 'stool') {
+    return SEATING.fromKind[pose].includes(object.kind) ? kindAnchors(object, pose) : [];
+  }
   if (pose !== 'sit') return [];
-  if (object.kind === 'toilet') return kindAnchors(object);
-  if (object.kind !== 'chair' && object.kind !== 'stool') return [];
   /*
    * A chair's seat is a slab at a fixed height and its height is the top of
    * its back; a stool's height is its seat. One share of the object's own
@@ -86,16 +89,28 @@ export function restAnchorsFor(object: RestObject, pose: RestPose): readonly Res
 }
 
 /**
- * The seat its kind has in the one table of places to sit (`KIND_POINTS`),
+ * The place its kind has in the one table of places to sit (`KIND_POINTS`),
  * for a piece no home writes anchors on: a toilet is sat on in the same
- * place wherever it stands. Until 22 December no toilet had one, and he sat
- * down on nothing beside it.
+ * place wherever it stands. A lie-down is offered only where a body fits, and
+ * on the cushion the piece's own seats are at.
  */
-function kindAnchors(object: RestObject): readonly RestAnchor[] {
-  const { kind, x, z, width, depth, height, rotation, elevation } = object;
+function kindAnchors(object: RestObject, pose: RestPose): readonly RestAnchor[] {
+  const { kind, x, z, width, depth, height, rotation, elevation, restAt } = object;
   if (width === undefined || depth === undefined) return [];
+  if (pose === 'lie' && Math.max(width, depth) < SEATING.lieFitsM) return [];
+  const { pillowShare } = SEATING;
+  const pillow = pillowShare[`${kind}/${object.look ?? ''}`] ?? pillowShare[kind] ?? 0;
   const piece = { id: kind, kind, x, z, width, depth, height, rotation };
-  return kindRestAnchors(elevation === undefined ? piece : { ...piece, elevation }, 'sit');
+  const cushion =
+    restAt?.find((anchor) => anchor.pose === 'sit')?.surfaceY ??
+    SEATING.cushionOfKit[object.kit ?? ''];
+  return kindRestAnchors(elevation === undefined ? piece : { ...piece, elevation }, pose).map(
+    (anchor) => ({
+      ...anchor,
+      surfaceY: cushion ?? anchor.surfaceY,
+      ...(pose === 'lie' ? { pillowM: height * pillow } : {}),
+    }),
+  );
 }
 
 /**
@@ -141,6 +156,8 @@ export interface RestFrame {
   /** Radians, 0 is +Z, as the mover reports facing. */
   readonly facing: number;
   readonly pose: RestPose;
+  /** The piece he is on. The rig keeps him on his feet until it is drawn. */
+  readonly on?: string | undefined;
   /**
    * Lying, how wide the thing is across him: twice the way to its nearer
    * side, square to the way he lies. A bed's width; on a sofa, its depth and
@@ -222,7 +239,7 @@ export function restFrameFor(
 ): RestFrame | undefined {
   const anchor = restAnchorAt(object, anim, seat);
   if (anchor === undefined) return undefined;
-  const frame = restFrame(anchor);
+  const frame: RestFrame = { ...restFrame(anchor), on: object.id };
   if (frame.pose === 'sit') {
     const measure = seatAt(object, anchor);
     return {

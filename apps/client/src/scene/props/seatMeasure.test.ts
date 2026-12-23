@@ -16,6 +16,9 @@ import { seatGeometry, type SeatGeometry } from './seatGeometry.testkit.ts';
 
 const DEG = Math.PI / 180;
 const NEAR_M = 0.06;
+/** He may sink this far into a cushion, and be held this far over a dip in one, metres. */
+const UNDER_M = 0.06;
+const OVER_M = 0.05;
 const { cut } = REST.seat;
 
 /** Kinds with nothing behind the sitter. */
@@ -28,6 +31,7 @@ const BACKLESS = [
   'exam-bed',
   'lounger',
   'deck-steps',
+  'pouf',
 ];
 
 const SEATS = Object.entries(INTERIORS).flatMap(([place, { objects }]) =>
@@ -71,6 +75,14 @@ const TO_RECUT: readonly string[] = [
   'number-4/f0 sofa',
   'number-4/f1 chair',
   'number-4/f1 sofa',
+  'block-a/tern-house armchair',
+  'f3/flat-3b armchair',
+  'f3/flat-3b pouf',
+  'fairlight-square/the-long-night armchair',
+  'fern-close/number-9 armchair',
+  'fern-close/number-9 sofa',
+  'number-4/f1 armchair',
+  'tower-quay/keyhole-lettings office-chair',
 ];
 
 describe('the measure of a seat', () => {
@@ -80,6 +92,21 @@ describe('the measure of a seat', () => {
     ).map(({ place, object }) => `${place}/${object.id}`);
     expect([...new Set(unknown)]).toEqual([]);
   });
+
+  it('has something drawn under every seat there is, at its height', async () => {
+    const wrong: string[] = [];
+    for (const at of SEATS) {
+      const drawn = await seatGeometry(at.object);
+      /* Under his thighs: at the anchor itself a sofa has its back pillow, and a toilet its bowl. */
+      const tops = [0.4, 0.5, 0.6, 0.7].flatMap(
+        (share) => drawnAt(drawn, at, (at.measure.lipM ?? 0) * share) ?? [],
+      );
+      const off = tops.length === 0 ? null : Math.max(...tops) - at.anchor.surfaceY;
+      if (off === null || off > UNDER_M || off < -OVER_M)
+        wrong.push(`${at.place}/${at.object.id}: ${off?.toFixed(2) ?? 'nothing there'}`);
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+  }, 60_000);
 
   it('puts the backrest where it is drawn', async () => {
     const wrong: string[] = [];

@@ -306,7 +306,7 @@ export const FLAT_3B: ApartmentDef = {
     /* The hood over the hob, on the north wall: the cooker reads as built in. */
     {
       id: 'hood-kitchen',
-      kind: 'shelf',
+      kind: 'extractor-hood',
       kit: 'kit/kitchen/extractor-hood',
       room: 'kitchen',
       x: 10.4,
@@ -630,7 +630,7 @@ export const FLAT_3B: ApartmentDef = {
     /* The Boss's weight, left where someone will trip on it. */
     {
       id: 'dumbbell-living',
-      kind: 'books',
+      kind: 'dumbbell',
       kit: 'kit/living/dumbbell-stray',
       room: 'living',
       x: 5.55,
@@ -2684,7 +2684,7 @@ export const FLAT_3B: ApartmentDef = {
     },
     {
       id: 'bags-dressing',
-      kind: 'shelf',
+      kind: 'bookcase',
       kit: 'kit/luxe/bag-shelf',
       room: 'dressing',
       x: 17.75,

@@ -219,6 +219,7 @@ export type ObjectKind =
   | 'sink'
   | 'counter'
   | 'cupboard'
+  | 'extractor-hood'
   | 'kettle'
   // Living and dining
   | 'table'
@@ -259,6 +260,7 @@ export type ObjectKind =
   | 'postbox'
   // Clutter
   | 'mug'
+  | 'dumbbell'
   | 'books'
   | 'bowl'
   | 'bottle'

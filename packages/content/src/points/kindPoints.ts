@@ -127,6 +127,7 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   /* Seats. Heights are the surfaces the props draw, measured, not guessed. */
   chair: [seat(SEAT_Y)],
   'park-chair': [seat(SEAT_Y)],
+  'office-chair': [seat(SEAT_Y, { dv: 0.02 })],
   wheelchair: [seat(0.5)],
   stool: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   'bar-stool': [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
@@ -139,10 +140,10 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   toilet: [seat(0.3, { dv: 0.05 })],
   sofa: [
     /*
-     * Two cushions on the flat's sofa: 2.2 m wide with 0.14 m arms. The
+     * Two cushions on the flat's sofa: 2.2 m wide, and a sitter keeps clear of its arms and the pillows by them. The
      * model is fitted to the piece's height, so its cushion is a share of it.
      */
-    seat(0, { surfaceOfHeight: SOFA_CUSHION_SHARE, dv: 0.06, row: { pitch: 0.96, inset: 0.14 } }),
+    seat(0, { surfaceOfHeight: SOFA_CUSHION_SHARE, dv: 0.08, row: { pitch: 0.96, inset: 0.16 } }),
     /* A nap runs along it, head on one arm. */
     {
       use: 'lie',
@@ -307,6 +308,7 @@ export const PROPOSED_POINTS: Readonly<Record<ProposedPiece, readonly KindPointD
  */
 export const KINDS_WITH_A_SEAT: readonly ObjectKind[] = [
   'chair',
+  'office-chair',
   'stool',
   'sofa',
   'toilet',

@@ -49,6 +49,13 @@ export interface Motion {
    */
   rest?: RestFrame | null;
   /**
+   * He is in a seat that is no piece of a room: a cabin's, a carriage's, a
+   * plane's sill, or a stage with nothing on it. Whoever says so draws the
+   * seat round him. Without it, a sit with no `rest` is drawn standing
+   * (`poseGuard.ts`).
+   */
+  aboard?: boolean;
+  /**
    * A small idle motion chosen by the simulation — a look round, a scratch,
    * a yawn. Drawn here, over whatever clip is playing, for as long as it
    * lasts.

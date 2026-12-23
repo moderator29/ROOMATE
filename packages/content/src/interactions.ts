@@ -13,7 +13,7 @@
 import { coins } from './money.js';
 import { PROPS } from './palette.js';
 import { clipMinutes } from './handheld/flows.js';
-import type { ObjectKind } from './apartment/types.js';
+import type { ObjectKind, RestPose } from './apartment/types.js';
 import type { NeedKey } from './needs.js';
 import type { PoseBone } from './stage.js';
 import type { Footwear } from './footwear.js';
@@ -357,8 +357,11 @@ export const REST = {
       'sofa/loft': 0.54,
       'armchair/loft': 0.49,
       'kit/luxe/rattan-sofa': 0.3,
+      'kit/luxe/lounge-chair-velvet': 0.3,
+      'kit/luxe/rattan-armchair': 0.36,
       armchair: 0.175,
       chair: 0.235,
+      'office-chair': 0.155,
       'waiting-bench': 0.145,
       'gate-seats': 0.16,
       'park-bench': 0.26,
@@ -1612,18 +1615,6 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     chore: true,
   },
   {
-    id: 'coffee-table-perch',
-    tag: 'Perch',
-    verb: 'sit',
-    label: 'Sit on the coffee table. Chairs exist.',
-    kinds: ['coffee-table'],
-    durationMinutes: 8,
-    needDeltas: { energy: 3, sanity: 2, social: 1 },
-    moneyDelta: 0,
-    cleanlinessDelta: -1,
-    anim: 'sit',
-  },
-  {
     id: 'coffee-table-magazines',
     tag: 'Old magazines',
     verb: 'read',
@@ -1634,19 +1625,6 @@ export const INTERACTIONS: readonly InteractionDef[] = [
     moneyDelta: 0,
     cleanlinessDelta: 0,
     anim: 'sit',
-  },
-  {
-    id: 'rug-floor-nap',
-    tag: 'Floor nap',
-    verb: 'nap',
-    label: 'The floor is fine. The floor is good.',
-    kinds: ['rug'],
-    durationMinutes: 30,
-    needDeltas: { energy: 16, hygiene: -5, sanity: 3 },
-    moneyDelta: 0,
-    cleanlinessDelta: 0,
-    requires: [{ need: 'energy', max: 70, refusal: 'Too awake to lie on a rug about it.' }],
-    anim: 'lie',
   },
   {
     id: 'rug-shake',
@@ -2152,12 +2130,58 @@ export const INTERACT = {
   greetMetres: 3.0,
 } as const;
 
+/**
+ * Where a sitting job finds its seat (`packages/sim/src/interact/seating.ts`),
+ * in metres and degrees.
+ */
+export const SEATING = {
+  /** Things that are what you sit or lie on: with no place on one, the verb is not offered. */
+  itself: ['sofa', 'chair', 'stool', 'bed', 'toilet'] as readonly ObjectKind[],
+  /** What a job at something else may be done in. Never a toilet, a ward's bed or a wheelchair. */
+  borrowed: [
+    'sofa',
+    'armchair',
+    'chair',
+    'stool',
+    'bar-stool',
+    'office-chair',
+    'pouf',
+    'ottoman',
+    'waiting-bench',
+  ] as readonly ObjectKind[],
+  /** The comfortable ones, looked at first. */
+  lounge: ['sofa', 'armchair'] as readonly ObjectKind[],
+  /** Kinds sat or lain on where `KIND_POINTS` says, when a place writes no anchor of its own. */
+  fromKind: {
+    sit: ['toilet', 'sofa', 'armchair', 'bar-stool', 'office-chair', 'pouf'],
+    lie: ['sofa', 'bed'],
+  } as Readonly<Record<RestPose, readonly string[]>>,
+  /** Cushions of pieces drawn from a model whose seat is not at its kind's height, metres. */
+  cushionOfKit: {
+    'kit/luxe/lounge-chair-velvet': 0.54,
+    'kit/luxe/rattan-armchair': 0.42,
+  } as Readonly<Record<string, number>>,
+  /** How high the pillow is drawn over what he lies on, a share of the piece's height. */
+  pillowShare: { sofa: 0.24, 'sofa/open': 0, bed: 0.17 } as Readonly<Record<string, number>>,
+  /** The least a piece runs for a body to lie along it. */
+  lieFitsM: 1.8,
+  /** How close the bottom of a thing is to the top it stands on. */
+  standsWithinM: 0.06,
+  /** Handicaps: a chair at the table beats a sofa, and a sofa any other chair, unless far nearer. */
+  loungeM: 10,
+  otherM: 20,
+  /** What is looked at from a seat, and how far off square it may be. */
+  watched: ['tv'] as readonly ObjectKind[],
+  watchWithinDeg: 60,
+} as const;
+
 /** Lines the resolver gives back when a verb cannot run. Real copy, not codes. */
 export const REFUSAL = {
   outOfRange: 'Too far away. Walk right up to it.',
   unknownObject: 'Nothing there to use.',
   noSuchVerb: 'That is not something you can do here.',
   busy: 'One thing at a time.',
+  seatTaken: 'Taken. Somebody got there first.',
   broke: 'Not enough coins in the jar.',
   brokePocket: 'Not enough coins on you.',
   guest: 'Not yours to touch. You are a guest here.',
@@ -2165,6 +2189,13 @@ export const REFUSAL = {
   alreadySet: 'Already done. Look at it.',
   /* The TV on its socket, pulled out: the thing to do is in reach. */
   unplugged: 'Not plugged in. The socket is right there.',
+} as const;
+
+/** What a verb reads when every seat for it has somebody in it. */
+export const SEAT_COPY = {
+  taken: 'Seat taken',
+  /** Added to a job he can also do on his feet. */
+  standing: ', standing',
 } as const;
 
 /** Finding the way round a flat. */

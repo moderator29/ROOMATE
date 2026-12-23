@@ -1,57 +1,135 @@
 /**
- * Whatever a player is offered to sit or lie on has somewhere to do it.
+ * Whatever sits or lies him down has something drawn under him.
  *
- * A verb whose clip is a sit, on a piece with no resting place, sits him down
- * on nothing beside it: no error, only a raccoon squatting in the air. That
- * is how every toilet in the city was until 22 December. This asks every
- * home and public place, and names what is still without one.
+ * The founder, 23 December, with a picture of a flatmate sat on the boards
+ * beside the coffee table: "no one should sit on the ground". This asks it of
+ * every verb the game offers, on every object of every place, not only the
+ * objects that list verbs of their own: the older test did that, named five
+ * kinds as "still without", and 212 sitting jobs with no seat went by it.
  */
 
 import { describe, expect, it } from 'vitest';
-import { INTERACTIONS, INTERIORS, KIND_POINTS, type InteriorObjectDef } from '@roomate/content';
-import { restFrameFor } from './rest.js';
+import {
+  INTERIORS,
+  KIND_POINTS,
+  type InteractionDef,
+  type InteriorDef,
+  type InteriorObjectDef,
+} from '@roomate/content';
+import { NO_RESERVATIONS, reserveSeat, type Reservations } from '../ai/reservations.js';
+import { restAnchorsFor, restCapacity, restFrameFor, restPoseFor } from './rest.js';
+import { interactionsOf, poseOf, seatingFor } from './seating.js';
+import { findInteraction } from './catalogue.js';
 
-/**
- * Still without: each is a verb on something that is not itself a seat, and
- * wants the seat beside it (a desk's chair, the sofa facing the set), or a
- * sofa with no place to lie. Take a line out when it is put right.
- */
-const WITHOUT: readonly string[] = ['desk sit', 'lamp sit', 'sofa lie', 'table sit', 'tv sit'];
-
-interface Offered {
+interface Job {
   readonly name: string;
+  readonly place: InteriorDef;
   readonly object: InteriorObjectDef;
-  readonly anim: 'sit' | 'lie';
+  readonly def: InteractionDef;
 }
 
-function offered(): Offered[] {
-  return Object.entries(INTERIORS).flatMap(([place, { objects }]) =>
-    objects
-      .filter(({ verbs }) => (verbs?.length ?? 0) > 0)
-      .flatMap((object) =>
-        INTERACTIONS.flatMap(({ id, kinds, anim }) =>
-          (anim === 'sit' || anim === 'lie') && kinds.includes(object.kind)
-            ? [{ name: `${place}/${object.id} ${id}`, object, anim }]
-            : [],
-        ),
-      ),
-  );
+const JOBS: readonly Job[] = Object.entries(INTERIORS).flatMap(([id, place]) =>
+  place.objects.flatMap((object) =>
+    interactionsOf(object)
+      .filter(({ anim }) => restPoseFor(anim) !== undefined)
+      .map((def) => ({ name: `${id}/${object.id} ${def.id}`, place, object, def })),
+  ),
+);
+
+const seated = ({ place, object, def }: Job, taken: Reservations = NO_RESERVATIONS) =>
+  seatingFor(place, object, def, taken, 'him');
+
+/** Everything in a room that can be sat on, with somebody on every place of it. */
+function fullHouse(place: InteriorDef): Reservations {
+  let all = NO_RESERVATIONS;
+  for (const object of place.objects) {
+    const capacity = restCapacity(object, 'sit');
+    restAnchorsFor(object, 'sit').forEach((_, seat) => {
+      all = reserveSeat(all, object.id, seat, `${object.id}-${String(seat)}`, capacity);
+    });
+  }
+  return all;
 }
 
-describe('every seat a player is offered', () => {
-  const all = offered();
-
+describe('every sitting and lying job the game offers', () => {
   it('is looked for in every place there is', () => {
-    expect(all.length).toBeGreaterThan(50);
+    expect(JOBS.length).toBeGreaterThan(200);
   });
 
-  it('has somewhere to sit or lie, but for the ones named', () => {
-    const missing = new Set(
-      all
-        .filter(({ object, anim }) => restFrameFor(object, anim, 0) === undefined)
-        .map(({ object, anim }) => `${object.kind} ${anim}`),
-    );
-    expect([...missing].sort()).toEqual(WITHOUT);
+  it('has a seat or a bed under it, in the same room, or is done standing', () => {
+    const wrong: string[] = [];
+    for (const job of JOBS) {
+      const how = seated(job);
+      if (how === null) {
+        wrong.push(`${job.name}: offered, and cannot be done`);
+        continue;
+      }
+      if (how.on === null) {
+        if (restPoseFor(how.anim) !== undefined) wrong.push(`${job.name}: sits on nothing`);
+        continue;
+      }
+      const under = job.place.objects.find(({ id }) => id === how.on?.objectId);
+      const frame = under && restFrameFor(under, how.anim, how.on.seat);
+      if (under === undefined || frame === undefined) wrong.push(`${job.name}: no such seat`);
+      else if (under.room !== job.object.room) wrong.push(`${job.name}: seat in another room`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('stands him up when every seat is taken, and never sits him on somebody', () => {
+    const wrong: string[] = [];
+    for (const job of JOBS) {
+      const how = seated(job, fullHouse(job.place));
+      if (how !== null && how.on !== null) {
+        const under = job.place.objects.find(({ id }) => id === how.on?.objectId);
+        /* A bed is not a seat, so nobody in the full house is in it. */
+        if (under?.kind !== 'bed') wrong.push(job.name);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('finds a seat in its own room for every table and desk', () => {
+    const without = JOBS.filter(
+      (job) =>
+        ['table', 'desk'].includes(job.object.kind) && seated(job)?.on === null,
+    ).map(({ object }) => object.id);
+    expect([...new Set(without)]).toEqual([]);
+  });
+
+  it('sits him at the table he works at, facing it', () => {
+    for (const id of ['table', 'desk-a', 'desk-b', 'desk-study', 'desk-c', 'laptop-table']) {
+      const job = JOBS.find(({ object, place }) => object.id === id && place.name.includes('3B'));
+      const on = job && seated(job)?.on;
+      expect(on, id).toBeTruthy();
+      if (!job || !on) continue;
+      const pose = poseOf(job.place, {
+        targetObjectId: id,
+        verb: job.def.verb,
+        seatOn: on.objectId,
+        seat: on.seat,
+      });
+      expect(pose?.frame?.table, id).toBeDefined();
+    }
+  });
+
+  it('offers a lie-down only on what a body fits along, and never on the floor', () => {
+    const lying = JOBS.filter(({ def }) => def.anim === 'lie');
+    expect(new Set(lying.map(({ object }) => object.kind))).toEqual(new Set(['sofa', 'bed']));
+    expect(lying.some(({ object }) => object.id === 'sofa-terrace')).toBe(false);
+  });
+
+  it('never gives a pose without its frame, whatever it is asked', () => {
+    for (const { name, place, object, def } of JOBS) {
+      const lost = { targetObjectId: object.id, verb: def.verb, seat: 0 };
+      for (const seatOn of [null, 'gone', object.id]) {
+        const pose = poseOf(place, { ...lost, seatOn });
+        if (pose === null) throw new Error(`${name}: no pose`);
+        if (restPoseFor(pose.anim) !== undefined) expect(pose.frame, name).not.toBeNull();
+      }
+    }
+    expect(findInteraction('rug', 'nap')).toBeUndefined();
+    expect(findInteraction('coffee-table', 'sit')).toBeUndefined();
   });
 
   it('sits him on every toilet, at the height the one table of seats says', () => {

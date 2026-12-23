@@ -64,7 +64,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(() => {
     if (place.kind === 'seat') {
-      const frame = restFrame(place.anchor);
+      const frame = { ...restFrame(place.anchor), on: place.objectId };
       return {
         current: {
           x: place.anchor.x,

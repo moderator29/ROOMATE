@@ -23,7 +23,7 @@ const SLACK_M = 12;
 /** A building this near is built in full in the same frame, however many there are. */
 const AT_ONCE_M = 20;
 /** The room behind a shop's glass is drawn as built this near the lens, and plain past it. */
-const ROOM_NEAR_M = 14;
+const ROOM_NEAR_M = 10;
 const ROOM_SLACK_M = 3;
 /** Room for this much more than is needed, each time a batch runs out. */
 const GROWTH = 1.5;

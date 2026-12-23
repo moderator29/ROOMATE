@@ -35,8 +35,10 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   BODY_FEEL,
   CROWD,
+  CROWD_LOD_BANDS,
   CUTAWAY,
   FACE_RIGS,
+  GATE_TIER,
   MOVEMENT,
   NEAR_FADE,
   LOOK_SCALE,
@@ -186,7 +188,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   }, [scene, material, mixer, near, index, model]);
 
   /* Far levels on this person's own bones (`perf/characterLod.ts`), wearing copies of the material above. */
-  useCharacterLods(scene, nearUrl(model), material);
+  useCharacterLods(scene, nearUrl(model), material, CROWD_LOD_BANDS[GATE_TIER]);
 
   useFrame((_, delta) => {
     const group = outer.current;

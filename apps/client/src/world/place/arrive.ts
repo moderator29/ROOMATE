@@ -63,7 +63,7 @@ function mouthOf(portal: PortalDef): Mouth | null {
 /** How far in he is put down from the door's own spot, off a street into a shop or a hall and off anything else, metres, and in what steps it is tried. */
 const STEP_IN = {
   street: 1.2,
-  hall: 1.8,
+  hall: 1.4,
   bigM2: 150,
   inside: 2.6,
   step: 0.2,

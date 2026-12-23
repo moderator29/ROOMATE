@@ -4,13 +4,24 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `t23-lead` (23 December): players will see these, so they come first.
+
+- [ ] Furniture a player puts down is only drawn: he and the roommates walk through it (`placedInFlat` never reaches `buildObstacles`, in `FlatGame.tsx` or in `HouseRoom.ts`). It has to stop walkers on client and server alike, their routes have to go round it, and no piece may shut a door or shut anybody in
+- [ ] The thumb and the lens turn together at 3B's corridor corner and the held direction stays the old one: wrong room from start -0.15 (`HeldBasis`, `useInput.ts`)
+- [ ] Belongings beside bed A in 3B: three floor spots went when gaps too narrow for him were shut (90372de66). Things smaller than he is (`dressingSlots`, `MakeWay`) should ask `solid`, not `boxes`
+- [ ] The first view at 3B's front door comes to rest at -95, -30, 63 or 145 degrees from one start to the next. It should be the same every time
+- [ ] The door rule for the lens (`t23-door-lens-2`): measured on the corner cure, then filmed
+
 Lane `t22-world` (23 December): the homes and the public rooms.
 
 - [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.
 - [x] Two of 3B's doors were blocked by the bed and a plant; a test holds every door clear
 - [x] Every door of every home a metre clear past its frame and its open leaf (`DOORWAY_M`)
-- [ ] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa
+- [x] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa
 - [ ] The ways still under their numbers (`WAYS`, `tools/rooms/measure-ways.ts`), Number 14's stairs, the Mend's queue, 84 dead ends
+- [ ] Flat 3B online: the others see him seated, as in the public rooms (`net/RemoteRaccoons.tsx`; not before session E's lighter bodies are joined)
+- [ ] Fern Close: the two friends' front doors are part of the house models and have no hinge, so nobody sees them open
+- [ ] A flat's own picture between places: 12A and Number 4 go through a red swing door with a WET sign (thresholds)
 - [ ] The five places, Keyhole first
 
 Lane `d21-upright` (23 December): cards and the hands that walk.

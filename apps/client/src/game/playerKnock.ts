@@ -28,16 +28,26 @@ const GIVE_UP_S = 1.2;
 /** How fast he squares up to the door, per second. */
 const TURN_RATE = 12;
 
+/** The door is opened to him: he stands and sees it for so long, and then goes in. */
+export interface Welcome {
+  readonly seconds: number;
+  readonly goIn: () => void;
+  /** He walked off instead. */
+  readonly leave: () => void;
+}
+
 export interface Knock {
   readonly x: number;
   readonly z: number;
   /** Square to the leaf, radians. */
   readonly facing: number;
   readonly onRap: () => void;
-  readonly onAnswer: () => void;
+  readonly onAnswer: () => Welcome | null;
   /** Seconds walking up, then seconds into the clip. */
   walked: number;
   knocking: number | null;
+  welcome: Welcome | null;
+  waited: number;
 }
 
 /** Where he stands to knock at a door object, from the side it is used from. */
@@ -57,14 +67,15 @@ let current: Knock | null = null;
 export function startKnock(
   spot: { readonly x: number; readonly z: number; readonly facing: number },
   onRap: () => void,
-  onAnswer: () => void,
+  onAnswer: () => Welcome | null,
 ): void {
   if (current !== null) return;
-  current = { ...spot, onRap, onAnswer, walked: 0, knocking: null };
+  current = { ...spot, onRap, onAnswer, walked: 0, knocking: null, welcome: null, waited: 0 };
 }
 
 /** Calls it off: he was pushed away, or something else has him now. */
 export function cancelKnock(): void {
+  current?.welcome?.leave();
   current = null;
 }
 
@@ -84,6 +95,13 @@ export function knockWalk(at: { readonly x: number; readonly z: number }): MoveI
 export function stepKnock(body: MoverState, dt: number): MoverState | null {
   const knock = current;
   if (knock === null) return null;
+  if (knock.welcome !== null) {
+    knock.waited += dt;
+    if (knock.waited < knock.welcome.seconds) return null;
+    current = null;
+    knock.welcome.goIn();
+    return null;
+  }
   if (knock.knocking === null) {
     knock.walked += dt;
     const far = Math.hypot(knock.x - body.x, knock.z - body.z);
@@ -94,8 +112,8 @@ export function stepKnock(body: MoverState, dt: number): MoverState | null {
   knock.knocking += dt;
   if (was < DOOR_KNOCK_RAPS.soundAt && knock.knocking >= DOOR_KNOCK_RAPS.soundAt) knock.onRap();
   if (knock.knocking >= DOOR_KNOCK_RAPS.seconds) {
-    current = null;
-    knock.onAnswer();
+    knock.welcome = knock.onAnswer();
+    if (knock.welcome === null) current = null;
     return null;
   }
   const turn = Math.atan2(

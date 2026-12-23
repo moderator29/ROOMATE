@@ -44,6 +44,22 @@ export function setApproachOpen(objectId: string, fraction: number): void {
   else approach.set(objectId, fraction);
 }
 
+/** The friends' doors somebody has come to: each opens to the one who knocked. */
+const answered = new Set<string>();
+
+export function answerDoor(objectId: string): void {
+  answered.add(objectId);
+}
+
+/** He went away again before he was in. */
+export function shutAnswered(objectId: string): void {
+  answered.delete(objectId);
+}
+
+export function doorAnswered(objectId: string): boolean {
+  return answered.has(objectId);
+}
+
 /**
  * Forget every door. Called when the flat is torn down, so a fridge left
  * open in one session does not come back open in the next.
@@ -51,4 +67,5 @@ export function setApproachOpen(objectId: string, fraction: number): void {
 export function forgetDoors(): void {
   open.clear();
   approach.clear();
+  answered.clear();
 }

@@ -21,6 +21,13 @@ Live since 14:51 UTC. What is known to be weak in it, what cures it, and what is
 - 91d19636d on `t23-kit-things`: the counters of the two rebuilt shops in the street lens. Not filmed.
 - `t23-breakfast`: the breakfast opening, switched off. Waits for the founder's yes.
 
+## Found later the same day
+
+- b9f6ac954 (the held thumb) curled him round under a trembling thumb. Live 14:51 to 15:21 UTC, taken back in 6b02d9d3d.
+- What spoils steering on the live build is the stick itself: its centre is towed along by a thumb past the rim, and a tremble drags it sideways. Cure af16928e8. The setting Movement stick, Fixed, avoids it.
+- Behind 3B's sofa is a gap of 59 cm and he is 60 cm wide: he wedged in its mouth. In the browser, from beside it to the front door: 5 of 10 without the cure, 10 of 10 with it (6a39e3bb7, 90372de66).
+- Session C's single walks of that day before 16:00 UTC do not count: he set off while the lens still swung.
+
 ## Never measured
 
 No phone has been measured for any of this. Every time and every cost comes from one build machine without a graphics card.

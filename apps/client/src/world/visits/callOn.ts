@@ -1,14 +1,21 @@
 /**
  * The player at a friend's front door: a real knock, then whoever is there.
  *
- * In, and the door is opened to him. Asleep or out, and he stays on the step
+ * In, and the door is opened to him, in his sight, before he is inside. Asleep or out, and he stays on the step
  * with a line. His own home, if he is playing the raccoon who lives there,
  * is walked into like any home of his.
  */
 
-import { hostAtDoor, type CharacterId, type InteriorDef, type PortalDef } from '@roomate/content';
+import {
+  AUTO_DOOR,
+  hostAtDoor,
+  type CharacterId,
+  type InteriorDef,
+  type PortalDef,
+} from '@roomate/content';
 import { doorAnswer, type SimClock } from '@roomate/sim';
 import { playSound } from '../../audio/index.ts';
+import { answerDoor, shutAnswered } from '../../game/doorSwing.ts';
 import { knockSpot, startKnock } from '../../game/playerKnock.ts';
 
 const LET_IN = new Map<string, number>();
@@ -43,10 +50,19 @@ export function callOn(portal: PortalDef, outside: InteriorDef, caller: Caller):
       const answer = doorAnswer(host, caller.clock());
       if (answer !== 'in') {
         caller.refuse(answer === 'asleep' ? host.lines.asleep : host.lines.away);
-        return;
+        return null;
       }
-      LET_IN.set(host.home, timesLetIn(host.home) + 1);
-      caller.enter();
+      answerDoor(portal.objectId);
+      return {
+        seconds: host.door.fixed === true ? 0 : AUTO_DOOR.answeredSeconds,
+        goIn: () => {
+          LET_IN.set(host.home, timesLetIn(host.home) + 1);
+          caller.enter();
+        },
+        leave: () => {
+          shutAnswered(portal.objectId);
+        },
+      };
     },
   );
   return true;

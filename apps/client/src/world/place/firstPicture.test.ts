@@ -118,7 +118,7 @@ describe.each([
     const frame = walk.frames.at(-1);
     if (frame === undefined) throw new Error('no picture');
     const open = place.objects
-      .filter(opensOnApproach)
+      .filter((object) => opensOnApproach(object, null))
       .filter((door) => Math.hypot(door.x - at.x, door.z - at.z) < inwardReach(door).reach)
       .filter((door) => inPicture(frame, door.x, door.z, aspect))
       .map(({ id }) => id);

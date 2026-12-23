@@ -43,19 +43,25 @@ To draw one you touch three things and nobody else's file:
 
 ```sh
 venv/bin/python tools/render/thresholds/entrance.py airport .4 $THRESHOLD_WORK/draft.png 24 2
-venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 40 3
+venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 22 3
 venv/bin/python tools/render/thresholds/entrance.py airport cut $THRESHOLD_WORK/airport.png
 ```
 
 `entrances/travel.py`, `airport()` is the model. The kit gives the view (`look`), the doorway (`opening`, said once),
 light (`day`, `dusk`, `night`, `downlight`, `glow`, `sheen`), `ground` and `kerb`, glass (`pane`, `glazing`,
 `glass_leaves`, `timber_leaves`, `iron_leaves`, `slatted_leaves`, `surround`), signs (`lettering`, `lit`, `halo`), walls (`bricks`, `awning`), what grows and burns outdoors (`leaves`, `tree`,
-`bare_tree`, `lamp_post`, `bulbs`), `person`: anybody from the game in one of their own moves, and `prop`: any of the
-game's own models (`ls $THRESHOLD_WORK/props` names 218). Add to the kit only what a second place will use.
+`bare_tree`, `lamp_post`, `bulbs`), streets (`houses`, `brickwork`, `tower`, `flags`, and `placed` to stand a group of
+things turned), `cutout` for a shape cut from board, `person`: anybody from the game in one of their own moves, and `prop`: any of the
+game's own models (`ls $THRESHOLD_WORK/props` names 218;
+`props.py` draws them on a sheet with their names). Add to the kit only what a second place will use.
 
-A draft at .25 with 12 samples takes 15 to 30 processor seconds. The airport at full size with 72 samples took 2,512 processor seconds:
-15 minutes on 3 cores of 4, 3.5 GB of memory at its peak. 40 samples take about half. On 4 cores and 15 GB
-run one full render at a time, behind `flock /tmp/roomate-render.lock`, with drafts beside it.
+A draft at .25 with 12 samples takes 20 to 30 processor seconds. The airport at full size takes 833 processor seconds with 22
+samples, 3.5 GB of memory at its peak, about five minutes on 3 free cores; with 72 samples it took 2,512. At 100 percent the
+22 are clean, so 22 is the number. On 4 cores and 15 GB run one full render at a time, behind the lock, with drafts beside it:
+
+```sh
+flock /tmp/roomate-render.lock venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 22 3
+```
 
 ### The bar
 
@@ -75,6 +81,7 @@ part of it, and real things inside.
 - **No words but the sign.** Boards, menus, labels, prices and posters are light, colour and shape: nothing on them can be read.
 - Seen from outside, going in. Polished stylised realism. Nothing paid. No clutter, no floor jokes. One quiet detail at most.
 - People at their own size: `person` gives 1.09 m and the slimmer body the game draws. Leave `tall` alone.
+- These pictures stay up all year: no snow, no bare trees, no season's dress.
 - Upright first. A phone sees the middle 0.277 of the width: the way in and the name lie inside it. The kit stops a doorway
   that does not.
 - A lift or a stair shows that house's own arrival. Two floors of one house may be the same building, never the same picture.

@@ -511,6 +511,31 @@ def tower(x, y, wide, tall, wall="#aeb8c6", panes="#5b7696"):
     box((x, y, tall + wide * 0.12), (wide * 0.6, wide * 0.6, wide * 0.24), mat("top", wall, 0.7), 0)
 
 
+def cutout(points, at, deep, m, bev=0.0):
+    """A flat shape cut from board, facing us: `points` are x and z about its own middle."""
+    c = bpy.data.curves.new("cutout", "CURVE")
+    c.dimensions, c.fill_mode, c.extrude, c.bevel_depth = "2D", "BOTH", deep / 2, bev
+    c.materials.append(m)
+    line = c.splines.new("POLY")
+    line.points.add(len(points) - 1)
+    line.use_cyclic_u = True
+    for p, (x, z) in zip(line.points, points):
+        p.co = (x, z, 0, 1)
+    o = link(bpy.data.objects.new("cutout", c))
+    o.location, o.rotation_euler = at, (math.pi / 2, 0, 0)
+    return o
+
+
+def heart(size):
+    """Points of a heart `size` metres across, for `cutout`."""
+    turns = [k * math.tau / 60 for k in range(60)]
+    points = []
+    for t in turns:
+        z = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        points.append((size / 2 * math.sin(t) ** 3, size / 32 * (z if z > 0 else z * 0.78)))
+    return points
+
+
 # ---------------------------------------------------------------- signs
 
 
@@ -548,32 +573,35 @@ def halo(words, at, wide, face, colour, power=9.0, font="wide", most=9.0):
 # ---------------------------------------------------------------- greenery
 
 
-def leaves(at, size, m, count=700, leaf=0.07, seed=1):
-    """A clipped bush: leaves over a rounded mass `size` metres across, deep and high, standing at `at`."""
+def leaves(at, size, m, count=None, leaf=0.055, seed=1):
+    """A clipped bush or a hedge: `size` metres across, deep and high, standing at `at`, leaves all over it."""
     pick = random.Random(seed)
+    w, d, h = size
+    faces = [(d * h, 0), (w * h, 1), (w * d, 2)]
+    area = 2 * sum(a for a, _ in faces)
     v, f = [], []
-    for _ in range(count):
-        a, up = pick.uniform(0, math.tau), pick.uniform(-1, 1)
-        flat = math.sqrt(1 - up * up)
-        far = pick.uniform(0.82, 1.04)
-        # squarer than a ball: hedges and tubs are filled, not rolled
-        n = [flat * math.cos(a), flat * math.sin(a), up]
-        k = max(abs(c) for c in n) ** 0.55
-        c = [at[i] + n[i] / k * size[i] / 2 * far for i in range(3)]
-        c[2] += size[2] / 2
+    for _ in range(count or int(area * 1.25 / leaf**2)):
+        axis = pick.choices([k for _, k in faces], [a for a, _ in faces])[0]
+        p = [pick.uniform(-1, 1) for _ in range(3)]
+        p[axis] = pick.choice((-1, 1))
+        # round the corners off, more on a small bush than along a hedge
+        far = math.sqrt(sum(c * c for c in p))
+        soft = [min(size) / one * 0.75 for one in size]
+        c = [at[k] + p[k] * (1 - soft[k] * (1 - 1 / far)) * size[k] / 2 * pick.uniform(0.88, 1.03) for k in range(3)]
+        c[2] += h / 2
         t, u = pick.uniform(0, math.tau), pick.uniform(-0.9, 0.9)
         one = (math.cos(t) * math.cos(u), math.sin(t) * math.cos(u), math.sin(u))
         two = (-math.sin(t) * 0.5, math.cos(t) * 0.5, pick.uniform(-0.3, 0.3))
         long = leaf * pick.uniform(0.7, 1.3)
         b = len(v)
-        for p, q in ((-1, 0), (0, -0.8), (1, 0), (0, 0.8)):
-            v.append([c[i] + long * (one[i] * p + two[i] * q) for i in range(3)])
+        for a, q in ((-1, 0), (0, -0.8), (1, 0), (0, 0.8)):
+            v.append([c[k] + long * (one[k] * a + two[k] * q) for k in range(3)])
         f.append((b, b + 1, b + 2, b + 3))
     me = bpy.data.meshes.new("leaves")
     me.from_pydata(v, [], f)
     me.materials.append(m)
-    dark = mat("within", "#1d2f1c", 0.95)
-    box((at[0], at[1], at[2] + size[2] / 2), [q * 0.8 for q in size], dark, min(size) * 0.3)
+    inner = [max(q - 0.32 * min(size), q * 0.6) for q in size]
+    box((at[0], at[1], at[2] + h / 2), inner, mat("within", "#2c4326", 0.95), min(size) * 0.3)
     return link(bpy.data.objects.new("leaves", me))
 
 
@@ -585,7 +613,7 @@ def tree(x, y, tall, leaf, seed=1, trunk="#6a5341"):
         a, r = k * math.tau / 6, tall * (0.19 if k < 6 else 0)
         size = tall * pick.uniform(0.3, 0.42)
         at = (x + math.cos(a) * r, y + math.sin(a) * r, tall * pick.uniform(0.42, 0.62))
-        leaves(at, (size, size, size * 0.8), leaf, 460, tall * 0.02, seed * 9 + k)
+        leaves(at, (size, size, size * 0.8), leaf, None, tall * 0.02, seed * 9 + k)
 
 
 def bare_tree(x, y, tall, bark, snow=None, seed=1, forks=5):

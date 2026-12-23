@@ -4669,3 +4669,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **Decision:** the door drawn is the one of the place he is going to, with no tips, jokes or visitors on it, and it is held for at most half a second once the place is ready. Words come only when a load is slow or stuck. The running game stays alive under the map.
 - **Why:** the founder went to the airport by the map and was shown his own flat's door with text on it: "it open instantly not all this text".
+
+## 23 December 2026: every place its own way in, drawn from outside
+
+- **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
+- **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.

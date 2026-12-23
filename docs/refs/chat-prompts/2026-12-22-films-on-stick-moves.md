@@ -11,3 +11,7 @@ Typed by the founder to the lead of session D, word for word, in order.
 With message 3 came two pictures, saved beside this file: the stick in the flat, circled in red with the "Find your feet" card, and a settings list with the choices Fixed, Move (chosen) and Off.
 
 4. "Also in the films make it show different kind of homes and roommates going to other friend house different looks capture more new areas built the map flow to see the map flow etc working in the game and all new areas flows etc build the film also around there too so they understand this is a very big deep and industry game you feel me let the film sell it out well!"
+
+5. (23 December, about 06:20 UTC, asked where the films are and how long) "Where is the 3 film ? How many mins each ?"
+
+6. (23 December, on the 90 second plan) "Bro wtf I told you to make them long the world should be atleast 5 mins showing all areas many areas the meet the roommate should be about 3 mins while the city never sleep about 3 mins also why didn't you use the eleven labs for the voice over can't you Remember the way you did the old films ? Likee wtf don't you use your brain wtf this is too short and you didn't add voice over the lore the fun bro like the way the old film was rich but this is just the updated ones of the platform and areas so get to work now with 3 agents okay and be fast on it and be fast with it bro and make it all cool sounds flow go watch the old films you did and see how well you did it and you showing me this..."

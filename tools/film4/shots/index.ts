@@ -104,8 +104,6 @@ const ORDER = [
   'harbour-day',
   'yachts',
   'saloon',
-  'speedboat',
-  'cliffs',
   'sunset',
   'larkhill-above',
   'lane',

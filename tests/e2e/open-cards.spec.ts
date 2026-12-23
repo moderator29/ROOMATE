@@ -123,6 +123,7 @@ async function holdsAt(page: Page, testId: string, sizes: readonly Size[]): Prom
 interface FlatState {
   readonly pendingEvent: unknown;
   readonly roomId: string | null;
+  readonly deviceNear: boolean;
   readonly devices: readonly { readonly room: string; readonly kind: string }[];
 }
 
@@ -155,7 +156,8 @@ async function holdInFlat(page: Page, event: unknown): Promise<void> {
       const hold = (): void => {
         const now = useGameStore.getState();
         const room = now.devices.find((one) => one.kind !== 'tv')?.room ?? null;
-        if (room !== null && now.roomId !== room) useGameStore.setState({ roomId: room });
+        if (room !== null && (now.roomId !== room || !now.deviceNear))
+          useGameStore.setState({ roomId: room, deviceNear: true });
         if (event !== null && now.pendingEvent !== event) {
           useGameStore.setState({ pendingEvent: event });
         }

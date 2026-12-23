@@ -85,6 +85,7 @@ import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnviro
 import { CharacterSunburn } from './lighting/characterEnv.ts';
 import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { speaking } from './camera/speakerTurn.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
@@ -535,7 +536,8 @@ function GlbRig({
      */
     const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
     const playCamera = playCameraLive();
-    const wantedSolid = solidity(!player && !framed && !inBed, playCamera, fromCamera, () =>
+    const mayGo = !player && !framed && !inBed && speaking.framed !== characterId;
+    const wantedSolid = solidity(mayGo, playCamera, fromCamera, () =>
       occlusionFade(camera.position, nearPoint, focus, solid.current < 0.5),
     );
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
@@ -546,6 +548,7 @@ function GlbRig({
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
+      if (!player) perfStats.others[characterId] = { x: nearPoint.x, z: nearPoint.z };
     }
 
     /* On the first frame his clip has posed, and again if he grows up (`firstPlaced.ts`). */

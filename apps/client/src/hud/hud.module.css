@@ -1373,10 +1373,6 @@
   left: 0;
 }
 
-.sayAnchor {
-  animation: pop var(--dur-base) var(--ease-back);
-}
-
 /*
  * Narrow on purpose. A bubble over a raccoon's head is read in a glance at
  * the room, not in a paragraph, and a wide one covers the flat behind it.
@@ -1409,9 +1405,21 @@
  * Driven through the custom property rather than an attribute selector, the
  * same way the nameplates fade. Unseen until it has been placed once: a line
  * said while the picture stands still would sit in the corner under the bars.
+ * No animation here for the same reason: the anchor's transform is where the
+ * speaker is. The bubble pops by itself.
  */
 .sayAnchor {
   opacity: calc(1 - var(--off, 1));
+}
+
+/* Leaving, the bubble fades and not its anchor: a fade on the anchor starts at
+   full, and showed the line of somebody out of shot, cut by the screen's edge. */
+.sayAnchor.bubbleOut {
+  animation: none;
+}
+
+.sayAnchor.bubbleOut > * {
+  animation: fadeOut var(--dur-slow) var(--ease) forwards;
 }
 
 /* --- the time of day, in the furniture ----------------------------------- */
@@ -1550,13 +1558,14 @@
 .edgeLine {
   position: absolute;
   top: calc(40% - 28px);
-  left: var(--safe-left);
+  left: calc(var(--safe-left) + var(--s-2));
   z-index: 4;
-  max-width: min(280px, 62%);
+  width: max-content;
+  max-width: min(280px, 72%);
   margin: 0;
-  padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2);
   border-left: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
-  border-radius: 0 10px 10px 0;
+  border-radius: var(--hud-radius);
   background: var(--hud-glass);
   color: var(--hud-ink);
   font-size: var(--t-small);
@@ -1567,11 +1576,10 @@
 }
 
 .edgeLine[data-side='right'] {
-  right: var(--safe-right);
+  right: calc(var(--safe-right) + var(--s-2));
   left: auto;
   border-right: 3px solid color-mix(in srgb, var(--accent) 60%, var(--hud-ink));
   border-left: 0;
-  border-radius: 10px 0 0 10px;
 }
 
 /* The tab hangs off whichever edge the roommate is past. */
@@ -1814,13 +1822,15 @@
 }
 
 /* Across the room: an offer to walk there, not the thing itself yet. */
-.hud button.actionButton[data-walking] {
+.hud button.actionButton[data-walking],
+:global(:root[data-errand]) .hud button.actionButton {
   background: var(--hud-glass-press);
   box-shadow: var(--shadow-ambient);
   color: var(--hud-ink);
 }
 
-.hud button.actionButton[data-walking]:active:not(:disabled) {
+.hud button.actionButton[data-walking]:active:not(:disabled),
+:global(:root[data-errand]) .hud button.actionButton:active:not(:disabled) {
   background: var(--hud-raised);
 }
 

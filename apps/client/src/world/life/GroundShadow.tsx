@@ -101,8 +101,12 @@ export function shadowMaterial(): MeshBasicMaterial {
 }
 
 export interface GroundShadowProps {
-  /** Where the feet are, rewritten in place every frame. Never a React prop. */
-  readonly atRef: { readonly current: { readonly x: number; readonly z: number } };
+  /**
+   * Where he is drawn, rewritten in place every frame by whoever draws him.
+   * Mount the patch after him: ahead of him it lies where he was a frame ago,
+   * 15 cm behind a walker on a slow phone.
+   */
+  readonly at: { readonly x: number; readonly z: number };
   /** How high the ground is at a point: the patch lies on it, whatever he is doing over it. */
   readonly ground?: GroundHeight;
   /** Multiplies the resting radius: a taller raccoon casts a wider patch. */
@@ -111,7 +115,7 @@ export interface GroundShadowProps {
 
 /** One figure's shadow, following them. */
 export function GroundShadow({
-  atRef,
+  at,
   ground = FLAT,
   scale = 1,
 }: GroundShadowProps): React.JSX.Element {
@@ -121,7 +125,6 @@ export function GroundShadow({
   useFrame(() => {
     const disc = mesh.current;
     if (disc === null) return;
-    const at = atRef.current;
     disc.position.set(
       at.x - GROUND_SHADOW.offsetMetres,
       GROUND_SHADOW.heightMetres + ground(at.x, at.z),

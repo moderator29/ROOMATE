@@ -25,6 +25,8 @@ import type { Gesture, RestFrame } from '@roomate/sim';
 import { cancelKnock, stepKnock } from '../game/playerKnock.ts';
 import { FLAT_CAST, LOCAL_SPEAKER } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
+import { useGround } from './walk/ground.ts';
+import { GroundShadow } from '../world/life/GroundShadow.tsx';
 
 /** Never step the sim with a huge delta after a tab has been in the background. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -116,6 +118,8 @@ export interface LocalPlayerProps {
   readonly held?: HandTool | null;
   /** What he has kept in it and is walking about with (`TAKEN_ALONG`). */
   readonly inHand?: HandTool | null;
+  /** Lays the patch of shade under his feet, where no light casts a shadow of him. */
+  readonly shaded?: boolean;
 }
 
 /** Vehicles further than this, metres, cannot be walked into this frame. */
@@ -143,6 +147,7 @@ export function LocalPlayer({
   clip = null,
   held = null,
   inHand = null,
+  shaded = false,
 }: LocalPlayerProps): React.JSX.Element {
   const state = useRef<MoverState>(start);
   const motion = useRef<Motion>({
@@ -160,6 +165,7 @@ export function LocalPlayer({
    * end-to-end specs can tell a raccoon on the cushion from one on the
    * carpet in front of it.
    */
+  const ground = useGround();
   const body = useMemo(() => ({ x: start.x, y: 0, z: start.z }), [start.x, start.z]);
   /** The arrival already honoured, so a re-render does not re-place anyone. */
   /** Whether the clip on the body is a seat's, so getting out takes it off. */
@@ -292,14 +298,17 @@ export function LocalPlayer({
   });
 
   return (
-    <CharacterRig
-      characterId={characterId}
-      motion={motion}
-      worn={worn}
-      carrying={carrying}
-      body={body}
-      player
-      makesWay
-    />
+    <>
+      <CharacterRig
+        characterId={characterId}
+        motion={motion}
+        worn={worn}
+        carrying={carrying}
+        body={body}
+        player
+        makesWay
+      />
+      {shaded ? <GroundShadow at={body} ground={ground} /> : null}
+    </>
   );
 }

@@ -898,15 +898,15 @@ export const GROUND_SHADOW = {
   /** A standing raccoon's own, before their build scales it. */
   radiusMetres: 0.9,
   /**
-   * How far the patch lies from the feet, and in which direction.
+   * How far the patch lies from the feet along each axis: north-west, to
+   * agree with the flat and with `LIGHTING.sun.position`.
    *
-   * Centred, it was invisible: from a camera at three quarters the figure
-   * standing on it covers nearly all of it, which is the same mistake the
-   * flat's contact decals made for months. A shadow is seen because it is
-   * *beside* what casts it. North-west, to agree with the flat and with
-   * `LIGHTING.sun.position`.
+   * Centred, it was invisible: from a camera at three quarters the figure on
+   * it covers nearly all of it. At a third of a metre each way its dark
+   * middle was half a metre from his feet, and he looked lifted off the
+   * street (23 December). Now the middle is under him and the rim shows.
    */
-  offsetMetres: 0.34,
+  offsetMetres: 0.12,
   /** Darkest, at the middle, right under the feet. */
   opacity: 0.36,
   /**

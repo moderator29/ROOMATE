@@ -113,7 +113,6 @@ import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx
 import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
 import { CityLife } from './life/CityLife.tsx';
-import { GroundShadow } from './life/GroundShadow.tsx';
 import { cycleLanesOfDistrict, lanesOfDistrict } from './transit/lanes.ts';
 import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
 import { createRideLink } from './life/rideLink.ts';
@@ -692,13 +691,6 @@ export function StreetScene({
           </GroundProvider>
         </group>
         {/*
-        The street draws without a shadow map, so without this the raccoon
-        is a sticker laid on the pavement — the founder's own reading of
-        `docs/screens/lane2/street-390x844.jpg`. One disc under the feet,
-        one draw call, and he is standing on the road instead of over it.
-      */}
-        {settings.shadows ? null : <GroundShadow atRef={viewer} ground={marketRowGround()} />}
-        {/*
         The one sound a player makes themselves. The sound engine on the
         shell has played the street's bed and its rain for a while, so out of
         doors was never truly silent — but a bed is weather and this is a
@@ -723,6 +715,8 @@ export function StreetScene({
                   input={walking}
                   onMove={onMove}
                   rideRef={ride}
+                  /* No shadow map out here: without the patch he is a sticker laid on the pavement. */
+                  shaded={!settings.shadows}
                 />
               </GroundProvider>
             </LatePlayer>

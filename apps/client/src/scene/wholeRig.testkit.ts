@@ -93,7 +93,7 @@ export type Rig = ComponentType<{
  *
  * On a `slow` page React comes round to his effects in its own time, as it
  * does in a browser: a test that draws frames as he lands in the scene gets
- * them in before those.
+ * them in before those. `step` is how long each frame takes, seconds.
  */
 export async function played(
   Rig: Rig,
@@ -102,6 +102,7 @@ export async function played(
   seconds: number,
   each: (state: RootState, t: number) => void = () => undefined,
   slow = false,
+  step = FRAME_S,
 ): Promise<RootState> {
   const { canvas, gl } = noScreen();
   const root = createRoot(canvas);
@@ -126,7 +127,7 @@ export async function played(
       if (state.clock.elapsedTime === 0) throw new Error('he is not in the scene');
     }, 10_000);
   if (slow) await new Promise((done) => setTimeout(done, 20));
-  for (let t = state.clock.elapsedTime; t <= seconds; t += FRAME_S) {
+  for (let t = state.clock.elapsedTime; t <= seconds; t += step) {
     advance(t, true, state);
     each(state, t);
   }

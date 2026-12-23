@@ -29,6 +29,7 @@ How the door is kept short (23 December, his word: under two seconds):
 - **Ahead of him.** Picking a place, or standing at its door, fetches its code and the files in `arrivalFiles.ts` (`game/aheadOfHim.ts`).
 - **After the door.** `<AfterDoor turn={n}>` (`perf/AfterDoor.tsx`) asks for its children only once the door has opened, one after another. `PlacePeople` uses it for everybody but the two beside him; the airport for all that is outside its hall.
 - **The first view only.** Shaders and pictures are got ready for what is in the picture or within 9 m of the lens (`perf/firstView.ts`); the rest is built a little a frame, and left undrawn until its shader is done (`perf/restOfPlace.ts`).
+- **Batches nobody sees.** Each shader's first use is one thing drawn into a picture 8 pixels across (`perf/firstUse.ts`, `perf/smallPicture.ts`). Then two whole frames, waited for, and the door opens.
 - **Kept shaders.** A canvas holds on to what it has built (`perf/keepShaders.ts`), so a second visit builds almost none.
 
 Two habits that keep the door honest:

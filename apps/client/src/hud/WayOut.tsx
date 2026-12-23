@@ -51,6 +51,7 @@ import { usePlace } from '../world/place/placeStore.ts';
 import type { PortalInReach } from '../world/place/usePortals.ts';
 import { useTravel } from '../map/travelStore.ts';
 import { useGameStore } from '../game/store.ts';
+import { useMinute } from '../game/steady.ts';
 import { StoryChip, useStoryRun } from '../story/index.ts';
 import { useProfile } from '../state/profile.ts';
 import { useToasts } from '../state/toasts.ts';
@@ -180,7 +181,7 @@ export function WayOut({
   const refusal = useTravel((s) => s.refusal);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const landing = usePlace((s) => s.landing);
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const at = useJarClock();
   const [open, setOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);

@@ -12,7 +12,6 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '@roomate/content';
 import { cx } from '../../ui/index.ts';
 import styles from './CityMap.module.css';
-import { usePageScroll } from './usePageScroll.ts';
 
 export type SheetRest = 'peek' | 'half' | 'full';
 
@@ -61,12 +60,7 @@ export function restFor(
   );
 }
 
-/** The page of the sheet that is gone back to, and found where it was left. */
-export const LIST_PAGE = 'list';
-
 export interface MapSheetProps {
-  /** What the sheet shows: a new page opens at its top. */
-  readonly page: string;
   readonly rest: SheetRest;
   readonly onRest: (rest: SheetRest) => void;
   readonly side: boolean;
@@ -81,7 +75,6 @@ export interface MapSheetProps {
 }
 
 export function MapSheet({
-  page,
   rest,
   onRest,
   side,
@@ -92,7 +85,6 @@ export function MapSheet({
   children,
   foot,
 }: MapSheetProps): React.JSX.Element {
-  const { body, onScroll } = usePageScroll(page, LIST_PAGE);
   const sheet = useRef<HTMLElement | null>(null);
   const top = useRef<HTMLElement | null>(null);
   const [drag, setDrag] = useState<number | null>(null);
@@ -121,12 +113,12 @@ export function MapSheet({
   const under = useRef<HTMLElement | null>(null);
   const footed = foot !== undefined;
   useEffect(() => {
-    const words = inner.current;
-    if (words === null) return undefined;
+    const body = inner.current;
+    if (body === null) return undefined;
     const observer = new ResizeObserver(() => {
-      onContent(words.offsetHeight + (under.current?.offsetHeight ?? 0) + BREATH_PX);
+      onContent(body.offsetHeight + (under.current?.offsetHeight ?? 0) + BREATH_PX);
     });
-    observer.observe(words);
+    observer.observe(body);
     if (under.current !== null) observer.observe(under.current);
     return () => {
       observer.disconnect();
@@ -216,8 +208,6 @@ export function MapSheet({
         {head}
       </header>
       <div
-        ref={body}
-        onScroll={onScroll}
         className={styles.sheetBody}
         inert={!side && rest === 'peek' && drag === null}
         style={side ? undefined : { paddingBottom: sizes.full - sizes[rest] }}

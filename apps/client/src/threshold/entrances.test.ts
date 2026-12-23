@@ -44,7 +44,6 @@ const ENTERED = [
  * Nothing may ever be added: a new place comes with its door.
  */
 const STILL_TO_DRAW: readonly string[] = [
-  'larkhill/fern-close',
   'number-4/f1',
   'number-14/f5',
   'the-overnight/f9',

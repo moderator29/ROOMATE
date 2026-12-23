@@ -81,8 +81,6 @@ const DOORS = {
   galleria: { ...DOUBLE, opens: 'slide', ground: '#8a6a4c' },
   /** An iron gate into Tower Quay, and somebody important's lunch. */
   quay: { ...DOUBLE, opens: 'swing', ground: '#8a5444' },
-  /** A beach hut's doors, shut for the winter: gulls only. */
-  coast: { ...DOUBLE, opens: 'swing', ground: '#e6d3b4' },
 } as const satisfies Readonly<Record<string, ThresholdScene>>;
 
 export type ThresholdId = keyof typeof DOORS | EntranceId;
@@ -98,7 +96,6 @@ const FIRST_DOORS: Readonly<Record<string, ThresholdId>> = {
   'tower-quay': 'quay',
   'meridian-square': 'quay',
   'quay-walk': 'quay',
-  saltmere: 'coast',
 };
 
 /** Open ground: a square, a green, a close. He comes out into it. */
@@ -141,8 +138,8 @@ export function thresholdOf(place: string, from: string | null = null): Threshol
 /** What takes him somewhere, or is drawn instead of a place, has a door too. */
 export const THRESHOLD_OF_RIDE = {
   train: 'station',
-  cabin: 'airport',
-  coast: 'coast',
+  cabin: 'jet-bridge',
+  coast: 'saltmere',
 } as const satisfies Readonly<Record<string, ThresholdId>>;
 
 export type ThresholdRide = keyof typeof THRESHOLD_OF_RIDE;

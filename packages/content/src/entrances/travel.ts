@@ -3,8 +3,16 @@
  * `tools/render/thresholds/entrances/`.
  */
 
-import { AIRPORT, GLASSWHARF, HOSPITAL, SEED_DISTRICT, THE_GREEN } from '../city/places.js';
+import {
+  AIRPORT,
+  GLASSWHARF,
+  HOSPITAL,
+  SECOND_CITY,
+  SEED_DISTRICT,
+  THE_GREEN,
+} from '../city/places.js';
 import { SQUARE_PLACE } from '../city/square.js';
+import { LARKHILL_CLOSE } from '../homes/places.js';
 import type { Entrance } from './types.js';
 
 export const TRAVEL_ENTRANCES = {
@@ -71,5 +79,29 @@ export const TRAVEL_ENTRANCES = {
     leaves: 2,
     opens: 'swing',
     ground: '#a9b0a0',
+  },
+  /** A bleached timber gateway on the boardwalk, blue louvred gates, the beach and the sea. */
+  saltmere: {
+    place: SECOND_CITY,
+    opening: { x: 0.4077, y: 0.6641, width: 0.1846, height: 0.1436 },
+    leaves: 2,
+    opens: 'swing',
+    ground: '#dfd0b0',
+  },
+  /** A five-bar gate in a hedge with the lane's name along its top rail, gables behind. */
+  'fern-close': {
+    place: LARKHILL_CLOSE,
+    opening: { x: 0.3962, y: 0.6, width: 0.2077, height: 0.2077 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#90a07c',
+  },
+  /** The end of the glass bridge and the aircraft's own rounded door. */
+  'jet-bridge': {
+    place: null,
+    opening: { x: 0.4467, y: 0.4651, width: 0.1067, height: 0.3206 },
+    leaves: 1,
+    opens: 'slide',
+    ground: '#a9b4c4',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

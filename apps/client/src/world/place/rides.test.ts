@@ -65,7 +65,7 @@ it('has a door on to the plane, one at the coast and one at home', () => {
   open();
   useCabinRide.getState().land();
   vi.advanceTimersByTime(TRIP_BEAT_SECONDS * 1000);
-  expect(door()).toBe('coast');
+  expect(door()).toBe('saltmere');
   open();
   useTrip.getState().flyHome();
   vi.advanceTimersByTime(TRIP_BEAT_SECONDS * 1000);
@@ -78,7 +78,7 @@ it('takes him where he paid to go when the plane itself never comes', () => {
   tryAgain();
   vi.advanceTimersByTime(TRIP_BEAT_SECONDS * 1000);
   expect(usePlace.getState().place).toBe(SECOND_CITY);
-  expect(door()).toBe('coast');
+  expect(door()).toBe('saltmere');
   expect(comeBack).not.toHaveBeenCalled();
   /* The coast is a place he can stand in: that one is asked for with a fresh page. */
   tryAgain();

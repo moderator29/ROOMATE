@@ -47,7 +47,7 @@ describe('the doors a wait stands behind', () => {
     expect(thresholdOf(HOME_UNIT)).toBe('home');
     expect(thresholdOf(SEED_DISTRICT, GROUND_FLOOR)).toBe('street');
     expect(thresholdOf(AIRPORT)).toBe('airport');
-    expect(thresholdOf(SECOND_CITY)).toBe('coast');
+    expect(thresholdOf(SECOND_CITY)).toBe('saltmere');
     /* Inside the Row's address, but a landing, not the street. */
     expect(thresholdOf(HOME_FLOOR)).not.toBe('market-row');
     expect(thresholdOf('nowhere/at/all')).toBe('shopfront');

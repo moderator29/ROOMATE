@@ -56,8 +56,6 @@ export const KIT_COLOURS = {
   applianceShade: '#b9bcbd',
   timber: '#8a6646',
   bulb: '#ffe9c7',
-  /** A cloth shade with the lamp on behind it. Deep, because the picture's grading washes a bright colour out: a cream one came out white. */
-  litShade: '#ff9d45',
   led: '#86e0ac',
   ledOff: '#5b6166',
   /** Window curtains: a linen the style swaps for its own textile. */

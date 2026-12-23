@@ -53,7 +53,14 @@ import {
   PLACE_ROOM,
   PRESENCE_MESSAGE,
   coinReceivedSchema,
+  HOLD_MESSAGE,
+  claimResultSchema,
   coinResultSchema,
+  holdEndedSchema,
+  type ClaimIntent,
+  type ClaimResult,
+  type HoldEnded,
+  type HoldView,
   counterRefusedSchema,
   counterServedSchema,
   ticketBoughtSchema,
@@ -123,6 +130,12 @@ export interface HouseView {
   readonly code: string;
   readonly players: readonly NetPlayer[];
   readonly fridge: FridgeView;
+  /**
+   * Who has which seat, as the server holds it. Null from a server too old to
+   * give seats: it must not be asked for one, because it hangs up on a
+   * message it does not know.
+   */
+  readonly holds: readonly HoldView[] | null;
 }
 
 /**
@@ -157,6 +170,9 @@ export interface ConnectionHandlers {
   readonly onRtcSignal: (signal: RtcSignal) => void;
   /** Which ICE servers live voice should use. */
   readonly onIceServers: (servers: IceServers) => void;
+  /** The answer to this player asking for a seat, and the server taking one back. */
+  readonly onClaimResult?: (result: ClaimResult) => void;
+  readonly onHoldEnded?: (ended: HoldEnded) => void;
   /** The answer to this player's own Coin send. */
   readonly onCoinResult?: (result: CoinResult) => void;
   /** Somebody sent this player Coin. */
@@ -279,6 +295,7 @@ interface RawState {
   code: string;
   players: { forEach: (cb: (player: RawPlayer, key: string) => void) => void };
   fridge: { open: boolean; openedBy: string };
+  holds?: { forEach: (cb: (hold: HoldView, slot: string) => void) => void };
 }
 
 const CHARACTER_IDS: readonly string[] = ['boss', 'billpayer', 'freeloader', 'landlord'];
@@ -582,8 +599,18 @@ export class HouseConnection {
           worn: player.worn === undefined ? [] : [...player.worn],
         });
       });
+      const holds: HoldView[] = [];
+      const givesSeats = typeof state.holds?.forEach === 'function';
+      state.holds?.forEach(({ objectId, seat, by, verb, phase }) => {
+        holds.push({ objectId, seat, by, verb, phase });
+      });
       this.#handlers.onState(
-        { code: state.code, players, fridge: { ...state.fridge } },
+        {
+          code: state.code,
+          players,
+          fridge: { ...state.fridge },
+          holds: givesSeats ? holds : null,
+        },
         performance.now(),
       );
       return true;
@@ -715,6 +742,15 @@ export class HouseConnection {
       const parsed = drinkRefusedSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onDrinkRefused?.(parsed.data);
     });
+    room.onMessage(HOLD_MESSAGE.claimResult, (payload: unknown) => {
+      const parsed = claimResultSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onClaimResult?.(parsed.data);
+    });
+    room.onMessage(HOLD_MESSAGE.holdEnded, (payload: unknown) => {
+      const parsed = holdEndedSchema.safeParse(payload);
+      if (parsed.success) this.#handlers.onHoldEnded?.(parsed.data);
+    });
+
     room.onMessage(PRESENCE_MESSAGE.coinResult, (payload: unknown) => {
       const parsed = coinResultSchema.safeParse(payload);
       if (parsed.success) this.#handlers.onCoinResult?.(parsed.data);
@@ -820,6 +856,16 @@ export class HouseConnection {
    */
   sendPose(intent: PoseIntent): void {
     this.#room?.send(PRESENCE_MESSAGE.pose, intent);
+  }
+
+  /** Ask for a seat, or to keep one: the server answers with `claimResult`. */
+  claim(intent: ClaimIntent): void {
+    this.#room?.send(HOLD_MESSAGE.claim, intent);
+  }
+
+  /** Get up: whatever this player holds is free again. */
+  release(): void {
+    this.#room?.send(HOLD_MESSAGE.release, {});
   }
 
   /**

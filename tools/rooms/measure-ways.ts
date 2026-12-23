@@ -10,22 +10,16 @@
  * `off the ways` are gaps nobody has to walk that he can still walk into.
  */
 
-import {
-  INTERIORS,
-  INTERIOR_KIT,
-  MOVEMENT,
-  type InteriorDef,
-  type WallDef,
-} from '../../packages/content/src/index.ts';
+import { INTERIORS, MOVEMENT, WAYS, type InteriorDef } from '../../packages/content/src/index.ts';
 import { pointsIn } from '../../packages/sim/src/index.ts';
 import type { Bounds } from '../../packages/sim/src/world/collision.ts';
+import { doorwaysOf, pieceOf } from '../../packages/sim/src/world/doorways.testkit.ts';
 import { buildObstacles } from '../../packages/sim/src/world/obstacles.ts';
 
 /** The widest raccoon as drawn, arms hanging, and a hand's room beside him, in metres. */
-const WIDEST = 0.85;
-const HAND = 0.1;
-const DOOR = { wide: 1, tall: 2.1 } as const;
-const AISLE = 1.3;
+const WIDEST = WAYS.widestBodyM;
+const HAND = WAYS.besideLowM - WAYS.widestBodyM;
+const AISLE = WAYS.doorToDoorM;
 const STEP = 0.05;
 /** Close to what he came for he stands against it: the last of the way is not one. */
 const AT_IT = 0.75;
@@ -44,20 +38,6 @@ interface Way {
   readonly x: number;
   readonly z: number;
   errands: number;
-}
-
-/** The piece a solid is, or undefined for a stretch of wall. */
-function pieceOf(home: InteriorDef, b: Bounds): InteriorDef['objects'][number] | undefined {
-  const [x, z] = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
-  const [w, d] = [b.maxX - b.minX, b.maxZ - b.minZ];
-  return home.objects.find(
-    (o) =>
-      Math.hypot(o.x - x, o.z - z) < 0.03 &&
-      Math.min(
-        Math.abs(o.width - w) + Math.abs(o.depth - d),
-        Math.abs(o.width - d) + Math.abs(o.depth - w),
-      ) < 0.05,
-  );
 }
 
 function measure(home: InteriorDef): void {
@@ -226,47 +206,13 @@ function measure(home: InteriorDef): void {
             : 'ok';
 
   console.log(`\n## ${home.id}`);
-  const doors = home.walls.flatMap((wall: WallDef) => {
-    const [x1, z1] = wall.from;
-    const [x2, z2] = wall.to;
-    const alongX = Math.abs(x2 - x1) > Math.abs(z2 - z1);
-    const low = alongX ? Math.min(x1, x2) : Math.min(z1, z2);
-    return (wall.openings ?? []).map((opening) => {
-      const mid = low + opening.at;
-      const line = alongX ? z1 : x1;
-      /* The free run through it, half a metre either side: what a piece beside it leaves. */
-      let clear = opening.width;
-      for (let off = -0.6; off <= 0.601; off += 0.1) {
-        const free = (t: number): boolean => {
-          const [x, z] = alongX ? [t, line + off] : [line + off, t];
-          if (x < 0 || z < 0 || x > home.width || z > home.depth) return true;
-          return !boxes.some((b) => awayFrom(x, z, b) === 0 && nameOf(b) !== 'wall');
-        };
-        let widest = 0;
-        let run = 0;
-        for (let t = mid - opening.width / 2; t <= mid + opening.width / 2 + 1e-6; t += 0.02) {
-          run = free(t) ? run + 0.02 : 0;
-          widest = Math.max(widest, run);
-        }
-        clear = Math.min(clear, widest);
-      }
-      return {
-        wall: wall.id,
-        mid,
-        line,
-        alongX,
-        clear,
-        width: opening.width,
-        head: opening.head ?? INTERIOR_KIT.doorHead,
-        doorless: opening.doorless === true,
-      };
-    });
-  });
-  for (const d of doors.sort((a, b) => a.clear - b.clear)) {
+  for (const d of [...doorwaysOf(home)].sort((a, b) => a.clear - b.clear)) {
     const flag =
-      d.clear < DOOR.wide - 0.005 || d.head < DOOR.tall ? mark(d.clear, DOOR.wide) : 'ok';
+      d.clear < WAYS.doorWideM - 0.005 || d.head < WAYS.doorTallM
+        ? mark(d.clear, WAYS.doorWideM)
+        : 'ok';
     console.log(
-      `door | ${d.wall} at ${(d.alongX ? d.mid : d.line).toFixed(1)}, ${(d.alongX ? d.line : d.mid).toFixed(1)} | ${d.width.toFixed(2)} wide, ${d.clear.toFixed(2)} clear | ${d.head.toFixed(2)} high | ${flag}`,
+      `door | ${d.wall} at ${d.x.toFixed(1)}, ${d.z.toFixed(1)} | ${d.width.toFixed(2)} wide, ${d.clear.toFixed(2)} clear | ${d.head.toFixed(2)} high | ${flag} | ${d.by.join(', ')}`,
     );
   }
   for (const way of [...ways.values()].sort((a, b) => a.wide - b.wide)) {

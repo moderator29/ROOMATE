@@ -51,6 +51,7 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
   );
   return (
     <CharacterRig
+      unseen
       characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
@@ -88,6 +89,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
   }, [place]);
   return (
     <CharacterRig
+      unseen
       characterId={strangerFor(place.visitor.model, player)}
       motion={motion}
       build={place.visitor.build}
@@ -128,7 +130,12 @@ function Queuer({
   const who = def.people[index];
   if (who === undefined) return null;
   return (
-    <CharacterRig characterId={strangerFor(who.model, player)} motion={motion} build={who.build} />
+    <CharacterRig
+      unseen
+      characterId={strangerFor(who.model, player)}
+      motion={motion}
+      build={who.build}
+    />
   );
 }
 
@@ -198,6 +205,7 @@ function Walker({
 
   return (
     <CharacterRig
+      unseen
       characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}

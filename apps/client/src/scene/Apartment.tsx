@@ -11,7 +11,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Matrix4 } from 'three';
+import { type Camera, Matrix4 } from 'three';
 import {
   AIRPORT_COLOURS,
   DEFAULT_HOUR,
@@ -31,6 +31,7 @@ import {
   type WallDef,
   type WallFinish,
   CUT_SECTION,
+  seenFrom,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
 import { interiorSwap } from './props/swap.ts';
@@ -50,6 +51,7 @@ import { KitLife } from './KitLife.tsx';
 import { DevHide } from './DevHide.tsx';
 import { WallArt } from './WallArt.tsx';
 import { seeThroughWalls } from './camera/foregroundFade.ts';
+import { inHisSight } from './inHisSight.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 import { HomeInterior } from './home/HomeInterior.tsx';
@@ -897,11 +899,23 @@ const WholeInterior = memo(function WholeInterior({
     [low, walls],
   );
 
+  /* Read as the home mounts: the camera is told where he stands before that (`openViewAt`). */
+  const behindDoors = useMemo(() => {
+    const [x, , z] = focusRef?.current ?? [];
+    if (x === undefined || z === undefined) return undefined;
+    const hidden = apartment.objects.filter((object) => !seenFrom(apartment, { x, z }, object));
+    return {
+      ids: new Set(hidden.map(({ id }) => id)),
+      inSight: (object: InteriorObjectDef, camera: Camera) => inHisSight(apartment, object, camera),
+    };
+  }, [apartment, focusRef]);
+
   return (
     <>
       <Scenery
         objects={props}
         structure={structure}
+        behindDoors={behindDoors}
         walls={wallPlaced}
         swap={swap}
         shaded={apartment.light !== undefined}

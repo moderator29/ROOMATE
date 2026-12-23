@@ -12,7 +12,12 @@ import { CHARACTER_ARRIVING } from '@roomate/content';
 import { perfStats } from '../perf/stats.ts';
 import { softDisc } from './softDisc.ts';
 
-export function ArrivingShadow(): React.JSX.Element {
+export function ArrivingShadow({
+  drawn = true,
+}: {
+  /** False for somebody nobody is to see coming: he still counts as on his way. */
+  readonly drawn?: boolean;
+}): React.JSX.Element {
   const map = useMemo(softDisc, []);
   useEffect(() => {
     perfStats.raccoonsArriving += 1;
@@ -24,6 +29,7 @@ export function ArrivingShadow(): React.JSX.Element {
   return (
     <mesh
       name="arriving-shadow"
+      visible={drawn}
       rotation-x={-Math.PI / 2}
       position-y={0.012}
       scale={[radius * 2, radius * 2, 1]}

@@ -4600,3 +4600,12 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The rule** (the founder's words are in `docs/refs/chat-prompts/2026-12-22-raccoons-are-the-heart.md`): every character in ROOMATE, in every part of it, is a raccoon. Outfits, accessories, coats and builds differ; the species never does. Animals that are not characters (the flat's cat, pigeons, gulls) stay animals.
 - **Done now:** the four human models of 10 December, out of every crowd since the 16th but still on disk and in the tables, are deleted with everything that named them. A test fails if a human body is ever shipped again (`crowdCasting.test.ts`).
 - **Smaller:** he said "make it more small", so at rest the raccoon is 18 hundredths of the screen indoors and on the street, from 20, and 17 in a square, from 19. The model keeps its size; it is the camera, as before. The ceiling stops the indoor lens from standing further back than 16 hundredths.
+
+## 23 December 2026: nothing comes into a room he is already in
+
+- **Why:** the founder's recordings of 23 December: "that's when the furnitures etc start coming itself wtf is that". On a phone's line 21 pieces of the flat came into the picture 5.6 to 8.2 seconds after the door had opened (`pnpm perf:late`).
+- **The rule:** everything in the space he can see from where he comes in (his room and every room joined to it with no wall or door between, `openSpaceAt`) is there when the door opens, the light of the sky included. It replaces "dressing six seconds later" of 15 December.
+- **The first load stays under 8 MB** (7.86 MB measured, was 6.67): the rooms behind a shut door, beds and wardrobes among them, are asked for 1.2 s after he can play, and are simply there when he opens one.
+- **Only the first world of a visit saves anything.** Once he has played, every place he goes to is whole behind its own door.
+- **The door waits while files still come.** It used to open four seconds after his own model on whatever was there; now it opens without a file only when nothing at all has arrived for four seconds, or after twenty in all.
+- **Nobody appears in front of him.** The Boss Lady and Tuesday come home, and Tuesday changes her spot, while he is not looking.

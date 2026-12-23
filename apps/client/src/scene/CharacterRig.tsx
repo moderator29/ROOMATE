@@ -1613,6 +1613,13 @@ export interface CharacterRigProps {
   readonly player?: boolean;
   /** He steps aside for others (`MakeWay.tsx`). Left out for anybody a scene has placed. */
   readonly makesWay?: boolean;
+  /**
+   * He belongs to the place: he is there when its door opens, and if his model
+   * comes later, he waits until nobody is looking his way (`ModelBoundary`).
+   */
+  readonly unseen?: boolean;
+  /** His model was asked for after the door had opened, by whoever draws him. */
+  readonly late?: boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
   readonly framed?: boolean;
 }
@@ -1634,6 +1641,8 @@ export function CharacterRig({
   player = false,
   framed = false,
   makesWay = false,
+  unseen = false,
+  late = false,
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
@@ -2514,8 +2523,11 @@ export function CharacterRig({
       <group ref={buildGroup} scale={scale}>
         <ModelBoundary
           name={model}
-          fallback={<ArrivingShadow />}
-          broken={<ArrivingShadow />}
+          fallback={<ArrivingShadow drawn={!unseen} />}
+          broken={<ArrivingShadow drawn={!unseen} />}
+          fade="once open"
+          late={late}
+          unseen={unseen}
           onShown={playerShown}
         >
           <GlbRig

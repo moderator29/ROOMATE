@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from 'react';
 import { useFrame, useThree, type RootState } from '@react-three/fiber';
-import type { Group, Mesh, Object3D, Texture } from 'three';
+import type { Camera, Group, Mesh, Object3D, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
 import { fromShare, shareLeft } from '../perf/arrivalShare.ts';
 import { buildSome, type Build } from '../perf/buildInTurn.ts';
@@ -41,6 +41,13 @@ export interface ModelBoundaryProps {
   readonly fade?: boolean | 'once open';
   /** Asked for after the scene is up: it fades in even when its file is already here. */
   readonly late?: boolean;
+  /**
+   * Whether he would see this come. A late piece he would not is simply there,
+   * with no fade to build. Left out, whatever is in the picture is seen.
+   */
+  readonly inSight?: ((camera: Camera) => boolean) | undefined;
+  /** For a person or a pet: it waits, ready, until he would not see it come, and never fades in. */
+  readonly unseen?: boolean;
   /** Called once the model can be seen, however late it came; never, if it does not come. */
   readonly onShown?: (() => void) | undefined;
 }
@@ -65,6 +72,8 @@ export function ModelBoundary({
   broken = null,
   fade = true,
   late = false,
+  inSight,
+  unseen = false,
   onShown,
 }: ModelBoundaryProps): React.JSX.Element {
   const waited = useRef(late);
@@ -85,6 +94,8 @@ export function ModelBoundary({
             waited={waited}
             onlyOnceOpen={fade === 'once open'}
             late={late}
+            inSight={inSight}
+            unseen={unseen}
             onShown={onShown}
           >
             {children}
@@ -206,12 +217,16 @@ function ArriveFade({
   waited,
   onlyOnceOpen,
   late,
+  inSight,
+  unseen,
   onShown,
   children,
 }: {
   readonly waited: RefObject<boolean>;
   readonly onlyOnceOpen: boolean;
   readonly late: boolean;
+  readonly inSight: ((camera: Camera) => boolean) | undefined;
+  readonly unseen: boolean;
   readonly onShown: (() => void) | undefined;
   readonly children: ReactNode;
 }): React.JSX.Element {
@@ -251,6 +266,9 @@ function ArriveFade({
     else shown.current?.();
   }, [waited, filmed, get]);
 
+  const seesIt = (root: Object3D, camera: Camera): boolean =>
+    inSight === undefined ? inView(root, camera) : inSight(camera);
+
   /** The next piece of getting him ready to be seen. */
   function arrive(root: Object3D, by: Pick<RootState, 'gl' | 'camera' | 'scene'>, hurry: boolean) {
     const { gl, camera, scene } = by;
@@ -265,7 +283,7 @@ function ArriveFade({
           queue.push(() => compileQuietly(gl, object, camera, scene, perfStats.postPasses > 0));
       });
       /* A fade is a second shader for everything he wears: not for a plant nobody is looking at. */
-      const seen = !late || inView(root, camera);
+      const seen = !unseen && (!late || seesIt(root, camera));
       now = { at: 'asking', queue, asked: [], swaps: [], seen };
       if (seen) toFade(root, by, now);
       arrival.current = now;
@@ -289,7 +307,8 @@ function ArriveFade({
     if (now?.at !== 'sending') return;
     const at = performance.now();
     if (!startSome(gl, at) || !sendSome(gl, now.queue, at)) return;
-    if (!now.seen && inView(root, camera)) {
+    if (unseen && seesIt(root, camera)) return;
+    if (!unseen && !now.seen && seesIt(root, camera)) {
       /* Somebody turned round meanwhile: he fades up after all. */
       const again: Asking = { at: 'asking', queue: [], asked: [], swaps: [], seen: true };
       toFade(root, by, again);

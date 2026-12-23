@@ -1,4 +1,4 @@
-import { Box3, type Camera, Frustum, Matrix4, type Object3D } from 'three';
+import { Box3, type Camera, Frustum, Matrix4, type Object3D, Sphere } from 'three';
 
 /** The picture and this much more to each side: he is turning, or about to. */
 const WIDER = 1.5;
@@ -7,8 +7,10 @@ const picture = new Frustum();
 const matrix = new Matrix4();
 const box = new Box3();
 
-/** Whether any of `root` is in the camera's picture or near its edge, walls or no walls. */
-export function inView(root: Object3D, camera: Camera): boolean {
+const ball = new Sphere();
+
+/** What the camera can see, or will in a moment. */
+function widePicture(camera: Camera): Frustum {
   matrix.copy(camera.projectionMatrix);
   for (const row of [0, 1]) {
     for (const column of [0, 1, 2, 3]) {
@@ -16,7 +18,21 @@ export function inView(root: Object3D, camera: Camera): boolean {
       matrix.elements[at] = (matrix.elements[at] ?? 0) / WIDER;
     }
   }
-  picture.setFromProjectionMatrix(matrix.multiply(camera.matrixWorldInverse));
+  return picture.setFromProjectionMatrix(matrix.multiply(camera.matrixWorldInverse));
+}
+
+/** Whether any of `root` is in the camera's picture or near its edge, walls or no walls. */
+export function inView(root: Object3D, camera: Camera): boolean {
   root.updateWorldMatrix(true, false);
-  return picture.intersectsBox(box.setFromObject(root));
+  return widePicture(camera).intersectsBox(box.setFromObject(root));
+}
+
+/** The same of a body standing or lying at this spot on the floor. */
+export function spotInView(
+  at: { readonly x: number; readonly z: number },
+  camera: Camera,
+): boolean {
+  ball.center.set(at.x, 0.6, at.z);
+  ball.radius = 0.9;
+  return widePicture(camera).intersectsSphere(ball);
 }

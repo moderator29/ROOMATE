@@ -133,7 +133,7 @@ function Worker({ post }: { readonly post: Post }): React.JSX.Element {
   }, -2);
   return (
     <group position-y={post.y}>
-      <CharacterRig characterId={post.character} motion={motion} />
+      <CharacterRig unseen characterId={post.character} motion={motion} />
     </group>
   );
 }
@@ -165,7 +165,7 @@ function Driver({
   }, -2);
   return (
     <group ref={group} position-y={COAST_LAYOUT.railTop + 1.0}>
-      <CharacterRig characterId="meterreader" motion={motion} />
+      <CharacterRig unseen characterId="meterreader" motion={motion} />
     </group>
   );
 }

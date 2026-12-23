@@ -118,15 +118,13 @@ interface CrowdProps {
   readonly ride?: RideLink | undefined;
 }
 
-/** The longest a place's door is kept shut for the people beside it, milliseconds. */
-const DOOR_MS = 4_000;
-
 /**
  * Keeps a place that is being got ready (`perf/WorldWarmUp.tsx`) waiting for
  * the full models of the people beside the lens, as one more file still on
  * its way: they are then there when the door opens, and nobody is seen to
  * arrive. It holds from the moment the crowd mounts, before a file of it has
- * been asked for. Calling what it returns says they are in.
+ * been asked for. Calling what it returns says they are in; if they
+ * never are, the door goes by its own rule for a file that does not come.
  */
 function useDoorHeld(): { current: (() => void) | null } {
   const settled = useRef<(() => void) | null>(null);
@@ -136,10 +134,8 @@ function useDoorHeld(): { current: (() => void) | null } {
     const done = (): void => {
       if (settled.current !== done) return;
       settled.current = null;
-      window.clearTimeout(timer);
       DefaultLoadingManager.itemEnd(item);
     };
-    const timer = window.setTimeout(done, DOOR_MS);
     settled.current = done;
     return done;
   }, []);
@@ -152,7 +148,7 @@ export function Crowd(props: CrowdProps): React.JSX.Element | null {
   const settled = useDoorHeld();
   if (!go) return null;
   return (
-    <ModelBoundary name="crowd">
+    <ModelBoundary name="crowd" fade="once open">
       <CrowdDrawn {...props} settled={settled} />
     </ModelBoundary>
   );

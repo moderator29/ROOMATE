@@ -9,19 +9,21 @@
  * this view reads the larder as empty so it never shows a raid nobody pays
  * for.
  *
- * She is never seen walking between spots: she grows into the new one over
- * `CAT_LOOK.appearSeconds`, the way a cat is simply there when you look.
+ * She is never seen walking between spots, nor appearing in one: she takes a
+ * new one while the player is not looking, the way a cat is simply there.
  * Her model is asked for only after the player is in (`LATE_DRESSING`).
  */
 
-import { lazy, Suspense, useMemo, useRef } from 'react';
+import { lazy, useCallback, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import type { Group } from 'three';
+import type { Camera, Group } from 'three';
 import {
   CAT_LOOK,
   CAT_WARM_SPOTS,
+  FLAT_3B,
   LATE_DRESSING,
   catSpot,
+  type CatClip,
   type InteriorObjectDef,
 } from '@roomate/content';
 import {
@@ -35,7 +37,10 @@ import {
   type SimClock,
 } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
-import { catPlace } from './catPlace.ts';
+import { worldPending } from '../../perf/worldLoad.ts';
+import { inHisSight } from '../inHisSight.ts';
+import { ModelBoundary } from '../ModelBoundary.tsx';
+import { catPlace, type CatPlace } from './catPlace.ts';
 import { useDressingHere } from '../../perf/arriveLate.ts';
 
 /* Tuesday's rig and its skeleton tools are their own chunk, fetched when she turns up. */
@@ -82,7 +87,7 @@ export function FlatCat({ objects, seed }: FlatCatProps): React.JSX.Element | nu
     .flatMap((at) => (at === null ? [] : [`${at.x.toFixed(1)},${at.z.toFixed(1)}`]))
     .join(' ');
   /* The spot she wants, or, taken, the first of her warm ones with room for her. */
-  const [at, place] = useMemo(() => {
+  const place = useMemo(() => {
     const sitters =
       seated === ''
         ? []
@@ -94,29 +99,64 @@ export function FlatCat({ objects, seed }: FlatCatProps): React.JSX.Element | nu
       const object = objects.find((one) => one.id === catSpot(id).objectId);
       if (object === undefined) continue;
       const free = catPlace(object, CAT_LOOK.perch[id], objects, sitters);
-      if (free !== null) return [id, free] as const;
+      if (free !== null) return free;
     }
-    return [spot, null] as const;
+    return null;
   }, [objects, spot, seated]);
 
-  /* Her model is dressing, not first load: she turns up after the player is in. */
+  /* Her model is not first load: she is home once the player is in. */
   const home = useDressingHere(LATE_DRESSING.afterSeconds);
   if (place === null || !home) return null;
+  return <Settled wants={place} because={`${spot} ${doing}`} clip={CAT_LOOK.clip[doing]} />;
+}
+
+interface SettledProps {
+  /** Where she would lie now. */
+  readonly wants: CatPlace;
+  /** Her own reason for it. The place changing without it means somebody sat down in hers. */
+  readonly because: string;
+  readonly clip: CatClip;
+}
+
+/**
+ * Her, where the player last saw her. She takes a new spot while he is not
+ * looking at either; put out of hers by somebody sitting down, she goes at once.
+ */
+function Settled({ wants, because, clip }: SettledProps): React.JSX.Element {
+  const [at, setAt] = useState({ place: wants, because, pushed: false });
+  const lies = useRef(at.place);
+  lies.current = at.place;
+  const moved = Math.hypot(wants.x - at.place.x, wants.y - at.place.y, wants.z - at.place.z) > 0.01;
+  useFrame(({ camera }) => {
+    if (!moved) return;
+    const pushed = because === at.because;
+    const watched = (one: CatPlace): boolean => inHisSight(FLAT_3B, one, camera);
+    if (pushed || (!watched(at.place) && !watched(wants))) setAt({ place: wants, because, pushed });
+  });
+  const inSight = useCallback((camera: Camera) => inHisSight(FLAT_3B, lies.current, camera), []);
+  const [after] = useState(() => !worldPending());
+  const { x, y, z, facing } = at.place;
   return (
-    <Suspense fallback={null}>
-      <group position={[place.x, place.y, place.z]}>
-        <Appear key={`${at} ${place.x.toFixed(1)}`}>
-          <CatRig clip={CAT_LOOK.clip[doing]} position={[0, 0, 0]} facing={place.facing} />
+    <ModelBoundary name="tuesday" late={after} unseen={after} inSight={inSight} fade="once open">
+      <group position={[x, y, z]}>
+        <Appear key={`${x.toFixed(1)} ${z.toFixed(1)}`} grows={at.pushed}>
+          <CatRig clip={clip} position={[0, 0, 0]} facing={facing} />
         </Appear>
       </group>
-    </Suspense>
+    </ModelBoundary>
   );
 }
 
-/** Grows from nothing to full size about its own feet, eased, once per mount. */
-function Appear({ children }: { readonly children: React.ReactNode }): React.JSX.Element {
+/** Grows from nothing to full size about its own feet, eased, once per mount, or is simply there. */
+function Appear({
+  grows,
+  children,
+}: {
+  readonly grows: boolean;
+  readonly children: React.ReactNode;
+}): React.JSX.Element {
   const group = useRef<Group>(null);
-  const age = useRef(0);
+  const age = useRef(grows ? 0 : CAT_LOOK.appearSeconds);
   useFrame((_, delta) => {
     const g = group.current;
     if (g === null || age.current >= CAT_LOOK.appearSeconds) return;
@@ -125,7 +165,7 @@ function Appear({ children }: { readonly children: React.ReactNode }): React.JSX
     g.scale.setScalar(k * k * (3 - 2 * k));
   });
   return (
-    <group ref={group} scale={0}>
+    <group ref={group} scale={grows ? 0 : 1}>
       {children}
     </group>
   );

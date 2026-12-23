@@ -47,7 +47,7 @@ const PLACES: Readonly<Record<string, string | null>> = {
   flat: null,
   row: ROW,
   shop: `${ROW}/block-d/green-crate`,
-  coast: 'mainland/saltmere',
+  beach: 'beach',
 };
 
 /** Counts at the WebGL calls themselves, a frame at a time. */
@@ -155,13 +155,16 @@ async function main(): Promise<void> {
     if (!has('drawn')) await page.evaluate('window.__walk.dry = true');
     await page.waitForFunction(OPEN, undefined, { timeout: 90_000 });
     if (place !== null) {
+      await page.evaluate("window.__walk.at = 'behind the next door'");
       await page.evaluate(
-        `window.__walk.at = 'behind the next door'; window.__trip.usePlace.getState().placeAt(${JSON.stringify(place)}, window.__trip.arrival(${JSON.stringify(place)}))`,
+        name === 'beach'
+          ? "window.__trip.ride('beach')"
+          : `window.__trip.usePlace.getState().placeAt(${JSON.stringify(place)}, window.__trip.arrival(${JSON.stringify(place)}))`,
       );
       await page.waitForTimeout(500);
       await page.waitForFunction(OPEN, undefined, { timeout: 90_000 });
     }
-    const programs = 'window.__canvas?.gl.info.programs ?? []';
+    const programs = 'window.__trip.canvas()?.gl.info.programs ?? []';
     const before = await page.evaluate<string[]>(`(${programs}).map((one) => one.cacheKey)`);
     await page.evaluate("window.__walk.open = true; window.__walk.at = 'the door opens'");
 

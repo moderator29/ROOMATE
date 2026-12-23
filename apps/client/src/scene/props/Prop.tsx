@@ -11,12 +11,11 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { useEffect, useMemo } from 'react';
-import { BufferAttribute, Matrix4 } from 'three';
+import { useEffect, useMemo, useState } from 'react';
+import { BufferAttribute, type Camera, Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
-  arrivesLate,
   isGoodsBay,
   isGoodsKind,
   LATE_DRESSING,
@@ -203,6 +202,17 @@ export interface SceneryProps {
    * merged with the rest, instead of from its own model.
    */
   readonly plain?: boolean;
+  /**
+   * The pieces he cannot see from where he comes in: on the first load their
+   * models come a moment after him. Everything else is there when his door opens.
+   */
+  readonly behindDoors?: BehindDoors;
+}
+
+interface BehindDoors {
+  readonly ids: ReadonlySet<string>;
+  /** Whether he would see a piece come in, from where he is by then. */
+  readonly inSight: (object: InteriorObjectDef, camera: Camera) => boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -225,6 +235,7 @@ export function Scenery({
   shaded = closed,
   lightless = false,
   plain = false,
+  behindDoors,
 }: SceneryProps): React.JSX.Element {
   const goods = useMemo(
     () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
@@ -323,11 +334,15 @@ export function Scenery({
     };
   }, [objects, plain, structure, swap, walls, shaded]);
 
+  const [atOnce, late] = useMemo(() => {
+    const waits = ({ object }: Modelled): boolean => behindDoors?.ids.has(object.id) === true;
+    return [modelled.filter((one) => !waits(one)), modelled.filter(waits)] as const;
+  }, [modelled, behindDoors]);
   const waiting = useWaiting();
-  useEffect(() => {
-    const late = modelled.filter(({ object }) => arrivesLate(object));
-    return waiting.stand(standing, new Set(late.map(({ object }) => object.id)));
-  }, [waiting, standing, modelled]);
+  useEffect(
+    () => waiting.stand(standing, new Set(late.map(({ object }) => object.id))),
+    [waiting, standing, late],
+  );
 
   useEffect(() => () => merged.forEach((m) => m.geometry.dispose()), [merged]);
   useEffect(() => () => wallMeshes.forEach((m) => m.geometry.dispose()), [wallMeshes]);
@@ -354,22 +369,17 @@ export function Scenery({
         />
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
-      {modelled
-        .filter(({ object }) => !arrivesLate(object))
-        .map(({ object, model, on }) => (
-          <ModelBoundary key={object.id} name={object.id}>
-            <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
-          </ModelBoundary>
-        ))}
+      {atOnce.map(({ object, model, on }) => (
+        <ModelBoundary key={object.id} name={object.id} fade="once open">
+          <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
+        </ModelBoundary>
+      ))}
       {goods.length > 0 && (
         <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
           <LateGoods objects={goods} swap={swap} still={still} />
         </ModelBoundary>
       )}
-      <LateDressing
-        modelled={modelled.filter(({ object }) => arrivesLate(object))}
-        level={closed ? 1 : 0}
-      />
+      <LateDressing modelled={late} level={closed ? 1 : 0} inSight={behindDoors?.inSight} />
       {moving.map((object) => (
         <group
           key={object.objectId}
@@ -499,17 +509,21 @@ const landed = (): void => {
 };
 
 /**
- * The home's dressing, asked for only after the player is in
- * (`LATE_DRESSING`), each piece fading up as its file lands.
+ * What stands behind the doors of the first home he is in, asked for once he
+ * is (`LATE_DRESSING`): there when he opens one, and fading up if he was quicker.
  */
 function LateDressing({
   modelled,
   level,
+  inSight,
 }: {
+  readonly inSight: BehindDoors['inSight'] | undefined;
   readonly level: 0 | 1;
   readonly modelled: readonly Modelled[];
 }): React.JSX.Element | null {
   const here = useDressingHere(LATE_DRESSING.afterSeconds);
+  /* In a place that waits for them behind its door they are simply there. */
+  const [after] = useState(() => !here);
   /* For the stills, which wait for the home to be dressed (`perf/stats.ts`). */
   useEffect(() => {
     perfStats.dressingDue = modelled.length;
@@ -519,7 +533,14 @@ function LateDressing({
   return (
     <>
       {modelled.map(({ object, model, on }) => (
-        <ModelBoundary key={object.id} name={object.id} late onShown={landed}>
+        <ModelBoundary
+          key={object.id}
+          name={object.id}
+          late={after}
+          inSight={inSight === undefined ? undefined : (camera) => inSight(object, camera)}
+          fade={after ? true : 'once open'}
+          onShown={landed}
+        >
           <FurnitureModelView object={object} model={model} level={level} on={on} />
         </ModelBoundary>
       ))}

@@ -5,14 +5,13 @@
  * PMREM and kept, so every physically based surface lights and reflects from
  * the same sky: glass shows it, lacquer and wet roads shine with it. Each sky
  * is loaded once per session and prefiltered once per canvas. Until it arrives, and if it
- * never does, a street is lit by a stand-in of the same colours (`standInSky.ts`) and an
- * interior by its own lamps. A sky that
+ * never does, the place is lit by a stand-in of the same colours (`standInSky.ts`). A sky that
  * only lights the scene loads the 256 file; a sky shown as the backdrop loads
  * the sharper 1k file.
  */
 
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { useThree } from '@react-three/fiber';
 import {
   EquirectangularReflectionMapping,
   PMREMGenerator,
@@ -20,8 +19,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
-import { LATE_DRESSING, hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
-import { DressLate, useArriveLate } from '../../perf/arriveLate.ts';
+import { hdriUrl, type HdriId, type HdriSize } from '@roomate/content';
 import { standInSky } from './standInSky.ts';
 
 interface Sky {
@@ -81,28 +79,18 @@ interface HdriEnvironmentProps {
   readonly intensity: number;
   /** Also show the sky as the backdrop. Off for interiors and for scenes with their own sky. */
   readonly background?: boolean;
-  /**
-   * Asked for after the player is in, like the home's dressing, and eased up
-   * from nothing when it lands: an interior is lit by its own lamps first,
-   * and the sky's 350 KB stays out of the first load.
-   */
-  readonly late?: boolean;
 }
 
 export function HdriEnvironment({
   hdri,
   intensity,
   background = false,
-  late = false,
 }: HdriEnvironmentProps): null {
-  const dressLate = useContext(DressLate);
-  const wanted = useArriveLate(late && dressLate, LATE_DRESSING.afterSeconds);
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const [sky, setSky] = useState<Sky | null>(null);
 
   useEffect(() => {
-    if (!wanted) return;
     let live = true;
     /*
      * Light is a blur by the time it reaches a surface, so it comes from the
@@ -120,15 +108,14 @@ export function HdriEnvironment({
     return () => {
       live = false;
     };
-  }, [gl, hdri, background, wanted]);
+  }, [gl, hdri, background]);
 
   /*
-   * Out of doors there is always a sky to reflect, from before the shaders
+   * There is always a sky to reflect, from before the shaders
    * are built. One layout effect for both, so no frame is drawn between the
    * stand-in going and the file's own light arriving.
    */
   useLayoutEffect(() => {
-    if (sky === null && late) return;
     const before = { environment: scene.environment, background: scene.background };
     scene.environment = sky === null ? standInSky(gl, hdri) : sky.light;
     if (background && sky !== null) scene.background = sky.image;
@@ -136,20 +123,12 @@ export function HdriEnvironment({
       scene.environment = before.environment;
       if (background && sky !== null) scene.background = before.background;
     };
-  }, [sky, scene, background, gl, hdri, late]);
+  }, [sky, scene, background, gl, hdri]);
 
-  /* A late sky eases in over `LATE_DRESSING.fadeSeconds`; any other is at full strength at once. */
-  const eased = useRef(late && dressLate ? 0 : 1);
   useEffect(() => {
-    scene.environmentIntensity = intensity * eased.current;
+    scene.environmentIntensity = intensity;
     scene.backgroundIntensity = Math.max(0.15, intensity * 4);
   }, [scene, intensity]);
-  useFrame((_, delta) => {
-    if (sky === null || eased.current >= 1) return;
-    eased.current = Math.min(1, eased.current + delta / LATE_DRESSING.fadeSeconds);
-    const k = eased.current;
-    scene.environmentIntensity = intensity * k * k * (3 - 2 * k);
-  });
 
   return null;
 }

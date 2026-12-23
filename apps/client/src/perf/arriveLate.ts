@@ -2,16 +2,19 @@
  * What is not needed to start playing arrives after the player is in.
  *
  * The first load is what a new player downloads before they can move
- * (CLAUDE.md §9, 8 MB). The Boss Lady's model and the flat's dressing
- * (plants, lamps, the fan, art, the kit's small things) are not: they are
- * asked for only once the player's raccoon has loaded, the page has had an
- * idle moment and a few more seconds have passed, and they fade up when
- * they land. Only the game holds the dressing back (`DressLate`): a film,
- * a still or a harness has nobody arriving and gets everything at once.
+ * (CLAUDE.md §9, 8 MB). What nobody can see from where he comes in, the rooms
+ * behind a shut door, the cat and the Boss Lady, is not part of it: it is
+ * asked for once his raccoon has loaded and the page has had an idle moment.
+ *
+ * That is for the first world of a visit and no other. Once he has played, a
+ * place he goes to has nothing to save: all of it is asked for at once and
+ * waited for behind its own door, so nothing comes into a room he is in (the
+ * founder, 23 December). A film, a still or a harness has nobody arriving
+ * and gets everything at once too.
  */
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { usePlayerIn } from './playerFirst.ts';
+import { gamePlayerIn, usePlayerIn } from './playerFirst.ts';
 
 /**
  * Whether this tree is the game, where a player is arriving. Only the game
@@ -29,7 +32,7 @@ export function useArriveLate(late: boolean, afterSeconds: number): boolean {
   /* In the game a player is always coming, so the wait lasts until their model is in. */
   const inGame = useContext(DressLate);
   const playerIn = usePlayerIn(late && inGame);
-  const [here, setHere] = useState(!late);
+  const [here, setHere] = useState(() => !late || (inGame && gamePlayerIn()));
   useEffect(() => {
     if (here || !playerIn) return;
     let timer = 0;

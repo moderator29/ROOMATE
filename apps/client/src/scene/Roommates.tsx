@@ -14,20 +14,18 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { LATE_HOME, type CharacterId } from '@roomate/content';
+import type { CharacterId } from '@roomate/content';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
 import { FLAT_CAST } from './acting/castActing.ts';
 import { nowSeconds } from './face/lipFlap.ts';
-import { useArriveLate } from '../perf/arriveLate.ts';
 
 function Roommate({
   characterId,
 }: {
   readonly characterId: CharacterId;
 }): React.JSX.Element | null {
-  const home = useArriveLate(LATE_HOME.ids.includes(characterId), LATE_HOME.afterSeconds);
   // Seeded from the agent's first published position, so he is never born at
   // the origin and slid across the floor into the room on his first frame.
   const seed = useGameStore.getState().agents.find((agent) => agent.id === characterId);
@@ -75,8 +73,8 @@ function Roommate({
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
 
-  if (!seed || !home) return null;
-  return <CharacterRig characterId={characterId} motion={motion} makesWay />;
+  if (!seed) return null;
+  return <CharacterRig characterId={characterId} motion={motion} makesWay unseen />;
 }
 
 /**

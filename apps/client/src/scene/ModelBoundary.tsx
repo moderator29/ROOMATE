@@ -46,7 +46,7 @@ export interface ModelBoundaryProps {
    * with no fade to build. Left out, whatever is in the picture is seen.
    */
   readonly inSight?: ((camera: Camera) => boolean) | undefined;
-  /** For a person or a pet: it waits, ready, until he would not see it come, and never fades in. */
+  /** It waits, ready, until he would not see it come, and never fades in. */
   readonly unseen?: boolean;
   /** Called once the model can be seen, however late it came; never, if it does not come. */
   readonly onShown?: (() => void) | undefined;
@@ -306,7 +306,7 @@ function ArriveFade({
 
     if (now?.at !== 'sending') return;
     const at = performance.now();
-    if (!startSome(gl, at) || !sendSome(gl, now.queue, at)) return;
+    if (!startSome(gl, at) || !sendSome(gl, now.queue, at, hurry)) return;
     if (unseen && seesIt(root, camera)) return;
     if (!unseen && !now.seen && seesIt(root, camera)) {
       /* Somebody turned round meanwhile: he fades up after all. */

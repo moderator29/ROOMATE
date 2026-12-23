@@ -1,16 +1,16 @@
 /**
  * A laptop does not hang in the air until its desk arrives.
  *
- * The big pieces of a home's dressing come a few seconds after the player
- * (`LATE_DRESSING`), each when its file lands. What we build in code is there
- * at once, so in the study a laptop stood open on nothing. Whatever stands on
- * a piece that is still to come stays unseen, and fades up with it.
+ * What he cannot see from where he comes into a home comes after him
+ * (`LATE_DRESSING`), each piece the first moment he would not see it come.
+ * What we build in code is there at once, so in the study a laptop stood open
+ * on nothing. Whatever stands on a piece that is still to come stays unseen,
+ * and is there with it.
  */
 
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { LATE_DRESSING } from '@roomate/content';
-import { shownOf, watchForeground, type Standing } from '../camera/foregroundFade.ts';
+import { watchForeground, type Standing } from '../camera/foregroundFade.ts';
 import { setPieceSolid } from '../camera/pieceTable.ts';
 
 /** A piece built in code: its slot in the piece table, and how it stands. */
@@ -19,20 +19,26 @@ export interface BuiltPiece {
   readonly thing: Standing;
 }
 
-/** One on its way: how much of it is showing. */
-interface Coming extends BuiltPiece {
-  shown: number;
+/** The late pieces that can be seen by now. */
+const standing = new Set<string>();
+
+/** A late piece is in the room. Returns what says it has gone. */
+export function standsHere(id: string): () => void {
+  standing.add(id);
+  return () => {
+    standing.delete(id);
+  };
 }
 
 export interface Waiting {
   /** Hands these pieces to the camera, those in `late`'s charge once their table is in. Returns the undo. */
   readonly stand: (pieces: readonly BuiltPiece[], late: ReadonlySet<string>) => () => void;
-  /** One frame of the fade. */
-  readonly step: (delta: number) => void;
+  /** One frame: whatever has its table by now is there. */
+  readonly step: () => void;
 }
 
 export function createWaiting(): Waiting {
-  let coming: Coming[] = [];
+  let coming: BuiltPiece[] = [];
   let stops: (() => void)[] = [];
   const watch = ({ slot, thing }: BuiltPiece): void => {
     stops.push(watchForeground(thing, (opacity) => setPieceSolid(slot, opacity)));
@@ -41,12 +47,12 @@ export function createWaiting(): Waiting {
     stand(pieces, late) {
       for (const piece of pieces) {
         const { on } = piece.thing;
-        if (on === undefined || !late.has(on) || shownOf(on) !== null) {
+        if (on === undefined || !late.has(on) || standing.has(on)) {
           watch(piece);
           continue;
         }
         setPieceSolid(piece.slot, 0);
-        coming.push({ ...piece, shown: 0 });
+        coming.push(piece);
       }
       return () => {
         for (const stop of stops) stop();
@@ -55,19 +61,15 @@ export function createWaiting(): Waiting {
         coming = [];
       };
     },
-    step(delta) {
-      if (coming.length === 0) return;
-      const still: Coming[] = [];
-      for (const piece of coming) {
-        if (shownOf(piece.thing.on ?? '') !== null) {
-          piece.shown = Math.min(1, piece.shown + delta / LATE_DRESSING.fadeSeconds);
-          setPieceSolid(piece.slot, piece.shown);
-        }
-        /* Whole: from here the camera has the say. */
-        if (piece.shown === 1) watch(piece);
-        else still.push(piece);
+    step() {
+      const here = coming.filter(({ thing }) => standing.has(thing.on ?? ''));
+      if (here.length === 0) return;
+      coming = coming.filter((piece) => !here.includes(piece));
+      for (const piece of here) {
+        setPieceSolid(piece.slot, 1);
+        /* From here the camera has the say. */
+        watch(piece);
       }
-      coming = still;
     },
   };
 }
@@ -76,6 +78,6 @@ export function createWaiting(): Waiting {
 export function useWaiting(): Waiting {
   const waiting = useRef<Waiting | null>(null);
   waiting.current ??= createWaiting();
-  useFrame((_, delta) => waiting.current?.step(delta));
+  useFrame(() => waiting.current?.step());
   return waiting.current;
 }

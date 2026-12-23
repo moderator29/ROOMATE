@@ -243,7 +243,7 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   }
 
   function upload(now: number): void {
-    const all = sendSome(gl, queue.current, now);
+    const all = sendSome(gl, queue.current, now, true);
     worldMoved('textures', textures.current - queue.current.length);
     if (!all) return;
     step.current = 'first use';

@@ -43,6 +43,8 @@ export function clearSight({ walls }: Walls, a: PlanSpot, b: PlanSpot): boolean 
 
 /** The lens is never further from him than this indoors, so it sees no further round a corner. */
 const LENS_AWAY_M = 2.5;
+/** How far off a piece is still waited for at the door, in metres. */
+const COMES_WITH_HIM_M = 7.5;
 const ROUND = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 
 /** The corners and the middle of a piece, drawn in a hair so that one against a wall is on its own side of it. */
@@ -55,15 +57,21 @@ function spotsOf({ x, z, width, depth, rotation }: PlanPiece): PlanSpot[] {
   );
 }
 
+/** Whether some of a piece can be seen from a spot. */
+export function seesPiece(home: Walls, from: PlanSpot, piece: PlanPiece): boolean {
+  return spotsOf(piece).some((spot) => clearSight(home, from, spot));
+}
+
 /**
  * Whether any of a piece can be seen with him standing at `him`, wherever
- * round him the lens is by then.
+ * round him the lens is by then. Not one further off than `COMES_WITH_HIM_M`:
+ * on a phone it is a few pixels, and it can come before he gets near.
  */
 export function seenFrom(home: Walls, him: PlanSpot, piece: PlanPiece): boolean {
+  if (Math.hypot(piece.x - him.x, piece.z - him.z) > COMES_WITH_HIM_M) return false;
   const eyes = ROUND.map((turn) => ({
     x: him.x + Math.sin(turn) * LENS_AWAY_M,
     z: him.z + Math.cos(turn) * LENS_AWAY_M,
   })).filter((eye) => clearSight(home, him, eye));
-  const spots = spotsOf(piece);
-  return [him, ...eyes].some((eye) => spots.some((spot) => clearSight(home, eye, spot)));
+  return [him, ...eyes].some((eye) => seesPiece(home, eye, piece));
 }

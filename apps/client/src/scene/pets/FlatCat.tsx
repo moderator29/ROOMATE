@@ -38,7 +38,7 @@ import {
 } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { worldPending } from '../../perf/worldLoad.ts';
-import { inHisSight } from '../inHisSight.ts';
+import { bodyAt, inHisSight } from '../inHisSight.ts';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 import { catPlace, type CatPlace } from './catPlace.ts';
 import { useDressingHere } from '../../perf/arriveLate.ts';
@@ -130,10 +130,13 @@ function Settled({ wants, because, clip }: SettledProps): React.JSX.Element {
   useFrame(({ camera }) => {
     if (!moved) return;
     const pushed = because === at.because;
-    const watched = (one: CatPlace): boolean => inHisSight(FLAT_3B, one, camera);
+    const watched = (one: CatPlace): boolean => inHisSight(FLAT_3B, bodyAt(one), camera);
     if (pushed || (!watched(at.place) && !watched(wants))) setAt({ place: wants, because, pushed });
   });
-  const inSight = useCallback((camera: Camera) => inHisSight(FLAT_3B, lies.current, camera), []);
+  const inSight = useCallback(
+    (camera: Camera) => inHisSight(FLAT_3B, bodyAt(lies.current), camera),
+    [],
+  );
   const [after] = useState(() => !worldPending());
   const { x, y, z, facing } = at.place;
   return (

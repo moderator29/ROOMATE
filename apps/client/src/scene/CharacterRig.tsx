@@ -1620,6 +1620,8 @@ export interface CharacterRigProps {
   readonly unseen?: boolean;
   /** His model was asked for after the door had opened, by whoever draws him. */
   readonly late?: boolean;
+  /** Whether the player would see him come, where a wall can say so. Left out, whether he is in the picture. */
+  readonly inSight?: (camera: Camera) => boolean;
   /** Never faded, not the player: a film's actors (`film3/cast.tsx`). */
   readonly framed?: boolean;
 }
@@ -1643,6 +1645,7 @@ export function CharacterRig({
   makesWay = false,
   unseen = false,
   late = false,
+  inSight,
 }: CharacterRigProps): React.JSX.Element {
   // The player's model jumps the queue ahead of the crowd's (`perf/playerFirst.ts`).
   useEffect(() => (player ? registerPlayerRig() : undefined), [player]);
@@ -2528,6 +2531,7 @@ export function CharacterRig({
           fade="once open"
           late={late}
           unseen={unseen}
+          inSight={inSight}
           onShown={playerShown}
         >
           <GlbRig

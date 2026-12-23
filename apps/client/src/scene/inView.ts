@@ -27,12 +27,13 @@ export function inView(root: Object3D, camera: Camera): boolean {
   return widePicture(camera).intersectsBox(box.setFromObject(root));
 }
 
-/** The same of a body standing or lying at this spot on the floor. */
+/** The same of a ball of space: something not drawn yet, or somebody still to come. */
 export function spotInView(
-  at: { readonly x: number; readonly z: number },
+  at: { readonly x: number; readonly y: number; readonly z: number },
+  reach: number,
   camera: Camera,
 ): boolean {
-  ball.center.set(at.x, 0.6, at.z);
-  ball.radius = 0.9;
+  ball.center.set(at.x, at.y, at.z);
+  ball.radius = reach;
   return widePicture(camera).intersectsSphere(ball);
 }

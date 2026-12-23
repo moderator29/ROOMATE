@@ -147,6 +147,22 @@ export const STAGE_CONTACT_SHADOW = {
   opacity: 1.2,
 } as const;
 
+/**
+ * Roommates whose models a new player's door does not wait for.
+ *
+ * A body is a third to half a megabyte, and the first load is held to 8
+ * (CLAUDE.md §9). Whoever stands beside him as he comes in is there; the Boss
+ * Lady, and anybody further off, is about the flat the first moment he would
+ * not see them come. Nobody appears in front of him (the founder, 23 December).
+ */
+export const OUT_WHEN_HE_COMES: {
+  readonly who: readonly CharacterId[];
+  /** How far from where he comes in is beside him, in metres. */
+  readonly besideM: number;
+  /** Seconds after the door has opened and the page is idle. */
+  readonly afterSeconds: number;
+} = { who: ['bosslady'], besideM: 4, afterSeconds: 1.2 };
+
 export const CHARACTERS: readonly CharacterDef[] = [
   {
     id: 'boss',

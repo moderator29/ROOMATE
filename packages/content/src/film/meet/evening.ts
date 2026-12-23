@@ -3,7 +3,7 @@
 import type { Blocking, DirectedScene, PlanPoint } from '../../comedy/directed.js';
 import type { CharacterId } from '../../characters.js';
 import { NUMBER_14_THIRD } from '../../building/number-14.js';
-import { LEAD_S, shot } from './shot.js';
+import { LEAD_S, shot, type MeetShot } from './shot.js';
 
 const L = LEAD_S;
 
@@ -238,3 +238,30 @@ export const QUICK_HUG = shot(
     },
   ],
 );
+
+/** The same hug, held. Nobody says anything funny; the lens comes in on the one who minds it least. */
+export const LONG_HUG: MeetShot = {
+  ...QUICK_HUG,
+  id: 'long-hug',
+  scene: {
+    ...QUICK_HUG.scene,
+    id: 'meet-long-hug',
+    seconds: L + 8.8,
+    cast: QUICK_HUG.scene.cast.map((member) =>
+      member.id === 'boss' || member.id === 'bosslady'
+        ? {
+            ...member,
+            blocking: member.blocking.map((beat) => ({
+              ...beat,
+              clip: 'listen' as const,
+              expression: 'happy' as const,
+            })),
+          }
+        : member,
+    ),
+    camera: [
+      ...QUICK_HUG.scene.camera.slice(0, -1),
+      { t: L + 8.8, target: [4.15, 0.98, 2.3], azimuth: 27, pitch: 7, distance: 1.3, fov: 38 },
+    ],
+  },
+};

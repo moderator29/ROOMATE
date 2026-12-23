@@ -258,7 +258,7 @@ async function takes(out: string, only: readonly string[]): Promise<void> {
     },
     () => `made ${made.join(', ')}: ${String(sent)} characters of text`,
   );
-  if (failed !== undefined) throw failed instanceof Error ? failed : new Error(String(failed));
+  if (failed instanceof Error) throw failed;
 }
 
 async function main(): Promise<void> {

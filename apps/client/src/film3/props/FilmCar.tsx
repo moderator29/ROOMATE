@@ -120,12 +120,12 @@ const COLUMN_OUT = { y: -0.11, z: -0.19 } as const;
 const SEAT_UP_M = 0.19;
 
 /** Sits a driver up to the wheel and closes both his paws round it, where it is this frame. */
-export function holdWheel(rig: HeroCarRig | null, driver: Motion): void {
+export function holdWheel(rig: HeroCarRig | null, driver: Motion, seatUpM = SEAT_UP_M): void {
   if (rig === null) return;
   const { rest } = driver;
   if (rest) {
     const { origin } = rest;
-    driver.rest = { ...rest, origin: { ...origin, z: origin.z + SEAT_UP_M } };
+    driver.rest = { ...rest, origin: { ...origin, z: origin.z + seatUpM } };
   }
   const [, y, z] = STEERING_MOUNT.at;
   rig.steering.parent?.position.set(STEERING_MOUNT.at[0], y + COLUMN_OUT.y, z + COLUMN_OUT.z);

@@ -39,10 +39,12 @@ const MIRROR = { x: 0, y: 1.3, z: 0.6 } as const;
 function act({ musician, freeloader }: Cast<Who>, t: number): void {
   freeloader.lookAt = MIRROR;
   freeloader.expression = t < START + 3 ? 'proud' : 'happy';
-  /* His eyes come up to the mirror at "Gently", and stay there. */
-  musician.lookAt = t < START + 3 ? { x: 0.3, y: 1.3, z: 3 } : { x: 0.1, y: 2, z: 1.2 };
-  /* Never a face that hangs his head: the wheel is right under his chin. */
-  musician.expression = t < START + 3.2 ? 'neutral' : 'surprised';
+  /*
+   * His eyes come up to the mirror at "Gently", and stay there. One cheerful
+   * face all the way: it is the one that sits back from the wheel.
+   */
+  musician.lookAt = t < START + 3 ? { x: 0.3, y: 1.5, z: 3 } : { x: 0.1, y: 1.9, z: 1.2 };
+  musician.expression = 'happy';
 }
 
 export function CabFareSet(): React.JSX.Element {
@@ -50,6 +52,7 @@ export function CabFareSet(): React.JSX.Element {
     <CarRide
       crew={CREW}
       driver="musician"
+      seatUpM={0.13}
       lines={LINES}
       shots={SHOTS}
       stretches={STRETCHES}

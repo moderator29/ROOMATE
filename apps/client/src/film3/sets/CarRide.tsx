@@ -39,6 +39,8 @@ export interface RideLine<K extends string> {
 export interface Ride<K extends CharacterId> {
   readonly crew: Readonly<Record<K, Passenger>>;
   readonly driver: K;
+  /** How far his seat is run up to the wheel, metres: less for longer arms. */
+  readonly seatUpM?: number;
   readonly lines: readonly RideLine<K>[];
   readonly shots: readonly Shot[];
   /** Each angle has its own run of the sunny stretch, so the street never ends. */
@@ -73,7 +75,7 @@ function poseOn(stretches: Ride<CharacterId>['stretches']): (t: number) => CarPo
 }
 
 export function CarRide<K extends CharacterId>(ride: Ride<K>): React.JSX.Element {
-  const { crew, driver, lines, shots, stretches, act, children } = ride;
+  const { crew, driver, seatUpM, lines, shots, stretches, act, children } = ride;
   const { cast, order, who, riding } = useMemo(() => {
     const order = Object.keys(crew) as K[];
     const list = order.map((k) => crew[k]);
@@ -115,7 +117,7 @@ export function CarRide<K extends CharacterId>(ride: Ride<K>): React.JSX.Element
         m.facing = m.rest.facing;
       }
     });
-    holdWheel(rig.current, cast[driver]);
+    holdWheel(rig.current, cast[driver], seatUpM);
     act(cast, filmSeconds(), rig.current);
   };
   const talk = (k: K, t: number): number => {

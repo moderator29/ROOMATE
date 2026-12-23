@@ -308,7 +308,11 @@ const ROPE: FilmShot = {
           clip: 'pose-arms-folded',
           face: 'deadpan',
         }),
-        actor('freeloader', -86.45, ROPE_Z + 0.25, 285, { y: PAVE, clip: 'wave', face: 'happy' }),
+        actor('freeloader', -86.45, ROPE_Z + 0.25, 285, {
+          y: PAVE,
+          clip: 'look-around',
+          face: 'happy',
+        }),
       ],
       light: { fill: 12 },
     },

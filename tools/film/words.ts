@@ -137,6 +137,13 @@ export class Words {
         const on = document.getElementById('on');
         if (on !== null) on.innerHTML = inner;
         await document.fonts.ready;
+        /* A box around wrapped words keeps the full width: draw it in to the longest line. */
+        const said = document.querySelector<HTMLElement>('.said');
+        if (said === null) return;
+        const words = document.createRange();
+        words.selectNodeContents(said);
+        const lines = Array.from(words.getClientRects(), (line) => line.width);
+        said.style.width = `${String(Math.ceil(Math.max(...lines)) + 1)}px`;
       }, html);
       const file = join(folder, `word-${String(i).padStart(3, '0')}.png`);
       writeFileSync(file, await page.screenshot({ omitBackground: true }));

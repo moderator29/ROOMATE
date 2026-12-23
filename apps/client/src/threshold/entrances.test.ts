@@ -68,7 +68,6 @@ const STILL_TO_DRAW: readonly string[] = [
   'f9/room-904',
   'the-overnight/roof',
   'market-row/fairlight-square',
-  'fairlight-square/the-deep-end',
   'riverside/the-green',
   'block-a/tern-house',
   'tern-house/f12',

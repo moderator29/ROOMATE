@@ -1,5 +1,5 @@
 /**
- * The light a street stands in until its sky file lands.
+ * The light a place stands in until its sky file lands, a street or a home.
  *
  * Without it a night street's shopfronts are near black for as long as the
  * file takes, and the moment it lands is a freeze: a scene that gains a sky
@@ -14,12 +14,12 @@ import {
   EquirectangularReflectionMapping,
   FloatType,
   LinearSRGBColorSpace,
-  PMREMGenerator,
   RGBAFormat,
   type Texture,
   type WebGLRenderer,
 } from 'three';
 import { HDRI_BANDS, type HdriId } from '@roomate/content';
+import { prefilter } from './prefilter.ts';
 
 const WIDTH = 256;
 const HEIGHT = 128;
@@ -58,9 +58,7 @@ export function standInSky(gl: WebGLRenderer, id: HdriId): Texture {
   /* A data texture's first row is the bottom of the picture. */
   image.flipY = true;
   image.needsUpdate = true;
-  const pmrem = new PMREMGenerator(gl);
-  const light = pmrem.fromEquirectangular(image).texture;
-  pmrem.dispose();
+  const light = prefilter(gl, image);
   image.dispose();
   mine.set(id, light);
   return light;

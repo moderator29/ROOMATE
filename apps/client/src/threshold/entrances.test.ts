@@ -46,7 +46,6 @@ const ENTERED = [
 const STILL_TO_DRAW: readonly string[] = [
   'motor-row/keyturn-motors',
   'motor-row/short-lease-glasswharf',
-  'plaza-block/forkyard',
   'plaza-block/glasswharf-plaza',
   'larkhill/fern-close',
   'fern-close/glasshouse',

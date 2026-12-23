@@ -1,6 +1,6 @@
 /** Food and shops. Pictures: `tools/render/thresholds/entrances/shops.py`. */
 
-import { MARKET_BUILDING } from '../city/places.js';
+import { FORKYARD_PLACE, MARKET_BUILDING } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const SHOPS_ENTRANCES = {
@@ -11,6 +11,14 @@ export const SHOPS_ENTRANCES = {
     leaves: 2,
     opens: 'swing',
     ground: '#957f66',
+  },
+  /** Lit steps up to a glass hall at dusk, a portal like a fork's tines, a kitchen in every colour behind. */
+  forkyard: {
+    place: FORKYARD_PLACE,
+    opening: { x: 0.4441, y: 0.4167, width: 0.1118, height: 0.3137 },
+    leaves: 1,
+    opens: 'swing',
+    ground: '#7a5b4c',
   },
   /** Nobody's name on it: what a shop, a club or a showroom borrows until its own is drawn. */
   shopfront: {

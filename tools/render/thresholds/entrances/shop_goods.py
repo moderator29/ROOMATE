@@ -477,3 +477,10 @@ def aura(words, at, wide, colour, power, font, spread=0.02):
     for k in range(12):
         a = k * math.tau / 12
         lettering(words, (x + math.cos(a) * spread, y + k * 0.0002, z + math.sin(a) * spread), wide, face, None, font, 0.001)
+
+
+def next_door(x, y, things):
+    """What the neighbour has put in the window of one of the `houses`: (model, how far from its middle, how tall)."""
+    box((x, y + 0.65, 0.6), (4.6, 0.9, 0.06), bpy.data.materials.get("sill") or mat("sill", "#b98a5c", tex="oak-warm", tile=1.2, bump=0.1), 0.01)
+    for name, off, tall in things:
+        prop(name, (x + off, y + 0.6, 0.63), 12 if off < 0 else -12, tall)

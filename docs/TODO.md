@@ -17,14 +17,14 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [x] The airport's door waits for 2 MB in 36 files; it was 16.8 MB in 129. The rest comes in after it
 - [x] Files and code are fetched from the moment a place is picked, or its door is in reach (`game/aheadOfHim.ts`)
 - [ ] Before and after with the same lead, three runs each in turn, median: every place, the Row and the plaza twice
-- [ ] The plaza out of the street must open no slower than it did: 13.9 s in one run after the view is looked at again (`WorldWarmUp.tsx`), 23 and 24 s without that, 13.7 s before in one run on another load. Still to be run side by side
-- [ ] First use of shaders is drawn into 8 pixels, not the whole picture (`perf/smallPicture.ts`): written, not yet timed or seen on screen
+- [x] The plaza out of the street opens sooner than main's: 7.9 s against 12.7 s in the one clean pair (software drawing, not a phone)
+- [x] First use of shaders is drawn into 8 pixels, not the whole picture (`perf/smallPicture.ts`): the Row, the airport, the Green, the plaza and the flat looked at, nothing black or half built
 - [ ] The Row: its mount is most of what is left (furniture, crowd, fleet, the sky's bake). Its people do not come after the door yet
 - [ ] The Row's crowd after the door: wait for a look on screen, so nobody is seen popping in
 - [x] The HUD draws itself again when a minute or a point changes, not eight times a second (`game/steady.ts`)
 - [x] The street's own arithmetic, Market Row at one o'clock, same people and cars in the same places to the last digit: traffic 1.5 to 0.4 ms a frame, the bumper check 0.85 to 0.09 (node on the build machine, not a phone)
 - [x] The crowd, the airport's planes and vans, and the Green's grass send the graphics chip only the ones drawn (`render/sendUsed.ts`)
-- [ ] Measure those with `perf:frame`, `perf:input` and `perf:walk` before and after, and look at the Row, the airport and the Green: not yet run in a browser
+- [ ] The frame cuts above do not show in a walk on the Row or in the flat: drawing in software takes some 450 ms a frame and hides them, 30 frames a walk. Still to do: `perf:frame`, `perf:input`, and a real phone. The Green's summer grass and the airport's planes and vans were not in the pictures
 - [ ] What the street still throws away, about 2 MB a frame in that same test (3 before): `separate`, `junctionGap`, `outOfBlocks` and `Math.hypot` are the most of it
 - [ ] The view through his own eyes: not looked at yet
 - [ ] Timed on a real phone: nobody has

@@ -43,6 +43,36 @@ function landing(eye: Vec3, at: Spot, top: number): Spot {
   return [eye[0] + dx * reach, eye[2] + dz * reach];
 }
 
+/** Further than this from every wall it is on none of the walls given, in metres. */
+const AT_WALL = 0.9;
+
+const spots = new WeakMap<
+  Standing,
+  { readonly walls: readonly SeenThrough[]; readonly at: Vec3 }
+>();
+
+/** The spot on the nearest wall to a piece that is fixed to one; its own middle where no wall is near. */
+export function wallSpotOf(thing: Standing, walls: readonly SeenThrough[]): Vec3 {
+  const known = spots.get(thing);
+  if (known?.walls === walls) return known.at;
+  let at: Vec3 = [thing.x, thing.top, thing.z];
+  let nearest = AT_WALL;
+  for (const { from, to } of walls) {
+    const dx = to[0] - from[0];
+    const dz = to[1] - from[1];
+    const along = ((thing.x - from[0]) * dx + (thing.z - from[1]) * dz) / (dx * dx + dz * dz);
+    const t = Math.min(1, Math.max(0, along));
+    const x = from[0] + t * dx;
+    const z = from[1] + t * dz;
+    const gap = Math.hypot(thing.x - x, thing.z - z);
+    if (gap >= nearest) continue;
+    nearest = gap;
+    at = [x, thing.top, z];
+  }
+  spots.set(thing, { walls, at });
+  return at;
+}
+
 export function acrossTheWall(
   thing: Standing,
   eye: Vec3,

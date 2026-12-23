@@ -13,6 +13,7 @@ import { create } from 'zustand';
 import { z } from 'zod';
 import { AIRPORT_FLIGHT_COPY, FLIGHTS, type CabinId } from '@roomate/content';
 import {
+  TICKET_LINE_IDS,
   boardFlight,
   buyAtDesk,
   createRng,
@@ -43,11 +44,11 @@ const ticketSchema = z.object({
   lines: z
     .array(
       z.object({
-        id: z.enum(['fare', 'walk-up', 'hold-bag', 'seat']),
+        id: z.enum(TICKET_LINE_IDS),
         amountMinor: z.number().int().min(0),
       }),
     )
-    .max(3),
+    .max(TICKET_LINE_IDS.length),
   paidMinor: z.number().int().min(0),
   cleared: z.boolean(),
   bagDropped: z.boolean(),

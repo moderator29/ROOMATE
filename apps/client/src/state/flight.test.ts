@@ -7,6 +7,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FLIGHTS, coins } from '@roomate/content';
 import {
+  TICKET_LINE_IDS,
   boardAt,
   checkInOpen,
   departureStatus,
@@ -14,7 +15,7 @@ import {
   soldAtDesk,
   type FlightDeparture,
 } from '@roomate/sim';
-import { useFlight } from './flight.ts';
+import { parseFlight, useFlight } from './flight.ts';
 import { useJar } from './jar.ts';
 import { useProfile } from './profile.ts';
 
@@ -79,5 +80,43 @@ describe('buying a ticket', () => {
     } finally {
       useJar.setState({ spend: real });
     }
+  });
+});
+
+describe('a ticket through a reload', () => {
+  it('comes back whole with every line its price can have', () => {
+    const departure = openDeparture();
+    const seat = freeSeats(departure.flightId, FLIGHTS.scheduleSeed, 'economy')[0] ?? null;
+    expect(useFlight.getState().buy(departure, 'economy', true, seat, NOON, AT).ok).toBe(true);
+    const { ticket, rng } = useFlight.getState();
+    expect(ticket?.lines.map((line) => line.id)).toEqual([...TICKET_LINE_IDS]);
+    const saved: unknown = JSON.parse(JSON.stringify({ ticket, rng }));
+    expect(parseFlight(saved)).toEqual({ ticket, rng });
+  });
+
+  it('still loads a save written before', () => {
+    const ticket = {
+      code: 'ABCDEF',
+      flightId: 'roomate-502-0',
+      label: 'ROOMATE 502',
+      toName: 'Saltmere',
+      cabin: 'economy',
+      seat: '8F',
+      gate: '1',
+      group: 4,
+      departsAt: 918,
+      boardsAt: 883,
+      holdBag: true,
+      lines: [
+        { id: 'fare', amountMinor: 100 },
+        { id: 'walk-up', amountMinor: 25 },
+        { id: 'hold-bag', amountMinor: 30 },
+      ],
+      paidMinor: 155,
+      cleared: true,
+      bagDropped: true,
+      boarded: false,
+    };
+    expect(parseFlight({ ticket, rng: { seed: 7 } })).toEqual({ ticket, rng: { seed: 7 } });
   });
 });

@@ -870,7 +870,13 @@ const WholeInterior = memo(function WholeInterior({
 
   return (
     <>
-      <Scenery objects={props} structure={structure} walls={wallPlaced} swap={swap} />
+      <Scenery
+        objects={props}
+        structure={structure}
+        walls={wallPlaced}
+        swap={swap}
+        shaded={apartment.light !== undefined}
+      />
       {style === undefined ? null : (
         <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
       )}

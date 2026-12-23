@@ -64,7 +64,7 @@ void main() {
   if (vKind.x > 3.5) {
     float r = length((vUv - 0.5) * 2.0);
     float wisp = 0.45 + 0.9 * fbm(vUv * 2.2 + vec2(vKind.y * 17.0, -uTime * 0.35));
-    float s = smoothstep(1.0, 0.1, r) * wisp * smoothstep(0.0, 0.16, vKind.z) * pow(1.0 - vKind.z, 1.5);
+    float s = smoothstep(1.0, 0.1, r) * wisp * smoothstep(0.0, 0.16, vKind.z) * pow(max(1.0 - vKind.z, 0.0), 1.5);
     gl_FragColor = vec4(vec3(0.24, 0.225, 0.2) * s, 1.0);
     return;
   }

@@ -90,7 +90,7 @@ export const CUTS: readonly Cut[] = [
     ...told(['M-11', 0.15]),
     titles: [name('bosslady', 'The Boss Lady', 'Actually in charge', 1.4, 4.4)],
   },
-  { shot: 'roster', ...told(['M-10', 0.2]) },
+  { shot: 'roster', from: 0.6, to: 4.8, ...told(['M-10', 0.1]) },
   { shot: 'select' },
   /* Exhibit A. */
   {
@@ -99,10 +99,10 @@ export const CUTS: readonly Cut[] = [
     titles: [place('Last night', '03:19. The kitchen', 0.2, 2.6)],
   },
   /* The morning. */
-  { shot: 'alarm', ...told(['M-13', 0.3]) },
+  { shot: 'alarm', to: 3.3, ...told(['M-13', 0.3]) },
   { shot: 'bathroom' },
-  { shot: 'queue' },
-  { shot: 'laundry', from: 3 },
+  { shot: 'queue', to: 7.1 },
+  { shot: 'laundry', from: 3.05, to: 7.9 },
   /* Rent day. */
   { shot: 'hide' },
   {
@@ -110,12 +110,12 @@ export const CUTS: readonly Cut[] = [
     ...told(['M-14', 0]),
     titles: [name('landlord', 'The Landlord', 'Rent day', 0.4, 3.6)],
   },
-  { shot: 'post', ...told(['M-16', 2.55]) },
+  { shot: 'post', to: 5.1, ...told(['M-16', 2.55]) },
   { shot: 'lamps', titles: [place('Next door', 'Flat 3C')] },
   /* Out. */
-  { shot: 'map', from: 0.4, to: 4, ...told(['M-17', 0.1]) },
-  { shot: 'ride' },
-  { shot: 'mall-in', titles: [place('Quay Galleria', 'Glasswharf')] },
+  { shot: 'map', from: 0.4, to: 3.6, ...told(['M-17', 0.1]) },
+  { shot: 'ride', to: 5.4 },
+  { shot: 'mall-in', to: 2.4, titles: [place('Quay Galleria', 'Glasswharf')] },
   { shot: 'mall-lamp' },
   { shot: 'mall-card' },
   { shot: 'mall-declined' },
@@ -129,13 +129,12 @@ export const CUTS: readonly Cut[] = [
   { shot: 'knock', ...told(['M-20', 0.1]), titles: [place('Tern House', 'Twelfth floor')] },
   { shot: 'nightowl', titles: [name('nightowl', 'The Night Owl', 'Studio 12A', 0.3, 2.4)] },
   { shot: 'fridge', ...told(['M-21', 0.6]) },
-  { shot: 'fire', titles: [place('Glasshouse', 'Fern Close')] },
-  { shot: 'protein' },
+  { shot: 'protein', titles: [place('Glasshouse', 'Fern Close')] },
   { shot: 'six', ...told(['M-22', 0.2]), titles: [place('Number 4', 'Fern Close')] },
   /* Home. */
   { shot: 'bills', titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
   { shot: 'hug', ...told(['M-23', 3.3]) },
-  { shot: 'laughing', from: 0.6, to: 3.6, ...told(['M-24', 1.7]) },
+  { shot: 'laughing', from: 0.6, to: 3.2, ...told(['M-24', 1.7]) },
   { shot: 'chairs', melt: 0.5, ...told(['M-25', 1], ['M-26', 5.3]) },
   { shot: 'untouched', titles: [{ kind: 'place', text: '03:00', t: 0.2, until: 1.8 }] },
 ];

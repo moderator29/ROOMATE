@@ -200,6 +200,8 @@ for (const asked of every('film')) {
 
 const turns = new Turns({ lock: LOCK, ...FILM_TURN });
 const bad: string[] = [];
+/** The browser stays open from shot to shot: loading a place costs as much as filming one. */
+const studios = new Map<string, Studio>();
 for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
   for (const { name: called, url, folder, build, shots } of films) {
     const shot = shots[round];
@@ -215,7 +217,8 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
     if (disk.bavail * disk.bsize < ROOM) throw new Error('Under 3 GB of disk left: stopped.');
     console.log(`${new Date().toISOString().slice(11, 19)} ${called}/${shot.id}`);
     for (let attempt = 1; ; attempt += 1) {
-      const studio = new Studio(url, () => turns.breathe());
+      const studio = studios.get(url) ?? new Studio(url, () => turns.breathe());
+      studios.set(url, studio);
       try {
         await turns.take();
         const frames = join(folder, `${shot.id}.frames`);
@@ -225,16 +228,18 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
         const why = error instanceof Error ? (error.message.split('\n')[0] ?? '') : String(error);
         console.log(`  ${shot.id} try ${String(attempt)}: ${why}`);
         for (const said of studio.problems().slice(0, 4)) console.log(`  page: ${said}`);
+        /* A page that fell over is not filmed again. */
+        await studio.close();
         if (attempt < TRIES) continue;
         bad.push(`${called}/${shot.id}: ${why}`);
         break;
       } finally {
-        await studio.close();
         await turns.giveAfter(ANOTHER);
       }
     }
   }
 }
+for (const studio of studios.values()) await studio.close();
 await turns.give();
 for (const { name: called, folder } of films)
   console.log(

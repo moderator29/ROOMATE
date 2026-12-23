@@ -226,7 +226,9 @@ export class Studio {
     await page.setViewportSize(html ? smallOf(full) : SMALL);
     const sighted = exact ? SETTLED : SIGHTED;
     let large = html || frames[0] === 0;
-    await this.begin(place, shot, exact ? ROUND_MS : ROUND_STILL_MS, sighted, async () => {
+    /* A `set` is told its every second; only a living street has to start on the long round. */
+    const round = exact && shot.stage !== 'set' ? ROUND_MS : ROUND_STILL_MS;
+    await this.begin(place, shot, round, sighted, async () => {
       if (!large) return;
       /* The interface lays itself out for the size it is played at, so a hand finds its button. */
       await this.resize(place, shot, 0, full, size);

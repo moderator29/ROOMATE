@@ -1,0 +1,133 @@
+the game put him at 4.75, 3.00
+  dragged 120 px, the lens rests at -133 deg
+  dragged -119 px, the lens rests at -95 deg
+the lens stood at -95 deg when he set off
+the stick on the glass says move; the thumb 44 px out
+bathroom, steering by the hand, -0.15 m aside
+    f 161 at 0.90,2.55 went 0 by 0.00 wants 36 and 0 more, lens -95 to 2.38,4.60
+    f 162 at 0.92,2.56 went 66 by 0.02 wants 36 and 0 more, lens -95 to 2.38,4.60
+    f 163 at 0.95,2.59 went 42 by 0.04 wants 36 and 0 more, lens -95 to 2.38,4.60
+    f 164 at 0.98,2.64 went 37 by 0.06 wants 36 and 0 more, lens -95 to 2.38,4.60
+    f 165 at 1.03,2.70 went 39 by 0.08 wants 36 and 0 more, lens -94 to 2.38,4.60
+    f 166 at 1.10,2.77 went 40 by 0.10 wants 36 and 0 more, lens -93 to 2.38,4.60
+    f 167 at 1.17,2.87 went 41 by 0.12 wants 36 and 0 more, lens -93 to 2.38,4.60
+    f 168 at 1.25,2.95 went 42 by 0.12 wants 36 and 0 more, lens -92 to 2.38,4.60
+    f 169 at 1.33,3.04 went 41 by 0.12 wants 35 and 0 more, lens -92 to 2.38,4.60
+    f 170 at 1.41,3.14 went 41 by 0.12 wants 35 and 0 more, lens -91 to 2.38,4.60
+    f 171 at 1.49,3.23 went 40 by 0.12 wants 35 and 0 more, lens -91 to 2.38,4.60
+    f 172 at 1.56,3.32 went 38 by 0.12 wants 35 and 0 more, lens -91 to 2.38,4.60
+    f 173 at 1.63,3.42 went 36 by 0.12 wants 35 and 0 more, lens -91 to 2.38,4.60
+    f 174 at 1.70,3.52 went 34 by 0.12 wants 34 and 0 more, lens -91 to 2.38,4.60
+    f 175 at 1.76,3.62 went 32 by 0.12 wants 34 and 0 more, lens -91 to 2.38,4.60
+    f 176 at 1.82,3.73 went 30 by 0.12 wants 33 and 0 more, lens -91 to 2.38,4.60
+    f 177 at 1.88,3.83 went 29 by 0.12 wants 33 and 0 more, lens -91 to 2.38,4.60
+    f 178 at 1.94,3.94 went 28 by 0.12 wants 33 and 0 more, lens -90 to 2.38,4.60
+    f 179 at 1.99,4.04 went 27 by 0.12 wants 32 and 0 more, lens -89 to 2.38,4.60
+    f 180 at 2.04,4.15 went 27 by 0.12 wants 32 and 0 more, lens -88 to 2.38,4.60
+    f 181 at 2.10,4.26 went 27 by 0.12 wants 32 and 0 more, lens -87 to 2.38,4.60
+    f 182 at 2.14,4.34 went 26 by 0.10 wants 33 and 0 more, lens -87 to 2.38,4.60
+    f 183 at 2.17,4.41 went 26 by 0.07 wants 33 and 0 more, lens -88 to 2.38,4.60
+    f 184 at 2.19,4.45 went 26 by 0.05 wants 34 and 0 more, lens -89 to 2.38,4.60
+    f 185 at 2.21,4.48 went 0 by 0.00 wants 10 and 0 more, lens -90 to 2.38,5.50
+    f 186 at 2.21,4.54 went 2 by 0.05 wants 10 and 0 more, lens -91 to 2.38,5.50
+    f 187 at 2.21,4.61 went 3 by 0.07 wants 10 and 0 more, lens -92 to 2.38,5.50
+    f 188 at 2.22,4.70 went 3 by 0.09 wants 10 and 0 more, lens -92 to 2.38,5.50
+    f 189 at 2.22,4.82 went 4 by 0.11 wants 10 and 0 more, lens -91 to 2.38,5.50
+    f 190 at 2.23,4.94 went 5 by 0.12 wants 10 and 0 more, lens -89 to 2.38,5.50
+    f 191 at 2.25,5.06 went 5 by 0.12 wants 10 and 0 more, lens -85 to 2.38,5.50
+    f 192 at 2.26,5.17 went 6 by 0.12 wants 10 and 0 more, lens -76 to 2.38,5.50
+    f 193 at 2.27,5.27 went 9 by 0.10 wants 11 and 0 more, lens -81 to 2.38,5.50
+    f 194 at 2.29,5.37 went 0 by 0.00 wants 89 and 0 more, lens -81 to 10.64,5.50
+    f 195 at 2.36,5.46 went 36 by 0.12 wants 89 and 0 more, lens -83 to 10.64,5.50
+    f 196 at 2.47,5.52 went 60 by 0.12 wants 89 and 0 more, lens -83 to 10.64,5.50
+    f 197 at 2.59,5.54 went 84 by 0.12 wants 89 and 0 more, lens -81 to 10.64,5.50
+    f 198 at 2.71,5.54 went 88 by 0.12 wants 89 and 0 more, lens -86 to 10.64,5.50
+    f 199 at 2.83,5.54 went 89 by 0.12 wants 89 and 0 more, lens -92 to 10.64,5.50
+    f 200 at 2.95,5.54 went 91 by 0.12 wants 89 and 0 more, lens -94 to 10.64,5.50
+    f 201 at 3.07,5.54 went 92 by 0.12 wants 90 and 15 more, lens -95 to 10.64,5.50
+    f 202 at 3.18,5.50 went 109 by 0.12 wants 90 and 30 more, lens -96 to 10.64,5.50
+    f 203 at 3.29,5.46 went 111 by 0.12 wants 90 and 45 more, lens -96 to 10.64,5.50
+    f 204 at 3.39,5.39 went 123 by 0.12 wants 90 and 41 more, lens -97 to 10.64,5.50
+    f 205 at 3.49,5.39 went 90 by 0.10 wants 90 and 36 more, lens -98 to 10.64,5.50
+    f 206 at 3.59,5.39 went 90 by 0.10 wants 90 and 32 more, lens -99 to 10.64,5.50
+    f 207 at 3.70,5.39 went 90 by 0.10 wants 90 and 27 more, lens -97 to 10.64,5.50
+    f 208 at 3.80,5.39 went 90 by 0.11 wants 90 and 23 more, lens -96 to 10.64,5.50
+    f 209 at 3.91,5.39 went 90 by 0.11 wants 90 and 18 more, lens -96 to 10.64,5.50
+    f 210 at 4.03,5.39 went 90 by 0.12 wants 89 and 14 more, lens -96 to 10.64,5.50
+    f 211 at 4.15,5.37 went 101 by 0.12 wants 89 and 9 more, lens -96 to 10.64,5.50
+    f 212 at 4.27,5.37 went 90 by 0.12 wants 89 and 5 more, lens -96 to 10.64,5.50
+    f 213 at 4.39,5.36 went 92 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 214 at 4.51,5.37 went 86 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 215 at 4.63,5.38 went 87 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 216 at 4.75,5.38 went 88 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 217 at 4.87,5.38 went 90 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 218 at 4.99,5.38 went 91 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 219 at 5.11,5.37 went 93 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 220 at 5.23,5.36 went 94 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 221 at 5.35,5.36 went 94 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 222 at 5.47,5.35 went 93 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 223 at 5.59,5.35 went 92 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 224 at 5.71,5.35 went 90 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 225 at 5.83,5.35 went 89 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 226 at 5.95,5.36 went 87 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 227 at 6.07,5.36 went 85 by 0.12 wants 88 and 0 more, lens -96 to 10.64,5.50
+    f 228 at 6.18,5.38 went 84 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 229 at 6.30,5.39 went 83 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 230 at 6.42,5.41 went 83 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 231 at 6.54,5.42 went 83 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 232 at 6.66,5.43 went 84 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 233 at 6.78,5.44 went 86 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 234 at 6.90,5.45 went 87 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 235 at 7.02,5.45 went 89 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 236 at 7.14,5.45 went 91 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 237 at 7.26,5.44 went 93 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 238 at 7.38,5.43 went 94 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 239 at 7.50,5.42 went 94 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 240 at 7.62,5.42 went 94 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 241 at 7.74,5.41 went 93 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 242 at 7.86,5.41 went 91 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 243 at 7.98,5.41 went 89 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 244 at 8.10,5.42 went 87 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 245 at 8.22,5.42 went 86 by 0.12 wants 89 and 0 more, lens -96 to 10.64,5.50
+    f 246 at 8.34,5.44 went 84 by 0.12 wants 88 and 0 more, lens -96 to 10.64,5.50
+    f 247 at 8.46,5.45 went 83 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 248 at 8.58,5.47 went 83 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 249 at 8.70,5.48 went 83 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 250 at 8.82,5.49 went 84 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 251 at 8.94,5.50 went 86 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 252 at 9.06,5.51 went 87 by 0.12 wants 88 and 0 more, lens -95 to 10.64,5.50
+    f 253 at 9.18,5.51 went 89 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 254 at 9.30,5.51 went 91 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 255 at 9.42,5.50 went 92 by 0.12 wants 89 and 0 more, lens -95 to 10.64,5.50
+    f 256 at 9.54,5.50 went 93 by 0.12 wants 90 and 0 more, lens -96 to 10.64,5.50
+    f 257 at 9.65,5.49 went 93 by 0.12 wants 90 and 0 more, lens -97 to 10.64,5.50
+    f 258 at 9.77,5.48 went 93 by 0.12 wants 90 and 0 more, lens -98 to 10.64,5.50
+    f 259 at 9.89,5.48 went 93 by 0.12 wants 90 and 0 more, lens -100 to 10.64,5.50
+    f 260 at 10.01,5.48 went 92 by 0.12 wants 90 and 0 more, lens -101 to 10.64,5.50
+    f 261 at 10.13,5.48 went 90 by 0.12 wants 90 and 0 more, lens -103 to 10.64,5.50
+    f 262 at 10.25,5.48 went 88 by 0.12 wants 90 and 0 more, lens -105 to 10.64,5.50
+    f 263 at 10.35,5.49 went 86 by 0.10 wants 90 and 0 more, lens -108 to 10.64,5.50
+    f 264 at 10.42,5.49 went 0 by 0.00 wants 7 and 0 more, lens -112 to 10.60,6.90
+    f 265 at 10.50,5.54 went 60 by 0.09 wants 7 and 0 more, lens -115 to 10.60,6.90
+    f 266 at 10.56,5.63 went 36 by 0.11 wants 7 and 0 more, lens -121 to 10.60,6.90
+    f 267 at 10.59,5.75 went 12 by 0.12 wants 7 and 0 more, lens -127 to 10.60,6.90
+    f 268 at 10.58,5.87 went -3 by 0.12 wants 7 and 0 more, lens -134 to 10.60,6.90
+    f 269 at 10.58,5.99 went -2 by 0.12 wants 7 and 0 more, lens -143 to 10.60,6.90
+    f 270 at 10.58,6.11 went -1 by 0.12 wants 7 and 0 more, lens -152 to 10.60,6.90
+    f 271 at 10.58,6.23 went 1 by 0.12 wants 4 and -15 more, lens -155 to 10.60,6.90
+    f 272 at 10.55,6.34 went -13 by 0.12 wants 2 and -30 more, lens -160 to 10.60,6.90
+    f 273 at 10.51,6.45 went -24 by 0.12 wants 1 and -45 more, lens -163 to 10.60,6.90
+    f 274 at 10.45,6.53 went -34 by 0.10 wants 1 and -41 more, lens -167 to 10.60,6.90
+    f 275 at 10.43,6.60 went -18 by 0.07 wants 1 and -36 more, lens -173 to 10.60,6.90
+    f 276 at 10.43,6.65 went -1 by 0.05 wants 2 and -32 more, lens -179 to 10.60,6.90
+    f 277 at 10.44,6.69 went 15 by 0.05 wants 2 and -27 more, lens -177 to 10.60,6.90
+PASS bathroom, hand, from -0.15 m aside: 117 frames, at most 0.18 m off the way, 5 of 116 against the thumb, 0 on open floor
+  the whole leg: 116 frames, largest turn 9.0 deg, lens step 0.46 m, over 6 deg 7, behind a wall 0, out of the picture 3
+  door wall-west 0.0,2.7: 3 frames, largest turn 0.2 deg, lens step 0.01 m, over 6 deg 0, behind a wall 0, out of the picture 0
+  door wall-corridor-north 2.4,5.0: 23 frames, largest turn 8.8 deg, lens step 0.46 m, over 6 deg 1, behind a wall 0, out of the picture 0
+  door wall-corridor-north 5.9,5.0: 15 frames, largest turn 0.2 deg, lens step 0.17 m, over 6 deg 0, behind a wall 0, out of the picture 0
+  door wall-corridor-north 9.0,5.0: 15 frames, largest turn 1.3 deg, lens step 0.12 m, over 6 deg 0, behind a wall 0, out of the picture 0
+  door wall-corridor-south 2.4,6.0: 12 frames, largest turn 8.8 deg, lens step 0.46 m, over 6 deg 1, behind a wall 0, out of the picture 0
+  door wall-corridor-south 5.9,6.0: 14 frames, largest turn 0.2 deg, lens step 0.17 m, over 6 deg 0, behind a wall 0, out of the picture 0
+  door wall-corridor-south 8.3,6.0: 14 frames, largest turn 0.2 deg, lens step 0.12 m, over 6 deg 0, behind a wall 0, out of the picture 0
+  door wall-corridor-south 10.6,6.0: 19 frames, largest turn 9.0 deg, lens step 0.26 m, over 6 deg 6, behind a wall 0, out of the picture 3

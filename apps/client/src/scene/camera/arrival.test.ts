@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CAMERA,
   CAMERA_ARRIVAL,
+  CAMERA_FOREGROUND,
   CAMERA_ORBIT,
   DUPLEX_GROUND,
   DUPLEX_UPPER,
@@ -34,6 +35,7 @@ import { landingFor } from '../../world/place/arrive.ts';
 import { indoorLens } from '../cameraFraming.ts';
 import { coveredShare } from './foregroundFade.ts';
 import { insideHall } from './insideHall.ts';
+import { unfading } from './unfading.ts';
 
 const Q = CAMERA_ARRIVAL.frontQuarterDegrees;
 
@@ -187,6 +189,11 @@ function floorSeen(
 }
 
 describe('the first picture of a place', () => {
+  const upright = indoorLens(390 / 844);
+  const LENS = {
+    flat: upright.roomArm * Math.cos((upright.pitch * Math.PI) / 180),
+    y: upright.aimHeight + upright.roomArm * Math.sin((upright.pitch * Math.PI) / 180),
+  };
   const arrivals = SEED_PLACES.flatMap(({ id, arrival }) => {
     const interior = INTERIORS[id];
     return interior === undefined ||
@@ -215,6 +222,8 @@ describe('the first picture of a place', () => {
       ...arrival,
       width: interior.width,
       depth: interior.depth,
+      solids: unfading(interior.objects),
+      lens: LENS,
     });
     return floorSeen(interior, arrival, CAMERA.yaw + turn);
   };
@@ -290,6 +299,8 @@ describe('the first picture of a place', () => {
       ...arrival,
       width: interior.width,
       depth: interior.depth,
+      solids: unfading(interior.objects),
+      lens: LENS,
     });
     const way = ((CAMERA.yaw + turn) * Math.PI) / 180;
     const flat = lens.roomArm * Math.cos((lens.pitch * Math.PI) / 180);
@@ -330,6 +341,20 @@ describe('the first picture of a place', () => {
         };
         const hides = coveredShare(box, [x, y, z], [one.arrival.x, 0, one.arrival.z]);
         expect(hides, `${one.interior.id}: ${thing.id}`).toBeLessThan(0.5);
+      }
+    }
+  });
+
+  it('has none of the place’s own fittings between the lens and him, which do not fade', () => {
+    const ways = [...arrivals.map((one) => ({ id: 'the map', ...one })), ...doors];
+    expect(ways.some(({ interior }) => unfading(interior.objects).length > 0)).toBe(true);
+    for (const one of ways) {
+      const { x, y, z } = lensAt(one, true);
+      for (const thing of unfading(one.interior.objects)) {
+        const hides = coveredShare(thing, [x, y, z], [one.arrival.x, 0, one.arrival.z]);
+        expect(hides, `${one.interior.id} by ${one.id}: ${thing.id ?? ''}`).toBeLessThanOrEqual(
+          CAMERA_FOREGROUND.coverGone,
+        );
       }
     }
   });

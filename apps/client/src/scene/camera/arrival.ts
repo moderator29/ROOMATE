@@ -14,7 +14,8 @@
  * says what is on screen and keeps the state.
  */
 
-import { CAMERA_ARRIVAL } from '@roomate/content';
+import { CAMERA_ARRIVAL, CAMERA_FOREGROUND } from '@roomate/content';
+import { coveredShare, type Standing } from './foregroundFade.ts';
 
 type ArrivalTuning = { readonly [key in keyof typeof CAMERA_ARRIVAL]: number };
 
@@ -63,6 +64,17 @@ export interface Stands {
   readonly z: number;
   readonly width: number;
   readonly depth: number;
+  /** What stands there and does not fade for the lens, as the fade sees a piece, and how far off and how high the lens stands. */
+  readonly solids?: readonly Standing[] | undefined;
+  readonly lens?: { readonly flat: number; readonly y: number };
+}
+
+/** Whether something that does not fade is between him and a lens on this bearing. */
+function walledOff({ x, z, solids = [], lens }: Stands, bearing: number): boolean {
+  if (lens === undefined) return false;
+  const way = (bearing * Math.PI) / 180;
+  const eye = [x + Math.sin(way) * lens.flat, lens.y, z + Math.cos(way) * lens.flat] as const;
+  return solids.some((thing) => coveredShare(thing, eye, [x, 0, z]) > CAMERA_FOREGROUND.coverGone);
 }
 
 /** How far the floor runs from him along a bearing, in metres. */
@@ -89,12 +101,20 @@ export function firstHold(home: boolean): number {
  *
  * Where that looks at a wall beside him with the floor behind the lens (out
  * of a lift in the corner of a corridor), it stands behind his other shoulder.
+ * And where it would stand inside a shop front, which does not fade, it comes
+ * round him until it is clear.
  */
 function behindTurn(facing: number, bearing: number, stands?: Stands): number {
   const off = turnBetween(bearing, facing + 180);
   const past = Math.max(0, Math.abs(off) - CAMERA_ARRIVAL.behindDegrees);
   const least = Math.sign(off) * past;
-  if (stands === undefined || past === 0) return least;
+  if (stands === undefined) return least;
+  if (walledOff(stands, bearing + least)) {
+    for (let step = 5; step <= 180; step += 5)
+      for (const side of [-1, 1])
+        if (!walledOff(stands, bearing + least + side * step)) return least + side * step;
+  }
+  if (past === 0) return least;
   const other = off + Math.sign(off) * CAMERA_ARRIVAL.behindDegrees;
   const sees = (turn: number): number => floorAlong(stands, bearing + turn + 180);
   return sees(least) >= floorAlong(stands, bearing + least) || sees(least) >= sees(other)

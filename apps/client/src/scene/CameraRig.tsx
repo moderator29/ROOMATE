@@ -60,7 +60,7 @@ import { inputSuspended, onRest } from '../input/lifecycle.ts';
 import { armAt, indoorArm } from './camera/indoorArm.ts';
 import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
-import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
+import { keepForeground, stepForegroundFade, type Standing } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import {
   type ArrivalClock,
@@ -300,6 +300,8 @@ interface CameraRigProps {
   readonly ceilingY?: number | undefined;
   /** Indoors, how big the floor is: the first look is taken along it (`camera/arrival.ts`). */
   readonly floor?: HallFloor | undefined;
+  /** Indoors, the pieces that do not fade for the lens, drawn by the place and not by the kit (`camera/unfading.ts`). */
+  readonly solids?: readonly Standing[] | undefined;
   /** Indoors, the walls are the hall's own and do not fade: the lens stays inside them (`camera/insideHall.ts`). */
   readonly hall?: boolean;
 }
@@ -319,6 +321,7 @@ export function CameraRig({
   rooms,
   ceilingY = INTERIOR_KIT.ceiling,
   floor,
+  solids,
   hall = false,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
@@ -996,7 +999,18 @@ export function CameraRig({
             (playerFacing.radians * 180) / Math.PI,
             wantedYaw,
             indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
-            floor === undefined ? undefined : { x: t[0], z: t[2], ...floor },
+            floor === undefined
+              ? undefined
+              : {
+                  x: t[0],
+                  z: t[2],
+                  ...floor,
+                  solids,
+                  lens: {
+                    flat: framed * Math.cos((pitch * Math.PI) / 180),
+                    y: look.current.y + framed * Math.sin((pitch * Math.PI) / 180),
+                  },
+                },
           ),
           holdMs: firstHold(home),
           sinceMs: 0,

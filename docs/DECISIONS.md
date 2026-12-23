@@ -4639,3 +4639,17 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** the play camera stands inside the space the player is in, close behind the raccoon, on a swept arm. Walls, doors and furniture are never faded or removed for it. One camera with a profile per kind of place.
 - **Why:** the founder's recordings of the live game show furniture, doors and walls vanishing, because the camera was let out of the room on 22 December. A "dynamic wide" football view was considered and rejected by the founder: it does not suit rooms.
 - **Details and numbers:** `docs/team/t23/THE-ROOM-STAYS.md`.
+
+## 23 December 2026: a flight waits a whole minute for the last group
+
+- **Decision:** boarding opens 60 game minutes before departure and the gate shuts at 5 (`FLIGHTS` in `packages/content/src/flight/routes.ts`). It was 35 and 10.
+- **Why:** a game minute is a second and a half. The last of the four groups is called 15 minutes after the first, so it had 10 minutes, fifteen real seconds, between its call and a shut gate. Played on 23 December: a walk that had bought, scanned and reached the gate missed the moment three times. Now the last group has 40 minutes, one real minute.
+- **One set of numbers.** The boards, the gate's screen, the pass, the chip and the gate all work the times out from `FLIGHTS` and the departure. The ticket no longer carries its own boarding time.
+- "Go to gate" is on the boards for the ten minutes before boarding opens (`DEPARTURES_SHOW.goToGateFor`). Check-in still closes at 40, while boarding is under way.
+
+## 23 December 2026: a missed flight is moved at the desk for the change fee
+
+- **Decision:** from the minute the gate shuts, the check-in desk moves the ticket to the next flight to the same place, today's or tomorrow's, for `FLIGHTS.changeFeeMinor` (30). The price and his coins are on the sheet before he presses (`desk/MissedFlight.tsx`).
+- **Why:** missing it cost the whole fare again, and the gate already said the desk could rebook him, which nothing did.
+- **One ticket.** The moved ticket takes the old one's place with a new code, so the old one can neither board nor be moved. He keeps cabin and seat where the seat is free, and a bag already on the belt goes with him; the pass is scanned again.
+- **The money goes the way the fare goes:** the sim decides (`moveTicket`), the Jar takes the fee, and only then is the new ticket kept. Tickets are bought on the player's own device today, not by the server; a move by the server comes with the day the purchase does.

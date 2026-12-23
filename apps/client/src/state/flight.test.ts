@@ -7,12 +7,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FLIGHTS, coins } from '@roomate/content';
 import {
-  TICKET_LINE_IDS,
   boardAt,
   checkInOpen,
   departureStatus,
   freeSeats,
   soldAtDesk,
+  TICKET_LINE_IDS,
   type FlightDeparture,
 } from '@roomate/sim';
 import { parseFlight, useFlight } from './flight.ts';
@@ -83,18 +83,72 @@ describe('buying a ticket', () => {
   });
 });
 
+describe('moving a missed flight at the desk', () => {
+  const clockOf = (minute: number): typeof AT => ({
+    day: Math.floor(minute / 1440) + 1,
+    minuteOfDay: minute % 1440,
+  });
+
+  function missed(): number {
+    useProfile.setState({ coinsMinor: OWN });
+    useFlight.getState().reset();
+    const departure = openDeparture();
+    expect(useFlight.getState().buy(departure, 'economy', false, null, NOON, AT).ok).toBe(true);
+    return departure.departsAt - FLIGHTS.gateClosesSimMinutes;
+  }
+
+  it('takes the fee once, with a line on the Trail, and a second press takes nothing', () => {
+    const now = missed();
+    const before = useProfile.getState().coinsMinor;
+    const old = useFlight.getState().ticket;
+    expect(useFlight.getState().move(now, clockOf(now)).ok).toBe(true);
+    expect(useProfile.getState().coinsMinor).toBe(before - FLIGHTS.changeFeeMinor);
+    expect(useJar.getState().ledger.at(-1)?.amountMinor).toBe(FLIGHTS.changeFeeMinor);
+    expect(useFlight.getState().ticket?.code).not.toBe(old?.code);
+
+    expect(useFlight.getState().move(now, clockOf(now)).ok).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBe(before - FLIGHTS.changeFeeMinor);
+  });
+
+  it('comes back from a reload as the moved ticket, so nothing is lost or paid twice', () => {
+    const now = missed();
+    useFlight.getState().move(now, clockOf(now));
+    const { ticket, rng } = useFlight.getState();
+    const back = parseFlight(JSON.parse(JSON.stringify({ ticket, rng })));
+    expect(back.ticket).toEqual(ticket);
+    useFlight.setState({ ticket: back.ticket, rng: back.rng });
+    const coinsNow = useProfile.getState().coinsMinor;
+    expect(useFlight.getState().move(now, clockOf(now)).ok).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBe(coinsNow);
+  });
+
+  it('keeps the ticket and the coins when he has too few', () => {
+    const now = missed();
+    const old = useFlight.getState().ticket;
+    useProfile.setState({ coinsMinor: FLIGHTS.changeFeeMinor - 1 });
+    const said = useFlight.getState().move(now, clockOf(now));
+    expect(said.ok).toBe(false);
+    expect(said.line).toContain('Not enough');
+    expect(useFlight.getState().ticket).toEqual(old);
+    expect(useProfile.getState().coinsMinor).toBe(FLIGHTS.changeFeeMinor - 1);
+  });
+});
+
 describe('a ticket through a reload', () => {
   it('comes back whole with every line its price can have', () => {
     const departure = openDeparture();
     const seat = freeSeats(departure.flightId, FLIGHTS.scheduleSeed, 'economy')[0] ?? null;
     expect(useFlight.getState().buy(departure, 'economy', true, seat, NOON, AT).ok).toBe(true);
+    /* Missed and moved once, so the fee for that is on it too. */
+    const shut = departure.departsAt - FLIGHTS.gateClosesSimMinutes;
+    expect(useFlight.getState().move(shut, { day: 1, minuteOfDay: shut }).ok).toBe(true);
     const { ticket, rng } = useFlight.getState();
     expect(ticket?.lines.map((line) => line.id)).toEqual([...TICKET_LINE_IDS]);
     const saved: unknown = JSON.parse(JSON.stringify({ ticket, rng }));
     expect(parseFlight(saved)).toEqual({ ticket, rng });
   });
 
-  it('still loads a save written before', () => {
+  it('still loads a save written before, on board or not, without its own boarding time', () => {
     const ticket = {
       code: 'ABCDEF',
       flightId: 'roomate-502-0',
@@ -105,7 +159,6 @@ describe('a ticket through a reload', () => {
       gate: '1',
       group: 4,
       departsAt: 918,
-      boardsAt: 883,
       holdBag: true,
       lines: [
         { id: 'fare', amountMinor: 100 },
@@ -117,6 +170,9 @@ describe('a ticket through a reload', () => {
       bagDropped: true,
       boarded: false,
     };
-    expect(parseFlight({ ticket, rng: { seed: 7 } })).toEqual({ ticket, rng: { seed: 7 } });
+    for (const boarded of [false, true]) {
+      const saved = { ticket: { ...ticket, boardsAt: 883, boarded }, rng: { seed: 7 } };
+      expect(parseFlight(saved)).toEqual({ ticket: { ...ticket, boarded }, rng: { seed: 7 } });
+    }
   });
 });

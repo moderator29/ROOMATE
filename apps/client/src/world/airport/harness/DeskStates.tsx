@@ -21,6 +21,8 @@ export function DeskStates({ state }: { readonly state: DeskState }): React.JSX.
       <BookingBody
         now={NOW[state]}
         ticket={null}
+        missed={null}
+        onMove={() => ({ ok: false, line: AIRPORT_FLIGHT_COPY.moveRefusal['not-missed'] })}
         coinsMinor={130_000}
         onBuy={() => ({ ok: false, line: AIRPORT_FLIGHT_COPY.refusal['seat-taken'] })}
         onDropBag={() => undefined}

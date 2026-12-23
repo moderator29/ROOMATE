@@ -243,8 +243,11 @@ describe('bag drop and boarding', () => {
   });
 
   it('calls group one first and the others in turn', () => {
-    expect(groupCalledAt({ boardsAt: 100, group: 1 })).toBe(100);
-    expect(groupCalledAt({ boardsAt: 100, group: 3 })).toBe(100 + 2 * FLIGHTS.groupCallSimMinutes);
+    const opens = 1000 - FLIGHTS.boardingOpensSimMinutes;
+    expect(groupCalledAt({ departsAt: 1000, group: 1 })).toBe(opens);
+    expect(groupCalledAt({ departsAt: 1000, group: 3 })).toBe(
+      opens + 2 * FLIGHTS.groupCallSimMinutes,
+    );
   });
 });
 

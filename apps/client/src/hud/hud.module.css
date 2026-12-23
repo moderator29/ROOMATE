@@ -1816,22 +1816,50 @@
   font-weight: 700;
 }
 
-.hud button.actionButton:active:not(:disabled) {
-  background: var(--hud-gold-press);
-  box-shadow: none;
+/*
+ * The plate and its ink change in the same frame. The plate used to ease from
+ * ink to gold while the word was dark already, and began as an empty square
+ * (`key-ink.spec.ts`). So the plate itself never eases, and what a press does to
+ * it is a shade of its own, under the word.
+ */
+.hud button.actionButton {
+  --key-pressed: var(--hud-gold-press);
+
+  isolation: isolate;
+}
+
+.hud button.actionButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--key-pressed);
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+
+.hud button.actionButton:active:not(:disabled)::after {
+  opacity: 1;
+  transition-duration: var(--motion-press);
 }
 
 /* Across the room: an offer to walk there, not the thing itself yet. */
 .hud button.actionButton[data-walking],
 :global(:root[data-errand]) .hud button.actionButton {
+  --key-pressed: var(--hud-raised);
+
   background: var(--hud-glass-press);
   box-shadow: var(--shadow-ambient);
   color: var(--hud-ink);
 }
 
-.hud button.actionButton[data-walking]:active:not(:disabled),
-:global(:root[data-errand]) .hud button.actionButton:active:not(:disabled) {
-  background: var(--hud-raised);
+/* Nor under a mouse, where every primary key's plate goes light gold: this one's ink is light. */
+@media (hover: hover) {
+  .hud button.actionButton[data-walking]:hover:not(:disabled),
+  :global(:root[data-errand]) .hud button.actionButton:hover:not(:disabled) {
+    background: var(--hud-glass-press);
+  }
 }
 
 .actionSub {
@@ -2537,12 +2565,19 @@
 
 .hud .iconButton,
 .hud .statusChip,
-.hud button.actionButton,
 .radial [data-testid='radial-centre'],
 .coinKey {
   transition:
     transform var(--motion-enter) var(--ease-enter),
     background-color var(--motion-state) var(--ease-standard),
+    box-shadow var(--motion-state) var(--ease-standard),
+    opacity var(--motion-state) var(--ease-standard);
+}
+
+/* All but its plate, which changes with its ink. */
+.hud button.actionButton {
+  transition:
+    transform var(--motion-enter) var(--ease-enter),
     box-shadow var(--motion-state) var(--ease-standard),
     opacity var(--motion-state) var(--ease-standard);
 }

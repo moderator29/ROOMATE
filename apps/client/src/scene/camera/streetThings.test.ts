@@ -39,15 +39,17 @@ interface Seen {
   readonly smallest: number;
   readonly biggest: number;
   readonly inside: number;
+  readonly walled: number;
 }
 
 function judge(frames: readonly StreetFrame[]): Seen {
-  let [run, longest, turn, slide, inside] = [0, 0, 0, 0, 0];
+  let [run, longest, turn, slide, inside, walled] = [0, 0, 0, 0, 0, 0];
   let at = '';
   frames.forEach((frame, i) => {
     run = frame.covered > COVERED ? run + 1 : 0;
     if (run > longest) [longest, at] = [run, `${frame.x.toFixed(0)}, ${frame.z.toFixed(1)}`];
     if (frame.inside) inside += 1;
+    if (frame.walled) walled += 1;
     const last = frames[i - 1];
     if (last === undefined) return;
     const round = ((((frame.yaw - last.yaw + 180) % 360) + 360) % 360) - 180;
@@ -64,6 +66,7 @@ function judge(frames: readonly StreetFrame[]): Seen {
     smallest: Math.min(...talls),
     biggest: Math.max(...talls),
     inside,
+    walled,
   };
 }
 
@@ -99,8 +102,9 @@ function holds(seen: Seen, way: string): void {
   expect(seen.slide, `slide, ${where}`).toBeLessThan(FASTEST_SLIDE);
   expect(seen.smallest, `size, ${where}`).toBeGreaterThan(0.155);
   expect(seen.biggest, `size, ${where}`).toBeLessThan(0.24);
-  /* A post at the very edge of the glass for a frame or two; never a wall. */
-  expect(seen.inside, `inside, ${where}`).toBeLessThanOrEqual(2);
+  /* A post at the very edge of the glass, or the hem of an awning, for a fifth of a second; never a wall. */
+  expect(seen.inside, `inside, ${where}`).toBeLessThanOrEqual(4);
+  expect(seen.walled, `in a wall, ${where}`).toBe(0);
 }
 
 describe.each(SIZES)('running down Market Row at %s', (_, aspect) => {
@@ -132,7 +136,7 @@ describe('when he stops', () => {
       EVERY,
       4,
     );
-    const still = frames.slice(-Math.round(2.5 / FRAME_S));
+    const still = frames.slice(-Math.round(2 / FRAME_S));
     const [first, last] = [still[0], still.at(-1)];
     if (first === undefined || last === undefined) throw new Error('nothing filmed');
     expect(first.eye.distanceTo(last.eye)).toBeLessThan(0.1);

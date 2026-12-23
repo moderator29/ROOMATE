@@ -692,7 +692,7 @@ export const CAMERA_STREET = {
       picture: 0.8,
       front: 1.5,
       wall: 40,
-      touch: 2,
+      touch: 3,
       aside: 0.12,
       move: 0.05,
       closer: 0.12,

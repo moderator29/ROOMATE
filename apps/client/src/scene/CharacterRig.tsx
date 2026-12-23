@@ -133,6 +133,7 @@ import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
+import { throwsShadow } from './sunBody.ts';
 import { StillComing } from './StillComing.tsx';
 import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
@@ -444,7 +445,7 @@ function GlbRig({
     });
     scene.traverse((child) => {
       if (!(child instanceof Mesh)) return;
-      child.castShadow = true;
+      throwsShadow(child as Mesh);
       child.receiveShadow = true;
     });
     /*

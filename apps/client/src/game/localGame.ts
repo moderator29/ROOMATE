@@ -90,6 +90,7 @@ import {
   reactionFace,
   type FaceReactionCue,
   greetablesInRange,
+  jobsOffTheLine,
   keepTheView,
   leaveTheLine,
   NOBODY_LEAVING,
@@ -1988,7 +1989,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const hidden = !roomInSight();
     const keep = firstSteps() || hidden;
     const lens = lensStands.live ? lensStands : lensBehind(state);
-    state.agents = keep ? keepTheView(state.agents, flat.state, state, lens, seatedAt) : flat.state;
+    state.agents = keep
+      ? keepTheView(state.agents, flat.state, simMinute(), dtSeconds, state, lens, seatedAt, home)
+      : flat.state;
     if (hidden || (keep && !viewKept)) {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);
     }
@@ -2201,16 +2204,17 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const player = { id: 'local', x: state.x, z: state.z };
     const { household } = state;
     while (performance.now() - from < GET_AHEAD_MS) {
-      const was = ahead.agents;
       const next = getOn(ahead, { household, obstacles, apartment: home, player });
-      const kept = keepTheView(was, next.agents, state, lens, seatedAt);
+      const minute = next.clock.day * CLOCK.minutesPerDay + next.clock.minuteOfDay;
       ahead = {
-        agents: clearTheView(kept, state, lens, home.spawnPoints, seatedAt),
+        agents: jobsOffTheLine(next.agents, minute, state, lens, seatedAt),
         clock: next.clock,
       };
       const lived = hoursBetween(state.clock, ahead.clock) * 60;
       if (!allBusy(ahead.agents) && lived < AI.gettingOn.mostMinutes) continue;
-      state.agents = turnedBack(ahead, state.clock);
+      /* Whoever is still crossing as the time runs out starts clear of it. */
+      const clear = clearTheView(ahead.agents, state, lens, home.spawnPoints, seatedAt);
+      state.agents = turnedBack({ ...ahead, agents: clear }, state.clock);
       ahead = null;
       push();
       return;

@@ -86,6 +86,12 @@ describe('leaning back', () => {
   });
 
   it('does not lean on what is not there', () => {
+    /* Kept for the seat he is on, and never for another. */
+    const [frame, own] = [sofa(), seatSpine('boss')];
+    const steep = { ...frame, backSlope: (frame.backSlope ?? 0) + 0.2 };
+    const fresh = (of: RestFrame): number => reclineFor(of, 0.05, [...own], 1);
+    for (const of of [frame, frame, steep, frame, { ...frame, hipOver: undefined }])
+      expect(reclineFor(of, 0.05, own, 1)).toBe(fresh(of));
     expect(reclineFor({ ...sofa(), back: undefined }, 0, seatSpine('boss'), 1)).toBe(0);
   });
 });

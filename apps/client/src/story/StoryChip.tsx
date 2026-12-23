@@ -72,7 +72,7 @@ export function StoryChip({
 
       <button type="button" className={styles.skip} onClick={onSkip} data-testid="story-skip">
         <ChevronsRight size={15} strokeWidth={2.8} aria-hidden="true" />
-        {j('journey.go.skip')}
+        <span className={styles.skipWord}>{j('journey.go.skip')}</span>
       </button>
     </div>
   );

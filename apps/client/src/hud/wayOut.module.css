@@ -255,6 +255,22 @@
  * Out of doors there is no arc and it keeps the corner.
  */
 @media (orientation: portrait) {
+  /* On the way the card has the corner: Go stands down, and the stick stays clear. */
+  :global(html):has([data-testid='go-trip']) .key {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .trip {
+    right: calc(var(--safe-right) + var(--s-4));
+  }
+
+  :global(html[data-stick='right']) .trip {
+    right: auto;
+    left: calc(var(--safe-left) + var(--s-4));
+  }
+
   :global(html):has([data-testid='hud-actions']) .key {
     right: calc(var(--safe-right) + var(--arc-c) + var(--arc-r) - var(--bar-key) / 2);
     bottom: calc(var(--safe-bottom) + var(--arc-c) - var(--bar-key) / 2);

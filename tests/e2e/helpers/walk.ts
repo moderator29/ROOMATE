@@ -142,23 +142,15 @@ export async function walkTo(page: Page, target: Where, reach = 1.4, steps = 60)
   return at;
 }
 
-/**
- * The four keys that move along the world's own axes, not the camera's.
- *
- * `walkTo` steers with the arrows, which are diagonal because the camera
- * sits at three quarters. That is the right test for the stick, and the
- * wrong one for a long journey: holding two diagonals to go east drifts a
- * raccoon sideways into the dining chairs, and he arrives nowhere. WASD is
- * the same input one layer up, square to the flat, so a leg can be aimed
- * straight at a doorway.
- */
-const AXIS = { east: 'KeyD', west: 'KeyA', south: 'KeyS', north: 'KeyW' } as const;
-
 /** The longest one push is held while nothing moves, in milliseconds. */
 const PUSH_MS = 3500;
 
 /**
- * Walk one leg of a journey on the world axes, going round whatever blocks it.
+ * Walk one leg of a journey, going round whatever blocks it.
+ *
+ * Every key turns with the camera, WASD as well as the arrows, and indoors the
+ * camera turns to whoever is speaking: the keys are chosen again before each
+ * push, off the bearing it is on now.
  *
  * Straight at the corner first; if a prop stops him, try one side and then
  * the other, and go back to straight the moment he moves again. The route
@@ -183,25 +175,31 @@ export async function walkLeg(
     last = here;
     detour = burst > 0 && moved < 0.1 ? (detour + 1) % 3 : 0;
 
-    const alongX = Math.abs(dx) > Math.abs(dz);
-    const straight = alongX ? (dx > 0 ? AXIS.east : AXIS.west) : dz > 0 ? AXIS.south : AXIS.north;
-    const sideA = alongX ? AXIS.south : AXIS.east;
-    const sideB = alongX ? AXIS.north : AXIS.west;
-    const key = detour === 0 ? straight : detour === 1 ? sideA : sideB;
-    await page.keyboard.down(key);
+    const yaw = await cameraYaw(page);
+    const held =
+      detour === 0
+        ? keysFor(dx, dz, yaw)
+        : detour === 1
+          ? keysFor(-dz, dx, yaw)
+          : keysFor(dz, -dx, yaw);
+    for (const key of held) await page.keyboard.down(key);
     await page.waitForTimeout(detour === 0 ? 500 : 350);
-    /* A slow renderer draws a frame a second: a push it never saw is not a push. */
+    /*
+     * A slow renderer draws a frame a second: a push it never saw is not a
+     * push. And with a way to go it is held for a metre of it, not a step.
+     */
+    const enough = detour === 0 ? Math.max(0.3, Math.min(1, Math.hypot(dx, dz) * 0.6)) : 0.3;
     await page
       .waitForFunction(
-        ({ x, z }) => {
+        ({ x, z, enough }) => {
           const at = window.__roomatePerf;
-          return at !== undefined && Math.hypot(at.x - x, at.z - z) > 0.3;
+          return at !== undefined && Math.hypot(at.x - x, at.z - z) > enough;
         },
-        here,
+        { ...here, enough },
         { timeout: PUSH_MS },
       )
       .catch(() => undefined);
-    await page.keyboard.up(key);
+    for (const key of held) await page.keyboard.up(key);
   }
   return where(page);
 }

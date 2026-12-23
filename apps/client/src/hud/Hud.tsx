@@ -14,7 +14,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { t, type InteractionVerb } from '@roomate/content';
-import { Armchair, Brush, ChefHat, Settings, ShowerHead, Sparkles, Tv } from '../ui/icons/index.ts';
+import {
+  Armchair,
+  Brush,
+  ChefHat,
+  Settings,
+  ShowerHead,
+  Smile,
+  Sparkles,
+  Tv,
+} from '../ui/icons/index.ts';
 import { ActionPanel } from './ActionPanel.tsx';
 import { ActionPrompt } from './ActionPrompt.tsx';
 import { HourAndRent } from './HourAndRent.tsx';
@@ -49,7 +58,7 @@ import { ConfrontationLayer } from '../screens/confrontation/index.ts';
 import { useChatStore } from './chat/chatStore.ts';
 import { JourneySheet } from '../screens/journey/index.ts';
 import { IconButton } from '../kit/index.ts';
-import { RadialMenu, useIsUpright, type RadialAction } from '../ui/index.ts';
+import { RadialMenu, useIsSmallUpright, useIsUpright, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
 import { useOpeningScene } from './useOpeningScene.ts';
@@ -90,6 +99,9 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   /* Sideways the phone carries its own hour and purse; the chip would sit half under it. */
   const phoneOpen = usePhone((s) => s.open);
   const upright = useIsUpright();
+  /* A small phone has room for one key where the others have Do and React. */
+  const foldReact = useIsSmallUpright();
+  const [reacting, setReacting] = useState(false);
   useStreakKeeper();
   useFirstMinute();
   useOpeningScene();
@@ -165,6 +177,18 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
       icon: <Tv size={16} aria-hidden />,
       onSelect: nearestWith(['watch', 'play', 'read']),
     },
+    ...(foldReact
+      ? [
+          {
+            id: 'react',
+            label: t('hud.emote.key'),
+            icon: <Smile size={16} aria-hidden />,
+            onSelect: () => {
+              setReacting(true);
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -280,7 +304,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
         data-hud-rest=""
         data-due="act"
       >
-        <EmoteButton game={game} />
+        <EmoteButton game={game} open={reacting} onOpen={setReacting} folded={foldReact} />
         {/* The contextual panel while it is being proved against the flat,
             the action button otherwise: INTERACTION-CONTRACT §6 step 4. */}
         {focused ? null : panel ? <ActionPanel game={game} /> : <ActionPrompt game={game} />}

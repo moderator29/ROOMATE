@@ -32,21 +32,29 @@ const kept = new Map<string, Record<string, string>>();
 const LANDING = 'mainland/riverside/market-row/block-a/number-14/f3';
 const FLAT = `${LANDING}/flat-3b`;
 
-/** The ways from where he comes in: the lane by the table to the kitchen, and round to bed. */
+/** The ways from where he comes in, which is where every part begins. */
 const FIRST_STEPS: readonly Where[] = [
   { x: 5.6, z: 3 },
   { x: 5.6, z: 1.8 },
 ];
 const BY_THE_TELEVISION: Where = { x: 4.8, z: 1.8 };
-const THROUGH_TO_THE_KITCHEN: readonly Where[] = [...FIRST_STEPS, { x: 9.0, z: 1.8 }];
-const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
+const TO_THE_FRIDGE: readonly Where[] = [
+  { x: 5.4, z: 2.8 },
+  { x: 6.1, z: 1.8 },
+  { x: 8.5, z: 1.5 },
+];
+const TO_THE_FRONT_DOOR: readonly Where[] = [
+  { x: 5.4, z: 2.8 },
+  { x: 5.4, z: 0.7 },
+  { x: 3.1, z: 0.7 },
+  { x: 2.8, z: 1.6 },
+  { x: 1.4, z: 2.2 },
+];
 const TO_BED: readonly Where[] = [
-  { x: 9.0, z: 1.8 },
-  { x: 6.0, z: 1.8 },
-  { x: 3.2, z: 1.8 },
-  { x: 2.0, z: 2.3 },
-  { x: 1.2, z: 4.4 },
-  { x: 1.2, z: 5.5 },
+  { x: 5.6, z: 3.1 },
+  { x: 5.7, z: 4.4 },
+  { x: 5.8, z: 5.3 },
+  { x: 2.6, z: 5.4 },
   { x: 2.4, z: 7.2 },
 ];
 
@@ -151,7 +159,7 @@ async function answerAnybody(page: Page): Promise<void> {
 }
 
 /** Running, the way anybody crosses his own flat when it is empty of witnesses. */
-async function walk(page: Page, corners: readonly Where[], reach = 0.6): Promise<void> {
+async function walk(page: Page, corners: readonly Where[], reach = 0.35): Promise<void> {
   for (const corner of corners) {
     await answerAnybody(page);
     await page.keyboard.down('Shift');
@@ -273,6 +281,7 @@ for (const [met, which] of ['first', 'second', 'third'].entries()) {
 test('he takes a paid job, out on his own landing', async ({ page }, info) => {
   const errors = listen(page);
   await comeBack(page, info);
+  await walk(page, TO_THE_FRONT_DOOR);
   await through(page, 'flat-out', LANDING);
   const before = await purse(page);
   await page.getByTestId('phone-key').click();
@@ -283,6 +292,19 @@ test('he takes a paid job, out on his own landing', async ({ page }, info) => {
   await still(page, info, '5-paid');
   await page.getByTestId('slip-done').click();
   await expect.poll(async () => purse(page), { timeout: 30_000 }).toBeGreaterThan(before);
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he shuts the board, and lets himself in at his own door', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  await walk(page, TO_THE_FRONT_DOOR);
+  await through(page, 'flat-out', LANDING);
+  await page.getByTestId('phone-key').click();
+  await page.getByTestId('phone-place-flat').click();
+  await page.getByTestId('quick-work').click();
+  await expect(page.getByTestId('home-screen')).toHaveCount(0);
   /* Back out of the board and the phone, and in at his own door. */
   await page.goBack();
   await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 30_000 });
@@ -296,7 +318,7 @@ test('he takes a paid job, out on his own landing', async ({ page }, info) => {
 test('he eats, and is less hungry', async ({ page }, info) => {
   const errors = listen(page);
   await comeBack(page, info);
-  await walk(page, [...THROUGH_TO_THE_KITCHEN, TO_THE_FRIDGE]);
+  await walk(page, TO_THE_FRIDGE);
   const before = (await life(page)).hunger;
   await doIt(page, 'Take food');
   await expect

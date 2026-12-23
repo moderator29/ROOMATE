@@ -8,7 +8,8 @@
  * square, half the phone wide, that follows the thing it came from.
  * Which formulas do it depends on the graphics chip, so the last word is
  * had here, on every surface three.js draws: what is not a number is clear
- * black, and nothing is brighter than the picture's own memory can hold.
+ * black, and nothing is so bright that a few layers of it, laid over each
+ * other, run past what the picture's own memory can hold (65,504).
  *
  * Read by its bits: a compiler may assume that numbers are numbers, and
  * drop a plain question.
@@ -20,7 +21,7 @@ const GUARD = /* glsl */ `
 {
   uvec4 roomateBits = floatBitsToUint( gl_FragColor ) & 0x7f800000u;
   if ( any( equal( roomateBits, uvec4( 0x7f800000u ) ) ) ) gl_FragColor = vec4( 0.0 );
-  gl_FragColor.rgb = min( gl_FragColor.rgb, vec3( 60000.0 ) );
+  gl_FragColor.rgb = min( gl_FragColor.rgb, vec3( 1000.0 ) );
 }
 `;
 

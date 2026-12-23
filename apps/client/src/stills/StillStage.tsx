@@ -258,6 +258,17 @@ export function StillStage(): React.JSX.Element {
           id: one.name.replace('still-', ''),
           box: boxOf(one, camera),
         })),
+      feet: () => {
+        const at = (name: RegExp): Vector3 => {
+          const spot = new Vector3();
+          cast.current?.children[0]?.traverse((node) => {
+            if (node instanceof Bone && name.test(node.name)) node.getWorldPosition(spot);
+          });
+          return spot;
+        };
+        const [left, right] = [at(/LeftToeBase$/), at(/RightToeBase$/)];
+        return [at(/Hips$/).x, left.x, left.y, right.x, right.y];
+      },
       world: () => useWorldLoad.getState().stage,
       tally: () => {
         let arrived = 0;

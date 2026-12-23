@@ -1,0 +1,76 @@
+{
+  "query": "sun=-55,24",
+  "strips": [
+    {
+      "name": "walk",
+      "spec": {
+        "cam": { "pos": [0, 0.62, 7], "look": [0, 0.62, 0], "fov": 15 },
+        "cast": [
+          {
+            "id": "freeloader",
+            "x": 0,
+            "z": 0,
+            "facing": 90,
+            "look": [2.2, 0.9, 2.4],
+            "speed": 1.0,
+            "armful": { "ahead": 0.3, "up": 0.6, "apart": 0.26 },
+            "face": "happy"
+          }
+        ],
+        "outdoor": true
+      },
+      "frames": 64,
+      "everyMs": 30.03125,
+      "settle": 30,
+      "size": [760, 664],
+      "goes": 1.0
+    },
+    {
+      "name": "run",
+      "spec": {
+        "cam": { "pos": [0, 0.62, 7], "look": [0, 0.62, 0], "fov": 15 },
+        "cast": [
+          {
+            "id": "freeloader",
+            "x": 0,
+            "z": 0,
+            "facing": 90,
+            "look": [2.2, 0.9, 2.4],
+            "speed": 2.3,
+            "armful": { "ahead": 0.3, "up": 0.6, "apart": 0.26 },
+            "face": "shocked"
+          }
+        ],
+        "outdoor": true
+      },
+      "frames": 80,
+      "everyMs": 28.613043478260877,
+      "settle": 30,
+      "size": [760, 664],
+      "goes": 2.3
+    },
+    {
+      "name": "lady",
+      "spec": {
+        "cam": { "pos": [0, 0.62, 7], "look": [0, 0.62, 0], "fov": 15 },
+        "cast": [
+          {
+            "id": "bosslady",
+            "x": 0,
+            "z": 0,
+            "facing": 90,
+            "look": [2.2, 0.9, 2.4],
+            "speed": 1.18,
+            "face": "deadpan"
+          }
+        ],
+        "outdoor": true
+      },
+      "frames": 64,
+      "everyMs": 27.63241525423729,
+      "settle": 30,
+      "size": [760, 664],
+      "goes": 1.18
+    }
+  ]
+}

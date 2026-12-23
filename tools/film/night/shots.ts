@@ -34,6 +34,7 @@ const HIS_PHONE = {
   y: 0.41,
   z: 2.58,
   turn: 200,
+  lie: true,
 } as const;
 
 const PLAN: FilmShot = {

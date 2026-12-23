@@ -2,9 +2,9 @@
  * Asks for a late arrival's shaders a few at a time.
  *
  * Asking is not free: the page writes each shader out before the driver has
- * anything to build. The flat's late dressing is one arrival of some thirty
- * materials, each wanted solid and again for its fade, and asked for in one
- * go they stood the game still for more than a second on a slow machine.
+ * anything to build. The flat's late dressing wants some sixty between them,
+ * solid ones and others for the fade, and asked for in one go they stood the
+ * game still for more than a second on a slow machine.
  */
 
 /** Asks for one thing's shaders; settles when the driver has built them. */

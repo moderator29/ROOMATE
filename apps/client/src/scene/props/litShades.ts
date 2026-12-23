@@ -38,16 +38,6 @@ export function lightShade(kind: ObjectKind, materials: readonly Material[]): vo
   for (const material of named.length > 0 ? named : own) light(material);
 }
 
-/** A copy of a lit shade is lit with it. */
-export function copyShade(from: Material, to: Material): void {
-  if (
-    from instanceof MeshStandardMaterial &&
-    to instanceof MeshStandardMaterial &&
-    shades.has(from)
-  )
-    light(to);
-}
-
 /** How far into the evening it is, 0 to 1. */
 export function setShadesLit(share: number): void {
   if (Math.abs(share - evening) < 0.004) return;

@@ -42,9 +42,9 @@ export function padCamera(
     playerTurn.degrees += yaw - orbit.yaw;
     orbit.yaw = yaw;
     orbit.tilt = Math.min(
-      CAMERA_ORBIT.tiltRange,
+      CAMERA_ORBIT.tiltDown,
       Math.max(
-        -CAMERA_ORBIT.tiltRange,
+        -CAMERA_ORBIT.tiltUp,
         orbit.tilt + pad.look.y * GAMEPAD.tiltDegreesPerSecond * delta,
       ),
     );

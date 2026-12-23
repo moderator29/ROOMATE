@@ -31,7 +31,6 @@ import { LetGoOfCanvas } from '../../perf/LetGoOfCanvas.tsx';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
 import { propShapeFor } from '../../thumbs/shapes.ts';
 import { buildProp, release } from '../../thumbs/render.ts';
-import { cutaway } from '../props/materials.ts';
 import { StageRaccoon, type StageClip, type StageTurn } from '../studio/RaccoonStage.tsx';
 import { stoodUp } from './standing.ts';
 import { SHOP_FILL, SHOP_KEY, SHOP_PAINT, oakBoards, painted } from './shopSet.ts';
@@ -576,10 +575,6 @@ export function CounterScene({
 }: CounterSceneProps): React.JSX.Element {
   const turn = useRef<StageTurn>({ yaw: TURN_OF.waiting, dragging: false });
   const settle = useRef(1);
-  /* The flat's own view-clearing must not eat a tin that stands near the lens. */
-  useLayoutEffect(() => {
-    cutaway.uCutRadius.value = 0;
-  }, []);
   return (
     <Canvas
       resize={{ offsetSize: true }}

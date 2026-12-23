@@ -14,6 +14,9 @@ import {
   type InteriorObjectDef,
   type WallDef,
 } from '@roomate/content';
+import { enters, solidBox, type SolidBox } from './camera/clearance.ts';
+import { hangsOnWall } from './props/wallMounts.ts';
+import { wallRuns } from './wallRuns.ts';
 import { openAtLeast, type FloorSpot, type Leaf } from './leafClear.ts';
 
 export interface Doorway {
@@ -29,6 +32,8 @@ export interface Doorway {
   readonly leaves: 1 | 2;
   /** In a wall the cutaway has lowered: the leaf is drawn lowered with it. */
   readonly cut: boolean;
+  /** How far round each leaf goes, in radians, swung to the wall's own +z side and to the other. */
+  readonly swings: readonly { readonly front: number; readonly back: number }[];
 }
 
 export function doorways(
@@ -38,6 +43,7 @@ export function doorways(
 ): Doorway[] {
   const doors = objects.filter((o) => o.kind === 'door');
   const found: Doorway[] = [];
+  const blocks = behindDoors(walls, objects);
   for (const wall of walls) {
     if (wall.kind === 'low') continue;
     const [x1, z1] = wall.from;
@@ -59,7 +65,7 @@ export function doorways(
         (door) => Math.hypot(door.x - x, door.z - z) < AUTO_DOOR.ownDoorWithin,
       );
       if (owned) continue;
-      found.push({
+      const door: Omit<Doorway, 'swings'> = {
         id: `${wall.id}@${opening.at.toFixed(2)}`,
         x,
         z,
@@ -67,10 +73,90 @@ export function doorways(
         width: opening.width,
         leaves: opening.width > AUTO_DOOR.singleUpTo ? 2 : 1,
         cut: cut.has(wall.id),
+      };
+      const swings = Array.from({ length: door.leaves }, (_, index) => {
+        const leaf = leafAt(door, index);
+        /* The first leaf turns one way about its post and the second the other. */
+        const front = index === 0 ? -1 : 1;
+        return {
+          front: foldOf(leaf, front, wall, blocks),
+          back: foldOf(leaf, front === 1 ? -1 : 1, wall, blocks),
+        };
       });
+      found.push({ ...door, swings });
     }
   }
   return found;
+}
+
+interface Block {
+  readonly wall: string | null;
+  readonly box: SolidBox;
+}
+
+/** Higher than this off the floor a thing is over the door's head, in metres; lower than `FLAT` it lies on the floor. */
+const OVER_HEAD = 2.1;
+const FLAT = 0.06;
+/** A leaf a metre long opens into a corridor a hair narrower: its edge may graze what it passes by this much, in metres. */
+const GRAZE = 0.12;
+/** A picture is thinner than this, and a leaf folds back over it, in metres. */
+const THIN = 0.1;
+
+/** What a leaf could swing into: the walls between their openings, and everything that stands or hangs. */
+function behindDoors(
+  walls: readonly WallDef[],
+  objects: readonly InteriorObjectDef[],
+): readonly Block[] {
+  const heights = { full: 3, low: 1, doorHead: OVER_HEAD };
+  return [
+    ...walls.flatMap((wall) =>
+      wallRuns(wall, false, [], heights)
+        .filter((run) => run.band === undefined)
+        .map(({ centre: [x, z], length, thickness, angle }) => ({
+          wall: wall.id,
+          box: solidBox(x, z, length / 2, thickness / 2, angle, 0, 3),
+        })),
+    ),
+    ...objects
+      .filter(
+        (o) =>
+          (o.elevation ?? 0) < OVER_HEAD &&
+          o.height > FLAT &&
+          o.kind !== 'door' &&
+          !(hangsOnWall(o) && o.depth < THIN),
+      )
+      .map((o) => ({
+        wall: null,
+        box: solidBox(o.x, o.z, o.width / 2, o.depth / 2, (o.rotation * Math.PI) / 180, 0, 3),
+      })),
+  ];
+}
+
+/** How far round a leaf goes on one side: right back beside its opening, or straight out where it would hit something on the way. */
+function foldOf(leaf: Leaf, side: 1 | -1, own: WallDef, blocks: readonly Block[]): number {
+  const straight = (AUTO_DOOR.swing * Math.PI) / 180;
+  const off = own.thickness / 2 + AUTO_DOOR.foldsOff;
+  const folded = Math.PI - Math.asin(Math.min(1, off / leaf.length));
+  for (let angle = straight; angle <= folded; angle += 0.1) {
+    const heading = leaf.heading + side * angle;
+    const [dx, dz] = [Math.sin(heading), Math.cos(heading)];
+    /* From a little off the post, which stands in its own wall. */
+    const [x, z] = [leaf.x + dx * 0.1, leaf.z + dz * 0.1];
+    const hits = blocks.some(({ wall, box }) => {
+      if (wall === own.id) return false;
+      const at = enters(box, x, z, dx, dz);
+      return at !== null && at < leaf.length - 0.1 - GRAZE;
+    });
+    if (hits) return straight;
+  }
+  return folded;
+}
+
+/** How far a doorway's leaf turns, wide open, swinging to `side` about its post. */
+export function swingOf(door: Doorway, index: number, side: 1 | -1): number {
+  const swings = door.swings[index];
+  if (swings === undefined) return (AUTO_DOOR.swing * Math.PI) / 180;
+  return (side === -1) === (index === 0) ? swings.front : swings.back;
 }
 
 /**
@@ -162,8 +248,12 @@ export function inwardReach(door: InteriorObjectDef): {
   return { reach: openBy + AUTO_DOOR.inward.runUp, openBy };
 }
 
+/** Open this far, a door is a way through and no more a wall to the lens. */
+const WAY_THROUGH = 0.3;
+export const shutToTheLens = (swing: Swing): boolean => swing.open < WAY_THROUGH;
+
 /** One of a doorway's leaves on the floor: the first hangs from the start jamb, the second mirrors it. */
-export function leafAt(door: Doorway, index: number): Leaf {
+export function leafAt(door: Omit<Doorway, 'swings'>, index: number): Leaf {
   const end = index === 0 ? -1 : 1;
   const out = end * (door.width / 2 - AUTO_DOOR.gap);
   const cos = Math.cos(door.angle);

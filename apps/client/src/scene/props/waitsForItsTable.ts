@@ -10,13 +10,14 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { LATE_DRESSING } from '@roomate/content';
-import { shownOf, watchForeground, type Standing } from '../camera/foregroundFade.ts';
 import { setPieceSolid } from '../camera/pieceTable.ts';
+import { isPieceHere, pieceIsHere } from './piecesHere.ts';
 
-/** A piece built in code: its slot in the piece table, and how it stands. */
+/** A piece built in code: its slot in the piece table, and the piece it stands on. */
 export interface BuiltPiece {
   readonly slot: number;
-  readonly thing: Standing;
+  readonly id: string;
+  readonly on?: string | undefined;
 }
 
 /** One on its way: how much of it is showing. */
@@ -25,7 +26,7 @@ interface Coming extends BuiltPiece {
 }
 
 export interface Waiting {
-  /** Hands these pieces to the camera, those in `late`'s charge once their table is in. Returns the undo. */
+  /** Puts these pieces in the room, those in `late`'s charge once their table is in. Returns the undo. */
   readonly stand: (pieces: readonly BuiltPiece[], late: ReadonlySet<string>) => () => void;
   /** One frame of the fade. */
   readonly step: (delta: number) => void;
@@ -34,15 +35,12 @@ export interface Waiting {
 export function createWaiting(): Waiting {
   let coming: Coming[] = [];
   let stops: (() => void)[] = [];
-  const watch = ({ slot, thing }: BuiltPiece): void => {
-    stops.push(watchForeground(thing, (opacity) => setPieceSolid(slot, opacity)));
-  };
   return {
     stand(pieces, late) {
       for (const piece of pieces) {
-        const { on } = piece.thing;
-        if (on === undefined || !late.has(on) || shownOf(on) !== null) {
-          watch(piece);
+        const { id, on } = piece;
+        if (on === undefined || !late.has(on) || isPieceHere(on)) {
+          stops.push(pieceIsHere(id));
           continue;
         }
         setPieceSolid(piece.slot, 0);
@@ -59,12 +57,11 @@ export function createWaiting(): Waiting {
       if (coming.length === 0) return;
       const still: Coming[] = [];
       for (const piece of coming) {
-        if (shownOf(piece.thing.on ?? '') !== null) {
+        if (isPieceHere(piece.on ?? '')) {
           piece.shown = Math.min(1, piece.shown + delta / LATE_DRESSING.fadeSeconds);
           setPieceSolid(piece.slot, piece.shown);
         }
-        /* Whole: from here the camera has the say. */
-        if (piece.shown === 1) watch(piece);
+        if (piece.shown === 1) stops.push(pieceIsHere(piece.id));
         else still.push(piece);
       }
       coming = still;

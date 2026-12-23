@@ -32,30 +32,19 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
-import { copyShade, lightShade } from './litShades.ts';
-import { takeCutaway } from './materials.ts';
+import { lightShade } from './litShades.ts';
 import { takeSeat } from '../seatDent.ts';
-import { watchForeground } from '../camera/foregroundFade.ts';
-import { pieceSlot, setPieceSolid } from '../camera/pieceTable.ts';
-import { standingOf } from '../camera/standing.ts';
+import { pieceIsHere } from './piecesHere.ts';
 
 const DEG = Math.PI / 180;
 
-/** Every material of a model, made cutaway-aware once, however many copies are drawn. */
+/** Every model whose materials have been seen to, once, however many copies are drawn. */
 const prepared = new WeakSet<Object3D>();
-
-/**
- * Only a piece taller than this joins the cutaway. A sofa or a chair cut by
- * the camera's tube showed its hollow inside as dark broken folds; anything
- * this low never hides the player anyway.
- */
-const CUT_ABOVE = 1.2;
 
 /** How bright a lamp model's glow burns: over one, so the post stack's bloom takes it. */
 const GLOW_INTENSITY = 3;
 
 function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureModel): void {
-  const tall = object.height > CUT_ABOVE;
   const soft = REST.seat.soft.includes(object.kind);
   const worn = new Set<Material>();
   const { tint, glow } = look;
@@ -69,7 +58,6 @@ function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureMode
     const material: Material | Material[] = (child as Mesh).material;
     const list = Array.isArray(material) ? material : [material];
     for (const material of list) worn.add(material);
-    if (tall) for (const material of list) takeCutaway(material);
     if (soft) for (const material of list) takeSeat(material);
     for (const material of list) {
       if (!(material instanceof MeshStandardMaterial)) continue;
@@ -89,54 +77,12 @@ interface FurnitureModelProps {
   readonly model: FurnitureModel;
   /** Which level of detail: 0 is the full model, 1 about two fifths of it. */
   readonly level?: 0 | 1;
-  /** The piece it stands on, which it is cleared with. */
-  readonly on?: string | undefined;
-}
-
-/**
- * This copy's own materials, so fading it touches no other piece drawn from
- * the same model. The cutaway hook is carried over by hand: a material's
- * clone does not copy `onBeforeCompile`.
- */
-interface Faded {
-  readonly material: Material;
-  readonly opacity: number;
-  readonly transparent: boolean;
-}
-
-const owned = new WeakMap<Object3D, readonly Faded[]>();
-
-/*
- * Once a copy, however often it is asked for: asked twice, the second swap
- * left the caller holding materials that were no longer on the mesh, and the
- * piece could not be cleared (React's development build asks twice).
- */
-export function ownMaterials(root: Object3D): readonly Faded[] {
-  const known = owned.get(root);
-  if (known !== undefined) return known;
-  const own: Faded[] = [];
-  owned.set(root, own);
-  root.traverse((child) => {
-    if (!(child instanceof Mesh)) return;
-    const mesh = child as Mesh;
-    const swap = (material: Material): Material => {
-      const copy = material.clone();
-      copy.onBeforeCompile = material.onBeforeCompile.bind(material);
-      copy.customProgramCacheKey = material.customProgramCacheKey.bind(material);
-      copyShade(material, copy);
-      own.push({ material: copy, opacity: material.opacity, transparent: material.transparent });
-      return copy;
-    };
-    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
-  });
-  return own;
 }
 
 export function FurnitureModelView({
   object,
   model,
   level = 0,
-  on,
 }: FurnitureModelProps): React.JSX.Element {
   const { scene } = useAssetGLTF(furnitureModelUrl(model.asset, level));
   const placed = useMemo(() => {
@@ -210,45 +156,7 @@ export function FurnitureModelView({
   }, [placed]);
 
   const root = useRef<Group>(null);
-  /*
-   * In the way of the low indoor camera the whole piece goes to a ghost, and
-   * a piece on a faded wall goes with the wall (`camera/foregroundFade.ts`).
-   * Its own materials are made only the first time it has to fade.
-   */
-  const standing = useMemo(() => standingOf(object, on), [object, on]);
-  useEffect(() => {
-    let ghost: readonly (Faded & { readonly depth: boolean })[] | null = null;
-    const stop = watchForeground(standing, (opacity) => {
-      /* Its contact shadow is merged with everyone's, and leaves with it. */
-      setPieceSolid(pieceSlot(object.id), opacity);
-      if (ghost === null && opacity >= 1) return;
-      ghost ??= placed.tiles
-        .flatMap((tile) => ownMaterials(tile.copy))
-        .map((entry) => ({ ...entry, depth: entry.material.depthWrite }));
-      for (const { material, opacity: whole, transparent, depth } of ghost) {
-        material.opacity = whole * opacity;
-        const blended = transparent || opacity < 0.995;
-        /* A ghost writes no depth, or it would hide a raccoon drawn after it. */
-        material.depthWrite = opacity >= 0.995 ? depth : false;
-        if (material.transparent !== blended) {
-          material.transparent = blended;
-          material.needsUpdate = true;
-        }
-      }
-      /*
-       * Gone is the material's own switch, not the group's: the piece is a
-       * still shadow caster (`render/stillCasters.ts`), and hiding the
-       * group would have the sun's kept shadow map drawn again each time a
-       * piece came or went as he walked. Its shadow stays on the floor.
-       */
-      const shown = opacity > 0.02;
-      for (const { material } of ghost) material.visible = shown;
-    });
-    return () => {
-      stop();
-      if (ghost !== null) for (const { material } of ghost) material.dispose();
-    };
-  }, [placed, standing, object.id]);
+  useEffect(() => pieceIsHere(object.id), [object.id, placed]);
 
   /* A bed somebody got out of is still that bed when its model is mounted again. */
   useEffect(

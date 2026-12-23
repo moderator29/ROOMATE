@@ -25,6 +25,8 @@ export const AUTO_DOOR = {
    * open this far past its own length, having started this much sooner.
    */
   inward: { clear: 0.45, runUp: 1.1 },
+  /** A lens this near the doorway's middle keeps it open: a door never shuts on the view, or on his back. */
+  lensHolds: 1.25,
   /** Narrower than this is a hatch, not a doorway: no leaf. */
   minWidth: 0.6,
   /** Up to this wide, one leaf; up to `doubleUpTo`, a pair; wider is an open arch. */
@@ -46,8 +48,14 @@ export const AUTO_DOOR = {
     neck: { radius: 0.01, out: 0.05 },
     bar: { radius: 0.012, length: 0.13 },
   },
-  /** How far it swings, in degrees. */
+  /** How far it swings, in degrees, where something stands behind it. */
   swing: 95,
+  /**
+   * Where nothing does, it folds right back beside the opening, this far off
+   * the wall's face, in metres: a leaf standing straight out filled a metre
+   * of corridor from wall to wall, between the player and his raccoon.
+   */
+  foldsOff: 0.05,
   /** Seconds to open, to close, and to stand open after the last person has gone. */
   openSeconds: 0.5,
   closeSeconds: 0.85,

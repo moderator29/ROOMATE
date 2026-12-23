@@ -769,6 +769,124 @@ export const CAMERA_INDOOR = {
   fadeEaseMs: 260,
 } as const;
 
+/** A kind of place, as the follow camera frames it. */
+export type FollowKind = 'small' | 'room' | 'hall';
+
+/** One kind of place: how tall he stands in the picture, the lens, and how far it looks down. */
+export interface FollowProfile {
+  /** The share of the picture's height he takes. The arm follows from it (`armForShare`). */
+  readonly share: number;
+  /** Vertical field of view, in degrees: a phone held upright, and a wide screen. */
+  readonly upright: number;
+  readonly wide: number;
+  /** Degrees below the horizon. */
+  readonly tilt: number;
+}
+
+/**
+ * The camera indoors, and everywhere a room's walls are near: the standard
+ * follow camera (23 December 2026, `docs/DECISIONS.md`). It stands close
+ * behind him, a little over his head, and looks where he goes. The world is
+ * solid: nothing is faded for it, so it measures the room there is
+ * (`scene/camera/clearance.ts`) and stands inside it.
+ */
+export const CAMERA_FOLLOW = {
+  /**
+   * Upright, a phone sees half as wide as it sees tall: 70 degrees of height
+   * is 36 of width, and he filled every room. So the lens is wide there.
+   */
+  profiles: {
+    small: { share: 0.32, upright: 80, wide: 62, tilt: 14 },
+    room: { share: 0.26, upright: 80, wide: 60, tilt: 14 },
+    hall: { share: 0.21, upright: 74, wide: 56, tilt: 12 },
+  } satisfies Record<FollowKind, FollowProfile>,
+  /** Rooms up to this big are small, and from this big are halls, in square metres. */
+  smallUpTo: 18,
+  hallFrom: 90,
+  /** How long the picture takes to change from one kind of place to the next, in milliseconds. */
+  profileMs: 900,
+  /** The point on him it watches: the top of his chest, in metres off the floor. */
+  aim: 0.92,
+  /** The player's own zoom, as shares of the arm: right in and right out. */
+  zoom: { near: 0.68, far: 1.35 },
+  /** Keeps up with him, in milliseconds: enough to take the tremble out of a step. */
+  followMs: 80,
+
+  /** How far off a wall or a tall piece the lens stays, in metres, and never nearer than the second. */
+  spare: 0.15,
+  leastSpare: 0.11,
+  /** How far under a ceiling it stays, in metres. */
+  underCeiling: 0.22,
+  /**
+   * The arm sees a wall or a door frame coming from the side: what stands a
+   * radian off its line may be this many metres nearer than the arm is long.
+   */
+  sidelong: 4.5,
+  /** And it measures from where he will be this much later, at the pace he has, in seconds. */
+  foresees: 0.36,
+  /** In quickly, but eased; out only after a while of clear space, and slowly. Milliseconds. */
+  inMs: 110,
+  outAfterMs: 500,
+  outMs: 650,
+  /** Held right in it does not wait like that: the moment there is room it goes back. */
+  outTight: { afterMs: 60, outMs: 300 },
+  /** It is never anywhere at once: how long it takes to a new place, in milliseconds, and the fastest it moves against him, in metres a second. */
+  glideMs: 60,
+  fastest: 8,
+
+  /**
+   * Held in close it does not climb: it stays behind his shoulder and looks
+   * down no more than `squeezed` degrees, a little wider. Only in a dead end,
+   * with less than `deadEnd` metres behind him, does it go up, to `steepest`;
+   * and it is never nearer his chest than `nearest`, whatever that takes.
+   */
+  squeezed: 24,
+  widens: 6,
+  deadEnd: 1,
+  steepest: 40,
+  nearest: 0.95,
+
+  /** Coming round behind him. A room is one place seen from one side: it turns seldom, and once. */
+  turn: {
+    /** The way he goes is averaged over this many metres walked: a wiggle is not a way. */
+    overMetres: 0.7,
+    /** How settled that average must be, 0 to 1. */
+    settled: 0.62,
+    /** He may go this far off its line, in degrees, and it stays where it is... */
+    cone: 50,
+    /** ...until he has walked this many metres that way. Then it comes round to within `until`. */
+    afterMetres: 1.5,
+    until: 5,
+    /** Making for a doorway this near, in metres, it lines up with the opening after this much less. */
+    door: { within: 2.6, afterMetres: 0.35 },
+    /** Walking towards the lens, within this many degrees of straight at it, it keeps ahead of him... */
+    towards: 40,
+    /** ...until he has come this far that way, in metres. */
+    towardsMetres: 3,
+    /** How long a turn takes to settle, in milliseconds, and the fastest it goes, in degrees a second. */
+    settleMs: 1000,
+    fastest: 60,
+    /**
+     * With less than `needs` metres of room behind him the lens goes back
+     * along the way he came, which is always clear, as far as `trail` metres
+     * of it, until there is `spare` more than it needs. Where that is round
+     * the other side of him, more than `across` degrees, it swings round him.
+     * With no way behind him it takes the nearest side with room.
+     */
+    needs: 1.5,
+    spare: 0.25,
+    trail: 3.6,
+    across: 100,
+    openWithin: 120,
+    hurry: { settleMs: 300, fastest: 270 },
+  },
+  /** His own drag is kept while he stands, and until he has walked this long after it, in milliseconds. */
+  hisForMs: 2500,
+  /** The view tilts between these, in degrees below the horizon. */
+  lowest: -5,
+  highest: 45,
+} as const;
+
 /** The lens in a hall whose walls do not fade (`scene/camera/insideHall.ts`), metres. */
 export const CAMERA_HALL = {
   /** How far off a wall it stands: clear of a door's frame and of what stands along the wall. */
@@ -788,11 +906,10 @@ export const CAMERA_HALL = {
 export const CAMERA_ORBIT = {
   /** Degrees of turn per pixel dragged. */
   degreesPerPixel: 0.32,
-  /** Degrees of tilt per pixel dragged up or down, and how far either way the tilt may go. */
+  /** Degrees of tilt per pixel dragged up or down, and how far the view may be tilted up and down. */
   tiltPerPixel: 0.12,
-  tiltRange: 14,
-  /** Indoors the turn is held within this many degrees of the room's bearing, so the lens stays in the room. */
-  indoorRange: 70,
+  tiltUp: 18,
+  tiltDown: 32,
   /** A drag shorter than this many pixels is a tap, not a turn. */
   slopPixels: 6,
   /** How long after his last touch the camera is still his, in milliseconds. Nothing turns it back before then. */
@@ -985,6 +1102,8 @@ export const STEP_ASIDE = {
  * player and the speaker are both in the picture, and comes back after.
  */
 export const CAMERA_SPEAKER = {
+  /** The most the lens turns for a talker, either way, in degrees. */
+  turnsWithin: 70,
   /** The share of the picture's half width a speaker has to stand inside. */
   inside: 0.72,
   /** Nearer the lens than this, in metres, he is a wall of fur and not a face. */

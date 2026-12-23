@@ -579,28 +579,15 @@ export const LIGHT_POOL = {
  * the middle of the room. A body is whole, or it is not drawn.
  */
 export const NEAR_FADE = {
-  /**
-   * Less than this share of the way from the lens to the player, and within
-   * this many metres of the line between them, a body is not drawn at all:
-   * there it is only a back across the bottom of the picture, and a ghost of
-   * one is no better (22 December, the square at midday). Off to the side it
-   * hides nothing and stays solid.
-   */
-  clearShare: 0.5,
-  clearRadius: 1.3,
-  /** Once gone he comes back only this much further out, so nobody flickers on the edge. */
-  backShare: 0.06,
-  backRadius: 0.2,
-  /** Nearer the camera than this, a body is not drawn: the lens is inside it. */
-  insideM: 0.9,
+  /** Nearer the lens than this, in metres from his chest, a body begins to soften; at the second it is gone. */
+  softFromM: 1.15,
+  goneM: 0.55,
   /**
    * Under a director's camera nobody fades (16 December, the Film 2 ghosts):
    * a body is solid, or, with the lens this near his chest, inside him and
    * not drawn. Small, so a close-up on a face is never hidden.
    */
   directorInsideM: 0.22,
-  /** Within this of the player's chest a body is beside him, not in front of him. */
-  besidePlayerM: 0.7,
   /** How quickly he goes and comes back, in milliseconds. */
   easeMs: 90,
 } as const;

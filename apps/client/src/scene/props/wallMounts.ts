@@ -77,9 +77,8 @@ export function cutWithItsWall(object: Pick<InteriorObjectDef, 'kind' | 'elevati
 const HUNG_ABOVE_M = 1.2;
 
 /**
- * True for anything that goes when the wall near the low camera fades
- * (`camera/wallFade.ts`): the wall-mounted kinds, and whatever else is
- * fixed up a wall rather than standing on the floor or a surface.
+ * True for anything that hangs on a wall: the wall-mounted kinds, and
+ * whatever else is fixed up a wall rather than standing on the floor.
  */
 export function hangsOnWall(
   object: Pick<InteriorObjectDef, 'kind' | 'elevation'> & Partial<Pick<InteriorObjectDef, 'kit'>>,
@@ -88,19 +87,6 @@ export function hangsOnWall(
   /* A cove light runs along the top of a wall: without the wall it is a beam in mid-air. */
   if (object.kit?.includes('/cove-') === true) return true;
   return (object.elevation ?? 0) >= HUNG_ABOVE_M && !FROM_CEILING.has(object.kind);
-}
-
-/** Stands on the floor, but its pipes or its glass are in the wall. */
-const PLUMBED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
-  'basin',
-  'toilet',
-  'shower',
-  'socket',
-]);
-
-/** True for anything a wall takes with it: what hangs on it, and what is plumbed at it. */
-export function fixedAtWall(object: Parameters<typeof hangsOnWall>[0]): boolean {
-  return hangsOnWall(object) || PLUMBED.has(object.kind);
 }
 
 /**
@@ -189,4 +175,29 @@ export function hiddenOnCutWalls(
   const shelves = dropped.filter((object) => object.kind === 'shelf');
   const orphans = objects.filter((object) => standingOn(object, shelves) !== undefined);
   return new Set([...dropped, ...orphans].map((object) => object.id));
+}
+
+/**
+ * What each raised thing in the home comes to rest on, by id, down to the
+ * piece at the bottom: a book on a tray on a table is on the table. A thing
+ * with nothing under it is not in the list.
+ */
+export function carriedBy(objects: readonly (Placed & { readonly id: string })[]): ReadonlyMap<string, string> {
+  const under = new Map<string, string>();
+  for (const thing of objects) {
+    const surface = standingOn(thing, objects);
+    if (surface !== undefined) under.set(thing.id, surface.id);
+  }
+  const bottom = new Map<string, string>();
+  for (const id of under.keys()) {
+    let at = under.get(id) ?? id;
+    /* Data cannot stack a thing on itself; the count only keeps a mistake from hanging the page. */
+    for (let steps = 0; steps < 8; steps += 1) {
+      const next = under.get(at);
+      if (next === undefined || next === id) break;
+      at = next;
+    }
+    bottom.set(id, at);
+  }
+  return bottom;
 }

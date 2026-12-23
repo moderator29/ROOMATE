@@ -15,10 +15,10 @@ describe('drag to orbit', () => {
     expect(turned.yaw).toBeLessThan(0);
   });
 
-  it('holds the turn inside the room indoors, and the tilt in its range', () => {
-    const held = orbitBy({ yaw: 0, tilt: 0 }, -10000, 10000, CAMERA_ORBIT.indoorRange);
-    expect(held.yaw).toBe(CAMERA_ORBIT.indoorRange);
-    expect(held.tilt).toBe(CAMERA_ORBIT.tiltRange);
+  it('holds the turn inside a range it is given, and the tilt in its own', () => {
+    const held = orbitBy({ yaw: 0, tilt: 0 }, -10000, 10000, 70);
+    expect(held.yaw).toBe(70);
+    expect(held.tilt).toBe(CAMERA_ORBIT.tiltDown);
   });
 
   it('treats a short press as a tap, not a turn', () => {

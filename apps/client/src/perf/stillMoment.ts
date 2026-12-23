@@ -9,6 +9,7 @@
  * the camera and the fades it drives go on. Nothing a player can reach.
  */
 
+import type { RootState } from '@react-three/fiber';
 import type { Clock } from 'three';
 import { debugEnabled } from './stats.ts';
 
@@ -49,5 +50,34 @@ export function holdable(clock: Clock): () => void {
     clock.getDelta = step;
     held = false;
     if (host.__roomateHold === hold) delete host.__roomateHold;
+  };
+}
+
+/**
+ * Lets `window.__roomateStep(frames, seconds)` run the scene that many frames
+ * of that length and draw only the last: a walk filmed on a machine with no
+ * graphics card then moves as it would at sixty a second. Returns the undo.
+ */
+export function steppable(get: () => RootState): () => void {
+  if (!debugEnabled()) return () => undefined;
+  let now = 0;
+  const step = (frames: number, seconds: number): void => {
+    const { gl, setFrameloop, clock } = get();
+    if (now === 0) {
+      now = clock.elapsedTime;
+      setFrameloop('never');
+    }
+    const draw = gl.render.bind(gl);
+    for (let i = 1; i <= frames; i += 1) {
+      now += seconds;
+      if (i < frames) gl.render = () => undefined;
+      else gl.render = draw;
+      get().advance(now, true);
+    }
+  };
+  const host = window as unknown as { __roomateStep?: typeof step };
+  host.__roomateStep = step;
+  return () => {
+    if (host.__roomateStep === step) delete host.__roomateStep;
   };
 }

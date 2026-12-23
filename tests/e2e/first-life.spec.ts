@@ -40,6 +40,14 @@ const FIRST_STEPS: readonly Where[] = [
 const BY_THE_TELEVISION: Where = { x: 4.8, z: 1.8 };
 const THROUGH_TO_THE_KITCHEN: readonly Where[] = [...FIRST_STEPS, { x: 9.0, z: 1.8 }];
 const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
+const TO_THE_FRONT_DOOR: readonly Where[] = [
+  { x: 5.3, z: 3 },
+  { x: 5.4, z: 1.8 },
+  { x: 5.2, z: 0.7 },
+  { x: 3.1, z: 0.7 },
+  { x: 2.6, z: 1.6 },
+  { x: 1.4, z: 2.2 },
+];
 const TO_BED: readonly Where[] = [
   { x: 9.0, z: 1.8 },
   { x: 6.0, z: 1.8 },
@@ -273,6 +281,7 @@ for (const [met, which] of ['first', 'second', 'third'].entries()) {
 test('he takes a paid job, out on his own landing', async ({ page }, info) => {
   const errors = listen(page);
   await comeBack(page, info);
+  await walk(page, TO_THE_FRONT_DOOR);
   await through(page, 'flat-out', LANDING);
   const before = await purse(page);
   await page.getByTestId('phone-key').click();
@@ -283,6 +292,19 @@ test('he takes a paid job, out on his own landing', async ({ page }, info) => {
   await still(page, info, '5-paid');
   await page.getByTestId('slip-done').click();
   await expect.poll(async () => purse(page), { timeout: 30_000 }).toBeGreaterThan(before);
+  await leave(page, info);
+  expect(errors).toEqual([]);
+});
+
+test('he shuts the board, and lets himself in at his own door', async ({ page }, info) => {
+  const errors = listen(page);
+  await comeBack(page, info);
+  await walk(page, TO_THE_FRONT_DOOR);
+  await through(page, 'flat-out', LANDING);
+  await page.getByTestId('phone-key').click();
+  await page.getByTestId('phone-place-flat').click();
+  await page.getByTestId('quick-work').click();
+  await expect(page.getByTestId('home-screen')).toHaveCount(0);
   /* Back out of the board and the phone, and in at his own door. */
   await page.goBack();
   await expect(page.getByTestId('home-screen')).toBeVisible({ timeout: 30_000 });

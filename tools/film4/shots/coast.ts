@@ -3,7 +3,7 @@
 import { ease, glide, sitting, type ActedShot } from '../shot.ts';
 
 /** Out where the sea stands half way up the chair's legs even as a wave goes out. */
-const SPOT = { x: -2, y: -2.05, z: -49.2, turn: 190 } as const;
+const SPOT = { x: -2, y: -1.98, z: -47.6, turn: 190 } as const;
 
 /** The end of the mole, the lit harbour before him. Its height is read off the drawn stone. */
 const QUAY = { x: 97.5, y: 0.6, z: -102.6, turn: 45 } as const;
@@ -43,6 +43,10 @@ export const COAST: readonly ActedShot[] = [
           4.4,
         ),
         chair,
+        rings: [
+          { x: SPOT.x, z: SPOT.z, radius: 0.36 },
+          { x: SPOT.x + 2.2, z: SPOT.z - 0.2, radius: 0.27 },
+        ],
         cast: [
           actor,
           {

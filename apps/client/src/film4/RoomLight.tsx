@@ -1,29 +1,26 @@
 /**
  * Turns down the light that comes from everywhere (the page's ambient and
  * sky lights, and what surfaces take from the surroundings), so that a sun
- * through a window makes real brights and darks. The photographer's stage
- * only; everything is put back when the shot is over.
+ * makes real brights and darks. The photographer's stage only; everything is
+ * put back when the shot is over.
  */
 
-import { useEffect } from 'react';
-import { useThree } from '@react-three/fiber';
-import { AmbientLight, HemisphereLight } from 'three';
+import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { roomShare } from './roomShare.ts';
 
 export function RoomLight({ share }: { readonly share: number }): null {
   const scene = useThree((state) => state.scene);
-  useEffect(() => {
-    const was = scene.environmentIntensity;
-    const lamps: { readonly lamp: AmbientLight | HemisphereLight; readonly own: number }[] = [];
-    scene.traverse((node) => {
-      if (node instanceof AmbientLight || node instanceof HemisphereLight)
-        lamps.push({ lamp: node, own: node.intensity });
-    });
-    scene.environmentIntensity = was * share;
-    for (const { lamp, own } of lamps) lamp.intensity = own * share;
-    return () => {
-      scene.environmentIntensity = was;
-      for (const { lamp, own } of lamps) lamp.intensity = own;
-    };
-  }, [scene, share]);
+  const room = useMemo(roomShare, []);
+  /* After the page's own lamps are written, before the frame is drawn: the stage's own place in the queue. */
+  useFrame(() => {
+    room.hold(scene, share);
+  }, 0.5);
+  useEffect(
+    () => () => {
+      room.release(scene);
+    },
+    [room, scene],
+  );
   return null;
 }

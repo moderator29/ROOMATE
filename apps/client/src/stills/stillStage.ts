@@ -5,6 +5,7 @@
  * clips and faces.
  */
 
+import type { WaterRing } from '../film4/WaterRings.tsx';
 import type { WorldStage } from '../perf/worldLoad.ts';
 import type { FaceLight } from './faceLight.ts';
 import type { StillFood } from './food/stillFood.ts';
@@ -138,6 +139,8 @@ export interface StillSpec {
   readonly station?: number;
   /** A soft dark on the floor under standing feet and the chair, for a room that throws no shadows. */
   readonly contact?: boolean;
+  /** In the sea: a thin ring of foam on the water round what stands in it. */
+  readonly rings?: readonly WaterRing[];
   /** Leave out every raccoon the page itself stands there. */
   readonly alone?: boolean;
 }

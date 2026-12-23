@@ -13,6 +13,7 @@ import {
   SEED_PLACES,
   counterpartOf,
   interiorAt,
+  interiorSetting,
   type InteriorDef,
   type PortalDef,
 } from '@roomate/content';
@@ -72,6 +73,57 @@ const STEP_IN = {
   ownDoor: 1.5,
   offDoors: 2.6,
 } as const;
+
+/** Nearer than this to a wall across his way he looks at nothing else; a way through within `reach` he has gone by instead, `past` it. Metres. */
+const FACES = { wall: 1.4, reach: 3.4, past: 0.9 } as const;
+
+/**
+ * In a hall as wide as a door mat he would come in facing plaster. He is a
+ * few steps further on instead, just through the nearest way into the house.
+ */
+function facesIn(interior: InteriorDef, at: Landing): Landing {
+  const [dx, dz] = [Math.sin(at.facing), Math.cos(at.facing)];
+  const walls = interior.walls.filter(({ kind }) => kind !== 'low');
+  const shut = walls.some(({ from: [x1, z1], to: [x2, z2], openings = [] }) => {
+    const long = Math.hypot(x2 - x1, z2 - z1);
+    const [ux, uz] = [(x2 - x1) / long, (z2 - z1) / long];
+    const across = dx * uz - dz * ux;
+    if (Math.abs(across) < 0.5) return false;
+    const far = ((x1 - at.x) * uz - (z1 - at.z) * ux) / across;
+    const along = (at.x + dx * far - x1) * ux + (at.z + dz * far - z1) * uz;
+    return (
+      far > 0 &&
+      far < FACES.wall &&
+      along > 0 &&
+      along < long &&
+      !openings.some((o) => Math.abs(o.at - along) < o.width / 2)
+    );
+  });
+  if (!shut) return at;
+  const grid = navGridFor(interior);
+  let best: Landing | null = null;
+  let least: number = FACES.reach;
+  for (const {
+    from: [x1, z1],
+    to: [x2, z2],
+    openings = [],
+    kind,
+  } of walls) {
+    if (kind === 'exterior') continue;
+    const long = Math.hypot(x2 - x1, z2 - z1);
+    const [ux, uz] = [(x2 - x1) / long, (z2 - z1) / long];
+    for (const { at: along } of openings) {
+      const [x, z] = [x1 + ux * along, z1 + uz * along];
+      const side = Math.sign((at.x - x) * uz - (at.z - z) * ux) || 1;
+      const to = { x: x - uz * side * FACES.past, z: z + ux * side * FACES.past };
+      const far = longOf(at, findPath(grid, at, to));
+      if (far >= least) continue;
+      least = far;
+      best = { ...to, facing: Math.atan2(-uz * side, ux * side) };
+    }
+  }
+  return best ?? at;
+}
 
 /** How long a way is, metres; endless where there is none. */
 function longOf(
@@ -143,5 +195,9 @@ export function landingFor(portal: PortalDef, outdoor?: Landing): Landing {
   const landing = arriveThrough(mouthOf(portal), fallback);
   const interior = interiorAt(portal.to);
   if (interior === null) return landing;
-  return stepIn(interior, landing, portal.kind);
+  const put = stepIn(interior, landing, portal.kind);
+  /* Home from out of doors, the first look is into the house. */
+  const from = interiorAt(portal.from);
+  const outside = from === null || interiorSetting(from.id).openAir === true;
+  return outside ? facesIn(interior, put) : put;
 }

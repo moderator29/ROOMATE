@@ -109,20 +109,25 @@ export const EDIT: FilmEdit = {
         noise(5.95, 'gymbro-oof', -5),
       ],
     },
-    /* His phone, over the platform he was left on. The two stretches are set again on the take. */
+    /* His phone, over the platform he was left on: the house, the way, the taxi; then the ride. */
     {
       shot: 'map',
-      from: 3.4,
-      to: 6.2,
+      from: 6.4,
+      to: 9.2,
       phoneOver: LEFT_BEHIND,
-      sounds: [bed('tone-night', -16), at(0.4, 'tap-on', -10), at(2.4, 'tap-on', -10)],
+      sounds: [bed('tone-night', -16), at(0.7, 'tap-on', -10), at(2, 'tap-on', -10)],
     },
     {
       shot: 'map',
-      from: 10.4,
-      to: 13.4,
+      from: 10.6,
+      to: 13.8,
       phoneOver: LEFT_BEHIND,
-      sounds: [bed('tone-night-city', -12), at(0.3, 'car-start', -10), bed('car-drive', -16)],
+      sounds: [
+        bed('tone-night-city', -12),
+        at(0.3, 'tap-on', -10),
+        at(0.7, 'car-start', -10),
+        bed('car-drive', -16),
+      ],
     },
     {
       shot: 'bag-has-a-chair',

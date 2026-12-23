@@ -19,7 +19,7 @@ FOMO is the Night Owl's: the gap, the full cup, the phone that buzzed. The viewe
 
 - The Deep End opens 22:00, on Fairlight Square, about 90 m from Number 14. So the club comes before the train.
 - The friend's home is Glasshouse, Fern Close, Larkhill (host: the Tech Bro, being built by `check`, in until 03:00). The last Copper Line train to Larkhill leaves Riverside Central, platform 1, at 00:30; its doors start to close at 00:28.68 (`tailwayPlatformShow`). Shot 10 is that train, on that platform, so the sign is true.
-- A taxi from Riverside Central to Glasshouse after midnight: 43 Coin, about 16 minutes, 15 of them waiting (`waysTo`, run on this branch). He arrives after the others, never before.
+- A taxi to Glasshouse after midnight: 38 Coin from the Row, 15 minutes, 14 of them waiting, as the map says in the shot (43 from Riverside Central by `waysTo`). He arrives after the others, never before.
 - At 04:00 the map answers "No taxis now. First taxi 05:00." and offers "The long walk home ... Your feet will write a complaint.", free. That is a joke the game already tells.
 - **The map has no marker for friends.** It shows the player's own face, trains, trams and the Loop bus. The live marker in this film is Gym Bro's own face on his own trip. Friends' faces are not drawn, unless the game gets them first.
 - **Riverside Central cannot be stood in from the map.** His trip starts from the Row, at the end nearest the station. The film cuts from the platform to the map and claims nothing in words.

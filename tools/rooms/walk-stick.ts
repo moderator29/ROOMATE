@@ -159,6 +159,8 @@ const beside = (x: number, z: number): string =>
 class Thumb {
   private down = false;
   private held = 0;
+  /** The stick's angle when the game last took its direction, and now. */
+  private pressed = 0;
   private angle = 0;
 
   constructor(
@@ -172,20 +174,33 @@ class Thumb {
       await this.touch('touchStart', this.home[0], this.home[1]);
       this.down = true;
       this.held = yaw;
-      this.angle = wrap(aim - yaw);
+      this.pressed = wrap(aim - yaw);
     }
     let angle = wrap(aim - (this.knowsTheRule ? this.held : yaw));
-    if (this.knowsTheRule && Math.abs(wrap(angle - this.angle)) > REAIM) {
+    if (this.knowsTheRule && Math.abs(wrap(angle - this.pressed)) > REAIM) {
       this.held = yaw;
       angle = wrap(aim - yaw);
-      this.angle = angle;
+      this.pressed = angle;
     }
+    this.angle = angle;
     const px = THUMB_PX * share;
     await this.touch(
       'touchMove',
       this.home[0] - Math.sin(angle) * px,
       this.home[1] - Math.cos(angle) * px,
     );
+  }
+
+  /**
+   * The lens may be on its way round in the very frame the stick is read, so
+   * what it was held by is seen best in the way he goes, out on open floor.
+   */
+  learn(from: Now, to: Now): void {
+    const gone = Math.hypot(to.x - from.x, to.z - from.z);
+    if (!this.down || gone < 0.04 || gone > SET_DOWN_M) return;
+    if (!isWalkable(to.x, to.z, MOVEMENT.radius + 0.12, OBSTACLES)) return;
+    const off = wrap(Math.atan2(to.x - from.x, to.z - from.z) - this.angle - this.held);
+    if (Math.abs(off) < REAIM) this.held += off * 0.5;
   }
 
   async lift(): Promise<void> {
@@ -253,8 +268,11 @@ async function goTo(
 ): Promise<Went> {
   let mark = await look(page);
   const began = mark.frames;
+  let was = mark;
   for (;;) {
     let he = await look(page);
+    thumb.learn(was, he);
+    was = he;
     if (he.card) {
       /* A story's question: answered, as a player would, and on he goes. */
       await thumb.lift();

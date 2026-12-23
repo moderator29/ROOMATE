@@ -323,15 +323,19 @@ export const STREETS: readonly FilmShot[] = [
     { kind: 'push', metres: 24, rise: -10, pan: 5 },
     [bed('wind-light', -8)],
   ),
+  /* Inside the car, from the holiday film: its own lens, lines and lips. */
   {
-    ...life('drive', 'car', 'lens=follow&beat=away&play=1', 7.7, { kind: 'hold' }, [
-      bed('car-drive', -10),
-      says('F3-13', 1.7),
-      says('F3-14', 5.15),
-    ]),
+    id: 'drive',
+    stage: 'set',
+    page: 'film3.html',
+    query: '',
+    from: 49.7,
+    seconds: 6.2,
+    lead: 0.5,
+    sounds: [bed('car-drive', -12), says('F3-13', 0.1), says('F3-14', 3.62)],
     captions: [
-      { t: 1.7, until: 5.1, who: 'boss', text: 'I do not need the map. I am the map.' },
-      { t: 5.15, until: 7.6, who: 'billpayer', text: 'We have passed that bakery three times.' },
+      { t: 0.1, until: 3.45, who: 'boss', text: 'I do not need the map. I am the map.' },
+      { t: 3.62, until: 6.1, who: 'billpayer', text: 'We have passed that bakery three times.' },
     ],
   },
 ];

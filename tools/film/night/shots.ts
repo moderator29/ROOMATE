@@ -666,13 +666,22 @@ const AFTERS: FilmShot = {
       cast: [
         ...HOME_CREW,
         /* The bag kept the chair. */
-        { ...seated('gymbro', 'sofa-return', 1), face: 'giggle' },
+        { ...seated('gymbro', 'sofa-return', 1), face: 'deadpan', look: [1.45, 0.6, 2.35] },
       ],
       food: [BAG_SEAT],
+      /* The room's own best lamp for him: he sits with his back to most of them. */
+      light: { face: { strength: 0.9, who: ['boss', 'freeloader', 'gymbro'] } },
     },
     cuts: [
+      /* All of them on the sofas, and the one who had to squeeze in. */
       {
         t: 0,
+        from: lens([2.5, 1.3, 0.95], [5.0, 0.62, 4.1], 46),
+        to: lens([2.75, 1.25, 1.2], [5.0, 0.62, 4.1], 44),
+      },
+      /* Who has the armchair. */
+      {
+        t: 2.7,
         from: lens([5.2, 1.1, 1.5], [2.2, 0.62, 3.6], 44),
         to: lens([4.7, 1.0, 1.6], [2.3, 0.6, 3.5], 40),
       },
@@ -686,67 +695,75 @@ const AFTERS: FilmShot = {
 const DOOR = { x: 0.1, z: 2.7 } as const;
 /** Out of the door's reach, behind its shut leaf: where the four are before the first frame. */
 const FAR_OFF = -9;
+const HIS_HOURS_STAGE = staged({
+  seconds: 6.9,
+  stage: {
+    cast: [
+      actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
+      actor('boss', FAR_OFF, DOOR.z - 0.24, 92, { face: 'cheeky' }),
+      actor('billpayer', FAR_OFF, DOOR.z + 0.62, 74, { face: 'sleepy' }),
+      actor('gymbro', FAR_OFF, DOOR.z - 0.74, 106, { face: 'yawn' }),
+      actor('freeloader', FAR_OFF, DOOR.z + 0.3, 84, { face: 'happy' }),
+    ],
+    /* The hall's lamp behind him falls on the four; the landing's falls on him. */
+    light: {
+      face: {
+        from: [2.6, 1.7, 3.3],
+        color: '#ffd9a8',
+        strength: 1,
+        who: ['boss', 'billpayer', 'gymbro', 'freeloader'],
+      },
+    },
+  },
+  said: [
+    { id: 'F2-09', t: 2.75 },
+    { id: 'F2-35', t: 5.55 },
+  ],
+  beats: [
+    {
+      t: 0.6,
+      cast: {
+        boss: { x: DOOR.x - 1 },
+        billpayer: { x: DOOR.x - 1.1 },
+        gymbro: { x: DOOR.x - 1.4 },
+        freeloader: { x: DOOR.x - 1.75 },
+      },
+    },
+    { t: 5.45, cast: { boss: { face: 'deadpan' }, gymbro: { face: 'deadpan' } } },
+    { t: 5.45, cast: { billpayer: { face: 'deadpan' } } },
+  ],
+  /* The lens on the four is level: tipped down past the wall, the stage takes the wall away. */
+  cuts: [
+    /* His face, wide awake, before we know who is at the door. */
+    {
+      t: 0,
+      from: lens([0.6, 1.36, 3.0], [1.95, 0.98, 2.8], 38),
+      to: lens([0.72, 1.34, 2.98], [1.95, 1.0, 2.8], 36),
+    },
+    /* The four of them, who have been up all night. */
+    { t: 1.3, from: lens([1.15, 0.92, 2.7], [0.35, 0.93, 2.7], 42) },
+    { t: 2.6, from: lens([0.45, 1.34, 2.9], [1.95, 0.97, 2.8], 38) },
+    {
+      t: 5.4,
+      from: lens([1.15, 0.92, 2.7], [0.35, 0.93, 2.7], 42),
+      to: lens([0.95, 0.92, 2.7], [0.35, 0.93, 2.7], 40),
+    },
+  ],
+});
 const HIS_HOURS: FilmShot = {
   id: 'his-hours',
   stage: 'acted',
   page: 'stills.html',
   /* He has been up for a while: his lamps are on, as the game lights them late in the evening. */
   query: `${FLAT}&hour=23.2`,
-  ...staged({
-    seconds: 6.9,
-    stage: {
-      cast: [
-        actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
-        actor('boss', FAR_OFF, DOOR.z - 0.24, 92, { face: 'cheeky' }),
-        actor('billpayer', FAR_OFF, DOOR.z + 0.62, 74, { face: 'sleepy' }),
-        actor('gymbro', FAR_OFF, DOOR.z - 0.74, 106, { face: 'yawn' }),
-        actor('freeloader', FAR_OFF, DOOR.z + 0.3, 84, { face: 'happy' }),
-      ],
-      /* The hall's lamp behind him falls on the four; the landing's falls on him. */
-      light: {
-        face: {
-          from: [2.6, 1.7, 3.3],
-          color: '#ffd9a8',
-          strength: 1,
-          who: ['boss', 'billpayer', 'gymbro', 'freeloader'],
-        },
-      },
-    },
-    said: [
-      { id: 'F2-09', t: 2.75 },
-      { id: 'F2-35', t: 5.55 },
-    ],
-    beats: [
-      {
-        t: 0.6,
-        cast: {
-          boss: { x: DOOR.x - 1 },
-          billpayer: { x: DOOR.x - 1.1 },
-          gymbro: { x: DOOR.x - 1.4 },
-          freeloader: { x: DOOR.x - 1.75 },
-        },
-      },
-      { t: 5.45, cast: { boss: { face: 'deadpan' }, gymbro: { face: 'deadpan' } } },
-      { t: 5.45, cast: { billpayer: { face: 'deadpan' } } },
-    ],
-    /* Every lens aims at a point inside the room: past the wall, the stage would take the wall away. */
-    cuts: [
-      /* His face, wide awake, before we know who is at the door. */
-      {
-        t: 0,
-        from: lens([0.6, 1.36, 3.0], [1.95, 0.98, 2.8], 38),
-        to: lens([0.72, 1.34, 2.98], [1.95, 1.0, 2.8], 36),
-      },
-      /* The four of them, who have been up all night. */
-      { t: 1.3, from: lens([1.15, 1.1, 2.7], [0.35, 1.02, 2.7], 42) },
-      { t: 2.6, from: lens([0.45, 1.34, 2.9], [1.95, 0.97, 2.8], 38) },
-      {
-        t: 5.4,
-        from: lens([1.15, 1.1, 2.7], [0.35, 1.02, 2.7], 42),
-        to: lens([0.95, 1.08, 2.7], [0.35, 1.02, 2.7], 40),
-      },
-    ],
-  }),
+  ...HIS_HOURS_STAGE,
+  at: (t) => {
+    const spec = HIS_HOURS_STAGE.at(t);
+    if ((t >= 1.3 && t < 2.6) || t >= 5.4) return spec;
+    /* The lens is on him: the landing's lamp, over their heads, in his face. */
+    const lamp = { from: [-1.8, 1.86, 3.4], color: '#ffd9a0', strength: 2.4 } as const;
+    return { ...spec, light: { face: { ...lamp, who: ['nightowl'] } } };
+  },
 };
 
 export const SHOTS: readonly FilmShot[] = [

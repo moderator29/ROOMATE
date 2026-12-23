@@ -1,5 +1,5 @@
 /**
- * The three-minute cut of Meet the Roommates
+ * The cut of Meet the Roommates
  * (`docs/films/meet-the-roommates/SCRIPT.md`): the order, what the
  * Bill-Payer tells over the pictures, the cards and the music. Each shot
  * brings its own sounds, voices and captions along.
@@ -158,7 +158,7 @@ export const CUTS: readonly Cut[] = [
 ];
 
 const FILM = { name: 'meet-the-roommates', shots: SHOTS, cuts: CUTS } as const;
-const END = { seconds: 5.2, line: 'Your flat. Your roommates. Your problem.' } as const;
+const END = { seconds: 5.9, line: 'Your flat. Your roommates. Your problem.' } as const;
 
 /** Where a shot starts in the film, for the music. */
 const { list, end } = pieces({ ...FILM, music: [], end: END });

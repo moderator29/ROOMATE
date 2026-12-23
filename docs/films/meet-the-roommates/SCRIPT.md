@@ -1,6 +1,8 @@
-# Meet the Roommates: the three-minute film, script (23 December)
+# Meet the Roommates: the pitch film, script (23 December)
 
-2:50 to 3:20, 24 frames a second, 1920x1080, every shot moving. The Bill-Payer tells it, dry, from his log. New lines are `M-..` (`tools/voiceover/meet.ts`); the rest are takes we have. Lore: `docs/design/STORY-BIBLE.md` and the characters' own taglines, nothing else.
+**The film as cut is `tools/film-meet/edit.ts`**: 3:45 to 4:00, in the order written there. What moved from the first script below: the city part became four short places, each roommate met where they belong (the ducks' queue at The Green, the train, the harbour, the Deep End); next door, the 12A fridge and the Glasshouse fire were left out; the hug is the last thing before the five chairs.
+
+First script, 2:50 to 3:20, 24 frames a second, 1920x1080, every shot moving. The Bill-Payer tells it, dry, from his log. New lines are `M-..` (`tools/voiceover/meet.ts`); the rest are takes we have. Lore: `docs/design/STORY-BIBLE.md` and the characters' own taglines, nothing else.
 
 **The thread.** Somebody ate your breakfast; the box had your name on it. The Bill-Payer has a log and a list of suspects. The same roommate eats in every place they go. At the end there are five chairs, four raccoons, a new box, and it is three in the morning.
 
@@ -23,4 +25,4 @@
 | 15. 03:00                            | Two ears behind the new box                                                                                                        | A01, A11                                                                                                                                                                                     |
 | 16. End card                         | ROOMATE; a crumb lands                                                                                                             | Boss: Your flat. Your roommates. Your problem. (M-27)                                                                                                                                        |
 
-About sixty spoken lines are recorded; the cut keeps the best that fit in 3:20, never under 32.
+About sixty spoken lines are recorded; the cut keeps the best that fit, never under 32.

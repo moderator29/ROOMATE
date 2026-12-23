@@ -375,13 +375,14 @@ def forkyard():
     glow((0, -9, 7), (0, -1, 0), 9, 520, "#ffd9bd", 5)
 
 
-def sash(x, z, wide, high, frame, glow_=None, sill=None):
+def upstairs(x, z, wide, high, frame, glow_=None, sill=None):
     """An upstairs window: two panes that slide, dark or with somebody still up."""
     behind = lit(glow_, 1.6) if glow_ else mat("upstairs", "#1b2740", 0.08, coat=1)
     box((x, 0.03, z), (wide + 0.16, 0.1, high + 0.16), frame, 0.012)
     box((x, -0.025, z), (wide, 0.02, high), behind, 0)
     box((x, -0.035, z), (wide, 0.03, 0.05), frame, 0.004)
-    box((x, -0.035, z), (0.03, 0.03, high), frame, 0.004)
+    # a hair behind the other: two faces in one plane come out black
+    box((x, -0.032, z), (0.03, 0.03, high), frame, 0.004)
     if glow_:
         cloth = mat("curtain", "#c9824a", 0.9, emit=("#e09a55", 0.5))
         for q in (-1, 1):
@@ -417,15 +418,15 @@ def late_shelf():
         bricks(*sorted((q * 1.62, q * side)), 0, 3.2, 0, buff, mortar, seed=5 + q)
     box((0, -0.04, 5.0), (side * 2 + 0.1, 0.34, 0.14), stone, 0.02)
     box((0, 0.0, 5.12), (side * 2, 0.24, 0.12), stone, 0.02)
-    sash(-0.78, 4.22, 0.74, 0.98, white, "#ffc98a", stone)
-    sash(0.78, 4.22, 0.74, 0.98, white, None, stone)
+    upstairs(-0.78, 4.22, 0.74, 0.98, white, "#ffc98a", stone)
+    upstairs(0.78, 4.22, 0.74, 0.98, white, None, stone)
     bricks(-7.2, -side, 0, 5.7, 0.12, red, mortar, seed=9)
     box((4.5, 0.25, 2.7), (side + 3.85, 0.3, 5.4), mat("render", "#8d93a4", 0.9, noise=40, bump=0.1), 0)
     box((4.5, 0.05, 5.42), (side + 3.9, 0.34, 0.16), stone, 0.02)
     for x, on in ((-2.7, None), (-4.4, None), (-6.1, "#ffc98a")):
-        sash(x, 4.2, 0.8, 1.3, white, on, stone)
+        upstairs(x, 4.2, 0.8, 1.3, white, on, stone)
     for x, on in ((2.7, None), (4.4, "#ffd9a8"), (6.1, None)):
-        sash(x, 4.3, 0.8, 1.2, white, on, stone)
+        upstairs(x, 4.3, 0.8, 1.2, white, on, stone)
     shut = mat("shutter", "#6b7280", 0.5, 0.4)
     for c, tone in ((-4.2, "#3c5148"), (4.4, "#5b3f4a")):
         trim = mat("next door", tone, 0.45, coat=0.3)
@@ -529,6 +530,9 @@ def shingles(x0, x1, y0, z0, y1, z1, tones, seed=1, row=0.24, each=0.3):
                     v.extend([(a, y, z), (b, y, z)])
                 f.extend([(n, n + 1, n + 3, n + 2), (n + 4, n + 5, n + 1, n)])
             x += each
+    # boards under them, or the sun comes through between two slates
+    middle = ((x0 + x1) / 2, (y0 + y1) / 2 + math.sin(lean) * 0.03, (z0 + z1) / 2 - math.cos(lean) * 0.03)
+    box(middle, (x1 - x0, long, 0.05), tones[0], 0, (lean, 0, 0))
     for (v, f), m in zip(lots, tones):
         me = bpy.data.meshes.new("slates")
         me.from_pydata(v, [], f)
@@ -584,7 +588,8 @@ def green_crate():
     box((0, 1.72, 6.38), (side * 2 + 0.44, 0.2, 0.12), slates[1], 0.04)
     for q in (-1, 1):
         box((q * side, -0.01, 2.5), (0.16, 0.12, 5.0), oat, 0.01)
-        sash(q * 2.72, 3.95, 0.72, 1.0, oat, None, oat)
+        with placed((0, -0.04, 0)):
+            upstairs(q * 2.72, 3.95, 0.72, 1.0, oat, None, oat)
         box((q * 2.72, -0.2, 3.36), (0.92, 0.22, 0.2), green, 0.02)
         leaves((q * 2.72, -0.2, 3.42), (0.9, 0.24, 0.24), ivy, None, 0.05, 5 + q)
     stack = [mat(f"stack{k}", c, 0.85) for k, c in enumerate(("#a8644a", "#97573f"))]
@@ -615,7 +620,7 @@ def green_crate():
             box((q * x, 0.0, 1.36), (0.14 if x < 1 else 0.18, 0.2, 2.72), green, 0.012)
         greens(*sorted((q * 0.62, q * 3.2)), -1.0, fruit, 4, 0.24, beam, 3 + q * 2)
     box((0, 0, 2.6), (side * 2, 0.24, 0.26), green, 0.02)
-    surround(green, 0.07, 0.2)
+    surround(green, 0.07, 0.17)
 
     # the stable door: planks and a brace below, open above
     w, half = 1.012, 0.8
@@ -664,8 +669,8 @@ def green_crate():
             o.location, o.rotation_euler = (q * x, -1.42, WIDTH[kind] * 0.4), (0, 0, k + q)
     walls = [brickwork("#c9a27c", "#b98f6a"), mat("render", "#e0cba8", 0.9), brickwork("#a8624a", "#965540")]
     blinds = [(mat("rust", "#b8573a", 0.8), mat("cream", "#f0e6d2", 0.8)), (mat("navy", "#34506e", 0.8), mat("cream", "#f0e6d2", 0.8))]
-    houses(0.3, walls, blinds, None, 6, 5.4, 7.4, -side - 0.24 - 10.8, 2)
-    houses(0.3, walls[1:], blinds[::-1], None, 9, 5.4, 7.4, side + 0.24, 2)
+    neighbours(0.3, walls, blinds, None, 6, 5.4, 7.4, -side - 0.24 - 10.8, 2)
+    neighbours(0.3, walls[1:], blinds[::-1], None, 9, 5.4, 7.4, side + 0.24, 2)
     next_door(-side - 2.94, 0.3, (("kit-living-plant-monstera", 1.45, 1.25), ("ph-ceramic-vase-01", -0.2, 0.6), ("ph-ceramic-vase-02", 0.35, 0.42)))
     next_door(side + 2.94, 0.3, (("ph-mid-century-lounge-chair", -1.45, 1.05), ("rm-floor-lamp-linen", 0.1, 1.6)))
     day(0.85, 4.0, (0.7, -1.0, 1.0), warm="#fff0d2")
@@ -776,10 +781,10 @@ def dressed(x, y, z, cloth, trim, metal, what):
         p.use_smooth = True
     o = link(bpy.data.objects.new("worn", me))
     o.location = (x, y, top)
-    lathe([(0.153, -0.028), (0.16, -0.02), (0.16, 0.02), (0.153, 0.028)] if long_coat else [(0.118, -0.03), (0.125, 0.03)], (x, y, top - 0.415), trim, 48).scale = (1, 0.66, 1)
+    lathe([(0.153, -0.028), (0.16, -0.02), (0.16, 0.02), (0.153, 0.028)] if long_coat else [(0.136, -0.03), (0.141, 0.0), (0.136, 0.03)], (x, y, top - 0.415), trim, 48).scale = (1, 0.66, 1)
     if long_coat:
         for q in (-1, 1):
-            arm = [(x + q * 0.18, y, top - 0.09), (x + q * 0.25, y, top - 0.22), (x + q * 0.27, y - 0.03, top - 0.42), (x + q * 0.25, y - 0.09, top - 0.62)]
+            arm = [(x + q * 0.12, y, top - 0.075), (x + q * 0.235, y, top - 0.15), (x + q * 0.27, y - 0.03, top - 0.42), (x + q * 0.25, y - 0.09, top - 0.62)]
             rod(arm, 0.055, cloth, True)
             lapel = [(0, 0), (q * 0.085, -0.02), (q * 0.1, -0.13), (q * 0.055, -0.13), (q * 0.004, -0.31)]
             cutout(lapel, (x + q * 0.012, y - 0.135, top - 0.03), 0.012, trim, 0.004).rotation_euler = (math.pi / 2 + 0.05, 0, 0)
@@ -823,7 +828,7 @@ def second_thread():
     side = 3.1
     bricks(-side, side, 3.55, 5.55, 0.0, red, mortar, seed=5)
     for x in (-2.0, 0, 2.0):
-        sash(x, 4.6, 0.8, 1.1, cream, "#ffdca6" if x == 2.0 else None, cream)
+        upstairs(x, 4.6, 0.8, 1.1, cream, "#ffdca6" if x == 2.0 else None, cream)
     box((0, -0.1, 5.62), (side * 2 + 0.2, 0.4, 0.16), cream, 0.03)
     for k in range(25):
         box((-side + 0.13 + k * 0.243, -0.12, 5.47), (0.1, 0.2, 0.13), cream, 0.01)
@@ -931,8 +936,8 @@ def second_thread():
     prop("ph-mid-century-lounge-chair", (4.3, -0.9, 0), -20, 0.95)
     walls = [mat("render", "#e4d3b8", 0.9), brickwork("#c9a27c", "#b98f6a")]
     blinds = [(mat("teal", "#3f7f80", 0.8), mat("blind cream", "#f0e6d2", 0.8)), (mat("ochre", "#d29a3c", 0.8), mat("blind cream", "#f0e6d2", 0.8))]
-    houses(0.3, walls, blinds, None, 4, 5.4, 7.4, -side - 0.05 - 10.8, 2)
-    houses(0.3, walls[::-1], blinds[::-1], None, 7, 5.4, 7.4, side + 0.05, 2)
+    neighbours(0.3, walls, blinds, None, 4, 5.4, 7.4, -side - 0.05 - 10.8, 2)
+    neighbours(0.3, walls[::-1], blinds[::-1], None, 7, 5.4, 7.4, side + 0.05, 2)
     next_door(-side - 2.75, 0.3, (("rm-floor-lamp-linen", -0.1, 1.65),))
     next_door(side + 2.75, 0.3, (("rm-chair-rattan", -1.4, 1.1), ("kit-luxe-palm-potted", 0.2, 1.6)))
     day(0.7, 4.4, (-0.9, -1.0, 0.85), warm="#ffe3b4")
@@ -1120,8 +1125,8 @@ def nail_and_bucket():
 
     walls = [brickwork("#b98a68", "#a87a5a"), mat("render", "#e4d6bd", 0.9)]
     cream = mat("blind cream", "#f0e6d2", 0.8)
-    houses(0.4, walls, [(mat("sea", "#3f7f80", 0.8), cream), (clay, cream)], None, 4, 5.4, 7.4, -side - 0.3 - 10.8, 2)
-    houses(0.4, walls[::-1], [(clay, cream), (mat("sea", "#3f7f80", 0.8), cream)], None, 11, 5.4, 7.4, side + 0.3, 2)
+    neighbours(0.4, walls, [(mat("sea", "#3f7f80", 0.8), cream), (clay, cream)], None, 4, 5.4, 7.4, -side - 0.3 - 10.8, 2)
+    neighbours(0.4, walls[::-1], [(clay, cream), (mat("sea", "#3f7f80", 0.8), cream)], None, 11, 5.4, 7.4, side + 0.3, 2)
     next_door(-side - 3.0, 0.4, (("ph-wooden-display-shelves-01", 1.5, 1.5), ("kit-luxe-plant-bird-of-paradise", 0.1, 1.5)))
     next_door(side + 3.0, 0.4, (("ph-modern-arm-chair-01", -1.4, 0.95), ("ph-ceramic-vase-01", 0.1, 0.7)))
     day(0.8, 4.4, (-0.8, -1.0, 1.1), warm="#ffecc8")

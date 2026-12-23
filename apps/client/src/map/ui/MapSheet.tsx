@@ -8,9 +8,10 @@
  * a screen reader have the same three through the handle.
  */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '@roomate/content';
 import { cx } from '../../ui/index.ts';
+import { sheetPlace } from './sheetPlace.ts';
 import styles from './CityMap.module.css';
 
 export type SheetRest = 'peek' | 'half' | 'full';
@@ -19,6 +20,8 @@ const ORDER: readonly SheetRest[] = ['peek', 'half', 'full'];
 /** Pixels a millisecond: quicker than this is a flick. */
 const FLICK = 0.45;
 const SLOP = 6;
+/** The page that comes back where he left it. */
+export const LIST_PAGE = 'list';
 const MIDDLE_SHARE = 0.54;
 /** Air under the last line of a sheet that fits its words. */
 const BREATH_PX = 28;
@@ -64,6 +67,8 @@ export interface MapSheetProps {
   readonly rest: SheetRest;
   readonly onRest: (rest: SheetRest) => void;
   readonly side: boolean;
+  /** What the sheet is showing: `list`, or one place, or the way there. Each opens at its top. */
+  readonly page: string;
   readonly sizes: SheetSizes;
   /** Told the height of what must show at a peek, whenever it changes. */
   readonly onHead: (height: number) => void;
@@ -78,6 +83,7 @@ export function MapSheet({
   rest,
   onRest,
   side,
+  page,
   sizes,
   onHead,
   onContent,
@@ -109,16 +115,22 @@ export function MapSheet({
     };
   }, [onHead]);
 
+  const body = useRef<HTMLDivElement | null>(null);
+  const [place] = useState(() => sheetPlace(LIST_PAGE));
+  useLayoutEffect(() => {
+    if (body.current !== null) body.current.scrollTop = place.opensAt(page);
+  }, [page, place]);
+
   const inner = useRef<HTMLDivElement | null>(null);
   const under = useRef<HTMLElement | null>(null);
   const footed = foot !== undefined;
   useEffect(() => {
-    const body = inner.current;
-    if (body === null) return undefined;
+    const words = inner.current;
+    if (words === null) return undefined;
     const observer = new ResizeObserver(() => {
-      onContent(body.offsetHeight + (under.current?.offsetHeight ?? 0) + BREATH_PX);
+      onContent(words.offsetHeight + (under.current?.offsetHeight ?? 0) + BREATH_PX);
     });
-    observer.observe(body);
+    observer.observe(words);
     if (under.current !== null) observer.observe(under.current);
     return () => {
       observer.disconnect();
@@ -208,7 +220,11 @@ export function MapSheet({
         {head}
       </header>
       <div
+        ref={body}
         className={styles.sheetBody}
+        onScroll={(event) => {
+          place.scrolled(page, event.currentTarget.scrollTop);
+        }}
         inert={!side && rest === 'peek' && drag === null}
         style={side ? undefined : { paddingBottom: sizes.full - sizes[rest] }}
       >

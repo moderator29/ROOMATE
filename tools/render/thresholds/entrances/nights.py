@@ -889,7 +889,7 @@ def keyturn():
     stone = mat("granite", "#cfd3d8", tex="microcement", tile=2.6, bump=0.08)
     joint = mat("joint", "#6d737b", 0.8)
     smoky = pane("#c3ccd6", 0.11)
-    clear = pane("#f3f8fb", 0.07)
+    clear = pane("#f3f8fb", 0.0)  # a shine here comes out as grain over the car at few samples
 
     # the forecourt: big pale flags, a line of light on each side of the way in
     flags(-20, 20, -4.4, 0, stone, joint, 1.6, 1.1)
@@ -1172,6 +1172,7 @@ def short_lease():
     flags(-20, -2.0, -3.9, 0, flag, grout)
     flags(2.0, 20, -3.9, 0, flag, grout)
     box((0, -1.95, -0.06), (4.0, 3.9, 0.1), concrete, 0)
+    box((0, 7, -0.12), (60, 14, 0.1), flag, 0)
     kerb(-3.9, mat("kerb", "#d8d2c6", 0.7, noise=60, bump=0.1), mat("road", "#43454a", 0.75, noise=160, bump=0.35))
     for k in range(4):
         box((0, -0.75 - k * 0.8, -0.006), (3.0, 0.36, 0.006), paint, 0)
@@ -1448,12 +1449,13 @@ def short_lease_glasswharf():
     mustard, white = mat("mustard", "#e9ab22", 0.42, coat=0.3), mat("white", "#f4f1e8", 0.5)
     chrome = mat("chrome", "#dfe4e8", 0.12, 1)
     orange = mat("orange", "#d9662b", 0.35, coat=0.5)
-    glass = pane(shine=0.1)
+    glass = pane(shine=0.04)
     concrete = mat("concrete", "#a9a6a2", tex="microcement", tile=3.2, bump=0.1)
     paint = mat("paint", "#f4efe2", 0.7)
 
     # the forecourt, one arrow in
     box((0, -2.2, -0.05), (40, 4.4, 0.1), concrete, 0)
+    box((0, 32, -0.12), (160, 64, 0.1), concrete, 0)
     for x in (-6, -2.4, 2.4, 6):
         box((x, -2.2, 0.001), (0.014, 4.4, 0.003), dark, 0)
     kerb(-4.4, mat("kerb", "#c9c6c0", 0.6, noise=60, bump=0.1), mat("road", "#34363d", 0.4, noise=160, bump=0.35))

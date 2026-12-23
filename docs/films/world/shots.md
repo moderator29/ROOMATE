@@ -89,6 +89,19 @@ The lowest of the eight lines is the score. "New" is a still shot on this branch
 
 **Opening three seconds:** a chair walking by itself.
 
+## As it is cut now (23 December)
+
+The running order in `tools/film4/edit.ts`, 23 pieces. It differs from the list above in this:
+
+- The mall comes before the train. On the map there is no train to the mall, only a taxi; there is one to the airport (the Glide), so the third map shot is the airport, and the platform and the carriage follow from it.
+- `map-dusk` is out. Its line from the Boss ("It is 130 metres.") lies over the airport map.
+- `map-night` is opened inside the Deep End, 90 metres from home: he looks at it and goes back to the music.
+- In the flat they fell asleep at the table round the gap, not on the sofa.
+- "Where is the chair?" is asked once, at the very end. In the train it is "What is keeping you?".
+- `long-room`, `harbour` and `nearly` are not in the first cut.
+
+What each shot still needs is judged only in motion, every sixth frame: whose face carries it, do feet and paws touch what they should, does it end on something.
+
 ## The 45-second film
 
 Ten shots that stand alone, drawn before all others: `ridge` 4.5, `map-day` 5, `queue` 5, `platform` 3.5, `taken` 4, `escalator` 4, `sunset` 5, `supper` 3, `dance-floor` 5, `sits` 5. That is 44 seconds, and the end card. It has the errand, the lie, seven places, the friends who feed him, and the last line.

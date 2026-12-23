@@ -85,7 +85,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
   },
   belted: {
     captions: [him(0.4, 3.2, 'The armrest is mine. I sat on it first.')],
-    sounds: [bed('train-cabin', -18), { t: 0.4, file: `${VOICE}/F3-25.mp3`, voice: true }],
+    sounds: [bed('train-cabin', -18), { t: 0.4, file: `${VOICE}/F3-25.mp3`, gain: -5, voice: true }],
   },
   sunset: {
     captions: [boss(1.2, 2.8, 'WHERE ARE YOU?'), him(3.5, 5, NEARLY)],
@@ -111,7 +111,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
     sounds: [bed('club-deep-drums', -8), bed('club-deep-bass', -8), bed('walla-in-packed', -18)],
   },
   'row-night': {
-    sounds: [bed('tone-snow-hush', -10), ...steps('step-slipper', 0.2, 2.8, 0.5, -20)],
+    sounds: [bed('tone-snow-hush', -20), ...steps('step-slipper', 0.2, 2.8, 0.5, -20)],
   },
   hush: {
     sounds: [

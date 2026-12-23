@@ -7,7 +7,7 @@ import { SHOTS } from './shots/index.ts';
 
 const CUTS: readonly Cut[] = [
   PIECES.ridge,
-  { ...PIECES['map-day'], to: 4 },
+  PIECES['map-day'],
   { ...PIECES.queue, titles: PIECES.tub.titles },
   PIECES.platform,
   PIECES.taken,

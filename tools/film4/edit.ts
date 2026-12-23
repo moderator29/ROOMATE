@@ -14,7 +14,8 @@ const place = (text: string, under: string): readonly Title[] => [
 /** Every piece of the film by its shot: what is written over it, and how it follows the last. */
 export const PIECES = {
   ridge: { shot: 'ridge' },
-  'map-day': { shot: 'map-day', melt: 0.4 },
+  /* Out as he leaves the card: the next map opens on the whole city. */
+  'map-day': { shot: 'map-day', to: 4.1, melt: 0.4 },
   /* The city already open; out while his face is on its way. */
   'map-ride': { shot: 'map-ride', from: 0.4, to: 4.7 },
   tub: { shot: 'tub', titles: place('The Green', '14:10') },
@@ -26,7 +27,8 @@ export const PIECES = {
   platform: { shot: 'platform', from: 0.2 },
   'taken-wide': { shot: 'taken-wide' },
   taken: { shot: 'taken' },
-  gate: { shot: 'gate', titles: place('Riverside International', '16:40') },
+  /* The map has just named it, and a title would lie on the chair. */
+  gate: { shot: 'gate' },
   belted: { shot: 'belted' },
   sunset: { shot: 'sunset', melt: 0.5, titles: place('Gull Point', '17:50') },
   lane: { shot: 'lane', melt: 0.5, titles: place('Fern Close', '19:30') },

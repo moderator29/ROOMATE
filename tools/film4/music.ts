@@ -20,11 +20,11 @@ interface Cue {
 }
 
 const CUES: readonly Cue[] = [
-  { file: 'story-cue-market-row', from: 'ridge', upTo: 'queue', gain: 0 },
+  { file: 'story-cue-market-row', from: 'ridge', upTo: 'queue', gain: 4 },
   { file: 'story-cue-the-green', from: 'queue', upTo: 'platform', gain: -11 },
   { file: 'story-cue-tower-quay', from: 'platform', upTo: 'sunset', gain: -11 },
   { file: 'story-cue-larkhill', from: 'supper', upTo: 'dance-floor', gain: 0 },
-  { file: 'story-cue-market-row', from: 'sits', upTo: null, late: 2.7, gain: 2 },
+  { file: 'story-cue-market-row', from: 'sits', upTo: null, late: 2.7, gain: -4 },
 ];
 
 /** The cues at their moments in this cut. */

@@ -88,13 +88,20 @@ export type Rig = ComponentType<{
   readonly motion: { current: Motion };
 }>;
 
-/** Mounts him and turns the clock; `each` is asked after every frame. */
+/**
+ * Mounts him and turns the clock; `each` is asked after every frame.
+ *
+ * On a `slow` page React comes round to his effects in its own time, as it
+ * does in a browser: a test that draws frames as he lands in the scene gets
+ * them in before those.
+ */
 export async function played(
   Rig: Rig,
   who: CharacterId,
   motion: Motion,
   seconds: number,
   each: (state: RootState, t: number) => void = () => undefined,
+  slow = false,
 ): Promise<RootState> {
   const { canvas, gl } = noScreen();
   const root = createRoot(canvas);
@@ -104,13 +111,22 @@ export async function played(
     size: { width: 320, height: 240, top: 0, left: 0 },
   });
   let store: ReturnType<typeof root.render> | null = null;
-  await act(async () => {
+  const mount = async (): Promise<void> => {
     store = root.render(createElement(Rig, { characterId: who, motion: { current: motion } }));
-    await Promise.resolve();
-  });
+    /* Long enough for a promise already kept (`bodyReady.ts`) to be read as one. */
+    await new Promise((done) => setTimeout(done, 0));
+  };
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', !slow);
+  await (slow ? mount() : act(mount));
   const state = (store as ReturnType<typeof root.render> | null)?.getState();
   if (state === undefined) throw new Error('nothing was mounted');
-  for (let t = 0; t <= seconds; t += FRAME_S) {
+  /* Until his effects are through, however busy the machine: frames he has had by then are his own. */
+  if (slow)
+    await vi.waitFor(() => {
+      if (state.clock.elapsedTime === 0) throw new Error('he is not in the scene');
+    }, 10_000);
+  if (slow) await new Promise((done) => setTimeout(done, 20));
+  for (let t = state.clock.elapsedTime; t <= seconds; t += FRAME_S) {
     advance(t, true, state);
     each(state, t);
   }

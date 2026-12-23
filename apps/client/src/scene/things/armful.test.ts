@@ -57,8 +57,8 @@ describe('what he carries', () => {
         box.height,
         box.depth,
       ]);
-      /* A paw is longer than this past his wrist. */
-      expect(shoulder.distanceTo(new Vector3(...wrists[0])) / reach, id).toBeLessThan(1.12);
+      /* The Boss's arms are the short ones: held lower, his paws came short of the box. */
+      expect(shoulder.distanceTo(new Vector3(...wrists[0])) / reach, id).toBeLessThan(0.98);
     }
   }, 120_000);
 });

@@ -19,6 +19,7 @@ export const ROUTES = [
   'welcome',
   'home',
   'create',
+  'choose',
   'settings',
   'leaderboard',
   'friends',

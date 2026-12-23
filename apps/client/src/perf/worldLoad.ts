@@ -107,6 +107,12 @@ export function roomInSight(): boolean {
   return seen(useWorldLoad.getState());
 }
 
+/** Whether a card or a curtain is over the world, ready or not. */
+export function worldCovered(): boolean {
+  const { curtainUp, veilUp } = useWorldLoad.getState();
+  return curtainUp || veilUp;
+}
+
 /** The same answer for a component, which is drawn again when it changes. */
 export function useRoomInSight(): boolean {
   return useWorldLoad(seen);

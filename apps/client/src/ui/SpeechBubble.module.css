@@ -71,18 +71,22 @@
   background: var(--accent, var(--c-ink));
 }
 
+/* `scale` and `translate`, not `transform`: whoever hangs a bubble in the world slides it with that. */
 @keyframes popIn {
   from {
-    transform: scale(0.8) translateY(6px);
+    scale: 0.8;
+    translate: 0 6px;
     opacity: 0;
   }
 
   70% {
-    transform: scale(1.05) translateY(-2px);
+    scale: 1.05;
+    translate: 0 -2px;
   }
 
   to {
-    transform: scale(1) translateY(0);
+    scale: 1;
+    translate: 0 0;
     opacity: 1;
   }
 }

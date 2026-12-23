@@ -13,9 +13,12 @@
  *
  * So: a label slides back inside far enough to be read whole, and once the
  * thing it labels is out of frame it is not drawn at all and whatever
- * depends on it falls back. Reading `offsetWidth` here is free — the
- * projector only writes transforms, which do not dirty layout.
+ * depends on it falls back. Its width comes from
+ * `measured.ts`: read off the page here, once a label a frame, it made the
+ * browser lay the page out again each time.
  */
+
+import { sizeOf } from './measured.ts';
 
 /** How close to the edge of the screen a label may come. */
 export const MARGIN = 8;
@@ -78,6 +81,12 @@ export interface AnchorFit {
   readonly off: boolean;
 }
 
+/** A label as the fit asks for it, its width known without laying the page out. */
+const labelOf = (element: HTMLElement): AnchorLabel => ({
+  offsetWidth: sizeOf(element).width,
+  style: element.style,
+});
+
 export function fitAnchor(
   element: HTMLElement,
   width: number,
@@ -86,7 +95,7 @@ export function fitAnchor(
 ): AnchorFit | null {
   const match = TRANSLATE.exec(element.style.transform);
   if (!match) return null;
-  return fitAnchorAt(element, Number(match[1]), Number(match[2]), width, height, inset);
+  return fitAnchorAt(labelOf(element), Number(match[1]), Number(match[2]), width, height, inset);
 }
 
 /**
@@ -154,7 +163,7 @@ export function applyAnchorFit(
   height: number,
   inset: AnchorInset = SCREEN,
 ): AnchorFit {
-  const fit = fitAnchorAt(element, x, y, width, height, inset);
+  const fit = fitAnchorAt(labelOf(element), x, y, width, height, inset);
   element.style.setProperty('--shift', `${fit.shift.toFixed(0)}px`);
   element.style.setProperty('--tail', `${fit.tail.toFixed(0)}px`);
   element.style.setProperty('--off', fit.off ? '1' : '0');

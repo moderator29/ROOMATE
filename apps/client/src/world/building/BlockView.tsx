@@ -32,13 +32,16 @@ import {
   NEIGHBOURS,
   PALETTE,
   type InteriorObjectDef,
+  type PortalDef,
 } from '@roomate/content';
 import { neighbourIsHome, type SimClock } from '@roomate/sim';
 import { PauseWhenHidden } from '../../perf/PauseWhenHidden.tsx';
+import { Button } from '../../kit/index.ts';
 import { IconButton, cx, tap } from '../../ui/index.ts';
 import { Scenery } from '../../scene/props/Prop.tsx';
 import { placeParts } from '../../scene/props/shapes.tsx';
 import { blockModel, type LevelBox } from './blockModel.ts';
+import { wayToFloor } from './blockWay.ts';
 import styles from './block.module.css';
 
 export interface BlockViewProps {
@@ -48,6 +51,7 @@ export interface BlockViewProps {
   readonly here: string;
   /** What the player bought and put down in the flat. */
   readonly extras?: readonly InteriorObjectDef[];
+  readonly onTake: (portal: PortalDef) => void;
   readonly onClose: () => void;
 }
 
@@ -148,7 +152,13 @@ function FloorTargets({
   );
 }
 
-export function BlockView({ clock, here, extras, onClose }: BlockViewProps): React.JSX.Element {
+export function BlockView({
+  clock,
+  here,
+  extras,
+  onTake,
+  onClose,
+}: BlockViewProps): React.JSX.Element {
   /* The block is built again when somebody comes or goes, not when the clock ticks. */
   const inNow = NEIGHBOURS.filter((neighbour) => neighbourIsHome(neighbour, clock))
     .map(({ place }) => place)
@@ -178,6 +188,8 @@ export function BlockView({ clock, here, extras, onClose }: BlockViewProps): Rea
   }, [yours]);
 
   const shown = model.levels.find((level) => level.level.level === picked) ?? model.levels[0];
+
+  const way = shown === undefined ? null : wayToFloor(here, shown.level.landing);
 
   return (
     <div className={styles.view} data-testid="block-view">
@@ -245,6 +257,19 @@ export function BlockView({ clock, here, extras, onClose }: BlockViewProps): Rea
               </li>
             ))}
           </ul>
+          {way === null ? null : (
+            <Button
+              variant="primary"
+              block
+              onClick={() => {
+                onClose();
+                onTake(way.portal);
+              }}
+              testId="block-go"
+            >
+              {way.direct ? BLOCK_COPY.go : BLOCK_COPY.goByLift}
+            </Button>
+          )}
         </section>
       )}
     </div>

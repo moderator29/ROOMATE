@@ -34,6 +34,13 @@ export interface PortalDef {
    * a door is a step, a flight of stairs is a few seconds, the lift waits.
    */
   readonly seconds: number;
+  /**
+   * He is put down turned this many degrees to his left, less than none to his
+   * right: where a wall at his back leaves the view two sides to look from,
+   * he faces a little the way the place goes on, and it takes that side. And
+   * so many metres further in, where that side has a wall close by.
+   */
+  readonly lands?: { readonly turned: number; readonly further?: number };
   /** What the crossing says while it runs: 'Third floor', 'Two flights up'. */
   readonly note?: string;
 }

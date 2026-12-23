@@ -7,8 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { PORTALS, interiorAt, interiorSetting, type InteriorDef } from '@roomate/content';
 import { UPRIGHT, Walk, type Frame } from '../../scene/camera/walkThrough.testkit.ts';
 import { seesPast, solidBox, type SolidBox } from '../../scene/camera/clearance.ts';
-import { inwardReach, opensOnApproach } from '../../scene/autoDoors.ts';
+import { doorways, inwardReach, opensOnApproach } from '../../scene/autoDoors.ts';
 import { landingFor } from './arrive.ts';
+import { findPath, navGridFor } from '@roomate/sim';
 
 interface WayIn {
   readonly name: string;
@@ -39,6 +40,39 @@ describe.each([
       expect(frame.share).toBeGreaterThan(least);
       expect(frame.share).toBeLessThan(TIGHT.includes(name) ? 0.46 : most);
     }
+  });
+});
+
+/** With the wall at his back the view could look from two sides: here it takes the one the ways on are on. */
+const LOOKS_ON = ['tern-12-lift-12-1-down', 'tern-12-lift-12-2-down', 'street-mend'] as const;
+/** The way he goes on is judged this far along it, in metres. */
+const ON_METRES = 2.5;
+
+/** The way to somewhere, in degrees, as he sets off for it. */
+function waysOff(place: InteriorDef, at: WayIn['at'], to: { x: number; z: number }): number | null {
+  const path = findPath(navGridFor(place), at, to);
+  const on = path.find(({ x, z }) => Math.hypot(x - at.x, z - at.z) >= ON_METRES) ?? path.at(-1);
+  return on === undefined ? null : (Math.atan2(on.x - at.x, on.z - at.z) * 180) / Math.PI;
+}
+
+describe.each([
+  ['upright', UPRIGHT, 25],
+  ['sideways', 844 / 390, 40],
+] as const)('the first look goes the way the place goes on, %s', (_, aspect, most) => {
+  it.each(LOOKS_ON)('%s', (id) => {
+    const portal = PORTALS.find((one) => one.id === id);
+    const place = interiorAt(portal?.to ?? '');
+    if (portal === undefined || place === null) throw new Error(`no way in called ${id}`);
+    const at = landingFor(portal);
+    const walk = new Walk(place, at, aspect);
+    walk.stand(1);
+    walk.done();
+    const ways = doorways(place.walls, place.objects).flatMap(
+      (door) => waysOff(place, at, door) ?? [],
+    );
+    expect(ways.length).toBeGreaterThan(0);
+    const turns = ways.map((way) => Math.abs(((way - walk.lens.looks + 540) % 360) - 180));
+    expect(turns.reduce((sum, turn) => sum + turn, 0) / turns.length).toBeLessThan(most);
   });
 });
 

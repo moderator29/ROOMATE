@@ -42,3 +42,18 @@ it('leaves the frames after a press alone', async () => {
   wait(200);
   expect(shareLeft(2)).toBe(true);
 });
+
+it('gives more in a long frame, and no more than a little', async () => {
+  const { shareLeft, take, wait } = await share();
+  shareLeft(1);
+  wait(200);
+  expect(shareLeft(2)).toBe(true);
+  take(20);
+  expect(shareLeft(2)).toBe(true);
+  take(5);
+  expect(shareLeft(2)).toBe(false);
+  wait(5000);
+  shareLeft(3);
+  take(41);
+  expect(shareLeft(3)).toBe(false);
+});

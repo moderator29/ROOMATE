@@ -126,8 +126,13 @@ export async function serve(mode: 'dev' | 'preview', port: number): Promise<Serv
   return { baseUrl, stop };
 }
 
-/** A player past the welcome, sound off, at the graphics choice given. */
-function seededProfile(quality: 'low' | 'medium' | 'high'): string {
+/**
+ * A player past the welcome, sound off, at the graphics choice given, with
+ * everything else as a player has it. Motion too: with it reduced there is
+ * no first look and no easing, and a picture taken so showed twenty rooms in
+ * a way nobody meets them.
+ */
+function seededProfile(quality: 'low' | 'medium' | 'high', reducedMotion: boolean): string {
   return JSON.stringify({
     name: 'Maple',
     characterId: 'boss',
@@ -142,7 +147,7 @@ function seededProfile(quality: 'low' | 'medium' | 'high'): string {
       musicVolume: 0,
       muted: true,
       quality,
-      reducedMotion: true,
+      reducedMotion,
       haptics: false,
       textSize: 'regular',
       stickSide: 'left',
@@ -162,9 +167,10 @@ const PROFILE_KEY = 'roomate.profile.v2';
 /**
  * A page init script that saves the seeded profile before the game reads it.
  * A string, because this package is compiled without the DOM's types.
+ * Reduced motion is for a picture of reduced motion.
  */
-export function seedScript(quality: 'low' | 'medium' | 'high'): string {
-  return `window.localStorage.setItem(${JSON.stringify(PROFILE_KEY)}, ${JSON.stringify(seededProfile(quality))});`;
+export function seedScript(quality: 'low' | 'medium' | 'high', reducedMotion = false): string {
+  return `window.localStorage.setItem(${JSON.stringify(PROFILE_KEY)}, ${JSON.stringify(seededProfile(quality, reducedMotion))});`;
 }
 
 /** Reads `--name value` from the command line. */

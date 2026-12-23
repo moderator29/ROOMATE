@@ -4297,6 +4297,7 @@ Decided by the coordinator under the founder's delegation ("any big decisions pl
 - **Brows rest on the top of a pair of shades with their slant kept,** never drawn across the lens; none is drawn on a hat, hood or headband.
 - **A raccoon is measured once for each model, in the first moment of his idle, and never as he happens to be** (`scene/firstPlaced.ts`). He used to be measured a few frames in, tail and arms included, which stood the same raccoon up to 15 cm sideways and 24 cm forward or back of his mark from one load to the next. Every seat, bed and worktop is fitted to that same moment.
 - **The cook's paws hold their tools by the everyday lane's grip** (`games/cooking/cookHands.ts`): the knife runs across him and the board is turned to meet it, his left paw steadies, stirs or lifts the pan. His stance is read from the way he stands at rest (`COOK_BODIES`), not from the old idle, whose belly drifts 17 cm in three seconds.
+- **Elbow room has the last word on the pavement** (`elbowRoom.ts`, numbers in `ELBOW_ROOM`). Within 14 m of the player walkers step off each other's line in time, whoever stands is walked round, and only where they are drawn moves, by under a metre. Why: townsfolk, passers and queues are walked by separate rules, and stood in one another in a fifth to a half of the frames near most shop doors.
 
 ## 22 December 2026: coordinator's rulings of the day
 

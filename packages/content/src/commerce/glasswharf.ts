@@ -127,8 +127,8 @@ const WALLS: readonly WallDef[] = [
 
 /** The seat of a park bench, as `KIND_POINTS['park-bench']` measures the prop. */
 const BENCH_Y = 0.4;
-/** Five to a three-metre bench: the park bench's own row, a body every 0.57 m. */
-const BENCH_SEATS = [-1.136, -0.568, 0, 0.568, 1.136] as const;
+/** Four to a three-metre bench. Five put the wide heads through each other. */
+const BENCH_SEATS = [-1.08, -0.36, 0.36, 1.08] as const;
 
 /** A raised planter with a young tree, and a long stone bench built into its south side. */
 function planter(x: number, z: number, n: number): InteriorObjectDef[] {

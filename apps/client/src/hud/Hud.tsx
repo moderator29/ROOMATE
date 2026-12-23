@@ -52,6 +52,7 @@ import { IconButton } from '../kit/index.ts';
 import { RadialMenu, useIsUpright, type RadialAction } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { useGameStore } from '../game/store.ts';
+import { useOpeningScene } from './useOpeningScene.ts';
 import { useProfile } from '../state/profile.ts';
 import type { GameApi } from '../game/types.ts';
 import styles from './hud.module.css';
@@ -91,6 +92,7 @@ export function Hud({ game, onSettings }: HudProps): React.JSX.Element {
   const upright = useIsUpright();
   useStreakKeeper();
   useFirstMinute();
+  useOpeningScene();
   useSlotBelow(left, hidden);
   useEffect(() => {
     if (confronted) setJourneyOpen(false);

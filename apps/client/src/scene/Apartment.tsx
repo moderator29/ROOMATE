@@ -209,6 +209,10 @@ export function wallFacesCamera(
  * camera fills the bottom of the frame.
  */
 const BESIDE_CAMERA = 2;
+/** Head height of a raccoon, metres: the height the director's aim is taken at. */
+export const AIM_HEIGHT = 0.9;
+/** Looking down more steeply than this, in degrees; along a wall it is the shot's own background. */
+const STEEPLY_DOWN = 25;
 
 /** The shortest distance from a point on the plan to a wall's length. */
 export function distanceToWall(wall: WallDef, point: readonly [number, number]): number {
@@ -247,6 +251,32 @@ export function crossesSight(
 }
 
 /**
+ * The walls that go for a directed camera at `eye`, looking past `aim` at the
+ * height of a head: those between it and the middle of the home, those
+ * between it and what it looks at, and, looking steeply down, those right
+ * beside it.
+ */
+export function wallsCutFor(
+  walls: readonly WallDef[],
+  centre: readonly [number, number],
+  eye: readonly [number, number, number],
+  aim: readonly [number, number] | undefined,
+): readonly WallDef[] {
+  const [x, y, z] = eye;
+  const away = aim === undefined ? 0 : Math.hypot(aim[0] - x, aim[1] - z);
+  /* Looking level or up there is no such spot, and it is told as where the camera stands. */
+  const level = aim !== undefined && away < 1e-3;
+  const down = level ? 0 : (Math.atan2(y - AIM_HEIGHT, away) * 180) / Math.PI;
+  const overTheTop = down > STEEPLY_DOWN;
+  return walls.filter(
+    (wall) =>
+      wallFacesCamera(wall, centre, [x, z]) ||
+      (aim !== undefined && crossesSight(wall, aim, [x, z])) ||
+      (overTheTop && distanceToWall(wall, [x, z]) < BESIDE_CAMERA),
+  );
+}
+
+/**
  * The walls the orbiting camera looks over, as a set that changes only when
  * the camera crosses a wall's line: a handful of renders in a whole orbit.
  */
@@ -264,19 +294,10 @@ function useCameraSideCut(
       (bounds.minX + bounds.maxX) / 2,
       (bounds.minZ + bounds.maxZ) / 2,
     ];
-    const [x, , z] = cutFrom.current;
     // A wall goes if it stands between the camera and the middle of the
     // home, or between the camera and what it is looking at: a wall beside
     // a camera pushed in close is in the shot even when the middle is not.
-    const aim = cutAim?.current;
-    const ids = walls
-      .filter(
-        (wall) =>
-          wallFacesCamera(wall, centre, [x, z]) ||
-          (aim !== undefined && crossesSight(wall, aim, [x, z])) ||
-          distanceToWall(wall, [x, z]) < BESIDE_CAMERA,
-      )
-      .map((w) => w.id);
+    const ids = wallsCutFor(walls, centre, cutFrom.current, cutAim?.current).map((w) => w.id);
     const next = ids.join(',');
     if (next === key.current) return;
     key.current = next;

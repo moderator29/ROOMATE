@@ -4,9 +4,11 @@
  *
  *   pnpm rooms:walk --base-url http://localhost:4173 --out /tmp/walk
  *   pnpm rooms:walk ... --steer thumb        corrects a little, as a player does
+ *   pnpm rooms:walk ... --thumbs             every thumb: still, trembling, a whole hand, steering; PASS or FAIL
  *   pnpm rooms:walk ... --leg kitchen        one leg only
  *   pnpm rooms:walk ... --hold still         presses once and never moves the thumb: does he keep his line
  *   pnpm rooms:walk ... --hold drift         the same with a hand's own tremble, under two pixels at a time
+ *   pnpm rooms:walk ... --steer hand         a whole hand: late, trembling, and pushing further when he drifts
  *   pnpm rooms:walk ... --aside 0.15         starts that far to the side, to walk a leg again
  *
  * The page runs on a steady clock: a thirtieth of a second for each frame it
@@ -18,6 +20,9 @@
  * (`HeldBasis`, client `input/useInput.ts`) and is for looking at rooms.
  * `--steer thumb` pushes to where the place lies in the picture now, and is
  * for looking at the stick.
+ *
+ * Counts told before 23 December 2026 ("3 of 5") came from a walker that looked
+ * only every five or six frames, and are not a player's odds.
  *
  * Every leg is a page of its own under the render lock, so that none is cut
  * off by it. `turns.csv` holds every frame the lens turned more than 6
@@ -184,7 +189,12 @@ class Thumb {
     private readonly knowsTheRule: boolean,
   ) {}
 
-  async push(aim: number, yaw: number, share: number): Promise<void> {
+  /** Which way it is pushed on the glass: 0 is up the picture. */
+  get points(): number {
+    return this.angle;
+  }
+
+  async push(aim: number, yaw: number, share: number, off: Spot = [0, 0]): Promise<void> {
     if (!this.down) {
       await this.touch('touchStart', this.home[0], this.home[1]);
       this.down = true;
@@ -201,8 +211,8 @@ class Thumb {
     const px = THUMB_PX * share;
     await this.touch(
       'touchMove',
-      this.home[0] - Math.sin(angle) * px,
-      this.home[1] - Math.cos(angle) * px,
+      this.home[0] - Math.sin(angle) * px + off[0],
+      this.home[1] - Math.cos(angle) * px + off[1],
     );
   }
 
@@ -282,7 +292,70 @@ function wayRound(from: Spot, to: Spot): readonly Spot[] {
   return [];
 }
 
-type Went = 'there' | 'stopped' | 'slow';
+/** How far a spot is from the straight way between two others, in metres. */
+function offTheWay([x, z]: Spot, [ax, az]: Spot, [bx, bz]: Spot): number {
+  const [dx, dz] = [bx - ax, bz - az];
+  const along = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1);
+  const t = Math.min(1, Math.max(0, along));
+  return Math.hypot(x - ax - dx * t, z - az - dz * t);
+}
+
+const inSight = ([x, z]: Spot, [tx, tz]: Spot): boolean =>
+  clearLine({ x, z }, { x: tx, z: tz }, MOVEMENT.radius * 0.7, WALLS);
+
+type Went = 'there' | 'stopped' | 'slow' | 'cut off';
+
+/** How far a resting thumb wanders each way: half a millimetre on a phone. */
+const TREMBLE_PX = Number(flag('tremble') ?? '4');
+/** A slow wander in a small square round where the thumb was put. */
+const wander = (step: number): Spot => [
+  TREMBLE_PX * Math.sin(step * 0.35),
+  TREMBLE_PX * Math.sin(step * 0.23),
+];
+/** The render lock ends a page at 175 seconds; a walk tells what it has before that. */
+const CUT_OFF_S = 150;
+
+const HAND = flag('steer') === 'hand';
+const BY_EYE = HAND || flag('steer') === 'thumb';
+const TREMBLES = HAND || flag('tremble') !== undefined;
+/** Going the wrong way by this much, or this far off the way, a hand pushes further. */
+const ASTRAY_DEG = 40;
+const ASTRAY_M = 0.5;
+/** Come round to within this, it eases back. */
+const ROUND_DEG = 15;
+const SWING_DEG = 45;
+/** The push out takes a tenth of a second, the easing back a third. */
+const SWING_OUT_DEG = 15;
+const SWING_BACK_DEG = 4.5;
+/** He goes this far from where the thumb points in the picture: against it. */
+const AGAINST_DEG = 45;
+
+/** The hand's extra push, in degrees past where the place lies. */
+class Swing {
+  private side = 0;
+  now = 0;
+
+  /** What the eye has: him, him a moment before, and the straight way to the place. */
+  see(at: Spot, before: Spot, from: Spot, to: Spot): number {
+    const wants = Math.atan2(to[0] - at[0], to[1] - at[1]);
+    const gone = Math.hypot(at[0] - before[0], at[1] - before[1]);
+    if (gone > 0.08 && gone < SET_DOWN_M) {
+      const error = wrap(wants - Math.atan2(at[0] - before[0], at[1] - before[1])) / DEG;
+      const off = offTheWay(at, from, to) > ASTRAY_M;
+      /* Come round, or gone past: either way the hand eases. */
+      if (Math.abs(error) < ROUND_DEG || error * this.side < 0) this.side = 0;
+      else if (this.side === 0 && (Math.abs(error) > ASTRAY_DEG || off))
+        this.side = Math.sign(error);
+    }
+    const goal = this.side * SWING_DEG;
+    const step = this.side === 0 ? SWING_BACK_DEG : SWING_OUT_DEG;
+    this.now += Math.min(step, Math.max(-step, goal - this.now));
+    return this.now * DEG;
+  }
+}
+
+/** Frames he went, and those he went against the thumb. */
+const felt = { frames: 0, against: 0, open: 0 };
 
 /** Frames between what is on the glass and what the thumb does about it. A person's is about six. */
 const LATE = Number(flag('late') ?? '6');
@@ -294,12 +367,24 @@ async function goTo(
   say: (line: string) => void,
 ): Promise<Went> {
   let mark = await look(page);
+  const swing = new Swing();
+  const from: Spot = [mark.x, mark.z];
   const began = mark.frames;
   let was = mark;
   let was2 = mark;
   const seen: Now[] = [mark];
   for (;;) {
+    if (process.uptime() > CUT_OFF_S) return 'cut off';
     let he = await look(page);
+    const gone = Math.hypot(he.x - was.x, he.z - was.z);
+    if (he !== was && gone > 0.03 && gone < SET_DOWN_M) {
+      felt.frames += 1;
+      const went = Math.atan2(he.x - was.x, he.z - was.z);
+      if (seen.length > 2 && Math.abs(wrap(went - thumb.points - was.yaw)) > AGAINST_DEG * DEG) {
+        felt.against += 1;
+        if (isWalkable(he.x, he.z, MOVEMENT.radius + 0.12, OBSTACLES)) felt.open += 1;
+      }
+    }
     thumb.learn(was, he);
     was = he;
     if (he.card) {
@@ -313,7 +398,14 @@ async function goTo(
     }
     seen.push(he);
     const saw = seen[Math.max(0, seen.length - 1 - LATE)] ?? he;
-    const [dx, dz] = [to[0] - saw.x, to[1] - saw.z];
+    /* Out of sight of the place, a player makes for the door he can see. */
+    const lost = HAND && !inSight([saw.x, saw.z], to);
+    const aim = lost
+      ? (wayRound([saw.x, saw.z], to)
+          .filter((one) => inSight([saw.x, saw.z], one))
+          .at(-1) ?? to)
+      : to;
+    const [dx, dz] = [aim[0] - saw.x, aim[1] - saw.z];
     const far = Math.hypot(to[0] - he.x, to[1] - he.z);
     if (far < THERE_M) return 'there';
     if (Math.hypot(he.x - mark.x, he.z - mark.z) > STOPPED_M) mark = he;
@@ -322,10 +414,16 @@ async function goTo(
       return 'stopped';
     }
     if (he.frames - began > LEG_FRAMES) return 'slow';
-    await thumb.push(Math.atan2(dx, dz), saw.yaw, Math.min(1, Math.max(0.6, far / 0.6)));
+    const before = seen[Math.max(0, seen.length - 1 - LATE - 3)] ?? saw;
+    const more = HAND
+      ? swing.see([saw.x, saw.z], [before.x, before.z], lost ? [saw.x, saw.z] : from, aim)
+      : 0;
+    const share = Math.min(1, Math.max(0.6, far / 0.6));
+    const off = TREMBLES ? wander(he.frames) : undefined;
+    await thumb.push(Math.atan2(dx, dz) + more, saw.yaw, share, off);
     if (has('trace'))
       say(
-        `    f ${String(he.frames)} at ${he.x.toFixed(2)},${he.z.toFixed(2)} went ${(Math.atan2(he.x - was2.x, he.z - was2.z) / DEG).toFixed(0)} by ${Math.hypot(he.x - was2.x, he.z - was2.z).toFixed(2)} wants ${(Math.atan2(dx, dz) / DEG).toFixed(0)} lens ${(he.yaw / DEG).toFixed(0)} to ${to.join(',')}`,
+        `    f ${String(he.frames)} at ${he.x.toFixed(2)},${he.z.toFixed(2)} went ${(Math.atan2(he.x - was2.x, he.z - was2.z) / DEG).toFixed(0)} by ${Math.hypot(he.x - was2.x, he.z - was2.z).toFixed(2)} wants ${(Math.atan2(dx, dz) / DEG).toFixed(0)} and ${swing.now.toFixed(0)} more, lens ${(he.yaw / DEG).toFixed(0)} to ${aim.map((one) => one.toFixed(2)).join(',')}`,
       );
     was2 = he;
     await pass(page, 1);
@@ -356,6 +454,15 @@ function wrongRooms(trace: readonly Frame[], spots: readonly Spot[]): readonly s
   }
   return wrong;
 }
+
+/** The furthest he was from the leg's own way, in metres. */
+const furthestOff = (trace: readonly Frame[], spots: readonly Spot[]): number =>
+  Math.max(
+    0,
+    ...trace.map(({ x, z }) =>
+      Math.min(...spots.slice(1).map((to, i) => offTheWay([x, z], spots[i] ?? to, to))),
+    ),
+  );
 
 const turned = (a: Frame, b: Frame): number => Math.abs(wrap(b.yaw - a.yaw)) / DEG;
 const hidden = (at: Frame): boolean =>
@@ -394,6 +501,10 @@ function report(leg: string, trace: readonly Frame[], out: string, say: (line: s
       );
 }
 
+/** His way is judged over a third of a second, once he has had as long to come round. */
+const OVER_FRAMES = 10;
+const LINE_DEG = 10;
+
 /** Presses once, holds through the turn, and tells how far off his first line he was led. */
 async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: string) => void) {
   for (const [name, from, facing, to] of HOLDS.slice(0, has('first') ? 1 : 9)) {
@@ -420,9 +531,8 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
       if (Math.hypot(he.x - mark.x, he.z - mark.z) > STOPPED_M) mark = he;
       else if (he.frames - mark.frames > HELD_FRAMES) break;
       if (drifts) {
-        /* A slow round of 1.4 px steps, never further than 4 px from where it was put. */
         step += 1;
-        const [nx, ny] = [4 * Math.sin(step * 0.35), 4 * Math.sin(step * 0.23)];
+        const [nx, ny] = wander(step);
         await thumb.tremble(nx - x, ny - y);
         [x, y] = [nx, ny];
       }
@@ -444,6 +554,17 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
       led = Math.max(led, Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG);
     });
     const lens = Math.abs(wrap(last.yaw - first.yaw)) / DEG;
+    const way = trace.slice(2 * OVER_FRAMES).flatMap((at, i) => {
+      const was = trace[i + OVER_FRAMES];
+      if (was === undefined || Math.hypot(at.x - was.x, at.z - was.z) < 0.4) return [];
+      return [Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG];
+    });
+    const widest = Math.max(0, ...way);
+    const there = Math.hypot(last.x - first.x, last.z - first.z) > full - 0.5;
+    say(
+      `${widest <= LINE_DEG && there ? 'PASS' : 'FAIL'} a thumb held ${drifts ? `trembling ${String(TREMBLE_PX)} px` : 'still'}, ${name}: ` +
+        `his line within ${widest.toFixed(1)} deg while the lens came round ${lens.toFixed(0)}`,
+    );
     say(
       `  ${name}: ${Math.hypot(last.x - first.x, last.z - first.z).toFixed(1)} m, the lens came round ${lens.toFixed(0)} deg, ` +
         `he was led off by at most ${led.toFixed(1)} deg and ${Math.abs(far).toFixed(2)} m; ended ${last.x.toFixed(2)}, ${last.z.toFixed(2)} by ${beside(last.x, last.z)}`,
@@ -492,7 +613,7 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     const thumb = new Thumb(
       await context.newCDPSession(page),
       [pad.x + Math.min(66, pad.width / 2), pad.y + pad.height - 66],
-      flag('steer') !== 'thumb',
+      !BY_EYE,
     );
     const held = flag('hold');
     if (held !== undefined) {
@@ -500,12 +621,11 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
       await hold(page, thumb, held === 'drift', say);
       return;
     }
-    say(
-      `${name}, steering by the ${flag('steer') === 'thumb' ? 'thumb' : 'rule'}, ${aside.toFixed(2)} m aside`,
-    );
+    say(`${name}, steering by the ${flag('steer') ?? 'rule'}, ${aside.toFixed(2)} m aside`);
     for (const stop of stops) {
       const went = await goTo(page, thumb, stop, say);
       if (went === 'there') continue;
+      if (went === 'cut off') break;
       const he = await look(page);
       say(
         `  ${went === 'stopped' ? 'STOPPED' : 'not there in time'} at ${he.x.toFixed(2)}, ${he.z.toFixed(2)} on his way to ${stop.join(', ')}: ${beside(he.x, he.z)}`,
@@ -519,7 +639,17 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
     await thumb.lift();
     const trace = await page.evaluate<Frame[]>('window.__steady.trace');
     const wrong = wrongRooms(trace, [start, ...stops]);
-    say(`  wrong rooms: ${wrong.length === 0 ? 'none' : wrong.join(', ')}`);
+    const end = trace.at(-1);
+    const goal = stops.at(-1);
+    const home =
+      end !== undefined && goal !== undefined && Math.hypot(end.x - goal[0], end.z - goal[1]) < 1;
+    say(
+      `${wrong.length === 0 && home ? 'PASS' : 'FAIL'} ${name}, steered ${String(LATE)} frames late${TREMBLES ? `, trembling ${String(TREMBLE_PX)} px` : ''}${HAND ? ', pushing further when he drifts' : ''}, from ${aside.toFixed(2)} m aside: ` +
+        `${home ? 'got there' : 'did not get there'}${process.uptime() > CUT_OFF_S ? ' in the time a page has' : ''}, ` +
+        `wrong rooms ${wrong.length === 0 ? 'none' : wrong.join(', ')}, ${String(trace.length)} frames, ` +
+        `at most ${furthestOff(trace, [start, ...stops]).toFixed(2)} m off the way, ` +
+        `${String(felt.against)} of ${String(felt.frames)} frames against the thumb, ${String(felt.open)} of those on open floor`,
+    );
     report(name, trace, out, say);
   } finally {
     await browser.close();
@@ -530,11 +660,33 @@ const out = flag('out') ?? '/tmp/walk-stick';
 const url = flag('base-url');
 if (url === undefined) throw new Error('--base-url: where the build to walk is served');
 mkdirSync(out, { recursive: true });
+/** The thumbs a new stick has to pass before anybody plays with it. */
+const THUMBS: readonly (readonly string[])[] = [
+  ['--hold', 'still', '--first'],
+  ['--hold', 'drift', '--first', '--tremble', '4'],
+  ['--hold', 'drift', '--first', '--tremble', '6'],
+  ...['hand', 'thumb'].flatMap((steer) =>
+    ['-0.30', '-0.15', '0', '0.15', '0.30'].map((aside) => [
+      ...['--leg', 'bathroom', '--steer', steer, '--late', '6'],
+      ...['--aside', aside],
+    ]),
+  ),
+];
+
+/** A page of its own for each, under the render lock, so that none is cut off by it. */
+function each(jobs: readonly (readonly string[])[]): void {
+  for (const job of jobs) {
+    const again = [...process.argv.slice(1).filter((one) => one !== '--thumbs'), ...job];
+    const done = spawnSync('render', ['pnpm', 'exec', 'tsx', ...again], { stdio: 'inherit' });
+    if (done.status !== 0) {
+      const line = `FAIL ${job.join(' ')}: not finished (${String(done.status)})`;
+      console.log(line);
+      appendFileSync(`${out}/walk.log`, `${line}\n`);
+    }
+  }
+}
+
 const leg = flag('leg') ?? (flag('hold') === undefined ? undefined : 'kitchen');
 if (leg !== undefined) await walkLeg(leg, url, out);
-else
-  for (const name of Object.keys(LEGS)) {
-    const again = [...process.argv.slice(1), '--leg', name];
-    const done = spawnSync('render', ['pnpm', 'exec', 'tsx', ...again], { stdio: 'inherit' });
-    if (done.status !== 0) console.log(`${name}: not finished (${String(done.status)})`);
-  }
+else if (has('thumbs')) each(THUMBS);
+else each(Object.keys(LEGS).map((name) => ['--leg', name]));

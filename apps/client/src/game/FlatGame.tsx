@@ -580,6 +580,8 @@ export function FlatGame({
     () => portals.filter((item) => item.portal.kind !== 'lift'),
     [portals],
   );
+  /** The pills in the thumb's column under the lift's own. */
+  const belowLift = Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1);
 
   /*
    * The counter the raccoon is standing at, and the panel it opens.
@@ -1049,7 +1051,7 @@ export function FlatGame({
         <LiftPanel
           place={place}
           portals={liftPortals}
-          below={Math.min(walkThrough.length, PILLS_SHOWN) + (levelOf(place) === null ? 0 : 1)}
+          below={belowLift}
           busy={crossing !== null || liftRiding}
           onTake={onTake}
         />
@@ -1059,7 +1061,8 @@ export function FlatGame({
             room={interior}
             obstacles={obstacles}
             at={motion}
-            overLift={liftPortals.length > 0}
+            /* With two pills or more under the lift's there is room for it under the lift too. */
+            overLift={liftPortals.length > 0 && belowLift < 2}
             enabled={crossing === null && !liftRiding && !driving && !carried && !lying}
           />
         ) : null}

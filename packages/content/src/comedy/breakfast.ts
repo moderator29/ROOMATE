@@ -571,7 +571,7 @@ interface Placed {
   readonly round: number;
   readonly towards: PlanPoint;
 }
-const BY_THE_CRUMBS: Placed = { box: [0.42, 0.12], round: -52, towards: [0.74, -0.02] };
+const BY_THE_CRUMBS: Placed = { box: [0.32, 0.18], round: -52, towards: [0.82, 0.04] };
 const BY_THE_ACCUSER: Placed = { box: [-0.05, 0.05], round: -20, towards: [0.12, -0.25] };
 
 /** Who says the last of it. It is the one who did it, unless that is the player. */
@@ -688,7 +688,7 @@ export function breakfastHomePlay(
       struck: [],
       camera: [
         look(ALL_FOUR, 0),
-        look({ ...THE_NAME, azimuth: round }, HOME_LOOK_S - BREATH_S / 2, towards),
+        look({ ...THE_NAME, azimuth: round, distance: 3.1 }, HOME_LOOK_S - BREATH_S / 2, towards),
         look(ALL_FOUR, line.to_ + 0.15),
       ],
     },

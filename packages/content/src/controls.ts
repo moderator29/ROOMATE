@@ -8,6 +8,14 @@
 export const STICK = {
   /** Travel of the knob from the stick's centre, in pixels, for full tilt. */
   radiusPx: 38,
+  /**
+   * How far past the rim a thumb goes before the centre comes along behind it,
+   * in pixels. A thumb pushed to the rim trembles by up to six each way, and
+   * towed by that the centre wandered: the push read 27 degrees wrong.
+   */
+  towPastPx: 15,
+  /** Back by this much, in pixels, and the thumb has stopped going out. */
+  towEndsPx: 2,
   /** How wide the knob is. The pad is drawn to hold it at full tilt. */
   knobPx: 46,
   /**

@@ -63,7 +63,7 @@ import {
 import { markOf } from './marks.tsx';
 import { MapEngine, type Settled } from './mapEngine.ts';
 import { MapPins, type Said } from './MapPins.tsx';
-import { MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
+import { LIST_PAGE, MapSheet, sheetSizes, type SheetRest } from './MapSheet.tsx';
 import { PlaceCard } from './PlaceCard.tsx';
 import { useMapGestures } from './useMapGestures.ts';
 import styles from './CityMap.module.css';
@@ -780,6 +780,7 @@ function OpenMap(): React.JSX.Element {
       </div>
 
       <MapSheet
+        page={view === 'list' ? LIST_PAGE : `${view}:${selectedId ?? ''}`}
         rest={rest}
         onRest={setRest}
         side={side}

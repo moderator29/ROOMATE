@@ -37,11 +37,9 @@ import {
   CROWD,
   CROWD_LOD_BANDS,
   CROWD_LOD_WORTH_FETCHING,
-  CUTAWAY,
   FACE_RIGS,
   GATE_TIER,
   MOVEMENT,
-  NEAR_FADE,
   LOOK_SCALE,
   PASTIMES,
   STAGE_FACING,
@@ -58,8 +56,7 @@ import {
   resolveLifeRig,
   type LifeRig,
 } from '../../scene/motionLife.ts';
-import { playerBody } from '../../scene/cameraView.ts';
-import { applyFade, occlusionFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
+import { applyFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
@@ -270,21 +267,12 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     body.rotation.y = (STAGE_FACING[model] ?? 0) * still.current;
 
     group.position.set(slot.x, slot.y, slot.z);
-    /* Gone while they stand across the picture, like a flatmate (`scene/nearFade.ts`). */
+    /* Whole, unless the lens is inside him (`scene/nearFade.ts`). */
     chest.set(slot.x, slot.y + slot.height * CHEST, slot.z);
     const fromLens = camera.position.distanceTo(chest);
     const live = playCameraLive();
-    const him =
-      playerBody.stamp > 0
-        ? { x: playerBody.x, y: playerBody.y + CUTAWAY.eye, z: playerBody.z }
-        : null;
-    const wantedSolid = solidity(true, live, fromLens, () =>
-      occlusionFade(camera.position, chest, him, solid.current < 0.5),
-    );
     const before = solid.current;
-    solid.current = live
-      ? before + (wantedSolid - before) * Math.min(1, (delta * 1000) / NEAR_FADE.easeMs)
-      : wantedSolid;
+    solid.current = solidity(live, fromLens);
     if (Math.abs(solid.current - before) > 0.002) applyFade(worn(scene), solid.current);
     group.rotation.y = slot.facing;
     group.scale.setScalar(slot.height);

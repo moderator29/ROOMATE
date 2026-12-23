@@ -60,7 +60,6 @@ import {
   STAND_HIP_M,
   seatSpine,
   MOVEMENT,
-  NEAR_FADE,
   REST,
   LOOK_SCALE,
   STRIDES,
@@ -86,7 +85,6 @@ import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnviro
 import { CharacterSunburn } from './lighting/characterEnv.ts';
 import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
-import { speaking } from './camera/speakerTurn.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
@@ -128,16 +126,13 @@ import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
 import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from './motionLife.ts';
-import { applyFade, occlusionFade, ownMaterials, playCameraLive, solidity } from './nearFade.ts';
-import { playerBody } from './cameraView.ts';
-import { cutaway } from './props/materials.ts';
+import { applyFade, ownMaterials, playCameraLive, solidity } from './nearFade.ts';
 import { useClipActions } from './clipActions.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { ArrivingShadow } from './ArrivingShadow.tsx';
-import { keepForegroundAt, keepSeatOf } from './camera/foregroundFade.ts';
 import { usePlayerShown } from './usePlayerShown.ts';
 import { markPlayerModelReady, registerPlayerRig } from '../perf/playerFirst.ts';
 import { FaceDriver } from './face/faceDriver.ts';
@@ -199,7 +194,6 @@ import { createFoot, reachFoot, stepFoot, type FootAim, type StepWindow } from '
 
 /** Scratch for the near-camera fade, so no frame allocates a vector. */
 const nearPoint = new Vector3();
-const playerChest = new Vector3();
 
 /**
  * Getting into bed or down onto a seat, as the outer rig stages it
@@ -231,7 +225,6 @@ function GlbRig({
   young = false,
   lie,
   player = false,
-  framed = false,
   sit = null,
   aside,
   load,
@@ -517,37 +510,13 @@ function GlbRig({
     mixer.update(delta);
     applyYoung(youngRig, young ? 1 : 0);
 
-    /*
-     * Not drawn while his back is across the lens, whole otherwise
-     * (`nearFade.ts`). The chest is the measuring point, the same
-     * height the cutaway tube aims at. The player is where that tube points,
-     * or, out of doors where there is none, where his body was last drawn:
-     * without that nobody on a street ever went, and a passer-by stood
-     * across the whole picture.
-     */
+    /* Whole, unless the lens is inside him (`nearFade.ts`). */
     group.getWorldPosition(nearPoint);
     nearPoint.y += CUTAWAY.eye;
     const fromCamera = camera.position.distanceTo(nearPoint);
-    const ease = Math.min(1, (delta * 1000) / NEAR_FADE.easeMs);
-    const focus =
-      cutaway.uCutRadius.value > 0
-        ? cutaway.uCutFocus.value
-        : playerBody.stamp > 0
-          ? playerChest.set(playerBody.x, playerBody.y + CUTAWAY.eye, playerBody.z)
-          : null;
-    /*
-     * Only someone standing in the way goes. The player never does, and
-     * nobody in bed or on his way in or out of one does: a sleeper is below
-     * every line of sight, and going to bed is the thing being watched.
-     */
-    const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
     const playCamera = playCameraLive();
-    const mayGo = !player && !framed && !inBed && speaking.framed !== characterId;
-    const wantedSolid = solidity(mayGo, playCamera, fromCamera, () =>
-      occlusionFade(camera.position, nearPoint, focus, solid.current < 0.5),
-    );
-    /* A film cuts: easing across a cut would draw a few frames of ghost. */
-    solid.current = playCamera ? solid.current + (wantedSolid - solid.current) * ease : wantedSolid;
+    const wantedSolid = solidity(playCamera, fromCamera);
+    solid.current = wantedSolid;
     applyFade(fading.current, solid.current);
     light.current?.wear(scene, place);
     group.visible = solid.current > 0.02;
@@ -1968,7 +1937,6 @@ export function CharacterRig({
     [characterId, makesWay, motion],
   );
   useEffect(() => bodyHere(spot), [spot]);
-  useEffect(() => () => keepSeatOf(spot, null), [spot]);
   /** Whether his paws are taken: an action, a clip or a seat puts the clipboard away. */
   const handsBusy = useRef(false);
   /** Up on the pavement or down on the road (`walk/ground.ts`). */
@@ -2037,9 +2005,6 @@ export function CharacterRig({
     const k = settled.current;
     const tipper = buildGroup.current;
 
-    /* What he sits on is not cleared from in front of the lens with him on it. */
-    if (!player) keepSeatOf(spot, seat === null || k <= 0.001 ? null : seat.origin);
-
     if (seat === null || k <= 0.001) {
       anchor.current = null;
       seatedAt.current = null;
@@ -2051,7 +2016,6 @@ export function CharacterRig({
       lie.current.time = null;
       lie.current.tuck = 0;
       lie.current.tail = 0;
-      if (player && planned.current !== null) keepForegroundAt(null);
       planned.current = null;
       bedBones.current = null;
       bodyFor.current = 0;
@@ -2116,8 +2080,6 @@ export function CharacterRig({
               heightM,
               target === 1 && was !== null && sameBed(was.seat, seat) ? was.plan.side : undefined,
             );
-      /* The bed he is on is never ghosted under him, from his first step to standing again. */
-      if (player && was?.plan !== plan) keepForegroundAt(plan.pillow);
       planned.current = { seat, x: here.x, z: here.z, plan };
       bedMoment(plan, from, k, moment);
       const clips = bedClips(plan.side === 1);

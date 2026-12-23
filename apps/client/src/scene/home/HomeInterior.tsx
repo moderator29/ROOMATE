@@ -28,7 +28,6 @@ import { Scenery } from '../props/Prop.tsx';
 import type { PlacedPart } from '../props/shapes.tsx';
 import { interiorSwap } from '../props/swap.ts';
 import { WallArt } from '../WallArt.tsx';
-import { wallFadeUniforms } from '../camera/wallFade.ts';
 import { BodyShades } from './BodyShades.tsx';
 import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
@@ -49,13 +48,6 @@ const NOTHING: readonly PlacedPart[] = [];
 const NO_CUT: ReadonlySet<string> = new Set();
 /** The view is worked out again every this many frames: a room is due before it is seen. */
 const EVERY = 4;
-/**
- * Over how many metres a near wall goes. The dots of a wide fade show as a
- * ragged seam where a faded wall meets a beam or a ceiling that stays, so in
- * a home this tall the wall ends in a clean line instead.
- */
-const WALL_ENDS_OVER = 0.01;
-
 export interface HomeInteriorProps {
   readonly home: InteriorDef;
   readonly shell: HomeShell;
@@ -132,14 +124,6 @@ export function HomeInterior({
       extras === undefined || extras.length === 0 ? home.objects : [...home.objects, ...extras],
     [home.objects, extras],
   );
-  useEffect(() => {
-    const soft: { value: number } = wallFadeUniforms.uFadeSoft;
-    const before = soft.value;
-    soft.value = WALL_ENDS_OVER;
-    return () => {
-      soft.value = before;
-    };
-  }, []);
   const { inView, here } = useRooms(home, focusRef);
   const built = useRef(new Set<string>());
   for (const id of inView) built.current.add(id);

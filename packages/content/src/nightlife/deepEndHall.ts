@@ -78,12 +78,13 @@ export const DEEP_END_HALL = {
   /** The light: dark room, coloured pools, warm bar. */
   light: {
     ambient: '#2a3150',
-    ambientStrength: 0.85,
+    ambientStrength: 1.15,
     /** Coloured washes over the pool, cyan and pink, and the warm bar. */
     washes: [
       { at: [-4, 4.6, -1.6], colour: '#00e5ff', intensity: 26, reach: 11 },
       { at: [1, 4.6, 1.6], colour: '#ff2e93', intensity: 26, reach: 11 },
-      { at: [7.6, 4.2, 0], colour: '#8a6bff', intensity: 18, reach: 9 },
+      /* Behind the tower as well: whoever walks round it is seen to the end wall. */
+      { at: [9.6, 4.2, 0], colour: '#a48cff', intensity: 34, reach: 13 },
       /* The DJ, lit from the front so the face reads from the floor. */
       { at: [5.6, 4.0, 0], colour: '#ffd9b0', intensity: 8, reach: 5 },
       { at: [-7, 2.8, -6.4], colour: '#ffb46b', intensity: 12, reach: 7 },
@@ -93,8 +94,8 @@ export const DEEP_END_HALL = {
       { at: [-6, 2.4, 6.6], colour: '#ff8ab8', intensity: 3, reach: 5 },
       { at: [1.5, 2.4, 6.6], colour: '#ffb07a', intensity: 3, reach: 5 },
       /* Uplights warming the vault, so the roof reads instead of going black. */
-      { at: [-8, 5.8, 0], colour: '#3a7bd5', intensity: 10, reach: 12 },
-      { at: [6, 5.8, 0], colour: '#a04ad8', intensity: 10, reach: 12 },
+      { at: [-8, 5.8, 0], colour: '#3a7bd5', intensity: 16, reach: 12 },
+      { at: [6, 5.8, 0], colour: '#a04ad8', intensity: 16, reach: 12 },
     ],
     /** Moving heads: beams that sweep the floor, by the music's clock. */
     beams: {

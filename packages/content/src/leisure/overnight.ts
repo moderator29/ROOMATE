@@ -645,8 +645,8 @@ const CORE_X = 4.6;
 const FLOOR_WALLS: readonly WallDef[] = [
   { id: 'f9-north', from: [0, 0], to: [FLOOR_W, 0], kind: 'exterior', thickness: 0.2 },
   { id: 'f9-west', from: [0, 0], to: [0, FLOOR_D], kind: 'exterior', thickness: 0.2 },
-  { id: 'f9-south', from: [0, FLOOR_D], to: [FLOOR_W, FLOOR_D], kind: 'low', thickness: 0.2 },
-  { id: 'f9-east', from: [FLOOR_W, 0], to: [FLOOR_W, FLOOR_D], kind: 'low', thickness: 0.2 },
+  { id: 'f9-south', from: [0, FLOOR_D], to: [FLOOR_W, FLOOR_D], kind: 'exterior', thickness: 0.2 },
+  { id: 'f9-east', from: [FLOOR_W, 0], to: [FLOOR_W, FLOOR_D], kind: 'exterior', thickness: 0.2 },
   { id: 'f9-core', from: [CORE_X, 0], to: [CORE_X, 1.2], kind: 'low', thickness: 0.15 },
 ];
 
@@ -835,11 +835,11 @@ const ROOM_WALLS: readonly WallDef[] = [
     id: 'r904-south',
     from: [0, ROOM_D],
     to: [ROOM_W, ROOM_D],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: ROOM_DOOR_AT, width: DOORWAY_M.front }],
   },
-  { id: 'r904-east', from: [ROOM_W, 0], to: [ROOM_W, ROOM_D], kind: 'low', thickness: 0.2 },
+  { id: 'r904-east', from: [ROOM_W, 0], to: [ROOM_W, ROOM_D], kind: 'exterior', thickness: 0.2 },
   /* The partition: the bathroom's east wall, then the bed's head wall. */
   { id: 'r904-partition', from: [PART_X, 0], to: [PART_X, 5.0], kind: 'exterior', thickness: 0.14 },
   {

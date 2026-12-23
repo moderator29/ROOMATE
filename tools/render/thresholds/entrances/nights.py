@@ -1446,7 +1446,7 @@ def short_lease_glasswharf():
     opening(3.3, 2.75, 1, "slide")
     slate, dark = mat("slate", "#4e6470", 0.42, coat=0.3), mat("dark slate", "#2b3840", 0.45, coat=0.3)
     mustard, white = mat("mustard", "#e9ab22", 0.42, coat=0.3), mat("white", "#f4f1e8", 0.5)
-    steel, chrome = mat("steel", "#9aa4aa", 0.3, 0.9), mat("chrome", "#dfe4e8", 0.12, 1)
+    chrome = mat("chrome", "#dfe4e8", 0.12, 1)
     orange = mat("orange", "#d9662b", 0.35, coat=0.5)
     glass = pane(shine=0.1)
     concrete = mat("concrete", "#a9a6a2", tex="microcement", tile=3.2, bump=0.1)
@@ -1804,8 +1804,8 @@ def overnight_roof():
         box((-4.5 + k * 1.5, 5.4 + (k * 1.9) % 4.2, 0.184), (0.9, 0.06, 0.004), mat("ripple", "#c9f4f6", 0.3, emit=("#a8f0f4", 1.2)), 0)
     for x in (-3.5, 0, 3.5):
         glow((x, 7.4, 0.25), (x, 7.4, 4), 2.6, 40, "#4fd8e6")
-    prop("ph-rubber-duck-toy", (-0.62, 5.7, 0.1), 40, 0.75)
-    person("gymbro", "idle", (0.55, 6.6, -0.55), -10)
+    person("gymbro", "wave", (-0.5, 6.0, -0.45), 14)
+    person("student", "idle", (0.75, 7.6, -0.5), -25)
     person("influencer", "idle", (-2.6, 7.6, -0.5), 30)
     for x, turn in ((-4.3, 8), (-3.1, 8), (3.0, -8), (4.2, -8)):
         lounger(x, 2.7, bronze, cushion, towel, stripe, turn)
@@ -1814,16 +1814,17 @@ def overnight_roof():
     person("billpayer", "idle", (1.86, 3.1), -25)
 
     # the bar under its pergola at the far side, bulbs strung out to it
-    prop("kit-luxe-pergola-timber", (3.0, 12.4, 0), 0, scale=1.05)
     prop("kit-luxe-pergola-timber", (-3.4, 12.4, 0), 0, scale=1.05)
-    for x in (3.0, -3.4):
+    for x in (2.2, 4.8):
+        prop("ph-outdoor-table-chair-set-01", (x, 12.4, 0), 25 * x, 0.95)
+    for x in (-3.4,):
         box((x, 12.2, 0.52), (2.5, 0.55, 1.04), deck, 0.02)
         box((x, 12.15, 1.06), (2.7, 0.7, 0.06), rim, 0.01)
         glow((x, 12.0, 2.6), (x, 12.2, 0.4), 1.8, 130, "#ffc27a")
         for k in range(3):
             lathe([(0, 0.7), (0.17, 0.7), (0.17, 0.75), (0, 0.76)], (x - 0.8 + k * 0.8, 11.5, 0), mat("stool", "#a63f35", 0.7), 24)
             lathe([(0.02, 0), (0.02, 0.7)], (x - 0.8 + k * 0.8, 11.5, 0), bronze, 8)
-    person("server", "idle", (2.7, 12.9, 0.3), 0)
+    person("server", "idle", (-2.9, 12.9, 0.3), 0)
     bulbs([(-6.8, 3.0, 3.2), (-2.2, 6.5, 3.7), (2.4, 6.5, 3.7), (6.8, 3.0, 3.2)], 0.35, 0.36)
     bulbs([(-6.8, 10.8, 3.5), (0, 11.4, 3.9), (6.8, 10.8, 3.5)], 0.35, 0.4)
     for x, y in ((-6.6, 4.0), (6.6, 4.0), (-1.0, 13.6), (0.6, 13.8)):
@@ -1921,7 +1922,7 @@ def room_904():
     # the number, brass, as large as the door allows
     number = mat("number", "#f0cf7c", 0.3, 0.5, emit=("#e8b44e", 0.55))
     lettering("904", (0, -0.052, 1.7), 0.62, number, None, "didone", 0.018)
-    glow((0, -0.75, 2.75), (0, 0, 1.6), 0.7, 34, "#ffe4b8", 0.2)
+    glow((0, -0.75, 2.75), (0, 0, 1.4), 0.9, 75, "#ffc676", 0.2)
 
     # globes on brass arms, a picture each side, a console with a lamp, a palm, supper's tray
     globe = mat("globe", "#fff3dc", 0.4, emit=("#ffe2b0", 6))

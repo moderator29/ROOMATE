@@ -197,7 +197,7 @@ export function DriveSeat({
       if (out && beats.done) useDriving.getState().stepOut();
     }
     /* The stick does nothing until the engine is running, nor once he is getting out. */
-    const stick = beats === null || (beats.ready && !out) ? input.read() : { x: 0, z: 0 };
+    const stick = beats === null || (beats.ready && !out) ? input.read(seconds) : { x: 0, z: 0 };
     const asked = driveInputFrom(stick, state.current.facing, brakeRef.current || out);
     const free = stepDriveClear(state.current, asked, kind, seconds, obstacles);
     /* However hard the stick is pushed, the car stops short of anybody in

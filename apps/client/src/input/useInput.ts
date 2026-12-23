@@ -20,6 +20,7 @@ import { KeyMachine } from './keys.ts';
 import { connectedPads, PadMachine } from './gamepad.ts';
 import { STICK_REST, type StickVector } from './stick.ts';
 import { inputSuspended, installInputLifecycle, onFreed, onRest } from './lifecycle.ts';
+import { HeldThumb } from './heldThumb.ts';
 import { heldToWalk } from './walking.ts';
 import { playerTurn } from './orbitGesture.ts';
 import { driveNow, type InputDevice } from './drive.ts';
@@ -46,61 +47,35 @@ export function toWorld(x: number, z: number, yawDegrees: number): { x: number; 
   return { x: x * cos + z * sin, z: -x * sin + z * cos };
 }
 
-/**
- * How far the held direction has to swing on screen, in radians, before the
- * walk is re-read against where the camera is now.
- */
-const REAIM_RADIANS = Math.PI / 5;
-
-/**
- * The camera bearing a held direction is read against.
- *
- * Out of doors the camera turns to the open quarter of the street, and it
- * turns while the raccoon is walking. A stick read against the camera's
- * bearing every frame then walked a direction that turned with the camera,
- * which turned the raccoon, which turned the camera: held straight down
- * the screen, he spun on the spot. So the bearing is taken when a direction
- * is first held and kept until it is let go, or until the player points
- * somewhere clearly new — the way every third-person game holds a stick.
- *
- * A turn the player makes with his own hand is the exception: he is
- * looking at the screen as he drags it, and "up" has to stay up the screen.
- * The held bearing follows his drag degree for degree, and follows nothing
- * the camera does by itself.
- */
+/** A held push, read against the picture as it is drawn (`heldThumb.ts`). */
 export class HeldBasis {
-  private yaw: number | null = null;
-  private angle = 0;
-  private turn = 0;
+  readonly #thumb = new HeldThumb();
 
   constructor(
     private readonly cameraYaw: () => number = () => cameraView.yaw,
     private readonly handTurn: () => number = () => playerTurn.degrees,
   ) {}
 
-  worldOf(x: number, z: number, run: boolean): MoveInput {
+  worldOf(
+    x: number,
+    z: number,
+    run: boolean,
+    device: InputDevice = 'stick',
+    seconds = 1 / 60,
+  ): MoveInput {
     if (x === 0 && z === 0) {
-      this.yaw = null;
+      this.#thumb.release();
       return { x: 0, z: 0, run: false };
     }
-    const angle = Math.atan2(x, z);
-    const swing = Math.abs(((angle - this.angle + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
-    const turn = this.handTurn();
-    if (this.yaw === null || swing > REAIM_RADIANS) {
-      this.yaw = this.cameraYaw();
-      this.angle = angle;
-    } else {
-      this.yaw += turn - this.turn;
-    }
-    this.turn = turn;
-    const world = toWorld(x, z, this.yaw);
-    return { x: world.x, z: world.z, run };
+    const at = device === 'keys' ? 'once' : 'eased';
+    const line = this.#thumb.lineOf(x, z, this.cameraYaw(), this.handTurn(), at, seconds);
+    return { ...toWorld(0, Math.hypot(x, z), line), run };
   }
 }
 
 export interface InputSource {
-  /** Reads the current intent. Called once a frame, never triggers a render. */
-  readonly read: () => MoveInput;
+  /** Reads the current intent. Called once a frame, `seconds` after the last; never triggers a render. */
+  readonly read: (seconds?: number) => MoveInput;
   /** The joystick calls this; tilt beyond MOVEMENT.runTilt is a run. */
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
@@ -175,16 +150,19 @@ export function useInput(): InputSource {
     perfStats.stickPush = Math.hypot(x, z);
   }, []);
 
-  const read = useCallback((): MoveInput => {
-    const suspended = inputSuspended();
-    /* A pad is read every frame even when something else drives, so it
+  const read = useCallback(
+    (seconds?: number): MoveInput => {
+      const suspended = inputSuspended();
+      /* A pad is read every frame even when something else drives, so it
        notices its own stick coming back to rest. */
-    const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
-    if (suspended) pad.reset();
-    const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
-    driveNow.device = device;
-    return basis.current.worldOf(vector.x, vector.z, vector.run);
-  }, [keys, pad]);
+      const padMove = suspended ? STICK_REST : pad.read(connectedPads()).move;
+      if (suspended) pad.reset();
+      const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
+      driveNow.device = device;
+      return basis.current.worldOf(vector.x, vector.z, vector.run, device, seconds);
+    },
+    [keys, pad],
+  );
 
   return { read, setStick };
 }

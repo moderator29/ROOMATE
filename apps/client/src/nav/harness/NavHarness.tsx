@@ -61,7 +61,7 @@ function startAt(): MoverState {
 function byHimself(own: InputSource, at: GuidePoseRef): InputSource {
   return {
     setStick: own.setStick,
-    read: () => driveAlong() ?? steerAlong(at.current) ?? own.read(),
+    read: (seconds) => driveAlong() ?? steerAlong(at.current) ?? own.read(seconds),
   };
 }
 

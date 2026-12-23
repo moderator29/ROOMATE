@@ -28,6 +28,24 @@ export const STICK = {
   clearOfKeysPx: 12,
 } as const;
 
+/** How a thumb is read that stays on the glass while the camera comes round (`input/heldThumb.ts`). */
+export const STICK_HOLD = {
+  anew: 36,
+  meets: 60,
+  turnsBy: 900,
+  listens: 1,
+  smooths: 0.07,
+  rests: 0.9,
+  settles: 0.25,
+  learns: 0.6,
+  forgets: 0.5,
+  unknown: 9,
+  over: 1.25,
+  spare: 3,
+  least: 5,
+  most: 14,
+} as const;
+
 /**
  * How the stick stands on the glass. Move: under the thumb, and it follows.
  * Fixed: in its corner. Off: never drawn, and works as Move does.

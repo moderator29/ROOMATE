@@ -6,10 +6,10 @@ Written by the landing agent on 22 December 2026, with the lead's changes. Nothi
 
 **Who speaks.** Three flatmates beside the player. A newcomer who chose nobody is the Boss, and meets the first name in each row.
 
-| Part        | Who                                | If that one is away, or is the player |
-| ----------- | ---------------------------------- | ------------------------------------- |
-| The Accuser | The Boss Lady                      | The Boss                              |
-| The Clue    | The Bill-Payer                     | The Boss                              |
+| Part        | Who                                | If that one is away, or is the player                            |
+| ----------- | ---------------------------------- | ---------------------------------------------------------------- |
+| The Accuser | The Boss Lady                      | The Boss                                                         |
+| The Clue    | The Bill-Payer                     | The Boss                                                         |
 | The Crumbs  | The Freeloader, crumbs on his chin | The Boss. If the player is the Freeloader, the crumbs are on him |
 
 ## The scene: about 11 seconds to the laugh

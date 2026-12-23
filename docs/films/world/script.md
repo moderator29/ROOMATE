@@ -1,6 +1,6 @@
 # The World: script and shot list
 
-5:11 as finished. The whole city from the air, one unbroken way down to a window on Market Row, and in. The flat is one chair short, and the Freeloader has been sent next door for it. He carries it round the whole city, each roommate tells a part, and every time he is asked he says "Nearly there." The film pulls back out to the whole city between chapters, and ends by pulling out from the lit window.
+5:06 as finished. The whole city from the air, one unbroken way down to a window on Market Row, and in. The flat is one chair short, and the Freeloader has been sent next door for it. He carries it round the whole city, each roommate tells a part, and every time he is asked he says "Nearly there." The film pulls back out to the whole city between chapters, and ends by pulling out from the lit window.
 
 "In" is an inside, "air" is seen from above, "chair" is a shot of the chair story. Lines in _italics_ are takes the library already had.
 
@@ -54,6 +54,6 @@
 |               | row-night, hush, sits, flat-out    | Market Row, Flat 3B               | 10   | chair      | Boss: Where is the chair? Freeloader: Nearly there.                                                                                                                                                                                                                                |
 |               | ascent, end                        | Out from the lit window to it all | 14   | air        | Boss: Your flat. Your roommates. Your problem.                                                                                                                                                                                                                                     |
 
-Counted in the finished film: see `PIECES` in `tools/film4/edit.ts`, 66 pieces.
+Counted in the finished film: see `PIECES` in `tools/film4/edit.ts`, 68 pieces.
 Cut while filming, for staging that did not hold up: the grocer, the hotel's roof, a tower's lobby, the mall's escalator, dress shop and supermarket, a wide view of the train, the bar called the Long Night, the coast from the air, the speedboat and the cliffs. Not drawn: the station and the railway from the air, the airport hall, security, business class and the saloon. Two street shots came in for them: walkers and bikes.
 Places a player cannot walk into yet are only seen; no line says they are open.

@@ -58,6 +58,6 @@ Changed on this machine:
 
 ## Checks
 
-The finished film, 23 December, 11:53 UTC: 310.9 s at 1920x1080, 66 pieces, -14.1 LUFS, peak -1.6 dBTP, no line over another, no fault found in the picture by `verdict.ts`. It was looked through at two frames a second; nobody has listened to it here. `npx vitest run tools/film4 tools/film tools/voiceover apps/client/src/scene/wheelPaws.test.ts` passes. The full suite, the type check and the lint of the whole repository were not run.
+The finished film, second and last cut, 23 December, 12:25 UTC: 306.5 s at 1920x1080, 68 pieces, -14.1 LUFS, peak -1.6 dBTP (the join came out at -0.8 and was limited after it, `alimiter` at 192 kHz: do that again after any new join that says SOUND WRONG), no line over another, no fault found in the picture by `verdict.ts`. It was looked through at two frames a second; nobody has listened to it here. `npx vitest run tools/film4 tools/film tools/voiceover apps/client/src/scene/wheelPaws.test.ts` passes. The full suite, the type check and the lint of the whole repository were not run.
 
 Three guards fail on this branch: `goodsLoadLate` (`stills/food/FoodStage.tsx`), `loftShut` (`film4/ChairProp.tsx`) and `shaderKeyNames` (`stills/faceLight.ts`). All three are film-only stage files: let them through or move them before a merge.

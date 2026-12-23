@@ -944,6 +944,9 @@ export const CAMERA_FOLLOW = {
     hidden: 2,
     turn: 1 / 180,
     visible: 18,
+    /** Every metre nearer him than `clear` that it passes on its way. */
+    past: 1,
+    clear: 1.2,
     route: 0.3,
     /** Somebody within `wide` metres of the line to him. */
     person: 0.25,

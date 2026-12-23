@@ -44,6 +44,15 @@ const sees = (boxes: readonly SolidBox[], him: Spot, x: number, y: number, z: nu
   );
 };
 
+/** How near a straight way from one spot to another passes him. */
+function passes(eye: Spot, x: number, z: number, him: Spot): number {
+  const dx = x - eye.x;
+  const dz = z - eye.z;
+  const along = ((him.x - eye.x) * dx + (him.z - eye.z) * dz) / Math.max(dx * dx + dz * dz, 1e-6);
+  const at = Math.min(1, Math.max(0, along));
+  return apart(eye.x + dx * at, eye.z + dz * at, him.x, him.z);
+}
+
 /** How many of the others stand between a spot and him, or where the lens would be. */
 function crossed(
   others: Iterable<{ x: number; z: number }>,
@@ -76,7 +85,7 @@ export function lookAhead(
   wanted: number,
   others: Iterable<{ x: number; z: number }>,
 ): void {
-  const { near, hidden, turn, visible, route, person, stray, change, own, metres } =
+  const { past, clear, near, hidden, turn, visible, route, person, stray, change, own, metres } =
     CAMERA_FOLLOW.ahead;
   /* What is cheap to know first: a spot that is no better by that is not looked at further. */
   const cost = (x: number, z: number, best: number): number => {
@@ -84,6 +93,9 @@ export function lookAhead(
     const way = Math.atan2(soon.x - x, soon.z - z) / DEG;
     const off = Math.abs(((((way - looks + 180) % 360) + 360) % 360) - 180);
     let sum = near * Math.max(0, metres - least) + turn * Math.max(0, off - visible);
+    /* Past him, close by, he fills the picture and the view has to swing round. */
+    const by = Math.min(passes(eye, x, z, him), passes(eye, x, z, soon));
+    sum += past * Math.max(0, Math.min(clear, apart(eye.x, eye.z, him.x, him.z)) - by);
     sum += stray * apart(x, z, ideal.x, ideal.z);
     if (choice.held) sum += change * apart(x, z, choice.x, choice.z);
     sum += apart(x, z, eye.x, eye.z) / CAMERA_FOLLOW.cap.hidden;

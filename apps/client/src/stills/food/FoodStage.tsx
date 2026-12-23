@@ -59,6 +59,18 @@ function stand({ id, far = false, prop, good }: StillFood): Group {
   return group;
 }
 
+/** How far a thing reaches behind its middle: what it lies on once it is on its back. */
+function backOf(shape: Group): number {
+  const box = new Box3();
+  for (const child of shape.children) {
+    if (!(child instanceof Mesh)) continue;
+    const { geometry } = child as Mesh;
+    geometry.computeBoundingBox();
+    if (geometry.boundingBox !== null) box.union(geometry.boundingBox);
+  }
+  return -box.min.z;
+}
+
 function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null {
   const scene = useThree((state) => state.scene);
   const [shape, setShape] = useState<Group | null>(null);
@@ -113,7 +125,12 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
       rotation-y={((food.turn ?? 0) * Math.PI) / 180}
       scale={food.size ?? 1}
     >
-      <primitive object={shape} />
+      <group
+        rotation-x={food.lie === true ? -Math.PI / 2 : 0}
+        position-y={food.lie === true ? backOf(shape) : 0}
+      >
+        <primitive object={shape} />
+      </group>
     </group>
   );
 }

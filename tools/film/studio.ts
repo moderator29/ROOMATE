@@ -106,8 +106,13 @@ const STRIDE = 2;
 const ROUND_MS = 20_000;
 /** For a still nobody joins to anything, a nearer one will do. */
 const ROUND_STILL_MS = 2_000;
-/** Frames really drawn, small, before a kept one: shaders are built and trails are laid. */
+/** Frames really drawn before a kept one, at its own size: shaders are built and trails are laid. */
 const SIGHTED = 3;
+/**
+ * The same for a take. At full size nearer copies of bodies come in for the
+ * far ones, eased over a few frames, and the picture's brightness settles.
+ */
+const SETTLED = 8;
 const JPEG = 95;
 /** A body drawn less solid than this has been faded for standing near the lens. */
 const WHOLE = 0.99;
@@ -217,27 +222,31 @@ export class Studio {
     const { page } = place;
     const ready = Date.now();
     await page.setViewportSize(html ? smallOf(full) : SMALL);
-    await this.begin(place, shot, exact ? ROUND_MS : ROUND_STILL_MS, async () => {
-      if (!html) return;
+    const sighted = exact ? SETTLED : SIGHTED;
+    let large = html || frames[0] === 0;
+    await this.begin(place, shot, exact ? ROUND_MS : ROUND_STILL_MS, sighted, async () => {
+      if (!large) return;
       /* The interface lays itself out for the size it is played at, so a hand finds its button. */
       await this.resize(place, shot, 0, full, size);
-      for (let i = 0; i < 12; i += 1) await this.step(place, shot, 0, 1, true);
+      if (html) for (let i = 0; i < 12; i += 1) await this.step(place, shot, 0, 1, true);
     });
     const hands = new Hands(page, place.cdp, shot.hands ?? [], full, exact);
     const total = Math.round(shot.seconds * FPS);
-    let large = html;
     let next = 0;
     for (const wanted of frames) {
       if (wanted > total) throw new Error(`${shot.id} has ${String(total)} frames`);
       const from = Date.now();
       while (next < wanted) {
-        const unseen = wanted - SIGHTED - next;
+        const unseen = wanted - sighted - next;
         /* A hand lands on its own frame; without one the unseen stretch takes longer strides. */
         const long = !exact && unseen > 0 && !hands.busy(next / FPS, (next + STRIDE) / FPS);
         const count = long ? Math.min(STRIDE, unseen) : 1;
         if (large && !html && unseen > 0) {
           await page.setViewportSize(SMALL);
           large = false;
+        } else if (!large && unseen <= 0) {
+          await this.resize(place, shot, next, full, size);
+          large = true;
         }
         await hands.at(next / FPS);
         await this.step(place, shot, next, count, unseen > 0);
@@ -426,6 +435,7 @@ export class Studio {
     place: Place,
     shot: PlainShot,
     round: number,
+    sighted: number,
     grow: () => Promise<void>,
   ): Promise<void> {
     await place.page.evaluate((handed) => {
@@ -452,7 +462,7 @@ export class Studio {
     /* A pose and a crossfade come to rest before the shutter opens. */
     if (shot.stage === 'acted')
       for (let i = 0; i < 16; i += 1) await this.step(place, shot, 0, STRIDE, true);
-    for (let i = 0; i < SIGHTED; i += 1) await this.step(place, shot, 0, 1, false);
+    for (let i = 0; i < sighted; i += 1) await this.step(place, shot, 0, 1, false);
     await place.page.evaluate(() => {
       const g = globalThis as Stage;
       g.roomateWorldStart?.(0);

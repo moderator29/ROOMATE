@@ -26,3 +26,5 @@ Then (the contact address they gave is left out of the repository):
 > Hope no free in browser stuffs or related in this investment proposal..
 
 > And after fixing that send it as a save able pdf the updated one and after send the pdf push all work to main... and clean okay ?
+
+> You sign up and you are in the flat or you sign in and you in the flat there is login bro

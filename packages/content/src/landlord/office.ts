@@ -9,6 +9,7 @@
  * (`staff` spots), so nobody is ever drawn standing on a chair.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef } from '../apartment/types.js';
 import { ceilingLights } from '../homes/fittings.js';
 import { shopInterior, type Piece } from '../city/shopfit.js';
@@ -208,7 +209,7 @@ const SHOP = shopInterior({
   width: WIDTH,
   depth: DEPTH,
   doorAt: 2.0,
-  doorWidth: 1.2,
+  doorWidth: DOORWAY_M.front,
   inner: [
     {
       id: 'keyhole-partition',
@@ -216,7 +217,7 @@ const SHOP = shopInterior({
       to: [WIDTH, SPLIT],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 7.6, width: 1.0 }],
+      openings: [{ at: 7.6, width: DOORWAY_M.inner }],
     },
   ],
   rooms: ROOMS,

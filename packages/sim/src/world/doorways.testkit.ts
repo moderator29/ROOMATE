@@ -1,6 +1,12 @@
 /** What the furniture leaves of every door in an interior. For the tests and `tools/rooms/measure-ways.ts`. */
 
-import { INTERIOR_KIT, type InteriorDef, type InteriorObjectDef } from '@roomate/content';
+import {
+  AUTO_DOOR,
+  INTERIOR_KIT,
+  type InteriorDef,
+  type InteriorObjectDef,
+  type WallDef,
+} from '@roomate/content';
 import type { Bounds } from './collision.js';
 import { buildObstacles } from './obstacles.js';
 
@@ -18,6 +24,10 @@ export interface Doorway {
   readonly head: number;
   /** What stands in it. */
   readonly by: readonly string[];
+  /** What is left of the hole past both jambs and its own leaf standing open, in metres. */
+  readonly walk: number;
+  /** What hangs over the hole from the wall beside it. */
+  readonly over: readonly string[];
 }
 
 /** The piece a solid is, or undefined for a stretch of wall. */
@@ -34,6 +44,55 @@ export function pieceOf(home: InteriorDef, b: Bounds): InteriorObjectDef | undef
   );
 }
 
+/** A spot on the plan as the wall sees it: how far along it, and how far off its line. */
+function byWall(wall: WallDef, x: number, z: number): readonly [along: number, off: number] {
+  const [dx, dz] = [wall.to[0] - wall.from[0], wall.to[1] - wall.from[1]];
+  const length = Math.hypot(dx, dz);
+  const [px, pz] = [x - wall.from[0], z - wall.from[1]];
+  return [(px * dx + pz * dz) / length, Math.abs(px * dz - pz * dx) / length];
+}
+
+/** How much of the hole its leaf takes standing open: its own door's, or the one that opens by itself. */
+function leafIn(
+  home: InteriorDef,
+  wall: WallDef,
+  at: number,
+  width: number,
+  doorless = false,
+): number {
+  const own = home.objects.find((object) => {
+    const [along, off] = byWall(wall, object.x, object.z);
+    return object.kind === 'door' && off < 0.45 && Math.abs(along - at) < 0.45;
+  });
+  if (own !== undefined) return Math.min(own.width, own.depth);
+  if (doorless || wall.kind === 'low' || width > AUTO_DOOR.doubleUpTo) return 0;
+  return (AUTO_DOOR.thickness + AUTO_DOOR.gap) * (width > AUTO_DOOR.singleUpTo ? 2 : 1);
+}
+
+const ON_WALL_M = 0.3;
+
+function overHole(
+  home: InteriorDef,
+  wall: WallDef,
+  at: number,
+  width: number,
+  head: number,
+): readonly string[] {
+  return home.objects
+    .filter((object) => {
+      const { kind, x, z, height, rotation } = object;
+      const elevation = object.elevation ?? 0;
+      if (kind.includes('door') || height < 0.05 || elevation === 0 || elevation > head)
+        return false;
+      const [along, off] = byWall(wall, x, z);
+      const alongX = Math.abs(wall.to[0] - wall.from[0]) > Math.abs(wall.to[1] - wall.from[1]);
+      const flat = Math.round(rotation / 90) % 2 === 0;
+      const half = (flat === alongX ? object.width : object.depth) / 2;
+      return off < ON_WALL_M && Math.abs(along - at) < half + width / 2 - 0.005;
+    })
+    .map(({ id }) => id);
+}
+
 export function doorwaysOf(home: InteriorDef): readonly Doorway[] {
   /* A leaf stands in its own door and opens; what is not a piece is the wall. */
   const pieces = buildObstacles(home).boxes.flatMap((box) => {
@@ -45,7 +104,7 @@ export function doorwaysOf(home: InteriorDef): readonly Doorway[] {
     const [along, across] = alongX ? ([0, 1] as const) : ([1, 0] as const);
     const low = Math.min(wall.from[along], wall.to[along]);
     const line = wall.from[across];
-    return (wall.openings ?? []).map(({ at, width, head }) => {
+    return (wall.openings ?? []).map(({ at, width, head, doorless }) => {
       const by = new Set<string>();
       let clear = width;
       for (let off = -BESIDE_M; off <= BESIDE_M + 1e-6; off += 0.1) {
@@ -72,6 +131,8 @@ export function doorwaysOf(home: InteriorDef): readonly Doorway[] {
         clear: by.size === 0 ? width : clear,
         head: head ?? INTERIOR_KIT.doorHead,
         by: [...by],
+        walk: width - INTERIOR_KIT.architrave.width * 2 - leafIn(home, wall, at, width, doorless),
+        over: overHole(home, wall, at, width, head ?? INTERIOR_KIT.doorHead),
       };
     });
   });

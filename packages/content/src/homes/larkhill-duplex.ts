@@ -20,6 +20,7 @@
  * south and east walls cut to a lip.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
 
@@ -142,7 +143,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       to: [0, DEPTH],
       kind: 'exterior',
       thickness: 0.22,
-      openings: [{ at: DUPLEX_DOOR.z, width: 1.1 }],
+      openings: [{ at: DUPLEX_DOOR.z, width: DOORWAY_M.front }],
     },
     { id: 'south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.22 },
     { id: 'east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.22 },
@@ -160,7 +161,7 @@ export const DUPLEX_GROUND: InteriorDef = {
       to: [2.6, 2.2],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.9, width: 0.8 }],
+      openings: [{ at: 1.9, width: DOORWAY_M.inner }],
     },
     /* The utility behind its own wall, a door into it from the kitchen side. */
     { id: 'utility-west', from: [7, 5], to: [7, DEPTH], kind: 'partition', thickness: 0.14 },
@@ -170,16 +171,24 @@ export const DUPLEX_GROUND: InteriorDef = {
       to: [WIDTH, 5],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.2, width: 0.9 }],
+      openings: [{ at: 1.2, width: DOORWAY_M.inner }],
     },
   ],
 
   objects: [
     // The hall: the door, the stair up, coats and shoes.
-    piece('door-front', 'door', 'hall', [0.11, DUPLEX_DOOR.z], [0.1, 1.0, 2.15], 0, {
-      verbs: ['open', 'close'],
-      interactAt: { x: DUPLEX_DOOR.x, z: DUPLEX_DOOR.z, facing: -90 },
-    }),
+    piece(
+      'door-front',
+      'door',
+      'hall',
+      [0.11, DUPLEX_DOOR.z],
+      [0.1, DOORWAY_M.frontLeaf, 2.15],
+      0,
+      {
+        verbs: ['open', 'close'],
+        interactAt: { x: DUPLEX_DOOR.x, z: DUPLEX_DOOR.z, facing: -90 },
+      },
+    ),
     stair('stair-up', 'hall', [1.85, 4.4]),
     piece('coat-stand', 'coat-stand', 'hall', [2.2, 8.55], [0.45, 0.45, 1.8]),
     piece('shoe-bench', 'sideboard', 'hall', [0.35, 6.4], [1.0, 0.4, 0.45], 90),
@@ -367,7 +376,7 @@ export const DUPLEX_UPPER: InteriorDef = {
       to: [2.6, DEPTH],
       kind: 'partition',
       thickness: 0.14,
-      openings: [{ at: 5.25, width: 1.1 }],
+      openings: [{ at: 5.25, width: DOORWAY_M.inner }],
     },
     {
       id: 'bath-south',
@@ -375,7 +384,7 @@ export const DUPLEX_UPPER: InteriorDef = {
       to: [2.6, 2.2],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.9, width: 0.8 }],
+      openings: [{ at: 1.9, width: DOORWAY_M.inner }],
     },
     { id: 'bedrooms-split', from: [7, 0], to: [7, 4.5], kind: 'partition', thickness: 0.14 },
     { id: 'back-split', from: [7, 6], to: [7, DEPTH], kind: 'partition', thickness: 0.14 },
@@ -386,8 +395,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 2.2, width: 0.9 },
-        { at: 6.9, width: 0.9 },
+        { at: 2.2, width: DOORWAY_M.inner },
+        { at: 6.9, width: DOORWAY_M.inner },
       ],
     },
     {
@@ -397,8 +406,8 @@ export const DUPLEX_UPPER: InteriorDef = {
       kind: 'partition',
       thickness: 0.12,
       openings: [
-        { at: 0.9, width: 0.9 },
-        { at: 6.9, width: 0.9 },
+        { at: 0.9, width: DOORWAY_M.inner },
+        { at: 6.9, width: DOORWAY_M.inner },
       ],
     },
   ],

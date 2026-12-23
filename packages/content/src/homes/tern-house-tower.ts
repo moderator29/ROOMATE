@@ -15,6 +15,7 @@
  * a desk and planting) for the quality, never the design.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
 
@@ -127,7 +128,7 @@ export const TERN_LOBBY: InteriorDef = {
       thickness: 0.16,
       openings: [
         { at: 4.8, width: 3.2 },
-        { at: 11.5, width: 1.0 },
+        { at: 11.5, width: DOORWAY_M.inner },
         { at: 14.5, width: 1.4 },
       ],
     },
@@ -247,7 +248,7 @@ export const TERN_LANDING_12: InteriorDef = {
       to: [0, LANDING_D],
       kind: 'exterior',
       thickness: 0.25,
-      openings: [{ at: 3.5, width: 1.0 }],
+      openings: [{ at: 3.5, width: DOORWAY_M.front }],
     },
     {
       id: 'south',
@@ -275,7 +276,7 @@ export const TERN_LANDING_12: InteriorDef = {
   objects: [
     lift('lift-12-1', 'lift-lobby', 1.1),
     lift('lift-12-2', 'lift-lobby', 3.0),
-    piece('door-stair-12', 'door', 'lift-lobby', [0.11, 3.5], [0.1, 1.0, 2.1], 0, {
+    piece('door-stair-12', 'door', 'lift-lobby', [0.11, 3.5], [0.1, DOORWAY_M.frontLeaf, 2.1], 0, {
       interactAt: { x: 0.9, z: 3.5, facing: -90 },
     }),
     hung('fire-sign', 'wayfinding-sign', 'lift-lobby', [0.14, 2.4], [0.4, 0.04, 0.3], 2.2, 90),

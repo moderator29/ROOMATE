@@ -24,6 +24,7 @@
  * from +Z.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
 
@@ -105,7 +106,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       to: [WIDTH, DEPTH],
       kind: 'exterior',
       thickness: 0.2,
-      openings: [{ at: TERN_12A_DOOR.x, width: 1 }],
+      openings: [{ at: TERN_12A_DOOR.x, width: DOORWAY_M.front }],
     },
     { id: 'east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
     /*
@@ -119,7 +120,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       to: [1.6, 4],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 3.5, width: 0.85 }],
+      openings: [{ at: 3.38, width: DOORWAY_M.inner }],
     },
     {
       id: 'shower-wall',
@@ -127,7 +128,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       to: [1.6, DEPTH],
       kind: 'partition',
       thickness: 0.12,
-      openings: [{ at: 1.9, width: 0.8 }],
+      openings: [{ at: 1.78, width: DOORWAY_M.inner }],
     },
     { id: 'balcony-shower', from: [0, 4], to: [1.6, 4], kind: 'partition', thickness: 0.12 },
     /* A fin wall between the kitchen run and the bed, making the bed a nook. */
@@ -746,7 +747,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       x: TERN_12A_DOOR.x,
       z: 6.32,
       width: 0.1,
-      depth: 1,
+      depth: DOORWAY_M.frontLeaf,
       height: 2.1,
       rotation: 90,
       solid: true,

@@ -3,7 +3,7 @@
  * `tools/render/thresholds/entrances/`.
  */
 
-import { AIRPORT, SEED_DISTRICT } from '../city/places.js';
+import { AIRPORT, HOSPITAL, SEED_DISTRICT } from '../city/places.js';
 import type { Entrance } from './types.js';
 
 export const TRAVEL_ENTRANCES = {
@@ -30,5 +30,13 @@ export const TRAVEL_ENTRANCES = {
     leaves: 2,
     opens: 'swing',
     ground: '#b9b4ae',
+  },
+  /** A white clinic with a teal porch, its coral heart, and one broad pane. */
+  'the-mend': {
+    place: HOSPITAL,
+    opening: { x: 0.425, y: 0.494, width: 0.15, height: 0.2976 },
+    leaves: 1,
+    opens: 'slide',
+    ground: '#d3d6d4',
   },
 } as const satisfies Readonly<Record<string, Entrance>>;

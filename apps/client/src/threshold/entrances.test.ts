@@ -60,7 +60,6 @@ const STILL_TO_DRAW: readonly string[] = [
   'block-f/nail-and-bucket',
   'block-g/long-room',
   'block-h/short-lease',
-  'block-i/the-mend',
   'the-overnight/f9',
   'f9/room-904',
   'the-overnight/roof',

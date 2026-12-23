@@ -48,7 +48,10 @@ function told(shot: FilmShot, id: string, t: number, again?: readonly [number, n
   return {
     ...shot,
     captions: [
-      ...(shot.captions ?? []),
+      /* Never two captions at once. */
+      ...(shot.captions ?? []).map((one) =>
+        one.t < t ? { ...one, until: Math.min(one.until, t - 0.2) } : one,
+      ),
       ...words,
       ...(again === undefined
         ? []
@@ -76,9 +79,10 @@ const danced = (shot: FilmShot): FilmShot => {
 
 /** Shots of the first cut that he tells over now: whose take, which line, when. */
 const TOLD: Readonly<Record<string, (shot: FilmShot) => FilmShot>> = {
-  'dance-off': (shot) => told({ ...danced(shot), id: 'dance-long' }, 'F2-27', 2.75),
-  'last-train': (shot) => told(shot, 'N-18', 5.6),
-  map: (shot) => told(shot, 'N-19', 6.6, [10.6, 12.3]),
+  'dance-off': (shot) => ({ ...danced(shot), id: 'dance-long' }),
+  drop: (shot) => told(shot, 'F2-27', 0.35),
+  'last-train': (shot) => told(shot, 'N-18', 5.75),
+  map: (shot) => told(shot, 'N-19', 6.95, [10.6, 12.4]),
   'bag-has-a-chair': (shot) => told(shot, 'N-20', 0.1),
   afters: (shot) => told(shot, 'N-21', 2.75),
   'no-taxis': (shot) => told(shot, 'N-24', 6.7),
@@ -757,7 +761,7 @@ const place = (
   line?: string,
 ): FilmShot => {
   const shot: FilmShot = { id, stage: 'empty', page, query, seconds, move };
-  return line === undefined ? shot : told(shot, line, 0.2);
+  return line === undefined ? shot : told(shot, line, id === 'city-aerial' ? 0.6 : 0.2);
 };
 const CITY = `${STREET}&at=home-kerb`;
 

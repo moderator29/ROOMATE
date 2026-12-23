@@ -323,7 +323,12 @@ const KEY: FilmShot = {
       },
     ],
     cuts: [
-      { t: 0, from: KEY_LENS },
+      /* Slowly in on the four of them. */
+      {
+        t: 0,
+        from: KEY_LENS,
+        to: lens([STEP.x + 1.2, 0.95, 21.6], [STEP.x + 0.05, 0.82, 18.1], 34),
+      },
       { t: 2.85, from: speaker(STEP.x - 1.25, STEP.z + 0.55, 0.7) },
       /* The one who planned it asks. */
       {

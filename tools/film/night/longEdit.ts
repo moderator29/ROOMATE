@@ -136,6 +136,7 @@ const CUTS: readonly Cut[] = [
   { shot: 'drop', sounds: [at(0, 'door-open', -8), ...RECORD, bed('walla-in-packed', -11)] },
   {
     shot: 'dance-long',
+    from: 0.3,
     sounds: [...RECORD, bed('walla-in-packed', -11), at(3.4, 'applause', -10)],
   },
   {
@@ -166,7 +167,6 @@ const CUTS: readonly Cut[] = [
   },
   {
     shot: 'last-train',
-    to: 7.3,
     titles: [{ t: 0.2, until: 2.2, kind: 'place', text: '00:28', under: 'Last train' }],
     sounds: [
       bed('tone-night', -16),
@@ -224,10 +224,11 @@ const CUTS: readonly Cut[] = [
   },
   {
     shot: 'long-walk',
+    to: 2.1,
     sounds: [
       bed('tone-snow-hush', -8),
       bed('wind-light', -16),
-      ...steps('step-bare', 0.1, 2.9, 0.38, -8),
+      ...steps('step-bare', 0.1, 2.0, 0.38, -8),
     ],
   },
   {
@@ -280,7 +281,7 @@ export const EDIT: FilmEdit = {
     },
   ],
   end: {
-    seconds: 4.8,
+    seconds: 4.7,
     line: 'Your flat. Your roommates. Your problem.',
     sounds: [
       at(0.15, 'keys', -6),

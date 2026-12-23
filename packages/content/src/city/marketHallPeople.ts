@@ -15,9 +15,9 @@ const TRADERS: Readonly<Partial<Record<MarketStall['kind'], readonly CharacterId
   'produce-stall': ['caretaker', 'server', 'rider'],
   'cheese-stall': ['cook', 'server'],
   'bread-stall': ['server', 'cook'],
-  'fish-stall': ['meterreader'],
-  'flower-stall': ['influencer'],
-  'spice-stall': ['nightowl'],
+  'fish-stall': ['meterreader', 'rider'],
+  'flower-stall': ['influencer', 'student'],
+  'spice-stall': ['musician', 'cook'],
 };
 
 /** Metres from a stall's edge to the middle of whoever stands at it. */
@@ -55,12 +55,12 @@ const customer = (stall: MarketStall, share: number): { x: number; z: number; fa
   facing: stall.facing === 0 ? 180 : 0,
 });
 
-const SHOPPERS: readonly CharacterId[] = ['student', 'banker', 'musician', 'billpayer', 'gymbro'];
+const SHOPPERS: readonly CharacterId[] = ['student', 'banker', 'rider', 'techbro', 'influencer'];
 const visitors = [
   'west-door-south',
   'west-back-south',
   'east-door-north',
-  'greens',
+  'bread',
   'east-back-south',
 ].flatMap((id, i): VisitorDef[] => {
   const stall = MARKET_STALLS.find((one) => one.id === id);
@@ -78,10 +78,10 @@ const visitors = [
 
 /** Three tables of the café: some sit all morning over one cup. */
 const SITTERS: readonly (readonly [string, CharacterId])[] = [
-  ['market-cafe-1-a', 'nurse'],
-  ['market-cafe-1-b', 'cryptodegen'],
+  ['market-cafe-1-a', 'musician'],
+  ['market-cafe-1-b', 'banker'],
   ['market-cafe-2-b', 'techbro'],
-  ['market-cafe-3-a', 'student'],
+  ['market-cafe-3-a', 'rider'],
 ];
 const seated = SITTERS.map(([seat, model]): VisitorDef => ({
   id: `${seat}-guest`,

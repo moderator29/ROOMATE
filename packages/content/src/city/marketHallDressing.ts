@@ -29,12 +29,16 @@ export interface MarketStall {
   readonly facing: 0 | 180;
 }
 
-/** Where the four islands stand: their middle, and what is sold to the north and to the south. */
+/**
+ * Where the four islands stand: their middle, and what is sold to the north
+ * and to the south. Bread and cheese, whose shelves stand up behind them,
+ * keep to the back wall: in an island they hid whoever stood behind.
+ */
 const ISLANDS = [
-  { id: 'west-door', x: 7.4, z: 10.15, north: 'bread-stall', south: 'produce-stall' },
+  { id: 'west-door', x: 7.4, z: 10.15, north: 'flower-stall', south: 'produce-stall' },
   { id: 'west-back', x: 7.4, z: 5.35, north: 'spice-stall', south: 'fish-stall' },
-  { id: 'east-door', x: 16.6, z: 10.15, north: 'cheese-stall', south: 'flower-stall' },
-  { id: 'east-back', x: 16.6, z: 5.35, north: 'produce-stall', south: 'bread-stall' },
+  { id: 'east-door', x: 16.6, z: 10.15, north: 'produce-stall', south: 'flower-stall' },
+  { id: 'east-back', x: 16.6, z: 5.35, north: 'spice-stall', south: 'fish-stall' },
 ] as const;
 
 const ISLAND_WIDTH = 5.6;
@@ -42,7 +46,7 @@ const OFF_MIDDLE = (STALL.depth + STALL.keeperM) / 2;
 
 export const MARKET_STALLS: readonly MarketStall[] = [
   /* Along the back wall, either side of the hall's own counter. */
-  { id: 'greens', kind: 'produce-stall', x: 5, z: 1.45, width: 5, depth: 1, facing: 0 },
+  { id: 'bread', kind: 'bread-stall', x: 5, z: 1.45, width: 5, depth: 1, facing: 0 },
   { id: 'cheese', kind: 'cheese-stall', x: 19, z: 1.45, width: 5, depth: 1, facing: 0 },
   ...ISLANDS.flatMap(({ id, x, z, north, south }): MarketStall[] => [
     {
@@ -153,8 +157,8 @@ export const marketHallDressing = (ceiling: number): readonly InteriorObjectDef[
   ...CRATES.map(([id, x, z, height]) =>
     thing(`crates-${id}`, 'crate-stack', [x, z], [0.6, 0.42, height]),
   ),
-  thing('bin-west', 'waste-bin', [9.4, 13.3], [0.5, 0.5, 0.9]),
-  thing('bin-east', 'waste-bin', [14.6, 13.3], [0.5, 0.5, 0.9]),
-  thing('baskets', 'basket', [15.3, 13.3], [0.5, 0.4, 0.5], { solid: false }),
+  thing('bin-west', 'waste-bin', [1.1, 13.3], [0.5, 0.5, 0.9]),
+  thing('bin-east', 'waste-bin', [20.4, 13.3], [0.5, 0.5, 0.9]),
+  thing('baskets', 'basket', [9.6, 13.4], [0.5, 0.4, 0.5], { solid: false }),
   thing('rug', 'rug', [12, 12.6], [3, 1.6, 0.01], { solid: false }),
 ];

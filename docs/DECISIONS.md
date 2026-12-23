@@ -4653,3 +4653,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Why:** missing it cost the whole fare again, and the gate already said the desk could rebook him, which nothing did.
 - **One ticket.** The moved ticket takes the old one's place with a new code, so the old one can neither board nor be moved. He keeps cabin and seat where the seat is free, and a bag already on the belt goes with him; the pass is scanned again.
 - **The money goes the way the fare goes:** the sim decides (`moveTicket`), the Jar takes the fee, and only then is the new ticket kept. Tickets are bought on the player's own device today, not by the server; a move by the server comes with the day the purchase does.
+
+## 23 December 2026: Glasswharf Plaza is dressed, and what it may cost
+
+- **Decision:** the plaza is drawn as a street: the Row's own paving and snow, houses from the building kit on every open side, light on the ground after dark. In any view it stays under 290,000 triangles and 200 draws, counted along a walk and not only standing still (`docs/screens/d23-plaza/`).
+- **Still pieces are gathered into one draw per look** (`commerce/Together.tsx`): written as many small parts, drawn as a few. Shadows of what never moves are drawn once and kept (`stillCasters.ts`), the houses' and the view outside every room's among them.
+- **Its people are drawn by a passer-by's distances** (`CROWD_LOD_BANDS`), and their shadows are thrown by the light body (`StreetSun.tsx`), as on Market Row.
+- **Shop windows across the city now come in three kinds** (stock, clothes on a rail, pots and lamps), chosen by the window (`interiorMaterial.ts`): they were one row of books everywhere.

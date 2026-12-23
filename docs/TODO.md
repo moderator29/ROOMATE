@@ -4,6 +4,21 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `d22-crowd-wall` (districts), next after the plaza and the front doors: **friends' weight, for every public place.** To be done before a game server is connected on the live site; none is today. Up to 16 players share a public place. Measured on Glasswharf Plaza at its dearest spot, sideways, with test raccoons 1.7 to 2.8 m round him, limit 300,000 triangles:
+
+| Friends beside him | Triangles | Draws |
+| --- | --- | --- |
+| 0 | 185,142 | 111 |
+| 3 | 224,274 | 117 |
+| 15 | 379,106 | 142 |
+
+- [ ] Count every public place with 0, 3, 8 and 15 friends beside him
+- [ ] The nearest eight in full and the rest light, fewer in full if the measured 300,000 with 15 friends asks for it (`net/RemoteRaccoons.tsx`); the place sends home one of its own per extra friend, furthest first
+- [ ] Nobody he is talking to, carrying with or looking at ever turns light. A body changes behind the lens or far off, never as a pop
+- [ ] A player whom the server says is seated is drawn in the seat (`seatFrameIn`, proof in `docs/screens/t22-key/`): a light body sits in the same seat, or whoever is seated stays full. Session C adds seats in Flat 3B after this and is told when it is joined
+- [ ] The light bodies' shader is built before the first one is needed, proved with `pnpm perf:walk`
+- [ ] What bodies take up for the camera (`others` in the lens ask) is not touched without asking session D
+
 Lane `t22-world` (23 December): the homes and the public rooms.
 
 - [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.

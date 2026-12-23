@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AIRPORT_CROWD,
   CHARACTERS,
+  MARKET_HALL_CROWD,
   MEND_CROWD,
   PEOPLE_PLACEMENT,
   isFlatmate,
@@ -13,6 +14,7 @@ import { insideObject, placeVisitors } from './crowdPlan.ts';
 const CROWDS: readonly [string, PlaceCrowdDef][] = [
   ['the Mend', MEND_CROWD],
   ['the airport', AIRPORT_CROWD],
+  ['the market hall', MARKET_HALL_CROWD],
 ];
 
 describe.each(CROWDS)('the people in %s', (_, crowd) => {

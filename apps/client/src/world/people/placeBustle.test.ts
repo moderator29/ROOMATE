@@ -5,6 +5,7 @@ import {
   FLAT_3B,
   HOME_UNIT,
   LANDLORD_HOME,
+  MARKET_HALL_CROWD,
   bustleBusyAt,
   type PlaceCrowdDef,
 } from '@roomate/content';
@@ -14,7 +15,10 @@ import { insideObject } from './crowdPlan.ts';
 import { createPlaceBustle, type PlaceBustle } from './placeBustle.ts';
 
 /** Every place with a passing crowd. A new one goes here. */
-const BUSTLING: readonly [string, PlaceCrowdDef][] = [['airport', AIRPORT_CROWD]];
+const BUSTLING: readonly [string, PlaceCrowdDef][] = [
+  ['airport', AIRPORT_CROWD],
+  ['market hall', MARKET_HALL_CROWD],
+];
 
 const STEP = 0.25;
 

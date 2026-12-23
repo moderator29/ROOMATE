@@ -120,6 +120,7 @@ import { LiftPanel } from '../world/building/LiftPanel.tsx';
 import { CounterPanel } from '../world/venue/CounterPanel.tsx';
 import { CounterPrompt } from '../world/venue/CounterPrompt.tsx';
 import { useCounter } from '../world/venue/useCounter.ts';
+import { LIVELY_ROOMS } from '../world/rooms/livelyRooms.ts';
 import { COMMERCE_PLACES } from '../world/commerce/commercePlaces.ts';
 import { OrderPanel, OrderPrompt } from '../world/commerce/OrderPanel.tsx';
 import { commerceHour, useOrderCounter } from '../world/commerce/useOrderCounter.ts';
@@ -144,6 +145,7 @@ import {
   OvernightPeople,
   OvernightPlanting,
   OvernightVisit,
+  RoomLife,
   StreetScene,
   warmStreet,
 } from './places.tsx';
@@ -977,6 +979,12 @@ export function FlatGame({
                       <FlightBoards minute={airportMinute} />
                       <AirportWorld minute={airportMinute} hour={sceneHour} />
                       <AirportShell hour={sceneHour} />
+                    </Suspense>
+                  ) : null}
+                  {LIVELY_ROOMS.has(place) ? (
+                    /* Who works and shops in it, and the boards over them. */
+                    <Suspense fallback={null}>
+                      <RoomLife place={place} />
                     </Suspense>
                   ) : null}
                   <DeskKiosks place={place} />

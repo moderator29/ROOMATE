@@ -128,12 +128,16 @@ const ORDER = [
 const ROOM = { curve: '0/0 0.1/0.1 0.4/0.46 0.75/0.86 1/1', saturation: 1.18 } as const;
 /** Inside a car on a grey winter street: their faces come up out of the shade. */
 const CAR = { curve: '0/0 0.08/0.12 0.25/0.4 0.6/0.77 0.85/0.94 1/1', saturation: 1.16 } as const;
+/** The airfield late in the day, with the sun behind the terminal. */
+const FIELD = { curve: '0/0 0.1/0.13 0.4/0.6 0.7/0.93 1/1', saturation: 1.12 } as const;
 const OWN: Readonly<Record<string, Grade>> = {
   'market-row': DAY,
   walkers: DAY,
   junction: CAR,
   cab: CAR,
-  'airport-aerial': { curve: '0/0 0.1/0.13 0.4/0.6 0.7/0.93 1/1', saturation: 1.12 },
+  'airport-aerial': FIELD,
+  apron: FIELD,
+  lane: FIELD,
   'larkhill-above': { curve: '0/0 0.2/0.08 0.45/0.5 0.65/0.86 1/1', saturation: 1.02 },
   bikes: { curve: '0/0 0.15/0.1 0.45/0.5 0.8/0.88 1/1', saturation: 1.2 },
   sits: { curve: '0/0 0.1/0.12 0.4/0.5 0.75/0.86 1/1', saturation: 1.12 },

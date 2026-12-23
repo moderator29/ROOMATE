@@ -11,13 +11,15 @@ import {
   type RefObject,
 } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { Group, Texture } from 'three';
+import type { Group, Mesh, Object3D, Texture } from 'three';
 import { MODEL_ARRIVAL } from '@roomate/content';
+import { buildSome, type Build } from '../perf/buildInTurn.ts';
 import { sendSome, texturesUnder } from '../perf/sendTextures.ts';
 import { startSome } from '../perf/startShaders.ts';
 import { perfStats } from '../perf/stats.ts';
 import { worldPending } from '../perf/worldLoad.ts';
 import { compileQuietly } from '../render/compileQuietly.ts';
+import { lastTouches } from '../render/lastTouches.ts';
 import { drawWith, seeThrough, wear, type Swap } from './arriveSwap.ts';
 
 export interface ModelBoundaryProps {
@@ -152,9 +154,15 @@ function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Where a late model is: just here, having its shaders built, its pictures sent, or fading up. */
+/** Where a late model is: just here, its shaders being asked for, being built, its pictures sent, or fading up. */
 type Arrival =
   | { readonly at: 'landed' }
+  | {
+      readonly at: 'asking';
+      readonly queue: Build[];
+      readonly asked: Promise<void>[];
+      readonly swaps: readonly Swap[];
+    }
   | { readonly at: 'compiling' }
   | { readonly at: 'sending'; readonly queue: Texture[]; readonly swaps: readonly Swap[] }
   | { readonly at: 'fading'; faded: number; readonly swaps: readonly Swap[] };
@@ -226,28 +234,45 @@ function ArriveFade({
   }, [waited, filmed, get]);
 
   useFrame(({ gl, camera, scene }, delta) => {
-    const now = arrival.current;
+    let now = arrival.current;
     const root = group.current;
     if (now === null || root === null || now.at === 'compiling') return;
 
     if (now.at === 'landed') {
+      /* Before the copies are made, which copy what it did. */
+      lastTouches(scene, root);
+      const swaps = reducedMotion() ? [] : seeThrough(root);
+      if (swaps.length > 0) stopFading.current = drawWith(scene, swaps);
+      const build = (object: Object3D): Promise<void> =>
+        compileQuietly(gl, object, camera, scene, perfStats.postPasses > 0);
+      const queue: Build[] = [];
+      root.traverse((object) => {
+        if ((object as Partial<Mesh>).material !== undefined) queue.push(() => build(object));
+      });
+      for (const swap of swaps) {
+        queue.push(() => {
+          const takeOff = wear([swap]);
+          const built = build(swap.mesh);
+          takeOff();
+          return built;
+        });
+      }
+      now = { at: 'asking', queue, asked: [], swaps };
+      arrival.current = now;
+    }
+
+    if (now.at === 'asking') {
+      const { swaps } = now;
+      if (!buildSome(now.queue, now.asked, performance.now(), worldPending())) return;
       const compiling: Arrival = { at: 'compiling' };
       arrival.current = compiling;
-      const build = (): Promise<void> =>
-        compileQuietly(gl, root, camera, scene, perfStats.postPasses > 0);
-      const solid = build();
-      const swaps = reducedMotion() ? [] : seeThrough(root);
-      const takeOff = wear(swaps);
-      const clear = swaps.length === 0 ? null : build();
-      takeOff();
-      if (swaps.length > 0) stopFading.current = drawWith(scene, swaps);
       const send = (): void => {
         /* Gone, or landed again, while the shaders were building. */
         if (arrival.current !== compiling) return;
         arrival.current = { at: 'sending', queue: texturesUnder(root), swaps };
       };
       /* A build that fails is shown anyway: the draw reports it as it always has. */
-      Promise.all([solid, clear]).then(send, send);
+      Promise.allSettled(now.asked).then(send, send);
       return;
     }
 

@@ -254,7 +254,7 @@ const sits = (
  * room: from its long side the lens would stand in the corridor, and the wall
  * between comes and goes.
  */
-const HEAD_CHAIR = { at: [TABLE.x - 1.05, 0, TABLE.z], turn: 270 } as const;
+const HEAD_CHAIR = { at: [TABLE.x - 1.05, 0, TABLE.z], turn: 72 } as const;
 const HEAD: PlanPoint = at(-1.05, 0);
 /** 17. Four of the five chairs are taken. The lens comes in behind the fifth. */
 export const FIVE_CHAIRS = shot('chairs', {
@@ -268,10 +268,11 @@ export const FIVE_CHAIRS = shot('chairs', {
     hour: 23.5,
     struck: [...EVERY_CHAIR, 'dumbbell-living', 'pouf-blue-living'],
     dressing: [
-      chair('seat-1', TABLE.x - 0.36, TABLE.z - 0.72, 0),
-      chair('seat-2', TABLE.x + 0.46, TABLE.z - 0.72, 0),
+      /* The two sides fan open to the head of the table, so that no face hides another. */
+      chair('seat-1', TABLE.x - 0.4, TABLE.z - 0.85, 325),
+      chair('seat-2', TABLE.x + 0.6, TABLE.z - 0.7, 315),
       chair('seat-3', TABLE.x + 1.05, TABLE.z, 270),
-      chair('seat-4', TABLE.x + 0.4, TABLE.z + 0.72, 180),
+      chair('seat-4', TABLE.x + 0.4, TABLE.z + 0.75, 215),
     ],
     props: [
       { ...NEW_BOX, at: [TABLE.x - 0.4, TABLE.top, TABLE.z - 0.1], turn: -98 },
@@ -302,15 +303,15 @@ export const FIVE_CHAIRS = shot('chairs', {
       },
     ],
     cast: [
-      sits('billpayer', 'seat-1', at(-0.36, -0.72), 'boss', 'happy'),
-      sits('bosslady', 'seat-2', at(0.46, -0.72), 'freeloader', 'giggle'),
+      sits('billpayer', 'seat-1', at(-0.4, -0.85), 'boss', 'happy'),
+      sits('bosslady', 'seat-2', at(0.6, -0.7), 'freeloader', 'giggle'),
       sits('boss', 'seat-3', at(1.05, 0), 'bosslady', 'happy'),
-      sits('freeloader', 'seat-4', at(0.4, 0.72), 'billpayer', 'happy'),
+      sits('freeloader', 'seat-4', at(0.4, 0.75), 'billpayer', 'happy'),
     ],
     camera: [
       {
         t: 0,
-        target: [TABLE.x - 0.05, 0.72, TABLE.z],
+        target: [TABLE.x - 0.05, 0.62, TABLE.z],
         azimuth: -76,
         pitch: 19,
         distance: 3.35,
@@ -318,7 +319,7 @@ export const FIVE_CHAIRS = shot('chairs', {
       },
       {
         t: L + 1,
-        target: [TABLE.x - 0.05, 0.72, TABLE.z],
+        target: [TABLE.x - 0.05, 0.62, TABLE.z],
         azimuth: -76.5,
         pitch: 19,
         distance: 3.3,
@@ -326,8 +327,8 @@ export const FIVE_CHAIRS = shot('chairs', {
       },
       {
         t: L + 7.4,
-        target: [TABLE.x - 0.2, 0.7, TABLE.z],
-        azimuth: -87,
+        target: [TABLE.x - 0.25, 0.56, TABLE.z],
+        azimuth: -80,
         pitch: 16,
         distance: 2.75,
         fov: 40,

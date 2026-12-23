@@ -23,7 +23,7 @@ import { plain, Studio } from './studio.ts';
 import { FILM_TURN, Turns } from './turns.ts';
 import { FFMPEG } from './verdict.ts';
 
-export const LOCK = '/tmp/roomate-render.lock';
+export const LOCK = process.env['FILM_LOCK'] ?? '/tmp/roomate-render.lock';
 const SHARED = 'http://127.0.0.1:5301';
 
 const list = flag('shots') ?? '';

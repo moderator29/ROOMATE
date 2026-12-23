@@ -246,9 +246,9 @@ const YES = L + 0.3;
 const CLOSE = YES + 3.2;
 const MELTS = CLOSE + 1.6;
 const PAYS_AT: PlanPoint = [4.3, 2.35];
-/** On his shoulder, turned enough for us to see who is holding on. */
-const LEANS_AT: PlanPoint = [4.85, 2.5];
-/** The hug, and nobody is funny in it. Every face is ours. */
+/** At his shoulder and a little behind, his head on him and an arm across: the two faces are side by side, and ours. */
+const LEANS_AT: PlanPoint = [4.78, 2.22];
+/** The hug, and nobody is funny in it. Only the two of them are in it. */
 export const WARM_HUG = shot(
   'warm-hug',
   {
@@ -292,15 +292,12 @@ export const WARM_HUG = shot(
               from: CLOSE,
               to: 20,
               at: LEANS_AT,
-              facing: 314,
+              facing: 338,
               clip: 'hug',
-              crumbs: 1,
               expression: 'happy',
             },
           ],
         },
-        party('boss', [3.45, 1.55], [4.2, 4.2], 'listen', 'happy'),
-        party('bosslady', [5.3, 1.45], [4.5, 4.2], 'listen', 'happy'),
       ],
       camera: [
         { t: 0, target: [4.3, 0.95, 2.35], azimuth: 4, pitch: 7, distance: 1.75, fov: 38 },
@@ -314,14 +311,14 @@ export const WARM_HUG = shot(
         },
         {
           t: CLOSE,
-          target: [4.45, 0.84, 2.35],
-          azimuth: 6,
-          pitch: 9,
-          distance: 2.5,
+          target: [4.42, 0.92, 2.3],
+          azimuth: 2,
+          pitch: 7,
+          distance: 1.95,
           fov: 38,
           cut: true,
         },
-        { t: L + 6.9, target: [4.55, 0.94, 2.4], azimuth: 2, pitch: 8, distance: 1.75, fov: 38 },
+        { t: L + 6.9, target: [4.44, 0.98, 2.3], azimuth: -2, pitch: 6, distance: 1.35, fov: 38 },
       ],
     },
   },

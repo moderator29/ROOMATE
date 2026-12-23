@@ -44,6 +44,8 @@ export const ROW: readonly ActedShot[] = [
       const seen = [s.x, 1.75, s.z] as const;
       return {
         outdoor: true,
+        /* Whoever happens to pass that day stands in the lens as often as not. */
+        alone: true,
         without: ['street-traffic'],
         light: { haze: 0.0015, fill: 0, room: 0.55 },
         sun: {
@@ -56,7 +58,7 @@ export const ROW: readonly ActedShot[] = [
         },
         /* Over the snow and down on its other side: first only the chair, then all of him. */
         cam: crane(
-          { pos: [s.x + 3.6, 1.02, 26.4], look: [s.x, 1.85, 18.4], fov: 20 },
+          { pos: [s.x + 3.6, 1.3, 26.4], look: [s.x, 1.85, 18.4], fov: 20 },
           [s.x + 3.8, 3.4, 23],
           { pos: [s.x + 3.3, 1.5, 20.9], look: [s.x + 0.15, 1.02, 18.3], fov: 42 },
           t,

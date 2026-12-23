@@ -15,7 +15,7 @@ const JETTY = {
   y: 0.29,
 } as const;
 /** The Damp Biscuit's floor, and a place at the counter between the customer and the menu. */
-const COUNTER = { x: 14.55, z: 2.05, y: 0.42, turn: 184 } as const;
+const COUNTER = { x: 14.55, z: 2.05, y: 0.42, turn: 130 } as const;
 
 /** The end of the ducks' queue, a place behind the last of them, and the floor there. */
 const END = { x: 46.9, z: 44.95, y: 2.9, turn: -135 } as const;
@@ -40,8 +40,8 @@ export const LAKE: readonly ActedShot[] = [
       return {
         outdoor: true,
         cam: glide(
-          { pos: [20.6, -0.75, 29.4], look: [13.4, 1.0, 17], fov: 46 },
-          { pos: [18.4, -0.6, 27], look: [12.6, 1.0, 18.4], fov: 42 },
+          { pos: [18.6, -0.2, 27], look: [12.9, 1.25, 17], fov: 46 },
+          { pos: [15.6, 0.05, 24.4], look: [12.4, 1.25, 18.6], fov: 42 },
           t,
           0,
           3.5,
@@ -104,8 +104,8 @@ export const LAKE: readonly ActedShot[] = [
       });
       return {
         cam: glide(
-          { pos: [16.5, 1.75, -0.1], look: [14.3, 0.95, 2.6], fov: 50 },
-          { pos: [15.9, 1.5, 0.35], look: [14.35, 0.95, 2.3], fov: 44 },
+          { pos: [16.7, 1.75, 3.3], look: [14.6, 1.08, 1.8], fov: 50 },
+          { pos: [16.15, 1.5, 2.95], look: [14.6, 1.05, 1.9], fov: 44 },
           t,
           0,
           3.5,

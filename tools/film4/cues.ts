@@ -40,8 +40,8 @@ export const CUES: Readonly<Record<string, Cues>> = {
       ...steps('step-slipper', 0.1, 3.9, 0.48),
     ],
   },
-  'map-day': { sounds: [bed('wind-light', -22), at(1.1, 'page-turn', -12)] },
-  'map-ride': { sounds: [bed('wind-light', -22), at(2.3, 'car-pull-away', -12)] },
+  'map-day': { sounds: [bed('wind-light', -22), at(1.5, 'page-turn', -12)] },
+  'map-ride': { sounds: [bed('wind-light', -22), at(3.1, 'car-pull-away', -12)] },
   tub: {
     sounds: [
       bed('wind-light', -16),
@@ -72,11 +72,11 @@ export const CUES: Readonly<Record<string, Cues>> = {
   },
   escalator: { sounds: [bed('tone-atrium'), bed('escalator-hum', -18), bed('walla-in-busy', -20)] },
   'map-train': {
-    sounds: [bed('wind-light', -22), at(0.8, 'page-turn', -14), at(2.6, 'train-run', -22)],
+    sounds: [bed('wind-light', -22), at(0.7, 'page-turn', -14), at(2.5, 'train-run', -22)],
   },
   'map-dusk': {
-    captions: [boss(0.3, 2.2, 'It is 130 metres.')],
-    sounds: [bed('wind-light', -22), at(1.2, 'page-turn', -12)],
+    captions: [boss(0.3, 2.1, 'It is 130 metres.')],
+    sounds: [bed('wind-light', -22), at(1.6, 'page-turn', -12)],
   },
   gate: {
     sounds: [bed('tone-atrium', -18), bed('walla-in-busy', -18), at(0.6, 'call-chime', -14)],
@@ -97,7 +97,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
     captions: [boss(0.2, 1.5, 'Dinner is on the table.'), him(1.7, 3, NEARLY)],
     sounds: [bed('walla-in-packed', -18), at(0.4, 'clatter', -20), at(1.9, 'glass', -16)],
   },
-  'map-night': { sounds: [bed('tone-night-city', -18), at(1.5, 'page-turn', -14)] },
+  'map-night': { sounds: [bed('tone-night-city', -18), at(1.2, 'page-turn', -14)] },
   'dance-floor': {
     sounds: [bed('club-deep-drums', -8), bed('club-deep-bass', -8), bed('walla-in-packed', -18)],
   },

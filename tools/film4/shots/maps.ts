@@ -17,58 +17,60 @@ const map = (at: string, hour: number): Pick<FilmShot, 'page' | 'query' | 'playe
   query: `at=${at}&debug=1&hour=${String(hour)}#map`,
 });
 
+const HOME = row('market-row/block-a/number-14/f3/flat-3b');
+
 export const MAPS: readonly FilmShot[] = [
   {
-    /* Home is two minutes away. He looks at it, goes back, and picks the lake. */
+    /* Outside the Long Room, home is two minutes away. He looks at it, and goes back to the whole city. */
     id: 'map-day',
     stage: 'play',
-    ...map('long-room', 11),
-    seconds: 5,
+    ...map('spot:43:-15.2:180', 14),
+    seconds: 5.5,
     hands: [
-      { kind: 'tap', t: 1.1, on: row('market-row/block-a/number-14/f3/flat-3b') },
-      { kind: 'tap', t: 2.5, on: id('panel-back') },
-      { kind: 'tap', t: 3.4, on: mark('the-green') },
+      /* Home is just under the edge of the list: a thumb pulls it up. */
+      { kind: 'drag', t: 0.3, until: 0.9, from: [0.13, 0.8], to: [0.13, 0.42] },
+      { kind: 'tap', t: 1.5, on: HOME },
+      { kind: 'tap', t: 3.7, on: id('panel-back') },
+      { kind: 'tap', t: 4.4, on: id('map-whole') },
     ],
   },
   {
-    /* The taxi sets off across the city, his face on the map. */
+    /* The Green instead: the taxi sets off across the city, his face on the map. */
     id: 'map-ride',
     stage: 'play',
-    ...map('long-room', 11.2),
-    seconds: 5,
+    ...map('spot:43:-15.2:180', 14),
+    seconds: 6,
     hands: [
-      { kind: 'tap', t: 0.4, on: mark('the-green'), unseen: true },
-      { kind: 'tap', t: 1.2, on: id('panel-go') },
-      { kind: 'tap', t: 2.1, on: id('go-confirm') },
+      { kind: 'tap', t: 0.7, on: mark('the-green') },
+      { kind: 'tap', t: 1.9, on: id('panel-go') },
+      { kind: 'tap', t: 2.9, on: id('go-confirm') },
     ],
   },
   {
     /* To the mall: the ways there, the train among them. */
     id: 'map-train',
     stage: 'play',
-    ...map('home-kerb', 13.2),
+    ...map('spot:43:-15.2:180', 15.2),
     seconds: 4,
     hands: [
-      { kind: 'tap', t: 0.8, on: row('glasswharf/plaza-block/glasswharf-plaza') },
+      { kind: 'tap', t: 0.7, on: mark('glasswharf') },
       { kind: 'tap', t: 2.2, on: id('panel-go') },
     ],
   },
   {
+    /* Told that it is 130 metres, he picks the airport. */
     id: 'map-dusk',
     stage: 'play',
-    ...map('home-kerb', 16.4),
+    ...map('spot:43:-15.2:180', 16.4),
     seconds: 3.5,
-    hands: [
-      { kind: 'tap', t: 0.7, on: mark('hillcrest') },
-      { kind: 'tap', t: 2.4, on: id('map-whole') },
-    ],
+    hands: [{ kind: 'tap', t: 1.6, on: mark('airport-edge') }],
   },
   {
     /* Ninety metres from home, at eleven at night. */
     id: 'map-night',
     stage: 'play',
-    ...map('the-deep-end', 23),
+    ...map('deep-end-front', 23),
     seconds: 4,
-    hands: [{ kind: 'tap', t: 1.4, on: row('market-row/block-a/number-14/f3/flat-3b') }],
+    hands: [{ kind: 'tap', t: 1.2, on: HOME }],
   },
 ];

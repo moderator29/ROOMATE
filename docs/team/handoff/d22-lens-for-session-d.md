@@ -7,18 +7,18 @@ The lens and all fading are session D's now. The rooms are built to D's needs; t
 - A door's own spot is not the place's arrival. `landingFor` (`world/place/arrive.ts`) puts him on the spot in front of the door he used; `arrival` in the place file is only the fallback. A cure tried on `arrival` alone misses everybody who comes through a door.
 - `stepIn` (same file) now sets him down up to 1.2 m further in, in public rooms of 100 m² or more, off a street door only, and only while the floor ahead is free.
 
-| Room | Door's own spot (x, z) | Arrival in the place file |
-| --- | --- | --- |
-| The Long Night | 4.2, 10.7 | 4.2, 10.4 |
-| The Mend | 4.6, 10.7 | 4.6, 10.4 |
-| The Green Crate | 5.2, 8.7 | 6, 8.4 |
-| Market Hall | 12, 12.6 | 12, 12.2 |
-| Forkyard | 20, 26.4 | 20, 25.8 |
-| Overnight lobby | 7.2, 11.7 | 6, 11.6 |
-| The Deep End | 1.1, 8.5 | 4, 9 |
-| Room 904 | 1.5, 5.6 | 7, 6 |
-| Number 14, ground | 13.4, 1.2 | 9, 3 |
-| Glasswharf, from Forkyard | 28.5, 5.8 | 24, 30.4 |
+| Room                      | Door's own spot (x, z) | Arrival in the place file |
+| ------------------------- | ---------------------- | ------------------------- |
+| The Long Night            | 4.2, 10.7              | 4.2, 10.4                 |
+| The Mend                  | 4.6, 10.7              | 4.6, 10.4                 |
+| The Green Crate           | 5.2, 8.7               | 6, 8.4                    |
+| Market Hall               | 12, 12.6               | 12, 12.2                  |
+| Forkyard                  | 20, 26.4               | 20, 25.8                  |
+| Overnight lobby           | 7.2, 11.7              | 6, 11.6                   |
+| The Deep End              | 1.1, 8.5               | 4, 9                      |
+| Room 904                  | 1.5, 5.6               | 7, 6                      |
+| Number 14, ground         | 13.4, 1.2              | 9, 3                      |
+| Glasswharf, from Forkyard | 28.5, 5.8              | 24, 30.4                  |
 
 - No street door in the data, so the arrival counts: the airport, both showrooms, Keyhole Lettings, the landlord's house, Glasswharf from outside.
 - Lift landings are the tight ones: the lobby 13.6, 1.4; floor 9 and Tern House 12 about 1.2, 1.4; the hotel roof 1.2, 5.9. There are 1.4 m from him to the lift doors.

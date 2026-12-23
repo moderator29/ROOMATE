@@ -11,13 +11,21 @@
  *     scene.getObjectByName('fridge')?.getObjectByName('door')
  */
 
-import { memo, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
-import { BufferAttribute, Matrix4 } from 'three';
+import {
+  memo,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { useFrame } from '@react-three/fiber';
+import { BufferAttribute, type Camera, Matrix4 } from 'three';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
-  arrivesLate,
   isGoodsBay,
   isGoodsKind,
   LATE_DRESSING,
@@ -42,7 +50,9 @@ import { materialFor, paintedMaterialFor, pieceDepthMaterial } from './materials
 import { carriedBy, cutWithItsWall } from './wallMounts.ts';
 import { PIECE_ATTRIBUTE, pieceSlot } from '../camera/pieceTable.ts';
 import { BUILDERS } from './registry.ts';
-import { useWaiting, type BuiltPiece } from './waitsForItsTable.ts';
+import { standsHere, useWaiting, type BuiltPiece } from './waitsForItsTable.ts';
+import { nextFor } from './nextFor.ts';
+import { playerBody, playerFacing } from '../cameraView.ts';
 import { shelvingParts } from './goodsShelving.ts';
 import { GoodsComing } from './GoodsComing.tsx';
 import { LateGoods } from './LateGoods.tsx';
@@ -207,6 +217,17 @@ export interface SceneryProps {
    * merged with the rest, instead of from its own model.
    */
   readonly plain?: boolean;
+  /**
+   * The pieces he cannot see from where he comes in: on the first load their
+   * models come a moment after him. Everything else is there when his door opens.
+   */
+  readonly behindDoors?: BehindDoors | undefined;
+}
+
+interface BehindDoors {
+  readonly ids: ReadonlySet<string>;
+  /** Whether he would see a piece come in, from where he is by then. */
+  readonly inSight: (object: InteriorObjectDef, camera: Camera) => boolean;
 }
 
 const NO_SWAP: MaterialSwap = {};
@@ -220,8 +241,8 @@ function swapped(part: Part, swap: MaterialSwap): Part {
 const NO_WALLS: readonly PlacedPart[] = [];
 
 /** Whether a piece is drawn from a model that lands after the player is in. */
-const comesLate = (object: InteriorObjectDef): boolean =>
-  arrivesLate(object) &&
+const comesLate = (object: InteriorObjectDef, behindDoors: BehindDoors | undefined): boolean =>
+  behindDoors?.ids.has(object.id) === true &&
   !isGoodsKind(object.kind) &&
   modelInRoom(object, BUILDERS[object.kind](object)) !== undefined;
 
@@ -236,6 +257,7 @@ export function Scenery({
   shaded = closed,
   lightless = false,
   plain = false,
+  behindDoors,
 }: SceneryProps): React.JSX.Element {
   const goods = useMemo(
     () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
@@ -330,13 +352,15 @@ export function Scenery({
     };
   }, [objects, among, plain, structure, swap, walls, shaded]);
 
-  const late = useMemo(() => modelled.filter(({ object }) => arrivesLate(object)), [modelled]);
+  const [atOnce, late] = useMemo(() => {
+    const waits = ({ object }: Modelled): boolean => behindDoors?.ids.has(object.id) === true;
+    return [modelled.filter((one) => !waits(one)), modelled.filter(waits)] as const;
+  }, [modelled, behindDoors]);
   const waiting = useWaiting();
-  useEffect(
-    () =>
-      waiting.stand(standing, new Set((plain ? [] : among.filter(comesLate)).map(({ id }) => id))),
-    [waiting, standing, among, plain],
-  );
+  useEffect(() => {
+    const comes = plain ? [] : among.filter((object) => comesLate(object, behindDoors));
+    return waiting.stand(standing, new Set(comes.map(({ id }) => id)));
+  }, [waiting, standing, among, plain, behindDoors]);
 
   /* Nobody sits on one of these until it can be seen. */
   useLayoutEffect(() => expectPieces(modelled.map(({ object }) => object.id)), [modelled]);
@@ -365,19 +389,23 @@ export function Scenery({
         />
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
-      {modelled
-        .filter(({ object }) => !arrivesLate(object))
-        .map(({ object, model }) => (
-          <ModelBoundary key={object.id} name={object.id} onShown={() => pieceShown(object.id)}>
-            <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} />
-          </ModelBoundary>
-        ))}
+      {atOnce.map(({ object, model }) => (
+        <ModelBoundary
+          key={object.id}
+          name={object.id}
+          fade="once open"
+          unseen
+          onShown={() => pieceShown(object.id)}
+        >
+          <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} />
+        </ModelBoundary>
+      ))}
       {goods.length > 0 && (
         <ModelBoundary name="the shop goods" fallback={<GoodsComing />} fade="once open">
           <LateGoods objects={goods} swap={swap} still={still} />
         </ModelBoundary>
       )}
-      <LateDressing modelled={late} level={closed ? 1 : 0} />
+      <LateDressing modelled={late} level={closed ? 1 : 0} inSight={behindDoors?.inSight} />
       {late.length > 0 && <HouseShaders />}
       {moving.map((object) => (
         <group
@@ -509,44 +537,52 @@ const landed = (): void => {
 
 /** How many pieces are begun together: a file each, unpacked and mounted. */
 const BEGUN_TOGETHER = 2;
+const NONE: ReadonlySet<string> = new Set();
 
 /**
- * The home's dressing, asked for only after the player is in
- * (`LATE_DRESSING`), each piece fading up as its file lands. The nearest
- * come first and a couple at a time: all seventy-eight mounted at once were
- * half a second in which nothing moved.
+ * What he could not see from where he came in, asked for once the door is
+ * open (`LATE_DRESSING`). A couple at a time, the next one always the nearest
+ * to him the way he is heading, and each is there the first moment he would
+ * not see it come: all seventy-eight mounted at once were half a second in
+ * which nothing moved.
  */
 function LateDressing({
   modelled,
   level,
+  inSight,
 }: {
+  readonly inSight: BehindDoors['inSight'] | undefined;
   readonly level: 0 | 1;
   readonly modelled: readonly Modelled[];
 }): React.JSX.Element | null {
   const here = useDressingHere(LATE_DRESSING.afterSeconds);
   const arriving = useContext(DressLate);
-  const camera = useThree((state) => state.camera);
   /* For the stills, which wait for the home to be dressed (`perf/stats.ts`). */
   useEffect(() => {
     perfStats.dressingDue = modelled.length;
     perfStats.dressingIn = 0;
   }, [modelled.length]);
-  const [begun, setBegun] = useState(0);
-  /* Settled when the dressing comes: he may walk, and who is next must not change with him. */
-  const order = useMemo(() => {
-    const { x, z } = camera.position;
-    const far = ({ object }: Modelled): number => Math.hypot(object.x - x, object.z - z);
-    return here ? [...modelled].sort((a, b) => far(a) - far(b)) : [];
-  }, [here, modelled, camera]);
-  const waiting = arriving && begun < order.length;
+  const [begun, setBegun] = useState<ReadonlySet<string>>(NONE);
   useFrame(({ gl }) => {
-    if (!waiting || !shareLeft(gl.info.render.frame)) return;
-    setBegun((count) => count + BEGUN_TOGETHER);
+    if (!here || !arriving || !shareLeft(gl.info.render.frame)) return;
+    const left = modelled.filter(({ object }) => !begun.has(object.id));
+    if (left.length === 0) return;
+    const next = nextFor(left, playerBody, playerFacing.radians).slice(0, BEGUN_TOGETHER);
+    setBegun(new Set([...begun, ...next.map(({ object }) => object.id)]));
   });
+  const drawn = arriving ? modelled.filter(({ object }) => begun.has(object.id)) : modelled;
+  if (!here) return null;
   return (
     <>
-      {(arriving ? order.slice(0, begun) : order).map(({ object, model }) => (
-        <LatePiece key={object.id} object={object} model={model} level={level} />
+      {drawn.map(({ object, model }) => (
+        <LatePiece
+          key={object.id}
+          object={object}
+          model={model}
+          level={level}
+
+          inSight={inSight}
+        />
       ))}
     </>
   );
@@ -557,16 +593,31 @@ const LatePiece = memo(function LatePiece({
   object,
   model,
   level,
-}: Modelled & { readonly level: 0 | 1 }): React.JSX.Element {
+  inSight,
+}: Modelled & {
+  readonly level: 0 | 1;
+  readonly inSight: BehindDoors['inSight'] | undefined;
+}): React.JSX.Element {
+  const { id } = object;
+  const sees = useCallback(
+    (camera: Camera) => inSight?.(object, camera) === true,
+    [inSight, object],
+  );
+  const cameIn = useRef<(() => void) | null>(null);
+  const shown = useCallback(() => {
+    landed();
+    pieceShown(id);
+    cameIn.current ??= standsHere(id);
+  }, [id]);
+  useEffect(
+    () => () => {
+      cameIn.current?.();
+      cameIn.current = null;
+    },
+    [],
+  );
   return (
-    <ModelBoundary
-      name={object.id}
-      late
-      onShown={() => {
-        landed();
-        pieceShown(object.id);
-      }}
-    >
+    <ModelBoundary name={id} late unseen inSight={sees} onShown={shown}>
       <FurnitureModelView object={object} model={model} level={level} />
     </ModelBoundary>
   );

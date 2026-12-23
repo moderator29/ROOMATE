@@ -23,7 +23,8 @@
 
 import { frontWindows } from '../interior/frontWindows.js';
 import type { CatalogueItem } from '../catalogue/index.js';
-import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
+import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
 import { FOOD_PROPS } from '../props/food.js';
 import { venueById, venueStock } from './venues.js';
 
@@ -210,7 +211,18 @@ const FITTINGS: readonly InteriorObjectDef[] = [
   thing('crates-right', 'crate-stack', [7.5, 9.2], [0.7, 0.5, 0.6]),
   /* Something to read by the way in, and somewhere to wait for whoever is shopping. */
   thing('prices', 'menu-board', [8.6, 9.3], [0.7, 0.5, 1.2], { rotation: 200 }),
-  thing('bench', 'park-bench', [11.3, 7.4], [1.6, 0.6, 0.85], { rotation: 270 }),
+  ...cutToSize([
+    thing('bench', 'park-bench', [11.3, 7.4], [1.6, 0.6, 0.85], {
+      rotation: 270,
+      restAt: [-0.41, 0.41].map((dz): RestAnchor => ({
+        x: 11.3,
+        z: 7.4 + dz,
+        surfaceY: 0.4,
+        facing: 270,
+        pose: 'sit',
+      })),
+    }),
+  ]),
   thing('plant', 'plant', [11.3, 9.2], [0.6, 0.6, 1.1], { solid: false }),
   thing('rug', 'rug', [5.2, 8.6], [1.6, 0.9, 0.01], { solid: false }),
   /*

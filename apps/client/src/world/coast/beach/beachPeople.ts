@@ -29,6 +29,7 @@ interface Spot {
   readonly facing: number;
   readonly activity: CrowdActivity;
   readonly seatY?: number;
+  readonly legsAlong?: true;
   /** Drawn at every tier: the ice-cream queue and the ball game are jokes, not filler. */
   readonly always?: true;
 }
@@ -40,7 +41,15 @@ function spots(layout: BeachLayout): Spot[] {
   /* Sitting up on the loungers, backs against the raised end, looking out. */
   layout.loungers.forEach((l, i) => {
     if (!l.taken || !keep(hash2(i, 21.3), N.onLoungers / 0.62)) return;
-    out.push({ x: l.x, z: l.z + 0.05, floorY: l.y, facing: SEA, activity: 'sitting', seatY: 0.42 });
+    out.push({
+      x: l.x,
+      z: l.z + 0.05,
+      floorY: l.y,
+      facing: SEA,
+      activity: 'sitting',
+      seatY: 0.42,
+      legsAlong: true,
+    });
   });
 
   /* On the towels, sitting at the landward end. */
@@ -161,6 +170,7 @@ export function beachPeople(layout: BeachLayout, share = 1): CrowdPerson[] {
       workwear: null,
       seatY: spot.seatY ?? null,
       reason: null,
+      ...(spot.legsAlong === undefined ? {} : { legsAlong: spot.legsAlong }),
       floorY: spot.floorY,
     });
   });

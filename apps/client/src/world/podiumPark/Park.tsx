@@ -222,9 +222,21 @@ function park(b: Batches): void {
       const x = c.x + Math.cos(a) * (c.r - 2.2);
       const z = c.z + Math.sin(a) * (c.r - 2.2);
       const col = new Color(['#e0b331', '#2e6f8e', '#d8d3c4', '#b7442f'][k % 4] ?? '#e0b331');
-      b.chairs.box([x, 0.4, z], [0.7, 0.12, 0.7], col, -a + Math.PI / 2);
+      /* As deep as a raccoon's thighs, so his shins come down in front of it, on a dark plinth. */
       b.chairs.box(
-        [x + Math.cos(a) * 0.33, 0.7, z + Math.sin(a) * 0.33],
+        [x + Math.cos(a) * 0.04, 0.4, z + Math.sin(a) * 0.04],
+        [0.7, 0.12, 0.38],
+        col,
+        -a + Math.PI / 2,
+      );
+      b.chairs.box(
+        [x + Math.cos(a) * 0.08, 0.2, z + Math.sin(a) * 0.08],
+        [0.56, 0.3, 0.22],
+        new Color('#2b2d30'),
+        -a + Math.PI / 2,
+      );
+      b.chairs.box(
+        [x + Math.cos(a) * 0.28, 0.7, z + Math.sin(a) * 0.28],
         [0.7, 0.6, 0.1],
         col,
         -a + Math.PI / 2,

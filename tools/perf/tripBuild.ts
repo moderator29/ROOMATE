@@ -14,18 +14,23 @@ import { build, preview } from '../../apps/client/node_modules/vite/dist/node/in
 const CLIENT = process.env['TRIP_CLIENT'] ?? join(import.meta.dirname, '../../apps/client');
 
 const WAY_IN = `
-import { FLAT_3B as tripFlat, SEED_DISTRICT as tripStreet, SEED_PLACES as tripPlaces } from '@roomate/content';
+import { COAST_ARRIVAL, SECOND_CITY, FLAT_3B as tripFlat, SEED_DISTRICT as tripStreet, SEED_PLACES as tripPlaces } from '@roomate/content';
 import { findPath as tripPath, navGridFor as tripGrid } from '@roomate/sim';
 import { useWorldLoad as tripLoad } from '../../perf/worldLoad.ts';
 import { cameraView as tripView, playerBody as tripBody } from '../../scene/cameraView.ts';
-import { Raycaster as TripRay, Vector2 as TripVec2, WebGLRenderTarget as TripTarget } from 'three';
+import { _roots as tripRoots } from '@react-three/fiber';
 window.__trip = { usePlace, load: tripLoad, street: tripStreet, view: tripView, body: tripBody,
   route: (from, to) => tripPath(tripGrid(tripFlat), from, to),
-  three: { Raycaster: TripRay, Vector2: TripVec2, WebGLRenderTarget: TripTarget },
+  /* The canvas he is looking at: a place may have one of its own, and the last one goes a moment later. */
+  canvas: () => { const all = [...tripRoots.entries()].filter(([canvas]) => canvas.isConnected); return all.at(-1)?.[1].store.getState() ?? null; },
+  /* The two that are ridden to and not walked into. */
+  ride: async (where) => {
+    if (where === 'train') return (await import('../../state/trainRide.ts')).useTrainRide.setState({ riding: { fromName: 'Market Row', toName: 'Tower Quay', label: 'Metro', cruiseSeconds: 40 }, seconds: 0 });
+    const { useTrip } = await import('../../state/trip.ts');
+    usePlace.getState().placeAt(SECOND_CITY, COAST_ARRIVAL);
+    useTrip.setState({ away: 'gull-point' });
+  },
   arrival: (id) => tripPlaces.find((one) => one.id === id)?.arrival ?? { x: 0, z: 0, facing: 0 } };`;
-
-/** Where the running canvas hands out its renderer and scene, behind `?debug=1` as the probe is. */
-const CANVAS = /window\.__roomateBudget = \{ sample \};/;
 
 export interface Served {
   readonly url: string;
@@ -49,11 +54,7 @@ export async function tripBuild(kept: string | undefined, onlyBuild: boolean): P
           name: 'trip-way-in',
           enforce: 'pre',
           transform: (code: string, id: string) =>
-            id.endsWith('/world/place/placeStore.ts')
-              ? `${code}\n${WAY_IN}`
-              : id.endsWith('/perf/useBudgetProbe.ts')
-                ? code.replace(CANVAS, `$&\nwindow.__canvas = { gl, scene };`)
-                : null,
+            id.endsWith('/world/place/placeStore.ts') ? `${code}\n${WAY_IN}` : null,
         },
       ],
     });

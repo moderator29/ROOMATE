@@ -293,7 +293,7 @@ export function installFace(root: Object3D, rig: FaceRig, key: string): FaceSlot
           `#include <emissivemap_fragment>\n${FACE_EMISSIVE}`,
         );
     };
-    material.customProgramCacheKey = () => `${beforeKey()}-face-${key}`;
+    material.customProgramCacheKey = () => `${beforeKey()}-face`;
     material.needsUpdate = true;
     INSTALLED.set(material, made.slots);
     slots = made.slots;

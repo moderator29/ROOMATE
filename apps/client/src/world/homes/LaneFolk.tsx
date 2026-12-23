@@ -75,6 +75,7 @@ function Walker({
   });
   return (
     <CharacterRig
+      unseen
       characterId={walker.model}
       motion={motion}
       build={walker.young ? YOUNG : undefined}
@@ -88,7 +89,12 @@ function Stander({ who }: { readonly who: LaneStander }): React.JSX.Element {
     [who],
   );
   return (
-    <CharacterRig characterId={who.model} motion={motion} build={who.young ? YOUNG : undefined} />
+    <CharacterRig
+      unseen
+      characterId={who.model}
+      motion={motion}
+      build={who.young ? YOUNG : undefined}
+    />
   );
 }
 

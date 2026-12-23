@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { useRoomInSight } from '../perf/worldLoad.ts';
 import type { IconComponent } from '../ui/icons/index.ts';
 import { useGround } from '../kit/index.ts';
+import { useThumb } from '../input/thumb.ts';
 import { useInputHold } from '../input/useInputHold.ts';
 import { cx, prefersReducedMotion, vars } from '../ui/index.ts';
 import { motionMs } from '../ui/motion.ts';
@@ -27,10 +28,11 @@ export interface MoveCardProps {
   readonly children: ReactNode;
 }
 
-/** Nobody is asked anything until the front door is off the room. */
+/** Nobody is asked anything until the front door is off the room, and his thumb off the stick. */
 export function MoveCard(props: MoveCardProps): React.JSX.Element | null {
   const inSight = useRoomInSight();
-  return inSight ? <StandingCard {...props} /> : null;
+  const walking = useThumb((s) => s.walking);
+  return inSight && !walking ? <StandingCard {...props} /> : null;
 }
 
 function StandingCard({ title, label, aside, testId, children }: MoveCardProps): React.JSX.Element {
@@ -45,13 +47,18 @@ function StandingCard({ title, label, aside, testId, children }: MoveCardProps):
     const element = card.current;
     if (element === null) return;
     const root = document.documentElement;
+    /*
+     * Both read before either is written: a write between them had the page
+     * laid out twice. The first is told by the browser itself, before the
+     * card is painted, with no layout asked for on the way.
+     */
     const measure = (): void => {
       const taken = window.innerWidth - element.getBoundingClientRect().left;
+      const height = element.offsetHeight;
       root.style.setProperty('--comedy-sheet', `${String(Math.round(taken))}px`);
-      root.style.setProperty('--comedy-sheet-height', `${String(element.offsetHeight)}px`);
+      root.style.setProperty('--comedy-sheet-height', `${String(height)}px`);
     };
     root.dataset['comedySheet'] = '';
-    measure();
     const watch = new ResizeObserver(measure);
     watch.observe(element);
     return () => {

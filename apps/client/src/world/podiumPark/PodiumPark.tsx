@@ -24,6 +24,8 @@ const P = PODIUM_PARK;
 const PD = P.podium;
 const S = P.steps;
 const STEPS_END = PD.z1 + S.count * S.tread;
+/** How far back from the edge of a step his hips are: his knees bend over it. */
+const KNEES_M = 0.14;
 
 /** Keep planting off the paths, the circles, the podium, the stair and the towers. */
 function open(x: number, z: number): boolean {
@@ -132,10 +134,19 @@ function stepSpots(): PersonSpot[] {
   const out: PersonSpot[] = [];
   for (let i = 0; i < S.count; i++) {
     const y = DECK_Y - (i + 1) * S.rise;
-    const z = PD.z1 + i * S.tread + S.tread * 0.7;
+    /* Up at the edge of his own row, his feet towards the one below. */
+    const below = Math.max(0, y - S.rise);
+    const z = PD.z1 + (i + 1) * S.tread - KNEES_M;
     for (let x = S.x0 + 1; x < S.x1 - 0.5; x += 1.3) {
       if (hash2(x, i) > 0.42) continue;
-      out.push({ x, z, facing: 0, activity: 'sitting', seatY: y + 0.05 });
+      out.push({
+        x,
+        z,
+        facing: 0,
+        activity: 'sitting',
+        seatY: y + 0.05 - below,
+        floorY: below,
+      });
     }
   }
   return out;
@@ -148,8 +159,9 @@ function groundSpots(): PersonSpot[] {
       if (hash2(c.x, k) > 0.7) continue;
       const a = (k / 7) * Math.PI * 2 + hash2(c.x, k) * 0.3;
       out.push({
-        x: c.x + Math.cos(a) * (c.r - 2.2),
-        z: c.z + Math.sin(a) * (c.r - 2.2),
+        /* A hand forward of the chair's middle, his knees at its front edge (`Park.tsx`). */
+        x: c.x + Math.cos(a) * (c.r - 2.24),
+        z: c.z + Math.sin(a) * (c.r - 2.24),
         facing: -a - Math.PI / 2,
         activity: 'sitting',
         seatY: 0.45,
@@ -171,7 +183,14 @@ function deckSpots(): PersonSpot[] {
     if (!('x' in row) || row.turn < 0) continue;
     for (let z = row.zFrom; z <= row.zTo; z += row.every * 2) {
       if (hash2(z, 4) > 0.5)
-        out.push({ x: row.x, z, facing: Math.PI / 2, activity: 'sitting', seatY: 0.29 });
+        out.push({
+          x: row.x,
+          z,
+          facing: Math.PI / 2,
+          activity: 'sitting',
+          seatY: 0.29,
+          legsAlong: true,
+        });
     }
   }
   for (const [x, z, f] of [

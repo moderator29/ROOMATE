@@ -31,6 +31,7 @@ import {
   Vector3,
 } from 'three';
 import { DEEP_END_HALL, DEEP_END_PEOPLE, type ClubPerson } from '@roomate/content';
+import { restFrame, type RestFrame } from '@roomate/sim';
 import { CharacterRig } from '../../../scene/CharacterRig.tsx';
 import type { Motion } from '../../../scene/motion.ts';
 import { buildHall, type HallSlot } from './hallParts.ts';
@@ -341,10 +342,26 @@ function MirrorBall(): React.JSX.Element {
   );
 }
 
+/** Sat on the side bench of a booth, in his own frame: half its width is under his thighs. */
+const onBench = (surfaceY: number): RestFrame => ({
+  ...restFrame({ x: 0, z: 0, facing: 0, pose: 'sit', surfaceY }),
+  front: 0.25,
+});
+
 function Person({ person }: { readonly person: ClubPerson }): React.JSX.Element {
   const motion = useMemo<{ current: Motion }>(
-    () => ({ current: { x: 0, z: 0, facing: 0, speed: 0, action: null, clip: person.clip } }),
-    [person.clip],
+    () => ({
+      current: {
+        x: 0,
+        z: 0,
+        facing: 0,
+        speed: 0,
+        action: person.seatY === undefined ? null : 'sit',
+        clip: person.clip,
+        rest: person.seatY === undefined ? null : onBench(person.seatY),
+      },
+    }),
+    [person.clip, person.seatY],
   );
   return (
     <group

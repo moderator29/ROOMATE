@@ -4,6 +4,7 @@ import {
   holdInput,
   inputSuspended,
   installInputLifecycle,
+  onFreed,
   onRest,
   type RestReason,
 } from './lifecycle.ts';
@@ -115,6 +116,20 @@ describe('everything that puts the controls to rest', () => {
     release();
     expect(inputSuspended()).toBe(false);
     expect(open.reasons).toEqual(['overlay', 'overlay']);
+  });
+
+  it('says when the last of two cards has gone, after every control has rested', () => {
+    open = world();
+    const { reasons } = open;
+    const rested: number[] = [];
+    const stop = onFreed(() => rested.push(reasons.length));
+    const first = holdInput();
+    const second = holdDismiss();
+    first();
+    expect(rested).toEqual([]);
+    second();
+    expect(rested).toEqual([4]);
+    stop();
   });
 
   it('stops listening when the last screen using it leaves', () => {

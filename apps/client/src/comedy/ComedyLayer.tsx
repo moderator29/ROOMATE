@@ -22,14 +22,19 @@ import { followComedy } from './feed.ts';
 import { useRestingKeys } from './restingKeys.ts';
 import { stopComedy } from './stage.ts';
 import { useCardOwed } from './cardOwed.ts';
+import { useThumb } from '../input/thumb.ts';
 import { useComedyView } from './useComedyView.ts';
 
 /** How long after the flat opens the harness stages its bit. */
 const HARNESS_DELAY_MS = 2500;
 
+/** Longer than anybody walks without lifting his thumb: it goes when he does. */
+const ASKING_MS = 600_000;
+
 export function ComedyLayer(): React.JSX.Element {
   useStandDown();
   useRestingKeys();
+  useAskedAgain();
   useHarness();
   useEffect(() => {
     /* A harness run owns the stage: the flat's own bits wait until it is gone. */
@@ -48,6 +53,23 @@ export function ComedyLayer(): React.JSX.Element {
       <NeverSmooth />
     </>
   );
+}
+
+/**
+ * A question waiting for his thumb: whoever asks it keeps their line over
+ * their head, so he knows he is wanted and by whom.
+ */
+function useAskedAgain(): void {
+  const asker = useComedyView((s) => s.choice?.asker ?? null);
+  const walking = useThumb((s) => s.walking);
+  useEffect(() => {
+    if (asker === null || !walking) return;
+    const { say, unsay } = useComedyView.getState();
+    const id = say(asker.who, asker.line, asker.tone, ASKING_MS);
+    return () => {
+      unsay(id);
+    };
+  }, [asker, walking]);
 }
 
 /** Dims the HUD in place while a bit has the room (`hud.module.css`). */

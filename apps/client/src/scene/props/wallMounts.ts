@@ -182,7 +182,9 @@ export function hiddenOnCutWalls(
  * piece at the bottom: a book on a tray on a table is on the table. A thing
  * with nothing under it is not in the list.
  */
-export function carriedBy(objects: readonly (Placed & { readonly id: string })[]): ReadonlyMap<string, string> {
+export function carriedBy(
+  objects: readonly (Placed & { readonly id: string })[],
+): ReadonlyMap<string, string> {
   const under = new Map<string, string>();
   for (const thing of objects) {
     const surface = standingOn(thing, objects);

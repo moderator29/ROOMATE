@@ -22,8 +22,8 @@
  * chunky low-poly kit.
  */
 
-import { frontWindows } from '../interior/frontWindows.js';
 import { DOORWAY_M } from '../interior/ways.js';
+import { frontWindows } from '../interior/frontWindows.js';
 import type {
   InteriorDef,
   InteriorObjectDef,

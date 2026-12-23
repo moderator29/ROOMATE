@@ -30,11 +30,20 @@ export interface ComedyChip {
   readonly chip: RippleChip;
 }
 
+/** Whoever put the question to him, and the last thing they said. */
+export interface Asker {
+  readonly who: string;
+  readonly line: string;
+  readonly tone: SpeechTone;
+}
+
 export interface ChoiceOffer {
   readonly runId: string;
   /** The bit's own title, the sheet's heading: "The Milk Situation". */
   readonly title: string;
   readonly options: readonly { readonly kind: ChoiceKind; readonly label: string }[];
+  /** Nobody, for a night the showcase plays or a question the house puts. */
+  readonly asker?: Asker | null;
 }
 
 export interface ChatPost {

@@ -115,7 +115,7 @@ import { authoredClips } from './clips/authorClips.ts';
 import { onTheMark } from './clips/onTheMark.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
-import { CarriedThing } from './CarriedThing.tsx';
+import { CarriedThing, type Load } from './CarriedThing.tsx';
 import { HeldTools, type PlayingClip } from './HeldTool.tsx';
 import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
@@ -236,7 +236,10 @@ function GlbRig({
   framed = false,
   sit = null,
   aside,
+  load,
 }: {
+  /** Where his paws go round what he carries in both arms (`CarriedThing.tsx`), in his own space. */
+  readonly load?: Load | undefined;
   /** The player's own raccoon: never faded, whatever stands where. */
   readonly player?: boolean;
   /** Never faded either, but not the player: a film's actors, framed on purpose. */
@@ -382,6 +385,7 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  const armsRound = useRef<readonly [Vector3, Vector3]>([new Vector3(), new Vector3()]);
   /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
   const handheld = useMemo(
     () => (arms.length === 2 ? new HandheldDriver(arms, buildProp, FACE_RIGS[characterId]) : null),
@@ -838,7 +842,7 @@ function GlbRig({
       const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
       if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
     }
-    const grip = motion.current.grip ?? null;
+    const grip = motion.current.grip ?? pawsRound(load, lean.current, armsRound.current);
     gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
     if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
       lean.current?.updateMatrixWorld(true);
@@ -1462,6 +1466,21 @@ const spotAt = new Vector3();
 const spotTo = new Vector3();
 const LOOK_AHEAD = { yaw: 0, pitch: 0 } as const;
 
+/** Where in the world his paws go round what he carries, written into `out`; null with his arms empty. */
+function pawsRound(
+  load: Load | undefined,
+  lean: Group | null,
+  out: readonly [Vector3, Vector3],
+): readonly [Vector3, Vector3] | null {
+  const at = load?.current ?? null;
+  const him = lean?.parent ?? null;
+  if (at === null || him === null) return null;
+  him.updateWorldMatrix(true, false);
+  out[0].copy(at[0]).applyMatrix4(him.matrixWorld);
+  out[1].copy(at[1]).applyMatrix4(him.matrixWorld);
+  return out;
+}
+
 /** Only standing there, with nothing in his arms or under them: his shoulders may follow a look. */
 function onlyStanding(clip: string, motion: Motion): boolean {
   const { rest, grip, action } = motion;
@@ -1577,6 +1596,7 @@ export function CharacterRig({
   const playerShown = usePlayerShown(player);
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
+  const load: Load = useRef(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
   const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0, tail: 0 });
   const moment = useMemo(createBedMoment, []);
@@ -2437,13 +2457,14 @@ export function CharacterRig({
             framed={framed}
             sit={sit}
             aside={spot.aside}
+            load={load}
           />
           {/*
             What is in his paws waits for the paws: inside the boundary, so a
             can or a jar never hangs in the air while the body is loading.
           */}
           {carrying === undefined || carrying.length === 0 || !mounted ? null : (
-            <CarriedThing root={buildGroup.current} lines={carrying} />
+            <CarriedThing root={buildGroup.current} lines={carrying} load={load} />
           )}
           {/*
             What he wears comes with him, never before him: outside the

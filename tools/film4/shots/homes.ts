@@ -49,10 +49,12 @@ export const HOMES: readonly ActedShot[] = [
       };
       return {
         outdoor: true,
+        /* Past the lamp post, and nobody of the lane's own walks through him. */
+        alone: true,
         light: { fill: 1.4 },
         cam: glide(
-          { pos: [2.3, 1.9, -2.9], look: [-0.2, 1.25, -10], fov: 50 },
-          { pos: [1.3, 1.6, -5], look: [-0.3, 1.2, -11.5], fov: 48 },
+          { pos: [1.35, 1.75, -4.75], look: [-0.15, 1.2, -10.5], fov: 52 },
+          { pos: [1, 1.55, -6.2], look: [-0.1, 1.15, -11.6], fov: 48 },
           t,
           0,
           3,

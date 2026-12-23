@@ -1728,7 +1728,7 @@ def overnight_roof():
     bronze, brass = mat("bronze", "#4a4238", 0.35, 0.6), mat("brass", "#dfc878", 0.24, 1)
     stone, joint = mat("stone", "#d8d0c0", tex="microcement", tile=2.6, bump=0.08), mat("joint", "#8f877a", 0.9)
     deck = mat("deck", "#b98b62", tex="oak-boards", tile=2.0, bump=0.2)
-    glass = pane("#f2f8fa", 0.07)
+    glass = pane("#f2f8fa", 0.0)
     leaf = mat("leaf", "#4f8050", 0.55)
     canvas, cushion = mat("canvas", "#efe6d2", 0.85), mat("cushion", "#9fb3a6", 0.9)
     towel, stripe = mat("towel", "#f4f1e8", 0.95), mat("stripe", "#3f6f9a", 0.95)

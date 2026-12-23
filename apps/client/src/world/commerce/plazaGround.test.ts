@@ -100,7 +100,7 @@ describe('the ground of Glasswharf Plaza', () => {
 });
 
 describe('the jets', () => {
-  const cell = { x: 1, z: 2, phase: 0.7 };
+  const cell = { x: 1, z: 2, phase: 0.7, share: 1 };
 
   it('are drops that rise and fall, never as high as his eyes, back on the slab', () => {
     const heights: number[] = [];

@@ -60,8 +60,8 @@ export function plazaSlabs(): readonly Slab[] {
   return F.fields.flatMap(layField);
 }
 
-/** Heights over the ground: each piece just over the one under it. */
-export const FLOOR_Y = { slabs: 0.006, ways: 0.011, covers: 0.015, marks: 0.019 } as const;
+/** Heights over the ground: each piece just over the one under it, and all but the slabs over lying snow (`PLAZA_SNOW`). */
+export const FLOOR_Y = { slabs: 0.006, ways: 0.027, covers: 0.031, marks: 0.035 } as const;
 
 /** Flat, coloured pieces facing up, gathered into one mesh. */
 class Flat {
@@ -112,7 +112,9 @@ function layWay(flat: Flat, { from, to, width }: PlazaWay, n: number): void {
     flat.add([at(s0, a), at(s1, a), at(s1, b), at(s0, b)], y, colour);
   };
   const half = width / 2;
-  strip(0, long, -half, half, FLOOR_Y.ways, new Color(F.way.edge));
+  /* Where two cross, the later one lies whole over the other. */
+  const lift = n * 0.0035;
+  strip(0, long, -half, half, FLOOR_Y.ways + lift, new Color(F.way.edge));
   const inner = half - F.way.edgeWidth;
   const rows = Math.round(long / F.way.slab);
   const step = long / rows;
@@ -126,13 +128,20 @@ function layWay(flat: Flat, { from, to, width }: PlazaWay, n: number): void {
     ] as const) {
       const shade = 1 + (chance(i + 11 * n, a) * 2 - 1) * F.stray;
       const colour = new Color(F.way.colour).multiplyScalar(shade);
-      strip(i * step + gap, (i + 1) * step - gap, a + gap, b - gap, FLOOR_Y.covers, colour);
+      strip(
+        i * step + gap,
+        (i + 1) * step - gap,
+        a + gap,
+        b - gap,
+        FLOOR_Y.ways + lift + 0.002,
+        colour,
+      );
     }
   }
 }
 
-/** The ways, the drain and the covers. */
-export function plazaFloorPieces(): BufferGeometry {
+/** The ways, the drain and the covers; under snow the drain is gone, and a cover has melted its own ring clear. */
+export function plazaFloorPieces(winter = false): BufferGeometry {
   const flat = new Flat();
   F.ways.forEach((way, i) => {
     layWay(flat, way, i);
@@ -150,21 +159,31 @@ export function plazaFloorPieces(): BufferGeometry {
       c,
     );
   };
-  const [steel, slot] = [new Color(d.colour), new Color(d.dark)];
-  box(F.drainFrom, F.drainTo, d.z - d.width / 2, d.z + d.width / 2, FLOOR_Y.covers + 0.002, steel);
-  for (let x = F.drainFrom + d.pitch / 2; x < F.drainTo; x += d.pitch) {
+  if (!winter) {
+    const [steel, slot] = [new Color(d.colour), new Color(d.dark)];
     box(
-      x - d.slot / 2,
-      x + d.slot / 2,
-      d.z - d.width * 0.36,
-      d.z + d.width * 0.36,
-      FLOOR_Y.marks,
-      slot,
+      F.drainFrom,
+      F.drainTo,
+      d.z - d.width / 2,
+      d.z + d.width / 2,
+      FLOOR_Y.covers + 0.002,
+      steel,
     );
+    for (let x = F.drainFrom + d.pitch / 2; x < F.drainTo; x += d.pitch) {
+      box(
+        x - d.slot / 2,
+        x + d.slot / 2,
+        d.z - d.width * 0.36,
+        d.z + d.width * 0.36,
+        FLOOR_Y.marks,
+        slot,
+      );
+    }
   }
   const [iron, dark] = [new Color(F.cover.colour), new Color(F.cover.dark)];
   for (const { x, z } of F.covers) {
     const r = F.cover.radius;
+    if (winter) flat.disc(x, z, r * 1.35, FLOOR_Y.ways - 0.001, new Color(F.way.edge));
     flat.disc(x, z, r, FLOOR_Y.ways, dark);
     flat.disc(x, z, r * 0.9, FLOOR_Y.covers, iron);
     for (let i = -3; i <= 3; i += 1) {

@@ -117,13 +117,15 @@ export function Surround({
         lightless={interior.shell !== undefined}
         still
       />
-      <ViewHorizon
-        sky={viewSky(setting.view, phase)}
-        glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}
-        high={setting.storey >= VIEW_LIFE.highStorey}
-        bounds={planBounds(interior)}
-        baked={horizon === null ? undefined : `/assets/backdrops/view-${horizon}-${phase}.webp`}
-      />
+      {setting.streetLit === true ? null : (
+        <ViewHorizon
+          sky={viewSky(setting.view, phase)}
+          glow={windowViewFor(setting.view)?.glow ?? TOWN_GLOW}
+          high={setting.storey >= VIEW_LIFE.highStorey}
+          bounds={planBounds(interior)}
+          baked={horizon === null ? undefined : `/assets/backdrops/view-${horizon}-${phase}.webp`}
+        />
+      )}
     </>
   );
 }

@@ -49,7 +49,7 @@ describe('the floor of the plaza', () => {
     expect(Math.max(...light) / Math.min(...light)).toBeGreaterThan(1.5);
     const pieces = plazaFloorPieces();
     pieces.computeBoundingBox();
-    expect(pieces.boundingBox?.max.y).toBeLessThan(0.025);
+    expect(pieces.boundingBox?.max.y).toBeLessThan(0.045);
   });
 
   it('leads from the crossing to the doors, and to the kiosk', () => {

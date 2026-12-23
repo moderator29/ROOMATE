@@ -10,6 +10,8 @@ export interface JetCell {
   readonly z: number;
   /** Where the wave is when it gets here, radians. */
   readonly phase: number;
+  /** How high it throws beside the highest, 0 to 1. */
+  readonly share: number;
 }
 
 export interface Drop {
@@ -23,15 +25,15 @@ export interface Drop {
 
 export const WATER_JETS = {
   /** Drops in the air over one jet at a time. */
-  dropsEach: 15,
-  /** The top of a jet at the wave's foot and at its crest, metres: under his chin. */
-  low: 0.18,
-  high: 0.78,
+  dropsEach: 26,
+  /** The top of the highest jet at the wave's foot and at its crest, metres: chest high, under his chin. */
+  low: 0.6,
+  high: 0.82,
   gravity: 9.8,
   waveHz: 0.22,
   /** How far a drop has wandered from its nozzle by the time it lands, metres. */
-  spread: 0.13,
-  drop: { min: 0.007, max: 0.017 },
+  spread: 0.17,
+  drop: { min: 0.009, max: 0.024 },
 } as const;
 
 const J = WATER_JETS;
@@ -45,7 +47,7 @@ function wander(n: number): number {
 /** How high this jet throws at time `t`, metres. */
 export function jetTop(cell: JetCell, t: number): number {
   const wave = 0.5 + 0.5 * Math.sin(t * J.waveHz * Math.PI * 2 - cell.phase);
-  return J.low + (J.high - J.low) * wave * wave;
+  return (J.low + (J.high - J.low) * wave) * cell.share;
 }
 
 /** Drop `i` of a jet at time `t`. */

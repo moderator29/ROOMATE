@@ -38,6 +38,11 @@ export interface InteriorSetting {
   readonly ownGrounds?: boolean;
   /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
   readonly openAir?: boolean;
+  /**
+   * Lit by the street's sun and sky (`StreetLook.tsx`), which the place brings itself: no light of a
+   * room's, no painted horizon.
+   */
+  readonly streetLit?: boolean;
   /** The houses either side are the place's own (`PLAZA_NEIGHBOURS`), so none is made up for it, nor trees behind it. */
   readonly ownNeighbours?: boolean;
   /**
@@ -84,6 +89,7 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
     landmark: 'market-hall',
     street: 'south',
     ownNeighbours: true,
+    streetLit: true,
   },
   forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
   'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },

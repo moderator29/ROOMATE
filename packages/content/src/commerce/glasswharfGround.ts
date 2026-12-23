@@ -294,6 +294,8 @@ export const PLAZA_FLOOR = {
   ways: [
     { from: [24, 32], to: [28.5, 5.9], width: 2.4 },
     { from: [23.6, 30], to: [17.3, 24.4], width: 1.5 },
+    /* Along the fronts, for whoever is looking in. */
+    { from: [7.2, 7.5], to: [46.6, 7.5], width: 2.3 },
   ] satisfies readonly PlazaWay[],
   way: { colour: '#a89b88', edge: '#6f685e', edgeWidth: 0.16, slab: 0.62 },
   drain: { z: 9.35, width: 0.16, slot: 0.09, pitch: 0.16, colour: '#4a4d4e', dark: '#34383a' },
@@ -308,6 +310,83 @@ export const PLAZA_FLOOR = {
     { x: 40.2, z: 27.6 },
   ],
   cover: { radius: 0.38, colour: '#54585a', dark: '#2e3234' },
+} as const;
+
+/** The water's own ground: a stone edge, wide enough to stand on, round dark wet slabs. Half sizes from the middle, metres. */
+export const PLAZA_WATER = {
+  halfX: 3.7,
+  halfZ: 3,
+  edge: 0.42,
+  stone: '#6d6a64',
+  slab: '#39444f',
+  joint: '#1d242b',
+  pitch: 1,
+} as const;
+
+/**
+ * The snow on the plaza (`plazaSnow.ts`): one soft sheet over everything
+ * nobody swept, heaped where the shovels and the wind left it. Metres.
+ */
+export const PLAZA_SNOW = {
+  /** The sheet's height over the slabs, how much it rolls, and over how far. */
+  lie: 0.012,
+  roll: 0.012,
+  rollM: 2.6,
+  cellM: 0.8,
+  /** What the shovels threw either side of a way. */
+  berm: { high: 0.2, wide: 0.75, stepM: 0.4 },
+  /** The wind's heaps against what stands on the ground. */
+  drift: { high: 0.32, wide: 0.7, stepM: 0.35 },
+  /** What the plough left along both kerbs. */
+  kerb: { high: 0.34, wide: 1.15, stepM: 0.45 },
+  /** Who walked across it since: corners, one trail a line. */
+  trails: [
+    [
+      [7.4, 30.8],
+      [11.6, 28.3],
+      [14.4, 28.6],
+      [18.3, 21.4],
+      [15.2, 20.6],
+      [9.4, 10.2],
+    ],
+    [
+      [45.6, 30.2],
+      [38.7, 28.4],
+      [33.6, 23.1],
+      [30.2, 18.2],
+    ],
+    [
+      [46.2, 11.4],
+      [40.4, 12.6],
+      [38.9, 17.1],
+      [32.9, 17.3],
+      [28.6, 13.4],
+    ],
+    [
+      [20.6, 11.4],
+      [14.2, 11.9],
+      [12.6, 12.6],
+      [8.2, 12.2],
+      [7.4, 18.4],
+      [8.6, 29.4],
+    ],
+    [
+      [27.4, 30.6],
+      [21.4, 12.2],
+      [20.2, 11.6],
+    ],
+    [
+      [33.4, 11.2],
+      [40.6, 9.8],
+      [44.9, 14.8],
+      [44.6, 24.9],
+    ],
+    [
+      [30.4, 28.6],
+      [33.2, 27.6],
+      [34.4, 21.2],
+    ],
+  ] satisfies readonly (readonly (readonly [number, number])[])[],
 } as const;
 
 /** Where a lamp or a lit front throws a pool on the ground after dark. */

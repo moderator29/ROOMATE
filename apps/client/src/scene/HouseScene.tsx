@@ -248,6 +248,8 @@ export function HouseScene({
   }, [interior, rooms]);
 
   const { settings } = useGraphicsTier();
+  /* A place that brings its own light: its whole world, or the street's sun and sky. */
+  const ownLit = outside === 'own' || interiorSetting(interior.id).streetLit === true;
   /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
   const lit =
     interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light });
@@ -310,7 +312,7 @@ export function HouseScene({
           round it (`Surround`), so above the wall tops is the sky over the
           Row and the haze hides where the ground ends. The founder, 14
           December: a room alone in grey is "another planet". */}
-      {outside === 'own' ? null : (
+      {ownLit ? null : (
         <SunRig
           hours={skyHour}
           centre={centre}
@@ -348,7 +350,7 @@ export function HouseScene({
           solid={solid}
         />
       )}
-      {outside === 'own' ? null : (
+      {ownLit ? null : (
         <ModelBoundary name="interior light" fade={false}>
           <InteriorRender hour={skyHour} focus={aim} />
         </ModelBoundary>

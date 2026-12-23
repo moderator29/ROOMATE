@@ -17,6 +17,8 @@ import {
 } from 'three';
 import { PLAZA_LIGHT_POOLS } from '@roomate/content';
 import { materialForBatch } from '../districtMaterials.ts';
+import { winterAsked } from '../winter/season.ts';
+import { PlazaSnow } from './PlazaSnow.tsx';
 import { FLOOR_Y, plazaFloorPieces, plazaSlabs } from './plazaFloor.ts';
 
 const SLAB = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
@@ -38,7 +40,7 @@ function poolGeometry(): BufferGeometry {
         const turn = (k / AROUND) * Math.PI * 2;
         position.push(
           x + Math.cos(turn) * ring * radius,
-          0.026,
+          0.046,
           z + Math.sin(turn) * ring * radius,
         );
         const s = (FADE[r] ?? 0) * strength;
@@ -61,8 +63,9 @@ function poolGeometry(): BufferGeometry {
 }
 
 export function PlazaFloor({ night }: { readonly night: boolean }): React.JSX.Element {
+  const winter = winterAsked();
   const slabs = useMemo(plazaSlabs, []);
-  const pieces = useMemo(plazaFloorPieces, []);
+  const pieces = useMemo(() => plazaFloorPieces(winter), [winter]);
   const pools = useMemo(poolGeometry, []);
   const laid = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
@@ -89,8 +92,10 @@ export function PlazaFloor({ night }: { readonly night: boolean }): React.JSX.El
   );
   return (
     <>
+      {winter ? <PlazaSnow /> : null}
       <instancedMesh
         ref={laid}
+        visible={!winter}
         args={[SLAB, materialForBatch('paving'), slabs.length]}
         receiveShadow
       />

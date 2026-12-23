@@ -15,13 +15,13 @@ import { snowNoise } from './snowNoise.ts';
 type Spot = readonly [number, number];
 
 /** A point of a cross-section: metres to the left of the way it runs, up off the pavement, and how shaded. */
-interface Rib {
+export interface Rib {
   readonly across: number;
   readonly up: number;
   readonly shade: number;
 }
 
-interface Skin {
+export interface Skin {
   readonly position: number[];
   readonly colour: number[];
   readonly index: number[];
@@ -31,12 +31,13 @@ const clean = new Color(KERB_SNOW.colour);
 const hollow = new Color(KERB_SNOW.hollow);
 const tone = new Color();
 
-/** Lays a cross-section along a line of corners, a rib every `step` metres. */
-function run(
+/** Lays a cross-section along a line of corners, a rib every `step` metres, over ground at `ground`. */
+export function run(
   into: Skin,
   points: readonly Spot[],
   step: number,
-  ribs: (along: number, length: number) => readonly Rib[],
+  ribs: (along: number, length: number, at: Spot) => readonly Rib[],
+  ground: number = FRONTAGE.surfaceY + SNOW_RELIEF.liftM,
 ): void {
   const legs = points.slice(1).map((to, i) => {
     const from = points[i] ?? to;
@@ -65,14 +66,10 @@ function run(
     const long = Math.hypot(bx - ax, bz - az) || 1;
     const leftX = (bz - az) / long;
     const leftZ = -(bx - ax) / long;
-    const section = ribs(s, length);
+    const section = ribs(s, length, [x, z]);
     const first = into.position.length / 3;
     for (const { across, up, shade } of section) {
-      into.position.push(
-        x + leftX * across,
-        FRONTAGE.surfaceY + SNOW_RELIEF.liftM + up,
-        z + leftZ * across,
-      );
+      into.position.push(x + leftX * across, ground + up, z + leftZ * across);
       tone.copy(clean).lerp(hollow, shade);
       into.colour.push(tone.r, tone.g, tone.b);
     }
@@ -157,6 +154,11 @@ export function snowReliefGeometry(): BufferGeometry {
   drift(skin, HOME_LOT.x + doorM, HOME_LOT.x + reachM);
   sweptPath(skin);
   sledge(skin);
+  return skinGeometry(skin);
+}
+
+/** What was laid, as one geometry with its colours. */
+export function skinGeometry(skin: Skin): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(skin.position), 3));
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(skin.colour), 3));

@@ -19,6 +19,11 @@ Lane `d22-crowd-wall` (districts), next after the plaza and the front doors: **f
 - [ ] The light bodies' shader is built before the first one is needed, proved with `pnpm perf:walk`
 - [ ] What bodies take up for the camera (`others` in the lens ask) is not touched without asking session D
 
+The same lane, before the friends' weight and after the front doors: **the flight on his phone.** Pictures of the walk: `docs/screens/t23-flight/` on `t23-lead` 94225f509.
+
+- [ ] The pass on the phone: the desk says "Pass is on your phone" and the phone shows it nowhere. One component and one source with the desk's, with his group's time and the gate. At home after a reload, one notice with the flight, its time and how to get there. Gone once he has landed; a missed one says the desk can move him
+- [ ] The board key after the gate has shut still says "Board, Gate 1, Group 4, 14:33": it says the gate is closed and where to go
+
 Lane `t22-world` (23 December): the homes and the public rooms.
 
 - [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.

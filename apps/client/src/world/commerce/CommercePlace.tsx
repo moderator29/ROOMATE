@@ -30,6 +30,7 @@ import {
   brandById,
   type Brand,
 } from '@roomate/content';
+import { lightHour } from '../winter/light.ts';
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { FoodCounter } from './FoodCounter.tsx';
 import { isNight } from './finish.ts';
@@ -39,11 +40,10 @@ import { PlazaFloor } from './PlazaFloor.tsx';
 import { PlazaKiosk } from './PlazaKiosk.tsx';
 import { PlazaNeighbours } from './PlazaNeighbours.tsx';
 import { PlazaWalls } from './PlazaWalls.tsx';
-import { PlazaWinter } from './PlazaWinter.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
 import type { Front } from './shopFronts.ts';
 import { ShowroomParts } from './ShowroomParts.tsx';
-import { StreetSun } from './StreetSun.tsx';
+import { StreetLook } from './StreetLook.tsx';
 import { Together } from './Together.tsx';
 
 /** The gallery's floor over the plaza's, metres. */
@@ -62,12 +62,16 @@ const PLAZA_BRANDS = PLAZA_FRONTS.map(({ brand }) => brand);
 function Plaza({
   night,
   hour,
+  clock,
 }: {
   readonly night: boolean;
+  /** The hour the light is at, and the hour it is. */
   readonly hour: number;
+  readonly clock: number;
 }): React.JSX.Element {
   return (
     <>
+      <StreetLook clock={clock} />
       <Together when={night}>
         <Podium width={GLASSWHARF_PLAZA.width} night={night} />
         <ShopFronts fronts={PLAZA_FRONTS} brands={PLAZA_BRANDS} night={night} />
@@ -80,8 +84,6 @@ function Plaza({
       <WaterGrid night={night} />
       <PlazaNeighbours night={night} hour={hour} />
       <PlacePeople crowd={GLASSWHARF_CROWD} bands={CROWD_LOD_BANDS[GATE_TIER]} />
-      <StreetSun />
-      <PlazaWinter />
     </>
   );
 }
@@ -149,8 +151,12 @@ export interface CommercePlaceProps {
 }
 
 export function CommercePlace({ place, hour }: CommercePlaceProps): React.JSX.Element | null {
+  /* Out of doors the lamps go by the season's light, as on the Row. */
+  if (place === GLASSWHARF) {
+    const light = lightHour(hour);
+    return <Plaza night={isNight(light)} clock={hour} hour={light} />;
+  }
   const night = isNight(hour);
-  if (place === GLASSWHARF) return <Plaza night={night} hour={hour} />;
   if (place === FORKYARD_PLACE) return <Forkyard night={night} />;
   const showroom =
     place === KEYTURN_PLACE

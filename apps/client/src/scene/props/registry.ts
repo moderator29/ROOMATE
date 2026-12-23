@@ -15,6 +15,7 @@ import * as rooms from './kinds/rooms.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
 import * as fine from './kinds/fine.ts';
+import { coats } from './kinds/coatPegs.ts';
 import * as building from './kinds/building.ts';
 import * as mess from './kinds/mess.ts';
 import * as park from './kinds/park.ts';
@@ -137,7 +138,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   speaker: venue.speaker,
   'dj-booth': venue.djBooth,
   'rope-barrier': venue.ropeBarrier,
-  'coat-stand': fine.coatStand,
+  'coat-stand': coats,
   'menu-board': venue.menuBoard,
   'bin-station': venue.binStation,
   'drinks-machine': venue.drinksMachine,

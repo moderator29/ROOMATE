@@ -8,7 +8,7 @@
 
 import type { Blocking, DirectedLine, DirectedScene, PlanPoint, ShotKey } from './directed.js';
 import type { ReelScript } from './film.js';
-import { CEILING_FIXTURES } from './film1Set.js';
+import { CEILING_FIXTURES, SOFA_CONSOLE } from './film1Set.js';
 
 const THERMOSTAT: PlanPoint = [0.62, 1.55];
 const ROW_SPOT: PlanPoint = [2.35, 2.05];
@@ -167,8 +167,8 @@ export const FILM1_EVENING: DirectedScene = {
   props: [],
   fridge: ['fresh-milk', 'sliced-bread', 'orange-fizz'],
   dressing: [],
-  /* The Boss Lady comes in past the sofa's shoulder, where the plant stands. */
-  struck: [...CEILING_FIXTURES, 'plant-corner'],
+  /* The Boss Lady comes in past the sofa's shoulder, where the console stands. */
+  struck: [...CEILING_FIXTURES, ...SOFA_CONSOLE],
   camera: CAMERA,
   cues: [
     { at: 1.4, sound: 'clink' },

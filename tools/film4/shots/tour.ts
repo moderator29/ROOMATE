@@ -104,7 +104,6 @@ export const TOUR: readonly FilmShot[] = [
     seconds: 4.8,
     from: 269.9,
   },
-  empty('towers', 'architecture', 'view=tower&panel=off&hour=15', 5, crane(16, -3, 60)),
   empty('mall-entrance', 'mall', 'view=entrance&panel=off', 4.4, push(6)),
   empty('mall-atrium', 'mall', 'view=atrium&panel=off', 3.2, crane(5, 2, 25)),
   empty('fashion', 'mall', 'view=fashion&panel=off', 3.8, push(3)),

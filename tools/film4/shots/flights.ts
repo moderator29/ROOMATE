@@ -100,6 +100,28 @@ export const FLIGHTS: readonly ActedShot[] = [
     },
   },
   {
+    /* In a car's place at the lights, and up at the glass. */
+    id: 'towers',
+    stage: 'acted',
+    page: 'index.html',
+    query: STREET(15),
+    seconds: 5,
+    lead: 4,
+    grade: DAY,
+    at: (t) => {
+      const u = ease(t, -1, 6);
+      return {
+        outdoor: true,
+        cam: {
+          pos: [mix(-147, -136, u), mix(2.2, 3.4, u), 26.6],
+          look: [mix(-95, -84, u), mix(11, 20, u), mix(20, 17, u)],
+          fov: 54,
+        },
+        cast: [],
+      };
+    },
+  },
+  {
     id: 'up-row',
     stage: 'acted',
     page: 'index.html',

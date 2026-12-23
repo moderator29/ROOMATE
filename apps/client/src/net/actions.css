@@ -19,6 +19,12 @@
   gap: 10px;
 }
 
+/* The stick is on the right: the keys keep to the other thumb. */
+html[data-stick='right'] .net-actions {
+  right: auto;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+}
+
 /* Under an open side sheet: the sheet is the thing being used now. */
 .net-actions--under {
   z-index: 30;
@@ -30,4 +36,11 @@
 
 .net-action--primary {
   font-size: 16px;
+}
+
+/* Held upright the row of keys takes the whole foot of the screen: the stick stands over it. */
+@media (orientation: portrait) {
+  .net-game [data-testid='joystick'] {
+    bottom: 76px;
+  }
 }

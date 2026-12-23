@@ -28,6 +28,10 @@ import {
   CAMERA_VIEW_ORDER,
   DEFAULT_CAMERA_VIEW,
   PURSE,
+  STICK_FEELS,
+  STICK_LOOKS,
+  STICK_MODES,
+  STICK_SIZES,
   WEAR_SLOTS,
   t,
   equip,
@@ -129,6 +133,13 @@ const settingsSchema = z
     textSize: z.enum(TEXT_SIZES).catch('regular'),
     /** Which bottom corner the thumb stick sits in. */
     stickSide: z.enum(STICK_SIDES).catch('left'),
+    /** How the stick stands: follows the thumb, keeps its corner, or is not drawn. */
+    stickMode: z.enum(STICK_MODES).catch('move'),
+    stickSize: z.enum(STICK_SIZES).catch('medium'),
+    /** How solid it is drawn. */
+    stickLook: z.enum(STICK_LOOKS).catch('clear'),
+    /** How much a push is worth. */
+    stickFeel: z.enum(STICK_FEELS).catch('even'),
     /** The named camera view, over the one ladder in `packages/content`. */
     cameraView: z.enum(CAMERA_VIEW_ORDER_TUPLE).catch(DEFAULT_CAMERA_VIEW),
     highContrast: z.boolean().catch(false),
@@ -164,6 +175,10 @@ const settingsSchema = z
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
+    stickMode: 'move',
+    stickSize: 'medium',
+    stickLook: 'clear',
+    stickFeel: 'even',
     cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
     music: true,
@@ -367,6 +382,10 @@ const DEFAULTS: PersistedProfile = {
     haptics: true,
     textSize: 'regular',
     stickSide: 'left',
+    stickMode: 'move',
+    stickSize: 'medium',
+    stickLook: 'clear',
+    stickFeel: 'even',
     cameraView: DEFAULT_CAMERA_VIEW,
     highContrast: false,
     music: true,

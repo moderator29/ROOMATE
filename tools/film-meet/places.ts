@@ -55,8 +55,8 @@ const ABOARD: readonly StillActor[] = [
 ];
 const FASTER = 4.1;
 
-/** The end of the mole at Gull Point, the harbour behind her. */
-const MOLE = { x: 97.5, y: 0.6, z: -102.6 } as const;
+/** On the mole at Gull Point, between two fishing boats, the town behind her. */
+const MOLE = { x: 91.4, y: 0.17, z: -94 } as const;
 /** A gap on the floor of the Deep End. */
 const FLOOR = { x: -1.5, y: -1.15, z: -0.4 } as const;
 const MORNING = 0.8;
@@ -190,8 +190,8 @@ export const PLACES: readonly FilmShot[] = [
       return {
         light: { fill: 1.6 },
         cam: glide(
-          { pos: [94.7, 2.1, -105.6], look: [99.5, 1.35, -100.4], fov: 44 },
-          { pos: [95.7, 1.65, -104.6], look: [98, 1.4, -102.2], fov: 40 },
+          { pos: [88.9, 1.5, -98.4], look: [92.1, 1.0, -92], fov: 42 },
+          { pos: [89.9, 1.2, -96.6], look: [91.8, 0.98, -93], fov: 36 },
           t,
           0,
           5,
@@ -200,7 +200,7 @@ export const PLACES: readonly FilmShot[] = [
           {
             id: 'bosslady',
             ...MOLE,
-            facing: mix(35, -128, round),
+            facing: mix(35, -152, round),
             clip: 'pose-arms-folded',
             face: t < 3.3 ? 'suspicious' : 'side-eye',
           },

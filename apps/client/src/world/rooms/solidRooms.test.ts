@@ -129,6 +129,19 @@ describe('a public room that stays', () => {
     }
   });
 
+  it('shuts its street door: the leaves fill the opening', () => {
+    for (const room of ROOMS)
+      for (const { from, openings = [] } of room.walls)
+        for (const { at, width } of openings) {
+          const door = room.objects.find(
+            ({ kind, x, z }) => kind === 'door' && Math.hypot(x - from[0] - at, z - from[1]) < 0.4,
+          );
+          if (door === undefined) continue;
+          expect(door.depth, door.id).toBeGreaterThan(width - 0.12);
+          expect(door.depth, door.id).toBeLessThanOrEqual(width);
+        }
+  });
+
   it('has something on the wall he came in by, which he sees when he turns round', () => {
     for (const room of ROOMS.filter(({ id }) => !OPEN_AIR.includes(id))) {
       const hung = [

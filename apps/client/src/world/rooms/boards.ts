@@ -63,6 +63,8 @@ export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number)
       new BoxGeometry(ROD_M, drop, ROD_M).translate(side * width * 0.4, height / 2 + drop / 2, 0),
     );
     const body = new BoxGeometry(width, height, THICK_M);
+    /* The back is a box's last side. */
+    if (onWall) body.setIndex([...(body.index?.array ?? [])].slice(0, 30));
     return [...faces, dark(body, count), ...rods.map((rod) => dark(rod, count))].map((part) =>
       part.rotateY(facing * DEG).translate(x, y, z),
     );

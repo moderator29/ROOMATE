@@ -313,7 +313,7 @@ const LOBBY_PIECES: readonly Piece[] = [
     room: 'lobby-hall',
     x: OVERNIGHT_DOOR_AT,
     z: LOBBY_D - 0.16,
-    size: [0.12, 2.4, 2.1],
+    size: [0.12, 2.55, 2.1],
     rotation: 90,
     interactAt: { x: OVERNIGHT_DOOR_AT, z: LOBBY_D - 1.3, facing: 0 },
   },

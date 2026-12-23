@@ -24,7 +24,7 @@ const D = MARKET_HALL_SIZE.depth;
 export const MARKET_HALL_CEILING = 4.4;
 /** Where the street door sits along the front wall, and its width. */
 const DOOR_AT = W / 2;
-const DOOR_WIDTH = 2.4;
+const DOOR_WIDTH = 2;
 
 /** The door object's id: the street portals hang on it. */
 export const MARKET_HALL_DOOR_ID = 'market-hall-door-street';
@@ -79,7 +79,7 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     x: DOOR_AT,
     z: D - 0.16,
     width: 0.12,
-    depth: DOOR_WIDTH * 0.66,
+    depth: DOOR_WIDTH - 0.05,
     height: 2.4,
     rotation: 90,
     solid: false,

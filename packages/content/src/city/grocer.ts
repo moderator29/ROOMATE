@@ -219,7 +219,7 @@ const FITTINGS: readonly InteriorObjectDef[] = [
    * `building.test.ts` fails the build if it ever loses its interaction
    * point.
    */
-  thing('door-street', 'door', [5.2, DEPTH - 0.16], [0.12, 1.05, 2.1], {
+  thing('door-street', 'door', [5.2, DEPTH - 0.16], [0.12, 1.55, 2.1], {
     rotation: 90,
     solid: false,
     interactAt: { x: 5.2, z: DEPTH - 1.3, facing: 0 },

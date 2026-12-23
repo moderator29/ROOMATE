@@ -44,7 +44,7 @@ What the kit does not draw, the kit does not know. The box is the object in the 
 ## What was measured
 
 - On an upright phone, with him about 18% of the picture's height, a 2.8 m wall behind him is about 36% of it. A lens at 4° down turned bare floor into bare ceiling; 11° was what the lead accepted.
-- With the shared branch as it is now, in rooms with four full walls, the lens stands outside the wall whenever he is within about 5 m of it. The wall is then taken away and what is in it is not: a front window's glass stays in the air. Glass is in one mesh for the whole room, so it cannot leave with one wall. The glass is a 7% tint now and hardly seen, where it was a milky pane across the whole first look. A lens that stays inside never meets it.
+- With the shared branch as it is now, in rooms with four full walls, the lens stands outside the wall whenever he is within about 5 m of it. The wall is then taken away and what is in it is not: a front window's glass stays in the air. Glass is in one mesh for the whole room, so it cannot leave with one wall. The glass is a 3% tint now and hardly seen, where it was a milky pane across the whole first look. A lens that stays inside never meets it.
 - Number 14's gold door digits stay in the air the same way: they are `glow`, and `glow` is not in `fades` (`props/materials.ts`, `paintedMaterialFor`).
 - Market Hall draws 24 by 14 m, The Long Night 16 by 12, The Green Crate 12 by 10: from the middle of the last two, the camera of today is always outside.
 
@@ -57,4 +57,4 @@ What the kit does not draw, the kit does not know. The box is the object in the 
 
 ## At their limit
 
-The Green Crate (296,542 triangles sideways) and Market Hall (292,762) are at 300,000. The next thing there must first take something away.
+Turned round inside the room, upright, some views pass 300,000 triangles: The Mend up to 309,808, The Green Crate 312,632, Market Hall 314,368. From the door they are under it. Open: the next piece of work there takes something away first. The next thing put there must do so too.

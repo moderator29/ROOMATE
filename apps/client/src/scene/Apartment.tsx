@@ -55,6 +55,7 @@ import { WallArt } from './WallArt.tsx';
 import { inHisSight } from './inHisSight.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
+import { ExitPlates } from './ExitPlates.tsx';
 import { SlidingDoors } from './SlidingDoors.tsx';
 import { HomeInterior } from './home/HomeInterior.tsx';
 import { wallRuns, windowHoles, type WallHeights, type WallRun } from './wallRuns.ts';
@@ -974,6 +975,7 @@ const WholeInterior = memo(function WholeInterior({
             focusRef={focusRef}
           />
           <SlidingDoors objects={apartment.objects} focusRef={focusRef} />
+          <ExitPlates objects={apartment.objects} />
         </>
       )}
     </>

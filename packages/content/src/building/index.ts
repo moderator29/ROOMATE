@@ -122,19 +122,6 @@ export const INTERIORS: Readonly<Record<string, InteriorDef>> = {
   [KEYHOLE_PLACE]: KEYHOLE_LETTINGS,
 };
 
-/**
- * Places that are left the way they are reached: by a journey from the map,
- * priced and confirmed, never by a door. An airport stands at the edge of
- * the city; a door from its hall onto Market Row would be a free cab.
- */
-export const LEFT_BY_JOURNEY: readonly string[] = [
-  AIRPORT,
-  /* Glasswharf's streets are Lane 10's, not drawn yet: its places are reached from the map. */
-  GLASSWHARF,
-  KEYTURN_PLACE,
-  SHORT_LEASE_SHOWROOM_PLACE,
-];
-
 export function interiorAt(place: string): InteriorDef | null {
   return INTERIORS[place] ?? null;
 }

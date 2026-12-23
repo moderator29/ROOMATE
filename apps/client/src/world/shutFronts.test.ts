@@ -15,6 +15,7 @@ const FPS = [10, 30, 60] as const;
 
 describe.each([
   ['Number 4', FERN_CLOSE_LOTS.number4],
+  ['Number 9', FERN_CLOSE_LOTS.number9],
   ['Glasshouse', FERN_CLOSE_LOTS.glasshouse],
 ] as const)('%s from the street', (_name, { house }) => {
   it('keeps the whole of him out, all along its front', () => {

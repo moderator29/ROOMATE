@@ -11,7 +11,14 @@ function doorsOf(place: string): readonly (StreetDoorway & { readonly id: string
   return STREET_DOORS.filter(({ from }) => from === place).map(({ id, objectId, side, to }) => {
     const object = INTERIORS[place]?.objects.find((o) => o.id === objectId);
     if (object === undefined) throw new Error(`${id} hangs on nothing`);
-    return { id, side, x: object.x, z: object.z, width: object.width, opens: to !== null };
+    return {
+      id,
+      side,
+      x: object.x,
+      z: object.z,
+      width: Math.max(object.width, object.depth),
+      opens: to !== null,
+    };
   });
 }
 

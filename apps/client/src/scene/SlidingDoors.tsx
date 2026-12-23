@@ -1,28 +1,24 @@
 /**
- * Glass doors that slide apart for whoever walks up and close behind him.
+ * The street doors that slide aside or lift for whoever walks up, and close
+ * behind him.
  *
- * The frame is the prop's (`slidingDoor`); the two leaves are here, because
- * they move. They run on the same clock as every other door that opens by
- * itself (`advance`), written straight to the leaves each frame.
+ * The frame is the prop's, the leaves are here because they move
+ * (`props/kinds/slidingDoors.ts`). They run on the same clock as every other
+ * door that opens by itself (`advance`), written straight to them each frame.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Matrix4, type Group } from 'three';
+import type { Group } from 'three';
 import { AUTO_DOOR, STREET_DOOR, STREET_DOORS, type InteriorObjectDef } from '@roomate/content';
 import { advance, easeSwing, type Swing } from './autoDoors.ts';
 import { bodiesHere } from './bodiesHere.ts';
 import { doorCue } from './doorCue.ts';
-import { slidingLeaf } from './props/kinds/airport.ts';
-import { paintedMaterialFor } from './props/materials.ts';
-import { paintParts, placeParts } from './props/shapes.tsx';
+import { LiveParts } from './props/LiveParts.tsx';
+import { leavesOf } from './props/kinds/slidingDoors.ts';
 
-/** The two run on tracks this far apart, and this much of each still shows when it is wide open, metres. */
-const TRACKS_M = 0.06;
-const SHOWS_M = 0.12;
-
-/** The ones that stay shut whoever walks up. */
-const SHUT = new Set(STREET_DOORS.filter(({ to }) => to === null).map(({ objectId }) => objectId));
+/** The ones that lead somewhere: any other stays shut whoever walks up. */
+const OPENS = new Set(STREET_DOORS.filter(({ to }) => to !== null).map(({ objectId }) => objectId));
 
 export function SlidingDoors({
   objects,
@@ -31,15 +27,21 @@ export function SlidingDoors({
   readonly objects: readonly InteriorObjectDef[];
   readonly focusRef: { readonly current: readonly [number, number, number] };
 }): React.JSX.Element | null {
-  const doors = useMemo(() => objects.filter(({ kind }) => kind === 'sliding-door'), [objects]);
-  const leaves = useRef(new Map<string, Group>());
+  const doors = useMemo(
+    () =>
+      objects
+        .filter(({ kind }) => kind === 'sliding-door')
+        .map((door) => ({ door, leaves: leavesOf(door) })),
+    [objects],
+  );
+  const drawn = useRef(new Map<string, Group>());
   const swings = useRef(new Map<string, Swing>());
 
   useFrame((_, delta) => {
     const [px, , pz] = focusRef.current;
     const others = [...bodiesHere()].filter((body) => !body.resting);
-    for (const door of doors) {
-      if (SHUT.has(door.id)) continue;
+    for (const { door, leaves } of doors) {
+      if (!OPENS.has(door.id)) continue;
       const swing = swings.current.get(door.id) ?? { open: 0, hold: 0, side: 1 };
       swings.current.set(door.id, swing);
       const wasShut = swing.open <= 0;
@@ -48,66 +50,47 @@ export function SlidingDoors({
         (body) => Math.hypot(body.x - door.x, body.z - door.z) < AUTO_DOOR.reach,
       );
       const people = [{ x: px, z: pz }, ...atIt];
-      advance(swing, door.x, door.z, people, Math.min(delta, 0.1), STREET_DOOR);
+      /* A gate across a road is walked up to anywhere along it. */
+      const wide = Math.max(0, door.width / 2 - 1.5);
+      const { reach, openBy } = STREET_DOOR;
+      const near = { reach: reach + wide, openBy: openBy + wide };
+      advance(swing, door.x, door.z, people, Math.min(delta, 0.1), near);
       doorCue(wasShut, swing, door.x, door.z, px, pz);
-      const travel = easeSwing(swing.open) * (door.width / 2 - SHOWS_M);
-      for (const end of [-1, 1]) {
-        const leaf = leaves.current.get(`${door.id}${String(end)}`);
-        if (leaf !== undefined) leaf.position.x = end * (door.width / 4 + travel);
-      }
+      const open = easeSwing(swing.open);
+      leaves.forEach(({ at, slides, lifts, swings: round }, index) => {
+        const leaf = drawn.current.get(`${door.id}#${String(index)}`);
+        if (leaf === undefined) return;
+        leaf.position.x = at[0] + slides * open;
+        leaf.rotation.z = lifts * open;
+        leaf.rotation.y = round * open;
+      });
     }
   });
 
   if (doors.length === 0) return null;
   return (
     <group name="sliding-doors">
-      {doors.map((door) => (
+      {doors.map(({ door, leaves }) => (
         <group
           key={door.id}
           position={[door.x, 0, door.z]}
           rotation={[0, (door.rotation * Math.PI) / 180, 0]}
         >
-          {[-1, 1].map((end) => (
+          {leaves.map(({ at, parts }, index) => (
             <group
-              key={end}
-              position={[(end * door.width) / 4, 0, (end * TRACKS_M) / 2]}
+              key={index}
+              position={at}
               ref={(leaf) => {
-                const id = `${door.id}${String(end)}`;
-                if (leaf === null) leaves.current.delete(id);
-                else leaves.current.set(id, leaf);
+                const id = `${door.id}#${String(index)}`;
+                if (leaf === null) drawn.current.delete(id);
+                else drawn.current.set(id, leaf);
               }}
             >
-              <Leaf width={door.width / 2} height={door.height} />
+              <LiveParts parts={parts} />
             </group>
           ))}
         </group>
       ))}
     </group>
-  );
-}
-
-function Leaf({
-  width,
-  height,
-}: {
-  readonly width: number;
-  readonly height: number;
-}): React.JSX.Element {
-  const meshes = useMemo(
-    () => paintParts(placeParts(slidingLeaf(width, height), new Matrix4())),
-    [width, height],
-  );
-  useEffect(
-    () => () => {
-      for (const { geometry } of meshes) geometry.dispose();
-    },
-    [meshes],
-  );
-  return (
-    <>
-      {meshes.map(({ key, surface, opacity, geometry }) => (
-        <mesh key={key} geometry={geometry} material={paintedMaterialFor(surface, opacity)} />
-      ))}
-    </>
   );
 }

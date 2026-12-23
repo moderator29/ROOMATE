@@ -61,7 +61,7 @@ import {
   type VenueDef,
   venueById,
   SUNBURN_TINT,
-  streetDoorsAt,
+  leadsToTheWalk,
 } from '@roomate/content';
 import {
   buildObstacles,
@@ -730,7 +730,7 @@ export function FlatGame({
         return false;
       }
       /* Out of a front door with no street to it: the long walk home, by Go's own numbers. */
-      if (streetDoorsAt(portal.from).some(({ id }) => id === portal.id)) {
+      if (leadsToTheWalk(portal)) {
         const walk = walkFrom(portal.from);
         if (walk === null) return false;
         useOnFoot.getState().setOff(walk);

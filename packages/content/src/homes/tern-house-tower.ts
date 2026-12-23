@@ -196,10 +196,10 @@ export const TERN_LOBBY: InteriorDef = {
       'sliding-door',
       'lobby',
       [TERN_LOBBY_DOOR.x, LOBBY_D - 0.1],
-      [2.4, 0.2, 2.4],
+      [2.4, 0.2, 2.2],
       0,
       {
-        solid: true,
+        solid: false,
         interactAt: { x: TERN_LOBBY_DOOR.x, z: TERN_LOBBY_DOOR.z, facing: 0 },
       },
     ),

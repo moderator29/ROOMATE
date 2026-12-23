@@ -5,33 +5,15 @@ import {
   AIRPORT,
   HOME_UNIT,
   INTERIORS,
-  LARKHILL_CLOSE,
   PORTALS,
   STREET_DOORS,
+  leadsToTheWalk,
 } from '@roomate/content';
 import { useGameStore } from '../../game/store.ts';
 import { walkFrom, walkLine } from '../../hud/go/onFoot.ts';
 import { goPlaces } from '../../hud/go/goPlaces.ts';
 import { mapMinute } from '../../map/format.ts';
 import { playerPoint } from '../../map/registry.ts';
-
-/** Under the sky already, though it is built like a room. */
-const OPEN_AIR: readonly string[] = [LARKHILL_CLOSE];
-
-/** Whose front door is still to be hung, and what lies behind them. This list may only shrink. */
-const NO_DOOR_YET: readonly string[] = [
-  /* Tern House's lobby, and with it the twelfth floor and 12A. */
-  'f12/12a',
-  'block-a/tern-house',
-  'tern-house/f12',
-  'fern-close/number-9',
-  /* The plaza, and Forkyard over it. */
-  'plaza-block/glasswharf-plaza',
-  'plaza-block/forkyard',
-  'motor-row/keyturn-motors',
-  'motor-row/short-lease-glasswharf',
-  'tower-quay/keyhole-lettings',
-];
 
 /** Whether he can get from a place to the open air by its doors, stairs and lifts. */
 function getsOut(start: string): boolean {
@@ -40,7 +22,7 @@ function getsOut(start: string): boolean {
   for (let at = next.pop(); at !== undefined; at = next.pop()) {
     if (seen.has(at)) continue;
     seen.add(at);
-    if (OPEN_AIR.includes(at) || INTERIORS[at] === undefined) return true;
+    if (INTERIORS[at] === undefined) return true;
     for (const { from, to } of [...PORTALS, ...STREET_DOORS])
       if (from === at && to !== null) next.push(to);
   }
@@ -48,9 +30,8 @@ function getsOut(start: string): boolean {
 }
 
 describe('a way out on his own feet', () => {
-  it('has a door to the open air in every place but the ones still to be done', () => {
-    const shut = Object.keys(INTERIORS).filter((place) => !getsOut(place));
-    expect(shut.map((place) => place.split('/').slice(-2).join('/'))).toEqual(NO_DOOR_YET);
+  it('has a door that leads to the street from every place he can be inside', () => {
+    expect(Object.keys(INTERIORS).filter((place) => !getsOut(place))).toEqual([]);
   });
 
   it('says why at every door that stays shut', () => {
@@ -58,7 +39,7 @@ describe('a way out on his own feet', () => {
       expect(to !== null || (shutLine ?? '') !== '', id).toBe(true);
   });
 
-  it.each(STREET_DOORS.filter(({ to }) => to !== null).map(({ id, from }) => [id, from]))(
+  it.each(STREET_DOORS.filter(leadsToTheWalk).map(({ id, from }) => [id, from]))(
     '%s is the long walk Go offers from there, to the minute, and free',
     (_, place) => {
       const { clock } = useGameStore.getState();

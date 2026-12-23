@@ -226,35 +226,6 @@ export function infoDesk(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** The front doors: two glass leaves in a steel frame, and the air curtain over them. */
-export function slidingDoor(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  return [
-    post([-w / 2, 0, 0], h, 0.05),
-    post([w / 2, 0, 0], h, 0.05),
-    box(C.steel, [0, h + 0.1, 0], [w + 0.2, 0.2, 0.2], { surface: 'gloss' }),
-    box(C.steelDark, [0, h + 0.28, 0.06], [w, 0.12, 0.2]),
-  ];
-}
-
-/** One of its leaves about its own middle: a pane in a steel edge, and a bar to push. */
-export function slidingLeaf(w: number, h: number): Part[] {
-  const [edge, thick] = [0.06, 0.045];
-  const tall = h - 0.03;
-  const upright = (x: number): Part =>
-    box(C.steelDark, [x, tall / 2, 0], [edge, tall, thick], { surface: 'gloss' });
-  const rail = (y: number, high: number): Part =>
-    box(C.steelDark, [0, y, 0], [w - 2 * edge, high, thick], { surface: 'gloss' });
-  return [
-    upright(-w / 2 + edge / 2),
-    upright(w / 2 - edge / 2),
-    rail(0.07, 0.12),
-    rail(tall - edge / 2, edge),
-    box(C.glass, [0, tall / 2, 0], [w - 2 * edge, tall - 0.18, 0.02], { surface: 'glass' }),
-    box(C.signYellow, [0, 1.02, 0], [w - 2 * edge, 0.03, 0.026]),
-  ];
-}
-
 /** A luggage trolley bay: three trolleys nested in a row. */
 export function luggageTrolley(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;

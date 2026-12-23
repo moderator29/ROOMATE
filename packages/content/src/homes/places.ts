@@ -260,16 +260,6 @@ export const HOME_PORTALS: readonly PortalDef[] = [
     seconds: STAIR_SECONDS,
   },
   {
-    id: 'tern-lobby-out',
-    from: TERN_HOUSE_PLACE,
-    objectId: 'tern-door-street',
-    kind: 'door',
-    to: null,
-    label: 'Out to the quay',
-    shutLine: 'The quay is still being paved. Go takes you out.',
-    seconds: 0,
-  },
-  {
     id: 'glasshouse-out',
     from: GLASSHOUSE_PLACE,
     objectId: 'door-front',

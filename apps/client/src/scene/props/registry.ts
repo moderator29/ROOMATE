@@ -12,6 +12,7 @@ import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
 import * as rooms from './kinds/rooms.ts';
+import { slidingDoor } from './kinds/slidingDoors.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
 import * as fine from './kinds/fine.ts';
@@ -249,7 +250,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'departures-board': airport.departuresBoard,
   'checkin-kiosk': airport.checkinKiosk,
   'info-desk': airport.infoDesk,
-  'sliding-door': airport.slidingDoor,
+  'sliding-door': slidingDoor,
   'pass-gate': airport.passGate,
   'tray-table': airport.trayTable,
   'xray-tunnel': airport.xrayTunnel,

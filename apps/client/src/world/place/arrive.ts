@@ -204,6 +204,17 @@ function withRoomRound(interior: InteriorDef, at: Landing): Landing {
   return at;
 }
 
+/** The door's own word on it: a little further in, and turned the way the place goes on. */
+function turnedIn(at: Landing, lands: PortalDef['lands']): Landing {
+  if (lands === undefined) return at;
+  const { turned, further = 0 } = lands;
+  return {
+    x: at.x + Math.sin(at.facing) * further,
+    z: at.z + Math.cos(at.facing) * further,
+    facing: at.facing + (turned * Math.PI) / 180,
+  };
+}
+
 /**
  * Where to stand the raccoon after crossing this portal, in the destination
  * place's own metres, with `facing` in the radians a mover reads.
@@ -219,7 +230,7 @@ export function landingFor(portal: PortalDef, outdoor?: Landing): Landing {
   const landing = arriveThrough(mouthOf(portal), fallback);
   const interior = interiorAt(portal.to);
   if (interior === null) return landing;
-  const put = stepIn(interior, landing, portal.kind);
+  const put = turnedIn(stepIn(interior, landing, portal.kind), portal.lands);
   /* Home from out of doors, the first look is into the house. */
   const from = interiorAt(portal.from);
   const outside = from === null || interiorSetting(from.id).openAir === true;

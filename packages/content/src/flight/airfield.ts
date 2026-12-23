@@ -357,6 +357,8 @@ export const DEPARTURES_SHOW = {
   keepDeparted: 12,
   /** "Final call" this long before the gate closes. */
   finalCallFor: 6,
+  /** "Go to gate" this long before boarding opens there. */
+  goToGateFor: 10,
   /** A delay is known, and shown, only this long before the flight was due. */
   delayKnownWithin: 120,
   /** The board lists departures due within this many minutes, so it never runs into next day's. */

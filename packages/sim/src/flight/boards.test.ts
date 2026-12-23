@@ -38,7 +38,12 @@ describe('a departure row through its day', () => {
   it('walks from on time to departed as the clock runs', () => {
     expect(departureBoardStatus(f, 1000 - FLIGHTS.checkInOpensSimMinutes - 1)).toBe('on-time');
     expect(departureBoardStatus(f, 1000 - FLIGHTS.checkInOpensSimMinutes + 1)).toBe('check-in');
-    expect(departureBoardStatus(f, 1000 - FLIGHTS.checkInClosesSimMinutes + 1)).toBe('go-to-gate');
+    expect(
+      departureBoardStatus(
+        f,
+        1000 - FLIGHTS.boardingOpensSimMinutes - DEPARTURES_SHOW.goToGateFor + 1,
+      ),
+    ).toBe('go-to-gate');
     expect(departureBoardStatus(f, 1000 - FLIGHTS.boardingOpensSimMinutes + 1)).toBe('boarding');
     expect(
       departureBoardStatus(

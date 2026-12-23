@@ -71,7 +71,7 @@ export function departureBoardStatus(
   if (until <= FLIGHTS.gateClosesSimMinutes) return 'gate-closed';
   if (until <= FLIGHTS.gateClosesSimMinutes + DEPARTURES_SHOW.finalCallFor) return 'final-call';
   if (until <= FLIGHTS.boardingOpensSimMinutes) return 'boarding';
-  if (until <= FLIGHTS.checkInClosesSimMinutes) return 'go-to-gate';
+  if (until <= FLIGHTS.boardingOpensSimMinutes + DEPARTURES_SHOW.goToGateFor) return 'go-to-gate';
   const delayKnown =
     flight.delayMinutes > 0 && flight.scheduledAt - now <= DEPARTURES_SHOW.delayKnownWithin;
   if (until <= FLIGHTS.checkInOpensSimMinutes) return delayKnown ? 'delayed' : 'check-in';

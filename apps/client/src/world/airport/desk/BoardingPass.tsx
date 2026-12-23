@@ -12,16 +12,19 @@ import { AIRPORT_FLIGHT_COPY, clockLabel } from '@roomate/content';
 import { groupCalledAt, type Ticket } from '@roomate/sim';
 import { Badge } from '../../../ui/index.ts';
 import { barsFor } from './passBars.ts';
+import { boardsWord } from '../passLine.ts';
 import styles from './boardingPass.module.css';
 
 const COPY = AIRPORT_FLIGHT_COPY;
 
 export interface BoardingPassProps {
   readonly ticket: Ticket;
+  /** The minute it is read at, so a pass for the next day says so. */
+  readonly now: number;
   readonly testId?: string;
 }
 
-export function BoardingPass({ ticket, testId }: BoardingPassProps): React.JSX.Element {
+export function BoardingPass({ ticket, now, testId }: BoardingPassProps): React.JSX.Element {
   const called = clockLabel(groupCalledAt(ticket));
   return (
     <article className={styles.pass} data-testid={testId} aria-label={COPY.pass.title}>
@@ -52,7 +55,7 @@ export function BoardingPass({ ticket, testId }: BoardingPassProps): React.JSX.E
           <dd className={styles.big}>{ticket.group}</dd>
         </div>
         <div className={styles.fact}>
-          <dt>{COPY.boards}</dt>
+          <dt>{boardsWord(ticket, now)}</dt>
           <dd className={styles.big}>{called}</dd>
         </div>
       </dl>

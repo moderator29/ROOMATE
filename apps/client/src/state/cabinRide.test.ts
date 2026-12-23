@@ -20,7 +20,6 @@ function pass(boarded: boolean, seat = '12C', code = 'GULL42'): Ticket {
     gate: '1',
     group: 2,
     departsAt: 900,
-    boardsAt: 865,
     holdBag: false,
     lines: [],
     paidMinor: 0,

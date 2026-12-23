@@ -16,11 +16,13 @@
 
 import { OVERNIGHT_COLOURS as C, OVERNIGHT_FRONT as F, PROPS } from '@roomate/content';
 import {
+  grow,
   rotationOf,
   type BuildingRecord,
   type DistrictLayout,
   type KitInstance,
   type KitPart,
+  type PlantRecord,
 } from '@roomate/world';
 
 /** A point on the front: `u` along the wall, `v` out from it, `y` up. */
@@ -55,6 +57,18 @@ function piece(
 
 function overnight(layout: DistrictLayout): BuildingRecord | undefined {
   return layout.buildings.find((building) => building.landmarkId === 'the-overnight');
+}
+
+/** The clipped ball in each of the hotel's two planters, on the tub's soil. */
+export function overnightShrubs(layout: DistrictLayout): readonly PlantRecord[] {
+  const hotel = overnight(layout);
+  if (hotel === undefined) return [];
+  return [-1, 1].map((side) => {
+    const at = { u: side * F.planterAlong, y: 0, v: hotel.depth / 2 + F.planterOut };
+    const { x, z } = piece('planter', hotel, at, { sx: 1, sy: 1, sz: 1 }, C.stone);
+    const id = `overnight-planter-${side < 0 ? 'west' : 'east'}`;
+    return grow(id, 'round-box', { x, z }, { soil: F.planter / 2 });
+  });
 }
 
 /** The dressed front of the hotel, or nothing in a district without one. */
@@ -119,8 +133,8 @@ export function overnightFrontInstances(layout: DistrictLayout): readonly KitIns
     piece('band', hotel, { u: 0, y: 2.25, v: v(0.12) }, { sx: 3.6, sy: 0.08, sz: 0.06 }, C.brass),
   ];
 
-  /* Stone planters with clipped shrubs either side, and a bench on each. */
-  const planters = [-1, 1].flatMap((side) => [
+  /* A stone planter either side; the planting library grows what is in them (`overnightShrubs`). */
+  const planters = [-1, 1].map((side) =>
     piece(
       'planter',
       hotel,
@@ -128,14 +142,7 @@ export function overnightFrontInstances(layout: DistrictLayout): readonly KitIns
       { sx: F.planter, sy: F.planter / 2, sz: F.planter },
       C.stone,
     ),
-    piece(
-      'crown',
-      hotel,
-      { u: side * F.planterAlong, y: F.planter * 0.85, v: v(F.planterOut) },
-      { sx: F.planter * 0.85, sy: F.planter * 0.8, sz: F.planter * 0.85 },
-      PROPS.leafDeep,
-    ),
-  ]);
+  );
 
   /* The blade at the kerb end: a bronze post, a plum plate, a lit cream heart to it. */
   const bladeU = width / 2 + 0.6;

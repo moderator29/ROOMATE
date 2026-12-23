@@ -22,6 +22,7 @@ import {
   type Bounds,
   type CityTower,
 } from '@roomate/world';
+import { overnightShrubs } from './leisure/overnightFront.ts';
 import { planFrontage, type FrontagePlan } from './frontage/plan.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
 import { furnitureDoors } from './road/doors.ts';
@@ -69,11 +70,12 @@ const squareBoxes = (): readonly Bounds[] =>
 /**
  * Market Row's planting (Lane 28): the layout's street trees and planters
  * grown as library species for Riverside's band, plus the courtyards'
- * hedges and beds. Worked out once, like the layout itself.
+ * hedges and beds, and the clipped balls at the hotel's door. Worked out once, like the layout itself.
  */
-export const marketRowPlanting = once(() =>
-  districtPlanting(MARKET_ROW_LAYOUT, REGION_CLIMATE['riverside'] ?? 'temperate'),
-);
+export const marketRowPlanting = once(() => {
+  const planting = districtPlanting(MARKET_ROW_LAYOUT, REGION_CLIMATE['riverside'] ?? 'temperate');
+  return { ...planting, plants: [...planting.plants, ...overnightShrubs(MARKET_ROW_LAYOUT)] };
+});
 
 /**
  * Downtown's towers, out of the cores of the blocks behind the shops, and

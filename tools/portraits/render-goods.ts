@@ -20,8 +20,8 @@ if (BOOTH === undefined) throw new Error('Set OBJECT_BOOTH to a running client d
 const OUT =
   process.env['GOODS_OUT'] ??
   fileURLToPath(new URL('../../apps/client/public/media/goods/', import.meta.url));
-/** Shown at 48 px, so this is sharp on a phone that draws two to one, and close to it on three. */
-const SIZE = Number(process.env['GOODS_SIZE'] ?? 128);
+/** Shown at 56 px, so this is sharp on a phone that draws three to one. */
+const SIZE = Number(process.env['GOODS_SIZE'] ?? 160);
 /** Pictures before the page is opened afresh: a software card runs out of room. */
 const A_PAGE = 60;
 const CHROMIUM = '/opt/pw-browsers/chromium';
@@ -47,7 +47,9 @@ try {
       console.error(error.message);
     });
     await page.goto(`${BOOTH}/objects.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => (globalThis as unknown as Booth).roomateShopGoods !== undefined);
+    await page.waitForFunction(
+      () => (globalThis as unknown as Booth).roomateShopGoods !== undefined,
+    );
     return page;
   };
   let page = await open();

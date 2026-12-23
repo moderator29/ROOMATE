@@ -35,6 +35,7 @@ import { compareVenues, isOpenAt, orderTotalMinor, keeperLine } from '@roomate/w
 import { nextOnAt, whoIsOn, type SimClock } from '@roomate/sim';
 import { Button, Chip, CoinChip, Sheet, tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
+import { ItemThumb } from '../../thumbs/index.ts';
 import { KeeperFace } from './KeeperFace.tsx';
 import styles from './counter.module.css';
 import { OnDutyList } from '../people/OnDutyList.tsx';
@@ -212,6 +213,11 @@ export function CounterPanel({
                       }}
                       data-testid={`stock-${item.id}`}
                     >
+                      <ItemThumb
+                        kind="prop"
+                        id={item.id}
+                        fallback={<ShoppingBasket size={20} strokeWidth={2.4} />}
+                      />
                       <span className={styles.what}>
                         <span className={styles.itemName}>{item.name}</span>
                         <span className={styles.itemLine}>{item.line}</span>

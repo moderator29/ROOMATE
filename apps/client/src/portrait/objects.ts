@@ -37,8 +37,10 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
+  CATALOGUE,
   GOODS_IDS,
   INTERIORS,
+  PRODUCE_PROPS,
   furnitureModelUrl,
   isGoodsKind,
   swapColour,
@@ -50,6 +52,9 @@ import {
 import { hasPicture } from '../hud/around/pictures.ts';
 import { ktx2LoaderFor } from '../perf/gltfLoaders.ts';
 import '../styles/fonts.css';
+import { buildProp } from '../thumbs/render.ts';
+import { bakedPictureFor } from '../thumbs/shapes.ts';
+import { foodParts } from '../scene/props/food/index.ts';
 import { goodsParts } from '../scene/props/goods/index.ts';
 import { modelInRoom } from '../scene/props/drawnAs.ts';
 import { BUILDERS } from '../scene/props/registry.ts';
@@ -217,10 +222,26 @@ async function shoot(id: string): Promise<string> {
   return taken(subject, look !== undefined);
 }
 
-/** One of the shops' goods, as it is sold, its labels inked in the real type. */
-async function shootGood(id: GoodsId): Promise<string> {
+const isGood = (id: string): id is GoodsId => (GOODS_IDS as readonly string[]).includes(id);
+
+/** Everything the shops sell that has a picture: the goods, the food and the furniture. */
+const SOLD = CATALOGUE.flatMap(({ id }) =>
+  bakedPictureFor(id) === `/media/goods/${id}.webp` ? [id] : [],
+);
+
+/** One of them, as it is sold, its labels inked in the real type. */
+async function shootGood(id: string): Promise<string> {
   await document.fonts.load('800 40px "Mona Sans"');
-  return taken(paintedUp(goodsParts(id)), false);
+  return taken(soldThing(id), false);
+}
+
+function soldThing(id: string): Object3D {
+  if (isGood(id)) return paintedUp(goodsParts(id));
+  const fresh = PRODUCE_PROPS[id];
+  if (fresh !== undefined) return paintedUp(foodParts(fresh.kind, fresh.height));
+  const subject = buildProp(id);
+  if (subject === null) throw new Error(`Nothing is sold by this id: ${id}`);
+  return subject;
 }
 
 function taken(subject: Object3D, ownPaint: boolean): string {
@@ -246,8 +267,8 @@ declare global {
     roomateObjects?: readonly (readonly [id: string, looks: string])[];
     roomateObject?: (id: string) => Promise<string>;
     /** And the shops' goods, by id. */
-    roomateShopGoods?: readonly GoodsId[];
-    roomateShopGood?: (id: GoodsId) => Promise<string>;
+    roomateShopGoods?: readonly string[];
+    roomateShopGood?: (id: string) => Promise<string>;
   }
 }
 
@@ -257,5 +278,5 @@ window.roomateObjects = [...subjects].map(([id, { home, object }]) => {
   return [id, JSON.stringify([drawn, interiorSwap(home.id, home.style)])];
 });
 window.roomateObject = shoot;
-window.roomateShopGoods = GOODS_IDS;
+window.roomateShopGoods = SOLD;
 window.roomateShopGood = shootGood;

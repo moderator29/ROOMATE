@@ -13,6 +13,11 @@ Lane `t22-world` (23 December): the homes and the public rooms.
 - [ ] The ways still under their numbers (`WAYS`, `tools/rooms/measure-ways.ts`), Number 14's stairs, the Mend's queue, 84 dead ends
 - [ ] The five places, Keyhole first
 
+Lane `d21-upright` (23 December): cards and the hands that walk.
+
+- [x] No card opens on a walking thumb or a held key; what is still held walks on when it goes (`apps/client/src/input/walking.ts`)
+- [ ] The same for a gamepad: `heldToWalk('pad', ...)` from its stick, let go when the pad is unplugged, taken up when a card has gone
+
 Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
 
 - [x] Audit of the 354 non-food, non-worn things by category, with route and order

@@ -296,6 +296,31 @@ async function goTo(
   }
 }
 
+const roomOf = ({ x, z }: { readonly x: number; readonly z: number }): string | undefined =>
+  FLAT_3B.rooms.find(
+    (room) =>
+      x > room.x[0] + MOVEMENT.radius &&
+      x < room.x[1] - MOVEMENT.radius &&
+      z > room.z[0] + MOVEMENT.radius &&
+      z < room.z[1] - MOVEMENT.radius,
+  )?.id;
+/** Walked through on the way to anywhere. */
+const BETWEEN = ['hall', 'living', 'kitchen', 'corridor'];
+
+/** The rooms he went into that the leg has no business in, once for each time. */
+function wrongRooms(trace: readonly Frame[], spots: readonly Spot[]): readonly string[] {
+  const right = new Set([...BETWEEN, ...spots.map(([x, z]) => roomOf({ x, z }))]);
+  const wrong: string[] = [];
+  let was: string | undefined;
+  for (const at of trace) {
+    const room = roomOf(at);
+    if (room === undefined) continue;
+    if (room !== was && !right.has(room)) wrong.push(room);
+    was = room;
+  }
+  return wrong;
+}
+
 const turned = (a: Frame, b: Frame): number => Math.abs(wrap(b.yaw - a.yaw)) / DEG;
 const hidden = (at: Frame): boolean =>
   !clearLine({ x: at.x, z: at.z }, { x: at.lx, z: at.lz }, 0.02, WALLS);
@@ -388,7 +413,10 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
       for (const step of wayRound([he.x, he.z], stop)) await goTo(page, thumb, step, say);
     }
     await thumb.lift();
-    report(name, await page.evaluate<Frame[]>('window.__steady.trace'), out, say);
+    const trace = await page.evaluate<Frame[]>('window.__steady.trace');
+    const wrong = wrongRooms(trace, [start, ...stops]);
+    say(`  wrong rooms: ${wrong.length === 0 ? 'none' : wrong.join(', ')}`);
+    report(name, trace, out, say);
   } finally {
     await browser.close();
   }

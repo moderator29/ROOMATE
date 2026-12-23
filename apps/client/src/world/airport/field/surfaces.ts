@@ -33,15 +33,60 @@ const LOOK: Readonly<Record<SurfaceSet, { colour: string; roughness: number; nor
   terrazzo: { colour: '#e6e3dc', roughness: 0.55, normal: 0.25 },
 };
 
+const MAPS = ['color', 'normal', 'rough'] as const;
+type MapKind = (typeof MAPS)[number];
+
+interface SurfaceFile {
+  readonly texture: Texture;
+  /** Settled once it is in, or will not come. */
+  readonly here: Promise<void>;
+}
+
 const loader = new TextureLoader();
+/** The pictures themselves, once a session, whatever tile sizes they are laid at. */
+const files = new Map<string, SurfaceFile>();
 const textures = new Map<string, Texture>();
 const materials = new Map<string, MeshStandardMaterial>();
 
-function map(set: SurfaceSet, which: 'color' | 'normal' | 'rough', tile: number): Texture {
+function file(set: SurfaceSet, which: MapKind): SurfaceFile {
+  const url = `${BASE}/${set}/${which}.webp`;
+  const known = files.get(url);
+  if (known !== undefined) return known;
+  let settle = (): void => undefined;
+  const here = new Promise<void>((resolve) => {
+    settle = resolve;
+  });
+  const failed = (): void => {
+    files.delete(url);
+    settle();
+  };
+  const made = { texture: loader.load(url, settle, undefined, failed), here };
+  files.set(url, made);
+  return made;
+}
+
+/** What the airfield is laid with. */
+const FIELD_SETS: readonly SurfaceSet[] = ['grass', 'concrete', 'asphalt'];
+let fieldHere: Promise<unknown> | null = null;
+
+/** Settled once every picture the airfield is laid with is in: before that its ground would be black. */
+export function fieldSurfaces(): Promise<unknown> {
+  fieldHere ??= Promise.all(
+    FIELD_SETS.flatMap((set) => MAPS.map((which) => file(set, which).here)),
+  );
+  return fieldHere;
+}
+
+function map(set: SurfaceSet, which: MapKind, tile: number): Texture {
   const key = `${set}:${which}:${tile}`;
   const found = textures.get(key);
   if (found !== undefined) return found;
-  const texture = loader.load(`${BASE}/${set}/${which}.webp`);
+  const { texture: picture, here } = file(set, which);
+  /* One picture, sent to the card once, laid at as many sizes as are asked for. */
+  const texture = picture.clone();
+  void here.then(() => {
+    if (picture.image !== null) texture.needsUpdate = true;
+  });
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   texture.repeat.set(1 / tile, 1 / tile);

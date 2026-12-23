@@ -43,9 +43,14 @@ export interface FirstUse {
   readonly end: () => void;
 }
 
+/** What each card has drawn with already, in this place or another: its shaders are kept (`keepShaders.ts`). */
+const drawnWith = new WeakMap<WebGLRenderer, Set<string>>();
+
 export function firstUse(gl: WebGLRenderer, camera: Camera): FirstUse {
   const whole = gl.renderBufferDirect.bind(gl);
-  const known = new Set<string>();
+  const known = drawnWith.get(gl) ?? new Set<string>();
+  drawnWith.set(gl, known);
+  const before = known.size;
   let size = FIRST_BATCH;
   let room = 0;
   let leftOut = true;
@@ -76,7 +81,7 @@ export function firstUse(gl: WebGLRenderer, camera: Camera): FirstUse {
       else if (ms > SLOW_MS) size = Math.max(1, Math.floor(size / 2));
     },
     complete: () => !leftOut,
-    used: () => known.size,
+    used: () => known.size - before,
     end: () => {
       gl.renderBufferDirect = whole;
     },

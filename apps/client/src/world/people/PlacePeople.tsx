@@ -11,7 +11,7 @@
  * passing crowd (`PlaceBustle.tsx`), drawn instanced round all of these.
  */
 
-import { useMemo, useRef } from 'react';
+import { useContext, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import {
@@ -23,6 +23,9 @@ import {
   type StanderDef,
 } from '@roomate/content';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
+import { AfterDoor, CameLate } from '../../perf/AfterDoor.tsx';
+import { usePlace } from '../place/placeStore.ts';
+import { arrivalOrder } from './arrivalOrder.ts';
 import { placeVisitors, type Placement } from './crowdPlan.ts';
 import { seatedFrame } from './visitorSeat.ts';
 import { useProfile } from '../../state/profile.ts';
@@ -34,6 +37,22 @@ import { PlaceBustle } from './PlaceBustle.tsx';
 /** How quickly a walker turns onto a new heading, per second. */
 const TURN_RATE = 7;
 const DEG = Math.PI / 180;
+/** Seconds between two walkers' places in their rounds. */
+const WALKER_APART_S = 9;
+
+/**
+ * His raccoon. Who was there when the door opened belongs to the place, and if
+ * his model is slow he waits until nobody looks; who comes after it fades in.
+ */
+function Raccoon(
+  person: Pick<
+    React.ComponentProps<typeof CharacterRig>,
+    'characterId' | 'motion' | 'build' | 'worn'
+  >,
+): React.JSX.Element {
+  const late = useContext(CameLate);
+  return <CharacterRig {...(late ? { late } : { unseen: true })} {...person} />;
+}
 
 /** Somebody standing at their post, or in their place in a queue. */
 export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element {
@@ -51,8 +70,7 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
     [def],
   );
   return (
-    <CharacterRig
-      unseen
+    <Raccoon
       characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
@@ -95,8 +113,7 @@ function Visitor({
     };
   }, [place, objects]);
   return (
-    <CharacterRig
-      unseen
+    <Raccoon
       characterId={strangerFor(place.visitor.model, player)}
       motion={motion}
       build={place.visitor.build}
@@ -136,14 +153,7 @@ function Queuer({
   });
   const who = def.people[index];
   if (who === undefined) return null;
-  return (
-    <CharacterRig
-      unseen
-      characterId={strangerFor(who.model, player)}
-      motion={motion}
-      build={who.build}
-    />
-  );
+  return <Raccoon characterId={strangerFor(who.model, player)} motion={motion} build={who.build} />;
 }
 
 /** Where the player is, and where an escort is taking them. Null: nobody is being led. */
@@ -211,8 +221,7 @@ function Walker({
   });
 
   return (
-    <CharacterRig
-      unseen
+    <Raccoon
       characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
@@ -221,9 +230,22 @@ function Walker({
   );
 }
 
+/** One of them: where they are when the place opens, and how they are drawn. */
+interface Someone {
+  /** Unlike anybody else's here, staff and visitors alike. */
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly drawn: React.JSX.Element;
+}
+
 /**
  * Everyone in a place. Walkers start a different way round their loops, so
  * a player walking in never finds them all stood still at once.
+ *
+ * The door waits for the few beside him and for nobody else
+ * (`arrivalOrder.ts`): forty raccoons were two thirds of the wait for the
+ * airport. The others come in after, the nearest first.
  */
 export function PlacePeople({
   crowd,
@@ -235,21 +257,50 @@ export function PlacePeople({
   /* Drawn with the passing crowd, all of them, where the place asks for it. */
   const apart = crowd.together !== true;
   const placed = useMemo(() => (apart ? placeVisitors(crowd) : []), [crowd, apart]);
+  /* Where he came in, once: walking about must not call anybody forward. */
+  const [landing] = useState(() => usePlace.getState().landing);
+  const everyone: readonly Someone[] = [
+    ...(apart ? crowd.posted : []).map((def) => ({
+      x: def.x,
+      z: def.z,
+      id: `post ${def.id}`,
+      drawn: <Posted def={def} />,
+    })),
+    ...placed.map((place) => ({
+      ...(place.kind === 'seat' ? place.anchor : place),
+      id: `visitor ${place.visitor.id}`,
+      drawn: <Visitor place={place} objects={crowd.interior.objects} />,
+    })),
+    ...(crowd.queues ?? []).flatMap((queue) =>
+      queue.people.map((who, i) => ({
+        ...queuePose(queue, i, 0),
+        id: `queue ${who.id}`,
+        drawn: <Queuer def={queue} index={i} />,
+      })),
+    ),
+    ...crowd.walkers.map((def, i) => ({
+      ...roundsPose(roundsPlan(def), def.pace, i * WALKER_APART_S),
+      id: `round ${def.id}`,
+      drawn: <Walker def={def} offset={i * WALKER_APART_S} crowd={crowd} lead={lead} />,
+    })),
+  ];
+  const turns = useMemo(
+    () => arrivalOrder(everyone, landing),
+    // Who is in the place decides it; `everyone` is made anew each time he is drawn.
+    [crowd, placed, landing],
+  );
   return (
     <>
-      {(apart ? crowd.posted : []).map((def) => (
-        <Posted key={def.id} def={def} />
+      {everyone.map(({ id, drawn }) => (
+        <AfterDoor key={id} turn={turns.get(id) ?? null}>
+          {drawn}
+        </AfterDoor>
       ))}
-      {placed.map((place) => (
-        <Visitor key={place.visitor.id} place={place} objects={crowd.interior.objects} />
-      ))}
-      {(crowd.queues ?? []).flatMap((queue) =>
-        queue.people.map((who, i) => <Queuer key={who.id} def={queue} index={i} />),
+      {crowd.bustle === undefined ? null : (
+        <AfterDoor turn={0}>
+          <PlaceBustle crowd={crowd} />
+        </AfterDoor>
       )}
-      {crowd.walkers.map((def, i) => (
-        <Walker key={def.id} def={def} offset={i * 9} crowd={crowd} lead={lead} />
-      ))}
-      {crowd.bustle === undefined ? null : <PlaceBustle crowd={crowd} />}
     </>
   );
 }

@@ -34,7 +34,7 @@
  * somebody wearing it comes near.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -68,7 +68,9 @@ import { useGround } from '../../scene/walk/ground.ts';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { farSolid, leaveOut, lensIn } from './farCopy.ts';
 import { localFrustum } from './localFrustum.ts';
-import { FRAME, bakeFar, packed, type RideFit } from './crowdBake.ts';
+import { FRAME, bakeFar, packed, poseInTurn, type RideFit } from './crowdBake.ts';
+import { CameLate } from '../../perf/AfterDoor.tsx';
+import { inTurn } from '../../perf/inTurn.ts';
 import type { RideLink } from './rideLink.ts';
 import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
@@ -142,16 +144,25 @@ function useDoorHeld(): { current: (() => void) | null } {
 export function Crowd(props: CrowdProps): React.JSX.Element | null {
   // The player's own model is fetched first; see `perf/playerFirst.ts`.
   const go = usePlayerFirst();
+  const late = useContext(CameLate);
   const settled = useDoorHeld();
   if (!go) return null;
   return (
-    <ModelBoundary name="crowd" fade="once open">
+    <ModelBoundary name="crowd" fade="once open" late={late}>
       <CrowdDrawn {...props} settled={settled} />
     </ModelBoundary>
   );
 }
 
 const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);
+
+let posing: Promise<void> | null = null;
+
+/** The crowd's poses, worked out a model at a time between frames, once a session. */
+function posed(gltfs: readonly GLTF[]): Promise<void> {
+  posing ??= inTurn(poseInTurn(gltfs, CROWD_MODEL_IDS));
+  return posing;
+}
 
 interface Viewer {
   readonly x: number;
@@ -339,6 +350,8 @@ function CrowdDrawn({
   readonly settled: { readonly current: (() => void) | null };
 }): React.JSX.Element {
   const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
+  /* He is playing already: nobody in the crowd may cost him a frame. */
+  if (useContext(CameLate)) use(posed(gltfs));
   const thinned = lite !== undefined;
   const liteFrom = lite?.fromMetres ?? Infinity;
   const drawnTo = lite?.untilMetres ?? Infinity;

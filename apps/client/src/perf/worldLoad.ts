@@ -208,6 +208,11 @@ export function whenWarm(take: () => void): () => void {
   };
 }
 
+/** Whether a canvas is getting its world ready behind the door right now. Never true where there is no door. */
+export function gettingReady(): boolean {
+  return warming;
+}
+
 export function setWarming(on: boolean): void {
   warming = on;
   if (on) return;

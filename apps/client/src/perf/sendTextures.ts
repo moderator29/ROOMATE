@@ -36,12 +36,12 @@ function roomToSend(current: number, bytes: number): boolean {
   return sent === 0 || sent + bytes <= FRAME_BYTES;
 }
 
-/** Every texture the materials under `root` hold themselves: not one only their shader code knows. Hidden parts are left out. */
-export function texturesUnder(root: Object3D): Texture[] {
+/** Every texture the materials of these hold themselves: not one only their shader code knows. */
+export function texturesOf(things: readonly Object3D[]): Texture[] {
   const found = new Set<Texture>();
-  const look = (object: Object3D): void => {
-    const worn = (object as Mesh).material as Material | Material[] | undefined;
-    if (worn === undefined) return;
+  for (const thing of things) {
+    const worn = (thing as Mesh).material as Material | Material[] | undefined;
+    if (worn === undefined) continue;
     for (const material of Array.isArray(worn) ? worn : [worn]) {
       for (const value of Object.values(material) as unknown[]) {
         if (!(value instanceof Texture)) continue;
@@ -49,11 +49,16 @@ export function texturesUnder(root: Object3D): Texture[] {
         if (!texture.isRenderTargetTexture) found.add(texture);
       }
     }
-  };
-  /* The root itself may be the thing being kept hidden until this is done. */
-  look(root);
-  for (const child of root.children) child.traverseVisible(look);
+  }
   return [...found];
+}
+
+/** The same for everything under `root`. Hidden parts are left out. */
+export function texturesUnder(root: Object3D): Texture[] {
+  /* The root itself may be the thing being kept hidden until this is done. */
+  const things = [root];
+  for (const child of root.children) child.traverseVisible((object) => things.push(object));
+  return texturesOf(things);
 }
 
 /**

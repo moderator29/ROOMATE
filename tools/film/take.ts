@@ -164,6 +164,8 @@ async function film(
       `  ${shot.id}: load ${load.toFixed(0)} s, first frame ${lead.toFixed(0)} s after, ${mean.toFixed(2)} s a frame, ${((Date.now() - from) / 1000).toFixed(0)} s in all with the waiting`,
     );
   }
+  /* Packing the frames draws nothing: the machine goes back first, or a long take could outlast its turn. */
+  await turns.give();
   encode(frames, out);
   const seen = looksOf(out);
   for (const jump of jumps(seen)) console.log(`  ${shot.id} LOOK: ${jump}`);

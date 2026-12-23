@@ -716,8 +716,8 @@ const AFTERS: FilmShot = {
       /* All of them on the sofas, and the one who had to squeeze in. */
       {
         t: 0,
-        from: lens([2.5, 1.3, 0.95], [5.0, 0.62, 4.1], 46),
-        to: lens([2.75, 1.25, 1.2], [5.0, 0.62, 4.1], 44),
+        from: lens([2.7, 1.12, 1.25], [5.0, 0.52, 4.1], 42),
+        to: lens([2.9, 1.08, 1.45], [5.0, 0.52, 4.1], 40),
       },
       /* Who has the armchair. */
       {

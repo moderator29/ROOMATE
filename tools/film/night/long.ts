@@ -193,13 +193,18 @@ const WHO: FilmShot = {
           clip: 'seated-phone',
           face: 'deadpan',
         }),
-        actor('freeloader', 8.95, 1.45, 25, { clip: 'eat-sandwich', face: 'happy' }),
+        actor('freeloader', 8.95, 1.45, 25, {
+          face: 'cheeky',
+          armful: { ahead: 0.32, up: 0.6, apart: 0.3 },
+        }),
         actor('gymbro', FAR_OFF, 3.5, 100, { clip: 'pose-flex', face: 'cheeky' }),
         OWL,
       ],
       food: [
         OWL_SHOES,
         HIS_PHONE,
+        /* He came with nothing. */
+        { id: 'biscuit-tin', held: 'freeloader' },
         { id: 'the-bag', good: 'duffel-bag', x: 1.75, y: 0.012, z: 2.75, turn: 80 },
       ],
       light: { fill: 8, face: { color: WARM, strength: 0.9 } },
@@ -208,6 +213,7 @@ const WHO: FilmShot = {
     beats: [
       { t: 2.6, cast: { boss: { clip: 'argue-point', face: 'cheeky' } } },
       { t: cutAt(1) + 2.2, cast: { billpayer: { face: 'eye-roll' } } },
+      { t: cutAt(2) + 1.6, cast: { freeloader: { face: 'giggle', look: [8.0, 1.0, 3.5] } } },
       {
         t: cutAt(3) - 0.02,
         cast: { boss: { x: FAR_OFF }, gymbro: { x: 1.25 } },
@@ -258,7 +264,7 @@ const PLAN_LONG: FilmShot = {
   page: 'stills.html',
   query: `${FLAT}&hour=17.1`,
   ...staged({
-    seconds: P.leave + 1.25,
+    seconds: P.leave + 0.35,
     stage: {
       cast: [
         actor('boss', 2.3, 2.3, 85, { clip: 'talk', face: 'cheeky' }),
@@ -292,19 +298,9 @@ const PLAN_LONG: FilmShot = {
     beats: [
       { t: P.lie - 0.1, cast: { boss: { clip: 'listen' }, gymbro: { clip: 'shrug' } } },
       { t: P.paying - 0.1, cast: { freeloader: { clip: 'hide-behind-back', face: 'cheeky' } } },
-      { t: P.me - 0.1, cast: { billpayer: { clip: 'facepalm' } } },
+      { t: P.me - 0.1, cast: { billpayer: { clip: 'eye-roll' } } },
       { t: P.wake - 0.1, cast: { nightowl: { face: 'wink' } } },
       { t: P.wake + lasts('F2-19') + 0.05, cast: { nightowl: { face: 'asleep' } } },
-      {
-        t: P.leave + 0.1,
-        over: 1.2,
-        cast: {
-          boss: { clip: null, speed: 0.75, facing: 275, x: 1.35, z: 2.4, face: 'cheeky' },
-          billpayer: { clip: null, speed: 0.75, facing: 300, x: 0.85, z: 2.0, face: 'deadpan' },
-          gymbro: { clip: null, speed: 0.75, facing: 200, x: 0.9, z: 3.2 },
-          freeloader: { clip: null, speed: 0.75, facing: 268, x: 0.6, z: 2.75 },
-        },
-      },
     ],
     cuts: [
       {
@@ -316,7 +312,6 @@ const PLAN_LONG: FilmShot = {
       { t: P.paying - 0.15, from: lens([3.1, 1.06, 2.95], [1.3, 0.88, 3.15], 34) },
       { t: P.me - 0.25, from: lens([2.8, 1.1, 1.62], [1.75, 0.94, 1.6], 46) },
       { t: P.owl - 0.3, from: OWL_LENS, to: OWL_CLOSER },
-      { t: P.leave, from: lens([4.75, 0.98, 1.72], [1.1, 0.72, 2.65], 42) },
     ],
   }),
 };
@@ -500,7 +495,7 @@ const TICKETS: FilmShot = {
       student: [-34, -9.5, 0, T.end],
       nurse: [-19, -11, 0, T.end],
       banker: [-31, -12.5, 0, T.end],
-      freeloader: [STAFF_GATE.x - 0.15, STAFF_GATE.z + 1.75, T.gate, T.gate + 1.6],
+      freeloader: [STAFF_GATE.x - 0.15, STAFF_GATE.z + 2.6, T.gate, T.gate + 1.6],
     },
     said: [
       { id: 'F2-11', t: T.five },
@@ -515,21 +510,21 @@ const TICKETS: FilmShot = {
         cast: {
           freeloader: {
             x: STAFF_GATE.x - 0.1,
-            z: STAFF_GATE.z + 3.3,
+            z: STAFF_GATE.z + 4.6,
             facing: 180,
             clip: null,
             face: 'cheeky',
           },
           boss: {
             x: STAFF_GATE.x - 1.25,
-            z: STAFF_GATE.z + 3.2,
+            z: STAFF_GATE.z + 4.4,
             facing: 165,
             clip: 'argue-point',
             face: 'gasp',
           },
           billpayer: {
             x: STAFF_GATE.x + 1.0,
-            z: STAFF_GATE.z + 3.7,
+            z: STAFF_GATE.z + 4.7,
             facing: 190,
             clip: 'facepalm',
           },
@@ -540,22 +535,22 @@ const TICKETS: FilmShot = {
     cuts: [
       {
         t: 0,
-        from: lens([-31.6, 1.2, -2.5], [-29.9, 0.88, -4.95], 40),
-        to: lens([-31.4, 1.18, -2.8], [-29.8, 0.9, -4.95], 38),
+        from: lens([-29.4, 1.2, -1.9], [-29.35, 0.88, -4.95], 40),
+        to: lens([-29.45, 1.18, -2.2], [-29.4, 0.9, -4.95], 38),
       },
       { t: T.four - 0.2, from: lens([-30.0, 1.1, -2.6], [-28.7, 0.92, -4.35], 34) },
       {
         t: T.gate,
-        /* In the gateway itself: from further off he is behind its glass. */
+        /* On his side of the gate: through its glass he looked like a ghost. */
         from: lens(
-          [STAFF_GATE.x - 0.3, 1.12, STAFF_GATE.z - 0.5],
-          [STAFF_GATE.x - 0.2, 0.9, STAFF_GATE.z + 3],
-          46,
+          [STAFF_GATE.x - 0.5, 1.12, STAFF_GATE.z + 0.75],
+          [STAFF_GATE.x - 0.25, 0.9, STAFF_GATE.z + 3.6],
+          52,
         ),
         to: lens(
-          [STAFF_GATE.x - 0.35, 1.12, STAFF_GATE.z - 0.7],
-          [STAFF_GATE.x - 0.35, 0.92, STAFF_GATE.z + 3],
-          44,
+          [STAFF_GATE.x - 0.5, 1.12, STAFF_GATE.z + 0.7],
+          [STAFF_GATE.x - 0.4, 0.92, STAFF_GATE.z + 3.6],
+          50,
         ),
       },
     ],
@@ -671,8 +666,10 @@ const BAR: FilmShot = {
 
 /* ---------------------------------------------------------- his own hours */
 
+/** He stands behind the door this long, and says so, before it opens. */
+const HEARD = lasts('N-35') + 0.95;
 const D = (() => {
-  const slept = 1.8;
+  const slept = HEARD + 0.5;
   const resting = slept + lasts('N-25') + 0.45;
   const hours = resting + lasts('N-26') + 0.4;
   const again = hours + lasts('F2-09') + 0.45;
@@ -684,7 +681,7 @@ const DOOR_STAGE = staged({
   seconds: D.end,
   stage: {
     cast: [
-      actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
+      actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'neutral' }),
       actor('boss', FAR_OFF, DOOR.z - 0.26, 92, { face: 'cheeky' }),
       actor('billpayer', FAR_OFF, DOOR.z + 0.58, 90, { face: 'sleepy', look: OWL_AT_DOOR }),
       actor('gymbro', FAR_OFF, DOOR.z - 0.7, 92, { face: 'yawn', look: OWL_AT_DOOR }),
@@ -700,6 +697,7 @@ const DOOR_STAGE = staged({
     },
   },
   said: [
+    { id: 'N-35', t: 0.35, over: true },
     { id: 'N-25', t: D.slept },
     { id: 'N-26', t: D.resting },
     { id: 'F2-09', t: D.hours },
@@ -707,8 +705,9 @@ const DOOR_STAGE = staged({
   ],
   beats: [
     {
-      t: 0.6,
+      t: HEARD - 0.7,
       cast: {
+        nightowl: { face: 'happy' },
         boss: { x: DOOR.x - 1.4 },
         billpayer: { x: DOOR.x - 1.05 },
         gymbro: { x: DOOR.x - 1.05 },
@@ -726,12 +725,12 @@ const DOOR_STAGE = staged({
       from: lens([0.6, 1.36, 3.0], [1.95, 0.98, 2.8], 38),
       to: lens([0.72, 1.34, 2.98], [1.95, 1.0, 2.8], 36),
     },
-    { t: 1.3, from: FOUR },
+    { t: HEARD, from: FOUR },
     { t: D.resting - 0.2, from: ONTO_OWL },
     { t: D.again - 0.2, from: FOUR, to: lens([0.66, 0.92, 2.7], [0.1, 0.93, 2.7], 46) },
   ],
 });
-const onOwl = (t: number): boolean => t < 1.3 || (t >= D.resting - 0.2 && t < D.again - 0.2);
+const onOwl = (t: number): boolean => t < HEARD || (t >= D.resting - 0.2 && t < D.again - 0.2);
 const HIS_HOURS_LONG: FilmShot = {
   id: 'his-hours-long',
   stage: 'acted',
@@ -804,22 +803,24 @@ const LET_IN: FilmShot = {
     seconds: lasts('N-36') + 1.3,
     stage: {
       cast: [
-        actor('freeloader', 1.75, 6.9, 285, { face: 'happy' }),
+        actor('freeloader', 1.6, 6.85, 335, { face: 'happy' }),
         actor('gymbro', FAR_OFF, 7.6, 90, { face: 'deadpan' }),
       ],
+      /* The snow he stands in: past the sill the set has no ground. */
+      banks: [{ x: -2.6, y: -0.05, z: 7.6, width: 6, depth: 9, height: 0.1, slope: 0.3, seed: 4 }],
       light: { fill: 10, face: { from: [2.4, 1.9, 8.6], color: WARM, strength: 1 } },
     },
     said: [{ id: 'N-36', t: 0.75 }],
     beats: [
-      { t: 0.25, cast: { gymbro: { x: -0.7 } } },
+      { t: 0.25, cast: { gymbro: { x: -0.45 } } },
       { t: 0.7, cast: { freeloader: { clip: 'cheer' } } },
       { t: 0.75 + lasts('N-36'), cast: { gymbro: { clip: 'eye-roll' } } },
     ],
     cuts: [
       {
         t: 0,
-        from: lens([3.3, 1.2, 8.35], [0.9, 0.92, 7.2], 46),
-        to: lens([3.05, 1.18, 8.2], [0.85, 0.92, 7.2], 44),
+        from: lens([3.2, 1.2, 8.5], [0.75, 0.92, 7.35], 42),
+        to: lens([3.0, 1.18, 8.4], [0.7, 0.92, 7.35], 41),
       },
     ],
   }),
@@ -849,7 +850,7 @@ const QUIET: FilmShot = {
         actor('billpayer', STEP.x + 1.25, STEP.z - 0.85, 335, { y: PAVE, face: 'neutral' }),
         actor('gymbro', STEP.x - 1.2, STEP.z - 0.8, 25, { y: PAVE, face: 'neutral' }),
       ],
-      light: { fill: 16, face: { from: [STEP.x, 2.2, 20.6], color: WARM, strength: 0.7 } },
+      light: { fill: 8, face: { from: [STEP.x, 2.2, 20.6], color: WARM, strength: 0.35 } },
     },
     said: [
       { id: 'N-32', t: Q.loved },
@@ -886,30 +887,6 @@ const QUIET: FilmShot = {
         t: Q.ticket + lasts('N-34') + 0.35,
         from: lens([STEP.x + 0.1, 1.0, 21.2], [STEP.x, 0.76, 17.8], 38),
         to: lens([STEP.x + 0.1, 1.05, 21.7], [STEP.x, 0.8, 17.8], 38),
-      },
-    ],
-  }),
-};
-
-/** Up at the window, awake: he heard them. */
-const WINDOW: FilmShot = {
-  id: 'window',
-  stage: 'acted',
-  page: 'stills.html',
-  query: `${FLAT}&hour=23.2`,
-  ...staged({
-    seconds: lasts('N-35') + 1.3,
-    stage: {
-      cast: [actor('nightowl', 5.45, 0.8, 200, { face: 'neutral' })],
-      light: { face: { from: [4.3, 1.9, 2.6], color: WARM, strength: 1.2 } },
-    },
-    said: [{ id: 'N-35', t: 0.7, over: true }],
-    beats: [{ t: 1.5, over: 0.9, cast: { nightowl: { facing: 335, face: 'happy' } } }],
-    cuts: [
-      {
-        t: 0,
-        from: lens([4.75, 1.2, 2.75], [5.45, 0.98, 0.7], 38),
-        to: lens([4.85, 1.18, 2.4], [5.45, 1.0, 0.7], 36),
       },
     ],
   }),
@@ -1039,12 +1016,9 @@ const PLACES: readonly FilmShot[] = [
   place(
     'airport-night',
     'airport.html',
-    'view=aerial&panel=off&people=1&hour=22',
-    lasts('N-31') + 0.5,
-    keys(
-      { t: 0, pos: [96, 46, 118], look: [24, 4, 6], fov: 46 },
-      { t: 5, pos: [70, 26, 92], look: [26, 5, 8], fov: 46 },
-    ),
+    'view=hall&panel=off&people=1&hour=22',
+    lasts('N-31') + 0.4,
+    push(5, 0.3, -6),
     'N-31',
   ),
   /* A crossroads of the Row at night: bicycles, scooters, a taxi, the tram stop. */
@@ -1088,7 +1062,6 @@ export const SHOTS: readonly FilmShot[] = [
   RINK,
   LET_IN,
   QUIET,
-  WINDOW,
   ROW_LONG,
   ...PLACES,
 ];

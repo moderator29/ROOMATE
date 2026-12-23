@@ -61,11 +61,8 @@ const CUTS: readonly Cut[] = [
   {
     shot: 'plan-long',
     titles: [{ t: 0.3, until: 2.8, kind: 'place', text: '17:05', under: 'Number 14' }],
-    sounds: [
-      bed('tone-room', -14),
-      ...steps('step-tile-walk', endOf('plan-long') - 1.5, endOf('plan-long') - 0.4, 0.3, -14),
-      at(endOf('plan-long') - 0.4, 'latch', -4),
-    ],
+    /* They are gone by the sound of the door; he sleeps on. */
+    sounds: [bed('tone-room', -14), at(endOf('plan-long') - 0.35, 'latch', -4)],
   },
   {
     shot: 'row-long',
@@ -267,10 +264,9 @@ const CUTS: readonly Cut[] = [
     sounds: [...goingOn(4.4, AT_THE_STEP), noise(3.6, 'billpayer-sigh', -5)],
   },
   { shot: 'quiet', sounds: AT_THE_STEP },
-  { shot: 'window', sounds: [bed('tone-room', -16), bed('tone-snow-hush', -14)] },
   {
     shot: 'his-hours-long',
-    sounds: [at(0.35, 'door-unlock', -2), at(0.9, 'door-open', -5), bed('tone-room', -16)],
+    sounds: [at(2.35, 'door-unlock', -2), at(2.85, 'door-open', -5), bed('tone-room', -16)],
   },
   {
     shot: 'the-gap',
@@ -307,7 +303,7 @@ export const EDIT: FilmEdit = {
       gain: -8,
     },
     /* One slow tune under the quiet one, and out when the door opens. */
-    { file: 'music-title', t: starts('quiet'), until: starts('his-hours-long'), gain: -13 },
+    { file: 'music-title', t: starts('quiet'), until: starts('his-hours-long') + 2.6, gain: -13 },
   ],
   end: {
     seconds: 4.7,

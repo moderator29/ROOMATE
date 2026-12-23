@@ -203,7 +203,7 @@ export const NIGHT_LINES: readonly VoiceJob[] = [
   line('N-32', 'boss', 'He would have loved tonight.', 2.2, ['[softly]', '[tender]']),
   line('N-33', 'gymbro', 'Next time, we wake him.', 2, ['[softly]', '[gently]']),
   line('N-34', 'billpayer', 'I bought him a ticket. Every time.', 2.8, ['[quietly]', '[softly]']),
-  line('N-35', 'nightowl', 'I was at the window. I heard that part.', 3, [
+  line('N-35', 'nightowl', 'I was behind the door. I heard that part.', 3, [
     '[whispers]',
     '[softly]',
   ]),

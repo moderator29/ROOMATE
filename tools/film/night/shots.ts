@@ -206,7 +206,8 @@ const PHOTO: FilmShot = {
     cuts: [
       { t: 0, from: PHONE_LENS },
       { t: 2.7, from: lens([-11.3, 1.0, -0.6], [-9.2, 0.85, -0.15], 34) },
-      { t: 4.9, from: lens([-11.5, 1.05, -0.45], [-8.95, 0.92, -0.92], 30) },
+      /* In between the other two, so that he alone answers. */
+      { t: 4.9, from: lens([-10.05, 1.02, -0.6], [-8.95, 0.92, -0.9], 40) },
     ],
   }),
 };

@@ -127,6 +127,36 @@ function boxOf(root: Object3D, camera: Camera): [number, number, number, number]
   return box;
 }
 
+/** From the head's joint up to the middle of the face, and from there to its edge, metres. */
+const FACE_UP_M = 0.16;
+const FACE_R_M = 0.15;
+
+/** Every staged face in front of the lens, in shares of the frame. */
+function facesOf(
+  cast: Group | null,
+  camera: Camera,
+): { id: string; x: number; y: number; r: number }[] {
+  const found: { id: string; x: number; y: number; r: number }[] = [];
+  const at = new Vector3();
+  const edge = new Vector3();
+  const up = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+  for (const one of cast?.children ?? []) {
+    let head: Object3D | null = null;
+    one.traverse((node) => {
+      if (head === null && node instanceof Bone && /head$/i.test(node.name)) head = node;
+    });
+    if (head === null) continue;
+    (head as Object3D).getWorldPosition(at);
+    at.y += FACE_UP_M;
+    edge.copy(at).addScaledVector(up, FACE_R_M).project(camera);
+    at.project(camera);
+    if (at.z > 1 || Math.abs(at.x) > 1 || Math.abs(at.y) > 1) continue;
+    const r = Math.hypot(edge.x - at.x, edge.y - at.y) / 2;
+    found.push({ id: one.name.replace('still-', ''), x: (at.x + 1) / 2, y: (1 - at.y) / 2, r });
+  }
+  return found;
+}
+
 /** Where he sits: the game's own seat when the spec names one, else a bare height. */
 function restOf({ on, seat, x, z, facing }: StillActor): RestFrame | null {
   if (on !== undefined) {
@@ -262,6 +292,7 @@ export function StillStage(): React.JSX.Element {
           id: one.name.replace('still-', ''),
           box: boxOf(one, camera),
         })),
+      faces: () => facesOf(cast.current, camera),
       world: () => useWorldLoad.getState().stage,
       tally: () => {
         let arrived = 0;
@@ -324,7 +355,7 @@ export function StillStage(): React.JSX.Element {
   });
   /* After the street has set its own sky and air for the frame, before the frame is drawn. */
   const fill = useRef<PointLight>(null);
-  useFrame(({ camera: lens, internal }) => {
+  useFrame(({ camera: lens }) => {
     const { sky, haze, fill: bounce } = spec.light ?? {};
     if (sky !== undefined) scene.backgroundIntensity = sky;
     if (haze !== undefined && scene.fog instanceof FogExp2) scene.fog.density = haze;
@@ -333,10 +364,13 @@ export function StillStage(): React.JSX.Element {
       fill.current.intensity = bounce ?? 0;
       fill.current.position.copy(lens.position).setY(lens.position.y + 0.1);
     }
-    /* A callback with a place in the queue stops the canvas drawing itself. Where
-       the page has no post effects to draw it instead, that falls to this one. */
-    if (internal.priority === 1) gl.render(scene, lens);
   }, 0.5);
+  /* A callback with a place in the queue stops the canvas drawing itself. Where
+     the page has no post effects to draw it instead, that falls to this one, after
+     whatever the cast carries has found its paw (`food/FoodStage.tsx`). */
+  useFrame(({ camera: lens, internal }) => {
+    if (!internal.subscribers.some((one) => one.priority >= 1)) gl.render(scene, lens);
+  }, 0.9);
   return (
     <>
       {(spec.banks ?? []).map((bank, i) => (

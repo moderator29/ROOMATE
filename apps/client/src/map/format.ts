@@ -8,6 +8,7 @@
 
 import { CLOCK, clockLabel, formatNumber, t } from '@roomate/content';
 import { openStateAt, type DestinationRecord, type DistanceBasis } from '@roomate/sim';
+import { debugHour } from '../perf/stats.ts';
 import { closedWords, districtOpen } from './closed.ts';
 import type { DestinationStage } from '@roomate/content';
 
@@ -76,11 +77,16 @@ export function openingWord(
  *
  * Before the sim clock has ever run it reads midnight on day one, which would
  * show every shop shut for no reason a player could see; until it starts, the
- * map reads the hour a day begins at, which is what the flat will say.
+ * map reads the hour a day begins at, which is what the flat will say, or the
+ * hour a developer's address asks for (`?debug=1&hour=23`).
  */
-export function mapMinute(clock: { readonly day: number; readonly minuteOfDay: number }): number {
+export function mapMinute(
+  clock: { readonly day: number; readonly minuteOfDay: number },
+  asked: number | null = typeof window === 'undefined' ? null : debugHour(),
+): number {
   const started = clock.minuteOfDay > 0 || clock.day > CLOCK.startDay;
-  return started ? clock.minuteOfDay : CLOCK.startHour * 60;
+  if (started) return clock.minuteOfDay;
+  return Math.round((asked ?? CLOCK.startHour) * 60);
 }
 
 /** Every minute of the day at which some door opens or shuts, in order. */

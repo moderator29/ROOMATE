@@ -58,9 +58,8 @@ function along(keys: readonly WorldKey[], t: number): { u: number; fov: number }
 }
 
 function Lens({ shot }: { readonly shot: WorldShot }): null {
-  /* Real play left to its own camera keeps the game's fades: only a placed lens turns them off. */
-  const placed = shot.move.kind !== 'hold' || worldShotAsked() !== null;
-  useEffect(() => (placed ? registerDirectorCamera() : undefined), [placed]);
+  /* On film nobody is ever half there: a body too near the lens is moved, not faded, in real play too. */
+  useEffect(() => registerDirectorCamera(), []);
   const startedAt = useRef<number | null>(null);
   const from = useRef<{ pos: Vector3; dir: Vector3; fov: number } | null>(null);
   useEffect(() => {

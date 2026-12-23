@@ -12,6 +12,7 @@ import {
   departureStatus,
   freeSeats,
   soldAtDesk,
+  TICKET_LINE_IDS,
   type FlightDeparture,
 } from '@roomate/sim';
 import { parseFlight, useFlight } from './flight.ts';
@@ -82,18 +83,6 @@ describe('buying a ticket', () => {
   });
 });
 
-describe('a ticket with a bag and a chosen seat', () => {
-  it('comes back whole from a save: four lines on it, and none dropped', () => {
-    useProfile.setState({ coinsMinor: OWN });
-    const departure = openDeparture();
-    const seat = freeSeats(departure.flightId, FLIGHTS.scheduleSeed, 'economy')[0] ?? null;
-    expect(useFlight.getState().buy(departure, 'economy', true, seat, NOON, AT).ok).toBe(true);
-    const { ticket, rng } = useFlight.getState();
-    expect(ticket?.lines).toHaveLength(4);
-    expect(parseFlight(JSON.parse(JSON.stringify({ ticket, rng }))).ticket).toEqual(ticket);
-  });
-});
-
 describe('moving a missed flight at the desk', () => {
   const clockOf = (minute: number): typeof AT => ({
     day: Math.floor(minute / 1440) + 1,
@@ -145,35 +134,45 @@ describe('moving a missed flight at the desk', () => {
   });
 });
 
-describe('a ticket saved before the desk could move one', () => {
-  const old = {
-    code: 'ABC234',
-    flightId: 'x',
-    label: 'ROOMATE 502',
-    toName: 'Saltmere',
-    cabin: 'economy',
-    seat: '8F',
-    gate: '1',
-    group: 4,
-    departsAt: 918,
-    boardsAt: 883,
-    holdBag: true,
-    lines: [
-      { id: 'fare', amountMinor: 14300 },
-      { id: 'walk-up', amountMinor: 3500 },
-      { id: 'hold-bag', amountMinor: 3000 },
-    ],
-    paidMinor: 20800,
-    cleared: true,
-    bagDropped: true,
-    boarded: false,
-  };
+describe('a ticket through a reload', () => {
+  it('comes back whole with every line its price can have', () => {
+    const departure = openDeparture();
+    const seat = freeSeats(departure.flightId, FLIGHTS.scheduleSeed, 'economy')[0] ?? null;
+    expect(useFlight.getState().buy(departure, 'economy', true, seat, NOON, AT).ok).toBe(true);
+    /* Missed and moved once, so the fee for that is on it too. */
+    const shut = departure.departsAt - FLIGHTS.gateClosesSimMinutes;
+    expect(useFlight.getState().move(shut, { day: 1, minuteOfDay: shut }).ok).toBe(true);
+    const { ticket, rng } = useFlight.getState();
+    expect(ticket?.lines.map((line) => line.id)).toEqual([...TICKET_LINE_IDS]);
+    const saved: unknown = JSON.parse(JSON.stringify({ ticket, rng }));
+    expect(parseFlight(saved)).toEqual({ ticket, rng });
+  });
 
-  it('still loads, with its own old boarding time put aside, boarded or not', () => {
+  it('still loads a save written before, on board or not, without its own boarding time', () => {
+    const ticket = {
+      code: 'ABCDEF',
+      flightId: 'roomate-502-0',
+      label: 'ROOMATE 502',
+      toName: 'Saltmere',
+      cabin: 'economy',
+      seat: '8F',
+      gate: '1',
+      group: 4,
+      departsAt: 918,
+      holdBag: true,
+      lines: [
+        { id: 'fare', amountMinor: 100 },
+        { id: 'walk-up', amountMinor: 25 },
+        { id: 'hold-bag', amountMinor: 30 },
+      ],
+      paidMinor: 155,
+      cleared: true,
+      bagDropped: true,
+      boarded: false,
+    };
     for (const boarded of [false, true]) {
-      const { ticket } = parseFlight({ ticket: { ...old, boarded }, rng: { seed: 5 } });
-      const { boardsAt: _put, ...kept } = old;
-      expect(ticket).toEqual({ ...kept, boarded });
+      const saved = { ticket: { ...ticket, boardsAt: 883, boarded }, rng: { seed: 7 } };
+      expect(parseFlight(saved)).toEqual({ ticket: { ...ticket, boarded }, rng: { seed: 7 } });
     }
   });
 });

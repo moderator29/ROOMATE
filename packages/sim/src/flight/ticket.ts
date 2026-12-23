@@ -45,8 +45,11 @@ export function holdBagFor(carrier: CarrierId, cabin: CabinId): number {
   return carrier === 'hopscotch' ? FLIGHTS.holdBagHopscotchMinor : FLIGHTS.holdBagMinor;
 }
 
+/** Every line a ticket's price can have, each at most once. */
+export const TICKET_LINE_IDS = ['fare', 'walk-up', 'hold-bag', 'seat', 'change'] as const;
+
 export interface TicketLine {
-  readonly id: 'fare' | 'walk-up' | 'hold-bag' | 'seat' | 'change';
+  readonly id: (typeof TICKET_LINE_IDS)[number];
   readonly amountMinor: number;
 }
 

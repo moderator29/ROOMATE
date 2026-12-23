@@ -2,10 +2,10 @@
 
 import type { CharacterId } from '../../../packages/content/src/index.ts';
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { glide, sitting, type ActedShot } from '../shot.ts';
+import { ease, glide, sitting, type ActedShot } from '../shot.ts';
 
-/** The gap between the gate's two front rows, where a seat might have been. */
-const GAP = { x: 33.1, y: 0, z: 18.6, turn: 38 } as const;
+/** The gap between the gate's two front rows, where a seat might have been: his faces the glass as theirs do. */
+const GAP = { x: 33.1, y: 0, z: 18.6, turn: 180 } as const;
 
 /** Somebody in the front row, facing the glass as the seats do. */
 function waiting(id: CharacterId, x: number, rest: Partial<StillActor> = {}): StillActor {
@@ -22,17 +22,19 @@ export const AIRPORT: readonly ActedShot[] = [
     query: 'view=gate&panel=off&people=1&hour=12',
     seconds: 3.5,
     at: (t) => {
+      const round = ease(t, 1.5, 2);
       const { actor, chair } = sitting(GAP, {
         id: 'freeloader',
         clip: 'seated-phone',
         face: 'smug',
+        look: [GAP.x + round * 1.6, 0.85, GAP.z - 3 + round * 2.5],
       });
       return {
         sun: { from: [200, 26], at: [33, 0.5, 18.6], power: 3, color: '#ffe2b4', reach: 12 },
         light: { fill: 1.6 },
         cam: glide(
-          { pos: [36.4, 1.35, 20.2], look: [32.6, 0.85, 17.9], fov: 50 },
-          { pos: [34.9, 0.95, 20.05], look: [32.9, 0.7, 18.3], fov: 46 },
+          { pos: [33.6, 1.7, 21.6], look: [33.1, 0.85, 17.6], fov: 48 },
+          { pos: [33.35, 1.2, 20.2], look: [33.05, 0.72, 18.2], fov: 46 },
           t,
           0,
           3.4,

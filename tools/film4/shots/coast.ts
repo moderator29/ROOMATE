@@ -3,7 +3,7 @@
 import { ease, glide, sitting, type ActedShot } from '../shot.ts';
 
 /** Out past the wet sand, where the water comes over the chair's feet. */
-const SPOT = { x: -20, y: -1.84, z: -46, turn: 190 } as const;
+const SPOT = { x: -2, y: -1.91, z: -46, turn: 190 } as const;
 
 /** The end of the mole, the lit harbour before him. Its height is read off the drawn stone. */
 const QUAY = { x: 97.5, y: 0.6, z: -102.6, turn: 45 } as const;
@@ -25,17 +25,7 @@ export const COAST: readonly ActedShot[] = [
       });
       return {
         outdoor: true,
-        alone: true,
         light: { fill: 1.4 },
-        /* The sun they are looking at, on the edges of them both. */
-        sun: {
-          from: [172, 14],
-          at: [SPOT.x + 1, SPOT.y + 0.5, SPOT.z],
-          power: 3,
-          color: '#ffb48a',
-          reach: 8,
-          shadow: false,
-        },
         cam: glide(
           {
             pos: [SPOT.x + 3.2, SPOT.y + 1.1, SPOT.z + 5.4],

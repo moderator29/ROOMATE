@@ -1,5 +1,5 @@
 /**
- * Fern Close in the evening: from the air, one red dot going up a path; then
+ * Fern Close in the evening: a red chair going up a garden path; then
  * two friends' homes, at each of which he is made very welcome, and stays.
  */
 
@@ -24,20 +24,21 @@ const SUPPER = [
 
 export const HOMES: readonly ActedShot[] = [
   {
+    /* Through the gap in the hedge, to the house that is all window. */
     id: 'lane',
     stage: 'acted',
     page: 'homes.html',
-    query: 'lane=fern-close&view=drone&hour=18.6&tier=high',
+    query: 'lane=fern-close&view=drone&hour=18.2&tier=high',
     seconds: 3,
     at: (t) => {
       const s = walk(
         [
-          [-4, 6.5],
-          [0.4, 5.6],
-          [0.6, 0],
+          [-0.05, -6.6],
+          [-0.3, -11],
         ],
-        1.5,
+        1.3,
         t,
+        -0.6,
       );
       const him: StillActor = {
         id: 'freeloader',
@@ -49,15 +50,28 @@ export const HOMES: readonly ActedShot[] = [
       };
       return {
         outdoor: true,
+        light: { fill: 1.4 },
         cam: glide(
-          { pos: [-26, 19, 27], look: [0, 0, -4], fov: 46 },
-          { pos: [-13, 9, 17], look: [0.6, 0.6, 1], fov: 42 },
+          { pos: [2.3, 1.9, -2.9], look: [-0.2, 1.25, -10], fov: 50 },
+          { pos: [1.3, 1.6, -5], look: [-0.3, 1.2, -11.5], fov: 48 },
           t,
           0,
           3,
         ),
         chair: onHead(him),
-        cast: [him],
+        cast: [
+          him,
+          {
+            id: 'techbro',
+            x: 0.95,
+            y: 0.12,
+            z: -11.9,
+            facing: 15,
+            clip: 'wave',
+            face: 'happy',
+            look: [s.x, 1.5, s.z],
+          },
+        ],
       };
     },
   },
@@ -75,8 +89,8 @@ export const HOMES: readonly ActedShot[] = [
       );
       return {
         cam: glide(
-          { pos: [5.3, 1.25, 1.35], look: [2.3, 0.62, 3.75], fov: 46 },
-          { pos: [4.9, 1.15, 1.6], look: [2.3, 0.6, 3.75], fov: 43 },
+          { pos: [4.95, 1.25, 1.6], look: [3.05, 0.66, 4], fov: 47 },
+          { pos: [4.75, 1.15, 1.8], look: [2.9, 0.64, 4], fov: 45 },
           t,
           0,
           2.5,
@@ -96,8 +110,8 @@ export const HOMES: readonly ActedShot[] = [
           },
           {
             id: 'gymbro',
-            x: 1.45,
-            z: 4.55,
+            x: 1.75,
+            z: 4.75,
             facing: 105,
             clip: 'pose-flex',
             face: 'proud',
@@ -111,13 +125,14 @@ export const HOMES: readonly ActedShot[] = [
     /* From the empty side of the table: every face of theirs, and all of the red chair. */
     id: 'supper',
     stage: 'acted',
+    grade: { curve: '0/0 0.12/0.12 0.35/0.44 0.7/0.82 1/1', saturation: 1.08 },
     page: 'stills.html',
     query:
       'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s2,chair-s3,fruit-table,vase-table,plant-dining',
     seconds: 3,
     at: (t) => {
       const { actor, chair } = sitting(
-        { x: 6.22, y: 0, z: 6.8, turn: -90 },
+        { x: 6.22, y: 0, z: 6.8, turn: -72 },
         { id: 'freeloader', clip: 'eat-sandwich', face: 'love-struck' },
       );
       const him = [6.22, 0.8, 6.8] as const;
@@ -135,13 +150,13 @@ export const HOMES: readonly ActedShot[] = [
           0,
           3,
         ),
-        chair,
+        chair: { ...chair, lit: { power: 9, color: '#ffd9a6', height: 2.2 } },
         food: SUPPER,
         cast: [
           actor,
           guest('banker', 4.15, 6.05, { clip: 'seated-talk', face: 'happy' }),
           guest('shopkeeper', 4.85, 6.05, { clip: 'seated-listen', face: 'giggle', look: him }),
-          guest('caretaker', 5.55, 6.05, { clip: 'seated-argue', face: 'suspicious', look: him }),
+          guest('caretaker', 5.55, 6.05, { clip: 'seated-talk', face: 'suspicious', look: him }),
           guest('student', 4.15, 7.55, { clip: 'seated-doze', face: 'asleep' }),
         ],
       };

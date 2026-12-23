@@ -1,9 +1,9 @@
-/** Row five: a stranger at the window, the chair in the middle with a seat of its own, him on the aisle. */
+/** Row seven: a stranger at the window, him in the middle, and the chair with the aisle seat to itself. */
 
-import { glide, type ActedShot } from '../shot.ts';
+import { ease, glide, type ActedShot } from '../shot.ts';
 
 /** The row, and how far ahead of its line a sitter's hips are. */
-const ROW_Z = -5.12;
+const ROW_Z = -6.88;
 const SAT_Z = ROW_Z + 0.34;
 const CUSHION_Y = 0.15;
 const AISLE_X = 0.65;
@@ -16,28 +16,33 @@ export const CABIN: readonly ActedShot[] = [
     page: 'cabin.html',
     query: 'view=aisle&air=1',
     seconds: 3.5,
-    at: (t) => ({
-      sun: { from: [70, 22], at: [1, 0.6, ROW_Z], power: 2.2, color: '#ffd9a6', reach: 6 },
-      cam: glide(
-        { pos: [0.75, 1.5, ROW_Z + 1.75], look: [1.3, 0.75, SAT_Z], fov: 50 },
-        { pos: [0.85, 1.42, ROW_Z + 1.6], look: [1.2, 0.74, SAT_Z], fov: 44 },
-        t,
-        0,
-        3.5,
-      ),
-      chair: { at: [MIDDLE_X, CUSHION_Y, SAT_Z + 0.02], turn: 0 },
-      cast: [
-        {
-          id: 'freeloader',
-          x: AISLE_X,
-          z: SAT_Z,
-          facing: 0,
-          seat: CUSHION_Y,
-          clip: t < 2 ? 'seated-talk' : 'seated-listen',
-          face: t < 2 ? 'proud' : 'smug',
-          look: [MIDDLE_X, 0.6, SAT_Z + 0.2],
-        },
-      ],
-    }),
+    at: (t) => {
+      const round = ease(t, 1.7, 2.2);
+      return {
+        sun: { from: [70, 22], at: [1, 0.6, ROW_Z], power: 2.2, color: '#ffd9a6', reach: 6 },
+        /* From the aisle, a row ahead: the chair first, then him behind it. */
+        cam: glide(
+          { pos: [-0.1, 1.38, ROW_Z + 1], look: [1.05, 0.72, SAT_Z - 0.1], fov: 58 },
+          { pos: [-0.05, 1.28, ROW_Z + 0.9], look: [1.12, 0.74, SAT_Z - 0.1], fov: 52 },
+          t,
+          0,
+          3.5,
+        ),
+        chair: { at: [AISLE_X, CUSHION_Y, SAT_Z + 0.02], turn: 0 },
+        cast: [
+          {
+            id: 'freeloader',
+            x: MIDDLE_X,
+            z: SAT_Z,
+            facing: 0,
+            seat: CUSHION_Y,
+            clip: t < 2 ? 'seated-talk' : 'seated-listen',
+            face: t < 2 ? 'proud' : 'smug',
+            /* To the chair, and then to whoever is asking. */
+            look: [AISLE_X - round * 0.7, 0.6 + round * 0.6, SAT_Z + 0.2 + round * 0.4],
+          },
+        ],
+      };
+    },
   },
 ];

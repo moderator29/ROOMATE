@@ -94,25 +94,26 @@ export const ROW: readonly ActedShot[] = [
     },
   },
   {
-    /* Straight down on the sleeping street: one red dot going home. */
+    /* The street the film began on, asleep, from the lamps: one red chair going home. */
     id: 'row-night',
     stage: 'acted',
-    grade: GRADE,
+    grade: { curve: '0/0 0.1/0.13 0.4/0.52 0.8/0.9 1/1', saturation: 1.1 },
     ...NIGHT,
     seconds: 3,
     at: (t) => {
       const s = walk(
         [
-          [-34, 25.2],
-          [-28, 25.8],
+          [-31.5, PAVEMENT.z],
+          [-24, PAVEMENT.z],
         ],
-        1.4,
+        1.2,
         t,
         -0.5,
       );
       const him: StillActor = {
         id: 'freeloader',
         x: s.x,
+        y: PAVEMENT.y,
         z: s.z,
         facing: s.facing,
         speed: s.speed,
@@ -122,8 +123,8 @@ export const ROW: readonly ActedShot[] = [
         outdoor: true,
         without: ['street-traffic'],
         cam: glide(
-          { pos: [-24, 30, 33], look: [-27, 0, 23.5], fov: 44 },
-          { pos: [-25, 17, 32], look: [-28.5, 0, 24.4], fov: 40 },
+          { pos: [-24.5, 7.5, 28.5], look: [-29.5, 1.2, 18.4], fov: 46 },
+          { pos: [-24, 4.2, 25.5], look: [-28, 1.1, 18.4], fov: 42 },
           t,
           0,
           3,

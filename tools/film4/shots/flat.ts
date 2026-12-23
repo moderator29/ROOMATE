@@ -7,7 +7,7 @@ import { bowlAt, foodAt, mugAt } from '../table.ts';
 /** One of the table's four chairs is away: the flat is one short, as they told him. */
 const PAGE = {
   page: 'stills.html',
-  query: 'set=flat&hour=0.2&outside=winter&clear=chair-4,laptop-table,fan-standing',
+  query: 'set=flat&hour=0.2&outside=winter&clear=chair-4,laptop-table,fan-standing,plant-tv',
 } as const;
 
 /** The gap: the red chair in it faces the table. */
@@ -69,11 +69,12 @@ export const FLAT: readonly ActedShot[] = [
     at: (t) => {
       const s = walk(
         [
-          [4.2, 1.85],
-          [5.7, 1.9],
-          [5.75, 3.4],
+          [4.3, 1.8],
+          [7.3, 1.8],
+          [8.4, 2.7],
+          [8.4, 3.6],
         ],
-        0.8,
+        0.95,
         t,
       );
       const him: StillActor = {
@@ -88,8 +89,8 @@ export const FLAT: readonly ActedShot[] = [
         light: LIGHT,
         food: LEFT_OVER,
         cam: glide(
-          { pos: [9.7, 1.35, 1.1], look: [5.6, 0.7, 3], fov: 52 },
-          { pos: [9.3, 1.25, 1.5], look: [5.8, 0.7, 3.1], fov: 48 },
+          { pos: [9.7, 1.35, 1.2], look: [5.6, 0.7, 2.9], fov: 50 },
+          { pos: [10, 1.3, 1.5], look: [6.9, 0.8, 2.6], fov: 50 },
           t,
           0,
           4,
@@ -120,8 +121,8 @@ export const FLAT: readonly ActedShot[] = [
         light: LIGHT,
         food: LEFT_OVER,
         cam: glide(
-          { pos: [6.05, 0.22, 2.35], look: [7.5, 0.3, 4], fov: 40 },
-          { pos: [6.15, 0.3, 2.4], look: [7.5, 0.52, 4.05], fov: 42 },
+          { pos: [9.2, 0.24, 3.3], look: [7.5, 0.34, 4.05], fov: 40 },
+          { pos: [9.15, 0.5, 3.2], look: [7.5, 0.62, 4.05], fov: 46 },
           t,
           1.5,
           2.4,

@@ -11,6 +11,7 @@
  */
 
 import type { Brand, UnitSlot } from '@roomate/content';
+import { Pane } from './Pane.tsx';
 import { finishOf, yaw } from './finish.ts';
 import { SignFace } from './SignFace.tsx';
 
@@ -22,8 +23,6 @@ export interface ShopFrontProps {
   /** Metres the front's floor stands above the place's. */
   readonly elevation?: number;
 }
-
-const GLASS = '#a9c6d1';
 
 export function ShopFront({
   slot,
@@ -88,14 +87,7 @@ export function ShopFront({
       {/* Glass, full height to the soffit. */}
       <mesh position={[0, glassTop / 2, front - 0.08]}>
         <boxGeometry args={[W - 0.5, glassTop, 0.03]} />
-        <meshStandardMaterial
-          color={GLASS}
-          transparent
-          opacity={night ? 0.18 : 0.32}
-          roughness={0.05}
-          metalness={0.2}
-          depthWrite={false}
-        />
+        <Pane />
       </mesh>
       {/* The door: a darker leaf with a bar in the accent. */}
       <mesh position={[W / 2 - 1.2, 1.15, front - 0.06]}>

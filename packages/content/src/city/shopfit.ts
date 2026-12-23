@@ -87,11 +87,17 @@ export function shellWalls(spec: ShellSpec): readonly WallDef[] {
       id: `${prefix}-south`,
       from: [0, depth],
       to: [width, depth],
-      kind: 'low',
+      kind: 'exterior',
       thickness: 0.2,
       openings: [{ at: doorAt, width: doorWidth }, ...(spec.southOpenings ?? [])],
     },
-    { id: `${prefix}-east`, from: [width, 0], to: [width, depth], kind: 'low', thickness: 0.2 },
+    {
+      id: `${prefix}-east`,
+      from: [width, 0],
+      to: [width, depth],
+      kind: 'exterior',
+      thickness: 0.2,
+    },
     ...(spec.inner ?? []),
   ];
 }

@@ -5,6 +5,7 @@
  */
 
 import { useMemo, useRef } from 'react';
+import { Pane } from './Pane.tsx';
 import { useFrame } from '@react-three/fiber';
 import { Object3D, type InstancedMesh } from 'three';
 import {
@@ -18,7 +19,6 @@ import { directoryTexture } from './brandTextures.ts';
 
 const STONE = '#d9d3c7';
 const STONE_DARK = '#8f8a80';
-const GLASS = '#a9c6d1';
 const NIGHT_ROOM = '#ffd9a0';
 
 /** The gallery slab over the L0 fronts, its glass balustrade, and the parapet line. */
@@ -48,7 +48,7 @@ export function Podium({
       {/* Glass balustrade on the gallery edge. */}
       <mesh position={[width / 2, 5.3, 5.15]}>
         <boxGeometry args={[width, 1.1, 0.04]} />
-        <meshStandardMaterial color={GLASS} transparent opacity={0.3} depthWrite={false} />
+        <Pane />
       </mesh>
       <mesh position={[width / 2, 5.87, 5.15]}>
         <boxGeometry args={[width, 0.05, 0.08]} />
@@ -84,12 +84,12 @@ export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Ele
       </mesh>
       <mesh position={[0, 1.6, 5.02]}>
         <boxGeometry args={[w - 0.4, 3.2, 0.04]} />
-        <meshStandardMaterial color={GLASS} transparent opacity={0.35} depthWrite={false} />
+        <Pane />
       </mesh>
       {/* The revolving drum. */}
       <mesh position={[0, 1.2, 5.2]}>
         <cylinderGeometry args={[1.1, 1.1, 2.4, 24, 1, true]} />
-        <meshStandardMaterial color={GLASS} transparent opacity={0.4} side={2} depthWrite={false} />
+        <Pane />
       </mesh>
       <mesh position={[0, 2.45, 5.2]}>
         <cylinderGeometry args={[1.15, 1.15, 0.1, 24]} />

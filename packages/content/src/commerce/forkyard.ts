@@ -24,6 +24,7 @@
  * fit-out of Lane 11's tenants, on the slot seam in `slots.ts`.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { InteriorDef, InteriorObjectDef, RestAnchor, WallDef } from '../apartment/types.js';
 import type { CharacterId } from '../characters.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
@@ -106,8 +107,13 @@ export function playerOrderSpot(slot: UnitSlot): { x: number; z: number; facing:
   return { ...at, facing: (slot.facing + 180) % 360 };
 }
 
-/** The directory blade by the escalator: every counter's mark and name, read on arrival. */
-export const FORKYARD_DIRECTORY = { x: 17.2, z: 22.5, height: 3.6, width: 0.9 } as const;
+/** The directory blade on the pier between two counters, facing whoever walks in: nothing tall stands in the lanes. */
+export const FORKYARD_DIRECTORY = {
+  x: 16.15,
+  z: COUNTER.depth + 0.23,
+  height: 3.6,
+  width: 0.9,
+} as const;
 
 /* ------------------------------------------------------------ the hall */
 
@@ -291,22 +297,6 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     rotation: 0,
     solid: true,
   },
-  /* Pendants over the tables, a warm pool each. */
-  ...TABLE_ROWS.flatMap((z, row) =>
-    ([11.5, 28.5, 34.2] as const).map((x, col): InteriorObjectDef => ({
-      id: `fy-pendant-${row * 3 + col + 1}`,
-      kind: 'pendant-lamp',
-      room: ROOM,
-      x,
-      z,
-      width: 0.5,
-      depth: 0.5,
-      height: 0.6,
-      elevation: 2.4,
-      rotation: 0,
-      solid: false,
-    })),
-  ),
 ];
 
 export const FORKYARD: InteriorDef = {
@@ -314,6 +304,7 @@ export const FORKYARD: InteriorDef = {
   name: 'Forkyard',
   style: 'hall',
   ceiling: 4.6,
+  paint: { wall: '#d8a878', ceiling: '#56646b' },
   finish: {
     lower: '#d8cbb4',
     upper: '#f2ece1',
@@ -324,9 +315,26 @@ export const FORKYARD: InteriorDef = {
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
-  rooms: [{ id: ROOM, name: 'Forkyard', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
+  rooms: [
+    {
+      id: ROOM,
+      name: 'Forkyard',
+      x: [0, WIDTH],
+      z: [0, DEPTH],
+      floor: 'stone',
+      surface: 'terracotta',
+    },
+  ],
   walls: WALLS,
-  objects: cutToSize([...FITTINGS, ...TABLES]),
+  objects: cutToSize([
+    ...FITTINGS,
+    ...TABLES,
+    ...frontWindows('fy', ROOM, { z: DEPTH }, [5, 11, 29, 35], {
+      width: 4,
+      height: 2.8,
+      sill: 0.6,
+    }),
+  ]),
   /* Off the escalator, looking up the aisle at the counters. */
   spawnPoints: [{ x: ESCALATOR_AT, z: DEPTH - 2.2 }],
 };

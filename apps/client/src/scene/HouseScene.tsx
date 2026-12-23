@@ -14,7 +14,7 @@
  * what is built by default. Pass `rooms` to draw a subset.
  */
 
-import { useMemo, useRef } from 'react';
+import { Suspense, useMemo, useRef } from 'react';
 import { MakeWay } from './MakeWay.tsx';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
@@ -43,6 +43,7 @@ import { lensRoom } from './camera/lensRoom.ts';
 import { CameraRig } from './CameraRig.tsx';
 import { cameraOffset } from './cameraFraming.ts';
 import { lightHour } from '../world/winter/light.ts';
+import { LIVELY_ROOMS, RoomLife } from '../world/rooms/livelyRooms.ts';
 import { SunRig } from './lighting/SunRig.tsx';
 import { SceneLife } from './lighting/SceneLife.tsx';
 import { HomeLights } from './lighting/HomeLights.tsx';
@@ -385,6 +386,12 @@ export function HouseScene({
         )}
         {outside === 'own' ? null : <WindowRain bounds={glass.bounds} windows={glass.windows} />}
         <MakeWay interior={interior} />
+        {LIVELY_ROOMS.has(interior.id) && outside !== 'own' ? (
+          /* Who works and shops in it, and the boards over them. */
+          <Suspense fallback={null}>
+            <RoomLife interior={interior} />
+          </Suspense>
+        ) : null}
         {children}
         <WorldLens />
       </ModelBoundary>

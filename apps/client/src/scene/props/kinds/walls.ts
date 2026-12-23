@@ -213,7 +213,8 @@ export function window(o: InteriorObjectDef): Part[] {
     ...[-1, 1].map((side) =>
       box(PALETTE.trimWhite, [0, h / 2 + (side * (h + rim)) / 2, 0], [w, rim, frameDepth]),
     ),
-    box(PROPS.glass, [0, h / 2, d * 0.1], [w, h, 0.02], { surface: 'soft', opacity: 0.32 }),
+    /* A tint and no more: a pane that greys the street greys whatever is seen through it. */
+    box(PROPS.glass, [0, h / 2, d * 0.1], [w, h, 0.02], { surface: 'soft', opacity: 0.03 }),
     box(PALETTE.trimWhite, [0, h / 2, d * 0.3], [bar, h, 0.028]),
     ...[h * 0.3, h * 0.7].map((y) => box(PALETTE.trimWhite, [0, y, d * 0.3], [w, bar, 0.028])),
     // Sill, pelmet and a curtain either side, as in references 04 and 25.

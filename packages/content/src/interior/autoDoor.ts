@@ -25,8 +25,10 @@ export const AUTO_DOOR = {
    * open this far past its own length, having started this much sooner.
    */
   inward: { clear: 0.45, runUp: 1.1 },
-  /** A lens this near the doorway's middle, which is anywhere a leaf swings, keeps it open: a door never shuts on the view, or on his back. */
-  lensHolds: 1.6,
+  /** A lens this near the doorway's middle opens it: he may be about to run back through. */
+  lensOpens: 1.25,
+  /** And this near it keeps one open that is: a leaf never swings across the view. */
+  lensHolds: 2.3,
   /** Narrower than this is a hatch, not a doorway: no leaf. */
   minWidth: 0.6,
   /** Up to this wide, one leaf; up to `doubleUpTo`, a pair; wider is an open arch. */

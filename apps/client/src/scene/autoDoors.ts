@@ -302,8 +302,10 @@ export function holdsForLens(
   lens: FloorSpot,
   him: FloorSpot,
 ): FloorSpot | null {
-  if (Math.hypot(lens.x - door.x, lens.z - door.z) < AUTO_DOOR.lensHolds) return lens;
+  const far = Math.hypot(lens.x - door.x, lens.z - door.z);
+  if (far < AUTO_DOOR.lensOpens) return lens;
   if (swing.open <= 0) return null;
+  if (far < AUTO_DOOR.lensHolds) return door;
   const [cos, sin] = [Math.cos(door.angle), Math.sin(door.angle)];
   const across = ({ x, z }: FloorSpot): number => (x - door.x) * sin + (z - door.z) * cos;
   const along = ({ x, z }: FloorSpot): number => (x - door.x) * cos - (z - door.z) * sin;

@@ -686,8 +686,14 @@ const WholeInterior = memo(function WholeInterior({
     () => (rooms ? apartment.rooms.filter((r) => rooms.includes(r.id)) : apartment.rooms),
     [apartment.rooms, rooms],
   );
-  const style: InteriorStyle | undefined =
-    apartment.style === undefined ? undefined : INTERIOR_STYLES[apartment.style];
+  const style = useMemo<InteriorStyle | undefined>(
+    () =>
+      apartment.style === undefined
+        ? undefined
+        : { ...INTERIOR_STYLES[apartment.style], ...apartment.paint },
+    [apartment.style, apartment.paint],
+  );
+  const overhead = apartment.paint?.ceiling ?? PROPS.applianceWhite;
   const heights = useMemo<WallHeights>(
     () =>
       style === undefined
@@ -780,14 +786,14 @@ const WholeInterior = memo(function WholeInterior({
       // room is lit by its glazing, its downlights and its lamps, not
       // left in the shade of the slab over it.
       for (const room of visible) {
-        flat.push(roomCeiling(room, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
+        flat.push(roomCeiling(room, heights.full, overhead, { surface: 'floor' }));
       }
     } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the
       // building reads as storeys rather than open-topped boxes.
       for (const room of visible) {
         if (room === focusRoom || inFrontOf(room, focusRoom)) continue;
-        flat.push(roomCeiling(room, heights.full, CEILING.colour));
+        flat.push(roomCeiling(room, heights.full, apartment.paint?.ceiling ?? CEILING.colour));
       }
     }
     const floorAndCeiling = placeParts(flat, world);
@@ -856,7 +862,20 @@ const WholeInterior = memo(function WholeInterior({
       );
     }
     return { structure: floorAndCeiling, wallParts: placed };
-  }, [apartment.finish, bounds, visible, walls, holes, cutIds, style, heights, focusRoom, low]);
+  }, [
+    apartment.finish,
+    apartment.paint,
+    bounds,
+    visible,
+    walls,
+    holes,
+    cutIds,
+    style,
+    heights,
+    overhead,
+    focusRoom,
+    low,
+  ]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));

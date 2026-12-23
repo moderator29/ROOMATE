@@ -26,6 +26,7 @@ import {
   TextureLoader,
 } from 'three';
 import type { ViewSky } from '@roomate/content';
+import { fillingComing } from '../../perf/worldLoad.ts';
 import type { PlanBounds } from '../surround.ts';
 
 /** Metres out to the painted horizon, and how tall the band is. */
@@ -118,7 +119,7 @@ function cloud(
   }
 }
 
-function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
+function paint(sky: ViewSky, glow: string, high: boolean, skyOnly: boolean): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -153,6 +154,27 @@ function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
       cloud(g, cx, cy, size, c);
     }
   }
+  if (!skyOnly) roofs(g, sky, glow, high, horizon);
+  else {
+    g.fillStyle = mix(sky.horizon, sky.skyline, 0.35);
+    g.fillRect(0, horizon, W, H - horizon);
+  }
+
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.wrapS = RepeatWrapping;
+  texture.repeat.set(REPEATS, 1);
+  return texture;
+}
+
+/** The town cut against the sky, for a view with no picture of its own. */
+function roofs(
+  g: CanvasRenderingContext2D,
+  sky: ViewSky,
+  glow: string,
+  high: boolean,
+  horizon: number,
+): void {
   if (high) towers(g, sky, glow, horizon);
 
   /* A far, hazier skyline behind the near one: depth by aerial perspective. */
@@ -198,12 +220,6 @@ function paint(sky: ViewSky, glow: string, high: boolean): CanvasTexture {
       if (noise(n + 977) < sky.litWindows * 0.5) g.fillRect(lx, ly, 2, 2);
     });
   }
-
-  const texture = new CanvasTexture(canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.wrapS = RepeatWrapping;
-  texture.repeat.set(REPEATS, 1);
-  return texture;
 }
 
 /**
@@ -224,29 +240,38 @@ const BAKED_HEIGHT = 2 * RADIUS * Math.tan((BAKED_FOV / 2) * (Math.PI / 180));
 /**
  * The baked still for a view, once it has arrived: a photograph of our own
  * lane from the home's storey, mirrored at each repeat so its edges meet.
- * Until then, and for a view with no still, the painted horizon stands in.
+ * Until then the painted sky stands in, and for a view with no still the painted town too.
  */
 function useBakedView(url: string | undefined): Texture | null {
   const [baked, setBaked] = useState<Texture | null>(null);
   useEffect(() => {
     if (url === undefined) return undefined;
     let live = true;
-    const loading = new TextureLoader().load(url, (texture) => {
-      if (!live) return;
-      texture.colorSpace = SRGBColorSpace;
-      texture.wrapS = MirroredRepeatWrapping;
-      /* The still fills the middle of the band; its top and bottom rows run on to the band's edges. */
-      texture.repeat.set(REPEATS, HEIGHT / BAKED_HEIGHT);
-      /*
-       * Half a tile round, so the middle of the still faces north, south,
-       * east and west: unshifted, the seams between its mirrored copies lay
-       * on those bearings and every window looked at the still's edge.
-       */
-      texture.offset.set(0.5, BAKED_HORIZON - HEIGHT / BAKED_HEIGHT / 2);
-      setBaked(texture);
-    });
+    /* It fills the room's windows: the door waits for it, so it never appears by itself. */
+    const came = fillingComing();
+    const loading = new TextureLoader().load(
+      url,
+      (texture) => {
+        came();
+        if (!live) return;
+        texture.colorSpace = SRGBColorSpace;
+        texture.wrapS = MirroredRepeatWrapping;
+        /* The still fills the middle of the band; its top and bottom rows run on to the band's edges. */
+        texture.repeat.set(REPEATS, HEIGHT / BAKED_HEIGHT);
+        /*
+         * Half a tile round, so the middle of the still faces north, south,
+         * east and west: unshifted, the seams between its mirrored copies lay
+         * on those bearings and every window looked at the still's edge.
+         */
+        texture.offset.set(0.5, BAKED_HORIZON - HEIGHT / BAKED_HEIGHT / 2);
+        setBaked(texture);
+      },
+      undefined,
+      came,
+    );
     return () => {
       live = false;
+      came();
       loading.dispose();
       setBaked(null);
     };
@@ -270,7 +295,8 @@ export function ViewHorizon({
   readonly high: boolean;
   readonly bounds: PlanBounds;
 }): React.JSX.Element {
-  const map = useMemo(() => paint(sky, glow, high), [sky, glow, high]);
+  /* Waiting for its picture a view is open sky: a cut-out town first, then the real one, was a jolt. */
+  const map = useMemo(() => paint(sky, glow, high, baked !== undefined), [sky, glow, high, baked]);
   useEffect(() => () => map.dispose(), [map]);
   const still = useBakedView(baked);
   const cx = (bounds.minX + bounds.maxX) / 2;

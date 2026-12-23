@@ -61,8 +61,8 @@ export const CUES: Readonly<Record<string, Cues>> = {
     at(3.4, 'bike-freewheel', -16),
   ]),
   junction: heard(
-    [bed('tone-ring-road', -10), at(0.2, 'car-pass', -14), at(3, 'horn-car', -20)],
-    say(0.3, 'F4-16'),
+    [bed('tone-ring-road', -10), at(0.4, 'car-pass', -14), at(3, 'horn-car', -20)],
+    say(0.45, 'F4-16'),
   ),
   'market-hall': heard(
     [bed('walla-in-busy', -16), bed('tone-market', -18), at(2.8, 'crate', -18)],
@@ -261,7 +261,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
   hush: heard([
     bed('tone-room', -18),
     bed('clock-tick', -18),
-    ...steps('pad-board', 0.2, 3.2, 0.62, -22),
+    ...steps('pad-board', 0.2, 3.4, 0.8, -22),
   ]),
   sits: heard([bed('tone-room', -18), bed('clock-tick', -18), at(0.3, 'sit', -12)]),
   'flat-out': heard(

@@ -84,7 +84,6 @@ const ORDER = [
   'concourse',
   'map-train',
   'platform',
-  'taken-wide',
   'taken',
   'rail-aerial',
   'airport-aerial',

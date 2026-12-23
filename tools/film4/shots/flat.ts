@@ -57,12 +57,12 @@ export const FLAT: readonly ActedShot[] = [
     at: (t) => {
       const s = walk(
         [
-          [4.3, 1.65],
+          [4.7, 1.65],
           [7.3, 1.65],
           [8.4, 2.7],
           [8.4, 3.6],
         ],
-        0.95,
+        0.5,
         t,
       );
       const him: StillActor = {
@@ -77,8 +77,8 @@ export const FLAT: readonly ActedShot[] = [
         light: LIGHT,
         food: LEFT_OVER,
         cam: glide(
-          { pos: [9.7, 1.35, 1.2], look: [5.6, 0.7, 2.9], fov: 50 },
-          { pos: [10, 1.3, 1.5], look: [6.9, 0.8, 2.6], fov: 50 },
+          { pos: [10, 1.3, 1.35], look: [6, 0.71, 2.6], fov: 38 },
+          { pos: [10, 1.28, 1.5], look: [6, 0.69, 2.45], fov: 37 },
           t,
           0,
           4,

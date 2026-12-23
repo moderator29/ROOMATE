@@ -35,6 +35,8 @@ export interface ChoiceOffer {
   /** The bit's own title, the sheet's heading: "The Milk Situation". */
   readonly title: string;
   readonly options: readonly { readonly kind: ChoiceKind; readonly label: string }[];
+  /** No clock on it: nobody answers for him, however long he takes. */
+  readonly patient?: boolean;
 }
 
 export interface ChatPost {

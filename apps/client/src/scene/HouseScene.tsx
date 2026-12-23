@@ -83,6 +83,8 @@ interface HouseSceneProps {
    * over are cut down whichever way it orbits.
    */
   readonly director?: boolean;
+  /** The director's camera never leaves the room's own height: the ceiling stays on. */
+  readonly underCeiling?: boolean;
   /**
    * Light the home with real lamps, a key through the windows and the fridge
    * bulb (`HomeLightLook`), in place of the painted pools: for staged scenes.
@@ -199,6 +201,7 @@ export function HouseScene({
   extras,
   interior = FLAT_3B,
   director = false,
+  underCeiling = false,
   homeLight,
   outside = 'street',
   outsideSetting,
@@ -354,6 +357,7 @@ export function HouseScene({
             focusRef={focusRef ?? stillFocus}
             cutFrom={director ? eye : undefined}
             cutAim={director ? lookAt : undefined}
+            underCeiling={director && underCeiling}
           />
         )}
         {outside === 'own' ? null : (

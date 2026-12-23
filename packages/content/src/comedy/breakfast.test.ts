@@ -5,6 +5,7 @@ import { CHARACTERS, PLAYABLE_CHARACTER_IDS, type CharacterId } from '../charact
 import { ROOMMATES } from '../roommates.js';
 import {
   afterBreakfast,
+  BREAKFAST_HOLD_S,
   breakfastAnswers,
   breakfastHomePlay,
   breakfastPlay,
@@ -100,12 +101,42 @@ describe('breakfast, for every raccoon a player can be', () => {
     }
   });
 
-  it('answers every answer, and nothing, and always ends on the shop', () => {
+  it('shows all four faces in the first picture, never a back', () => {
+    for (const cast of FLATS) {
+      for (const scene of [
+        breakfastPlay(cast, TABLE, null).scene,
+        breakfastHomePlay(cast, TABLE).scene,
+      ]) {
+        const lens = ((scene.camera[0]?.azimuth ?? 0) * Math.PI) / 180;
+        for (const { id, blocking } of scene.cast) {
+          const [first] = blocking;
+          if (first?.at === undefined || typeof first.look !== 'object') throw new Error(id);
+          const facing = Math.atan2(first.look[0] - first.at[0], first.look[1] - first.at[1]);
+          expect(Math.cos(facing - lens), id).toBeGreaterThan(Math.cos((55 * Math.PI) / 180));
+        }
+      }
+    }
+  });
+
+  it('waits for him as long as he likes, with something for each of them to do', () => {
+    for (const cast of FLATS) {
+      const { scene, asksAt } = breakfastPlay(cast, TABLE, null);
+      for (const { id, blocking } of scene.cast) {
+        const waiting = blocking.filter(
+          (beat) => beat.to > asksAt && beat.from < asksAt + BREAKFAST_HOLD_S - 1e-9,
+        );
+        expect(waiting.length, id).toBeGreaterThan(1);
+        expect(waiting.at(-1)?.to).toBeCloseTo(asksAt + BREAKFAST_HOLD_S, 5);
+      }
+    }
+  });
+
+  it('answers every answer, and always ends on the shop', () => {
     for (const cast of FLATS) {
       const answers = breakfastAnswers(cast.you);
       expect(answers).toHaveLength(4);
       for (const { label } of answers) expect(label.length, label).toBeLessThanOrEqual(24);
-      for (const choice of [...answers.map((one) => one.kind), null]) {
+      for (const { kind: choice } of answers) {
         const { scene, asksAt } = breakfastPlay(cast, TABLE, { choice });
         plays(scene);
         const after = scene.lines.filter((line) => line.from >= asksAt);
@@ -151,7 +182,7 @@ describe('whoever speaks is on an upright phone', () => {
       const scenes = [
         breakfastHomePlay(cast, TABLE).scene,
         ...[null, ...breakfastAnswers(cast.you).map((one) => one.kind)].map(
-          (choice) => breakfastPlay(cast, TABLE, { choice }).scene,
+          (choice) => breakfastPlay(cast, TABLE, choice === null ? null : { choice }).scene,
         ),
       ];
       for (const scene of scenes) {

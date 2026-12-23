@@ -51,7 +51,7 @@ export function ChoiceSheet(): React.JSX.Element | null {
   const [unfolded, setUnfolded] = useState<string | null>(null);
 
   if (choice === null) return null;
-  const { options, runId, title } = choice;
+  const { options, runId, title, patient } = choice;
   const shown = unfolded === runId ? options : options.slice(0, SHOWN);
   const ask = t('comedy.choice.label');
   return (
@@ -59,9 +59,11 @@ export function ChoiceSheet(): React.JSX.Element | null {
       title={title === '' ? ask : title}
       label={ask}
       aside={
-        <span className={styles.wait} data-testid="comedy-answer-in">
-          {answerIn === null ? ask : t('comedy.choice.wait', { seconds: answerIn })}
-        </span>
+        patient === true ? null : (
+          <span className={styles.wait} data-testid="comedy-answer-in">
+            {answerIn === null ? ask : t('comedy.choice.wait', { seconds: answerIn })}
+          </span>
+        )
       }
       testId="comedy-choice"
     >

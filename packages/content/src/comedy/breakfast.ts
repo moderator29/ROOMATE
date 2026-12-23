@@ -17,13 +17,14 @@ import type { InteriorObjectDef, ObjectKind } from '../apartment/types.js';
 import { CHARACTERS, type CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
 import type { Expression } from '../face/expressions.js';
+import type { GestureKind } from '../interactions.js';
 import type { Blocking, DirectedLine, DirectedScene, PlanPoint, ShotKey } from './directed.js';
 import { readSeconds } from './kitchen3amPlay.js';
 import { look, say } from './beats.js';
 import type { BitDef, BitRole, CallbackDef, ChoiceDef, ChoiceKind, RippleDef } from './types.js';
 
-/** Real seconds he has to answer. It is the first thing he ever reads here, and there are four of them. */
-export const BREAKFAST_ASK_SECONDS = 60;
+/** While he makes up his mind, and there is no clock on it, the table goes round in this many seconds. */
+export const BREAKFAST_HOLD_S = 8;
 
 /** Whether a new raccoon's first day opens on it. Off, the flat opens as it did before there was one. */
 export const BREAKFAST_OPENS: boolean = false;
@@ -202,10 +203,6 @@ function reply(cast: BreakfastCast, choice: BreakfastChoice): readonly Said[] {
   }
 }
 
-const NO_ANSWER: readonly Said[] = [
-  { part: 'accuser', text: 'No comment. Write that down.', face: 'suspicious', to: 'clue' },
-];
-
 const CLOSING: readonly Said[] = [
   {
     part: 'accuser',
@@ -273,6 +270,39 @@ export function afterBreakfast(
     };
   });
 }
+
+/** How far out in front of the table the two at its ends look, when all four are in the picture. */
+const FRONT_M = 1.3;
+/** The bowl on the table, from its middle. */
+const BOWL: PlanPoint = [0.42, -0.16];
+
+interface Waits {
+  /** Seconds into the wait. The last of each is `BREAKFAST_HOLD_S`. */
+  readonly until: number;
+  readonly on: BreakfastPart | 'bowl' | 'table';
+  readonly gesture?: GestureKind;
+}
+/** What each does while he makes up his mind: one small thing, over and over. */
+const WAITING: Readonly<Record<BreakfastPart, readonly Waits[]>> = {
+  you: [
+    { until: 2.2, on: 'bowl' },
+    { until: 4, on: 'accuser' },
+    { until: 5.6, on: 'crumbs', gesture: 'notice' },
+    { until: BREAKFAST_HOLD_S, on: 'bowl', gesture: 'shift' },
+  ],
+  accuser: [
+    { until: 4, on: 'bowl' },
+    { until: BREAKFAST_HOLD_S, on: 'you' },
+  ],
+  clue: [
+    { until: 5, on: 'table' },
+    { until: BREAKFAST_HOLD_S, on: 'you' },
+  ],
+  crumbs: [
+    { until: 3, on: 'you' },
+    { until: BREAKFAST_HOLD_S, on: 'table', gesture: 'scratch' },
+  ],
+};
 
 /** The top of a table over the floor, in metres. */
 const TABLE_TOP = 0.75;
@@ -374,22 +404,16 @@ export function breakfastTable(
 /**
  * The scene, cast, round `table`. With no ending it runs up to the question
  * and holds there; with one it plays on to the last look at the table.
- * `null` as the choice is somebody who said nothing.
  */
 export function breakfastPlay(
   cast: BreakfastCast,
   table: Pick<InteriorObjectDef, 'x' | 'z'>,
-  ending: { readonly choice: BreakfastChoice | null } | null,
+  ending: { readonly choice: BreakfastChoice } | null,
 ): BreakfastPlay {
   const first = laid(opening(cast), LOOK_S);
   const asksAt = (first.at(-1)?.to_ ?? LOOK_S) + ALL_EYES_S;
   const rest =
-    ending === null
-      ? []
-      : laid(
-          [...(ending.choice === null ? NO_ANSWER : reply(cast, ending.choice)), ...CLOSING],
-          asksAt + BREATH_S,
-        );
+    ending === null ? [] : laid([...reply(cast, ending.choice), ...CLOSING], asksAt + BREATH_S);
   const lines = [...first, ...rest];
   const seconds = rest.length === 0 ? asksAt : (rest.at(-1)?.to_ ?? asksAt) + LAST_LOOK_S;
 
@@ -398,6 +422,9 @@ export function breakfastPlay(
     part === 'table' ? [table.x, table.z] : at(MARKS[part]);
   const crumbed = wearsCrumbs(cast);
 
+  /** Between the table and the camera: the two at its ends turn three quarters to it. */
+  const front: PlanPoint = [table.x, table.z + FRONT_M];
+  const bowl: PlanPoint = [table.x + BOWL[0], table.z + BOWL[1]];
   const crumbedPart = cast.you === crumbed ? 'you' : 'crumbs';
 
   const blocking = (part: BreakfastPart): readonly Blocking[] => {
@@ -424,8 +451,10 @@ export function breakfastPlay(
     };
     /* The first look, before a word: he chews, she turns, he stops. */
     if (part === crumbedPart) {
-      stand(HE_STOPS_S, { look: point('table'), chews: true, expression: 'happy' });
-      stand(LOOK_S, { look: point('table'), expression: 'guilty' });
+      stand(HE_STOPS_S, { look: front, chews: true, expression: 'happy' });
+      stand(LOOK_S, { look: front, expression: 'guilty', gesture: 'scratch' });
+    } else if (part === 'you' || part === 'crumbs') {
+      stand(LOOK_S, { look: front, ...busy, expression: 'neutral' });
     } else if (part === 'accuser') {
       stand(SHE_TURNS_S, { look: point('table'), clip: 'hands-hips', expression: 'suspicious' });
       stand(SHE_TURNS_BACK_S, {
@@ -460,6 +489,17 @@ export function breakfastPlay(
         ...(line.face !== undefined && speaks ? { expression: line.face } : {}),
         ...(speaks || part !== 'you' ? {} : { expression: 'surprised' as const }),
       });
+    }
+    /* Asked, and in no hurry: they look from the bowl to him and back, and he at each of them. */
+    if (rest.length === 0) {
+      for (const { until, on, gesture } of WAITING[part]) {
+        stand(asksAt + until, {
+          look: on === 'bowl' ? bowl : point(on),
+          ...(part === 'accuser' ? { clip: 'hands-hips' } : busy),
+          expression: part === 'you' ? 'surprised' : part === 'crumbs' ? 'neutral' : 'suspicious',
+          ...(gesture === undefined ? {} : { gesture }),
+        });
+      }
     }
     stand(seconds + 60, {
       look: part === 'you' ? point('table') : point(rest.length === 0 ? 'you' : 'table'),
@@ -505,7 +545,8 @@ export function breakfastPlay(
     const named = line.part === 'accuser' && line.pause !== undefined && line.from < asksAt;
     camera.push(named ? nameShot(t) : shot(t, line.part, ON[line.part]));
   }
-  camera.push(shot((first.at(-1)?.to_ ?? 0) + 0.15, 'you', ON.you));
+  const onHim = (first.at(-1)?.to_ ?? 0) + 0.15;
+  camera.push(shot(onHim, 'you', ON.you));
   camera.push(shot(asksAt - 0.01, 'you', ASKED));
   if (rest.length > 0) camera.push(overTable((rest.at(-1)?.to_ ?? 0) + 0.15));
   camera.sort((a, b) => a.t - b.t);
@@ -535,7 +576,7 @@ export function breakfastPlay(
         {
           id: 'breakfast-bowl',
           kind: 'empty-bowl',
-          at: [table.x + 0.42, TABLE_TOP, table.z - 0.16],
+          at: [bowl[0], TABLE_TOP, bowl[1]],
           turn: 0,
         },
         {
@@ -543,6 +584,15 @@ export function breakfastPlay(
           kind: 'cereal-box',
           at: [table.x - 0.16, TABLE_TOP, table.z + 0.06],
           turn: -9,
+          /* Seen from the other side of the table, it shows that side its front. */
+          moves: [
+            { from: onHim, at: [table.x - 0.1, TABLE_TOP, table.z - 0.2], turn: 104 },
+            {
+              from: rest.length === 0 ? Infinity : asksAt + 0.01,
+              at: [table.x - 0.16, TABLE_TOP, table.z + 0.06],
+              turn: -9,
+            },
+          ],
           label: calledToHisFace(cast.you),
         },
         {
@@ -603,6 +653,7 @@ export function breakfastHomePlay(
     table.z + MARKS[part][1],
   ];
   const middle: PlanPoint = [table.x, table.z];
+  const front: PlanPoint = [table.x, table.z + FRONT_M];
   const [line] = laid([lastWord(cast)], HOME_LOOK_S);
   if (line === undefined) throw new Error('Breakfast came home and nobody said anything.');
   const seconds = line.to_ + LAST_LOOK_S + 0.6;
@@ -632,7 +683,8 @@ export function breakfastHomePlay(
       hour: BREAKFAST_HOUR,
       cast: parts.map((part) => {
         const crumbs = cast[part] === wearsCrumbs(cast) ? { crumbs: 1 } : {};
-        const stand = { at: at(part), look: middle, ...crumbs };
+        const ends = part === 'you' || part === 'crumbs';
+        const stand = { at: at(part), look: ends ? front : middle, ...crumbs };
         return {
           id: cast[part],
           blocking:

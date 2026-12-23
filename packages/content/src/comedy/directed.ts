@@ -91,6 +91,12 @@ export interface SceneProp {
   readonly at: readonly [number, number, number];
   /** Degrees about y. */
   readonly turn: number;
+  /** Somewhere else from a moment on, across a cut: the last one that has begun holds. */
+  readonly moves?: readonly {
+    readonly from: number;
+    readonly at: readonly [number, number, number];
+    readonly turn: number;
+  }[];
   /** Upright, for a box that is otherwise on its side. */
   readonly standing?: true;
   /** A name on it, on a strip of paper. */

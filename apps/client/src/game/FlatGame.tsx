@@ -870,6 +870,7 @@ export function FlatGame({
               interior={interior}
               extras={scenery}
               director={showcaseOn}
+              underCeiling={showing !== 'kitchen-3am'}
               {...(showcaseOn && showing === 'kitchen-3am'
                 ? { hours: KITCHEN_3AM.hour, homeLight: DEAD_OF_NIGHT_HOME }
                 : showcaseOn

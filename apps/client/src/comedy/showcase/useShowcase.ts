@@ -33,9 +33,9 @@ export type ShowcasePlay =
   /** Home with the shopping: one line, and nothing asked. */
   | { readonly kind: 'breakfast-home'; readonly cast: BreakfastCast };
 
-/** What was answered. `null` is somebody who let the question go by. */
+/** What was answered. */
 export interface ShowcaseEnding {
-  readonly choice: CulpritChoice | null;
+  readonly choice: CulpritChoice;
   readonly landed: boolean;
 }
 

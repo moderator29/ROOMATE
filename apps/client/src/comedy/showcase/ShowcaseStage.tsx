@@ -11,7 +11,7 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
-  BREAKFAST_ASK_SECONDS,
+  BREAKFAST_HOLD_S,
   breakfastHomePlay,
   breakfastPlay,
   breakfastTable,
@@ -25,8 +25,6 @@ import { DirectedStage, sceneClock } from '../directed/DirectedStage.tsx';
 import { stageCast } from '../directed/stager.ts';
 import { placeComing, roomInSight } from '../../perf/worldLoad.ts';
 import { simHeldNow } from '../../state/pause.ts';
-import { useComedyView } from '../useComedyView.ts';
-import { answerNothing } from './answerNothing.ts';
 import { useShowcase, type ShowcaseEnding, type ShowcaseRun } from './useShowcase.ts';
 
 declare global {
@@ -59,16 +57,12 @@ function played(
       const { scene, youEnd } = breakfastHomePlay(play.cast, table);
       return { scene, asksAt: null, ends: youEnd };
     }
-    const choice = ending?.choice === 'run' ? null : (ending?.choice ?? null);
-    const scene = breakfastPlay(play.cast, table, ending === null ? null : { choice });
+    /* 'run' is the night's fifth answer. Breakfast does not offer it. */
+    const choice = ending === null || ending.choice === 'run' ? null : { choice: ending.choice };
+    const scene = breakfastPlay(play.cast, table, choice);
     return { scene: scene.scene, asksAt: scene.asksAt, ends: scene.youEnd };
   }
-  const scene = kitchen3amPlay(
-    play.cast,
-    ending === null || ending.choice === null
-      ? null
-      : { choice: ending.choice, landed: ending.landed },
-  );
+  const scene = kitchen3amPlay(play.cast, ending);
   return { scene: scene.scene, asksAt: KITCHEN_3AM_FREEZE, ends: scene.thiefEnds };
 }
 
@@ -100,11 +94,14 @@ export function ShowcaseStage({ room }: { readonly room: InteriorDef }): React.J
     const step = Math.min(delta, MAX_STEP_S);
     if (now.phase === 'choosing') {
       if (now.run?.play.kind !== 'breakfast') return;
+      /* He has all the time he wants: the table goes on waiting, round and round. */
       askedFor.current += step;
-      const left = Math.ceil(BREAKFAST_ASK_SECONDS - askedFor.current);
-      if (left <= 0) answerNothing();
-      else if (useComedyView.getState().answerIn !== left)
-        useComedyView.getState().set({ answerIn: left });
+      sceneClock.time = (show.asksAt ?? 0) + (askedFor.current % BREAKFAST_HOLD_S);
+      return;
+    }
+    if (now.phase === 'ending' && askedFor.current > 0 && show.asksAt !== null) {
+      askedFor.current = 0;
+      sceneClock.time = show.asksAt;
       return;
     }
     const next = sceneClock.time + step;

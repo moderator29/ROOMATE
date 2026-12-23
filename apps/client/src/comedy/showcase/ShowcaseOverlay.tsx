@@ -33,7 +33,13 @@ export function ShowcaseOverlay({ room }: { readonly room: InteriorDef }): React
   useEffect(() => {
     if (run === null || phase !== 'choosing') return;
     useComedyView.getState().set({
-      choice: { runId: run.runId, title: run.title, options: run.options },
+      choice: {
+        runId: run.runId,
+        title: run.title,
+        options: run.options,
+        /* The first question of his life here has no clock on it. */
+        ...(run.play.kind === 'breakfast' ? { patient: true } : {}),
+      },
     });
   }, [run, phase]);
 

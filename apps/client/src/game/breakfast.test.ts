@@ -302,18 +302,6 @@ describe('the errand', () => {
     expect(useProfile.getState().welcome.done).toContain('move');
   });
 
-  it('is asked for all the same when he says nothing', async () => {
-    const flat = await open();
-    flat.start();
-    flat.run(0.5);
-    const { answerNothing } = await import('../comedy/showcase/answerNothing.ts');
-    answerNothing();
-    expect(flat.active()?.id).toBe(BREAKFAST_MISSION);
-    flat.over();
-    flat.run(1);
-    expect(flat.phase()).toBe('errand');
-  });
-
   it('can be let go, and the flat never mentions it', async () => {
     const flat = await sent();
     const { useStoryRunner } = await import('../story/missions/runner.ts');

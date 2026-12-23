@@ -608,6 +608,11 @@ export interface ApartmentProps {
    * player-led cutaway above decides.
    */
   readonly cutFrom?: { readonly current: readonly [number, number, number] } | undefined;
+  /**
+   * That camera is under the ceiling: every room has one, and a wall in its
+   * way is gone altogether, with no lip of it left across the floor.
+   */
+  readonly underCeiling?: boolean | undefined;
   /** Where on the floor that camera is looking: walls across the sight line go too. */
   readonly cutAim?: { readonly current: readonly [number, number] } | undefined;
 }
@@ -645,6 +650,7 @@ function WholeInterior({
   focusRef,
   cutFrom,
   cutAim,
+  underCeiling = false,
 }: ApartmentProps): React.JSX.Element {
   const visible = useMemo(
     () => (rooms ? apartment.rooms.filter((r) => rooms.includes(r.id)) : apartment.rooms),
@@ -731,7 +737,7 @@ function WholeInterior({
     // On the kit the floors are their own lit, textured meshes.
     const flat: Part[] =
       style === undefined ? [...slab(bounds), ...visible.flatMap(roomFloor)] : slab(bounds);
-    if (style !== undefined && low) {
+    if (style !== undefined && (low || underCeiling)) {
       // Under the low camera every room has its ceiling, his own included,
       // so the downlights and the pendant hang from something.
       // Warm white plaster seen from below, and it casts no shadow: the
@@ -752,6 +758,7 @@ function WholeInterior({
     const placed: PlacedPart[] = [];
     for (const wall of walls) {
       const cut = cutIds.has(wall.id);
+      if (cut && underCeiling) continue;
       const finish =
         style === undefined ? (apartment.finish ?? PANELLED) : styleFinish(style, wall.feature);
       for (const run of wallRuns(wall, cut, holes, heights)) {
@@ -814,7 +821,19 @@ function WholeInterior({
       );
     }
     return { structure: floorAndCeiling, wallParts: placed };
-  }, [apartment.finish, bounds, visible, walls, holes, cutIds, style, heights, focusRoom, low]);
+  }, [
+    apartment.finish,
+    bounds,
+    visible,
+    walls,
+    holes,
+    cutIds,
+    style,
+    heights,
+    focusRoom,
+    low,
+    underCeiling,
+  ]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));

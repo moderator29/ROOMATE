@@ -381,9 +381,13 @@ function Props({ scene }: { readonly scene: DirectedScene }): React.JSX.Element 
 function PropPiece({ prop }: { readonly prop: SceneProp }): React.JSX.Element {
   const group = useRef<Group>(null);
   useFrame(() => {
-    if (group.current) {
-      group.current.visible = prop.takenAt === undefined || sceneClock.time < prop.takenAt;
-    }
+    const piece = group.current;
+    if (piece === null) return;
+    piece.visible = prop.takenAt === undefined || sceneClock.time < prop.takenAt;
+    if (prop.moves === undefined) return;
+    const { at, turn } = prop.moves.filter((one) => one.from <= sceneClock.time).at(-1) ?? prop;
+    piece.position.set(...at);
+    piece.rotation.y = turn * DEG;
   });
   return (
     <group ref={group} position={[...prop.at]} rotation={[0, prop.turn * DEG, 0]}>

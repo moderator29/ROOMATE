@@ -15,13 +15,7 @@
  * flat is asleep, and the one blamed is the one who wanders in).
  */
 
-import {
-  COMEDY_BITS,
-  COMEDY_TUNING,
-  FLAT_SHOWCASE,
-  type BitDef,
-  type RoleDef,
-} from '@roomate/content';
+import { COMEDY_BITS, FLAT_SHOWCASE, type BitDef, type RoleDef } from '@roomate/content';
 import { createRng, nextInt } from '../core/rng.js';
 import { bitFits, startBit } from './director.js';
 import { castBit } from './cast.js';
@@ -190,18 +184,5 @@ export function startStoryBit(
       },
     },
     started: run,
-  };
-}
-
-/** Closes a bit nobody answered, and leaves nothing behind but the quiet after it. */
-export function letGoOf(desk: ComedyDesk, runId: string, nowMinute: number): ComedyDesk {
-  if (desk.director.running?.runId !== runId) return desk;
-  return {
-    ...desk,
-    director: {
-      ...desk.director,
-      running: null,
-      quietUntil: nowMinute + COMEDY_TUNING.quietMinutes,
-    },
   };
 }

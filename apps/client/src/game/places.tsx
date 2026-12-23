@@ -32,26 +32,42 @@ const fernClose = (): Promise<typeof FernCloseModule> =>
 const STEP_WAIT_MS = 3_000;
 
 /**
+ * The street's code in the parts that take longest to start, each one started
+ * by itself: the whole of it began in one go, half a second into somebody's
+ * walk (23 December).
+ */
+const STREET_PARTS: readonly (() => Promise<unknown>)[] = [
+  () => import('../world/road/StreetFurniture.tsx'),
+  () => import('../world/marketRow.ts'),
+  () => import('../world/DistrictView.tsx'),
+  street,
+];
+
+/**
  * Gets the street ready ahead of the front door: what stands on it is
- * worked out one piece to a quiet moment, then its code is fetched. All at
- * once it was a stall in the middle of the player's first walk. A failure
- * is met at the door, and so is a player who gets there first.
+ * worked out one piece to a quiet moment, then its code is fetched a part at
+ * a time. All at once it was a stall in the middle of the player's first
+ * walk. A failure is met at the door, and so is a player who gets there first.
  */
 export function warmStreet(): () => void {
   let cancel = (): void => undefined;
+  let gone = false;
+  const steps = [...MARKET_ROW_STEPS, ...STREET_PARTS];
   const next = (at: number): void => {
-    const step = MARKET_ROW_STEPS[at];
+    const step = steps[at];
+    if (gone || step === undefined) return;
     cancel = whenIdle(() => {
-      if (step === undefined) {
-        street().catch(() => undefined);
-        return;
-      }
-      step();
-      next(at + 1);
+      Promise.resolve(step()).then(
+        () => {
+          next(at + 1);
+        },
+        () => undefined,
+      );
     }, STEP_WAIT_MS);
   };
   next(0);
   return () => {
+    gone = true;
     cancel();
   };
 }

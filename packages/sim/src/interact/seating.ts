@@ -134,6 +134,41 @@ function costOf(
   return near;
 }
 
+/** A seat that would do for a job, and how many its piece takes. */
+interface Choice extends SeatRef {
+  readonly capacity: number;
+}
+
+/**
+ * The seats that would do for a job at this thing, the best first, whoever is
+ * on them. Where furniture stands is the same until a home is laid out anew,
+ * and then its list of objects is a new one, so this is measured once: the
+ * action button asks it for everything in reach many times a second.
+ */
+const choicesIn = new WeakMap<Room['objects'], WeakMap<InteriorObjectDef, readonly Choice[]>>();
+
+function choicesFor(room: Room, thing: InteriorObjectDef): readonly Choice[] {
+  const known = choicesIn.get(room.objects) ?? new WeakMap<InteriorObjectDef, readonly Choice[]>();
+  choicesIn.set(room.objects, known);
+  const before = known.get(thing);
+  if (before !== undefined) return before;
+  const base = under(room, thing);
+  const priced = room.objects
+    .filter((object) => object.room === thing.room && SEATING.borrowed.includes(object.kind))
+    .flatMap((object) => {
+      const capacity = restCapacity(object, 'sit');
+      return restAnchorsFor(object, 'sit').flatMap((_, seat) => {
+        const frame = restFrameFor(object, 'sit', seat);
+        const cost = frame === undefined ? null : costOf(frame, object, thing, base);
+        return cost === null ? [] : [{ objectId: object.id, seat, capacity, cost }];
+      });
+    })
+    .sort((a, b) => a.cost - b.cost)
+    .map(({ objectId, seat, capacity }) => ({ objectId, seat, capacity }));
+  known.set(thing, priced);
+  return priced;
+}
+
 /** A free seat in the room for a job at a thing with none, the best first. */
 function borrowed(
   room: Room,
@@ -141,26 +176,19 @@ function borrowed(
   reservations: Reservations,
   who: string,
 ): { readonly on: SeatRef | null; readonly full: boolean } {
-  const base = under(room, thing);
-  let on: SeatRef | null = null;
-  let least = Number.POSITIVE_INFINITY;
-  let any = false;
-  for (const object of room.objects) {
-    if (object.room !== thing.room || !SEATING.borrowed.includes(object.kind)) continue;
-    const open = openSeats(object, 'sit', reservations, who);
-    for (let seat = 0; seat < restAnchorsFor(object, 'sit').length; seat += 1) {
-      const frame = restFrameFor(object, 'sit', seat);
-      const cost = frame === undefined ? null : costOf(frame, object, thing, base);
-      if (cost === null) continue;
-      any = true;
-      /* The one he has claimed already is the one he walked to. */
-      const mine = seatOf(reservations, object.id, who) === seat ? -1 : cost;
-      if (!open.includes(seat) || mine >= least) continue;
-      least = mine;
-      on = { objectId: object.id, seat };
-    }
-  }
-  return { on, full: any && on === null };
+  const choices = choicesFor(room, thing);
+  const open = choices.filter(
+    ({ objectId, seat, capacity }) =>
+      isFreeFor(reservations, objectId, who, capacity) &&
+      !seatsTaken(reservations, objectId, who).includes(seat),
+  );
+  /* The one he has claimed already is the one he walked to. */
+  const best =
+    open.find(({ objectId, seat }) => seatOf(reservations, objectId, who) === seat) ?? open[0];
+  return {
+    on: best === undefined ? null : { objectId: best.objectId, seat: best.seat },
+    full: choices.length > 0 && best === undefined,
+  };
 }
 
 /**
@@ -194,15 +222,34 @@ export interface InUse {
   readonly seat: number;
 }
 
+/** The pose of a body, and the seat under it where there is one. */
+export interface Posed {
+  readonly anim: AnimHint;
+  readonly frame: RestFrame | null;
+}
+
+/** Asked of every seated body on every tick, and the same until he gets up. */
+const posesIn = new WeakMap<Room['objects'], Map<string, Posed | null>>();
+
 /**
  * The pose somebody using a thing is in, and what is under him. This is the
  * one answer everything that draws or measures a body reads: a sit or a lie
  * comes with its frame, or it is not a sit or a lie.
  */
-export function poseOf(
-  room: Room,
-  { targetObjectId, verb, seatOn, seat }: InUse,
-): { readonly anim: AnimHint; readonly frame: RestFrame | null } | null {
+export function poseOf(room: Room, use: InUse): Posed | null {
+  if (use.targetObjectId === null || use.verb === null) return null;
+  const poses = posesIn.get(room.objects) ?? new Map<string, Posed | null>();
+  posesIn.set(room.objects, poses);
+  const key = [use.targetObjectId, use.verb, use.seatOn ?? '', use.seat].join('|');
+  let posed = poses.get(key);
+  if (posed === undefined) {
+    posed = posedIn(room, use);
+    poses.set(key, posed);
+  }
+  return posed;
+}
+
+function posedIn(room: Room, { targetObjectId, verb, seatOn, seat }: InUse): Posed | null {
   const object = room.objects.find(({ id }) => id === targetObjectId);
   const def =
     object === undefined || verb === null ? undefined : findInteraction(object.kind, verb);

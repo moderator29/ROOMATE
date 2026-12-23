@@ -21,6 +21,7 @@
  * the camera looks down into them.
  */
 
+import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
 
@@ -124,7 +125,7 @@ export const GLASSHOUSE: InteriorDef = {
       to: [0, DEPTH],
       kind: 'exterior',
       thickness: 0.22,
-      openings: [{ at: GLASSHOUSE_DOOR.z, width: 1.1 }],
+      openings: [{ at: GLASSHOUSE_DOOR.z, width: DOORWAY_M.front }],
     },
     { id: 'south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.22 },
     { id: 'east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.22 },
@@ -136,8 +137,8 @@ export const GLASSHOUSE: InteriorDef = {
       kind: 'partition',
       thickness: 0.14,
       openings: [
-        { at: 4.6, width: 0.9 },
-        { at: 9.2, width: 0.9 },
+        { at: 4.6, width: DOORWAY_M.inner },
+        { at: 9.2, width: DOORWAY_M.inner },
       ],
     },
     {
@@ -146,7 +147,7 @@ export const GLASSHOUSE: InteriorDef = {
       to: [3, DEPTH],
       kind: 'partition',
       thickness: 0.14,
-      openings: [{ at: 2.9, width: 0.85 }],
+      openings: [{ at: 2.9, width: DOORWAY_M.inner }],
     },
     { id: 'bath-bedroom', from: [6, 5.6], to: [6, DEPTH], kind: 'partition', thickness: 0.14 },
     {
@@ -630,7 +631,7 @@ export const GLASSHOUSE: InteriorDef = {
       x: 0.11,
       z: GLASSHOUSE_DOOR.z,
       width: 0.1,
-      depth: 1.0,
+      depth: DOORWAY_M.frontLeaf,
       height: 2.15,
       rotation: 0,
       solid: true,

@@ -187,7 +187,7 @@ describe('Flat 3B', () => {
 
   it('has a door from the corridor into every bedroom, the balcony and the bathroom', () => {
     const corridor = FLAT_3B.walls.find((w) => w.id === 'wall-corridor-south');
-    expect(corridor?.openings?.map((o) => o.at)).toEqual([2.3, 6, 8.25, 10.5, 12.9]);
+    expect(corridor?.openings?.map((o) => o.at)).toEqual([2.38, 5.86, 8.25, 10.64, 12.9]);
   });
 
   it('gives every roommate somewhere to sleep, the Boss Lady her own bed', () => {

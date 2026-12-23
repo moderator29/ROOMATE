@@ -308,6 +308,9 @@ export function interactablesInRange(
 
   const found: Interactable[] = [];
   for (const object of world.apartment.objects) {
+    /* First, because everything after it is dear and most of a home is out of reach. */
+    const distance = distanceToObject(actor, object);
+    if (distance > reach) continue;
     const interactions = interactionsOf(object)
       .filter(
         (def) =>
@@ -317,8 +320,6 @@ export function interactablesInRange(
       )
       .map((def) => withSeatTag(world, actorId, object, withFeetTag(def, actor.feet)));
     if (interactions.length === 0) continue;
-    const distance = distanceToObject(actor, object);
-    if (distance > reach) continue;
     found.push({
       objectId: object.id,
       kind: object.kind,

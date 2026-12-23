@@ -4,6 +4,15 @@ Founder: `docs/refs/chat-prompts/2026-12-22-living-universe-transformation.md`. 
 
 Every ask he made on 21 and 22 December, with its status and proof: `docs/founder/ASKS-LEDGER.md` (190 rows; lane `d22-ledger`). The sub-lists below were brought level with it on 22 December at 07:30 UTC. "On the lane" means pushed to that branch and not yet merged into the base.
 
+Lane `t22-world` (23 December): the homes and the public rooms.
+
+- [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then.
+- [x] Two of 3B's doors were blocked by the bed and a plant; a test holds every door clear
+- [x] Every door of every home a metre clear past its frame and its open leaf (`DOORWAY_M`)
+- [ ] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa
+- [ ] The ways still under their numbers (`WAYS`, `tools/rooms/measure-ways.ts`), Number 14's stairs, the Mend's queue, 84 dead ends
+- [ ] The five places, Keyhole first
+
 Lane `d22-goods` (22 December): the things on the shop shelves. Audit: `docs/team/goods-audit.md`. Pictures: `docs/screens/d22-goods/`.
 
 - [x] Audit of the 354 non-food, non-worn things by category, with route and order

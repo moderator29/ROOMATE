@@ -27,7 +27,7 @@ import {
   type GaitManner,
 } from '@roomate/content';
 import { CHARACTER_HEIGHT_M } from '../normaliseCharacter.ts';
-import { reachFoot } from '../footPlant.ts';
+import { bendToes, reachFoot, toesAhead } from '../footPlant.ts';
 import type { GroundHeight } from '@roomate/world';
 import { FLAT } from './ground.ts';
 import type { WalkCarriage } from '../motionLife.ts';
@@ -48,6 +48,8 @@ interface WalkLeg {
   readonly shin: Object3D;
   readonly foot: Object3D;
   readonly ball: Object3D;
+  /** The way his toes point, in their own bone's space. */
+  readonly toes: Vector3 | null;
 }
 
 interface FootHold {
@@ -250,7 +252,8 @@ export class WalkRig {
       const shin = find(`mixamorig:${side}Leg`);
       const foot = find(`mixamorig:${side}Foot`);
       const toe = find(`mixamorig:${side}ToeBase`);
-      if (thigh && shin && foot && toe) legs.push({ thigh, shin, foot, ball: toe });
+      if (thigh && shin && foot && toe)
+        legs.push({ thigh, shin, foot, ball: toe, toes: toesAhead(body, thigh, foot, toe) });
     }
     this.legs = legs.length === 2 ? legs : [];
     this.hips = find('mixamorig:Hips');
@@ -682,6 +685,11 @@ export class WalkRig {
       if (parent !== null) wanted.premultiply(parent.getWorldQuaternion(parentTurn).invert());
       leg.foot.quaternion.copy(wanted);
       leg.foot.updateWorldMatrix(false, true);
+      if (leg.toes === null) continue;
+      ankle.setFromMatrixPosition(leg.foot.matrixWorld);
+      ball.setFromMatrixPosition(leg.ball.matrixWorld);
+      const over = ball.y + bounce - sole - (this.holds[i] as FootHold).ground + stand;
+      bendToes(leg.ball, leg.toes, ankle.distanceTo(ball) * feel.toes, over, w);
     }
   }
 }

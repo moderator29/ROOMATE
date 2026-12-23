@@ -50,14 +50,12 @@ const MOUNT = {
 
 /**
  * Where a new session stands him: on the rug between the sofa and the
- * coffee table, at the table's east end. The flat's lens stands at a fixed
- * bearing (`CAMERA.yaw`, 45 degrees), so he faces 10: that is already a
- * quarter to his front, the camera's first look needs no turn, and the
- * frame behind him is the television, the north window and the two
- * roommates, who start beside him and by that window facing the same lens.
- * Radians, 0 facing +Z.
+ * coffee table, at the table's east end. The camera opens behind him
+ * (`CAMERA_FOLLOW`), so he faces east: the hall is clear at his back, and
+ * ahead of him are the dining table, the window and the kitchen. Radians, 0
+ * facing +Z.
  */
-export const FLAT_START = { x: 4.75, z: 3, facing: (10 * Math.PI) / 180 } as const;
+export const FLAT_START = { x: 4.75, z: 3, facing: Math.PI / 2 } as const;
 
 export const FLAT_3B: ApartmentDef = {
   id: 'flat-3b',
@@ -577,8 +575,9 @@ export const FLAT_3B: ApartmentDef = {
       id: 'pouf-blue-living',
       kind: 'pouf',
       room: 'living',
-      x: 2.95,
-      z: 2.9,
+      /* Tight to the coffee table's far end and level with it: at the near one it stopped him dead on his way in. */
+      x: 5.02,
+      z: 2.35,
       width: 0.5,
       depth: 0.5,
       height: 0.42,
@@ -671,10 +670,10 @@ export const FLAT_3B: ApartmentDef = {
       id: 'plant-corner',
       kit: 'kit/living/plant-calathea',
       kind: 'plant',
-      room: 'kitchen',
-      /* Beside the corridor's door, never in it. */
-      x: 8.12,
-      z: 4.55,
+      room: 'living',
+      /* Behind the sofa's shoulder, at the mouth of a strip too thin to walk; its old corner is the way round the table. */
+      x: 3.42,
+      z: 4.65,
       width: 0.6,
       depth: 0.52,
       height: 0.6,
@@ -763,7 +762,7 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
       powered: true,
       verbs: ['use'],
-      interactAt: { x: 5.3, z: 1.9, facing: 200 },
+      interactAt: { x: 5.65, z: 1.95, facing: 243 },
     },
     {
       id: 'sideboard',
@@ -918,7 +917,7 @@ export const FLAT_3B: ApartmentDef = {
       room: 'living',
       /* In the corner by the sideboard, out of the walkway the broom sweeps. */
       x: 7.6,
-      z: 1.25,
+      z: 0.98,
       width: 0.7,
       depth: 0.62,
       height: 0.8,
@@ -931,22 +930,22 @@ export const FLAT_3B: ApartmentDef = {
       id: 'table',
       kind: 'table',
       room: 'living',
-      x: 7,
-      z: 3.2,
+      x: 7.35,
+      z: 3.12,
       width: 1.4,
       depth: 0.9,
       height: 0.75,
       rotation: 0,
       solid: true,
       verbs: ['use'],
-      interactAt: { x: 7, z: 4.1, facing: 0 },
+      interactAt: { x: 7.35, z: 4.02, facing: 0 },
     },
     {
       id: 'chair-1',
       kind: 'chair',
       room: 'living',
-      x: 6.4,
-      z: 2.5,
+      x: 6.75,
+      z: 2.475,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -957,8 +956,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'chair-2',
       kind: 'chair',
       room: 'living',
-      x: 7.6,
-      z: 2.5,
+      x: 7.95,
+      z: 2.475,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -969,8 +968,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'chair-3',
       kind: 'chair',
       room: 'living',
-      x: 6.4,
-      z: 3.9,
+      x: 6.75,
+      z: 3.765,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -981,8 +980,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'chair-4',
       kind: 'chair',
       room: 'living',
-      x: 7.6,
-      z: 3.9,
+      x: 7.95,
+      z: 3.765,
       width: 0.45,
       depth: 0.45,
       height: 0.9,
@@ -993,8 +992,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'laptop-table',
       kind: 'laptop',
       room: 'living',
-      x: 7.05,
-      z: 3.15,
+      x: 7.4,
+      z: 3.07,
       width: 0.34,
       depth: 0.26,
       height: 0.22,
@@ -1006,8 +1005,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'mug-table',
       kind: 'mug',
       room: 'living',
-      x: 6.55,
-      z: 3.35,
+      x: 6.9,
+      z: 3.27,
       width: 0.12,
       depth: 0.12,
       height: 0.1,
@@ -1765,8 +1764,8 @@ export const FLAT_3B: ApartmentDef = {
       kind: 'pendant-lamp',
       kit: 'kit/luxe/pendant-rattan-cluster',
       room: 'living',
-      x: 7,
-      z: 3.2,
+      x: 7.35,
+      z: 3.12,
       width: 1.16,
       depth: 0.71,
       height: 1.16,
@@ -2090,14 +2089,14 @@ export const FLAT_3B: ApartmentDef = {
       id: 'fan-standing',
       kind: 'standing-fan',
       room: 'living',
-      x: 7.0,
-      z: 2.2,
+      x: 7.2,
+      z: 2.25,
       width: 0.42,
       depth: 0.42,
       height: 1.25,
       rotation: 0,
       solid: true,
-      interactAt: { x: 7.0, z: 1.6, facing: 0 },
+      interactAt: { x: 7.2, z: 1.65, facing: 0 },
     },
     {
       id: 'aircon-living',
@@ -2941,7 +2940,7 @@ export const FLAT_3B: ApartmentDef = {
   spawnPoints: [
     { x: FLAT_START.x, z: FLAT_START.z },
     { x: 2.95, z: 1.65 },
-    { x: 5.1, z: 2 },
+    { x: 5.75, z: 1.7 },
     { x: 9.35, z: 2.65 },
   ],
 };

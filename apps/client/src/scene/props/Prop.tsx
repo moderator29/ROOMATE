@@ -46,10 +46,9 @@ import {
   type Surface,
   type Vec3,
 } from './shapes.tsx';
-import { cutDepthMaterial, materialFor, paintedMaterialFor } from './materials.ts';
-import { cutWithItsWall } from './wallMounts.ts';
+import { materialFor, paintedMaterialFor, pieceDepthMaterial } from './materials.ts';
+import { carriedBy, cutWithItsWall } from './wallMounts.ts';
 import { PIECE_ATTRIBUTE, pieceSlot } from '../camera/pieceTable.ts';
-import { carriedBy, standingOf } from '../camera/standing.ts';
 import { BUILDERS } from './registry.ts';
 import { standsHere, useWaiting, type BuiltPiece } from './waitsForItsTable.ts';
 import { nextFor } from './nextFor.ts';
@@ -60,7 +59,6 @@ import { LateGoods } from './LateGoods.tsx';
 import type { GoodsObject } from './goods/ShopGoods.tsx';
 import { isAnimatable, modelInRoom } from './drawnAs.ts';
 import { FurnitureModelView } from './FurnitureModel.tsx';
-import { HouseShaders } from './HouseShaders.tsx';
 import { DressLate, useDressingHere } from '../../perf/arriveLate.ts';
 import { shareLeft } from '../../perf/arrivalShare.ts';
 import { perfStats } from '../../perf/stats.ts';
@@ -180,7 +178,6 @@ interface MovingObject {
 interface Modelled {
   readonly object: InteriorObjectDef;
   readonly model: FurnitureModel;
-  readonly on: string | undefined;
 }
 
 export interface SceneryProps {
@@ -190,8 +187,8 @@ export interface SceneryProps {
   /** Parts already in world space: the floor slab and the ceilings. */
   readonly structure: readonly PlacedPart[];
   /**
-   * Walls, already in world space: merged apart from the props so they can
-   * fade near the low indoor camera (`camera/wallFade.ts`) on their own.
+   * Walls, already in world space: merged apart from the props, because they
+   * are built again when one is cut for a directed camera.
    */
   readonly walls?: readonly PlacedPart[];
   /** The interior's recolouring (`swap.ts`). Every part goes through it. */
@@ -267,15 +264,11 @@ export function Scenery({
   );
   const { merged, wallMeshes, moving, modelled, standing } = useMemo(() => {
     const placed: PlacedPart[] = structure.map((p) => ({ ...p, part: swapped(p.part, swap) }));
-    /*
-     * A window or a door ends where its wall ends near the camera
-     * (`camera/wallFade.ts`), so it is merged with the walls. A cupboard or a
-     * shelf on the wall is a piece like any other and goes whole.
-     */
+    /* A window or a door goes with its wall where one is cut, so it is merged with the walls. */
     const onWalls: PlacedPart[] = walls.map((p) => ({ ...p, part: swapped(p.part, swap) }));
     const byObject = new Map<string, MovingObject>();
     const under = carriedBy(among);
-    /* The merged pieces, for the camera to clear whole when they stand in its way. */
+    /* The merged pieces, which wait for what they stand on (`waitsForItsTable.ts`). */
     const pieces: BuiltPiece[] = [];
     const real: Modelled[] = [];
 
@@ -303,7 +296,7 @@ export function Scenery({
        */
       const model = plain ? undefined : modelInRoom(object, built);
       if (model !== undefined) {
-        real.push({ object, model, on: under.get(object.id) });
+        real.push({ object, model });
         /* The model is the fitting; the warm pool it throws on the floor stays built. */
         const kept = built.filter((part) => part.surface === 'pool');
         for (const part of shadow ? [...kept, shadow] : kept) {
@@ -322,7 +315,7 @@ export function Scenery({
       const hung = cutWithItsWall(object);
       const into = hung ? onWalls : placed;
       const piece = hung ? 0 : pieceSlot(object.id);
-      if (piece > 0) pieces.push({ slot: piece, thing: standingOf(object, under.get(object.id)) });
+      if (piece > 0) pieces.push({ slot: piece, id: object.id, on: under.get(object.id) });
       for (const part of parts) {
         if (!part.node || !animatable) {
           into.push({
@@ -384,11 +377,10 @@ export function Scenery({
           key={`${wall ? 'wall|' : ''}${mesh.key}`}
           ref={still ? stillCaster : null}
           geometry={mesh.geometry}
-          material={paintedMaterialFor(mesh.surface, mesh.opacity, wall)}
+          material={paintedMaterialFor(mesh.surface, mesh.opacity)}
           castShadow={!lightless && casts(mesh.surface, closed)}
-          // The shadow has to dissolve with the prop, or the player stands
-          // in the shade of a wardrobe the camera has cleared away.
-          customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
+          // The shadow waits, with the prop, for the table it stands on.
+          customDepthMaterial={pieceDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={takesShadow(mesh.surface)}
           renderOrder={
             isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' || mesh.surface === 'pane' ? 1 : 0
@@ -396,7 +388,7 @@ export function Scenery({
         />
       ))}
       {/* Each model waits on its own file, so one slow download hides nothing else. */}
-      {atOnce.map(({ object, model, on }) => (
+      {atOnce.map(({ object, model }) => (
         <ModelBoundary
           key={object.id}
           name={object.id}
@@ -404,7 +396,7 @@ export function Scenery({
           unseen
           onShown={() => pieceShown(object.id)}
         >
-          <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} on={on} />
+          <FurnitureModelView object={object} model={model} level={closed ? 1 : 0} />
         </ModelBoundary>
       ))}
       {goods.length > 0 && (
@@ -413,7 +405,6 @@ export function Scenery({
         </ModelBoundary>
       )}
       <LateDressing modelled={late} level={closed ? 1 : 0} inSight={behindDoors?.inSight} />
-      {late.length > 0 && <HouseShaders />}
       {moving.map((object) => (
         <group
           key={object.objectId}
@@ -479,7 +470,7 @@ function NodeMeshes({
           geometry={mesh.geometry}
           material={paintedMaterialFor(mesh.surface, mesh.opacity)}
           castShadow={casts && mesh.surface === 'solid'}
-          customDepthMaterial={cutDepthMaterial(mesh.surface === 'leaf')}
+          customDepthMaterial={pieceDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={takesShadow(mesh.surface)}
           renderOrder={isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' ? 1 : 0}
         />
@@ -532,7 +523,7 @@ function PartMesh({
       rotation={part.turn ?? ORIGIN}
       scale={part.scale ?? UNIT}
       castShadow={surface === 'solid'}
-      customDepthMaterial={cutDepthMaterial(surface === 'leaf')}
+      customDepthMaterial={pieceDepthMaterial(surface === 'leaf')}
       receiveShadow={takesShadow(surface)}
     />
   );
@@ -581,13 +572,13 @@ function LateDressing({
   if (!here) return null;
   return (
     <>
-      {drawn.map(({ object, model, on }) => (
+      {drawn.map(({ object, model }) => (
         <LatePiece
           key={object.id}
           object={object}
           model={model}
           level={level}
-          on={on}
+
           inSight={inSight}
         />
       ))}
@@ -600,7 +591,6 @@ const LatePiece = memo(function LatePiece({
   object,
   model,
   level,
-  on,
   inSight,
 }: Modelled & {
   readonly level: 0 | 1;
@@ -626,7 +616,7 @@ const LatePiece = memo(function LatePiece({
   );
   return (
     <ModelBoundary name={id} late unseen inSight={sees} onShown={shown}>
-      <FurnitureModelView object={object} model={model} level={level} on={on} />
+      <FurnitureModelView object={object} model={model} level={level} />
     </ModelBoundary>
   );
 });

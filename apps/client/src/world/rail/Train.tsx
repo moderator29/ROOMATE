@@ -199,6 +199,8 @@ interface TrainProps {
    * it has run, for the straps to swing by.
    */
   readonly drive?: { readonly current: TrainDrive } | undefined;
+  /** The cars with all of their inside from the moment the train comes into view. */
+  readonly whole?: readonly number[];
 }
 
 /** A train held by its caller: where it is, its doors, how far it has run. */
@@ -219,6 +221,7 @@ export function Train({
   parked = false,
   tier,
   drive,
+  whole,
 }: TrainProps): React.JSX.Element | null {
   const line = tailwayLine(lineId);
   const group = useRef<Group>(null);
@@ -329,7 +332,7 @@ export function Train({
       <Many pieces={parts.frames} material={m.rubber} castShadow={false} />
       <Many pieces={parts.stripe} material={stripeMaterial} castShadow={false} />
       {/* Seats, poles, straps, the lit ceiling, route strips, buttons, bogies (TR-01, TR-02). */}
-      <CarriageKit lineId={lineId} centres={centres} travelRef={travel} tier={tier} />
+      <CarriageKit lineId={lineId} centres={centres} travelRef={travel} tier={tier} whole={whole} />
       <Many pieces={parts.floor} material={m.trainFloor} castShadow={false} />
       <Many pieces={parts.lamps} material={m.lampHead} castShadow={false} />
       <SignKit signs={lettering} glow={0.8} />

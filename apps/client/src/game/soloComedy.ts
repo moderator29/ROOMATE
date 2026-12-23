@@ -158,16 +158,21 @@ export function askAgain(
   solo: SoloComedy,
   clock: SimClock,
 ): { solo: SoloComedy; setup: ComedyStage | null } {
+  return {
+    solo: timeFromNow(solo, clock),
+    setup: solo.desk.director.running?.setup ?? null,
+  };
+}
+
+/** The waiting bit with its whole time to answer still to come. */
+export function timeFromNow(solo: SoloComedy, clock: SimClock): SoloComedy {
   const { director } = solo.desk;
   const run = director.running;
-  if (run === null) return { solo, setup: null };
+  if (run === null) return solo;
   const startedAt = sceneMinute({ day: clock.day, minute: Math.floor(clock.minuteOfDay) });
   return {
-    solo: {
-      ...solo,
-      desk: { ...solo.desk, director: { ...director, running: { ...run, startedAt } } },
-    },
-    setup: run.setup,
+    ...solo,
+    desk: { ...solo.desk, director: { ...director, running: { ...run, startedAt } } },
   };
 }
 

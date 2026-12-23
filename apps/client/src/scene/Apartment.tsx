@@ -9,7 +9,7 @@
  * top. Walls the camera looks over are cut to a lip so it can see in.
  */
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useContext, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { type Camera, Matrix4 } from 'three';
 import {
@@ -33,7 +33,9 @@ import {
   CUT_SECTION,
   seenFrom,
 } from '@roomate/content';
+import { DressLate } from '../perf/arriveLate.ts';
 import { Scenery } from './props/Prop.tsx';
+import { HouseShaders } from './props/HouseShaders.tsx';
 import { interiorSwap } from './props/swap.ts';
 import { hiddenOnCutWalls } from './props/wallMounts.ts';
 import { WASH_OPACITY, warmthOf } from './props/warmth.ts';
@@ -50,7 +52,6 @@ import { InteriorFloors } from './InteriorFloors.tsx';
 import { KitLife } from './KitLife.tsx';
 import { DevHide } from './DevHide.tsx';
 import { WallArt } from './WallArt.tsx';
-import { seeThroughWalls } from './camera/foregroundFade.ts';
 import { inHisSight } from './inHisSight.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
@@ -372,9 +373,6 @@ function doorLinings(wall: WallDef, heights: WallHeights, trim: string): Part[] 
   return parts;
 }
 
-/** How far past the walls the low camera may stand, in metres: its arm at the resting stop. */
-const LENS_OUT = 6;
-
 /** The ceiling over one room: a slab at the ceiling line, the floor above in section. */
 function roomCeiling(room: Footprint, top: number, colour: string, extra: PartExtra = {}): Part {
   const w = room.x[1] - room.x[0];
@@ -651,18 +649,28 @@ export function Apartment({
   ...props
 }: ApartmentProps & { readonly hour?: number }): React.JSX.Element {
   const { apartment, extras, focusRef } = props;
-  if (apartment.shell !== undefined && focusRef !== undefined) {
-    return (
-      <HomeInterior
-        home={apartment}
-        shell={apartment.shell}
-        extras={extras}
-        focusRef={focusRef}
-        hour={hour}
-      />
-    );
-  }
-  return <WholeInterior {...props} />;
+  /*
+   * In play, always: a piece may land after the door in any home, whether it
+   * was left for later or its file was slow.
+   */
+  const arriving = useContext(DressLate);
+  const { shell } = apartment;
+  return (
+    <>
+      {arriving && <HouseShaders />}
+      {shell !== undefined && focusRef !== undefined ? (
+        <HomeInterior
+          home={apartment}
+          shell={shell}
+          extras={extras}
+          focusRef={focusRef}
+          hour={hour}
+        />
+      ) : (
+        <WholeInterior {...props} />
+      )}
+    </>
+  );
 }
 
 /** What hangs from a ceiling, and so goes when the ceilings do. */
@@ -713,9 +721,8 @@ const WholeInterior = memo(function WholeInterior({
   );
   const close = useCameraLevel() === 'character';
   /*
-   * The low indoor camera stands inside the room under the ceiling: the
-   * walls stay whole (the near ones fade, `camera/wallFade.ts`) and the
-   * ceiling is drawn over every room, the one he is in included.
+   * The follow camera stands inside the room under the ceiling: every wall
+   * is whole and the ceiling is drawn over every room, his own included.
    */
   const lowCamera = useLowCamera(style !== undefined && focusRef !== undefined);
   const low = cutFrom === undefined && lowCamera;
@@ -795,28 +802,6 @@ const WholeInterior = memo(function WholeInterior({
       for (const room of visible) {
         flat.push(roomCeiling(room, heights.full, overhead, { surface: 'floor' }));
       }
-      /*
-       * The lens stands south-east of him, and in a room on those two sides
-       * that is outside the wall. So the ceiling runs on over it, and the
-       * floors under it (`InteriorFloors`), or the picture is topped by the
-       * sky and footed by the building's own face.
-       */
-      const { minX, maxX, minZ, maxZ } = bounds;
-      for (const over of [
-        { x: [minX, maxX + LENS_OUT], z: [maxZ, maxZ + LENS_OUT] },
-        { x: [maxX, maxX + LENS_OUT], z: [minZ, maxZ] },
-      ] as const) {
-        flat.push(roomCeiling(over, heights.full, overhead, { surface: 'floor' }));
-      }
-      /* And the west wall with them: sideways, a phone saw past its end to the field. */
-      const side = styleFinish(style, undefined);
-      const along = maxZ + LENS_OUT / 2;
-      flat.push(
-        box(side.upper, [minX, heights.full / 2, along], [0.2, heights.full, LENS_OUT], {
-          surface: 'floor',
-        }),
-        box(side.trim, [minX + 0.105, 0.05, along], [0.02, 0.1, LENS_OUT], { surface: 'floor' }),
-      );
     } else if (style !== undefined && focusRoom !== null) {
       // The ceiling over every room behind the one the player is in, so the
       // building reads as storeys rather than open-topped boxes.
@@ -941,12 +926,6 @@ const WholeInterior = memo(function WholeInterior({
   }, [props, extras]);
   const standingHere = useSame(fitted);
 
-  /* What stands behind one of these is not drawn across the room he is in. */
-  useEffect(
-    () => (low ? seeThroughWalls(walls.filter((wall) => wall.kind !== 'low')) : undefined),
-    [low, walls],
-  );
-
   /* Read as the home mounts: the camera is told where he stands before that (`openViewAt`). */
   const behindDoors = useMemo(() => {
     const [x, , z] = focusRef?.current ?? [];
@@ -979,12 +958,7 @@ const WholeInterior = memo(function WholeInterior({
         />
       )}
       {style === undefined ? null : (
-        <InteriorFloors
-          rooms={visible}
-          style={style}
-          lamplit={apartment.light !== undefined}
-          past={low ? LENS_OUT : 0}
-        />
+        <InteriorFloors rooms={visible} style={style} lamplit={apartment.light !== undefined} />
       )}
       <KitLife objects={objects} />
       <WallArt objects={objects} />

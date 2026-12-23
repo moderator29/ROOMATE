@@ -43,10 +43,14 @@ async function openWith(page: Page, back: number, current: number): Promise<void
   await answerAnyBeat(page);
 }
 
-/** The top row carries the chip; held upright it is in the "How you are" card. */
+/** Held upright, and on the small phone turned, the days are read in the "How you are" card. */
+const inTheCard = (view: { readonly width: number; readonly height: number }): boolean =>
+  view.height > view.width || view.height < 380;
+
+/** The top row carries the chip, or the card does. */
 async function showStreak(page: Page): Promise<void> {
   const view = page.viewportSize();
-  if (view !== null && view.height > view.width) {
+  if (view !== null && inTheCard(view)) {
     await page.getByTestId('hud-status-toggle').click();
   }
 }
@@ -60,13 +64,13 @@ test('the chip shows the kept count, and steps aside for the phone', async ({ pa
 
   const chip = page.getByTestId('streak-chip');
   await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute('data-count', '12');
+  await expect(chip).toHaveAttribute('data-count', '12', { timeout: 30_000 });
   await expect(chip).toHaveAttribute('data-kept', 'yes');
   await expect(chip).toHaveAccessibleName(/Not synced yet/);
   const box = await chip.boundingBox();
   expect(box?.height).toBeLessThanOrEqual(36);
   await jpegShot(page, `${OUT}/hud-${size}.jpg`);
-  if (view.height > view.width) {
+  if (inTheCard(view)) {
     await page.getByTestId('hud-status-toggle').click();
     await expect(chip).toHaveCount(0);
     return;

@@ -31,6 +31,7 @@ export function useGame(options: UseGameOptions): GameApi {
     () =>
       createLocalGame({
         spawn,
+        getsOn: true,
         ...(seed === undefined ? {} : { seed }),
         ...(playerId === undefined ? {} : { playerId }),
         ...(interior === undefined ? {} : { interior }),

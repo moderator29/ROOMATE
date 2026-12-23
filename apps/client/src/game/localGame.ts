@@ -9,6 +9,7 @@
  */
 
 import {
+  AI,
   ACTION_COPY,
   type ChoiceKind,
   APPROACH,
@@ -81,9 +82,9 @@ import {
   buildObstacles,
   addMess,
   caughtOut,
+  allBusy,
   clearTheView,
   createAgents,
-  firstLens,
   cueExpression,
   reactionCues,
   reactionFace,
@@ -130,7 +131,11 @@ import {
   relationshipWith,
   takePair,
   grimySanityDrain,
+  getOn,
   hoursBetween,
+  layFineGrid,
+  turnedBack,
+  type GettingOn,
   hudMeters,
   interactablesInRange,
   isKitchenItem,
@@ -207,6 +212,7 @@ import {
   stepHome,
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
+import { useThumb } from '../input/thumb.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { staged, useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
@@ -226,6 +232,7 @@ import { useNetStore } from '../net/store.ts';
 import { simHeldNow } from '../state/pause.ts';
 import { useOpening } from '../state/opening.ts';
 import { useTourCard } from '../state/tourCard.ts';
+import { lensBehind } from '../scene/camera/arriveBehind.ts';
 import { lensStands } from '../scene/cameraView.ts';
 import { NO_STRANGERS, strangersNow } from './strangers.ts';
 import { roomInSight, worldCovered } from '../perf/worldLoad.ts';
@@ -244,6 +251,7 @@ import {
   soloScene,
   tickSolo,
   tickSoloAway,
+  timeFromNow,
   type SoloComedy,
   type SoloFlat,
   type SoloShop,
@@ -426,7 +434,7 @@ interface LocalState {
 export interface LocalGameOptions {
   /** Anything stable: a room code, a house id. Same seed, same week. */
   readonly seed?: string;
-  readonly spawn: { readonly x: number; readonly z: number };
+  readonly spawn: { readonly x: number; readonly z: number; readonly facing?: number };
   /**
    * Which roommate the player has taken over. That one is left out of the
    * household AI, so the flat does not also run a copy of him.
@@ -438,6 +446,8 @@ export interface LocalGameOptions {
    * from its own objects, not the flat's.
    */
   readonly interior?: InteriorDef;
+  /** Whether the household gets on with its day behind the loading door, as it does in play. */
+  readonly getsOn?: boolean;
 }
 
 /** What a roommate's body is doing, and the seat it is on: never one without the other. */
@@ -571,6 +581,9 @@ declare global {
   }
 }
 
+/** Milliseconds of a frame behind the loading door spent on the household's day. */
+const GET_AHEAD_MS = 4;
+
 export function createLocalGame(options: LocalGameOptions): GameApi {
   /* The place being played: the flat unless the player is somewhere else. */
   const home: InteriorDef = options.interior ?? FLAT_3B;
@@ -609,7 +622,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     rng,
     x: options.spawn.x,
     z: options.spawn.z,
-    facing: 0,
+    facing: options.spawn.facing ?? 0,
     action: null,
     approach: null,
     visiting: null,
@@ -644,9 +657,13 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     pairLeftAt: null,
   };
   /* The line from him to the lens starts clear, and whether it was being kept so a step ago. */
-  state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
+  state.agents = clearTheView(state.agents, state, lensBehind(state), home.spawnPoints, seatedAt);
   lensStands.live = false;
   let viewKept = true;
+  /* The household living ahead of his clock until the door opens, or null once it need not. */
+  const floor = layFineGrid(home);
+  let ahead: GettingOn | null =
+    options.getsOn === true ? { agents: state.agents, clock: state.clock } : null;
   /* Who is stepping out of the line to him in ordinary play. */
   let leaving = NOBODY_LEAVING;
   let strangers = NO_STRANGERS;
@@ -1048,9 +1065,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     else say(def.coming, nowMs, 'local', 'think');
   }
 
-  /** Opens it, in the first quiet moment, or after an hour of never having one. */
+  /** Opens it, in the first quiet moment, or after an hour of never having one. Never mid-step. */
   function answerCaller(): void {
     if (caller === null || state.confrontationId !== null || hasHim()) return;
+    if (useThumb.getState().walking) return;
     if (leftAlone() && simMinute() - caller.since < CALLER_WAITS_MINUTES) return;
     const { def } = caller;
     caller = null;
@@ -1907,7 +1925,9 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const back = store.soloAway ? askAgain(last, state.clock) : { solo: last, setup: null };
     useComedy.setState({ soloAway: false });
     if (back.setup !== null) store.receive(back.setup);
-    const before = startDueShowcase(back.solo);
+    /* His thumb is on the stick, so the card has not opened: the time to answer it has not begun. */
+    const unseen = useThumb.getState().walking && useComedyView.getState().choice !== null;
+    const before = startDueShowcase(unseen ? timeFromNow(back.solo, state.clock) : back.solo);
     const ran = tickSolo(before, soloFlat());
     let solo = ran.solo;
     for (const stage of ran.turn.stages) {
@@ -1967,7 +1987,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* While the room is hidden, and until a newcomer has walked, nobody comes between him and the lens. */
     const hidden = !roomInSight();
     const keep = firstSteps() || hidden;
-    const lens = lensStands.live ? lensStands : firstLens(state);
+    const lens = lensStands.live ? lensStands : lensBehind(state);
     state.agents = keep ? keepTheView(state.agents, flat.state, state, lens, seatedAt) : flat.state;
     if (hidden || (keep && !viewKept)) {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);
@@ -2161,13 +2181,40 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const step = stepChoiceHold(
       choiceHold,
       inTheFlat() && !comedy.soloAway && (comedy.soloFlat?.desk.director.running ?? null) !== null,
-      useComedyView.getState().choice !== null,
+      /* Asked, and on the screen: a card waiting for his thumb has not opened yet. */
+      useComedyView.getState().choice !== null && !useThumb.getState().walking,
       nowMs,
       COMEDY_TUNING.choiceReadSeconds * 1000,
     );
     choiceHold = step.hold;
     sayAnswerIn(nowMs);
     return step.held;
+  }
+
+  /** A little of the household's day behind the door, until everybody is at something and off his line. */
+  function getAhead(): void {
+    if (ahead === null) return;
+    const from = performance.now();
+    /* The floor they will walk on first, a row at a time. */
+    while (performance.now() - from < GET_AHEAD_MS) if (floor.next().done === true) break;
+    const lens = lensStands.live ? lensStands : lensBehind(state);
+    const player = { id: 'local', x: state.x, z: state.z };
+    const { household } = state;
+    while (performance.now() - from < GET_AHEAD_MS) {
+      const was = ahead.agents;
+      const next = getOn(ahead, { household, obstacles, apartment: home, player });
+      const kept = keepTheView(was, next.agents, state, lens, seatedAt);
+      ahead = {
+        agents: clearTheView(kept, state, lens, home.spawnPoints, seatedAt),
+        clock: next.clock,
+      };
+      const lived = hoursBetween(state.clock, ahead.clock) * 60;
+      if (!allBusy(ahead.agents) && lived < AI.gettingOn.mostMinutes) continue;
+      state.agents = turnedBack(ahead, state.clock);
+      ahead = null;
+      push();
+      return;
+    }
   }
 
   function loop(nowMs: number): void {
@@ -2181,8 +2228,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     /* Under the loading card or the curtain it has not begun: he came home at two, not ten past. */
     if (worldCovered()) {
       leaveAlone();
+      getAhead();
       return;
     }
+    ahead = null;
 
     /* A walk to a job stops where it is while an answer is owed: he slows to a stand. */
     if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();

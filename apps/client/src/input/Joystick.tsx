@@ -28,9 +28,10 @@ import { cx } from '../ui/cx.ts';
 import { haptic } from '../ui/haptics.ts';
 import { byAKey } from './keysOnGlass.ts';
 import { thumbLifted } from './lift.ts';
-import { onRest } from './lifecycle.ts';
+import { inputSuspended, onFreed, onRest } from './lifecycle.ts';
 import { oursToMove } from './oursToMove.ts';
 import { clickForSecondThumb } from './secondThumb.ts';
+import { thumbOnStick } from './thumb.ts';
 import { StickMachine, type PointerKind, type Spot } from './stick.ts';
 import styles from './joystick.module.css';
 
@@ -79,6 +80,7 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
   const publish = useCallback((): void => {
     const { x, z, run } = machine.vector;
     changed.current(x, z, run);
+    if (!trial) thumbOnStick(machine.held && !inputSuspended());
 
     const ground = zone.current;
     if (ground === null) return;
@@ -100,16 +102,20 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
       const { x: cx, y: cy } = machine.centre;
       pad.current.style.transform = `translate3d(${String(cx - origin.current.x)}px, ${String(cy - origin.current.y)}px, 0)`;
     }
-  }, [machine, mode]);
+  }, [machine, mode, trial]);
 
   useEffect(() => {
     const stopRest = onRest((reason) => {
       /* The last finger off the glass ends a thumb's hold, never a mouse's. */
       if (reason === 'fingers-up' && machine.heldBy !== 'touch') return;
-      if (machine.reset()) publish();
+      if (reason === 'overlay' ? machine.setAside() : machine.reset()) publish();
+    });
+    const stopFreed = onFreed(() => {
+      if (machine.takeUp()) publish();
     });
     return () => {
       stopRest();
+      stopFreed();
       /* Taken off the screen while held (boarding, a scene starting) is a
          let-go. Without this the last push outlived the stick. */
       machine.reset();
@@ -120,7 +126,10 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
   /* The other thumb's buttons, while this one walks. */
   useEffect(() => (zone.current === null ? undefined : oursToMove(zone.current)), []);
 
-  useEffect(() => (trial ? undefined : clickForSecondThumb(() => machine.held)), [machine, trial]);
+  useEffect(
+    () => (trial ? undefined : clickForSecondThumb(() => machine.heldBy !== null)),
+    [machine, trial],
+  );
 
   const start = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {

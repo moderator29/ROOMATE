@@ -62,7 +62,8 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     id: 'market-hall-sign',
     kind: 'sign',
     room: 'hall',
-    x: DOOR_AT,
+    /* Beside the board over the counter, which hangs before the wall's middle. */
+    x: 8.9,
     z: 0.16,
     width: 3.2,
     depth: 0.06,

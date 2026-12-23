@@ -16,19 +16,20 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { BOARD_SHAPE, type HangingBoard } from '@roomate/content';
 
 const STRIP = { width: 512, height: 128 } as const;
-/** A strip of plain dark at the foot of the sheet, for the rods and the edges. */
-const DARK_PX = 8;
+/** Two plain strips at the foot of the sheet: dark for a board's edges, the ceiling's colour for its rods. */
+const PLAIN_PX = 8;
+const FOOT_PX = PLAIN_PX * 2;
 const DARK = '#26282b';
 const THICK_M = 0.05;
-const ROD_M = 0.025;
+const ROD_M = 0.012;
 const DEG = Math.PI / 180;
 
-const sheetHeight = (count: number): number => count * STRIP.height + DARK_PX;
+const sheetHeight = (count: number): number => count * STRIP.height + FOOT_PX;
 
-/** Everything of a shape cut from one place on the sheet. */
-function dark(geometry: BufferGeometry, count: number): BufferGeometry {
+/** Everything of a shape cut from one of the plain strips: the first up from the foot is the ceiling's. */
+function plain(geometry: BufferGeometry, count: number, strip: 0 | 1): BufferGeometry {
   const uv = geometry.getAttribute('uv');
-  const v = DARK_PX / 2 / sheetHeight(count);
+  const v = (PLAIN_PX * (strip + 0.5)) / sheetHeight(count);
   for (let i = 0; i < uv.count; i += 1) uv.setXY(i, 0.5, v);
   return geometry;
 }
@@ -42,7 +43,7 @@ export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number)
     const faces = (onWall ? [0] : [0, Math.PI]).map((turn) => {
       const face = new PlaneGeometry(width, height);
       const uv = face.getAttribute('uv');
-      const foot = DARK_PX + (count - 1 - row) * STRIP.height;
+      const foot = FOOT_PX + (count - 1 - row) * STRIP.height;
       for (let i = 0; i < uv.count; i += 1) uv.setY(i, (foot + uv.getY(i) * STRIP.height) / tall);
       return face.translate(0, 0, THICK_M / 2 + 0.002).rotateY(turn);
     });
@@ -58,15 +59,15 @@ export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number)
               .translate(x, y - THICK_M / 2, z),
           ];
     }
+    /* Paint on the wall, and no box: an edge of it standing clear of a wall that is not drawn is a black bar in the air. */
+    if (onWall) return faces.map((part) => part.rotateY(facing * DEG).translate(x, y, z));
     const drop = Math.max(0, ceiling - (y + height / 2));
-    const rods = (onWall ? [] : [-1, 1]).map((side) =>
+    const rods = [-1, 1].map((side) =>
       new BoxGeometry(ROD_M, drop, ROD_M).translate(side * width * 0.4, height / 2 + drop / 2, 0),
     );
     const body = new BoxGeometry(width, height, THICK_M);
-    /* The back is a box's last side. */
-    if (onWall) body.setIndex([...(body.index?.array ?? [])].slice(0, 30));
-    return [...faces, dark(body, count), ...rods.map((rod) => dark(rod, count))].map((part) =>
-      part.rotateY(facing * DEG).translate(x, y, z),
+    return [...faces, plain(body, count, 1), ...rods.map((rod) => plain(rod, count, 0))].map(
+      (part) => part.rotateY(facing * DEG).translate(x, y, z),
     );
   });
   const merged = mergeGeometries(parts);
@@ -74,7 +75,7 @@ export function boardsGeometry(boards: readonly HangingBoard[], ceiling: number)
   return merged;
 }
 
-export function boardsTexture(boards: readonly HangingBoard[]): Texture {
+export function boardsTexture(boards: readonly HangingBoard[], overhead: string): Texture {
   const element = document.createElement('canvas');
   element.width = STRIP.width;
   element.height = sheetHeight(boards.length);
@@ -85,6 +86,8 @@ export function boardsTexture(boards: readonly HangingBoard[]): Texture {
   if (pen === null) return texture;
   pen.fillStyle = DARK;
   pen.fillRect(0, 0, element.width, element.height);
+  pen.fillStyle = overhead;
+  pen.fillRect(0, element.height - PLAIN_PX, element.width, PLAIN_PX);
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
   boards.forEach(({ title, line, ground, ink }, row) => {

@@ -167,7 +167,8 @@ export const FILM1_EVENING: DirectedScene = {
   props: [],
   fridge: ['fresh-milk', 'sliced-bread', 'orange-fizz'],
   dressing: [],
-  struck: CEILING_FIXTURES,
+  /* The Boss Lady comes in past the sofa's shoulder, where the plant stands. */
+  struck: [...CEILING_FIXTURES, 'plant-corner'],
   camera: CAMERA,
   cues: [
     { at: 1.4, sound: 'clink' },

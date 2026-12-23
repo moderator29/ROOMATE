@@ -9,7 +9,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, MeshBasicMaterial } from 'three';
 import type { InteriorObjectDef } from '@roomate/content';
-import { shownOf } from '../camera/foregroundFade.ts';
+import { isPieceHere } from '../props/piecesHere.ts';
 import { shadeMap } from './featherMap.ts';
 
 /** How much wider than the piece, how far off the floor, how dark. */
@@ -83,15 +83,14 @@ export function ObjectShades({
   );
   useEffect(() => () => material.dispose(), [material]);
   /*
-   * A shade is its piece's own. It comes when the piece does, and goes with it
-   * when the camera has it out of the way: a round patch with nothing over it
-   * is a stain.
+   * A shade is its piece's own and comes when the piece does: a round patch
+   * with nothing over it is a stain.
    */
   useFrame(() => {
     const solid = geometry.getAttribute('color');
     let changed = false;
     ids.forEach((id, i) => {
-      const wanted = shownOf(id) ?? 0;
+      const wanted = isPieceHere(id) ? 1 : 0;
       if (Math.abs(solid.getW(i * 6) - wanted) < 0.01) return;
       for (let c = 0; c < 6; c += 1) solid.setW(i * 6 + c, wanted);
       changed = true;

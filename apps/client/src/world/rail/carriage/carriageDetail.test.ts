@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARRIAGE_DETAIL, RIVERSIDE_CENTRAL } from '@roomate/content';
+import { CARRIAGE_DETAIL, RIVERSIDE_CENTRAL, TRAIN_RIDE } from '@roomate/content';
 import { carsInBand, distanceToCar } from './carriageDetail.ts';
 import { buildCarriageKit } from './carriageKit.ts';
 
@@ -56,6 +56,16 @@ describe('carriage detail bands', () => {
       return n;
     };
     expect(triangles('far')).toBeLessThan(triangles('near') / 5);
+  });
+
+  it('keeps two cars whole and the rest plain, however far off the train is', () => {
+    const at = (x: number): ReturnType<typeof carsInBand> =>
+      carsInBand(CENTRES, { x, y: 1.5, z: 6 }, ALL, CARRIAGE_DETAIL.mid, TRAIN_RIDE.wholeCars);
+    for (const x of [-110, -40, -20, 0, 30, 110]) {
+      expect(at(x).near).toEqual([0, 1]);
+      expect(at(x).far).toEqual([2, 3]);
+      expect(at(x).inside).toEqual([0, 1, 2, 3]);
+    }
   });
 
   it('reaches less far on a weaker tier', () => {

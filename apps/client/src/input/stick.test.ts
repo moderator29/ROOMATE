@@ -177,6 +177,96 @@ describe('a stick that follows the thumb', () => {
   });
 });
 
+describe('a thumb that trembles at the rim', () => {
+  const DEG = Math.PI / 180;
+  const DIRECTIONS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+  /** Two ways a hand trembles: a second is thirty steps. */
+  const TREMBLES = [
+    (n: number) => [Math.sin(n * 0.35), Math.sin(n * 0.23)] as const,
+    (n: number) => [Math.sin(n * 0.35 + 2), Math.sin(n * 0.23 + 4)] as const,
+  ];
+  const wrap = (degrees: number): number => ((((degrees + 180) % 360) + 360) % 360) - 180;
+
+  /** Pushed out to `reach` and held there for eight seconds, trembling by `px`: how wrong the push is, in degrees. */
+  function held(at: number, reach: number, px: number, tremble: (typeof TREMBLES)[number]) {
+    const stick = new StickMachine();
+    stick.press(thumb);
+    const [ux, uy] = [Math.sin(at * DEG), Math.cos(at * DEG)];
+    for (let out = 4; out <= reach; out += 4)
+      stick.move(thumb.id, thumb.x + ux * out, thumb.y + uy * out);
+    const stood = stick.centre;
+    const wrongs: number[] = [];
+    for (let n = 0; n < 240; n += 1) {
+      const [dx, dy] = tremble(n);
+      stick.move(thumb.id, thumb.x + ux * reach + dx * px, thumb.y + uy * reach + dy * px);
+      const { x, z } = stick.vector;
+      wrongs.push(wrap(Math.atan2(x, z) / DEG - at));
+    }
+    const { centre } = stick;
+    return {
+      worst: Math.max(...wrongs.map(Math.abs)),
+      mean: Math.abs(wrongs.reduce((sum, one) => sum + one, 0) / wrongs.length),
+      moved: Math.hypot(centre.x - stood.x, centre.y - stood.y),
+    };
+  }
+
+  it.each(DIRECTIONS)('at %d degrees it tows nothing, and pushes the way it is held', (at) => {
+    for (const px of [4, 6])
+      for (const tremble of TREMBLES) {
+        const { worst, mean, moved } = held(at, 44, px, tremble);
+        const where = `trembling ${String(px)} px`;
+        expect(moved, where).toBe(0);
+        /* No more than the thumb itself is off, seen from the centre. */
+        expect(worst, where).toBeLessThan(Math.asin((px * Math.SQRT2) / 44) / DEG + 0.01);
+        expect(mean, where).toBeLessThan(3);
+      }
+  });
+
+  it.each(DIRECTIONS)('at %d degrees it is as steady after the stick came along with it', (at) => {
+    for (const reach of [56, 60, 100, 220])
+      for (const px of [4, 6])
+        for (const tremble of TREMBLES) {
+          const { worst, mean } = held(at, reach, px, tremble);
+          const where = `out to ${String(reach)}, trembling ${String(px)} px`;
+          expect(worst, where).toBeLessThan(20);
+          expect(mean, where).toBeLessThan(6);
+        }
+  });
+
+  it('comes along without a jump, and never turns the push as it does', () => {
+    const stick = new StickMachine();
+    stick.press(thumb);
+    let was = stick.centre;
+    for (let out = 1; out <= 200; out += 1) {
+      stick.move(thumb.id, thumb.x + out * 0.6, thumb.y + out * 0.8);
+      const { centre, vector } = stick;
+      /* No faster than twice the thumb, while it takes up what was past the rim. */
+      expect(Math.hypot(centre.x - was.x, centre.y - was.y)).toBeLessThan(2 + 1e-6);
+      if (vector.x !== 0) expect(vector.x / vector.z).toBeCloseTo(0.75);
+      was = centre;
+    }
+    expect(Math.hypot(thumb.x + 120 - was.x, thumb.y + 160 - was.y)).toBeCloseTo(R);
+  });
+
+  it('turns right round as soon as ever after a long way out, and within the slack at the rim', () => {
+    for (let reach = R; reach <= 200; reach += 1) {
+      const stick = new StickMachine();
+      stick.press(thumb);
+      for (let out = 2; out < reach; out += 2) stick.move(thumb.id, thumb.x + out, thumb.y);
+      stick.move(thumb.id, thumb.x + reach, thumb.y);
+      let back = 0;
+      while (stick.vector.x >= 0 && back < 200) {
+        back += 1;
+        stick.move(thumb.id, thumb.x + reach - back, thumb.y);
+      }
+      /* The travel, the rest in the middle, and what the thumb was past the rim. */
+      const asEver = R + STICK.deadPx + 2;
+      const far = reach > R + 2 * STICK.towPastPx + 2;
+      expect(back, String(reach)).toBeLessThanOrEqual(far ? asEver : asEver + STICK.towPastPx);
+    }
+  });
+});
+
 describe('a thumb that stays down under a card', () => {
   it('pushes nothing while the card is up, and the same as before when it goes', () => {
     const stick = pushed(R, 0);

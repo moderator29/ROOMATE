@@ -12,7 +12,7 @@
  * A stick that follows is centred where the thumb landed, so a press is
  * never a push. When the thumb goes past the rim the centre is towed along
  * behind it, exactly one travel away: turning back is felt from the first
- * pixel instead of after the whole way home. A fixed stick is told its
+ * pixel instead of after the whole way home. A tremble at the rim tows nothing. A fixed stick is told its
  * centre at the press and never moves it.
  */
 
@@ -99,6 +99,8 @@ export class StickMachine {
   private fixed = false;
   private middle: Spot = { x: 0, y: 0 };
   private travel: number;
+  /** While the centre comes along: how far past the rim the thumb is still. Null while it stands. */
+  private slack: number | null = null;
   private current: StickVector = STICK_REST;
   private readonly radius: number;
   private readonly shape: StickShape;
@@ -149,6 +151,7 @@ export class StickMachine {
         ? this.radius
         : Math.min(this.radius, Math.max(press.room, STICK.edgeRadiusPx));
     this.current = STICK_REST;
+    this.slack = null;
     this.read();
     return true;
   }
@@ -213,14 +216,27 @@ export class StickMachine {
     );
   }
 
-  /** Past the rim the centre comes along, one travel behind the thumb. */
+  /**
+   * Past the rim the centre comes along, one travel behind the thumb: once the
+   * thumb is clearly on its way out, and until it eases back. What it had gone
+   * past the rim by then is taken up as it goes on, so the pad never jumps.
+   */
   private tow(thumb: Spot): void {
     const x = thumb.x - this.middle.x;
     const y = thumb.y - this.middle.y;
     const length = Math.hypot(x, y);
-    if (!(length > this.travel)) return;
-    const pull = 1 - this.travel / length;
-    this.middle = { x: this.middle.x + x * pull, y: this.middle.y + y * pull };
+    const past = length - this.travel;
+    if (this.slack === null && past > STICK.towPastPx) this.slack = STICK.towPastPx;
+    if (this.slack === null) return;
+    const went = past - this.slack;
+    if (went < -STICK.towEndsPx) {
+      this.slack = null;
+      return;
+    }
+    if (went <= 0) return;
+    this.slack = Math.max(0, this.slack - went);
+    const share = (past - this.slack) / length;
+    this.middle = { x: this.middle.x + x * share, y: this.middle.y + y * share };
   }
 }
 

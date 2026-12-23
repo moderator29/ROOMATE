@@ -53,7 +53,12 @@ export const PIECES: readonly Cut[] = [
   { shot: 'check-in' },
   { shot: 'gate' },
   { shot: 'apron' },
-  { shot: 'passport', from: 8 / 24, melt: 0.5, titles: place('Last winter', 'Nobody talks about it') },
+  {
+    shot: 'passport',
+    from: 8 / 24,
+    melt: 0.5,
+    titles: place('Last winter', 'Nobody talks about it'),
+  },
   { shot: 'blinds', from: 0.25 },
   { shot: 'take-off' },
   { shot: 'tomato', from: 5 / 24 },

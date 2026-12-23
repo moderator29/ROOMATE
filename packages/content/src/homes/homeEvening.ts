@@ -19,7 +19,7 @@ import type {
   InteriorRoomDef,
   WallDef,
 } from '../apartment/types.js';
-import { DOORWAY, FLAT_LAMPS_DRAWN, FLAT_LIGHT } from '../apartment/flatLight.js';
+import { DOORWAY, FLAT_LAMPS_DRAWN, HOME_LIGHT } from '../apartment/flatLight.js';
 import type { HomeLight, RoomLamp } from '../interior/shell.js';
 
 const WARM = '#ffa550';
@@ -111,7 +111,7 @@ function lampsOf(home: InteriorDef, room: InteriorRoomDef): readonly RoomLamp[] 
 
 /** A home's light by the hour, worked out from what stands in it. */
 export function eveningOf(home: InteriorDef): HomeLight {
-  return { ...FLAT_LIGHT, lamps: home.rooms.flatMap((room) => lampsOf(home, room)) };
+  return { ...HOME_LIGHT, lamps: home.rooms.flatMap((room) => lampsOf(home, room)) };
 }
 
 /** A home with its light on. One on the home kit, or lit by hand, has its own. */

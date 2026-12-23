@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B, type InteriorObjectDef, type WallDef } from '@roomate/content';
-import { hiddenOnCutWalls, standingOn, WALL_MOUNTED } from './wallMounts.ts';
+import { hiddenOnCutWalls, standingOn, hangsOnWall } from './wallMounts.ts';
 
 const SOUTH: WallDef = { id: 'wall-south', from: [0, 9], to: [12, 9], kind: 'low', thickness: 0.2 };
 
@@ -125,11 +125,25 @@ describe('hiddenOnCutWalls', () => {
 
   it('drops only wall fixtures of the flat when its south wall is cut', () => {
     const hidden = hiddenOnCutWalls(FLAT_3B.objects, [SOUTH]);
-    const kinds = FLAT_3B.objects.filter((o) => hidden.has(o.id)).map((o) => o.kind);
-    for (const kind of kinds) {
-      expect(WALL_MOUNTED.has(kind) || kind === 'mug' || kind === 'books' || kind === 'plant').toBe(
-        true,
-      );
+    for (const object of FLAT_3B.objects.filter((o) => hidden.has(o.id))) {
+      expect(
+        hangsOnWall(object) || ['mug', 'books', 'plant'].includes(object.kind),
+        object.id,
+      ).toBe(true);
     }
+  });
+
+  it('takes the cove and the oak panels away with the wall behind the sofa', () => {
+    const behindSofa = FLAT_3B.walls.filter(
+      ({ from, to }) => from[1] === to[1] && Math.abs(from[1] - 5) < 0.1,
+    );
+    const hidden = hiddenOnCutWalls(FLAT_3B.objects, behindSofa);
+    const fixed = FLAT_3B.objects.filter(({ id }) =>
+      /^(cove-south|slats-sofa|picture-living$)/.test(id),
+    );
+    expect(fixed.length).toBeGreaterThan(6);
+    for (const { id } of fixed) expect(hidden.has(id), id).toBe(true);
+    expect(hidden.has('sofa')).toBe(false);
+    expect(hidden.has('console-sofa')).toBe(false);
   });
 });

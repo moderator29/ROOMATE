@@ -730,6 +730,30 @@ function rug(
   );
 }
 
+/** The big living room rug: plain looped wool, so it lies quiet under everything, and a deep band round it. */
+const bandedRug = l(
+  'kit/living/rug-oat-border',
+  'Wool rug, oatmeal with a border',
+  'prop',
+  'floor',
+  'Under the sofa and coffee table',
+  () => {
+    const [w, d, thick] = [3, 2, 0.018];
+    const [band, edge] = [0.075, 0.09];
+    const strip = (size: [number, number], x: number, z: number): Part =>
+      place(slab([size[0], 0.002, size[1]], 0.001, 's:nubby:ink-blue', 1), [x, thick + 0.0004, z]);
+    return [
+      place(slab([w, thick, d], 0.008, 's:nubby:deep-oat', 2), [0, thick / 2, 0]),
+      ...[-1, 1].flatMap((s) => [
+        strip([w - edge * 2, band], 0, s * (d / 2 - edge - band / 2)),
+        strip([band, d - (edge + band) * 2], s * (w / 2 - edge - band / 2), 0),
+      ]),
+    ];
+  },
+  REG.living,
+  ['living', 'bedroom'],
+);
+
 const desktopBooks = l(
   'kit/bedroom/book-stack-bed',
   'A stack of books with a bookmark',
@@ -782,13 +806,7 @@ export const FLAT_LIVING_SMALL: readonly KitRecipe[] = [
   headphones,
   purifier,
   arcLamp,
-  rug(
-    'kit/living/rug-oat-border',
-    'Wool rug, oatmeal with a border',
-    [2.0, 1.4],
-    's:boucle:oatmeal',
-    'p:cream',
-  ),
+  bandedRug,
   rug('kit/bedroom/rug-bedside', 'Small bedside rug, sage', [1.2, 0.7], 's:knit:sage', 'p:cream'),
   desktopBooks,
 ];

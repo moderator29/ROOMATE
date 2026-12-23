@@ -15,6 +15,13 @@ const BEDS = Object.entries(INTERIORS).flatMap(([place, interior]) =>
     restAnchorsFor(object, 'lie').map((anchor) => ({
       name: `${place}/${object.id}`,
       object,
+      /* The cushions on a sofa may be a piece of their own, lying over it. */
+      drawnBy: [
+        object,
+        ...interior.objects.filter(
+          (o) => o.kind === 'throw' && o.look === 'corner' && o.x === object.x && o.z === object.z,
+        ),
+      ],
       anchor,
     })),
   ),
@@ -40,17 +47,19 @@ describe('everywhere to lie down', () => {
 
   it('has its pillow where content says', async () => {
     const wrong: string[] = [];
-    for (const { name, object, anchor } of BEDS) {
-      const drawn = await seatGeometry(object);
+    for (const { name, object, drawnBy, anchor } of BEDS) {
+      const drawn = await Promise.all(drawnBy.map((piece) => seatGeometry(piece)));
       const f = (anchor.facing * Math.PI) / 180;
       const tops = [-0.05, 0, 0.05, 0.1].flatMap((d) =>
-        [-0.05, 0, 0.05].flatMap(
-          (s) =>
-            drawn.topAt(
-              anchor.x + Math.sin(f) * d + Math.cos(f) * s,
-              anchor.z + Math.cos(f) * d - Math.sin(f) * s,
-              3,
-            ) ?? [],
+        [-0.05, 0, 0.05].flatMap((s) =>
+          drawn.flatMap(
+            (piece) =>
+              piece.topAt(
+                anchor.x + Math.sin(f) * d + Math.cos(f) * s,
+                anchor.z + Math.cos(f) * d - Math.sin(f) * s,
+                3,
+              ) ?? [],
+          ),
         ),
       );
       const pillow = Math.max(...tops) + (object.elevation ?? 0) - anchor.surfaceY;

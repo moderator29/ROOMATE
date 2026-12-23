@@ -15,7 +15,7 @@ export const FLAT_LAMPS_DRAWN = 3;
 const WARM = '#ffa550';
 const SHADE = '#ff9440';
 /** Where a lit cream sofa and a white wall are both in the picture: warm, and they keep their own colours. */
-const SOFT = '#ffd09c';
+const SOFT = '#ffddb8';
 /** Well under a downlight, so the ceiling and the wall beside it glow and are not burned. */
 const UNDER_CEILING = 1.72;
 /** The corridor is a metre wide: what lights the side of him the lens sees hangs past its south wall. */
@@ -87,7 +87,7 @@ const LAMPS: readonly RoomLamp[] = [
 ];
 
 /** The strip behind a cove: a band along the ceiling, its own lip, and a fainter one down the wall. */
-const LED = '#ffcd8e';
+const LED = '#ffd8a6';
 function cove(from: number, to: number, wall: 'north' | 'south'): readonly GlowPatch[] {
   const EACH = 2;
   const count = Math.round((to - from) / EACH);
@@ -128,31 +128,36 @@ function cove(from: number, to: number, wall: 'north' | 'south'): readonly GlowP
 }
 const COVES: readonly GlowPatch[] = [...cove(2.56, 7.94, 'north'), ...cove(0.1, 11.94, 'south')];
 
-export const FLAT_LIGHT: HomeLight = {
+/** Daylight and evening in any home without a light of its own: the sun through its windows, and its lamps. */
+export const HOME_LIGHT: Omit<HomeLight, 'lamps'> = {
   day: {
     fill: 0.8,
-    fillTint: { colour: '#fff0dc', share: 0.6 },
     reflection: 0.6,
     onBodies: 0.24,
     key: { colour: '#ffe6bd', intensity: 4.8, from: [-4.5, 6, -7] },
   },
   evening: {
-    fill: 0.12,
-    fillTint: { colour: '#ffe0ac', share: 0.9 },
+    fill: 0.06,
     reflection: 0.05,
     onBodies: 0.28,
     key: { colour: '#b4a898', intensity: 0.14, from: [-4.5, 6.5, -7] },
   },
-  /* White plaster, cream cloth and oak, by lamplight. */
+  glows: [],
+};
+
+/** Flat 3B's own: the same sun, and a room of white plaster, cream cloth and oak that gives its lamplight back warm. */
+export const FLAT_LIGHT: HomeLight = {
+  day: { ...HOME_LIGHT.day, fillTint: { colour: '#fff0dc', share: 0.6 } },
+  evening: { ...HOME_LIGHT.evening, fill: 0.12, fillTint: { colour: '#ffe8cc', share: 0.9 } },
   room: { top: '#ffeed2', horizon: '#f5e2c4', bottom: '#b98f68' },
   lamps: LAMPS,
   glows: COVES,
   eveningGrade: {
     lift: [0.008, 0.005, 0.003],
-    gain: [1.02, 1, 0.965],
+    gain: [1.01, 1, 0.985],
     gamma: 1.03,
     contrast: 0.1,
     saturation: 0.06,
-    temperature: 0.1,
+    temperature: 0.03,
   },
 };

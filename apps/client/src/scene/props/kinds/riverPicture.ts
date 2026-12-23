@@ -61,15 +61,15 @@ export function riverPicture({ width, height, depth }: InteriorObjectDef): Part[
   return [
     box(PALETTE.woodWarm, [0, height / 2, back + 0.005], [width, height, 0.01]),
     board(0, PROPS.linen, 0, h / 2, w, h),
-    disc(PROPS.bookC, [at(0.29), rim + h * 0.8, back + 0.012 + step], h * 0.085, {
+    disc(PROPS.cork, [at(0.29), rim + h * 0.8, back + 0.012 + step], h * 0.085, {
       turn: [Math.PI / 2, 0, 0],
     }),
-    ...row(FAR, 1, [PROPS.linenBlue, PROPS.linenDeep]),
-    ...row(NEAR, 3, [PROPS.bookA, PROPS.cork, PROPS.cushionShade]),
-    board(5, PROPS.linenDeep, 0, (RIVER * h) / 2, w, RIVER * h),
-    board(6, PROPS.leafDeep, 0, h * 0.02, w, h * 0.04),
+    ...row(FAR, 1, [PROPS.steel, PROPS.rail]),
+    ...row(NEAR, 3, [PALETTE.woodWarm, PROPS.rugStripe, PROPS.rail]),
+    board(5, PROPS.steel, 0, (RIVER * h) / 2, w, RIVER * h),
+    board(6, PROPS.rail, 0, h * 0.02, w, h * 0.04),
     ...[0.12, 0.34, 0.61, 0.83].map((x, i) =>
-      board(5.7, PROPS.linenBlue, at(x), h * (0.07 + (i % 2) * 0.05), w * 0.1, 0.006),
+      board(5.7, PROPS.linen, at(x), h * (0.07 + (i % 2) * 0.05), w * 0.1, 0.006),
     ),
     /* Somebody. */
     ball(PROPS.charcoal, [roofX, roofY + 0.028, front], 0.022, { scale: [0.9, 1.25, 0.3] }),

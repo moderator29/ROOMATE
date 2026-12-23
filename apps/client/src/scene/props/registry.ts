@@ -34,6 +34,8 @@ import * as plumbing from './kinds/plumbing.ts';
 import * as wares from './kinds/wares.ts';
 import * as market from './kinds/market.ts';
 import { loftPiece } from './kinds/loft.ts';
+import { placeLaid } from './kinds/placeLaid.ts';
+import { sofaCorner } from './kinds/sofaCorner.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
 export type PropBuilder = (object: InteriorObjectDef) => Part[];
@@ -177,7 +179,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'cafe-counter': cafe.cafeCounter,
   'coffee-machine': cafe.coffeeMachine,
   'table-lamp': cafe.tableLamp,
-  'cup-tray': cafe.cupTray,
+  'cup-tray': (o) => (o.look === 'laid' ? placeLaid(o) : cafe.cupTray(o)),
 
   /* The park cells the square lacked: `batch-2D-park-and-square.png`. */
   'park-chair': recreation.parkChair,
@@ -308,7 +310,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   cable: home.cable,
   charger: home.charger,
   towel: home.towel,
-  throw: home.throwBlanket,
+  throw: (o) => (o.look === 'corner' ? sofaCorner(o) : home.throwBlanket(o)),
   'floor-lamp': home.floorLamp,
   'floating-stair': home.floatingStair,
   'pool-edge': home.poolEdge,

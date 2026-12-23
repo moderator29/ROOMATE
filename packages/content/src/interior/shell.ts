@@ -85,16 +85,16 @@ export interface HomeLight {
   readonly day: LightLevels;
   readonly evening: LightLevels;
   /**
-   * What the furniture and the walls give back of the room itself: overhead,
-   * around and underfoot. Left out, it is the green room the first flat was,
-   * and by night half the light on a far wall is this (measured, 23 December).
-   */
-  /**
    * The colours the finished picture is given in the evening. Left out, a room
    * wears the street's own night, which is moonlight: blue in every highlight,
    * and a warm lamp's ceiling with it.
    */
   readonly eveningGrade?: Grade;
+  /**
+   * What the furniture and the walls give back of the room itself: overhead,
+   * around and underfoot. Left out, it is the green room the first flat was,
+   * and by night half the light on a far wall is this (measured, 23 December).
+   */
   readonly room?: { readonly top: string; readonly horizon: string; readonly bottom: string };
   readonly lamps: readonly RoomLamp[];
   readonly glows: readonly GlowPatch[];

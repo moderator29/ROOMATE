@@ -69,6 +69,24 @@ export const OUTDOOR_SUN: readonly OutdoorSunKey[] = [
  */
 export const SKY_FILL = { sky: '#ccdaf0', ground: '#cfcac4' } as const;
 
+/**
+ * What the street gives back at night. Lit windows and lamps fall on the
+ * snow, and the snow throws them up again: it reaches the sides of whoever
+ * walks there, his fur and his clothes, and not the ground, which looks at
+ * the sky and stays dark. Without it a raccoon beside a bright shop window
+ * was a black shape. It comes on as the lamps do and holds till first light.
+ */
+export const STREET_GLOW = {
+  colour: '#ffc48a',
+  hours: [
+    { hour: 0, strength: 1.5 },
+    { hour: 5, strength: 1.5 },
+    { hour: 6.2, strength: 0 },
+    { hour: 18, strength: 0 },
+    { hour: 19.8, strength: 1.5 },
+  ],
+} as const;
+
 /** The sun the sky draws goes on down past the last street-level light, this fast. */
 export const SUN_SET = {
   /** The last and first hours the sun is over the horizon's roofs, and how high it is then. */

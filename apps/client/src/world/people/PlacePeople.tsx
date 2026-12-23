@@ -11,12 +11,13 @@
  * passing crowd (`PlaceBustle.tsx`), drawn instanced round all of these.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import type { PlaceCrowdDef, QueueDef, RoundsDef, StanderDef } from '@roomate/content';
 import { restFrame } from '@roomate/sim';
 import { CharacterRig, type Motion, type MotionRef } from '../../scene/CharacterRig.tsx';
+import { watchSitter } from '../../scene/camera/sitters.ts';
 import { castFor, placeVisitors, type Placement } from './crowdPlan.ts';
 import { useProfile } from '../../state/profile.ts';
 import { roundsPlan, roundsPose } from './rounds.ts';
@@ -80,6 +81,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
       },
     };
   }, [place]);
+  useEffect(() => watchSitter(motion), [motion]);
   return (
     <CharacterRig
       characterId={castFor(place.visitor.model, player)}

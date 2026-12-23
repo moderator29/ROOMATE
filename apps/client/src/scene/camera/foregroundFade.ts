@@ -9,6 +9,7 @@
  */
 
 import { CAMERA_FOREGROUND, CAMERA_SUBJECT } from '@roomate/content';
+import { satOn } from './sitters.ts';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -306,6 +307,14 @@ function wantedOpacity(
   strength: number,
 ): number {
   if (strength <= 0) return 1;
+  /*
+   * Somebody else is sat on it: it stays under him. Over the player on the
+   * lens's side it lets him show through, the way his own seat does.
+   */
+  if (!inUse && !piece.thing.hung && away.has(piece) && satOn(piece.thing)) {
+    const covers = coveredShare(piece.thing, eye, focus) > CAMERA_FOREGROUND.coverGone;
+    return covers && piece.ghosts ? CAMERA_FOREGROUND.inUse : 1;
+  }
   const gone = away.has(piece) ? 0 : 1;
   /*
    * In use: never taken away. If any of it stands over him on the lens's

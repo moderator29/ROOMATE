@@ -12,7 +12,7 @@
  * a bike, lying on the bench).
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
@@ -23,6 +23,7 @@ import {
   type StandInLayout,
 } from '@roomate/content';
 import { aisleRoute, alongRoute, restFrame, routeLength } from '@roomate/sim';
+import { watchSitter } from '../../scene/camera/sitters.ts';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { createGoer, goerPose, stepGoer, type GoerState, type GoerWorld } from './gymGoer.ts';
 
@@ -70,6 +71,7 @@ function GymGoer({
     m.rest = pose.rest === null ? null : restFrame(pose.rest);
     if (holder.current !== null) holder.current.position.y = pose.y;
   });
+  useEffect(() => watchSitter(motion), []);
 
   return (
     <group ref={holder}>
@@ -105,6 +107,7 @@ function Seated({
       },
     };
   }, [anchor]);
+  useEffect(() => (motion === null ? undefined : watchSitter(motion)), [motion]);
   if (motion === null) return null;
   return <CharacterRig characterId={characterId} motion={motion} />;
 }

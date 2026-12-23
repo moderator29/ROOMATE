@@ -15,6 +15,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { LATE_HOME, type CharacterId } from '@roomate/content';
+import { watchSitter } from './camera/sitters.ts';
 import { CharacterRig, type Motion } from './CharacterRig.tsx';
 import { followStep } from './drawnFollow.ts';
 import { useGameStore } from '../game/store.ts';
@@ -74,6 +75,7 @@ function Roommate({
     FLAT_CAST.act(characterId, here, nowSeconds());
   });
   useEffect(() => () => FLAT_CAST.forget(characterId), [characterId]);
+  useEffect(() => watchSitter(motion), []);
 
   if (!seed || !home) return null;
   return <CharacterRig characterId={characterId} motion={motion} makesWay />;

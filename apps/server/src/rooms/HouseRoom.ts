@@ -13,7 +13,6 @@ import {
   COMEDY_BITS,
   FLAT_3B,
   HOLDS,
-  INTERACT,
   LIVE_VOICE,
   MOVEMENT,
   MULTIPLAYER,
@@ -57,6 +56,7 @@ import {
   stepFlatHold,
   tickComedyDesk,
   type WalletClock,
+  inReachOf,
 } from '@roomate/sim';
 import {
   CLIENT_MESSAGE,
@@ -1785,10 +1785,7 @@ export class HouseRoom extends Room<{ state: HouseState }> {
     // verb with — hardcoding it here once meant the server refused at 1.2m
     // what the client had already shown the player at 1.3m, so the action
     // started on their screen and then quietly did nothing.
-    const point = object.interactAt;
-    if (!point) return;
-    const distance = Math.hypot(player.x - point.x, player.z - point.z);
-    if (distance > INTERACT.reachMetres) return;
+    if (!object.interactAt || !inReachOf(FLAT_3B, player, object)) return;
 
     // What he used lands on his needs in the held flat, where bits read them.
     if (this.#hold !== null) this.#hold = playerUsed(this.#hold, sessionId, object.kind, verb);

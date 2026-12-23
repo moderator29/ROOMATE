@@ -51,7 +51,8 @@ export interface BlockViewProps {
   readonly here: string;
   /** What the player bought and put down in the flat. */
   readonly extras?: readonly InteriorObjectDef[];
-  readonly onTake: (portal: PortalDef) => void;
+  /** False when it was refused; `WayOut` then says why. */
+  readonly onTake: (portal: PortalDef) => boolean;
   readonly onClose: () => void;
 }
 

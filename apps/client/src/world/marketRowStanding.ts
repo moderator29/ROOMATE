@@ -19,11 +19,12 @@ import {
   vehicleKind,
   type InteriorObjectDef,
 } from '@roomate/content';
-import { plantObstacles, type Bounds } from '@roomate/world';
+import { plantObstacles, type Bounds, type KitInstance } from '@roomate/world';
 import { solidBox, type SolidBox } from '../scene/camera/clearance.ts';
 import { AWNING_REACH_M, awningOf, type KitPlot } from './kit/kitBuilding.ts';
 import { MARKET_ROW_KIT_PLAN } from './marketRow.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
+import { marketRowParts } from './marketRowParts.ts';
 import { marketRowFrontage, marketRowPlanting, marketRowRoads } from './marketRowSolid.ts';
 import { furnitureDoors } from './road/doors.ts';
 import { streetPieces, type StreetPiece } from './road/furnish.ts';
@@ -197,6 +198,22 @@ function awningBoxes(plot: KitPlot): readonly SolidBox[] {
   ];
 }
 
+/** Parts smaller than this every way are marks on something else, and lower than this he is seen over. */
+const PART = { leastM: 0.3, lowM: 0.5, overheadM: 3.2 } as const;
+
+/**
+ * The stalls, the counters and the dressed fronts, as they are drawn. A
+ * leaning awning is its whole slab.
+ */
+function partBoxes({ x, y, z, rotationY, tiltX, sx, sy, sz }: KitInstance): readonly SolidBox[] {
+  const lean = Math.abs(Math.sin(tiltX));
+  const tall = sy * Math.abs(Math.cos(tiltX)) + sz * lean;
+  const deep = sz * Math.abs(Math.cos(tiltX)) + sy * lean;
+  const [base, top] = [y - tall / 2, y + tall / 2];
+  if (Math.max(sx, sy, sz) < PART.leastM || top < PART.lowM || base > PART.overheadM) return [];
+  return [solidBox(x, z, sx / 2, deep / 2, rotationY, base, top)];
+}
+
 let made: readonly SolidBox[] | null = null;
 
 /** All of it but the cars. Worked out the first time the street is opened, and kept. */
@@ -215,6 +232,7 @@ export function marketRowStanding(): readonly SolidBox[] {
     ...streetPieces(roads, doors).flatMap(pieceBoxes),
     ...LOOP_ROUTE.stops.flatMap(stopBoxes),
     ...plantBoxes(),
+    ...marketRowParts().flatMap(partBoxes),
     ...MARKET_ROW_KIT_PLAN.plots.flatMap(awningBoxes),
     ...frontage.blocks.map((block) => bounds(block, PUT_OUT_TOP_M)),
     ...frontage.built

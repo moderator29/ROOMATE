@@ -56,6 +56,19 @@ describe('what stands on Market Row, for the lens', () => {
     expect(over.length).toBeGreaterThan(0);
   });
 
+  it('has the porch of the hospital and the posts of the hotel', () => {
+    /* The hospital's canopy and its hem, and a post at each end of either front. */
+    const near = (x: number, z: number): SolidBox[] => at({ x, z }, 0.3);
+    for (const [x, z] of [
+      [-39.5, -33.8],
+      [-32.9, -33.8],
+      [47.9, -70.9],
+      [40.1, -70.9],
+    ] as const)
+      expect(near(x, z).some((box) => box.top > 1.9)).toBe(true);
+    expect(near(-36.2, -33.4).some((box) => box.base < 1.6 && box.halfWidth > 3)).toBe(true);
+  });
+
   it("has the stops' panels and flags turned as they are drawn", () => {
     for (const stop of LOOP_ROUTE.stops) {
       for (const drawn of [postsOf([stop]), flagsOf([stop])]) {

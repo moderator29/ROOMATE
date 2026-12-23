@@ -20,7 +20,7 @@
  * the caller's job, and a journey is the travel store's.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Building2,
   DoorClosed,
@@ -53,6 +53,7 @@ import { useTravel } from '../map/travelStore.ts';
 import { useGameStore } from '../game/store.ts';
 import { StoryChip, useStoryRun } from '../story/index.ts';
 import { useProfile } from '../state/profile.ts';
+import { useToasts } from '../state/toasts.ts';
 import { goPlaces, type GoKind, type GoPlace } from './go/goPlaces.ts';
 import { mapMinute } from '../map/format.ts';
 import { playerPoint } from '../map/registry.ts';
@@ -91,7 +92,8 @@ export interface WayOutProps {
   readonly extras?: readonly InteriorObjectDef[];
   /** True inside Number 14, where the whole building can be looked at. */
   readonly block?: boolean;
-  readonly onTake: (portal: PortalDef) => void;
+  /** Takes a way out. False when the door said no: the sheet stays, with the reason. */
+  readonly onTake: (portal: PortalDef) => boolean;
 }
 
 /** The name of a place, off the same world graph the map and the title read. */
@@ -151,6 +153,20 @@ function useOwnJourney(mine: boolean, landed: () => void): void {
   }, [arrived, mine, landed]);
 }
 
+/**
+ * A door that says no while the sheet is away says it out loud: a friend who
+ * is not in answers after the knock, and by then he stands on the step.
+ */
+function useSaidOutLoud(sheetOpen: boolean): void {
+  const refused = usePlace((s) => s.refused);
+  const open = useRef(sheetOpen);
+  open.current = sheetOpen;
+  useEffect(() => {
+    if (refused === null || open.current) return;
+    useToasts.getState().push(refused.line, 'warning');
+  }, [refused]);
+}
+
 export function WayOut({
   place,
   portals,
@@ -168,6 +184,9 @@ export function WayOut({
   const at = useJarClock();
   const [open, setOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
+  /** The door asked last, for its answer to stand under its own row. */
+  const [asked, setAsked] = useState<string | null>(null);
+  useSaidOutLoud(open);
   /** The destination of a journey this sheet started, while it runs. */
   const [trip, setTrip] = useState<GoPlace | null>(null);
   const landed = useCallback(() => {
@@ -196,6 +215,7 @@ export function WayOut({
 
   const close = (): void => {
     setOpen(false);
+    usePlace.getState().clearRefusal();
     useTravel.getState().clearRefusal();
   };
 
@@ -266,9 +286,11 @@ export function WayOut({
           icon={<Navigation {...ICON_PROPS} />}
           label={t('go.key')}
           onClick={() => {
+            usePlace.getState().clearRefusal();
             setOpen(true);
           }}
           busy={busy}
+          lit={shown.some(({ portal }) => portal.to !== null)}
           testId="go-key"
         />
       </div>
@@ -282,37 +304,37 @@ export function WayOut({
                 const shut = portal.to === null;
                 const under = underOf(portal);
                 return (
-                  <button
-                    key={portal.id}
-                    type="button"
-                    className={cx(styles.row, shut ? styles.shut : undefined)}
-                    style={{ animationDelay: `${String(index * 40)}ms` }}
-                    disabled={busy}
-                    data-testid={`portal-${portal.id}`}
-                    onClick={() => {
-                      onTake(portal);
-                      if (!shut) setOpen(false);
-                    }}
-                  >
-                    <span
-                      className={cx(styles.tile, index === 0 && !shut ? styles.lead : undefined)}
+                  <Fragment key={portal.id}>
+                    <button
+                      type="button"
+                      className={cx(styles.row, shut ? styles.shut : undefined)}
+                      style={{ animationDelay: `${String(index * 40)}ms` }}
+                      disabled={busy}
+                      data-testid={`portal-${portal.id}`}
+                      onClick={() => {
+                        setAsked(portal.id);
+                        if (onTake(portal)) setOpen(false);
+                      }}
                     >
-                      {shut ? <DoorClosed {...ICON_PROPS} /> : PORTAL_ICON[portal.kind]}
-                    </span>
-                    <span className={styles.text}>
-                      <span className={styles.label}>{portal.label}</span>
-                      {under === null ? null : <span className={styles.under}>{under}</span>}
-                    </span>
-                  </button>
+                      <span
+                        className={cx(styles.tile, index === 0 && !shut ? styles.lead : undefined)}
+                      >
+                        {shut ? <DoorClosed {...ICON_PROPS} /> : PORTAL_ICON[portal.kind]}
+                      </span>
+                      <span className={styles.text}>
+                        <span className={styles.label}>{portal.label}</span>
+                        {under === null ? null : <span className={styles.under}>{under}</span>}
+                      </span>
+                    </button>
+                    {/* A shut door answers under the row it belongs to. */}
+                    {refused === null || asked !== portal.id ? null : (
+                      <p className={styles.refusal} data-testid="portal-refused" role="status">
+                        {refused.line}
+                      </p>
+                    )}
+                  </Fragment>
                 );
               })}
-
-              {/* A shut door answers under the row it belongs to. */}
-              {refused === null ? null : (
-                <p className={styles.refusal} data-testid="portal-refused" role="status">
-                  {refused.line}
-                </p>
-              )}
 
               {block ? (
                 <button

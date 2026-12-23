@@ -39,3 +39,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Something for it to do is in reach: a line of light just inside the edge. */
+.key:not(:focus-visible) {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color var(--dur-fast) var(--ease);
+}
+
+.key[data-lit]:not(:focus-visible) {
+  outline-color: var(--c-gold);
+}

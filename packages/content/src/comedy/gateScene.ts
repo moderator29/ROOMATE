@@ -50,16 +50,16 @@ export const GATE_SCENE: SceneScriptDef = {
     'room:corridor': { x: 9, z: 5.5, facingDeg: 180 },
     /* The table's two ends, round the chairs. */
     'object:table#freeloader': {
-      x: 6,
-      z: 3.2,
+      x: 6.35,
+      z: 3.12,
       facingDeg: 90,
       via: [
-        [7, 2],
-        [6, 2.15],
+        [8.4, 1.7],
+        [6.2, 1.7],
       ],
     },
-    'object:table#gymbro': { x: 7.98, z: 3.2, facingDeg: 270 },
-    'object:table': { x: 7, z: 4.4, facingDeg: 0 },
+    'object:table#gymbro': { x: 8.33, z: 3.12, facingDeg: 270 },
+    'object:table': { x: 7.35, z: 4.32, facingDeg: 0 },
   },
   entrances: {
     gymbro: { x: 9.15, z: 3.9, facingDeg: 193 },

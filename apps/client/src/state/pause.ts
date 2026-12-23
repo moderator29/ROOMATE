@@ -2,7 +2,8 @@
  * Whether the player has paused, and what that holds.
  *
  * The day recap holds the flat the same way: the night is being read, so
- * the next morning does not start under it (wave 91).
+ * the next morning does not start under it (wave 91). It opens once his thumb
+ * is off the stick, and holds nothing until then.
  *
  * Alone, pause is a real pause: the solo sim stops stepping, so needs do not
  * drain and rent day comes no closer while the sheet is up. With other
@@ -11,6 +12,7 @@
  */
 
 import { create } from 'zustand';
+import { useThumb } from '../input/thumb.ts';
 import type { ConnectionStatus } from '../net/connection.ts';
 import { useNetStore } from '../net/store.ts';
 import { useDayRecap } from './dayRecap.ts';
@@ -44,7 +46,7 @@ export function simHeldNow(): boolean {
   if (momentHeld()) return true;
   const stopped =
     usePause.getState().paused ||
-    useDayRecap.getState().pending !== null ||
+    (useDayRecap.getState().pending !== null && !useThumb.getState().walking) ||
     useKitchen.getState().open ||
     usePhone.getState().open;
   return holdsSim(stopped, useNetStore.getState().status);

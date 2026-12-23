@@ -31,7 +31,7 @@ import { useComedy as useComedyFeed } from '../state/comedy.ts';
 import { breakTheCalm, clearStamp, markClipSting } from '../motto/stamp.ts';
 import { actorName, isSelf } from './names.ts';
 import { playSting } from './stings.ts';
-import { useComedyView } from './useComedyView.ts';
+import { useComedyView, type Asker } from './useComedyView.ts';
 
 /** How long the catch cam holds a face when the beat gives no length. */
 export const CATCH_MS = 1100;
@@ -127,6 +127,16 @@ interface Mode {
 
 let generation = 0;
 
+/** The last of the others to speak before it is his turn. */
+function askerOf(stage: ComedyStage): Asker | null {
+  for (const said of [...stage.directions].reverse()) {
+    if (said.beat === 'say' && !isSelf(said.who)) {
+      return { who: said.who, line: said.line, tone: TONE[said.tone] };
+    }
+  }
+  return null;
+}
+
 function direct(direction: StageDirection, stage: ComedyStage, mode: Mode): void {
   if (mode.generation !== generation) return;
   const comedy = useComedyView.getState();
@@ -162,6 +172,7 @@ function direct(direction: StageDirection, stage: ComedyStage, mode: Mode): void
             runId: stage.runId,
             title: bitById(stage.bitId)?.title ?? '',
             options: stage.choice.options,
+            asker: askerOf(stage),
           },
         });
       }

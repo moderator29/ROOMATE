@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useThumb } from '../../input/thumb.ts';
 import { useInputHold } from '../../input/useInputHold.ts';
 import { Brush, Coins, Moon, ScrollText, Sparkles, Users } from '../../ui/icons/index.ts';
 import {
@@ -316,9 +317,10 @@ export function DayRecap({ onLeave }: DayRecapProps): React.JSX.Element | null {
     setShowingWeek(false);
   }, [pending?.day]);
 
-  /* The recap covers the flat: nobody walks under it. */
-  useInputHold(pending !== null);
-  if (pending === null) return null;
+  /* The recap covers the flat: nobody walks under it, and it stops nobody in mid-step. */
+  const walking = useThumb((s) => s.walking);
+  useInputHold(pending !== null && !walking);
+  if (pending === null || walking) return null;
 
   // Rent day closes a lease: the day is read first, then the week it ends.
   if (showingWeek && endsLeaseWeek(pending.day)) {

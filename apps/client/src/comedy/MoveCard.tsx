@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { useRoomInSight } from '../perf/worldLoad.ts';
 import type { IconComponent } from '../ui/icons/index.ts';
 import { useGround } from '../kit/index.ts';
+import { useThumb } from '../input/thumb.ts';
 import { useInputHold } from '../input/useInputHold.ts';
 import { cx, prefersReducedMotion, vars } from '../ui/index.ts';
 import { motionMs } from '../ui/motion.ts';
@@ -27,10 +28,11 @@ export interface MoveCardProps {
   readonly children: ReactNode;
 }
 
-/** Nobody is asked anything until the front door is off the room. */
+/** Nobody is asked anything until the front door is off the room, and his thumb off the stick. */
 export function MoveCard(props: MoveCardProps): React.JSX.Element | null {
   const inSight = useRoomInSight();
-  return inSight ? <StandingCard {...props} /> : null;
+  const walking = useThumb((s) => s.walking);
+  return inSight && !walking ? <StandingCard {...props} /> : null;
 }
 
 function StandingCard({ title, label, aside, testId, children }: MoveCardProps): React.JSX.Element {

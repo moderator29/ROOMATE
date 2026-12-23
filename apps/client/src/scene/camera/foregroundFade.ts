@@ -9,6 +9,7 @@
  */
 
 import { CAMERA_FOREGROUND, CAMERA_SUBJECT } from '@roomate/content';
+import { acrossTheWall, type SeenThrough } from './acrossTheWall.ts';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -248,6 +249,16 @@ export function shownOf(id: string): number | null {
   return byId.get(id)?.shown ?? null;
 }
 
+let walls: readonly SeenThrough[] = [];
+
+/** The home's full-height walls, which the lens looks through. Returns the undo. */
+export function seeThroughWalls(here: readonly SeenThrough[]): () => void {
+  walls = here;
+  return () => {
+    if (walls === here) walls = [];
+  };
+}
+
 /** How many pieces are registered, for the cost note in the report. */
 export function foregroundWatched(): number {
   return watched.size;
@@ -270,7 +281,8 @@ export function stepForegroundFade(
       on &&
       (thing.hung
         ? wallFadeAt([thing.x, thing.top, thing.z], eye, focus) > 0.5
-        : standsInTheWay(thing, eye, focus, entry.gone, sideSlope));
+        : standsInTheWay(thing, eye, focus, entry.gone, sideSlope) ||
+          (onLensSide(thing, eye, focus) && acrossTheWall(thing, eye, focus, walls, entry.gone)));
     if (entry.gone) away.add(under(entry));
   }
   const using = kept === null ? undefined : byId.get(kept);

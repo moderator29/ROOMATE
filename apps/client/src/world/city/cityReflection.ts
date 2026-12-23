@@ -8,25 +8,16 @@
  * once the sky has arrived, one cube camera at the middle of the district
  * photographs the city in six directions, PMREM blurs it for roughness, and
  * every tower's glass mirrors that. Re-taken only when the sky changes or
- * night falls: six renders, once, never a frame-by-frame cost.
+ * night falls. Behind the door in one go; once he walks, a piece a frame
+ * (`cityPhotograph.ts`).
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { useThree } from '@react-three/fiber';
-import {
-  CubeCamera,
-  HalfFloatType,
-  PMREMGenerator,
-  WebGLCubeRenderTarget,
-  type Texture,
-  type WebGLRenderTarget,
-} from 'three';
-import { whenWarm } from '../../perf/worldLoad.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import type { Texture, WebGLRenderTarget } from 'three';
+import { useWorldLoad, whenWarm } from '../../perf/worldLoad.ts';
+import { photographCity, type CityPhotograph } from './cityPhotograph.ts';
 
-/** Pixels on a side of the cube: enough for towers, cheap on a phone. */
-const SIDE = 256;
-/** Where the cube camera stands: the middle of the district, above the traffic. */
-const AT = { x: 0, y: 30, z: 0 } as const;
 /** How long after a change the city is photographed, so the streamed parts are in. */
 const SETTLE_MS = 1200;
 
@@ -42,29 +33,30 @@ export function useCityReflection(sky: Texture | null, lit: boolean): Texture | 
   /* The one in use, freed only once its replacement is on the glass. */
   const held = useRef<WebGLRenderTarget | null>(null);
 
+  /* One being taken a piece a frame. */
+  const taking = useRef<CityPhotograph | null>(null);
+
+  const hang = useCallback((made: WebGLRenderTarget): void => {
+    const before = held.current;
+    held.current = made;
+    setTaken(made.texture);
+    /* The old one stays alive until the glass has rendered with the new. */
+    if (before !== null) window.setTimeout(() => before.dispose(), 1000);
+  }, []);
+
   useEffect(() => {
     if (sky === null) return undefined;
     let callOff = (): void => undefined;
     const take = (): void => {
-      const cube = new WebGLCubeRenderTarget(SIDE, { type: HalfFloatType });
-      const camera = new CubeCamera(1, 4000, cube);
-      camera.position.set(AT.x, AT.y, AT.z);
-      /* Taken under the panorama whatever the street shows behind: under the
-         physical sky the scene has no backdrop of its own, and glass that
-         mirrors a black sky reads as a hole. */
-      const behind = scene.background;
-      scene.background = sky;
-      camera.update(gl, scene);
-      scene.background = behind;
-      const pmrem = new PMREMGenerator(gl);
-      const blurred = pmrem.fromCubemap(cube.texture);
-      pmrem.dispose();
-      cube.dispose();
-      const before = held.current;
-      held.current = blurred;
-      setTaken(blurred.texture);
-      /* The old one stays alive until the glass has rendered with the new. */
-      if (before !== null) window.setTimeout(() => before.dispose(), 1000);
+      const photograph = photographCity(gl, scene, sky);
+      if (useWorldLoad.getState().stage === 'ready') {
+        taking.current = photograph;
+        return;
+      }
+      let made: WebGLRenderTarget | null = null;
+      while (made === null) made = photograph.step();
+      photograph.dispose();
+      hang(made);
     };
     const timer = window.setTimeout(() => {
       callOff = whenWarm(take);
@@ -72,8 +64,18 @@ export function useCityReflection(sky: Texture | null, lit: boolean): Texture | 
     return () => {
       window.clearTimeout(timer);
       callOff();
+      taking.current?.dispose();
+      taking.current = null;
     };
-  }, [gl, scene, sky, lit]);
+  }, [gl, scene, sky, lit, hang]);
+
+  useFrame(() => {
+    const made = taking.current?.step() ?? null;
+    if (made === null) return;
+    taking.current?.dispose();
+    taking.current = null;
+    hang(made);
+  });
 
   useEffect(
     () => () => {

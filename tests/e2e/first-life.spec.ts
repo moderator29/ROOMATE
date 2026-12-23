@@ -32,29 +32,29 @@ const kept = new Map<string, Record<string, string>>();
 const LANDING = 'mainland/riverside/market-row/block-a/number-14/f3';
 const FLAT = `${LANDING}/flat-3b`;
 
-/** The ways from where he comes in: the lane by the table to the kitchen, and round to bed. */
+/** The ways from where he comes in, which is where every part begins. */
 const FIRST_STEPS: readonly Where[] = [
   { x: 5.6, z: 3 },
   { x: 5.6, z: 1.8 },
 ];
 const BY_THE_TELEVISION: Where = { x: 4.8, z: 1.8 };
-const THROUGH_TO_THE_KITCHEN: readonly Where[] = [...FIRST_STEPS, { x: 9.0, z: 1.8 }];
-const TO_THE_FRIDGE: Where = { x: 8.6, z: 1.5 };
+const TO_THE_FRIDGE: readonly Where[] = [
+  { x: 5.4, z: 2.8 },
+  { x: 6.1, z: 1.8 },
+  { x: 8.5, z: 1.5 },
+];
 const TO_THE_FRONT_DOOR: readonly Where[] = [
-  { x: 5.3, z: 3 },
-  { x: 5.4, z: 1.8 },
-  { x: 5.2, z: 0.7 },
+  { x: 5.4, z: 2.8 },
+  { x: 5.4, z: 0.7 },
   { x: 3.1, z: 0.7 },
-  { x: 2.6, z: 1.6 },
+  { x: 2.8, z: 1.6 },
   { x: 1.4, z: 2.2 },
 ];
 const TO_BED: readonly Where[] = [
-  { x: 9.0, z: 1.8 },
-  { x: 6.0, z: 1.8 },
-  { x: 3.2, z: 1.8 },
-  { x: 2.0, z: 2.3 },
-  { x: 1.2, z: 4.4 },
-  { x: 1.2, z: 5.5 },
+  { x: 5.6, z: 3.1 },
+  { x: 5.7, z: 4.4 },
+  { x: 5.8, z: 5.3 },
+  { x: 2.6, z: 5.4 },
   { x: 2.4, z: 7.2 },
 ];
 
@@ -318,7 +318,7 @@ test('he shuts the board, and lets himself in at his own door', async ({ page },
 test('he eats, and is less hungry', async ({ page }, info) => {
   const errors = listen(page);
   await comeBack(page, info);
-  await walk(page, [...THROUGH_TO_THE_KITCHEN, TO_THE_FRIDGE]);
+  await walk(page, TO_THE_FRIDGE);
   const before = (await life(page)).hunger;
   await doIt(page, 'Take food');
   await expect

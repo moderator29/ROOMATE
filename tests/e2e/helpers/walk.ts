@@ -184,14 +184,18 @@ export async function walkLeg(
           : keysFor(dz, -dx, yaw);
     for (const key of held) await page.keyboard.down(key);
     await page.waitForTimeout(detour === 0 ? 500 : 350);
-    /* A slow renderer draws a frame a second: a push it never saw is not a push. */
+    /*
+     * A slow renderer draws a frame a second: a push it never saw is not a
+     * push. And with a way to go it is held for a metre of it, not a step.
+     */
+    const enough = detour === 0 ? Math.max(0.3, Math.min(1, Math.hypot(dx, dz) * 0.6)) : 0.3;
     await page
       .waitForFunction(
-        ({ x, z }) => {
+        ({ x, z, enough }) => {
           const at = window.__roomatePerf;
-          return at !== undefined && Math.hypot(at.x - x, at.z - z) > 0.3;
+          return at !== undefined && Math.hypot(at.x - x, at.z - z) > enough;
         },
-        here,
+        { ...here, enough },
         { timeout: PUSH_MS },
       )
       .catch(() => undefined);

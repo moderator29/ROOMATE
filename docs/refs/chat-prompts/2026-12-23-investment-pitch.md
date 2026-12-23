@@ -18,3 +18,7 @@ Then (the contact address they gave is left out of the repository):
 > Don't put 5500 anywhere or any talks about me and founder of agreement this is a pitch the founder is sending to his investors not me the builder eben studio you get me and for the credits remove anything credits non business and the money split this one is okay rough one because I'm sending to founder and he correct it all and we then get it up again after correction... I'm waiting get more agents to make it fast 35 mins to long to be done make this a masterpiece make it detailed about 30-40 pages flow etc
 
 > Make it all coordinated not agents building rubbish okay make it clean and fast and lovely high gen okay
+
+## 23 December, after the first full proposal
+
+> "It passed 15,188 automated checks on 23 December" wtf is this you making it sound like it's ai that build it remove everything that sounds the vibes or flow that ai did it or test run etc and also bro make it clean from the start it's just like I'm reading a landing page this is for business the first 5-6 pages should be about the main points the investments and the talks then other stuffs and mixed you get make it attention flow and that investors would understand asap and send it as a pdf okay or docs I can save to my phone directly from here in chat okay clean High and understand the flow and vibes

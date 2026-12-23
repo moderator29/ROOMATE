@@ -805,7 +805,7 @@ function CrowdDrawn({
   });
 
   return (
-    <group>
+    <group name="crowd">
       <instancedMesh
         ref={far}
         args={[bake.geometry, bake.material, farCapacity]}

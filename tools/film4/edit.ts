@@ -20,7 +20,8 @@ export const PIECES = {
   queue: { shot: 'queue' },
   biscuit: { shot: 'biscuit' },
   'map-train': { shot: 'map-train' },
-  platform: { shot: 'platform', titles: place('Riverside Central', '15:20') },
+  /* It settles for its first four frames, and no corner of it is free for a title. */
+  platform: { shot: 'platform', from: 0.2 },
   'taken-wide': { shot: 'taken-wide' },
   taken: { shot: 'taken' },
   escalator: { shot: 'escalator', titles: place('Glasswharf', '15:50') },

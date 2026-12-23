@@ -28,7 +28,7 @@ export const ROW: readonly ActedShot[] = [
           [-34.3, PAVEMENT.z],
           [-22, PAVEMENT.z],
         ],
-        1.2,
+        1.1,
         t,
         -0.6,
       );
@@ -58,7 +58,7 @@ export const ROW: readonly ActedShot[] = [
         },
         /* Over the snow and down on its other side: first only the chair, then all of him. */
         cam: crane(
-          { pos: [s.x + 3.6, 1.3, 26.4], look: [s.x, 1.85, 18.4], fov: 20 },
+          { pos: [s.x + 3.6, 0.85, 26.4], look: [s.x, 1.85, 18.4], fov: 20 },
           [s.x + 3.8, 3.4, 23],
           { pos: [s.x + 3.3, 1.5, 20.9], look: [s.x + 0.15, 1.02, 18.3], fov: 42 },
           t,
@@ -66,7 +66,7 @@ export const ROW: readonly ActedShot[] = [
           3.1,
         ),
         banks: [
-          { x: -29.5, y: 0, z: 22.6, width: 15, depth: 1.7, height: 1.45, round: 0.5, seed: 4 },
+          { x: -29.5, y: 0, z: 22.6, width: 15, depth: 1.7, height: 1.2, round: 0.5, seed: 4 },
         ],
         chair: onHead(him),
         cast: [

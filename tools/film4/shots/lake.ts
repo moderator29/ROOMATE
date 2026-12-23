@@ -105,7 +105,7 @@ export const LAKE: readonly ActedShot[] = [
       return {
         cam: glide(
           { pos: [16.7, 1.75, 3.3], look: [14.6, 1.08, 1.8], fov: 50 },
-          { pos: [16.15, 1.5, 2.95], look: [14.6, 1.05, 1.9], fov: 44 },
+          { pos: [16.45, 1.6, 3.15], look: [14.75, 1.05, 1.9], fov: 45 },
           t,
           0,
           3.5,

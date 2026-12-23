@@ -27,13 +27,14 @@ export const AIRPORT: readonly ActedShot[] = [
         id: 'freeloader',
         clip: 'seated-phone',
         face: 'smug',
-        look: [GAP.x + round * 1.6, 0.85, GAP.z - 3 + round * 2.5],
+        look: [GAP.x + round * 2, 0.85 + round * 0.1, GAP.z - 3 + round * 3.2],
       });
       return {
+        alone: true,
         sun: { from: [200, 26], at: [33, 0.5, 18.6], power: 3, color: '#ffe2b4', reach: 12 },
         light: { fill: 1.6 },
         cam: glide(
-          { pos: [33.6, 1.7, 21.6], look: [33.1, 0.85, 17.6], fov: 48 },
+          { pos: [33.5, 1.6, 20.75], look: [33.1, 0.85, 17.6], fov: 48 },
           { pos: [33.35, 1.2, 20.2], look: [33.05, 0.72, 18.2], fov: 46 },
           t,
           0,

@@ -90,8 +90,8 @@ export const RAIL: readonly ActedShot[] = [
     at: (t) => {
       const s = walk(
         [
-          [14, -35.65],
-          [18.6, -35.6],
+          [6, -35.65],
+          [10.6, -35.6],
         ],
         1.3,
         t,
@@ -107,20 +107,26 @@ export const RAIL: readonly ActedShot[] = [
       const seen = [s.x + 0.2, 1.5, s.z] as const;
       return {
         cam: glide(
-          { pos: [19.6, 1.1, -36.35], look: [14.6, 1.05, -35.5], fov: 42 },
-          { pos: [22, 1.05, -36.35], look: [18.5, 1.0, -35.55], fov: 40 },
+          { pos: [11.6, 1.1, -36.35], look: [6.6, 1.08, -35.45], fov: 42 },
+          { pos: [14, 1.05, -36.35], look: [10.5, 1.02, -35.5], fov: 40 },
           t,
           0,
           3.5,
         ),
         contact: true,
-        chair: onHead(him),
+        alone: true,
+        chair: onHead(him, 62),
         cast: [
           him,
-          { id: 'student', x: 17.2, z: -36.4, facing: 20, face: 'surprised', look: seen },
+          { id: 'student', x: 9.3, z: -36.4, facing: -25, face: 'surprised', look: seen },
+          /* Farther along, minding their trains: nobody twice. */
+          { id: 'cook', x: 4.4, z: -34.6, facing: 25, clip: 'talk', look: [5.2, 0.9, -34] },
+          { id: 'shopkeeper', x: 5.1, z: -34.1, facing: 215, clip: 'listen' },
+          { id: 'musician', x: 2.2, z: -36.5, facing: 80, face: 'happy', look: seen },
+          { id: 'influencer', x: 0.6, z: -34.7, facing: 10, clip: 'phone' },
           {
             id: 'nurse',
-            x: 17.6,
+            x: 9.6,
             z: -34.85,
             facing: 200,
             clip: 'talk',
@@ -129,7 +135,7 @@ export const RAIL: readonly ActedShot[] = [
           },
           {
             id: 'techbro',
-            x: 18.1,
+            x: 10.1,
             z: -34.5,
             facing: 215,
             clip: 'listen',

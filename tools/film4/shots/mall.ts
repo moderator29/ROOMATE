@@ -64,7 +64,6 @@ export const MALL: readonly ActedShot[] = [
             z: -UP.z,
             facing: -90,
             face: 'suspicious',
-            look: seat,
           },
         ],
       };

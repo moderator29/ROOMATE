@@ -25,8 +25,8 @@ const CUES: readonly Cue[] = [
   { file: 'story-cue-old-lanes', from: 'market-row', upTo: 'reception', gain: 2 },
   { file: 'music-title', from: 'reception', upTo: 'up-row', gain: 1 },
   { file: 'story-cue-market-row', from: 'up-row', upTo: 'green-above', gain: 2 },
-  { file: 'story-cue-the-green', from: 'green-above', upTo: 'crossing', gain: 6 },
-  { file: 'story-cue-tower-quay', from: 'crossing', upTo: 'mall-entrance', gain: -1 },
+  { file: 'story-cue-the-green', from: 'green-above', upTo: 'junction', gain: 6 },
+  { file: 'story-cue-tower-quay', from: 'junction', upTo: 'mall-entrance', gain: -1 },
   { file: 'music-play', from: 'mall-entrance', upTo: 'station-above', gain: 2 },
   { file: 'story-cue-old-lanes', from: 'station-above', upTo: 'airport-aerial', gain: 2 },
   { file: 'story-cue-tower-quay', from: 'airport-aerial', upTo: 'passport', gain: -1 },
@@ -34,7 +34,7 @@ const CUES: readonly Cue[] = [
   { file: 'story-cue-larkhill', from: 'coast-above', upTo: 'sunset', gain: 5 },
   { file: 'story-cue-larkhill', from: 'larkhill-above', upTo: 'map-night', gain: 5 },
   { file: 'story-cue-lampside', from: 'map-night', upTo: 'club', gain: 1 },
-  { file: 'music-title', from: 'late', upTo: 'sits', gain: -3 },
+  { file: 'music-title', from: 'late', upTo: 'flat-out', gain: -4 },
   { file: 'story-cue-market-row', from: 'flat-out', upTo: null, gain: 4 },
 ];
 

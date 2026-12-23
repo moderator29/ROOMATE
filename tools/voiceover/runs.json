@@ -1930,6 +1930,111 @@
       "charactersBefore": 17846,
       "charactersAfter": 17846,
       "note": "takes 1: 25 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:47:34.536Z",
+      "what": "takes F4-36",
+      "charactersBefore": 17846,
+      "charactersAfter": 17846,
+      "note": "takes 1: 23 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:47:44.633Z",
+      "what": "takes F4-37",
+      "charactersBefore": 17888,
+      "charactersAfter": 17888,
+      "note": "takes 1: 49 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:47:59.429Z",
+      "what": "takes F4-38",
+      "charactersBefore": 17888,
+      "charactersAfter": 17888,
+      "note": "takes 1: 80 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:48:09.117Z",
+      "what": "takes F4-39",
+      "charactersBefore": 17888,
+      "charactersAfter": 17888,
+      "note": "takes 1: 44 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:48:23.378Z",
+      "what": "takes F4-40",
+      "charactersBefore": 17888,
+      "charactersAfter": 17888,
+      "note": "takes 1: 34 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:48:32.530Z",
+      "what": "takes F4-41",
+      "charactersBefore": 17888,
+      "charactersAfter": 17888,
+      "note": "takes 1: 26 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:48:47.181Z",
+      "what": "takes F4-42",
+      "charactersBefore": 17982,
+      "charactersAfter": 17982,
+      "note": "takes 1: 70 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:48:57.146Z",
+      "what": "takes F4-43",
+      "charactersBefore": 17982,
+      "charactersAfter": 17982,
+      "note": "takes 1: 70 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:49:07.822Z",
+      "what": "takes F4-44",
+      "charactersBefore": 17982,
+      "charactersAfter": 17982,
+      "note": "takes 1: 97 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:49:21.567Z",
+      "what": "takes F4-45",
+      "charactersBefore": 17982,
+      "charactersAfter": 17982,
+      "note": "takes 1: 30 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:49:35.144Z",
+      "what": "takes F4-46",
+      "charactersBefore": 17982,
+      "charactersAfter": 17982,
+      "note": "takes 1: 24 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:49:44.689Z",
+      "what": "takes F4-47",
+      "charactersBefore": 18099,
+      "charactersAfter": 18099,
+      "note": "takes 1: 49 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:49:59.123Z",
+      "what": "takes F4-48",
+      "charactersBefore": 18099,
+      "charactersAfter": 18099,
+      "note": "takes 1: 50 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:50:10.515Z",
+      "what": "takes F4-18",
+      "charactersBefore": 18099,
+      "charactersAfter": 18099,
+      "note": "takes 2: 66 characters of text"
+    },
+    {
+      "at": "2026-12-23T06:50:35.565Z",
+      "what": "takes F4-44",
+      "charactersBefore": 18099,
+      "charactersAfter": 18099,
+      "note": "takes 2: 98 characters of text"
     }
   ],
   "budgetNote": "Raised 15 December 2026 from the first job's 15,000 to cover the three films and the airport radio: the plan's 40,000 a month, less a 2,000 margin."

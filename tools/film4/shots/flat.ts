@@ -129,34 +129,29 @@ export const FLAT: readonly ActedShot[] = [
     ...PAGE,
     id: 'sits',
     stage: 'acted',
-    seconds: 5,
-    /* In on his face: before it there is only hair. */
-    cut: [0.95, 5],
+    seconds: 6.4,
     at: (t) => {
-      /* A little askew, towards us, as one sits who has only just sat down: his head has less far to turn. */
+      /* The bowl they kept for him; then the ones who fell asleep keeping it. No joke here. */
+      const over = ease(t, 2.4, 3.3);
+      const back = ease(t, 4.3, 5);
       const { actor, chair } = sitting(
-        { ...GAP, turn: 152 },
+        { x: 7.66, y: 0, z: 4.07, turn: 152 },
         {
           id: 'freeloader',
           clip: 'seated',
-          face: t < 0.8 ? 'sleepy' : 'smug',
-          /* Over the table at the ones across from him, half in profile; then at us, and there he stays. */
-          look: [
-            7.1 + ease(t, 0.7, 1.2) * 1.9,
-            0.85 + ease(t, 0.7, 1.2) * 0.4,
-            2.4 + ease(t, 0.7, 1.2) * 0.7,
-          ],
+          face: t < 1.6 ? 'surprised' : 'happy',
+          look: [7.62 - over * 0.9 + back * 1.7, 0.72 + back * 0.4, 3.42 - over * 0.4 + back * 0.1],
         },
       );
       return {
         light: LIGHT,
         food: LEFT_OVER,
         cam: glide(
-          { pos: [9.45, 1.5, 3.1], look: [7.1, 0.68, 3.3], fov: 48 },
-          { pos: [9.25, 1.22, 3.2], look: [7.56, 0.69, 3.9], fov: 41 },
+          { pos: [8.95, 1.24, 2.5], look: [7.5, 0.72, 3.8], fov: 46 },
+          { pos: [8.72, 1.06, 2.74], look: [7.58, 0.72, 3.9], fov: 40 },
           t,
           0,
-          3.6,
+          6.4,
         ),
         chair: { ...chair, lit: LEFT_ON },
         cast: [actor, ...ASLEEP],

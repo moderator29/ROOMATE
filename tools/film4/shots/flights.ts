@@ -71,7 +71,7 @@ export const FLIGHTS: readonly ActedShot[] = [
     stage: 'acted',
     page: 'stills.html',
     query: `set=flat&hour=9&${FLAT}`,
-    seconds: 8,
+    seconds: 8.4,
     at: (t) => ({
       light: { fill: 1 },
       food: BREAKFAST,
@@ -80,7 +80,7 @@ export const FLIGHTS: readonly ActedShot[] = [
           { t: 0, pos: [GLASS.x, GLASS.y, 0.16], look: [GLASS.x, GLASS.y, 8], fov: 46 },
           { t: 2.4, pos: [5.55, 1.5, 0.8], look: [6.4, 1.1, 6], fov: 48 },
           { t: 5, pos: [5.5, 1.5, 1.2], look: [7.4, 0.95, 4.2], fov: 48 },
-          { t: 8, pos: [5.75, 1.42, 1.55], look: [7.8, 0.95, 4.2], fov: 44 },
+          { t: 8.4, pos: [5.75, 1.42, 1.55], look: [7.8, 0.95, 4.2], fov: 44 },
         ],
         t,
       ),
@@ -94,8 +94,8 @@ export const FLIGHTS: readonly ActedShot[] = [
           z: 4.3,
           facing: -105,
           clip: 'hands-hips',
-          face: t < 4.6 ? 'suspicious' : 'frustrated',
-          look: t < 4.4 ? [7.6, 0.3, 3.95] : [5.9, 1.3, 1.6],
+          face: t < 5 ? 'suspicious' : 'frustrated',
+          look: t < 5 ? [7.6, 0.3, 3.95] : [5.9, 1.3, 1.6],
         },
       ],
     }),
@@ -106,9 +106,9 @@ export const FLIGHTS: readonly ActedShot[] = [
     stage: 'acted',
     page: 'stills.html',
     query: `set=flat&hour=0.2&${FLAT}`,
-    seconds: 3.6,
+    seconds: 4.4,
     at: (t) => {
-      const u = ease(t, -1.6, 3.6);
+      const u = ease(t, -1.4, 4.4);
       const { actor, chair } = sitting(
         { x: 7.66, y: 0, z: 4.07, turn: 152 },
         { id: 'freeloader', clip: 'seated-doze', face: 'asleep' },

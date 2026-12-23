@@ -29,12 +29,12 @@ export const CUES: Readonly<Record<string, Cues>> = {
   descent: heard(
     [bed('wind-light', -14), bed('tone-night-city', -20), at(11, 'wind-gust', -20)],
     say(0.7, 'F4-01'),
-    say(8.6, 'F4-48'),
+    say(9.1, 'F4-48'),
   ),
   'flat-in': heard(
     [bed('tone-room', -18), bed('kettle', -26), at(1.2, 'glass', -20)],
     say(0.5, 'F4-02'),
-    say(5, 'F4-03'),
+    say(5.5, 'F4-03'),
   ),
   ridge: heard(
     [bed('tone-street'), bed('walla-out-sparse', -20), ...steps('step-slipper', 0.1, 3.9, 0.48)],
@@ -62,16 +62,15 @@ export const CUES: Readonly<Record<string, Cues>> = {
     [bed('walla-in-busy', -16), bed('tone-market', -18), at(2.8, 'crate', -18)],
     say(0.2, 'F4-06'),
   ),
-  grocer: heard([bed('tone-supermarket', -16), at(0.5, 'shop-bell', -12), at(2.1, 'till', -14)]),
   'corner-shop': heard([bed('tone-street', -14), bed('walla-out-sparse', -20)], say(0.2, 'F4-07')),
   square: heard(
     [bed('tone-fountain', -20), bed('walla-out-busy', -18), at(0.1, 'bird-1', -20)],
     say(0.2, 'F4-08'),
   ),
-  reception: heard([bed('tone-ward', -14), at(0.1, 'call-chime', -16)], say(0.3, 'F4-09')),
+  reception: heard([bed('tone-ward', -14), at(0.1, 'call-chime', -16)], say(0.5, 'F4-09')),
   ward: heard(
     [bed('tone-ward', -14), at(0.2, 'monitor-beep', -20), at(1.4, 'monitor-beep', -20)],
-    say(0.9, 'F4-10'),
+    say(1, 'F4-10'),
   ),
   'hotel-lobby': heard(
     [bed('tone-atrium', -16), bed('walla-in-sparse', -20), at(3.4, 'lift-ding', -16)],
@@ -99,17 +98,11 @@ export const CUES: Readonly<Record<string, Cues>> = {
     [bed('tone-cafe'), bed('kettle', -20), at(0.9, 'glass', -14)],
     say(0.2, 'F4-15', -1),
   ),
-  crossing: heard([bed('wind-light', -14), bed('tone-ring-road', -14)]),
-  cab: heard([bed('car-drive', -12), bed('tone-street', -20)], say(0.2, 'F1-55')),
+  cab: heard([bed('car-drive', -12), bed('tone-street', -20)], say(0.9, 'F1-55')),
   towers: heard([bed('wind-light', -14), bed('tone-street', -18)], say(0.3, 'F4-17')),
-  'tower-lobby': heard([
-    bed('tone-atrium', -16),
-    at(0.5, 'lift-ding', -14),
-    at(1, 'lift-door-open', -16),
-  ]),
   studio: heard(
     [bed('tone-room', -18), bed('tone-river', -22), at(0.3, 'door-open', -18)],
-    say(0.3, 'F4-18'),
+    say(0.5, 'F4-18'),
   ),
   'mall-entrance': heard([bed('tone-atrium', -14), bed('walla-in-busy', -18)], say(0.2, 'F4-19')),
   'mall-atrium': heard([
@@ -147,7 +140,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
       at(1.7, 'page-turn', -14),
       at(3.9, 'train-run', -22),
     ],
-    say(0.3, 'F4-26'),
+    say(0.6, 'F4-26'),
   ),
   platform: heard([
     bed('walla-in-busy', -16),
@@ -232,7 +225,7 @@ export const CUES: Readonly<Record<string, Cues>> = {
   supper: heard(
     [bed('walla-in-packed', -18), at(0.4, 'clatter', -20), at(1.6, 'glass', -16)],
     say(0.1, 'F4-40'),
-    say(1.8, 'F4-41'),
+    say(2.1, 'F4-41'),
   ),
   'map-night': heard(
     [
@@ -245,7 +238,6 @@ export const CUES: Readonly<Record<string, Cues>> = {
   ),
   'club-street': heard([bed('tone-lampside-night', -12), bed('club-deep-bass', -16)]),
   lampside: heard([bed('tone-lampside-night', -12), bed('walla-out-busy', -18)], say(0.2, 'F4-42')),
-  'dusk-corner': heard([bed('tone-lampside-night', -12), at(0.2, 'car-pass', -18)]),
   club: heard(
     [bed('club-deep-drums', -10), bed('club-deep-bass', -10), bed('walla-in-packed', -18)],
     say(0.2, 'F4-43', 1),
@@ -265,11 +257,11 @@ export const CUES: Readonly<Record<string, Cues>> = {
     bed('clock-tick', -18),
     ...steps('pad-board', 0.2, 3.2, 0.62, -22),
   ]),
-  sits: heard(
-    [bed('tone-room', -18), bed('clock-tick', -18), at(0.95, 'sit', -10)],
-    say(1.2, 'F4-45'),
-    say(3.1, 'F4-46'),
+  sits: heard([bed('tone-room', -18), bed('clock-tick', -18), at(0.3, 'sit', -12)]),
+  'flat-out': heard(
+    [bed('tone-room', -18), bed('clock-tick', -18)],
+    say(0.4, 'F4-45'),
+    say(2.7, 'F4-46'),
   ),
-  'flat-out': heard([bed('tone-room', -18), bed('clock-tick', -18), at(0.6, 'lamp-hum', -24)]),
   ascent: heard([bed('tone-snow-hush', -14), bed('wind-light', -16), at(4, 'wind-gust', -20)]),
 };

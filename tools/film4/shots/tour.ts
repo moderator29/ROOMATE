@@ -113,7 +113,6 @@ export const TOUR: readonly FilmShot[] = [
     lead: 6,
   },
   inside('market-hall', `${ROW}/block-b/market-hall`, 10.5, 4.6, walk(2, 10)),
-  inside('grocer', `${ROW}/block-d/green-crate`, 10.5, 3.5, walk(1.2, 12)),
   empty('corner-shop', 'index', 'play&at=corner-shop&debug=1&hour=10.8', 5.4, walk(1, 6, 1.5, 3)),
   empty(
     'square',
@@ -154,21 +153,13 @@ export const TOUR: readonly FilmShot[] = [
     4.8,
     push(34, -14, 6),
   ),
-  empty('crossing', 'index', `${CITY}&hour=12.8`, 4.6, {
-    kind: 'keys',
-    keys: [
-      { t: 0, pos: [-17, 70, 26.4], look: [-18, 0, 18.6] },
-      { t: 4.6, pos: [-15, 26, 26], look: [-18, 2, 18] },
-    ],
-  }),
-  empty('cab', 'car', 'lens=follow&beat=away&play=1', 4, HOLD),
+  empty('cab', 'car', 'lens=follow&beat=away&play=1', 4.8, HOLD),
   empty('towers', 'architecture', 'view=tower&panel=off&hour=15', 5, crane(16, -3, 60)),
-  empty('tower-lobby', 'architecture', 'view=tower-lobby&panel=off&hour=15', 3.2, push(5)),
   inside(
     'studio',
     'mainland/riverside/tower-quay/block-a/tern-house/f12/12a',
     15.4,
-    4.4,
+    6,
     walk(1.4, 16),
   ),
   empty('mall-entrance', 'mall', 'view=entrance&panel=off', 4.4, push(6)),
@@ -222,7 +213,7 @@ export const TOUR: readonly FilmShot[] = [
     3.8,
     push(30, -10, 4),
   ),
-  inside('number-nine', `${CLOSE}/number-9`, 18.6, 5.4, walk(1.6, 14)),
+  inside('number-nine', `${CLOSE}/number-9`, 18.6, 6.4, walk(1.6, 14)),
   inside('number-four', `${CLOSE}/number-4/f0`, 18.8, 4, walk(1.8, 12)),
   empty(
     'club-street',
@@ -236,7 +227,6 @@ export const TOUR: readonly FilmShot[] = [
     ),
   ),
   empty('lampside', 'nightlife', 'view=corner&time=night&panel=off', 4.8, push(6, 0.4)),
-  empty('dusk-corner', 'districts', 'district=corner&view=corner&panel=off&hour=21', 3, push(5)),
   empty('club', 'nightlife', 'inside=deep-end&panel=off', 5, push(2.5)),
   empty('long-night', 'index', 'play&at=the-long-night&debug=1&hour=23', 3.6, walk(2, 8)),
   /* Straight down over the sleeping Row. */

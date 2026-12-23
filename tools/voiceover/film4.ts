@@ -13,8 +13,10 @@ function line(
   tag: string,
   words: string,
   maxSeconds: number,
+  /** Another delivery, for a line whose first one did not serve. */
+  ...again: VoiceJob['takes']
 ): VoiceJob {
-  return { id, who, words, maxSeconds, takes: [`${tag} ${words}`] };
+  return { id, who, words, maxSeconds, takes: [`${tag} ${words}`, ...again] };
 }
 
 export const FILM4_LINES: readonly VoiceJob[] = [
@@ -89,6 +91,7 @@ export const FILM4_LINES: readonly VoiceJob[] = [
     '[whispers]',
     'Twelfth floor. One bright room, a balcony, and the river.',
     4.4,
+    { text: '[softly] Twelfth floor. One bright room, a balcony, and the river.', speed: 1.1 },
   ),
   line(
     'F4-19',
@@ -169,6 +172,10 @@ export const FILM4_LINES: readonly VoiceJob[] = [
     '[tired]',
     'The inspector comes on the thirtieth. Broken, noisy, or behind on rent? We are all three.',
     6.6,
+    {
+      text: '[flatly] The inspector comes on the thirtieth. Broken, noisy, or behind on rent? We are all three.',
+      speed: 1.15,
+    },
   ),
   line('F4-45', 'boss', '[whispers]', 'Where is the chair?', 1.8),
   line('F4-46', 'freeloader', '[whispers]', 'Nearly there.', 1.6),

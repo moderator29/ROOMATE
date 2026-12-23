@@ -1,8 +1,10 @@
 /** Every shot of The World, in the order of `docs/films/world/shots.md`. */
 
+import type { CharacterId } from '../../../packages/content/src/index.ts';
 import type { FilmShot } from '../../film/shot.ts';
 import { CUES } from '../cues.ts';
 import type { ActedShot } from '../shot.ts';
+import { saying } from '../voices.ts';
 import { AIRPORT } from './airport.ts';
 import { CABIN } from './cabin.ts';
 import { CLUB } from './club.ts';
@@ -32,6 +34,17 @@ export const ACTED: readonly ActedShot[] = [
   ...FLIGHTS,
 ];
 
+/** Who says which take to our faces, and when his mouth opens: the same second as in `cues.ts`. */
+const SPOKEN: Readonly<Record<string, readonly [CharacterId, string, number]>> = {
+  'flat-in': ['boss', 'F4-03', 5.5],
+  queue: ['freeloader', 'F1-42', 0.4],
+  taken: ['freeloader', 'F4-28', 2.4],
+  belted: ['freeloader', 'F3-25', 0.4],
+  sunset: ['freeloader', 'F4-36', 3.5],
+  supper: ['freeloader', 'F4-41', 2.1],
+  'flat-out': ['freeloader', 'F4-46', 2.7],
+};
+
 /** The running order. A shot that is not here is not in the film. */
 const ORDER = [
   'descent',
@@ -40,7 +53,6 @@ const ORDER = [
   'market-row',
   'walkers',
   'market-hall',
-  'grocer',
   'corner-shop',
   'bikes',
   'square',
@@ -56,11 +68,9 @@ const ORDER = [
   'tub',
   'queue',
   'biscuit',
-  'crossing',
   'junction',
   'cab',
   'towers',
-  'tower-lobby',
   'studio',
   'mall-entrance',
   'mall-atrium',
@@ -108,7 +118,6 @@ const ORDER = [
   'map-night',
   'club-street',
   'lampside',
-  'dusk-corner',
   'club',
   'dance-floor',
   'long-night',
@@ -126,5 +135,13 @@ const ALL: readonly FilmShot[] = [...ACTED, ...MAPS, ...TOUR];
 export const SHOTS: readonly FilmShot[] = ORDER.map((id) => {
   const shot = ALL.find((one) => one.id === id);
   if (shot === undefined) throw new Error(`The running order names no such shot: ${id}`);
-  return { ...shot, ...CUES[id] };
+  const [who, take, from] = SPOKEN[id] ?? [];
+  const at = shot.at;
+  return {
+    ...shot,
+    ...(at === undefined || who === undefined || take === undefined || from === undefined
+      ? {}
+      : { at: (t: number) => saying(at(t), who, take, from, t) }),
+    ...CUES[id],
+  };
 });

@@ -128,7 +128,7 @@ export const HOMES: readonly ActedShot[] = [
     page: 'stills.html',
     query:
       'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s1,chair-s2,chair-s3,fruit-table,vase-table,plant-dining',
-    seconds: 3.2,
+    seconds: 3.7,
     at: (t) => {
       const { actor, chair } = sitting(
         { x: 6.22, y: 0, z: 6.8, turn: -90 },
@@ -152,7 +152,7 @@ export const HOMES: readonly ActedShot[] = [
           { pos: [5.45, 1.3, 8.55], look: [5.45, 0.74, 6.5], fov: 46 },
           t,
           0,
-          3.2,
+          3.7,
         ),
         chair: { ...chair, lit: { power: 9, color: '#ffd9a6', height: 2.2 } },
         food: SUPPER,

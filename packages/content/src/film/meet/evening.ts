@@ -139,16 +139,17 @@ export const ALREADY_LAUGHING = shot('laughing', {
 
 const FINE = L + 0.2;
 const IN = FINE + 2.1;
-/** The lens, for whoever looks into it over a shoulder. */
-const LENS: PlanPoint = [3.4, 0.6];
-/**
- * 16. The Bill-Payer gives in. A hug leans each head to its own right, so it
- * is seen from the window: his face comes over the shoulder on that side.
- */
+/** Nearer than the stage lets two bodies stand (`closer`): one has his arms round the other. */
+const HELD: PlanPoint = [4, 2.3];
+const HOLDS: PlanPoint = [4.52, 2.3];
+/** When he has been held long enough to do something about it. */
+const PATS = IN + 1.5;
+/** 16. The Bill-Payer gives in. He is hugged; he pats him, once, stiffly, over the shoulder. */
 export const QUICK_HUG = shot(
   'hug',
   {
     light: 'evening',
+    closerFrom: IN,
     voices: [{ id: 'F1-29', who: 'billpayer', at: FINE }],
     scene: {
       seconds: L + 5.2,
@@ -161,18 +162,19 @@ export const QUICK_HUG = shot(
             {
               from: 0,
               to: IN,
-              at: [4.0, 2.3],
+              at: [3.9, 2.3],
               look: 'freeloader',
               clip: 'talk',
               expression: 'embarrassed',
             },
+            { from: IN, to: PATS, at: HELD, look: [5.6, 3], clip: 'listen', expression: 'gasp' },
             {
-              from: IN,
+              from: PATS,
               to: 20,
-              at: [4.0, 2.3],
-              look: 'freeloader',
-              clip: 'hug',
-              expression: 'happy',
+              at: HELD,
+              look: [5.6, 3],
+              clip: 'door-knock',
+              expression: 'deadpan',
             },
           ],
         },
@@ -190,48 +192,32 @@ export const QUICK_HUG = shot(
             },
             {
               from: IN,
-              to: IN + 1,
-              at: [4.6, 2.3],
-              look: 'billpayer',
+              to: 20,
+              at: HOLDS,
+              facing: 270,
               clip: 'hug',
               crumbs: 1,
               expression: 'happy',
             },
-            {
-              from: IN + 1,
-              to: 20,
-              at: [4.6, 2.3],
-              facing: 270,
-              clip: 'hug',
-              crumbs: 1,
-              expression: 'smug',
-            },
           ],
         },
-        party('boss', [3.05, 3.05], 'billpayer', 'cheer', 'happy'),
-        party('bosslady', [5.75, 2.95], LENS, 'pose-arms-folded', 'side-eye'),
+        party('boss', [3.2, 1.35], 'billpayer', 'cheer', 'laughing'),
+        party('bosslady', [5.5, 1.2], 'billpayer', 'pose-arms-folded', 'side-eye'),
       ],
       camera: [
-        { t: 0, target: [4.6, 0.82, 2.4], azimuth: 182, pitch: 11, distance: 1.95, fov: 50 },
-        {
-          t: IN - 0.05,
-          target: [4.6, 0.83, 2.4],
-          azimuth: 184,
-          pitch: 11,
-          distance: 1.85,
-          fov: 50,
-        },
-        /* The cut is the step in: walked, they would pass each other by the shoulder. */
+        { t: 0, target: [4.6, 0.82, 2.2], azimuth: 6, pitch: 12, distance: 2.2, fov: 46 },
+        { t: IN - 0.05, target: [4.6, 0.83, 2.2], azimuth: 8, pitch: 12, distance: 2.1, fov: 46 },
+        /* The cut is the step in. Over the Freeloader's shoulder, at the face of the one he has hold of. */
         {
           t: IN,
-          target: [4.3, 0.86, 2.3],
-          azimuth: 200,
-          pitch: 11,
-          distance: 1.85,
-          fov: 44,
+          target: [4.2, 0.92, 2.32],
+          azimuth: 56,
+          pitch: 9,
+          distance: 1.95,
+          fov: 38,
           cut: true,
         },
-        { t: L + 5.2, target: [4.3, 0.9, 2.3], azimuth: 210, pitch: 10, distance: 1.65, fov: 42 },
+        { t: L + 5.2, target: [4.15, 0.95, 2.3], azimuth: 60, pitch: 8, distance: 1.6, fov: 38 },
       ],
     },
   },

@@ -6,7 +6,7 @@
 
 import { FLAT_3B } from '../../apartment/flat-3b.js';
 import type { InteriorDef } from '../../apartment/types.js';
-import type { DirectedLine, DirectedScene } from '../../comedy/directed.js';
+import type { DirectedLine, DirectedScene, PlanPoint } from '../../comedy/directed.js';
 import { CEILING_FIXTURES } from '../../comedy/film1Set.js';
 import type { TakeSound, TakeVoice } from '../meetSlots.js';
 
@@ -23,6 +23,18 @@ export interface MeetShot {
   readonly sounds: readonly TakeSound[];
   /** The World's red chair, where it stands in this shot, metres and degrees. */
   readonly redChair?: RedChair;
+  /** From this second everybody stands on his exact mark, near enough to hold each other. */
+  readonly closerFrom?: number;
+  /** A light that finds something during the shot. */
+  readonly spot?: ChairLight;
+}
+
+/** Comes up from nothing to `intensity` between two moments, from two metres over a point on the floor. */
+export interface ChairLight {
+  readonly at: PlanPoint;
+  readonly from: number;
+  readonly to: number;
+  readonly intensity: number;
 }
 
 export interface RedChair {
@@ -46,6 +58,8 @@ export interface ShotParts {
   readonly voices?: readonly TakeVoice[];
   readonly sounds?: readonly TakeSound[];
   readonly redChair?: RedChair;
+  readonly closerFrom?: number;
+  readonly spot?: ChairLight;
 }
 
 /** A shot, with a line for each voice so whoever speaks turns to the lens. */
@@ -59,6 +73,8 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     voices: parts.voices ?? [],
     sounds: parts.sounds ?? [],
     ...(parts.redChair === undefined ? {} : { redChair: parts.redChair }),
+    ...(parts.closerFrom === undefined ? {} : { closerFrom: parts.closerFrom }),
+    ...(parts.spot === undefined ? {} : { spot: parts.spot }),
     scene: {
       id: `meet-${id}`,
       title: 'Meet the Roommates',

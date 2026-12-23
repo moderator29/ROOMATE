@@ -115,8 +115,8 @@ const PLAYED: readonly FilmShot[] = [
     move: {
       kind: 'keys',
       keys: [
-        { t: 0, pos: [7.2, 1.9, 4.6], look: [4.2, 0.65, 1.4] },
-        { t: 5, pos: [6.9, 1.85, 4.45], look: [4.2, 0.65, 1.4] },
+        { t: 0, pos: [6.3, 1.55, 4.3], look: [4.2, 0.62, 1.9] },
+        { t: 5, pos: [6.1, 1.5, 4.15], look: [4.2, 0.62, 1.9] },
       ],
     },
     hands: [{ kind: 'tap', t: 1.5, on: id('comedy-answer-blame') }],

@@ -3,7 +3,7 @@
  * nothing like each other, and the same roommate eats in every one.
  */
 
-import type { Blocking, DirectedScene, PlanPoint } from '../../comedy/directed.js';
+import type { Blocking, DirectedScene, PlanPoint, SceneProp } from '../../comedy/directed.js';
 import type { CharacterId } from '../../characters.js';
 import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../../clips/knock.js';
 import { GLASSHOUSE } from '../../homes/glasshouse.js';
@@ -58,18 +58,18 @@ export const THE_KNOCK = shot('knock', {
           },
         ],
       },
-      stays('boss', [4.7, 0.9], { look: [7.6, 2.8], expression: 'smug' }),
-      stays('bosslady', [4.3, 1.7], {
+      stays('boss', [4.6, 0.75], { look: [7.4, 0.9], expression: 'smug' }),
+      stays('bosslady', [4.2, 1.6], {
         look: [6, 0.9],
         clip: 'pose-arms-folded',
         expression: 'side-eye',
       }),
-      stays('freeloader', [4.95, 1.85], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
+      stays('freeloader', [4.85, 1.75], { look: [5.7, 0.6], crumbs: 1, expression: 'hungry' }),
     ],
     camera: [
-      /* From his right, which is the paw he knocks with. */
-      { t: 0, target: [5.6, 0.76, 0.8], azimuth: 57, pitch: 10, distance: 3.6, fov: 34 },
-      { t: SHUT + 3.4, target: [5.7, 0.82, 0.75], azimuth: 55, pitch: 9, distance: 3.3, fov: 34 },
+      /* Along the wall: his fist on the wood, his face, and the three behind him in the depth. */
+      { t: 0, target: [5.85, 0.84, 0.62], azimuth: 94, pitch: 7, distance: 1.6, fov: 46 },
+      { t: SHUT + 3.4, target: [5.85, 0.86, 0.62], azimuth: 92, pitch: 7, distance: 1.4, fov: 46 },
     ],
   },
 });
@@ -305,6 +305,14 @@ export const PROTEIN_BAR = shot(
 );
 
 const LOOKS_UP = L + 2.1;
+/** He has had four. The banker has counted. */
+const HIS_BOWLS: readonly SceneProp[] = [0, 1, 2, 3].map((n) => ({
+  id: `his-bowl-${String(n)}`,
+  kind: 'empty-bowl',
+  at: [4.38, 0.75 + n * 0.034, 7.08],
+  turn: n * 47,
+}));
+
 /** 14. Number 4: five laughing at a table for six. The sixth is ours, and he is eating. */
 export const TABLE_FOR_SIX = shot('six', {
   light: 'evening',
@@ -312,13 +320,15 @@ export const TABLE_FOR_SIX = shot('six', {
   scene: {
     seconds: L + 3.6,
     hour: 22,
+    props: HIS_BOWLS,
     cast: [
-      stays('banker', [4.15, 6.05], {
-        rest: 'chair-n1',
-        look: 'shopkeeper',
-        expression: 'neutral',
+      stays('banker', [4.15, 6.05], { rest: 'chair-n1', look: [4.35, 7.1], expression: 'gasp' }),
+      /* The host is on her feet, at the head of her own table. */
+      stays('shopkeeper', [6.4, 6.7], {
+        look: 'freeloader',
+        clip: 'hands-hips',
+        expression: 'laughing',
       }),
-      stays('shopkeeper', [4.85, 6.05], { rest: 'chair-n2', look: 'cook', expression: 'giggle' }),
       stays('caretaker', [5.55, 6.05], { rest: 'chair-n3', look: 'cook', expression: 'happy' }),
       {
         id: 'freeloader',

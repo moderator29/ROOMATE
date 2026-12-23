@@ -9,9 +9,10 @@
  * tool cuts them off.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useFrame } from '@react-three/fiber';
+import { Object3D, type SpotLight } from 'three';
 import {
   DEAD_OF_NIGHT_HOME,
   MEET_FPS,
@@ -22,16 +23,17 @@ import {
   type HomeLightLook,
   type MeetLight,
   type MeetShot,
+  type ChairLight,
 } from '@roomate/content';
 import { sceneClock, DirectedStage, type StageActing } from '../comedy/directed/DirectedStage.tsx';
 import { ChairProp } from '../film4/ChairProp.tsx';
 import { HouseScene } from '../scene/HouseScene.tsx';
 import { registerDirectorCamera } from '../scene/nearFade.ts';
 import { ContainerContents } from '../scene/things/ContainerContents.tsx';
-import { filmSeconds, setFilmFrame } from '../film1/clock.ts';
+import { filmSeconds, setFilmFrame, smooth } from '../film1/clock.ts';
 import { filmBusy, waitFor } from '../film1/loading.ts';
 import { useFilmLips } from '../film1/lips.ts';
-import { meetEyes } from './eyes.ts';
+import { meetEyes, meetMark } from './eyes.ts';
 import { actTake } from '../film1takes/takeLips.ts';
 
 /** Frames a second of the film. The shared film clock counts its own (`MEET_FPS`). */
@@ -77,6 +79,35 @@ function Driver(): null {
   return null;
 }
 
+/** How high the light hangs, metres. */
+const SPOT_HEIGHT_M = 2.4;
+
+/** A light that finds something in the middle of a shot (`MeetShot.spot`). */
+function SpotOn({ spot }: { readonly spot: ChairLight }): React.JSX.Element {
+  const light = useRef<SpotLight>(null);
+  const aim = useMemo(() => new Object3D(), []);
+  const [x, z] = spot.at;
+  useFrame(() => {
+    if (light.current !== null)
+      light.current.intensity = spot.intensity * smooth(filmSeconds(), spot.from, spot.to);
+  });
+  return (
+    <>
+      <primitive object={aim} position={[x, 0.3, z]} />
+      <spotLight
+        ref={light}
+        target={aim}
+        position={[x - 0.5, SPOT_HEIGHT_M, z + 0.7]}
+        color="#ffe0b0"
+        intensity={0}
+        angle={0.34}
+        penumbra={0.8}
+        distance={5}
+      />
+    </>
+  );
+}
+
 function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
   const { scene, interior } = shot;
   const lips = useFilmLips();
@@ -84,9 +115,11 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
     const talk = actTake(lips, shot.voices);
     return (id, motion) => {
       talk(id, motion);
+      if (shot.closerFrom !== undefined && filmSeconds() >= shot.closerFrom)
+        meetMark(scene, id, filmSeconds(), motion);
       meetEyes(scene, id, filmSeconds(), motion);
     };
-  }, [lips, shot.voices, scene]);
+  }, [lips, shot.voices, shot.closerFrom, scene]);
   /* Not set back here: a stage whose models are all in is ready before this runs. */
   useEffect(() => waitFor(() => !sceneClock.ready), []);
   const set = useMemo(
@@ -111,6 +144,7 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
     >
       <Driver />
       <DirectedStage scene={scene} room={room} driven bubbles={false} acting={acting} />
+      {shot.spot === undefined ? null : <SpotOn spot={shot.spot} />}
       {shot.redChair === undefined ? null : <ChairProp chair={shot.redChair} />}
       <ContainerContents objects={set.objects} chillerStock={scene.fridge} />
     </HouseScene>

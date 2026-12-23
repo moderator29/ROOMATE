@@ -14,6 +14,12 @@ const AHEAD_M = 2.5;
 const beatAt = (blocking: readonly Blocking[], t: number): Blocking | undefined =>
   blocking.filter(({ from }) => from <= t).at(-1) ?? blocking[0];
 
+/** Puts him on his exact mark, for a shot in which one holds another (`MeetShot.closerFrom`). */
+export function meetMark(scene: DirectedScene, id: CharacterId, t: number, motion: Motion): void {
+  const at = beatAt(scene.cast.find((one) => one.id === id)?.blocking ?? [], t)?.at;
+  if (at !== undefined) [motion.x, motion.z] = at;
+}
+
 /** Aims his eyes at what his beat looks at, or straight ahead; a walker looks where he goes. */
 export function meetEyes(scene: DirectedScene, id: CharacterId, t: number, motion: Motion): void {
   const beat = beatAt(scene.cast.find((one) => one.id === id)?.blocking ?? [], t);
@@ -21,8 +27,6 @@ export function meetEyes(scene: DirectedScene, id: CharacterId, t: number, motio
     motion.lookAt = null;
     return;
   }
-  /* A hug is nearer than the stage lets two bodies stand: they are on their marks for it. */
-  if (beat.clip === 'hug' && beat.at !== undefined) [motion.x, motion.z] = beat.at;
   const { look } = beat;
   const other =
     typeof look === 'string' ? scene.cast.find((one) => one.id === look)?.blocking : undefined;

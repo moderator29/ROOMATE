@@ -14,7 +14,7 @@ import {
 import { ALREADY_LAUGHING, HOME_WITH_IT, QUICK_HUG } from './evening.js';
 
 export { SUPPER_LIGHT, VISIT_LIGHT } from './light.js';
-export type { MeetLight, MeetShot } from './shot.js';
+export type { MeetLight, MeetShot, ChairLight } from './shot.js';
 
 export const MEET_SHOTS: readonly MeetShot[] = [
   MORNING_TABLE,

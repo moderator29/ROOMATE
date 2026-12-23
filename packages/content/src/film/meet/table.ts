@@ -261,8 +261,15 @@ const sits = (
 export const FIVE_CHAIRS = shot('chairs', {
   light: 'evening',
   redChair: FIFTH_CHAIR,
+  /* They look, and half a second later so does the light. */
+  spot: {
+    at: [TABLE.x, TABLE.z + 0.98],
+    from: THEY_LOOK + 0.9,
+    to: THEY_LOOK + 2.1,
+    intensity: 26,
+  },
   scene: {
-    seconds: L + 6.5,
+    seconds: L + 7.4,
     hour: 23.5,
     struck: [
       ...EVERY_CHAIR,
@@ -302,7 +309,7 @@ export const FIVE_CHAIRS = shot('chairs', {
         fov: 40,
       },
       {
-        t: L + 6.5,
+        t: L + 7.4,
         target: [TABLE.x, 0.55, TABLE.z + 0.45],
         azimuth: 6,
         pitch: 20,

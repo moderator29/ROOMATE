@@ -40,7 +40,8 @@ describe.each(MEET_SHOTS.map((shot) => [shot.id, shot] as const))('%s', (_, shot
   it('keeps everybody on his mark', () => {
     const staged = stageCast(shot.scene, roomOf(shot));
     const pushed = new Set<string>();
-    for (const t of moments(shot))
+    /* From `closerFrom` the page itself puts them on their marks (`eyes.ts`). */
+    for (const t of moments(shot).filter((at) => at < (shot.closerFrom ?? Infinity)))
       for (const { id, blocking } of shot.scene.cast) {
         const beat = blocking.filter(({ from }) => from <= t).at(-1);
         const at = staged.at(id, t);

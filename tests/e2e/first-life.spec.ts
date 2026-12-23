@@ -214,6 +214,17 @@ async function doIt(page: Page, tag: string): Promise<void> {
   }).toPass({ timeout: 90_000 });
 }
 
+/** The gold key. A tap a slow machine stretched into a hold opens the list instead: its first row. */
+async function useIt(page: Page): Promise<void> {
+  await page.getByTestId('action-button').click({ timeout: 60_000 });
+  await page
+    .getByTestId('verb-sheet')
+    .locator('[data-testid^="choice-"]')
+    .first()
+    .click({ timeout: 5_000 })
+    .catch(() => undefined);
+}
+
 async function still(page: Page, info: TestInfo, name: string): Promise<void> {
   await page.screenshot({ path: info.outputPath(`${name}.jpg`), type: 'jpeg', quality: 80 });
 }
@@ -248,7 +259,8 @@ test('he puts his paws on something, and is done being shown round', async ({ pa
   const card = page.getByTestId('flat-coach');
   await expect(card).toContainText('Paws on things', { timeout: 60_000 });
   await walkLeg(page, BY_THE_TELEVISION, 8, 0.3);
-  await page.getByTestId('action-button').click({ timeout: 60_000 });
+  await useIt(page);
+  await still(page, info, '3-used-it');
   await expect(card).toContainText('How you are doing', { timeout: 60_000 });
   await still(page, info, '3-last-card');
   await page.getByTestId('coach-action').click();

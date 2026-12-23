@@ -221,7 +221,14 @@ function Rider({
 }): React.JSX.Element {
   const motion = useMemo<MotionRef>(
     () => ({
-      current: { x: R.places.wait[0], z: R.places.wait[1], facing: 0, speed: 0, action: null },
+      current: {
+        x: R.places.wait[0],
+        z: R.places.wait[1],
+        facing: 0,
+        speed: 0,
+        action: null,
+        aboard: true,
+      },
     }),
     [],
   );

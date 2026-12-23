@@ -51,7 +51,18 @@ export type RoomWarmth = 'warm' | 'cool';
 
 /** The interior kit's floor materials: `interior/styles.ts` says how each is laid. */
 export type FloorSurface =
-  'oak' | 'oak-wide' | 'checks' | 'walnut' | 'porcelain' | 'terrazzo' | 'concrete' | 'vinyl';
+  | 'oak'
+  | 'oak-wide'
+  | 'checks'
+  | 'walnut'
+  | 'porcelain'
+  | 'terrazzo'
+  | 'concrete'
+  | 'vinyl'
+  | 'flagstone'
+  | 'hotel-tile'
+  | 'polished-dark'
+  | 'terracotta';
 
 /** The wall treatments: `interior/treatments.ts` says how each is drawn. */
 export type WallTreatmentId = 'plaster' | 'old-brick' | 'forest-paint';
@@ -219,6 +230,7 @@ export type ObjectKind =
   | 'sink'
   | 'counter'
   | 'cupboard'
+  | 'extractor-hood'
   | 'kettle'
   // Living and dining
   | 'table'
@@ -259,6 +271,7 @@ export type ObjectKind =
   | 'postbox'
   // Clutter
   | 'mug'
+  | 'dumbbell'
   | 'books'
   | 'bowl'
   | 'bottle'
@@ -689,6 +702,8 @@ export interface InteriorDef {
   readonly style?: InteriorStyleId;
   /** Floor to ceiling in metres, on a style. Left out, the kit's own: a hall stands taller. */
   readonly ceiling?: number;
+  /** Its own paint over the style's: what makes two rooms of one style two places. */
+  readonly paint?: { readonly wall?: string; readonly ceiling?: string; readonly trim?: string };
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;

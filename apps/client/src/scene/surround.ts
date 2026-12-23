@@ -194,10 +194,12 @@ function rowAlongX(
 /** A road along X between two kerb lines, with its centre dashes and kerbs. */
 function roadAlongX(fromX: number, toX: number, z0: number, ground: number): Part[] {
   const z1 = z0 + S.road;
+  /* Under a ground floor's own level: the floor runs on over the street for the low lens, and the kerb stood through it as a white stripe. */
+  const kerb = ground > -1 ? Math.min(S.kerb, -ground - 0.03) : S.kerb;
   const parts: Part[] = [
     box(P.road, [(fromX + toX) / 2, ground + 0.01, (z0 + z1) / 2], [toX - fromX, 0.02, S.road]),
-    box(P.trim, [(fromX + toX) / 2, ground + S.kerb / 2, z0], [toX - fromX, S.kerb, 0.22]),
-    box(P.trim, [(fromX + toX) / 2, ground + S.kerb / 2, z1], [toX - fromX, S.kerb, 0.22]),
+    box(P.trim, [(fromX + toX) / 2, ground + kerb / 2, z0], [toX - fromX, kerb, 0.22]),
+    box(P.trim, [(fromX + toX) / 2, ground + kerb / 2, z1], [toX - fromX, kerb, 0.22]),
   ];
   for (let x = fromX; x < toX; x += S.dash.length + S.dash.gap) {
     parts.push(

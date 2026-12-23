@@ -11,7 +11,7 @@
  * can do the same.
  */
 
-import { Matrix4, Quaternion, Vector3, type Object3D } from 'three';
+import { Matrix4, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three';
 
 export interface FootState {
   /** Where it is planted, or where its step has got to. */
@@ -163,4 +163,57 @@ export function reachFoot(
   before.copy(ankle).sub(knee);
   after.copy(hip).addScaledVector(reach, d).sub(knee);
   swing(shin);
+}
+
+/** Where a bone is in its body's bind pose, in the skin's own space, or null for one the skin does not have. */
+function boundAt(body: Object3D, bone: Object3D): { at: Vector3; inverse: Matrix4 } | null {
+  let found: { at: Vector3; inverse: Matrix4 } | null = null;
+  body.traverse((node) => {
+    if (found !== null || !(node instanceof SkinnedMesh)) return;
+    const inverse = node.skeleton.boneInverses[node.skeleton.bones.indexOf(bone as never)];
+    if (inverse === undefined) return;
+    found = { at: new Vector3().setFromMatrixPosition(intoParent.copy(inverse).invert()), inverse };
+  });
+  return found;
+}
+
+/**
+ * The way his toes point along the floor, in the toe bone's own space, off the
+ * pose his skin was made in: there his soles are flat.
+ */
+export function toesAhead(
+  body: Object3D,
+  thigh: Object3D,
+  foot: Object3D,
+  toe: Object3D,
+): Vector3 | null {
+  const [top, heel, ball] = [boundAt(body, thigh), boundAt(body, foot), boundAt(body, toe)];
+  if (top === null || heel === null || ball === null) return null;
+  const up = top.at.sub(heel.at).normalize();
+  const along = ball.at.sub(heel.at);
+  return along.addScaledVector(up, -along.dot(up)).transformDirection(ball.inverse);
+}
+
+/**
+ * Bends his toes up at the ball of the foot until they are out of the floor,
+ * as anybody's are at a push-off. `points` is `toesAhead`, `long` how far they
+ * reach, `over` how high the ball of the foot is off the ground, and `share`
+ * how much of it to do. World matrices must be current.
+ */
+export function bendToes(
+  toe: Object3D,
+  points: Vector3,
+  long: number,
+  over: number,
+  share: number,
+): void {
+  before.copy(points).transformDirection(toe.matrixWorld);
+  const lowest = -Math.min(1, Math.max(0, over) / long);
+  if (before.y >= lowest || share <= 0) return;
+  const flat = Math.hypot(before.x, before.z);
+  if (flat < 1e-3) return;
+  const y = before.y + (lowest - before.y) * share;
+  const out = Math.sqrt(1 - y * y) / flat;
+  after.set(before.x * out, y, before.z * out);
+  swing(toe);
 }

@@ -68,6 +68,7 @@ function Body({
     onTheSpot: cell.speed !== undefined,
     action: cell.sit === true ? 'sit' : null,
     clip: cell.clip,
+    aboard: true,
     expression: cell.expression ?? null,
   });
   return <CharacterRig characterId={cell.characterId} motion={motion} />;

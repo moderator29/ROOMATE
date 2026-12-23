@@ -94,7 +94,8 @@ describe('a new player who has not walked yet', () => {
   );
 
   it('was in a flat that lived meanwhile, not one standing still', () => {
-    expect(places.size).toBeGreaterThan(20);
+    /* Fewer spots than there were: a job at the table is done in one of its chairs now, not anywhere beside it. */
+    expect(places.size).toBeGreaterThan(12);
   });
 
   it('has the flat to walk about in as before once he can walk', () => {

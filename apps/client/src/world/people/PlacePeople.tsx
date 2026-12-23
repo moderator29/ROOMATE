@@ -51,6 +51,7 @@ export function Posted({ def }: { readonly def: StanderDef }): React.JSX.Element
   );
   return (
     <CharacterRig
+      unseen
       characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
@@ -64,7 +65,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
   const player = useProfile((state) => state.characterId);
   const motion = useMemo<MotionRef>(() => {
     if (place.kind === 'seat') {
-      const frame = restFrame(place.anchor);
+      const frame = { ...restFrame(place.anchor), on: place.objectId };
       return {
         current: {
           x: place.anchor.x,
@@ -88,6 +89,7 @@ function Visitor({ place }: { readonly place: Placement }): React.JSX.Element {
   }, [place]);
   return (
     <CharacterRig
+      unseen
       characterId={strangerFor(place.visitor.model, player)}
       motion={motion}
       build={place.visitor.build}
@@ -128,7 +130,12 @@ function Queuer({
   const who = def.people[index];
   if (who === undefined) return null;
   return (
-    <CharacterRig characterId={strangerFor(who.model, player)} motion={motion} build={who.build} />
+    <CharacterRig
+      unseen
+      characterId={strangerFor(who.model, player)}
+      motion={motion}
+      build={who.build}
+    />
   );
 }
 
@@ -198,6 +205,7 @@ function Walker({
 
   return (
     <CharacterRig
+      unseen
       characterId={strangerFor(def.model, player)}
       motion={motion}
       build={def.build}
@@ -217,10 +225,12 @@ export function PlacePeople({
   readonly crowd: PlaceCrowdDef;
   readonly lead?: LeadRequest | null;
 }): React.JSX.Element {
-  const placed = useMemo(() => placeVisitors(crowd), [crowd]);
+  /* Drawn with the passing crowd, all of them, where the place asks for it. */
+  const apart = crowd.together !== true;
+  const placed = useMemo(() => (apart ? placeVisitors(crowd) : []), [crowd, apart]);
   return (
     <>
-      {crowd.posted.map((def) => (
+      {(apart ? crowd.posted : []).map((def) => (
         <Posted key={def.id} def={def} />
       ))}
       {placed.map((place) => (

@@ -27,6 +27,7 @@ import { beginWorld } from '../../perf/worldLoad.ts';
 import { placeId } from '@roomate/world';
 import { sentBackTo } from '../../platform/comeBack.ts';
 import { WORLD, landingFor } from './arrive.ts';
+import { standingSince } from './standing.ts';
 import { standingAt } from '../venue/stands.ts';
 
 export interface Crossing {
@@ -81,6 +82,14 @@ export interface PlaceState {
   readonly clearRefusal: () => void;
   /** Put the player somewhere outright. The shell uses it to start at home. */
   readonly placeAt: (place: string, landing: Landing) => void;
+  /**
+   * The game is being left for another screen: it opens again where he stands
+   * now. No arrival, so nobody is moved by it. Between two places he stands
+   * nowhere, and the landing he is on his way to holds.
+   */
+  readonly holdSpot: () => void;
+  /** Another raccoon's first day: at home, on the spot everybody starts on. */
+  readonly startOver: () => void;
 }
 
 /** Where a session starts: at home, on the spot content names (`FLAT_START`). */
@@ -201,6 +210,24 @@ export const usePlace = create<PlaceState>((set, get) => ({
       arrivals: get().arrivals + 1,
       crossing: null,
       placing,
+      refused: null,
+    });
+  },
+
+  holdSpot: () => {
+    const { crossing, placing, arrivals } = get();
+    const spot = crossing === null && !placing ? standingSince(arrivals) : null;
+    if (spot !== null) set({ landing: spot });
+  },
+
+  startOver: () => {
+    set({
+      place: HOME_UNIT,
+      landing: START,
+      arrivals: get().arrivals + 1,
+      crossing: null,
+      placing: false,
+      from: null,
       refused: null,
     });
   },

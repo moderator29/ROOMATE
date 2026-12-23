@@ -168,7 +168,7 @@ export const VENUES: readonly VenueDef[] = [
     priceMultiplier: 0.94,
     carryLimit: 10,
     keeper: KEEPERS.orla,
-    stand: { x: 9.4, z: 2.6, facing: Math.PI / 2 },
+    stand: { x: 2.6, z: 3.2, facing: Math.PI },
   },
 
   {

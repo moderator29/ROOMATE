@@ -10,6 +10,7 @@ import {
   INCIDENTAL_KINDS,
   INTERACT,
   REFUSAL,
+  SEAT_COPY,
   WORLD_TAGS,
   type InteriorDef,
   type Footwear,
@@ -21,7 +22,9 @@ import {
 } from '@roomate/content';
 import type { Needs } from '../needs/needs.js';
 import type { SimClock } from '../clock/clock.js';
-import { findInteraction, interactionsForKind } from './catalogue.js';
+import { findInteraction } from './catalogue.js';
+import { NO_RESERVATIONS, type Reservations } from '../ai/reservations.js';
+import { canDo, interactionsOf, seatingFor, type SeatRef } from './seating.js';
 import { flatWorkRefusal } from '../economy/household.js';
 import { offeredWithFeet, withFeetTag } from './feet.js';
 import { patchForObject, type FloorDirt } from '../clean/floorDirt.js';
@@ -81,6 +84,8 @@ export interface InteractWorld {
   readonly actors: readonly ActorState[];
   readonly household: HouseholdState;
   readonly clock: SimClock;
+  /** Who has which seat. Absent, every seat is free. */
+  readonly reservations?: Reservations;
   /**
    * The acting raccoon's own coins, when they have a purse. Given, what an
    * action costs (a meal, a coffee, a long shower) comes out of it and never
@@ -116,7 +121,12 @@ export interface InteractionEffects {
 export type Residency = 'resident' | 'guest';
 
 export type InteractResult =
-  | { readonly ok: true; readonly effects: InteractionEffects }
+  | {
+      readonly ok: true;
+      readonly effects: InteractionEffects;
+      /** The seat it is done in, or null on his feet. */
+      readonly on: SeatRef | null;
+    }
   | { readonly ok: false; readonly reason: string };
 
 /** Where the raccoon has to stand: the authored spot, or the object itself. */
@@ -168,7 +178,8 @@ export function resolveInteraction(
 
   const def = findInteraction(object.kind, verb);
   /* The player's resolver: a roommates' own verb is not his to ask for. */
-  if (!def || def.roommatesOnly === true) return { ok: false, reason: REFUSAL.noSuchVerb };
+  if (!def || def.roommatesOnly === true || !canDo(object, def))
+    return { ok: false, reason: REFUSAL.noSuchVerb };
   if (!deviceAllows(world, object.id, def)) return { ok: false, reason: REFUSAL.alreadySet };
   if (def.setsDevice === undefined && !powered(world, object.id)) {
     return { ok: false, reason: REFUSAL.unplugged };
@@ -182,7 +193,13 @@ export function resolveInteraction(
     return { ok: false, reason: REFUSAL.guest };
   }
 
-  if (distanceToObject(actor, object) > INTERACT.reachMetres) {
+  const { apartment, reservations = NO_RESERVATIONS } = world;
+  const seating = seatingFor(apartment, object, def, reservations, actorId);
+  if (seating === null) return { ok: false, reason: REFUSAL.seatTaken };
+
+  /* What is done in a chair is started from the chair, not from the far side of the room. */
+  const at = findObject(apartment, seating.on?.objectId ?? objectId) ?? object;
+  if (distanceToObject(actor, at) > INTERACT.reachMetres) {
     return { ok: false, reason: REFUSAL.outOfRange };
   }
 
@@ -204,6 +221,7 @@ export function resolveInteraction(
 
   return {
     ok: true,
+    on: seating.on,
     effects: {
       interactionId: def.id,
       actorId,
@@ -214,7 +232,7 @@ export function resolveInteraction(
       moneyDelta: fromPocket ? 0 : def.moneyDelta,
       pocketDelta: fromPocket ? -cost : 0,
       cleanlinessDelta: def.cleanlinessDelta,
-      anim: def.anim,
+      anim: seating.anim,
       isChore: def.chore === true,
       ...bodyExtras(world.apartment, object.id, def),
     },
@@ -290,17 +308,18 @@ export function interactablesInRange(
 
   const found: Interactable[] = [];
   for (const object of world.apartment.objects) {
-    const interactions = interactionsForKind(object.kind)
+    /* First, because everything after it is dear and most of a home is out of reach. */
+    const distance = distanceToObject(actor, object);
+    if (distance > reach) continue;
+    const interactions = interactionsOf(object)
       .filter(
         (def) =>
           def.roommatesOnly !== true &&
           offeredWithFeet(def, actor.feet) &&
           deviceAllows(world, object.id, def),
       )
-      .map((def) => withFeetTag(def, actor.feet));
+      .map((def) => withSeatTag(world, actorId, object, withFeetTag(def, actor.feet)));
     if (interactions.length === 0) continue;
-    const distance = distanceToObject(actor, object);
-    if (distance > reach) continue;
     found.push({
       objectId: object.id,
       kind: object.kind,
@@ -321,6 +340,19 @@ export function interactablesInRange(
     if (a.incidental !== b.incidental) return a.incidental ? 1 : -1;
     return a.distance - b.distance;
   });
+}
+
+/** The verb as he should read it when the seats it wants are taken: he stands, or he waits. */
+function withSeatTag(
+  { apartment, reservations }: InteractWorld,
+  who: string,
+  object: InteriorObjectDef,
+  def: InteractionDef,
+): InteractionDef {
+  if (reservations === undefined) return def;
+  const seating = seatingFor(apartment, object, def, reservations, who);
+  if (seating === null) return { ...def, tag: SEAT_COPY.taken };
+  return seating.full ? { ...def, tag: `${def.tag}${SEAT_COPY.standing}` } : def;
 }
 
 /** The room a point is in, or undefined when it is in a doorway or a wall. */

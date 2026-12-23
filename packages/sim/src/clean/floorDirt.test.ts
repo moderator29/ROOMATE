@@ -215,6 +215,11 @@ describe('the switches in the flat', () => {
     const watch = resolveInteraction(pulled, 'local', 'tv', 'watch');
     expect(watch.ok).toBe(false);
     if (!watch.ok) expect(watch.reason).toMatch(/plugged/);
-    expect(resolveInteraction(plugged, 'local', 'tv', 'watch').ok).toBe(true);
+    /* It is watched from the sofa, so that is where he starts it. */
+    const sofa = FLAT_3B.objects.find((o) => o.id === 'sofa')?.interactAt;
+    const [him] = plugged.actors;
+    if (sofa === undefined || him === undefined) throw new Error('no sofa');
+    const seated = { ...plugged, actors: [{ ...him, x: sofa.x, z: sofa.z }] };
+    expect(resolveInteraction(seated, 'local', 'tv', 'watch').ok).toBe(true);
   });
 });

@@ -16,15 +16,15 @@
  * material into the same handful of draw calls a room of the flat costs,
  * and the whole interior ships as a few hundred bytes of data.
  *
- * **The shelves hold the actual stock.** The goods on them are generated
- * from `venueStock(GROCER_VENUE)` — the same resolved shelves the counter
- * sells from — so a shop cannot display one thing and sell another. Only
- * the first `GOODS_ON_SHOW` lines get a prop: a shelf is a sample of the
- * range, not a render of the inventory, and the budget says so.
+ * **The shelves hold the actual stock.** The goods on them are dealt from
+ * `venueStock(GROCER_VENUE)`, the same resolved shelves the counter sells
+ * from, so a shop cannot display one thing and sell another.
  */
 
+import { frontWindows } from '../interior/frontWindows.js';
 import type { CatalogueItem } from '../catalogue/index.js';
 import type { InteriorDef, InteriorObjectDef, WallDef } from '../apartment/types.js';
+import { FOOD_PROPS } from '../props/food.js';
 import { venueById, venueStock } from './venues.js';
 
 /** The plan, in metres. Matches the building's footprint in `places.ts`. */
@@ -35,8 +35,6 @@ const SILL = 0.95;
 /** Open shelving sits at working height, the way reference 03's kitchen does. */
 const SHELF_LOW = 0.95;
 const SHELF_HIGH = 1.55;
-/** How many lines of the range get a prop on a shelf. Budget, not taste. */
-const GOODS_ON_SHOW = 30;
 
 /**
  * North and west are full height so the fixed south-east camera sees them
@@ -50,11 +48,11 @@ const WALLS: readonly WallDef[] = [
     id: 'grocer-south',
     from: [0, DEPTH],
     to: [WIDTH, DEPTH],
-    kind: 'low',
+    kind: 'exterior',
     thickness: 0.2,
     openings: [{ at: 5.2, width: 1.6 }],
   },
-  { id: 'grocer-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
+  { id: 'grocer-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'exterior', thickness: 0.2 },
 ];
 
 const ROOMS = [
@@ -68,27 +66,10 @@ const ROOMS = [
   } as const,
 ];
 
-/**
- * Which prop stands in for a line of stock.
- *
- * Four categories, four silhouettes. A crate of fruit does not read as a
- * row of bottles from across the shop, and that difference is the whole
- * reason a shelf is worth drawing at all.
- */
-function propFor(item: CatalogueItem): 'bowl' | 'basket' | 'bottle' | 'books' {
-  if (item.category === 'produce') return 'bowl';
-  if (item.category === 'drink') return 'bottle';
-  if (item.category === 'readymade') return 'books';
-  return 'basket';
-}
-
-/** Footprint of each stand-in, so a shelf does not look like one long box. */
-const GOOD_SIZE: Readonly<Record<string, { w: number; d: number; h: number }>> = {
-  bowl: { w: 0.34, d: 0.34, h: 0.16 },
-  basket: { w: 0.4, d: 0.32, h: 0.26 },
-  bottle: { w: 0.16, d: 0.16, h: 0.3 },
-  books: { w: 0.28, d: 0.22, h: 0.2 },
-};
+/** Metres between the middles of two things side by side on a shelf. */
+const FACING_GAP = 0.05;
+/** How many of a kind stand side by side: a shop stocks more than one tin. */
+const FACINGS = 3;
 
 /** A run of open shelving along a wall, with nothing on it yet. */
 function shelfRun(
@@ -114,14 +95,7 @@ function shelfRun(
   };
 }
 
-/**
- * The stock, standing on the shelves.
- *
- * The runs are declared once and the goods are dealt along them in order, so
- * adding a shelf to the shop is one entry in `RUNS` and the range spreads
- * itself over it. Nothing is placed at random: the same shop is laid out the
- * same way on every device, with no seed and no clock involved.
- */
+/** The shelves, and the goods dealt along them in order: nothing is placed at random. */
 const RUNS: readonly {
   readonly from: number;
   readonly to: number;
@@ -129,198 +103,127 @@ const RUNS: readonly {
   readonly elevation: number;
   readonly axis: 'x' | 'z';
 }[] = [
-  { from: 1.1, to: 10.9, z: 0.42, elevation: SHELF_LOW, axis: 'x' },
-  { from: 1.1, to: 10.9, z: 0.42, elevation: SHELF_HIGH, axis: 'x' },
-  { from: 1.2, to: 7.4, z: 0.42, elevation: SHELF_LOW, axis: 'z' },
+  { from: 0.5, to: 10.9, z: 0.42, elevation: SHELF_LOW, axis: 'x' },
+  { from: 0.5, to: 10.9, z: 0.42, elevation: SHELF_HIGH, axis: 'x' },
+  { from: 1.2, to: 7.8, z: 0.36, elevation: SHELF_HIGH, axis: 'z' },
 ];
 
+/**
+ * The stock itself, each thing by its own model (`props/food.ts`): three of a
+ * kind side by side, one line after the next, until the shelf is full. What
+ * the shop sells and has no model of yet is not on show.
+ */
 function goods(stock: readonly CatalogueItem[]): readonly InteriorObjectDef[] {
-  const shown = stock.slice(0, GOODS_ON_SHOW);
+  const shown = stock.flatMap(({ id }) => {
+    const prop = FOOD_PROPS[id];
+    return prop === undefined ? [] : [{ id, prop }];
+  });
+  if (shown.length === 0) return [];
   const out: InteriorObjectDef[] = [];
-  const perRun = Math.ceil(shown.length / RUNS.length);
-
-  shown.forEach((item, index) => {
-    const run = RUNS[Math.floor(index / perRun)] ?? RUNS[0];
-    if (run === undefined) return;
-    const slot = index % perRun;
-    const span = run.to - run.from;
-    const along = run.from + (span * (slot + 0.5)) / perRun;
-    const kind = propFor(item);
-    const size = GOOD_SIZE[kind] ?? GOOD_SIZE.bowl;
-    if (size === undefined) return;
-    out.push({
-      id: `stock-${item.id}`,
-      kind,
-      room: 'shop',
-      x: run.axis === 'x' ? along : run.z,
-      z: run.axis === 'x' ? run.z : along,
-      width: size.w,
-      depth: size.d,
-      height: size.h,
-      elevation: run.elevation,
-      rotation: run.axis === 'x' ? 0 : 90,
-      solid: false,
-    });
+  let next = 0;
+  RUNS.forEach((run, shelf) => {
+    let at = run.from;
+    for (;;) {
+      const line = shown[next % shown.length];
+      if (line === undefined) return;
+      const { kind, width, depth, height } = line.prop;
+      const row = (width + FACING_GAP) * FACINGS;
+      if (at + row > run.to) return;
+      for (let i = 0; i < FACINGS; i += 1) {
+        const along = at + (width + FACING_GAP) * (i + 0.5);
+        out.push({
+          id: `stock-${line.id}-${shelf}-${next}-${i}`,
+          kind,
+          room: 'shop',
+          x: run.axis === 'x' ? along : run.z,
+          z: run.axis === 'x' ? run.z : along,
+          width,
+          depth,
+          height,
+          elevation: run.elevation + 0.03,
+          rotation: run.axis === 'x' ? 0 : 90,
+          solid: false,
+        });
+      }
+      at += row + FACING_GAP;
+      next += 1;
+    }
   });
   return out;
 }
 
 function shelving(): readonly InteriorObjectDef[] {
-  return [
-    shelfRun('shelf-north-low', WIDTH / 2, 0.42, 9.8, SHELF_LOW, 0),
-    shelfRun('shelf-north-high', WIDTH / 2, 0.42, 9.8, SHELF_HIGH, 0),
-    shelfRun('shelf-west-low', 0.42, 4.3, 6.2, SHELF_LOW, 90),
-  ];
+  return RUNS.map(({ from, to, z, elevation, axis }, i) =>
+    axis === 'x'
+      ? shelfRun(`shelf-north-${i}`, (from + to) / 2, z, to - from + 0.1, elevation, 0)
+      : shelfRun(`shelf-west-${i}`, z, (from + to) / 2, to - from + 0.1, elevation, 90),
+  );
 }
 
-/** The counter, the keeper's side of it, and what makes the room a shop. */
+const thing = (
+  id: string,
+  kind: InteriorObjectDef['kind'],
+  at: readonly [x: number, z: number],
+  size: readonly [width: number, depth: number, height: number],
+  more: Partial<InteriorObjectDef> = {},
+): InteriorObjectDef => ({
+  id: `grocer-${id}`,
+  kind,
+  room: 'shop',
+  x: at[0],
+  z: at[1],
+  width: size[0],
+  depth: size[1],
+  height: size[2],
+  rotation: 0,
+  solid: true,
+  ...more,
+});
+
+/** Lower than a stall in the market: no awning over it. */
+const DISPLAY = 1.2;
+
+/**
+ * The counter, two aisles and what makes the room a shop.
+ *
+ * Orla's counter is across the far end on the left, where whoever comes in
+ * looks. Fruit and veg run down the west wall and stand in the island before
+ * it; past them, to the east, the dry goods make the second aisle.
+ */
 const FITTINGS: readonly InteriorObjectDef[] = [
-  {
-    id: 'grocer-counter',
-    kind: 'counter',
-    room: 'shop',
-    x: 10.6,
-    z: 2.6,
-    width: 1.1,
-    depth: 3.6,
-    height: 0.92,
-    rotation: 0,
-    solid: true,
-    // The raccoon's side of the counter: a pace off it, looking across.
-    interactAt: { x: 9.4, z: 2.6, facing: 90 },
-  },
-  {
-    id: 'grocer-till-bowl',
-    kind: 'bowl',
-    room: 'shop',
-    x: 10.6,
-    z: 1.4,
-    width: 0.3,
-    depth: 0.3,
-    height: 0.14,
-    elevation: 0.92,
-    rotation: 0,
-    solid: false,
-  },
-  {
-    id: 'grocer-sign',
-    kind: 'sign',
-    room: 'shop',
-    x: 10.5,
-    z: 0.14,
-    width: 1.8,
-    depth: 0.06,
-    height: 0.42,
-    elevation: 1.95,
-    rotation: 0,
-    solid: false,
-  },
-  {
-    id: 'grocer-window',
-    kind: 'window',
-    room: 'shop',
-    x: 3.2,
-    z: 0.1,
-    width: 2.4,
-    depth: 0.1,
-    height: 1.3,
-    elevation: SILL,
-    rotation: 0,
-    solid: false,
-  },
-  {
-    id: 'grocer-lamp-back',
-    kind: 'lamp',
-    room: 'shop',
-    x: 1.1,
-    z: 8.6,
-    width: 0.42,
-    depth: 0.42,
-    height: 1.5,
-    rotation: 0,
-    solid: false,
-  },
-  {
-    id: 'grocer-plant',
-    kind: 'plant',
-    room: 'shop',
-    x: 11.2,
-    z: 8.2,
-    width: 0.6,
-    depth: 0.6,
-    height: 1.1,
-    rotation: 0,
-    solid: false,
-  },
-  {
-    id: 'grocer-rug',
-    kind: 'rug',
-    room: 'shop',
-    x: 5.2,
-    z: 8.6,
-    width: 1.6,
-    depth: 0.9,
-    height: 0.01,
-    rotation: 0,
-    solid: false,
-  },
-  /* Crates by the door, which is where a grocer always stacks them. */
-  {
-    id: 'grocer-crate-door',
-    kind: 'basket',
-    room: 'shop',
-    x: 3.3,
-    z: 8.5,
-    width: 0.7,
-    depth: 0.56,
-    height: 0.42,
-    rotation: 0,
-    solid: true,
-  },
-  {
-    id: 'grocer-crate-stacked',
-    kind: 'basket',
-    room: 'shop',
-    x: 3.3,
-    z: 8.5,
-    width: 0.62,
-    depth: 0.5,
-    height: 0.34,
-    elevation: 0.42,
-    rotation: 0,
-    solid: false,
-  },
-  {
-    id: 'grocer-basket-pile',
-    kind: 'basket',
-    room: 'shop',
-    x: 7.1,
-    z: 8.6,
-    width: 0.5,
-    depth: 0.4,
-    height: 0.3,
-    rotation: 0,
-    solid: false,
-  },
+  /* The raccoon's side of the counter is a pace off it, looking across. */
+  thing('counter', 'counter', [2.6, 2.05], [3, 0.8, 0.92], {
+    interactAt: { x: 2.6, z: 3.2, facing: 180 },
+  }),
+  thing('till-bowl', 'bowl', [1.5, 2.05], [0.3, 0.3, 0.14], { elevation: 0.92, solid: false }),
+  thing('sign', 'sign', [2.6, 0.14], [1.8, 0.06, 0.42], { elevation: 2.3, solid: false }),
+  thing('window', 'window', [8.6, 0.1], [2.4, 0.1, 1.3], { elevation: SILL, solid: false }),
+  thing('stall-west', 'produce-stall', [0.75, 6], [3.4, 1, DISPLAY], { rotation: 90 }),
+  thing('island-front', 'produce-stall', [4, 5.45], [2, 0.9, DISPLAY]),
+  thing('island-back', 'produce-stall', [4, 4.55], [2, 0.9, DISPLAY], { rotation: 180 }),
+  thing('bay-kitchen', 'goods-bay-kitchen', [7.6, 5.22], [1.8, 0.4, 1.54]),
+  thing('bay-plants', 'goods-bay-plants', [7.6, 4.78], [1.8, 0.4, 1.54], { rotation: 180 }),
+  thing('bay-home', 'goods-bay-home', [9.5, 5.22], [1.8, 0.4, 1.54]),
+  thing('bay-tools', 'goods-bay-tools', [9.5, 4.78], [1.8, 0.4, 1.54], { rotation: 180 }),
+  thing('crates-door', 'crate-stack', [3.2, 8.9], [0.7, 0.5, 0.9]),
+  thing('crates-corner', 'crate-stack', [0.6, 8.9], [0.7, 0.5, 1.2]),
+  thing('crates-right', 'crate-stack', [7.5, 9.2], [0.7, 0.5, 0.6]),
+  /* Something to read by the way in, and somewhere to wait for whoever is shopping. */
+  thing('prices', 'menu-board', [8.6, 9.3], [0.7, 0.5, 1.2], { rotation: 200 }),
+  thing('bench', 'park-bench', [11.3, 7.4], [1.6, 0.6, 0.85], { rotation: 270 }),
+  thing('plant', 'plant', [11.3, 9.2], [0.6, 0.6, 1.1], { solid: false }),
+  thing('rug', 'rug', [5.2, 8.6], [1.6, 0.9, 0.01], { solid: false }),
   /*
    * The way back out. A door on the low south wall, with somewhere to stand
    * to use it — the portal data hangs on this object by id, and
    * `building.test.ts` fails the build if it ever loses its interaction
    * point.
    */
-  {
-    id: 'grocer-door-street',
-    kind: 'door',
-    room: 'shop',
-    x: 5.2,
-    z: DEPTH - 0.16,
-    width: 0.12,
-    depth: 1.05,
-    height: 2.1,
+  thing('door-street', 'door', [5.2, DEPTH - 0.16], [0.12, 1.55, 2.1], {
     rotation: 90,
     solid: false,
     interactAt: { x: 5.2, z: DEPTH - 1.3, facing: 0 },
-  },
+  }),
 ];
 
 const VENUE = venueById('grocer');
@@ -336,12 +239,20 @@ export const GREEN_CRATE: InteriorDef = {
   id: 'green-crate',
   name: 'The Green Crate',
   style: 'grocer',
+  ceiling: 3.4,
+  paint: { wall: '#7d9a68', ceiling: '#d9c4a0' },
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
   rooms: ROOMS,
   walls: WALLS,
-  objects: [...shelving(), ...goods(VENUE === undefined ? [] : venueStock(VENUE)), ...FITTINGS],
+  objects: [
+    ...shelving(),
+    ...goods(VENUE === undefined ? [] : venueStock(VENUE)),
+    ...FITTINGS,
+    ...frontWindows('grocer', 'shop', { z: DEPTH }, [2, 9.4]),
+    ...frontWindows('grocer', 'shop', { x: WIDTH }, [3]),
+  ],
   /* Just inside the door, looking into the shop. Arrival is the place's. */
   spawnPoints: [{ x: 5.2, z: 8.2 }],
 };

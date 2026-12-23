@@ -243,6 +243,52 @@ const P = DEEP_END_HALL.pool;
 const BAR = DEEP_END_HALL.bar;
 const TOWER = DEEP_END_HALL.tower;
 
+/** A booth's bench as the hall draws it (`booths` in the client's `hallParts.ts`): 0.48 m to its velvet. */
+const BENCH = { depth: 0.6, height: 0.77 } as const;
+
+/**
+ * The booths, piece by piece: a wall each side, the bench down the left, the
+ * table, and the back bench. They were one solid box said to be a seat, so the
+ * key sat him in the air inside it with his face to the wall. The free end of
+ * the back bench, beside the table, is where he can walk in and sit down.
+ */
+function boothPieces(): InteriorObjectDef[] {
+  const { x0, count, pitch, depth } = DEEP_END_HALL.booths;
+  const back = DEEP_END_HALL.halfWidth;
+  const out: InteriorObjectDef[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const left = x0 + i * pitch;
+    const n = String(i + 1);
+    const end = left + pitch;
+    out.push(
+      block(`booth-wall-${n}`, 'rope-barrier', left - 0.06, left + 0.06, back - depth, back, 1.6),
+      block(`booth-side-${n}`, 'rope-barrier', left + 0.13, left + 0.63, back - 1.55, back, 0.48),
+      block(
+        `booth-table-${n}`,
+        'rope-barrier',
+        left + pitch / 2 - 0.38,
+        left + pitch / 2 + 0.38,
+        back - 1.63,
+        back - 0.87,
+        0.72,
+      ),
+      {
+        ...block(
+          `booth-bench-${n}`,
+          'banquette',
+          end - 0.95,
+          end - 0.15,
+          back - 0.05 - BENCH.depth,
+          back - 0.05,
+          BENCH.height,
+        ),
+        rotation: 180,
+      },
+    );
+  }
+  return out;
+}
+
 export const DEEP_END_INTERIOR: InteriorDef = {
   id: 'the-deep-end',
   name: 'The Deep End',
@@ -303,15 +349,7 @@ export const DEEP_END_INTERIOR: InteriorDef = {
       BAR.z + BAR.depth / 2 + 0.75,
       BAR.height,
     ),
-    block(
-      'booths',
-      'banquette',
-      DEEP_END_HALL.booths.x0,
-      DEEP_END_HALL.booths.x0 + DEEP_END_HALL.booths.count * DEEP_END_HALL.booths.pitch,
-      DEEP_END_HALL.halfWidth - DEEP_END_HALL.booths.depth,
-      DEEP_END_HALL.halfWidth,
-      1.6,
-    ),
+    ...boothPieces(),
     block('tower', 'dj-booth', TOWER.x - 1.6, TOWER.x + 2.2, -3.1, 3.1, TOWER.platformY),
     block('rope', 'rope-barrier', 2.5, 4.7, 5.25, 5.55, 0.95),
     {

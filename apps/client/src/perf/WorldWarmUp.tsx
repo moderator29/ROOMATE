@@ -9,9 +9,8 @@
  *
  *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is
  *     in and the files the scene asked for, with whatever else fills the
- *     place (`fillingComing`), have arrived (or the player has
- *     waited `STRAGGLERS_MS` for the rest, which then arrive as late models
- *     always have);
+ *     place (`fillingComing`), have arrived (or none has for `STRAGGLERS_MS`
+ *     and the rest are given up, to arrive as late models always have);
  *  2. the shaders are built, side by side where the browser can
  *     (`KHR_parallel_shader_compile`), with the page still alive;
  *  3. the textures are on the card, a few milliseconds' worth a frame;
@@ -57,15 +56,22 @@ import {
 
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
-/** How long files may keep coming once the player's own model is in. */
+/**
+ * How long nothing may arrive, once the player's own model is in, before the
+ * door opens without the rest. While files still come it stays shut: on a slow
+ * line four seconds in all opened it on half a room, and the other half came in
+ * round him (the founder's recording, 23 December).
+ */
 const STRAGGLERS_MS = 4_000;
+/** And the longest it stays shut for files that do keep coming: what is not here by then comes unseen. */
+const FILES_MS = 10_000;
 /** The longest a world is held back for anything at all. */
 const GIVE_UP_MS = 20_000;
 /** Frames drawn behind the card before it lifts. */
 const FRAMES_FIRST = 2;
 
 /* What the loading manager has been asked for, all canvases together: it has one listener each. */
-const files = { loaded: 0, total: 0, quietSince: 0, loading: false };
+const files = { loaded: 0, total: 0, quietSince: 0, cameAt: 0, loading: false };
 let listening = false;
 
 function listen(): void {
@@ -81,6 +87,7 @@ function listen(): void {
   manager.onProgress = (url, loaded, total): void => {
     files.loaded = loaded;
     files.total = total;
+    files.cameAt = performance.now();
     onProgress?.(url, loaded, total);
   };
   manager.onLoad = (): void => {
@@ -145,6 +152,8 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   useEffect(() => {
     startedAt.current = performance.now();
     filesBefore.current = { loaded: files.loaded, total: files.total };
+    /* What came for the last world says nothing about this one. */
+    files.cameAt = 0;
     beginWorld('files');
     holdDrawing(true);
     setWarming(true);
@@ -192,14 +201,16 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   function waitForFiles(now: number): void {
     const before = filesBefore.current;
     worldProgress('files', files.loaded - before.loaded, files.total - before.total);
-    /* The place before its files: the time allowed for stragglers starts when both are in. */
+    /* The place before its files: the time allowed for a file starts when both are in. */
     if (playerLoading() || placeOnItsWay()) return;
     playerAt.current ??= now;
     const quiet =
       !files.loading &&
       !fillingOnItsWay() &&
       now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
-    if (!quiet && now - playerAt.current < STRAGGLERS_MS) return;
+    const waited = now - playerAt.current;
+    const silent = now - Math.max(files.cameAt, playerAt.current);
+    if (!quiet && silent < STRAGGLERS_MS && waited < FILES_MS) return;
     step.current = 'shaders';
     void build();
   }

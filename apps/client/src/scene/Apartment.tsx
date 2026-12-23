@@ -11,7 +11,7 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Matrix4 } from 'three';
+import { type Camera, Matrix4 } from 'three';
 import {
   AIRPORT_COLOURS,
   DEFAULT_HOUR,
@@ -31,6 +31,7 @@ import {
   type WallDef,
   type WallFinish,
   CUT_SECTION,
+  seenFrom,
 } from '@roomate/content';
 import { Scenery } from './props/Prop.tsx';
 import { interiorSwap } from './props/swap.ts';
@@ -50,6 +51,7 @@ import { KitLife } from './KitLife.tsx';
 import { DevHide } from './DevHide.tsx';
 import { WallArt } from './WallArt.tsx';
 import { seeThroughWalls } from './camera/foregroundFade.ts';
+import { inHisSight } from './inHisSight.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 import { HomeInterior } from './home/HomeInterior.tsx';
@@ -690,8 +692,14 @@ const WholeInterior = memo(function WholeInterior({
     () => (rooms ? apartment.rooms.filter((r) => rooms.includes(r.id)) : apartment.rooms),
     [apartment.rooms, rooms],
   );
-  const style: InteriorStyle | undefined =
-    apartment.style === undefined ? undefined : INTERIOR_STYLES[apartment.style];
+  const style = useMemo<InteriorStyle | undefined>(
+    () =>
+      apartment.style === undefined
+        ? undefined
+        : { ...INTERIOR_STYLES[apartment.style], ...apartment.paint },
+    [apartment.style, apartment.paint],
+  );
+  const overhead = apartment.paint?.ceiling ?? PROPS.applianceWhite;
   const heights = useMemo<WallHeights>(
     () =>
       style === undefined
@@ -785,7 +793,7 @@ const WholeInterior = memo(function WholeInterior({
       // room is lit by its glazing, its downlights and its lamps, not
       // left in the shade of the slab over it.
       for (const room of visible) {
-        flat.push(roomCeiling(room, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
+        flat.push(roomCeiling(room, heights.full, overhead, { surface: 'floor' }));
       }
       /*
        * The lens stands south-east of him, and in a room on those two sides
@@ -798,7 +806,7 @@ const WholeInterior = memo(function WholeInterior({
         { x: [minX, maxX + LENS_OUT], z: [maxZ, maxZ + LENS_OUT] },
         { x: [maxX, maxX + LENS_OUT], z: [minZ, maxZ] },
       ] as const) {
-        flat.push(roomCeiling(over, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
+        flat.push(roomCeiling(over, heights.full, overhead, { surface: 'floor' }));
       }
       /* And the west wall with them: sideways, a phone saw past its end to the field. */
       const side = styleFinish(style, undefined);
@@ -814,7 +822,7 @@ const WholeInterior = memo(function WholeInterior({
       // building reads as storeys rather than open-topped boxes.
       for (const room of visible) {
         if (room === focusRoom || inFrontOf(room, focusRoom)) continue;
-        flat.push(roomCeiling(room, heights.full, CEILING.colour));
+        flat.push(roomCeiling(room, heights.full, apartment.paint?.ceiling ?? CEILING.colour));
       }
     }
     const floorAndCeiling = placeParts(flat, world);
@@ -883,7 +891,20 @@ const WholeInterior = memo(function WholeInterior({
       );
     }
     return { structure: floorAndCeiling, wallParts: placed };
-  }, [apartment.finish, bounds, visible, walls, holes, cutIds, style, heights, focusRoom, low]);
+  }, [
+    apartment.finish,
+    apartment.paint,
+    bounds,
+    visible,
+    walls,
+    holes,
+    cutIds,
+    style,
+    heights,
+    overhead,
+    focusRoom,
+    low,
+  ]);
 
   const objects = useMemo(() => {
     const ids = new Set(visible.map((r) => r.id));
@@ -926,11 +947,23 @@ const WholeInterior = memo(function WholeInterior({
     [low, walls],
   );
 
+  /* Read as the home mounts: the camera is told where he stands before that (`openViewAt`). */
+  const behindDoors = useMemo(() => {
+    const [x, , z] = focusRef?.current ?? [];
+    if (x === undefined || z === undefined) return undefined;
+    const hidden = apartment.objects.filter((object) => !seenFrom(apartment, { x, z }, object));
+    return {
+      ids: new Set(hidden.map(({ id }) => id)),
+      inSight: (object: InteriorObjectDef, camera: Camera) => inHisSight(apartment, object, camera),
+    };
+  }, [apartment, focusRef]);
+
   return (
     <>
       <Scenery
         objects={standingHere}
         structure={structure}
+        behindDoors={behindDoors}
         walls={wallPlaced}
         swap={swap}
         shaded={apartment.light !== undefined}
@@ -939,6 +972,7 @@ const WholeInterior = memo(function WholeInterior({
         <Scenery
           objects={brought}
           among={props}
+          behindDoors={behindDoors}
           structure={NOTHING}
           swap={swap}
           shaded={apartment.light !== undefined}

@@ -17,18 +17,32 @@
 
 import { ShaderChunk } from 'three';
 
-const GUARD = /* glsl */ `
+const guard = (colour: string): string => /* glsl */ `
 {
-  uvec4 roomateBits = floatBitsToUint( gl_FragColor ) & 0x7f800000u;
-  if ( any( equal( roomateBits, uvec4( 0x7f800000u ) ) ) ) gl_FragColor = vec4( 0.0 );
-  gl_FragColor.rgb = min( gl_FragColor.rgb, vec3( 1000.0 ) );
+  uvec4 roomateBits = floatBitsToUint( ${colour} ) & 0x7f800000u;
+  if ( any( equal( roomateBits, uvec4( 0x7f800000u ) ) ) ) ${colour} = vec4( 0.0 );
+  ${colour}.rgb = min( ${colour}.rgb, vec3( 1000.0 ) );
 }
 `;
 
 /** Puts the guard on every material built from here on. Safe to call more than once. */
 export function keepPixelsGood(): void {
   if (ShaderChunk.tonemapping_fragment.includes('roomateBits')) return;
-  ShaderChunk.tonemapping_fragment = GUARD + ShaderChunk.tonemapping_fragment;
+  ShaderChunk.tonemapping_fragment = guard('gl_FragColor') + ShaderChunk.tonemapping_fragment;
 }
 
 keepPixelsGood();
+
+/** Where the glow reads the picture, in the library's own words. */
+const READS = 'vec4 texel=texture2D(inputBuffer,vUv);';
+
+/**
+ * And none is spread. Some shaders of our own (steam, snow, fire, the sky)
+ * never pass three's chunk, so the glow asks once more as it reads the
+ * picture, before the first blur: a bad pixel from anywhere stays one pixel.
+ */
+export function readGoodPixels(material: { fragmentShader: string }): void {
+  if (!material.fragmentShader.includes(READS))
+    throw new Error('The glow reads its picture another way now: guard it there (goodPixels.ts).');
+  material.fragmentShader = material.fragmentShader.replace(READS, READS + guard('texel'));
+}

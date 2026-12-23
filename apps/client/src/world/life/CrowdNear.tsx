@@ -78,6 +78,8 @@ export interface NearSlot {
   model: CrowdModelId;
   x: number;
   y: number;
+  /** The ground under him: `y` is lower than it when he sits on something low. */
+  floorY: number;
   z: number;
   facing: number;
   speed: number;
@@ -309,7 +311,13 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
     if (legs.length > 0 && sat.current > 0.001) {
       group.updateMatrixWorld(true);
       group.getWorldQuaternion(seatTurn);
-      bendLegs(legs, seatAhead.set(0, 0, 1).applyQuaternion(seatTurn), sat.current);
+      const floor = group.getWorldPosition(chest).y - slot.y + slot.floorY;
+      bendLegs(
+        legs,
+        seatAhead.set(0, 0, 1).applyQuaternion(seatTurn),
+        sat.current,
+        floor + measure.ankle * slot.height,
+      );
     }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */
     const beat = life.current.elapsed;

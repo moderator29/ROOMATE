@@ -17,7 +17,7 @@ import { Box3, Vector3 } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CHARACTERS, FLAT_3B, MOVEMENT, type CharacterId } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
-import { bodyReady } from './bodyReady.ts';
+import { wearerReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
 import type { Motion } from './motion.ts';
 import { FRAME_S, played, standIn, type Rig } from './wholeRig.testkit.ts';
@@ -160,7 +160,7 @@ describe('a body whose model comes late', () => {
       if (file === undefined) throw new Error('no model');
       const fresh = async (): Promise<void> => {
         const scene = clone(file.scene);
-        await bodyReady(scene);
+        await wearerReady(scene, { characterId: id, animations: file.animations, young: false });
         files.set(model, { ...file, scene });
       };
       await fresh();

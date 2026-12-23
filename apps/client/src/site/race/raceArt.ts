@@ -21,25 +21,65 @@ export interface Strip {
 export const STRIP_METRE = 300;
 
 export const STRIPS = {
-  walk: { frames: 11, box: [507, 402], foot: [191, 396] },
-  run: { frames: 11, box: [504, 378], foot: [187, 375] },
+  walk: { frames: 16, box: [480, 419], foot: [163, 412] },
+  run: { frames: 20, box: [485, 411], foot: [168, 406] },
   stand: { frames: 1, box: [450, 404], foot: [133, 398] },
   steady: { frames: 1, box: [466, 404], foot: [149, 398] },
   fall: { frames: 8, box: [477, 473], foot: [161, 403] },
   pick: { frames: 7, box: [489, 384], foot: [172, 374] },
-  lady: { frames: 11, box: [522, 406], foot: [206, 403] },
+  lady: { frames: 16, box: [515, 419], foot: [198, 413] },
   ladyStands: { frames: 1, box: [417, 403], foot: [101, 400] },
 } as const satisfies Readonly<Record<string, Strip>>;
 export type StripName = keyof typeof STRIPS;
 
-/** Metres covered in one turn of the strip: his stride, as the game walks it. */
-export const STRIDE = { walk: 1.32, run: 2.32, lady: 1.32 } as const;
+/** Metres covered in one turn of the strip: one stride, left and right, as the game walks it at the page's own speed. */
+export const STRIDE = { walk: 0.4805, run: 1.3162, lady: 0.5217 } as const;
+export type Moving = keyof typeof STRIDE;
+
+/** How far his head is over its middle height, frame by frame, in metres: the armful goes up and down with him. */
+const RISES: Readonly<Record<Exclude<Moving, 'lady'>, readonly number[]>> = {
+  walk: [
+    0.001, 0.004, 0.004, 0.01, 0.012, 0.01, 0.004, -0.004, -0.01, -0.012, -0.012, -0.007, -0.007,
+    -0.001, 0.001, -0.001,
+  ],
+  run: [
+    0.018, 0.012, 0.004, 0.01, 0.007, 0.001, 0.001, 0.007, 0.01, 0.01, -0.004, -0.021, -0.021,
+    -0.007, 0.001, 0.001, 0.001, 0.01, 0.021, 0.021,
+  ],
+};
+
+/**
+ * How much of the way each frame is drawn towards the spot it was made for. A
+ * strip is a few pictures of somebody who never stops: drawn just where he is,
+ * the foot he stands on creeps with him until the next one; drawn just where
+ * it was made, the foot stays and he goes along in jerks.
+ */
+const HOLDS = 0.45;
+
+/** The picture of somebody `x` metres along, and where along the pavement to draw it. */
+export function strideAt(name: Moving, x: number): { readonly frame: number; readonly x: number } {
+  const { frames } = STRIPS[name];
+  const each = STRIDE[name] / frames;
+  const whole = Math.round(x / each);
+  return { frame: ((whole % frames) + frames) % frames, x: x + (whole * each - x) * HOLDS };
+}
+
+export const riseAt = (name: Exclude<Moving, 'lady'>, frame: number): number =>
+  RISES[name][frame] ?? 0;
+
+/** Metres into a stride that each foot is put down: far foot, near foot. */
+export const LANDS: Readonly<Record<Exclude<Moving, 'lady'>, readonly [number, number]>> = {
+  walk: [0.197, 0.439],
+  run: [0.673, 0.039],
+};
 
 /**
  * The street, in one frame: `start` is the shop's end of the course and
  * `ground` the pavement he walks on, in metres from its left and top edges.
+ * The shop's counter stands on the pavement down to 3.5 and the kerb drops at
+ * 3.58: he walks along the front of it, clear of the counter's foot.
  */
-export const STREET = { across: 20.27, down: 5.2, start: 3.2, ground: 3.5 } as const;
+export const STREET = { across: 20.27, down: 5.2, start: 3.2, ground: 3.575 } as const;
 
 export interface Piece {
   readonly file: string;

@@ -125,7 +125,7 @@ function Guest({
   });
   return (
     <>
-      <CharacterRig characterId={guest.who} motion={motion} />
+      <CharacterRig unseen characterId={guest.who} motion={motion} />
       <TalkBubbles talkRef={talk} />
     </>
   );
@@ -185,7 +185,7 @@ function Host({
 
   return (
     <>
-      <CharacterRig characterId={host.who} motion={motion} />
+      <CharacterRig unseen characterId={host.who} motion={motion} />
       <TalkBubbles talkRef={talk} />
     </>
   );

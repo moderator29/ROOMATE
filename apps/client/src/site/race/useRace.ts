@@ -7,13 +7,15 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { lessMotion } from '../day/useScene.ts';
-import { type Art, loadArt } from './raceArt.ts';
-import { paint, PRINT_EVERY, viewOf } from './racePaint.ts';
+import { type Art, LANDS, loadArt, STRIDE } from './raceArt.ts';
+import { paint, viewOf } from './racePaint.ts';
 import { clock, type Phase, RACE, type Race, READY, start, step } from './raceRules.ts';
 
 const STEP_S = 1 / 60;
 /** The last few steps he left in the snow. */
 const PRINTS = 14;
+/** A print can be seen once he is this far past it, metres. */
+const PAST = 0.12;
 /** Things hit the ground this long after he slips. */
 const LANDS_S = 0.62;
 /** From here up a screen shows the larger street's detail, upright too. */
@@ -106,8 +108,13 @@ export function useRace(): Racing {
       feel.camera +=
         (ahead - feel.camera) *
         (1 - Math.exp(-dt * (phase === 'home' ? 2.4 : phase === 'run' ? 5.5 : 5)));
-      if (phase !== 'gather' && x - (feel.prints.at(-1) ?? -PRINT_EVERY) >= PRINT_EVERY)
-        feel.prints = [...feel.prints, x].slice(-PRINTS);
+      if (phase === 'walk' || phase === 'run')
+        for (const lands of LANDS[phase]) {
+          const stride = STRIDE[phase];
+          const print = Math.floor((x - PAST - lands) / stride) * stride + lands;
+          if (print > (feel.prints.at(-1) ?? -1) + 0.05)
+            feel.prints = [...feel.prints, print].slice(-PRINTS);
+        }
     };
     const tell = (): void => {
       const { time } = race.current;

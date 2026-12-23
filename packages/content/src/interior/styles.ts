@@ -150,6 +150,41 @@ export const FLOOR_SURFACES: Readonly<Record<FloorSurface, FloorSurfaceDef>> = {
     variation: 0.04,
     roughness: 0.42,
   },
+  flagstone: {
+    /* A market's: big slabs, no two the same grey, worn by a hundred years of boots. */
+    base: '#a39a8a',
+    detail: '#5f594f',
+    pattern: 'tiles',
+    module: [0.8, 0.8],
+    variation: 0.2,
+    roughness: 0.7,
+  },
+  'hotel-tile': {
+    /* An old lobby's: ivory and bottle green, laid large. */
+    base: '#e6dcc4',
+    detail: '#3f5f59',
+    pattern: 'checks',
+    module: [0.62, 0.62],
+    variation: 0.05,
+    roughness: 0.36,
+  },
+  'polished-dark': {
+    /* A car gallery's: dark concrete polished until it shines. */
+    base: '#4a4f55',
+    detail: '#3a3e44',
+    pattern: 'cloud',
+    module: [1.8, 1.8],
+    variation: 0.12,
+    roughness: 0.3,
+  },
+  terracotta: {
+    base: '#b9785a',
+    detail: '#e0c9ab',
+    pattern: 'tiles',
+    module: [0.4, 0.4],
+    variation: 0.13,
+    roughness: 0.55,
+  },
 };
 
 export interface InteriorStyle {

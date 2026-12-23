@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { CHARACTERS, GLASSHOUSE, type CharacterId } from '@roomate/content';
 import { restFrameFor } from '@roomate/sim';
 import type * as Drei from '@react-three/drei';
-import { bodyReady } from './bodyReady.ts';
+import { wearerReady } from './bodyReady.ts';
 import { loadFile } from './clips/posedBody.testkit.ts';
 import type { Motion } from './motion.ts';
 
@@ -100,8 +100,8 @@ describe('the rig, whole', () => {
     const url = CHARACTERS.find(({ id }) => id === WHO)?.model ?? null;
     if (url === null) throw new Error('he has no model');
     const file = await loadFile(url);
-    /* The rig waits for his skin (`bodyReady.ts`); here it is got ready first. */
-    await bodyReady(file.scene);
+    /* The rig waits for his skin and his clips (`bodyReady.ts`); here it is got ready first. */
+    await wearerReady(file.scene, { characterId: WHO, animations: file.animations, young: false });
     files.set(url, file);
   }, 60_000);
 

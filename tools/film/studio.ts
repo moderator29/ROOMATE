@@ -372,6 +372,8 @@ export class Studio {
           });
         }
         if (first !== null) film?.go((first + at / 24) * (film.fps ?? 30));
+        /* Nothing is laid on the screen either; touches still land on what is there. */
+        document.documentElement.style.opacity = unseen ? '0' : '';
         g.__filmBlind = unseen;
         g.__filmStep?.(ms);
         g.__filmBlind = false;

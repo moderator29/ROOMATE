@@ -6,6 +6,7 @@
 
 import { FLAT_3B } from '../../apartment/flat-3b.js';
 import type { InteriorDef } from '../../apartment/types.js';
+import type { CharacterId } from '../../characters.js';
 import type { DirectedLine, DirectedScene, PlanPoint } from '../../comedy/directed.js';
 import { CEILING_FIXTURES } from '../../comedy/film1Set.js';
 import type { TakeSound, TakeVoice } from '../meetSlots.js';
@@ -27,6 +28,13 @@ export interface MeetShot {
   readonly closerFrom?: number;
   /** A light that finds something during the shot. */
   readonly spot?: ChairLight;
+  /** Moments at which somebody's ears twitch. */
+  readonly pricks?: Pricks;
+}
+
+export interface Pricks {
+  readonly who: CharacterId;
+  readonly at: readonly number[];
 }
 
 /** Comes up from nothing to `intensity` between two moments, from two metres over a point on the floor. */
@@ -60,6 +68,7 @@ export interface ShotParts {
   readonly redChair?: RedChair;
   readonly closerFrom?: number;
   readonly spot?: ChairLight;
+  readonly pricks?: Pricks;
 }
 
 /** A shot, with a line for each voice so whoever speaks turns to the lens. */
@@ -75,6 +84,7 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     ...(parts.redChair === undefined ? {} : { redChair: parts.redChair }),
     ...(parts.closerFrom === undefined ? {} : { closerFrom: parts.closerFrom }),
     ...(parts.spot === undefined ? {} : { spot: parts.spot }),
+    ...(parts.pricks === undefined ? {} : { pricks: parts.pricks }),
     scene: {
       id: `meet-${id}`,
       title: 'Meet the Roommates',

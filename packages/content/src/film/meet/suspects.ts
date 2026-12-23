@@ -1,6 +1,7 @@
 /** The four roommates, one at a time: what each wants, does and looks like doing it. */
 
-import type { PlanPoint } from '../../comedy/directed.js';
+import type { Blocking, PlanPoint } from '../../comedy/directed.js';
+import type { Expression } from '../../face/expressions.js';
 import { LEAD_S, shot } from './shot.js';
 
 const L = LEAD_S;
@@ -262,12 +263,26 @@ export const IN_A_ROW = shot('row', {
 const LAID = 3;
 const VIBES = LAID + 0.5;
 const TESTING = VIBES + 2.95;
+/** On the sofa, chewing, asleep or not. */
+const lies = (from: number, to: number, expression: Expression): Blocking => ({
+  from,
+  to,
+  at: [4.2, 3.84],
+  rest: 'sofa',
+  restPose: 'lie',
+  crumbs: 1,
+  chews: true,
+  expression,
+});
+
 /** 6. The Freeloader has not got up. He has eaten. */
 export const THE_FREELOADER = shot(
   'freeloader',
   {
     light: 'morning',
     lead: LAID,
+    /* Somebody is standing over him; then he hears the word food. */
+    pricks: { who: 'freeloader', at: [LAID + 0.2, VIBES + 2.1, TESTING + 0.8, TESTING + 2.3] },
     voices: [
       { id: 'F1-05', who: 'freeloader', at: VIBES },
       { id: 'A03', who: 'freeloader', at: TESTING },
@@ -280,16 +295,10 @@ export const THE_FREELOADER = shot(
         {
           id: 'freeloader',
           blocking: [
-            {
-              from: 0,
-              to: 20,
-              at: [4.2, 3.84],
-              rest: 'sofa',
-              restPose: 'lie',
-              crumbs: 1,
-              chews: true,
-              expression: 'cheeky',
-            },
+            lies(0, VIBES - 0.15, 'asleep'),
+            lies(VIBES - 0.15, TESTING, 'cheeky'),
+            lies(TESTING, TESTING + 2.1, 'side-eye'),
+            lies(TESTING + 2.1, 20, 'wink'),
           ],
         },
         {

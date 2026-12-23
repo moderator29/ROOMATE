@@ -166,7 +166,7 @@ export const THE_FRIDGE = shot('fridge', {
 });
 
 const GRIND = L + 0.6;
-/** 12. Glasshouse: the Tech Bro's fire, and what his guest does in front of it. */
+/** 12. Glasshouse: the Tech Bro's fire, and what his guest does in front of it, an armchair on either side. */
 export const GLASSHOUSE_FIRE = shot(
   'fire',
   {
@@ -184,14 +184,14 @@ export const GLASSHOUSE_FIRE = shot(
             {
               from: 0,
               to: 20,
-              at: [2.75, 1.85],
-              look: [6.4, 2.7],
+              at: [2.4, 3.28],
+              look: [5.2, 3.3],
               clip: 'pose-flex',
               expression: 'smug',
             },
           ],
         },
-        stays('techbro', [3.55, 0.75], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
+        stays('techbro', [2.5, 1.6], { look: 'gymbro', clip: 'listen', expression: 'deadpan' }),
         stays('boss', [1.4, 4.15], {
           rest: 'chair-woven-2',
           look: 'gymbro',
@@ -204,8 +204,8 @@ export const GLASSHOUSE_FIRE = shot(
         }),
       ],
       camera: [
-        { t: 0, target: [2.3, 0.72, 2.6], azimuth: 80, pitch: 13, distance: 3.3, fov: 44 },
-        { t: L + 3.2, target: [2.3, 0.78, 2.45], azimuth: 77, pitch: 11, distance: 3.0, fov: 44 },
+        { t: 0, target: [2.3, 0.72, 2.8], azimuth: 80, pitch: 12, distance: 3.0, fov: 40 },
+        { t: L + 3.2, target: [2.3, 0.78, 2.85], azimuth: 82, pitch: 10, distance: 2.6, fov: 40 },
       ],
     },
   },

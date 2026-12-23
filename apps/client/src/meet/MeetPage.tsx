@@ -120,8 +120,10 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
       if (shot.closerFrom !== undefined && filmSeconds() >= shot.closerFrom)
         meetMark(scene, id, filmSeconds(), motion);
       meetEyes(scene, id, filmSeconds(), motion);
+      if (shot.pricks?.who === id)
+        motion.prick = shot.pricks.at.filter((t) => t <= filmSeconds()).length;
     };
-  }, [lips, shot.voices, shot.closerFrom, scene]);
+  }, [lips, shot.voices, shot.closerFrom, shot.pricks, scene]);
   /* Not set back here: a stage whose models are all in is ready before this runs. */
   useEffect(() => waitFor(() => !sceneClock.ready), []);
   const set = useMemo(

@@ -4628,3 +4628,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **The house's shaders are always in play in a flat,** not only while something is still to come (`HouseShaders`).
 - **A raccoon's shade comes with his body.** The soft shadow that used to wait where a loading raccoon would stand (15 December, `ArrivingShadow`) was a shade under nobody; nothing is drawn there now (`StillComing`).
 - **Nothing beside the train is one box 1,800 metres long.** The rails, wires, fences and grass come in lengths, short by the lens (`stripLengths.ts`): as one box each, a rail and a fence outside drew themselves in dashes over the seats and the passengers.
+
+## 23 December 2026: snow is not a lamp
+
+- **Out of doors the glow starts above the brightest white the sun can make at that hour,** 1.45 times it (`glowsFrom.ts`, `bloomOverSunlitWhite`), and comes down with the sun to 0.92 at night, where the lamps are the bright things. At 0.92 all day, sunlit snow (measured 1.6) glowed over the whole picture like a white veil. Rooms keep 0.92. The beach, the ride and the park have no glow at all.

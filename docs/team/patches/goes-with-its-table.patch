@@ -1,0 +1,300 @@
+From d3fc2e9f36a25b1a9ca87a0aeacb834160e398ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:03:24 +0000
+Subject: [PATCH] What lies on a piece goes with it when the lens clears it
+
+The fan's bills stayed in the air over 3B's dining table, the throws over their
+sofas and the picture over its television: each was drawn apart from the one
+list of what stands on what. They ask it now. A towel goes with its wall.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ apps/client/src/scene/Breeze.tsx              | 25 ++++++++-
+ apps/client/src/scene/KitLife.tsx             | 13 ++++-
+ .../client/src/scene/camera/foregroundFade.ts | 11 ++++
+ .../src/scene/camera/goesWithItsTable.test.ts | 55 +++++++++++++++++++
+ apps/client/src/scene/props/litShades.test.ts | 15 ++++-
+ apps/client/src/scene/props/wallMounts.ts     | 24 ++++++++
+ 6 files changed, 139 insertions(+), 4 deletions(-)
+ create mode 100644 apps/client/src/scene/camera/goesWithItsTable.test.ts
+
+diff --git a/apps/client/src/scene/Breeze.tsx b/apps/client/src/scene/Breeze.tsx
+index 48dbede0f..6d2bced74 100644
+--- a/apps/client/src/scene/Breeze.tsx
++++ b/apps/client/src/scene/Breeze.tsx
+@@ -10,11 +10,13 @@
+  * own clock gets the same frame every render.
+  */
+ 
+-import { useRef } from 'react';
++import { useMemo, useRef } from 'react';
+ import { useFrame, useThree } from '@react-three/fiber';
+ import { BoxGeometry, type Group, MeshStandardMaterial, type Object3D } from 'three';
+ import { BREEZE, type InteriorObjectDef } from '@roomate/content';
+ import type { DeviceState } from '@roomate/sim';
++import { goesWith } from './camera/foregroundFade.ts';
++import { carriedBy } from './camera/standing.ts';
+ import { DEVICE_NODE } from './props/kinds/home.ts';
+ import { useGameStore } from '../game/store.ts';
+ 
+@@ -41,6 +43,23 @@ export interface BreezeProps {
+   readonly fanOnAt?: () => number | null;
+ }
+ 
++/** What each bill lies on, from the one list of what stands on what: they go with it when the lens clears it. */
++export function billsLieOn(objects: readonly InteriorObjectDef[]): readonly (string | undefined)[] {
++  const bills = BREEZE.bills.map(({ x, z }, i) => ({
++    id: `bill-${String(i)}`,
++    kind: 'books' as const,
++    x,
++    z,
++    width: 0.21,
++    depth: 0.15,
++    height: 0.003,
++    rotation: 0,
++    elevation: BREEZE.billTableY,
++  }));
++  const on = carriedBy([...objects, ...bills]);
++  return bills.map(({ id }) => on.get(id));
++}
++
+ /** One bill's place: on the table, or part way to its spot on the floor. */
+ function billAt(
+   bill: (typeof BREEZE.bills)[number],
+@@ -72,6 +91,7 @@ export function Breeze({
+   /** When the bills' fan came on, and whether they are on the floor. */
+   const fanSince = useRef<number | null>(null);
+   const onFloor = useRef(false);
++  const under = useMemo(() => billsLieOn(objects), [objects]);
+   const drapes = useRef(new Map<string, Object3D | null>());
+ 
+   const drape = (objectId: string, name: string): Object3D | null => {
+@@ -134,6 +154,9 @@ export function Breeze({
+           : (t - since - BREEZE.billsAfterS - i * BREEZE.billStaggerS) / BREEZE.billFlightS;
+       const ruffle = fan !== undefined && flown <= 0 ? Math.sin(t * 13 + i * 2) * 0.05 : 0;
+       billAt(bill, Math.max(0, flown), t, i, group);
++      /* On the floor they are nobody's. */
++      const table = flown > 0 ? undefined : under[i];
++      group.visible = table === undefined || goesWith(table, false);
+       group.rotation.x += ruffle;
+     });
+     const since = fanSince.current;
+diff --git a/apps/client/src/scene/KitLife.tsx b/apps/client/src/scene/KitLife.tsx
+index 0a311c982..fe5f87335 100644
+--- a/apps/client/src/scene/KitLife.tsx
++++ b/apps/client/src/scene/KitLife.tsx
+@@ -13,6 +13,7 @@ import { useFrame } from '@react-three/fiber';
+ import {
+   BoxGeometry,
+   type Group,
++  type Mesh,
+   MeshLambertMaterial,
+   PlaneGeometry,
+   SRGBColorSpace,
+@@ -22,6 +23,7 @@ import {
+ } from 'three';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import { INTERIOR_KIT, KIT_COLOURS, type InteriorObjectDef } from '@roomate/content';
++import { goesWith } from './camera/foregroundFade.ts';
+ import { tvPicture } from './props/kinds/living.ts';
+ 
+ const DEG = Math.PI / 180;
+@@ -163,6 +165,7 @@ export function KitLife({ objects }: KitLifeProps): React.JSX.Element | null {
+ 
+   const rotors = useRef<(Group | null)[]>([]);
+   const speeds = useRef<number[]>([]);
++  const pictures = useRef<(Mesh | null)[]>([]);
+ 
+   useFrame((state, delta) => {
+     clock.value = state.clock.elapsedTime;
+@@ -176,6 +179,11 @@ export function KitLife({ objects }: KitLifeProps): React.JSX.Element | null {
+       speeds.current[i] = next;
+       rotor.rotation.y += next * delta;
+     });
++    /* A set cleared from in front of the lens takes what is on with it. */
++    sets.forEach(({ id }, i) => {
++      const picture = pictures.current[i];
++      if (picture) picture.visible = goesWith(id, true);
++    });
+   });
+ 
+   if (fans.length === 0 && sets.length === 0) return null;
+@@ -195,7 +203,7 @@ export function KitLife({ objects }: KitLifeProps): React.JSX.Element | null {
+               <mesh geometry={blades} material={bladeMaterial} castShadow />
+             </group>
+           ))}
+-      {sets.map((set) => {
++      {sets.map((set, i) => {
+         const picture = tvPicture(set);
+         return (
+           <group
+@@ -205,6 +213,9 @@ export function KitLife({ objects }: KitLifeProps): React.JSX.Element | null {
+             rotation={[0, set.rotation * DEG, 0]}
+           >
+             <mesh
++              ref={(mesh) => {
++                pictures.current[i] = mesh;
++              }}
+               geometry={screen}
+               material={programme}
+               position={[0, picture.y, picture.face + 0.016]}
+diff --git a/apps/client/src/scene/camera/foregroundFade.ts b/apps/client/src/scene/camera/foregroundFade.ts
+index 0b8791b23..5284f60bd 100644
+--- a/apps/client/src/scene/camera/foregroundFade.ts
++++ b/apps/client/src/scene/camera/foregroundFade.ts
+@@ -302,6 +302,17 @@ export function shownOf(id: string): number | null {
+   return byId.get(id)?.shown ?? null;
+ }
+ 
++/**
++ * Whether what lies on a piece is to be drawn, for a layer that draws it
++ * apart from the furniture: the fan's bills, the picture on a television.
++ * It goes with its piece, its shadow too. `before` is the answer while the
++ * piece is not in the room, or is not one the camera ever clears.
++ */
++export function goesWith(id: string, before: boolean): boolean {
++  const piece = byId.get(id);
++  return piece === undefined ? before : piece.shown > 0.5;
++}
++
+ let walls: readonly SeenThrough[] = [];
+ 
+ /** The home's full-height walls, which the lens looks through. Returns the undo. */
+diff --git a/apps/client/src/scene/camera/goesWithItsTable.test.ts b/apps/client/src/scene/camera/goesWithItsTable.test.ts
+new file mode 100644
+index 000000000..bbb1eb324
+--- /dev/null
++++ b/apps/client/src/scene/camera/goesWithItsTable.test.ts
+@@ -0,0 +1,55 @@
++import { describe, expect, it } from 'vitest';
++import { FLAT_3B, INTERIORS } from '@roomate/content';
++import { billsLieOn } from '../Breeze.tsx';
++import { goesWith, shownOf, stepForegroundFade, watchForeground } from './foregroundFade.ts';
++import { carriedBy, standingOf } from './standing.ts';
++
++/** Puts the lens where a piece stands between it and him, and lets the fade finish. */
++function clear(id: string, x: number, z: number, top: number): boolean {
++  const eye = [x + 0.9, Math.max(1.3, top + 0.2), z + 0.9] as const;
++  const him = [x - 0.9, 0.6, z - 0.9] as const;
++  for (let i = 0; i < 120; i += 1) stepForegroundFade(eye, him, 1, 1 / 30);
++  return shownOf(id) === 0;
++}
++
++describe('what lies on a piece goes with it', () => {
++  for (const room of Object.values(INTERIORS)) {
++    it(room.id, () => {
++      const on = carriedBy(room.objects);
++      const stops = room.objects.map((object) =>
++        watchForeground(standingOf(object, on.get(object.id)), () => undefined),
++      );
++      for (const base of new Set(on.values())) {
++        const piece = room.objects.find(({ id }) => id === base);
++        if (piece === undefined) throw new Error(`no ${base}`);
++        if (!clear(base, piece.x, piece.z, (piece.elevation ?? 0) + piece.height)) continue;
++        for (const [thing, under] of on)
++          if (under === base) expect(shownOf(thing), `${thing} over ${base}`).toBe(0);
++      }
++      for (const stop of stops) stop();
++    });
++
++    it(`${room.id} has no throw the list does not know`, () => {
++      const on = carriedBy(room.objects);
++      const cloth = room.objects.filter(
++        ({ id, kind, elevation }) => kind === 'throw' && (elevation ?? 0) > 0 && !on.has(id),
++      );
++      expect(cloth.map(({ id }) => id)).toEqual([]);
++    });
++  }
++
++  it('takes the fan’s bills off the dining table with it, and brings them back', () => {
++    const under = billsLieOn(FLAT_3B.objects);
++    expect(under).toEqual(['table', 'table', 'table']);
++    const table = FLAT_3B.objects.find(({ id }) => id === 'table');
++    if (table === undefined) throw new Error('no table');
++    expect(goesWith('table', false), 'before the table is in').toBe(false);
++    const stop = watchForeground(standingOf(table), () => undefined);
++    expect(goesWith('table', false)).toBe(true);
++    expect(clear('table', table.x, table.z, table.height)).toBe(true);
++    expect(goesWith('table', false)).toBe(false);
++    for (let i = 0; i < 120; i += 1) stepForegroundFade([0, 1.3, 0], [1, 0.6, 1], 1, 1 / 30);
++    expect(goesWith('table', false)).toBe(true);
++    stop();
++  });
++});
+diff --git a/apps/client/src/scene/props/litShades.test.ts b/apps/client/src/scene/props/litShades.test.ts
+index c55f91ba7..349496843 100644
+--- a/apps/client/src/scene/props/litShades.test.ts
++++ b/apps/client/src/scene/props/litShades.test.ts
+@@ -33,13 +33,24 @@ it('lights only the bulb of a model that names one, and nothing on a chair', ()
+   setShadesLit(0);
+ });
+ 
+-it('has no cold shade on any lamp built in code, in any home', () => {
++it('has no cold shade on any lamp, in any home', () => {
+   const cold = new Set<string>();
+   let lamps = 0;
+   for (const home of Object.values(HOMES_TO_ENTER))
+     for (const object of home.objects) {
+-      if (!/lamp/.test(object.kind) || furnitureModelFor(object) !== undefined) continue;
++      if (!/lamp/.test(object.kind)) continue;
+       lamps += 1;
++      const model = furnitureModelFor(object);
++      if (model !== undefined) {
++        /* A pendant's model has a glow of its own; every other shade comes on with the evening. */
++        if (object.kind === 'pendant-lamp') continue;
++        const shade = new MeshStandardMaterial();
++        lightShade(object.kind, [shade]);
++        setShadesLit(1);
++        if (!warm(shade)) cold.add(`${object.kind} ${object.id}`);
++        setShadesLit(0);
++        continue;
++      }
+       for (const { surface, colour } of EVERY_BUILDER[object.kind](object)) {
+         if (surface !== 'glow') continue;
+         const { r, g, b } = new Color(colour);
+diff --git a/apps/client/src/scene/props/wallMounts.ts b/apps/client/src/scene/props/wallMounts.ts
+index 94690f944..e8f554072 100644
+--- a/apps/client/src/scene/props/wallMounts.ts
++++ b/apps/client/src/scene/props/wallMounts.ts
+@@ -40,6 +40,7 @@ export const WALL_MOUNTED: ReadonlySet<ObjectKind> = new Set<ObjectKind>([
+   'air-con',
+   'curtains',
+   'towel-rail',
++  'towel',
+   'door',
+   'mirror',
+   'postbox',
+@@ -172,6 +173,29 @@ export function standingOn<T extends Placed>(object: Placed, under: readonly T[]
+     nearest = gap;
+     best = surface;
+   }
++  return best ?? drapedOver(object, under);
++}
++
++/**
++ * What a cloth is laid over: a throw starts part way up the sofa and a towel
++ * part way up the shower, so no top is level with it. The lowest thing whose
++ * box it starts inside.
++ */
++function drapedOver<T extends Placed>(object: Placed, under: readonly T[]): T | undefined {
++  const base = object.elevation ?? 0;
++  let best: T | undefined;
++  for (const surface of under) {
++    if (surface.id === object.id || WALL_MOUNTED.has(surface.kind)) continue;
++    const from = surface.elevation ?? 0;
++    if (base <= from || base >= from + surface.height) continue;
++    const turn = (surface.rotation * Math.PI) / 180;
++    const dx = object.x - surface.x;
++    const dz = object.z - surface.z;
++    const along = Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn));
++    const across = Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn));
++    if (along > surface.width / 2 + 0.02 || across > surface.depth / 2 + 0.02) continue;
++    if (best === undefined || from < (best.elevation ?? 0)) best = surface;
++  }
+   return best;
+ }
+ 
+-- 
+2.43.0
+

@@ -1,0 +1,167 @@
+From fe1dc27740c3fd21e8533376d4d007190f559a52 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 14:42:34 +0000
+Subject: [PATCH] The 3am thief is fed by what he took: the flat keeps the meal
+ the larder wrote over it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ apps/client/src/game/localGame.ts       |  12 ++-
+ apps/client/src/game/thiefIsFed.test.ts | 114 ++++++++++++++++++++++++
+ 2 files changed, 125 insertions(+), 1 deletion(-)
+ create mode 100644 apps/client/src/game/thiefIsFed.test.ts
+
+diff --git a/apps/client/src/game/localGame.ts b/apps/client/src/game/localGame.ts
+index b49d21783..3275578fd 100644
+--- a/apps/client/src/game/localGame.ts
++++ b/apps/client/src/game/localGame.ts
+@@ -201,6 +201,7 @@ import { simHeldNow } from '../state/pause.ts';
+ import { nextFlatStep } from '../state/welcomeSteps.ts';
+ import { useQuestsDone } from '../state/questsDone.ts';
+ import { debugEnabled } from '../perf/stats.ts';
++import { feltInFlat } from '../screens/larder/feltInFlat.ts';
+ import { useLarder } from '../screens/larder/larderStore.ts';
+ import {
+   answerSolo,
+@@ -1490,7 +1491,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
+   function raidTheFridge(): void {
+     const larder = useLarder.getState();
+     const oldest = contentsOf(larder.larder, 'chiller')[0];
+-    if (oldest !== undefined) larder.eatLine(oldest.id, state.clock.day);
++    if (oldest === undefined) return;
++    /* Eating writes the store, and this loop writes over the store: the flat keeps the change itself. */
++    feltInFlat(
++      {
++        awayNeeds: (deltas) => {
++          state.needs = applyNeedDeltas(state.needs, deltas);
++        },
++      },
++      () => larder.eatLine(oldest.id, state.clock.day),
++    );
+   }
+ 
+   /**
+diff --git a/apps/client/src/game/thiefIsFed.test.ts b/apps/client/src/game/thiefIsFed.test.ts
+new file mode 100644
+index 000000000..56abe0e07
+--- /dev/null
++++ b/apps/client/src/game/thiefIsFed.test.ts
+@@ -0,0 +1,114 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
++import { FLAT_3B } from '@roomate/content';
++import { buildObstacles, stepMovement, type MoverState } from '@roomate/sim';
++
++/*
++ * The flat as the page runs it, frame by frame, with no page: the loop's
++ * animation frame is stepped by hand and the clock on the wall is ours.
++ */
++let nowMs = 0;
++let frame: ((at: number) => void) | null = null;
++
++beforeEach(() => {
++  vi.resetModules();
++  nowMs = 1000;
++  frame = null;
++  vi.stubGlobal('requestAnimationFrame', (run: (at: number) => void) => {
++    frame = run;
++    return 1;
++  });
++  vi.stubGlobal('cancelAnimationFrame', () => {
++    frame = null;
++  });
++  vi.stubGlobal('window', {
++    location: { search: '' },
++    setTimeout: () => 0,
++    clearTimeout: () => undefined,
++  });
++  vi.stubGlobal('document', {
++    hidden: false,
++    addEventListener: () => undefined,
++    removeEventListener: () => undefined,
++  });
++  vi.spyOn(performance, 'now').mockImplementation(() => nowMs);
++});
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.restoreAllMocks();
++});
++
++const OBSTACLES = buildObstacles(FLAT_3B);
++const HALL = { x: 2, z: 2.6 };
++const STEP = 1 / 20;
++
++async function play(day: number, hour: number, seed: string) {
++  const { createLocalGame } = await import('./localGame.ts');
++  const { useGameStore } = await import('./store.ts');
++  const { useProfile } = await import('../state/profile.ts');
++  useProfile.setState({ welcome: { done: [], skipped: true } });
++  const held = useGameStore.getState();
++  useGameStore.setState({
++    clock: { day, minuteOfDay: hour * 60 },
++    needs: { ...held.needs, hunger: 40 },
++    household: { ...held.household, cleanliness: 50 },
++  });
++  const game = createLocalGame({ spawn: HALL, playerId: 'boss', seed });
++  game.start();
++  let mover: MoverState = { ...HALL, facing: 0, speed: 0 };
++  const run = (seconds: number, until: () => boolean = () => false): number => {
++    for (let t = 0; t < seconds; t += STEP) {
++      if (until()) return t;
++      nowMs += STEP * 1000;
++      frame?.(nowMs);
++      mover = stepMovement(mover, game.autoWalk() ?? { x: 0, z: 0, run: false }, STEP, OBSTACLES);
++      game.onMove(mover, STEP);
++    }
++    return seconds;
++  };
++  return {
++    game,
++    run,
++    hud: () => useGameStore.getState(),
++  };
++}
++
++describe('the 3am thief', () => {
++  it('is fed by what he took: the meal is on his meter after the flat has gone on', async () => {
++    /* Inside the night's window whatever minute the seed drew, before the dice start anything. */
++    const flat = await play(2, 3 + 19 / 60, 'a');
++    const { useThings } = await import('../state/things.ts');
++    const { useLarder } = await import('../screens/larder/larderStore.ts');
++    const { useComedy } = await import('../state/comedy.ts');
++    const { useShowcase } = await import('../comedy/showcase/useShowcase.ts');
++    useLarder.getState().reset();
++    useLarder.setState((held) => ({
++      ...held,
++      meals: [
++        {
++          id: -1,
++          itemId: 'meal-pot-of-plenty-good',
++          count: 1,
++          place: 'stored',
++          acquiredDay: 2,
++          paidMinor: 0,
++          stacks: false,
++        },
++      ],
++      places: { '-1': 'chiller' },
++    }));
++    /* The kitchen is rebuilt from the bag whenever the bag moves. */
++    useThings.setState((held) => ({ ...held }));
++    /* The staged night. */
++    flat.run(60, () => useShowcase.getState().run !== null);
++    const run = useShowcase.getState().run;
++    if (run === null) throw new Error('no scene');
++    const choice = run.options.find((option) => option.kind !== 'own-it');
++    if (choice === undefined) throw new Error('no way to deny it');
++    const before = flat.hud().needs.hunger;
++    expect(useComedy.getState().answer(run.runId, choice.kind)).toBe(true);
++    flat.run(1);
++    expect(useLarder.getState().meals).toHaveLength(0);
++    expect(flat.hud().needs.hunger).toBeGreaterThan(before + 15);
++  });
++});
+-- 
+2.43.0
+

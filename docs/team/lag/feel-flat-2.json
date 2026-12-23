@@ -1,0 +1,373 @@
+[
+  {
+    "scene": "flat",
+    "throttle": 4,
+    "steady": true,
+    "found": [
+      true,
+      2,
+      0.05339670174702181
+    ],
+    "firsts": [
+      {
+        "what": "standing still",
+        "usualMs": 138,
+        "gapMs": 176,
+        "over50": 10,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 10.04
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 10.04
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 9.84
+          },
+          {
+            "where": ":35 (anonymous)",
+            "ms": 3.09
+          },
+          {
+            "where": ":32 tick",
+            "ms": 3.09
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 3
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:5186 applyLife",
+            "ms": 1.98
+          },
+          {
+            "where": "vanilla-BNbTm6Mm.js:9 setState",
+            "ms": 1.15
+          },
+          {
+            "where": "store-DR99I1OB.js:122 patch",
+            "ms": 1.15
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:19108 push",
+            "ms": 1.15
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:19668 loop",
+            "ms": 1.15
+          }
+        ]
+      },
+      {
+        "what": "first walk",
+        "usualMs": 58,
+        "gapMs": 286,
+        "over50": 14,
+        "in": [
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7539 GlbRig",
+            "ms": 135.2
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:725 jointMesh",
+            "ms": 131.32
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:715 (anonymous)",
+            "ms": 131.32
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:714 jointPaws",
+            "ms": 131.32
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7599 (anonymous)",
+            "ms": 131.32
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:812 handedOver",
+            "ms": 69.08
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:727 (anonymous)",
+            "ms": 57.73
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 42.47
+          },
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 41.57
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 38.16
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:587 skinOf",
+            "ms": 36.35
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:788 strays",
+            "ms": 23.54
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:656 shapeOf",
+            "ms": 18.51
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:640 webOf",
+            "ms": 17.29
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:619 cutAt",
+            "ms": 16.28
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 13.59
+          }
+        ]
+      },
+      {
+        "what": "first stop",
+        "usualMs": 33,
+        "gapMs": 51,
+        "over50": 2,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 28.58
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 28.58
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 26.85
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:174 FurnitureModelView",
+            "ms": 6.62
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:176 (anonymous)",
+            "ms": 4.86
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:188 at",
+            "ms": 3.62
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 2.32
+          },
+          {
+            "where": "stats-CNbD1_a8.js:8 debugEnabled",
+            "ms": 2.07
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3191 render",
+            "ms": 1.72
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3476 update",
+            "ms": 1.72
+          },
+          {
+            "where": "build-CCVnwbbQ.js:6432 render",
+            "ms": 1.72
+          }
+        ]
+      },
+      {
+        "what": "first run",
+        "usualMs": 34,
+        "gapMs": 59,
+        "over50": 4,
+        "in": [
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 15.31
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:174 FurnitureModelView",
+            "ms": 11.54
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:176 (anonymous)",
+            "ms": 9.93
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 6.97
+          },
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 6.97
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 6.97
+          },
+          {
+            "where": "useAnimations-LpJBfXob.js:47 get",
+            "ms": 3.54
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:5186 applyLife",
+            "ms": 1.86
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:16236 animate",
+            "ms": 1.5
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:16215 (anonymous)",
+            "ms": 1.5
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:7150 tick",
+            "ms": 1.32
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:466 useAssetGLTF",
+            "ms": 1.29
+          }
+        ]
+      },
+      {
+        "what": "first emote",
+        "usualMs": 26,
+        "gapMs": 91,
+        "over50": 2,
+        "in": [
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 29.06
+          },
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 28.88
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 25.98
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:174 FurnitureModelView",
+            "ms": 15.58
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:176 (anonymous)",
+            "ms": 11.18
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 10.74
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:5434 reachFoot",
+            "ms": 5.05
+          },
+          {
+            "where": "build-CCVnwbbQ.js:6432 render",
+            "ms": 2.9
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:19668 loop",
+            "ms": 2.89
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:5186 applyLife",
+            "ms": 2.69
+          }
+        ]
+      },
+      {
+        "what": "first sit",
+        "usualMs": 45,
+        "gapMs": 1127,
+        "over50": 59,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 729.61
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 729.61
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 725.51
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 185.28
+          },
+          {
+            "where": "useAnimations-LpJBfXob.js:47 get",
+            "ms": 149.08
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2241 get",
+            "ms": 147.24
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2133 buildTracks",
+            "ms": 138.35
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:1835 (anonymous)",
+            "ms": 67.25
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:1491 headFit",
+            "ms": 60.58
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:285 (anonymous)",
+            "ms": 54.28
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:108 compileQuietly",
+            "ms": 48.93
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:292 build",
+            "ms": 48.93
+          }
+        ]
+      }
+    ],
+    "walk": {
+      "speed": null,
+      "movedMs": -38999,
+      "movedFrames": 0,
+      "fullSpeedMs": 0,
+      "slideOnM": 2.966,
+      "stopMs": 39028
+    },
+    "run": {
+      "speed": 1.24,
+      "movedMs": 143,
+      "movedFrames": 1053,
+      "fullSpeedMs": 351,
+      "slideOnM": 1.117,
+      "stopMs": 466
+    },
+    "turn90Ms": 384,
+    "turn180Ms": 453,
+    "footSlideCm": {
+      "steps": 2,
+      "middle": 31.5,
+      "worst": 31.5
+    }
+  }
+]

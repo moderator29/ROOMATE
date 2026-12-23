@@ -1,8 +1,8 @@
 /**
  * Every aircraft on Riverside's airfield, drawn where the sim says it is.
  *
- * One instanced mesh per shape, detail level and material slot: a whole
- * fleet in a few dozen calls, however many aircraft are on the field. Each
+ * Three draws per shape and detail level (its paint, its bare metal, its
+ * gear), and none for one nobody is looking at. Each
  * frame every aircraft is placed at its pose and given the detail its
  * distance from the camera earns (near, middle, far); its gear is drawn only
  * while it is down; its livery comes from its own band of the shape's atlas.
@@ -10,7 +10,7 @@
  * parked jet sits on the apron instead of floating over it.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   CanvasTexture,
@@ -27,13 +27,11 @@ import {
 } from 'three';
 import { AIRFRAMES, type AirframeDef, type AirframeId } from '@roomate/content';
 import { airfieldPoses } from '../airfieldClock.ts';
-import {
-  AIRFRAME_SLOTS,
-  buildAirframe,
-  type AirframeLod,
-  type AirframeSlot,
-} from './airframeGeometry.ts';
-import { LIVERY_ATTRIBUTE, paintMaterial, plainMaterials } from './aircraftMaterials.ts';
+import { FieldCopies } from '../fieldCopies.ts';
+import { fuseSolids, solidMaterial } from '../../../render/solids.ts';
+import { useReleased } from '../../landscape/useReleased.ts';
+import { buildAirframe, type AirframeLod } from './airframeGeometry.ts';
+import { LIVERY_ATTRIBUTE, paintMaterial, PLAIN_FINISHES } from './aircraftMaterials.ts';
 import { liveryBand, paintLiveryAtlas } from './liveryAtlas.ts';
 
 /** The most aircraft of one shape drawn at one detail level at once. */
@@ -43,8 +41,14 @@ const LODS: readonly AirframeLod[] = [0, 1, 2];
 const NEAR = 160;
 const MIDDLE = 700;
 
+type Part = 'paint' | 'body' | 'gear';
+
 interface Bucket {
-  readonly meshes: Readonly<Record<AirframeSlot, InstancedMesh>>;
+  readonly parts: readonly {
+    readonly part: Part;
+    readonly mesh: InstancedMesh;
+    readonly copies: FieldCopies;
+  }[];
   readonly livery: InstancedBufferAttribute;
 }
 
@@ -102,11 +106,10 @@ export function AirportAircraft(): React.JSX.Element {
   const camera = useThree((state) => state.camera);
 
   const built = useMemo(() => {
-    const plain = plainMaterials();
     const atlases = new Map<AirframeId, CanvasTexture>();
     const paints = new Map<AirframeId, Material>();
     const buckets = new Map<string, Bucket>();
-    const shadows = new Map<AirframeId, InstancedMesh>();
+    const shadows = new Map<AirframeId, { mesh: InstancedMesh; copies: FieldCopies }>();
     for (const id of IDS) {
       const frame = AIRFRAMES[id];
       const atlas = paintLiveryAtlas(frame);
@@ -118,22 +121,35 @@ export function AirportAircraft(): React.JSX.Element {
         const livery = new InstancedBufferAttribute(new Float32Array(PER_BUCKET), 1);
         livery.setUsage(DynamicDrawUsage);
         geometry.paint.setAttribute(LIVERY_ATTRIBUTE, livery);
-        const meshes = {} as Record<AirframeSlot, InstancedMesh>;
-        for (const slot of AIRFRAME_SLOTS) {
-          const mesh = new InstancedMesh(
-            geometry[slot],
-            slot === 'paint' ? paint : plain[slot],
-            PER_BUCKET,
-          );
+        const { paint: skin, metal, dark, gearMetal, gearDark } = geometry;
+        const shapes = [
+          ['paint', skin, paint],
+          [
+            'body',
+            fuseSolids([
+              [metal, PLAIN_FINISHES.metal],
+              [dark, PLAIN_FINISHES.dark],
+            ]),
+            solidMaterial(),
+          ],
+          [
+            'gear',
+            fuseSolids([
+              [gearMetal, PLAIN_FINISHES.gearMetal],
+              [gearDark, PLAIN_FINISHES.gearDark],
+            ]),
+            solidMaterial(),
+          ],
+        ] as const;
+        const parts = shapes.map(([part, shape, material]) => {
+          const mesh = new InstancedMesh(shape, material, PER_BUCKET);
           mesh.instanceMatrix.setUsage(DynamicDrawUsage);
           mesh.count = 0;
-          mesh.frustumCulled = false;
-          mesh.castShadow = lod === 0;
           mesh.receiveShadow = lod === 0;
-          mesh.name = `aircraft-${id}-${lod}-${slot}`;
-          meshes[slot] = mesh;
-        }
-        buckets.set(`${id}:${lod}`, { meshes, livery });
+          mesh.name = `aircraft-${id}-${lod}-${part}`;
+          return { part, mesh, copies: new FieldCopies(mesh, lod === 0) };
+        });
+        buckets.set(`${id}:${lod}`, { parts, livery });
       }
       const shade = new InstancedMesh(
         new PlaneGeometry(frame.span + 8, frame.length + 8).rotateX(-Math.PI / 2),
@@ -151,35 +167,32 @@ export function AirportAircraft(): React.JSX.Element {
       );
       shade.instanceMatrix.setUsage(DynamicDrawUsage);
       shade.count = 0;
-      shade.frustumCulled = false;
       shade.renderOrder = 1;
       shade.name = `aircraft-shadow-${id}`;
-      shadows.set(id, shade);
+      shadows.set(id, { mesh: shade, copies: new FieldCopies(shade, false) });
     }
-    return { plain, atlases, paints, buckets, shadows };
+    return { atlases, paints, buckets, shadows };
   }, []);
 
-  useEffect(
-    () => () => {
-      for (const material of Object.values(built.plain)) material.dispose();
-      for (const atlas of built.atlases.values()) atlas.dispose();
-      for (const paint of built.paints.values()) paint.dispose();
-      for (const bucket of built.buckets.values()) {
-        for (const mesh of Object.values(bucket.meshes)) {
-          mesh.geometry.dispose();
-          mesh.dispose();
-        }
+  useReleased(built, (gone) => {
+    for (const atlas of gone.atlases.values()) atlas.dispose();
+    for (const paint of gone.paints.values()) paint.dispose();
+    for (const { parts } of gone.buckets.values()) {
+      for (const { mesh, copies } of parts) {
+        copies.dispose();
+        mesh.geometry.dispose();
+        mesh.dispose();
       }
-      for (const shade of built.shadows.values()) {
-        shade.geometry.dispose();
-        const material = shade.material as MeshBasicMaterial;
-        material.alphaMap?.dispose();
-        material.dispose();
-        shade.dispose();
-      }
-    },
-    [built],
-  );
+    }
+    for (const { mesh, copies } of gone.shadows.values()) {
+      copies.dispose();
+      mesh.geometry.dispose();
+      const material = mesh.material as MeshBasicMaterial;
+      material.alphaMap?.dispose();
+      material.dispose();
+      mesh.dispose();
+    }
+  });
 
   const scratch = useMemo(
     () => ({
@@ -212,14 +225,12 @@ export function AirportAircraft(): React.JSX.Element {
       s.euler.set(-pose.pitch, pose.heading, 0);
       s.quaternion.setFromEuler(s.euler);
       s.matrix.compose(s.position, s.quaternion, s.one);
-      for (const slot of AIRFRAME_SLOTS) {
-        const gear = slot === 'gearMetal' || slot === 'gearDark';
-        bucket.meshes[slot].setMatrixAt(n, gear && !pose.gearDown ? ZERO : s.matrix);
-      }
+      for (const { part, mesh } of bucket.parts)
+        mesh.setMatrixAt(n, part === 'gear' && !pose.gearDown ? ZERO : s.matrix);
       bucket.livery.setX(n, liveryBand(pose.livery));
 
       /* The shadow lies flat on the ground under it, gone once it is well up. */
-      const shade = built.shadows.get(pose.airframe);
+      const shade = built.shadows.get(pose.airframe)?.mesh;
       const m = s.shadowCounts.get(pose.airframe) ?? 0;
       if (shade !== undefined && pose.y < 30 && m < shade.instanceMatrix.count) {
         s.shadowCounts.set(pose.airframe, m + 1);
@@ -232,31 +243,28 @@ export function AirportAircraft(): React.JSX.Element {
     }
     for (const [key, bucket] of built.buckets) {
       const n = s.counts.get(key) ?? 0;
-      for (const mesh of Object.values(bucket.meshes)) {
-        mesh.count = n;
-        mesh.visible = n > 0;
-        mesh.instanceMatrix.needsUpdate = true;
-      }
       bucket.livery.needsUpdate = true;
+      for (const { mesh, copies } of bucket.parts) {
+        mesh.count = n;
+        mesh.instanceMatrix.needsUpdate = true;
+        copies.look(camera);
+      }
     }
-    for (const [id, shade] of built.shadows) {
-      const n = s.shadowCounts.get(id) ?? 0;
-      shade.count = n;
-      shade.visible = n > 0;
-      shade.instanceMatrix.needsUpdate = true;
+    for (const [id, { mesh, copies }] of built.shadows) {
+      mesh.count = s.shadowCounts.get(id) ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      copies.look(camera);
     }
   });
 
   return (
     <group name="airport-aircraft">
-      {[...built.buckets.values()].flatMap((bucket) =>
-        AIRFRAME_SLOTS.map((slot) => (
-          <primitive key={bucket.meshes[slot].name} object={bucket.meshes[slot]} />
-        )),
+      {[
+        ...[...built.buckets.values()].flatMap((bucket) => bucket.parts),
+        ...built.shadows.values(),
+      ].flatMap(({ copies }) =>
+        copies.objects.map((object) => <primitive key={object.uuid} object={object} />),
       )}
-      {[...built.shadows.values()].map((shade) => (
-        <primitive key={shade.name} object={shade} />
-      ))}
     </group>
   );
 }

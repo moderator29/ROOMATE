@@ -3,13 +3,15 @@
  * from `landsideTraffic`. Near the terminal, the road's cars, taxis and
  * buses are the city's own fleet (`world/vehicle/`): modelled bodies,
  * plates, badges, lamps and raccoons at the wheel. Further out, and in the
- * car parks, they are the far tier: one instanced mesh per kind and
- * material, each body tinted from its kind's paints.
+ * car parks, they are the far tier: one draw per kind, only of those in the
+ * picture, each body tinted from its kind's paints. The far tier throws no
+ * shadow: the sun's map ends at the hall, thirty metres short of the road.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
+  CircleGeometry,
   CylinderGeometry,
   Color,
   DynamicDrawUsage,
@@ -24,11 +26,14 @@ import {
   VEHICLE_LOOK,
   type VehicleKindId,
 } from '@roomate/content';
+import { InViewInstances } from '../../../render/inViewInstances.ts';
+import { fuseSolids, solidMaterial } from '../../../render/solids.ts';
+import { useReleased } from '../../landscape/useReleased.ts';
 import type { DrawnVehicle } from '../../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../../vehicle/VehicleFleet.tsx';
 import { airfieldMinute } from '../airfieldClock.ts';
 import { Structure } from '../buildings/structure.ts';
-import { structureMaterials } from '../buildings/structureMaterials.ts';
+import { finishOf } from '../buildings/structureMaterials.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
 import { LANES, MONORAIL, TRAIN, landsideTraffic, type TrafficKind } from './landsideTraffic.ts';
 
@@ -60,6 +65,7 @@ const ROAD_VEHICLES = LANES.reduce((sum, lane) => sum + lane.vehicles, 0);
 /** The near fleet's kinds for a far-tier kind: cars vary by a hash of the vehicle. */
 const NEAR_CARS: readonly VehicleKindId[] = ['compact', 'hatchback', 'sedan', 'family', 'suv'];
 const WHEEL_R = 0.33;
+const WHEEL_SIDES = 8;
 
 function nearKind(kind: TrafficKind, id: number): VehicleKindId | null {
   if (kind === 'taxi') return 'flagcar';
@@ -68,11 +74,16 @@ function nearKind(kind: TrafficKind, id: number): VehicleKindId | null {
   return null;
 }
 
+/** Seen from across the road: round enough, and nothing on the side that faces the body. */
 function wheel(s: Structure, x: number, y: number, z: number, r: number): void {
-  const tyre = new CylinderGeometry(r, r, 0.24, 12);
+  const tyre = new CylinderGeometry(r, r, 0.24, WHEEL_SIDES, 1, true);
   tyre.rotateZ(Math.PI / 2);
   tyre.translate(x, y, z);
   s.add('dark', tyre);
+  const face = new CircleGeometry(r, WHEEL_SIDES);
+  face.rotateY((Math.sign(x) * Math.PI) / 2);
+  face.translate(x + Math.sign(x) * 0.12, y, z);
+  s.add('dark', face);
 }
 
 function carBody(s: Structure, length: number, width: number): void {
@@ -146,43 +157,37 @@ const BUILD: Readonly<Record<TrafficKind, (s: Structure) => void>> = {
 export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.Element {
   const near = useFleetHandle();
   const night = hour < 7 || hour >= 17.5;
-  const fleets = useMemo(() => {
-    const materials = structureMaterials();
-    return KINDS.map((kind) => {
-      const s = new Structure();
-      BUILD[kind](s);
-      const meshes: InstancedMesh[] = [];
-      for (const [slot, geometry] of s.build()) {
-        const material = materials.get(slot);
-        if (material === undefined) continue;
-        const mesh = new InstancedMesh(geometry, material, CAPACITY[kind]);
-        mesh.name = `landside-${kind}-${slot}`;
+  const fleets = useMemo(
+    () =>
+      KINDS.map((kind) => {
+        const s = new Structure();
+        BUILD[kind](s);
+        const geometry = fuseSolids(
+          [...s.build()].map(([slot, part]) => [
+            part,
+            { ...finishOf(slot), tinted: slot === 'paint' },
+          ]),
+        );
+        const mesh = new InstancedMesh(geometry, solidMaterial(), CAPACITY[kind]);
+        mesh.name = `landside-${kind}`;
         mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-        mesh.frustumCulled = false;
-        mesh.castShadow = slot !== 'glass' && slot !== 'lit' && kind !== 'car';
         mesh.receiveShadow = true;
         mesh.count = 0;
-        if (slot === 'paint') {
-          const first = new Color(PAINTS[kind][0] ?? '#ffffff');
-          for (let i = 0; i < CAPACITY[kind]; i += 1) mesh.setColorAt(i, first);
-        }
-        meshes.push(mesh);
-      }
-      return { kind, meshes, paints: PAINTS[kind].map((c) => new Color(c)) };
-    });
-  }, []);
-
-  useEffect(
-    () => () => {
-      for (const { meshes } of fleets) {
-        for (const mesh of meshes) {
-          mesh.geometry.dispose();
-          mesh.dispose();
-        }
-      }
-    },
-    [fleets],
+        const paints = PAINTS[kind].map((c) => new Color(c));
+        const first = paints[0] ?? new Color();
+        for (let i = 0; i < CAPACITY[kind]; i += 1) mesh.setColorAt(i, first);
+        return { kind, mesh, paints, view: new InViewInstances(mesh) };
+      }),
+    [],
   );
+
+  useReleased(fleets, (gone) => {
+    for (const { mesh, view } of gone) {
+      view.dispose();
+      mesh.geometry.dispose();
+      mesh.dispose();
+    }
+  });
 
   const s = useMemo(
     () => ({
@@ -199,7 +204,7 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
 
   const drawn = useMemo<DrawnVehicle[]>(() => [], []);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const seconds = airfieldMinute() * RAIL_REAL_SECONDS_PER_SIM_MINUTE;
     s.counts.clear();
     drawn.length = 0;
@@ -234,27 +239,23 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
       s.p.set(v.x, v.y, v.z);
       s.m.compose(s.p, s.q, s.one);
       const paint = fleet.paints[v.paint % fleet.paints.length];
-      for (const mesh of fleet.meshes) {
-        mesh.setMatrixAt(i, s.m);
-        if (paint !== undefined && mesh.name.endsWith('-paint')) mesh.setColorAt(i, paint);
-      }
+      fleet.mesh.setMatrixAt(i, s.m);
+      if (paint !== undefined) fleet.mesh.setColorAt(i, paint);
     }
     near.current?.write(drawn, 0, ROAD_VEHICLES);
-    for (const { kind, meshes } of fleets) {
-      const n = s.counts.get(kind) ?? 0;
-      for (const mesh of meshes) {
-        mesh.count = n;
-        mesh.instanceMatrix.needsUpdate = true;
-        if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
-      }
+    for (const { kind, mesh, view } of fleets) {
+      mesh.count = s.counts.get(kind) ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
+      view.look(camera);
     }
   });
 
   return (
     <group name="airport-landside-traffic">
-      {fleets.flatMap(({ meshes }) =>
-        meshes.map((mesh) => <primitive key={mesh.name} object={mesh} />),
-      )}
+      {fleets.map(({ view }) => (
+        <primitive key={view.mesh.name} object={view.mesh} />
+      ))}
       <VehicleFleetMesh capacity={ROAD_VEHICLES} handle={near} sky={night ? 'night' : 'day'} />
     </group>
   );

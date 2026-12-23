@@ -2,10 +2,10 @@
  * The jet bridges: from each stand's rotunda, two telescoping tunnels on a
  * wheeled drive column out to a cab with glazed sides and a dark canopy that
  * meets the aircraft's front door. Where they reach is `bridgePose.ts`; all
- * the bridges together are a few instanced calls.
+ * the bridges together are two calls: the ribbed tunnels, and everything else.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BoxGeometry,
@@ -15,53 +15,65 @@ import {
   Matrix4,
   Quaternion,
   Vector3,
-  type Material,
 } from 'three';
 import { STANDS } from '@roomate/content';
+import { finishCopies, solidMaterial } from '../../../render/solids.ts';
+import { useReleased } from '../../landscape/useReleased.ts';
 import { airfieldPoses } from '../airfieldClock.ts';
-import { structureMaterials } from '../buildings/structureMaterials.ts';
+import type { StructureSlot } from '../buildings/structure.ts';
+import { finishOf, structureMaterials } from '../buildings/structureMaterials.ts';
+import { FieldCopies } from '../fieldCopies.ts';
 import { LINK_FLOOR, bridgePoses } from './bridgePose.ts';
 
 const COUNT = STANDS.filter((s) => s.rotunda !== undefined).length;
 
 type Piece = 'tunnelA' | 'tunnelB' | 'cab' | 'cabGlass' | 'canopy' | 'column' | 'bogie';
-const PIECES: readonly { piece: Piece; slot: 'white' | 'cladding' | 'glass' | 'dark' | 'steel' }[] =
-  [
-    { piece: 'tunnelA', slot: 'cladding' },
-    { piece: 'tunnelB', slot: 'white' },
-    { piece: 'cab', slot: 'white' },
-    { piece: 'cabGlass', slot: 'glass' },
-    { piece: 'canopy', slot: 'dark' },
-    { piece: 'column', slot: 'steel' },
-    { piece: 'bogie', slot: 'dark' },
-  ];
+/** The plain pieces of one bridge, drawn together: what each is made of, and how many it has. */
+const PLAIN: readonly (readonly [Exclude<Piece, 'tunnelA'>, StructureSlot, number])[] = [
+  ['tunnelB', 'white', 1],
+  ['cab', 'white', 1],
+  ['cabGlass', 'glass', 1],
+  ['canopy', 'dark', 1],
+  ['column', 'steel', 2],
+  ['bogie', 'dark', 1],
+];
+
+/** Where a plain piece's copies start in the one mesh, `COUNT` bridges of each. */
+const FIRST = new Map<Piece, number>();
+const COPIES = PLAIN.reduce((sum, [piece, , each]) => {
+  FIRST.set(piece, sum);
+  return sum + each * COUNT;
+}, 0);
 
 export function JetBridges(): React.JSX.Element {
-  const meshes = useMemo(() => {
-    const materials = structureMaterials();
-    const unit = new BoxGeometry(1, 1, 1);
-    const out = new Map<Piece, InstancedMesh>();
-    for (const { piece, slot } of PIECES) {
-      const material = materials.get(slot) as Material;
-      const count = piece === 'column' ? COUNT * 2 : COUNT;
-      const mesh = new InstancedMesh(unit, material, count);
+  const built = useMemo(() => {
+    const ribbed = new InstancedMesh(
+      new BoxGeometry(1, 1, 1),
+      structureMaterials().get('cladding'),
+      COUNT,
+    );
+    ribbed.name = 'bridge-tunnel';
+    const box = new BoxGeometry(1, 1, 1);
+    finishCopies(
+      box,
+      PLAIN.flatMap(([, slot, each]) => Array.from({ length: each * COUNT }, () => finishOf(slot))),
+    );
+    const plain = new InstancedMesh(box, solidMaterial(), COPIES);
+    plain.name = 'bridge-plain';
+    return [ribbed, plain].map((mesh) => {
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-      mesh.frustumCulled = false;
-      mesh.castShadow = piece !== 'cabGlass';
       mesh.receiveShadow = true;
-      mesh.name = `bridge-${piece}`;
-      out.set(piece, mesh);
-    }
-    return { out, unit };
+      return { mesh, copies: new FieldCopies(mesh, true) };
+    });
   }, []);
 
-  useEffect(
-    () => () => {
-      meshes.unit.dispose();
-      for (const mesh of meshes.out.values()) mesh.dispose();
-    },
-    [meshes],
-  );
+  useReleased(built, (gone) => {
+    for (const { mesh, copies } of gone) {
+      copies.dispose();
+      mesh.geometry.dispose();
+      mesh.dispose();
+    }
+  });
 
   const s = useMemo(
     () => ({
@@ -79,7 +91,11 @@ export function JetBridges(): React.JSX.Element {
     [],
   );
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
+    const set = (piece: Piece, i: number): void => {
+      const first = FIRST.get(piece);
+      built[first === undefined ? 0 : 1]?.mesh.setMatrixAt((first ?? 0) + i, s.m);
+    };
     const put = (
       piece: Piece,
       i: number,
@@ -89,8 +105,6 @@ export function JetBridges(): React.JSX.Element {
       height: number,
       lift = 0,
     ): void => {
-      const mesh = meshes.out.get(piece);
-      if (mesh === undefined) return;
       const dx = to.x - from.x;
       const dy = to.y - from.y;
       const dz = to.z - from.z;
@@ -99,7 +113,8 @@ export function JetBridges(): React.JSX.Element {
       s.q.setFromEuler(s.e);
       s.p.set((from.x + to.x) / 2, (from.y + to.y) / 2 + height / 2 + lift, (from.z + to.z) / 2);
       s.k.set(width, height, Math.max(0.01, Math.hypot(flat, dy)));
-      mesh.setMatrixAt(i, s.m.compose(s.p, s.q, s.k));
+      s.m.compose(s.p, s.q, s.k);
+      set(piece, i);
     };
     const box = (
       piece: Piece,
@@ -110,13 +125,12 @@ export function JetBridges(): React.JSX.Element {
       yaw: number,
       size: readonly [number, number, number],
     ): void => {
-      const mesh = meshes.out.get(piece);
-      if (mesh === undefined) return;
       s.e.set(0, yaw, 0);
       s.q.setFromEuler(s.e);
       s.p.set(x, y, z);
       s.k.set(size[0], size[1], size[2]);
-      mesh.setMatrixAt(i, s.m.compose(s.p, s.q, s.k));
+      s.m.compose(s.p, s.q, s.k);
+      set(piece, i);
     };
 
     bridgePoses(airfieldPoses()).forEach((bridge, i) => {
@@ -170,25 +184,24 @@ export function JetBridges(): React.JSX.Element {
       ] as const) {
         const footY = 0.6;
         const headY = drive.y - 0.1;
-        const legs = meshes.out.get('column');
-        if (legs !== undefined) {
-          s.e.set(0, 0, 0);
-          s.q.setFromEuler(s.e);
-          s.p.set(drive.x + sideX * side * 0.9, (footY + headY) / 2, drive.z + sideZ * side * 0.9);
-          s.k.set(0.3, Math.max(0.1, headY - footY), 0.3);
-          legs.setMatrixAt(i * 2 + k, s.m.compose(s.p, s.q, s.k));
-        }
+        s.p.set(drive.x + sideX * side * 0.9, (footY + headY) / 2, drive.z + sideZ * side * 0.9);
+        s.k.set(0.3, Math.max(0.1, headY - footY), 0.3);
+        s.m.compose(s.p, s.q.identity(), s.k);
+        set('column', i * 2 + k);
       }
       box('bogie', i, drive.x, 0.45, drive.z, Math.atan2(dirX, dirZ), [2.6, 0.9, 1.3]);
     });
-    for (const mesh of meshes.out.values()) mesh.instanceMatrix.needsUpdate = true;
+    for (const { mesh, copies } of built) {
+      mesh.instanceMatrix.needsUpdate = true;
+      copies.look(camera);
+    }
   });
 
   return (
     <group name="airport-jet-bridges">
-      {[...meshes.out.values()].map((mesh) => (
-        <primitive key={mesh.name} object={mesh} />
-      ))}
+      {built.flatMap(({ copies }) =>
+        copies.objects.map((object) => <primitive key={object.uuid} object={object} />),
+      )}
     </group>
   );
 }

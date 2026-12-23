@@ -8,8 +8,9 @@
  * instanced call draws a mixed fleet.
  */
 
-import { Color, DoubleSide, MeshStandardMaterial, type Texture } from 'three';
+import { DoubleSide, MeshStandardMaterial, type Texture } from 'three';
 import { LIVERIES } from '@roomate/content';
+import type { Finish } from '../../../render/solids.ts';
 import type { AirframeSlot } from './airframeGeometry.ts';
 
 /** How brightly a lit cabin window glows, over its lit colour. */
@@ -43,29 +44,9 @@ export function paintMaterial(atlas: Texture): MeshStandardMaterial {
 }
 
 /** Every slot but the paint, shared by every shape. */
-export function plainMaterials(): Record<Exclude<AirframeSlot, 'paint'>, MeshStandardMaterial> {
-  return {
-    metal: new MeshStandardMaterial({
-      color: new Color('#d9dce0'),
-      metalness: 0.32,
-      roughness: 0.38,
-      side: DoubleSide,
-    }),
-    dark: new MeshStandardMaterial({
-      color: new Color('#1d2127'),
-      metalness: 0.4,
-      roughness: 0.5,
-      side: DoubleSide,
-    }),
-    gearMetal: new MeshStandardMaterial({
-      color: new Color('#b5b9be'),
-      metalness: 0.6,
-      roughness: 0.4,
-    }),
-    gearDark: new MeshStandardMaterial({
-      color: new Color('#1f2124'),
-      metalness: 0,
-      roughness: 0.85,
-    }),
-  };
-}
+export const PLAIN_FINISHES: Readonly<Record<Exclude<AirframeSlot, 'paint'>, Finish>> = {
+  metal: { colour: '#d9dce0', metalness: 0.32, roughness: 0.38 },
+  dark: { colour: '#1d2127', metalness: 0.4, roughness: 0.5 },
+  gearMetal: { colour: '#b5b9be', metalness: 0.6, roughness: 0.4 },
+  gearDark: { colour: '#1f2124', metalness: 0, roughness: 0.85 },
+};

@@ -1,13 +1,16 @@
 /**
- * The ground vehicles on screen: one instanced mesh per kind and material,
- * placed each frame from `groundVehicles`, the body tinted per kind.
+ * The ground vehicles on screen: one draw per kind, however many parts it is
+ * made of (`solids.ts`), placed each frame from `groundVehicles`.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, DynamicDrawUsage, Euler, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+import { DynamicDrawUsage, Euler, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+import { fuseSolids, solidMaterial } from '../../../render/solids.ts';
 import { airfieldPoses } from '../airfieldClock.ts';
-import { structureMaterials } from '../buildings/structureMaterials.ts';
+import { finishOf } from '../buildings/structureMaterials.ts';
+import { FieldCopies } from '../fieldCopies.ts';
+import { useReleased } from '../../landscape/useReleased.ts';
 import { VEHICLE_KINDS, groundVehicles, type VehicleKind } from './groundService.ts';
 import { VEHICLE_PAINT, buildVehicle } from './vehicleGeometry.ts';
 
@@ -28,41 +31,34 @@ const CAPACITY: Readonly<Record<VehicleKind, number>> = {
 };
 
 export function GroundVehicles(): React.JSX.Element {
-  const fleets = useMemo(() => {
-    const materials = structureMaterials();
-    return VEHICLE_KINDS.map((kind) => {
-      const tint = new Color(VEHICLE_PAINT[kind]);
-      const meshes: InstancedMesh[] = [];
-      for (const [slot, geometry] of buildVehicle(kind)) {
-        const material = materials.get(slot);
-        if (material === undefined) continue;
-        const mesh = new InstancedMesh(geometry, material, CAPACITY[kind]);
-        mesh.name = `apron-${kind}-${slot}`;
+  const fleets = useMemo(
+    () =>
+      VEHICLE_KINDS.map((kind) => {
+        const geometry = fuseSolids(
+          [...buildVehicle(kind)].map(([slot, part]) => [
+            part,
+            slot === 'paint'
+              ? { ...finishOf('paint'), colour: VEHICLE_PAINT[kind] }
+              : finishOf(slot),
+          ]),
+        );
+        const mesh = new InstancedMesh(geometry, solidMaterial(), CAPACITY[kind]);
+        mesh.name = `apron-${kind}`;
         mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-        mesh.frustumCulled = false;
-        mesh.castShadow = slot !== 'glass' && slot !== 'lit';
         mesh.receiveShadow = true;
         mesh.count = 0;
-        if (slot === 'paint') {
-          for (let i = 0; i < CAPACITY[kind]; i += 1) mesh.setColorAt(i, tint);
-        }
-        meshes.push(mesh);
-      }
-      return { kind, meshes };
-    });
-  }, []);
-
-  useEffect(
-    () => () => {
-      for (const { meshes } of fleets) {
-        for (const mesh of meshes) {
-          mesh.geometry.dispose();
-          mesh.dispose();
-        }
-      }
-    },
-    [fleets],
+        return { kind, mesh, copies: new FieldCopies(mesh, true) };
+      }),
+    [],
   );
+
+  useReleased(fleets, (gone) => {
+    for (const { mesh, copies } of gone) {
+      copies.dispose();
+      mesh.geometry.dispose();
+      mesh.dispose();
+    }
+  });
 
   const s = useMemo(
     () => ({
@@ -72,18 +68,18 @@ export function GroundVehicles(): React.JSX.Element {
       p: new Vector3(),
       k: new Vector3(),
       counts: new Map<VehicleKind, number>(),
-      byKind: new Map(fleets.map((f) => [f.kind, f.meshes])),
+      byKind: new Map(fleets.map((f) => [f.kind, f.mesh])),
     }),
     [fleets],
   );
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const placed = groundVehicles(airfieldPoses());
     s.counts.clear();
     for (const v of placed) {
-      const meshes = s.byKind.get(v.kind);
+      const mesh = s.byKind.get(v.kind);
       const i = s.counts.get(v.kind) ?? 0;
-      if (meshes === undefined || i >= CAPACITY[v.kind]) continue;
+      if (mesh === undefined || i >= CAPACITY[v.kind]) continue;
       s.counts.set(v.kind, i + 1);
       s.e.set(0, v.yaw, 0);
       s.q.setFromEuler(s.e);
@@ -91,21 +87,19 @@ export function GroundVehicles(): React.JSX.Element {
       /* The stairs stretch along their run as they rise, so their pitch holds. */
       s.k.set(1, v.rise, v.kind === 'stairs' ? v.rise : 1);
       s.m.compose(s.p, s.q, s.k);
-      for (const mesh of meshes) mesh.setMatrixAt(i, s.m);
+      mesh.setMatrixAt(i, s.m);
     }
-    for (const { kind, meshes } of fleets) {
-      const n = s.counts.get(kind) ?? 0;
-      for (const mesh of meshes) {
-        mesh.count = n;
-        mesh.instanceMatrix.needsUpdate = true;
-      }
+    for (const { kind, mesh, copies } of fleets) {
+      mesh.count = s.counts.get(kind) ?? 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      copies.look(camera);
     }
   });
 
   return (
     <group name="airport-ground-vehicles">
-      {fleets.flatMap(({ meshes }) =>
-        meshes.map((mesh) => <primitive key={mesh.name} object={mesh} />),
+      {fleets.flatMap(({ copies }) =>
+        copies.objects.map((object) => <primitive key={object.uuid} object={object} />),
       )}
     </group>
   );

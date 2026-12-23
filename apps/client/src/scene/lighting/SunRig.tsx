@@ -18,7 +18,7 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import {
   Color,
   type AmbientLight,
@@ -29,6 +29,7 @@ import {
 import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { takeShadowOnly } from '../../render/shadowOnly.ts';
 import { useStillShadows } from '../../render/useStillShadows.ts';
 import { Backdrop } from './Backdrop.tsx';
 import { skyAt } from './timeOfDay.ts';
@@ -117,6 +118,13 @@ export function SunRig({
   const { homeShadowMapSize } = useGraphicsTier().settings;
   /* A scene lit by its own lamps turns the sun down, and its lamps need every caster. */
   useStillShadows(sun, sunScale === 1);
+
+  /* A public room is full of people and its map covers twelve metres of it: their thinnest copies throw the shadows. */
+  const scene = useThree((state) => state.scene);
+  useEffect(
+    () => (sunScale === 1 && sun.current !== null ? takeShadowOnly(scene, sun.current) : undefined),
+    [scene, sunScale],
+  );
 
   // The hemisphere's underside is the ground outside; indoors it is the pale
   // plank floor, so it is pulled most of the way there.

@@ -22,6 +22,7 @@ import {
   type Texture,
 } from 'three';
 import { AIRPORT_NIGHT_FRONT, FACADE_SETS } from '@roomate/content';
+import { type Finish, finishFrom } from '../../../render/solids.ts';
 import { surfaceMaterial } from '../field/surfaces.ts';
 import type { StructureSlot } from './structure.ts';
 
@@ -155,6 +156,22 @@ export function structureMaterials(): ReadonlyMap<StructureSlot, Material> {
     ['hivis', new MeshStandardMaterial({ color: '#d4e04a', emissive: '#2a2e08', roughness: 0.5 })],
   ]);
   return made;
+}
+
+/**
+ * A slot as a plain finish, for small things drawn in one go (`solids.ts`):
+ * a cart's panel carries no cladding grain, and its glass keeps its day look.
+ */
+export function finishOf(slot: StructureSlot): Finish {
+  if (slot === 'cladding') return { colour: '#e4e6e6', roughness: 0.7, metalness: 0.15 };
+  if (slot === 'glass') return { ...plainOf(slot), glow: GLASS_DAY_EMISSIVE };
+  return plainOf(slot);
+}
+
+function plainOf(slot: StructureSlot): Finish {
+  const material = structureMaterials().get(slot);
+  if (!(material instanceof MeshStandardMaterial)) throw new Error(`No plain material: ${slot}`);
+  return finishFrom(material);
 }
 
 /**

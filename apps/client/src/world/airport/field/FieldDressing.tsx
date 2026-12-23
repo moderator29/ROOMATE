@@ -173,7 +173,8 @@ export function FieldDressing(): React.JSX.Element {
   );
   return (
     <>
-      <StructureMeshes parts={parts} name="airport-field-dressing" />
+      {/* Hundreds of metres past the sun's map of the hall: a shadow from here lands on nothing drawn. */}
+      <StructureMeshes parts={parts} name="airport-field-dressing" shadows={false} />
       <mesh geometry={hills.geometry} material={hills.material} name="airport-horizon-hills" />
     </>
   );

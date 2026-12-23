@@ -32,6 +32,8 @@ export interface RadialMenuProps {
    * a corner, where an arc squeezes its top pills onto each other.
    */
   readonly column?: number;
+  /** As many as stand over each other; the rest start a second column beside it. */
+  readonly rows?: number;
   readonly centreIcon?: ReactNode;
   readonly centreLabel?: string;
   /**
@@ -54,6 +56,7 @@ export function RadialMenu({
   arcFrom = 164,
   arcTo = 16,
   column,
+  rows = Number.POSITIVE_INFINITY,
   centreIcon,
   centreLabel = 'Actions',
   centreTone = 'gold',
@@ -96,7 +99,9 @@ export function RadialMenu({
             const radians = (degrees * Math.PI) / 180;
             const x = Math.cos(radians) * radius;
             const y =
-              column === undefined ? -Math.sin(radians) * radius : -(index + 1) * column - 8;
+              column === undefined
+                ? -Math.sin(radians) * radius
+                : -((index % rows) + 1) * column - 8;
             return (
               <button
                 key={action.id}
@@ -108,6 +113,7 @@ export function RadialMenu({
                 style={vars({
                   '--x': `${x.toFixed(1)}px`,
                   '--y': `${y.toFixed(1)}px`,
+                  '--beside': String(Math.floor(index / rows)),
                   '--i': String(index),
                 })}
                 onClick={() => {

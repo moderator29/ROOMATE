@@ -15,7 +15,7 @@
  * says what moved.
  */
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { answerAnyBeat } from './helpers/comedy';
 import { playTogether } from './helpers/together.ts';
 
@@ -656,6 +656,51 @@ test.describe('HUD layout', () => {
 
     expect(small, small.join('\n')).toEqual([]);
   });
+  /* Six rows in one stack stood on the clock, the coins and the phone at 780x360. */
+  for (const side of ['left', 'right'] as const) {
+    test(`the open Do menu stands on no other key, stick on the ${side}`, async ({
+      page,
+    }, info) => {
+      await openFlat(page, side);
+      await page.getByTestId('radial-centre').dispatchEvent('click');
+      const rows = page.locator('[data-testid^="radial-"]:not([data-testid="radial-centre"])');
+      await expect(rows.first()).toBeVisible({ timeout: 20_000 });
+      const boxOf = async (key: Locator): Promise<Box> => {
+        const box = await key.boundingBox();
+        if (box === null) throw new Error('A key that is not on the screen.');
+        return box;
+      };
+      await expect(async () => {
+        const menu = await Promise.all((await rows.all()).map(boxOf));
+        const size = page.viewportSize();
+        for (const [at, row] of menu.entries()) {
+          expect(row.height).toBeGreaterThanOrEqual(43.5);
+          expect(row.x).toBeGreaterThanOrEqual(0);
+          expect(row.x + row.width).toBeLessThanOrEqual(size?.width ?? 0);
+          for (const other of menu.slice(at + 1)) expect(overlap(row, other)).toBeNull();
+          for (const id of [
+            'hud-clock',
+            'phone-key',
+            'pause-button',
+            'greet-button',
+            'action-button',
+            'go-slot',
+            'joystick-pad',
+          ]) {
+            const key = page.getByTestId(id);
+            if ((await key.count()) === 0) continue;
+            expect(overlap(row, await boxOf(key.first())), id).toBeNull();
+          }
+        }
+      }).toPass({ timeout: 30_000 });
+      await page.screenshot({
+        path: info.outputPath(`menu-${side}.jpg`),
+        type: 'jpeg',
+        quality: 80,
+      });
+    });
+  }
+
   /*
    * The founder's ruling, measured: the HUD lives in the corners and the
    * room is the game. Two numbers. Nothing the HUD draws may reach into the

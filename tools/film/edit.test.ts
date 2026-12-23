@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { onFilm, pieces, type Cut, type FilmEdit } from './edit.ts';
+import { onFilm, pieces, type Cut, type FilmEdit, shareOver } from './edit.ts';
 import type { FilmShot } from './shot.ts';
 
 const shot = (id: string, seconds: number): FilmShot => ({
@@ -48,5 +48,14 @@ describe('a film laid on whole frames', () => {
       { t: 1.5, until: 3.5 },
     ]);
     expect(said.map((s) => [s.t, s.until])).toEqual([[3.5, 5]]);
+  });
+});
+
+describe('a share over a piece', () => {
+  it('stays, or goes from one to the other by the last frame and no further', () => {
+    expect(shareOver(1.6, 25)).toBe('1.6000');
+    expect(shareOver([0.8, 0.3], 25)).toBe(
+      '(0.8000+(-0.5000)*min(1,n/24)*min(1,n/24)*(3-2*min(1,n/24)))',
+    );
   });
 });

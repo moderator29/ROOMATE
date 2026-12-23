@@ -65,6 +65,17 @@ const TAP = 0.12;
 /** Seconds the thumb takes to roll on to its lean. */
 const ROLL = 0.22;
 
+/** Why a press here would touch nothing that is seen, or null: a tap below the picture's edge is no tap. */
+export function cannotPress(
+  point: { readonly x: number; readonly y: number },
+  bare: boolean,
+  full: { readonly width: number; readonly height: number },
+): string | null {
+  if (point.x < 0 || point.y < 0 || point.x > full.width || point.y > full.height)
+    return 'is outside the picture';
+  return bare ? null : 'lies under something else';
+}
+
 const endOf = (hand: Hand): number =>
   hand.kind === 'tap' ? hand.t + (hand.hold ?? TAP) : hand.until;
 
@@ -190,8 +201,11 @@ export class Hands {
       selector === undefined
         ? null
         : await this.page.evaluate((s) => {
-            const r = document.querySelector(s)?.getBoundingClientRect();
-            return r === undefined ? null : { x: r.x, y: r.y, w: r.width, h: r.height };
+            const el = document.querySelector(s);
+            if (el === null) return null;
+            const r = el.getBoundingClientRect();
+            const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            return { x: r.x, y: r.y, w: r.width, h: r.height, bare: el.contains(top) };
           }, selector);
     if (hand.kind === 'stick') {
       /* Low in its corner, inside a thumb's reach; the stick comes to the thumb. */
@@ -202,18 +216,23 @@ export class Hands {
     if (box !== null) {
       touch.x = box.x + box.w / 2;
       touch.y = box.y + box.h / 2;
+      /* It may still be sliding in; at the press itself it has to be there to be pressed. */
+      const wrong = t < hand.t ? null : cannotPress(touch, box.bare, this.full);
+      if (wrong !== null) this.miss(`${String(hand.on)} ${wrong}`, t, touch);
     } else if (hand.at !== undefined) {
       touch.x = hand.at[0] * width;
       touch.y = hand.at[1] * height;
     } else {
-      const said = `Nothing on the page is ${String(hand.on)}`;
       /* Until the press itself it may still be on its way in. */
-      if (t < hand.t) return;
-      if (this.strict) throw new Error(said);
-      if (!this.missed.has(said)) console.log(`  HAND ${said} at ${t.toFixed(2)} s`);
-      this.missed.add(said);
-      touch.done = true;
+      if (t >= hand.t) this.miss(`Nothing on the page is ${String(hand.on)}`, t, touch);
     }
+  }
+
+  private miss(said: string, t: number, touch: Touch): void {
+    if (this.strict) throw new Error(said);
+    if (!this.missed.has(said)) console.log(`  HAND ${said} at ${t.toFixed(2)} s`);
+    this.missed.add(said);
+    touch.done = true;
   }
 
   private async send(

@@ -43,7 +43,7 @@ To draw one you touch three things and nobody else's file:
 
 ```sh
 venv/bin/python tools/render/thresholds/entrance.py airport .4 $THRESHOLD_WORK/draft.png 24 2
-venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 22 3
+venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 6 3
 venv/bin/python tools/render/thresholds/entrance.py airport cut $THRESHOLD_WORK/airport.png
 ```
 
@@ -55,12 +55,29 @@ things turned), `cutout` for a shape cut from board, `person`: anybody from the 
 game's own models (`ls $THRESHOLD_WORK/props` names 218;
 `props.py` draws them on a sheet with their names). Add to the kit only what a second place will use.
 
-A draft at .25 with 12 samples takes 20 to 30 processor seconds. The airport at full size takes 833 processor seconds with 22
-samples, 3.5 GB of memory at its peak, about five minutes on 3 free cores; with 72 samples it took 2,512. At 100 percent the
-22 are clean, so 22 is the number. On 4 cores and 15 GB run one full render at a time, behind the lock, with drafts beside it:
+A draft at .25 with 12 samples takes 20 to 30 processor seconds. A full picture takes 6 samples: the airport is 286 processor
+seconds, against 833 with 22, and at a phone's size the two cannot be told apart. A room lit only by its lamps takes 10. Look at
+the cut files at 100 percent, walls and ceilings first; if they are blotched, take 22. It needs 3.5 GB of memory, so on 4 cores
+and 15 GB draw one full picture at a time, behind the lock, with drafts beside it on one core:
 
 ```sh
-flock /tmp/roomate-render.lock venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 22 3
+flock /tmp/roomate-render.lock venv/bin/python tools/render/thresholds/entrance.py airport 1 $THRESHOLD_WORK/airport.png 6 3
+```
+
+### On a fresh machine
+
+From an empty folder to a cut file. Blender 5.3.1 as a Python package needs Python 3.13, which `uv` fetches:
+
+```sh
+git clone --depth 1 --branch <branch> <this repository> roomate && cd roomate
+pnpm install --frozen-lockfile
+uv venv --python 3.13 ../blender
+uv pip install --python ../blender/bin/python bpy==5.3.1 fonttools brotli pillow
+export THRESHOLD_WORK=$PWD/../work && mkdir -p $THRESHOLD_WORK
+pnpm exec tsx tools/render/thresholds/prepare.ts
+../blender/bin/python tools/render/thresholds/prepare.py
+../blender/bin/python tools/render/thresholds/entrance.py the-mend 1 $THRESHOLD_WORK/the-mend.png 6 3
+../blender/bin/python tools/render/thresholds/entrance.py the-mend cut $THRESHOLD_WORK/the-mend.png
 ```
 
 ### The bar

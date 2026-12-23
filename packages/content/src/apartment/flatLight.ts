@@ -14,6 +14,8 @@ export const FLAT_LAMPS_DRAWN = 3;
 
 const WARM = '#ffa550';
 const SHADE = '#ff9440';
+/** Where a lit cream sofa and a white wall are both in the picture: warm, and they keep their own colours. */
+const SOFT = '#ffd0a0';
 /** Well under a downlight, so the ceiling and the wall beside it glow and are not burned. */
 const UNDER_CEILING = 1.72;
 /** The corridor is a metre wide: what lights the side of him the lens sees hangs past its south wall. */
@@ -39,9 +41,9 @@ const lamp = (
 ): RoomLamp => ({ room, id, at, evening, reach, colour, day });
 
 const LAMPS: readonly RoomLamp[] = [
-  lamp('living', 'pendant-dining', [7.35, 1.62, 3.12], 5, 5.5),
-  lamp('living', 'lamp-floor', [3.1, 1.42, 1.3], 3.2, 4.5, SHADE, 0.3),
-  lamp('living', 'near', [6.4, UNDER_CEILING, 4.3], 3.4, 4.6, WARM, 1.4),
+  lamp('living', 'pendant-dining', [7.35, 1.62, 3.12], 5, 6.5, SOFT),
+  lamp('living', 'lamp-floor', [3.1, 1.42, 1.3], 3.2, 5.5, SOFT, 0.3),
+  lamp('living', 'near', [5.2, UNDER_CEILING, 3.2], 3.8, 6, SOFT, 1.4),
 
   lamp('kitchen', 'over-hob', [10.6, UNDER_CEILING, 1.3], 6, 5),
   lamp('kitchen', 'near', [10.9, UNDER_CEILING, 3.5], 3.8, 5, WARM, 1.2),
@@ -92,7 +94,8 @@ export const FLAT_LIGHT: HomeLight = {
     key: { colour: '#ffe6bd', intensity: 4.8, from: [-4.5, 6, -7] },
   },
   evening: {
-    fill: 0.06,
+    fill: 0.12,
+    fillTint: { colour: '#ffd9b0', share: 0.9 },
     reflection: 0.05,
     onBodies: 0.28,
     key: { colour: '#b4a898', intensity: 0.14, from: [-4.5, 6.5, -7] },

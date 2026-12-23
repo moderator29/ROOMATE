@@ -43,6 +43,8 @@ export interface FurnitureModel {
   readonly tint?: string;
   /** A lamp's light: its own colour map lit in this colour, so the bright strip glows and blooms. */
   readonly glow?: string;
+  /** A finish in place of the model's own, 0 a mirror and 1 chalk: polished stone threw a lamp back in his eyes. */
+  readonly roughness?: number;
 }
 
 const model = (
@@ -78,7 +80,7 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f' },
   armchair: model('rm-armchair-boucle'),
   /* The black round table read as a hole in the rug from above; this one has a top that takes light. */
-  'coffee-table': model('ph-coffee-table-round-01'),
+  'coffee-table': { ...model('ph-coffee-table-round-01'), roughness: 0.5 },
   'side-table': model('ph-side-table-01'),
   sideboard: model('ph-modern-wooden-cabinet'),
   /* The kit's own low oak unit: the slatted cabinet shimmered under the set. */

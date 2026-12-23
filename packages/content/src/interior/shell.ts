@@ -10,6 +10,12 @@
 export interface LightLevels {
   /** How much of the clock's sky fill and bounce is kept. */
   readonly fill: number;
+  /**
+   * The fill taken towards this colour, by this share. A closed room at night
+   * is lit from corner to corner by its own lamps off its own walls, and not
+   * by the sky: left alone, everything out of a lamp's reach stood blue.
+   */
+  readonly fillTint?: { readonly colour: string; readonly share: number };
   /** How strongly the sky's own picture lights things (`scene.environmentIntensity`). */
   readonly reflection: number;
   /**
@@ -130,6 +136,14 @@ export function homeLightAt(home: { readonly light: HomeLight }, hour: number): 
   const t = eveningShare(hour);
   return {
     fill: between(day.fill, evening.fill, t),
+    ...(evening.fillTint === undefined
+      ? {}
+      : {
+          fillTint: {
+            colour: evening.fillTint.colour,
+            share: between(day.fillTint?.share ?? 0, evening.fillTint.share, t),
+          },
+        }),
     reflection: between(day.reflection, evening.reflection, t),
     ...(day.onBodies === undefined || evening.onBodies === undefined
       ? {}

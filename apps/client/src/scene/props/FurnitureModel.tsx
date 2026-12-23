@@ -32,7 +32,7 @@ import {
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
-import { joinHouse } from './houseFamily.ts';
+import { WHITE, joinHouse } from './houseFamily.ts';
 import { lightShade } from './litShades.ts';
 import { takeSeat } from '../seatDent.ts';
 import { pieceIsHere } from './piecesHere.ts';
@@ -48,7 +48,7 @@ const GLOW_INTENSITY = 3;
 function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureModel): void {
   const soft = REST.seat.soft.includes(object.kind);
   const worn = new Set<Material>();
-  const { tint, glow } = look;
+  const { tint, glow, roughness } = look;
   if (prepared.has(scene)) return;
   prepared.add(scene);
   joinHouse(scene);
@@ -64,6 +64,10 @@ function prepare(scene: Object3D, object: InteriorObjectDef, look: FurnitureMode
     for (const material of list) {
       if (!(material instanceof MeshStandardMaterial)) continue;
       if (by !== null) material.color.multiply(by);
+      if (roughness !== undefined) {
+        material.roughnessMap = WHITE;
+        material.roughness = roughness;
+      }
       if (glow !== undefined) {
         material.emissive.set(glow);
         material.emissiveMap = material.map;

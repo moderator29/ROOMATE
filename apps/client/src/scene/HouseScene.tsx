@@ -249,12 +249,18 @@ export function HouseScene({
 
   const { settings } = useGraphicsTier();
   /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
-  const lit =
-    interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light });
+  const lit = useMemo(
+    () => interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light }),
+    [interior],
+  );
   /* The sky over a lit home is the street's own: night comes early in winter, inside and out. */
   const skyHour = interior.light === undefined ? hour : lightHour(hour);
+  const levels = useMemo(
+    () => (lit === undefined ? undefined : homeLightAt(lit, lightHour(hour))),
+    [lit, hour],
+  );
   const ownLight =
-    lit === undefined ? {} : { fillScale: homeLightAt(lit, lightHour(hour)).fill, sunScale: 0 };
+    levels === undefined ? {} : { fillScale: levels.fill, fillTint: levels.fillTint, sunScale: 0 };
 
   /* Everything the follow camera may not stand behind, what the player put down included. */
   const solid = useMemo(

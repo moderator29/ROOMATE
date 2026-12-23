@@ -26,7 +26,7 @@ const BEHIND_CHAIR: PlanPoint = [6.7, 1.78];
 const COUNTER: PlanPoint = [10.85, 2.35];
 const SINK: PlanPoint = [10.95, 1.1];
 const FACING_THIEF: PlanPoint = [9.1, 2.55];
-const BILL_STOP: PlanPoint = [10.0, 2.85];
+const BILL_STOP: PlanPoint = [9.7, 2.4];
 const BILL_ROOM: PlanPoint = [2.3, 7.3];
 
 const NIGHT_OWL: readonly Blocking[] = [

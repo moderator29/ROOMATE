@@ -29,6 +29,14 @@ export const CHARACTER_LOD_BANDS: Readonly<Record<DeviceTier, LodBands>> = {
 };
 
 /**
+ * How far from the camera a raccoon in a public room still throws a shadow of
+ * his own shape. Past it, and past the edge of the sun's map, he stands on a
+ * soft shade (`scene/home/BodyShades.tsx`), which comes up over `easeM` so
+ * the change is not a blink. At ten metres he is a tenth of an upright phone.
+ */
+export const ROOM_SHADOW = { ownWithinM: 10, easeM: 2, shade: 0.45 } as const;
+
+/**
  * The same for passers-by, who are eight at a time and nobody's own raccoon:
  * only those at arm's length of the player are drawn in full. The street lens
  * is wide, so at 6 m somebody is about a seventh of an upright phone, and at

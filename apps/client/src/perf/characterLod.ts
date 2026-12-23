@@ -20,7 +20,7 @@
  */
 
 import { handNameOf, jointMesh } from '../scene/handheld/pawJoints.ts';
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   type Bone,
@@ -44,7 +44,7 @@ import {
 } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
-import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
+import { ownShadowWithin, SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
 import { bodyReady } from '../scene/bodyReady.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
@@ -153,6 +153,16 @@ export function castLight(
   return made;
 }
 
+/** Stops everything on him throwing a shadow. Returns what did. */
+export function throwNoShadow(scene: Object3D): Object3D[] {
+  const thrown: Object3D[] = [];
+  scene.traverse((child) => {
+    if (child.castShadow) thrown.push(child);
+  });
+  for (const child of thrown) child.castShadow = false;
+  return thrown;
+}
+
 function mapOf(material: Material | Material[]): Texture | null {
   const first = Array.isArray(material) ? material[0] : material;
   return (first as MeshStandardMaterial | undefined)?.map ?? null;
@@ -170,6 +180,8 @@ function wearing(full: Material | Material[], far: Material | Material[]): Mater
 }
 
 const BANDS = CHARACTER_LOD_BANDS[GATE_TIER];
+/** Frames between looks at somebody far off, who may have been given a coat since. */
+const LOOK_AGAIN = 16;
 
 /*
  * The frame the counts in `perfStats.characterLods` belong to. Keyed on the
@@ -229,9 +241,16 @@ export function useCharacterLods(
   const asked = useRef(false);
   const casts = useRef(false);
   const level = useRef<0 | 1 | 2>(0);
+  /** What stopped throwing a shadow when he went too far to need one, or null while he throws his own. */
+  const unshadowed = useRef<Object3D[] | null>(null);
   /* Bumped whenever the raccoon or his materials change, so a fetch that lands late is dropped. */
   const generation = useRef(0);
   const where = useMemo(() => new Vector3(), []);
+
+  const throwAgain = useCallback((): void => {
+    for (const mesh of unshadowed.current ?? []) mesh.castShadow = true;
+    unshadowed.current = null;
+  }, []);
 
   useEffect(() => {
     asked.current = false;
@@ -239,6 +258,7 @@ export function useCharacterLods(
     level.current = 0;
     return () => {
       generation.current += 1;
+      throwAgain();
       for (const list of levels.current ?? []) {
         for (const mesh of list) {
           mesh.removeFromParent();
@@ -256,11 +276,12 @@ export function useCharacterLods(
       casting.current = null;
       levels.current = null;
     };
-  }, [scene, url, tuned]);
+  }, [scene, url, tuned, throwAgain]);
 
   useFrame(() => {
     scene.getWorldPosition(where);
-    const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, bands);
+    const distance = where.distanceTo(camera.position);
+    const wanted = lodLevelFor(distance, level.current, bands);
     const worth = wanted > 0 && together >= company;
     if (!asked.current && (worth || (casts.current && takesShadowOnly(root)))) {
       asked.current = true;
@@ -269,6 +290,8 @@ export function useCharacterLods(
       Promise.all([farScene(one, gl), farScene(two, gl)]).then(
         (far) => {
           if (mine !== generation.current || levels.current !== null) return;
+          /* The light copies take over what he throws, so he has to be throwing it. */
+          throwAgain();
           full.current = skinnedIn(scene);
           levels.current = attachLods(scene, far);
           if (takesShadowOnly(root)) casting.current = castLight(full.current, levels.current);
@@ -278,6 +301,9 @@ export function useCharacterLods(
         },
       );
     }
+    if (distance <= ownShadowWithin(root)) throwAgain();
+    else if (unshadowed.current === null || gl.info.render.frame % LOOK_AGAIN === 0)
+      unshadowed.current = [...(unshadowed.current ?? []), ...throwNoShadow(scene)];
     const ready = levels.current;
     const next = ready === null ? 0 : wanted;
     count(gl.info.render.frame, next);

@@ -1,5 +1,6 @@
 /**
- * The soft shade under everybody's feet in a lamplit home.
+ * The soft shade under everybody's feet in a lamplit home, and under those
+ * in a public room whom the sun's map does not reach.
  *
  * Lamps cast no shadows here (each one would draw the room again), so by
  * evening a raccoon would stand on the boards with nothing holding him to
@@ -9,17 +10,24 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { type InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry } from 'three';
-import { bodiesHere } from '../bodiesHere.ts';
+import { type Camera, type InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { type BodyHere, bodiesHere } from '../bodiesHere.ts';
 import { shadeMap } from './featherMap.ts';
 
-const MOST = 12;
+const MOST = 64;
 /** Metres across, how far off the floor (over a rug's pile), and how dark. */
 const SHADE = { across: 0.92, y: 0.024, dark: 0.7, colour: '#1a100a' } as const;
 
 const place = new Matrix4();
 
-export function BodyShades({ dark = SHADE.dark }: { readonly dark?: number }): React.JSX.Element {
+export function BodyShades({
+  dark = SHADE.dark,
+  sizeFor,
+}: {
+  readonly dark?: number;
+  /** How much of a shade somebody has, 0 to 1. Everybody has a whole one unless this says so. */
+  readonly sizeFor?: (body: BodyHere, camera: Camera) => number;
+}): React.JSX.Element {
   const mesh = useRef<InstancedMesh>(null);
   const geometry = useMemo(() => {
     const plane = new PlaneGeometry(SHADE.across, SHADE.across);
@@ -44,19 +52,23 @@ export function BodyShades({ dark = SHADE.dark }: { readonly dark?: number }): R
     },
     [geometry, material],
   );
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const drawn = mesh.current;
     if (drawn === null) return;
     let count = 0;
     for (const body of bodiesHere()) {
       if (count >= MOST) break;
       if (body.resting) continue;
+      const size = sizeFor?.(body, camera) ?? 1;
+      if (size <= 0) continue;
       /* Where he is drawn, a step aside included, not where his walk has him. */
-      place.makeTranslation(body.x + body.aside.x, SHADE.y, body.z + body.aside.z);
+      place.makeScale(size, 1, size);
+      place.setPosition(body.x + body.aside.x, SHADE.y, body.z + body.aside.z);
       drawn.setMatrixAt(count, place);
       count += 1;
     }
     drawn.count = count;
+    drawn.visible = count > 0;
     drawn.instanceMatrix.needsUpdate = true;
   });
   return (

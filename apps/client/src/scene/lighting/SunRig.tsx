@@ -17,16 +17,19 @@
  * warmer than the sky whatever the clock says.
  */
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   Color,
   type AmbientLight,
+  type Camera,
   type DirectionalLight,
   type HemisphereLight,
   type Object3D,
 } from 'three';
-import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
+import { IDLE, LIGHT_POOL, PALETTE, ROOM_SHADOW } from '@roomate/content';
+import type { BodyHere } from '../bodiesHere.ts';
+import { BodyShades } from '../home/BodyShades.tsx';
 import { setPoolStrength } from '../props/materials.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { takeShadowOnly } from '../../render/shadowOnly.ts';
@@ -122,8 +125,26 @@ export function SunRig({
   /* A public room is full of people and its map covers twelve metres of it: their thinnest copies throw the shadows. */
   const scene = useThree((state) => state.scene);
   useEffect(
-    () => (sunScale === 1 && sun.current !== null ? takeShadowOnly(scene, sun.current) : undefined),
+    () =>
+      sunScale === 1 && sun.current !== null
+        ? takeShadowOnly(scene, sun.current, ROOM_SHADOW.ownWithinM)
+        : undefined,
     [scene, sunScale],
+  );
+
+  /* Whoever the map does not show: too far from the camera for a shadow of his own, or past its edge. */
+  const shadeOf = useCallback(
+    (body: BodyHere, camera: Camera): number => {
+      const { ownWithinM, easeM } = ROOM_SHADOW;
+      const off = Math.hypot(
+        body.x - camera.position.x,
+        camera.position.y,
+        body.z - camera.position.z,
+      );
+      const past = Math.max(Math.abs(body.x - centre[0]), Math.abs(body.z - centre[1]));
+      return Math.min(1, Math.max(0, (off - ownWithinM) / easeM + 1, (past - reach) / easeM + 1));
+    },
+    [centre, reach],
   );
 
   // The hemisphere's underside is the ground outside; indoors it is the pale
@@ -181,6 +202,7 @@ export function SunRig({
       {haze === undefined ? null : (
         <fog attach="fog" args={[sky.backdrop.getHex(), haze.near, haze.far]} />
       )}
+      {sunScale === 1 ? <BodyShades dark={ROOM_SHADOW.shade} sizeFor={shadeOf} /> : null}
       <object3D ref={aim} position={[centre[0], 0, centre[1]]} />
       <hemisphereLight ref={fill} args={[sky.sky, ground, sky.hemisphere * fillScale]} />
       {/* The green walls lighting each other, and everything between them. */}

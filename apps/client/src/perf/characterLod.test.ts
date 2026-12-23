@@ -11,7 +11,7 @@ import {
 } from 'three';
 import { measureNormalisation } from '../scene/normaliseCharacter.ts';
 import { SHADOW_ONLY_LAYER } from '../render/shadowOnly.ts';
-import { attachLods, castLight, characterLodUrls } from './characterLod.ts';
+import { attachLods, castLight, characterLodUrls, throwNoShadow } from './characterLod.ts';
 
 function rigged(name: string): { root: Group; mesh: SkinnedMesh; bones: Bone[] } {
   const root = new Group();
@@ -105,5 +105,13 @@ describe('the shadow a light level throws for him', () => {
     raccoon.mesh.castShadow = false;
     expect(castLight([raccoon.mesh, coat], levels)).toBeNull();
     expect(raccoon.root.children).toHaveLength(5);
+  });
+
+  it('is all let go of when he is far off, coat and light copy, and says what to put back', () => {
+    const { raccoon, coat, levels } = dressed();
+    const light = castLight([raccoon.mesh, coat], levels)?.[0];
+    expect(throwNoShadow(raccoon.root)).toEqual(expect.arrayContaining([coat, light]));
+    expect(coat.castShadow).toBe(false);
+    expect(throwNoShadow(raccoon.root)).toEqual([]);
   });
 });

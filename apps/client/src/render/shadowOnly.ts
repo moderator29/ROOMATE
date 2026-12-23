@@ -13,21 +13,33 @@ import type { DirectionalLight, Scene } from 'three';
 /** Nothing else in the game uses it; 27 and 28 are the still shadows' (`StillShadows.ts`). */
 export const SHADOW_ONLY_LAYER = 29;
 
-const suns = new WeakMap<Scene, DirectionalLight>();
+const suns = new WeakMap<Scene, { readonly sun: DirectionalLight; readonly withinM: number }>();
 
-/** Lets this scene's sun see them. Returns the undoing of it. */
-export function takeShadowOnly(scene: Scene, sun: DirectionalLight): () => void {
+/**
+ * Lets this scene's sun see them. Returns the undoing of it. Further than
+ * `withinM` from the camera nobody throws one: the scene shades their feet.
+ */
+export function takeShadowOnly(
+  scene: Scene,
+  sun: DirectionalLight,
+  withinM = Number.POSITIVE_INFINITY,
+): () => void {
   const { layers } = sun.shadow.camera;
   /* Three looks through the shadow camera's layers once it has any but the first. */
   layers.enable(0);
   layers.enable(SHADOW_ONLY_LAYER);
-  suns.set(scene, sun);
+  suns.set(scene, { sun, withinM });
   return () => {
     layers.disable(SHADOW_ONLY_LAYER);
-    if (suns.get(scene) === sun) suns.delete(scene);
+    if (suns.get(scene)?.sun === sun) suns.delete(scene);
   };
 }
 
 export function takesShadowOnly(scene: Scene): boolean {
   return suns.has(scene);
+}
+
+/** How far from the camera this scene's raccoons throw shadows of their own. */
+export function ownShadowWithin(scene: Scene): number {
+  return suns.get(scene)?.withinM ?? Number.POSITIVE_INFINITY;
 }

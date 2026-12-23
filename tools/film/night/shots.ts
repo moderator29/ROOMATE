@@ -357,34 +357,52 @@ const ROPE: FilmShot = {
     seconds: 6.6,
     stage: {
       cast: [
-        actor('boss', -87.95, ROPE_Z + 0.5, 290, { y: PAVE, clip: 'hands-hips', face: 'cheeky' }),
-        actor('billpayer', -86.95, ROPE_Z + 0.95, 325, {
-          y: PAVE,
-          clip: 'pose-arms-folded',
-          face: 'deadpan',
-        }),
-        actor('freeloader', -86.45, ROPE_Z + 0.25, 285, {
-          y: PAVE,
-          clip: 'cheer',
-          face: 'happy',
-        }),
+        actor('boss', -83.2, ROPE_Z + 0.65, 270, { y: PAVE, face: 'cheeky' }),
+        actor('billpayer', -82.0, ROPE_Z + 1.05, 270, { y: PAVE, face: 'deadpan' }),
+        actor('freeloader', -81.3, ROPE_Z + 0.4, 270, { y: PAVE, face: 'happy' }),
       ],
       light: {
-        fill: 12,
+        fill: 16,
         /* The lit shop window along the street, on the one it leaves dark. */
         face: { from: [-82, 1.8, -33.5], color: '#e8ecf6', strength: 7, who: ['boss'] },
       },
     },
     said: [
-      { id: 'F2-20', t: 0.9 },
+      { id: 'F2-20', t: 1.25 },
       { id: 'F2-21', t: 3.05 },
       { id: 'F2-22', t: 4.55 },
+    ],
+    beats: [
+      /* Straight past everybody who has been standing there since nine. */
+      {
+        t: 0,
+        over: 2.7,
+        cast: {
+          boss: { x: -87.95, z: ROPE_Z + 0.5, speed: 1.75 },
+          billpayer: { x: -86.95, z: ROPE_Z + 0.95, speed: 1.8 },
+          freeloader: { x: -86.45, z: ROPE_Z + 0.3, speed: 1.9 },
+        },
+      },
+      {
+        t: 2.7,
+        cast: {
+          boss: { speed: 0, facing: 290, clip: 'hands-hips' },
+          billpayer: { speed: 0, facing: 325, clip: 'pose-arms-folded' },
+          freeloader: { speed: 0, facing: 285, clip: 'cheer' },
+        },
+      },
     ],
     cuts: [
       {
         t: 0,
         from: lens([-79.5, 1.6, -28], [-88, 1.8, -34], 42),
-        to: lens([-82.6, 1.4, -27.8], [-87.6, 1.3, -33.4], 38),
+        to: lens([-80.3, 1.55, -27.95], [-87.9, 1.7, -33.9], 41),
+      },
+      /* From the door: his face, coming on, and the whole queue he is leaving behind. */
+      {
+        t: 1.1,
+        from: lens([-90.6, 1.05, -30.9], [-84.8, 0.95, -32.4], 36),
+        to: lens([-90.9, 1.05, -30.8], [-87.2, 0.95, -32.4], 34),
       },
       { t: 2.95, from: lens([-88.4, 1.1, -29.9], [-86.95, 0.98, ROPE_Z + 0.95], 32) },
       { t: 4.45, from: lens([-89.9, 1.08, -30.7], [-87.95, 0.95, ROPE_Z + 0.5], 32) },

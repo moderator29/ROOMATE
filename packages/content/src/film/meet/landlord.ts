@@ -1,6 +1,6 @@
 /** Rent day: his knuckles on the door, and what the Boss tells him. */
 
-import { NUMBER_14_THIRD } from '../../building/number-14.js';
+import { CLOSED_LANDING } from './landing.js';
 import type { InteriorDef } from '../../apartment/types.js';
 import type { PlanPoint } from '../../comedy/directed.js';
 import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../../clips/knock.js';
@@ -17,8 +17,8 @@ const KNOCKS: PlanPoint = [
 const RAPS = L + 0.04;
 /** The door opens for whoever comes near: under another id it stays shut (`visits.ts`). */
 const LANDING_SHUT: InteriorDef = {
-  ...NUMBER_14_THIRD,
-  objects: NUMBER_14_THIRD.objects.map((one) =>
+  ...CLOSED_LANDING,
+  objects: CLOSED_LANDING.objects.map((one) =>
     one.id === 'door-3b' ? { ...one, id: 'door-3b-shut' } : one,
   ),
 };
@@ -27,6 +27,7 @@ const LANDING_SHUT: InteriorDef = {
 export const THE_LANDLORD = shot('landlord-knocks', {
   light: 'day',
   interior: LANDING_SHUT,
+  ceiling: true,
   sounds: [{ at: RAPS + DOOR_KNOCK_RAPS.soundAt, sound: 'knock' }],
   scene: {
     seconds: L + 4.2,

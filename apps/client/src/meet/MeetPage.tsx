@@ -112,6 +112,19 @@ function SpotOn({ spot }: { readonly spot: ChairLight }): React.JSX.Element {
   );
 }
 
+/** The top of a full wall (`scene/Apartment.tsx`), metres. */
+const WALL_TOP_M = 2.6;
+
+/** Plain plaster over the whole landing; it stops no lamp, for the lamps hang under it. */
+function Ceiling({ interior }: { readonly interior: MeetShot['interior'] }): React.JSX.Element {
+  return (
+    <mesh position={[interior.width / 2, WALL_TOP_M, interior.depth / 2]} rotation-x={Math.PI / 2}>
+      <planeGeometry args={[interior.width, interior.depth]} />
+      <meshStandardMaterial color="#ded7c8" roughness={0.95} />
+    </mesh>
+  );
+}
+
 function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
   const { scene, interior } = shot;
   const lips = useFilmLips();
@@ -150,6 +163,7 @@ function Shot({ shot }: { readonly shot: MeetShot }): React.JSX.Element {
     >
       <Driver />
       <DirectedStage scene={scene} room={room} driven bubbles={false} acting={acting} />
+      {shot.ceiling === true ? <Ceiling interior={interior} /> : null}
       {shot.spot === undefined ? null : <SpotOn spot={shot.spot} />}
       {shot.redChair === undefined ? null : <ChairProp chair={shot.redChair} />}
       <ContainerContents objects={set.objects} chillerStock={scene.fridge} />

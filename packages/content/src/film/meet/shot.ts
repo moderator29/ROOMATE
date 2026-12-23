@@ -22,6 +22,8 @@ export interface MeetShot {
   readonly lead: number;
   readonly voices: readonly TakeVoice[];
   readonly sounds: readonly TakeSound[];
+  /** The lens sees over the walls: a ceiling is laid on them. */
+  readonly ceiling?: boolean;
   /** The World's red chair, where it stands in this shot, metres and degrees. */
   readonly redChair?: RedChair;
   /** From this second everybody stands on his exact mark, near enough to hold each other. */
@@ -65,6 +67,7 @@ export interface ShotParts {
   readonly lead?: number;
   readonly voices?: readonly TakeVoice[];
   readonly sounds?: readonly TakeSound[];
+  readonly ceiling?: boolean;
   readonly redChair?: RedChair;
   readonly closerFrom?: number;
   readonly spot?: ChairLight;
@@ -81,6 +84,7 @@ export function shot(id: string, parts: ShotParts, spoken: readonly DirectedLine
     lead: parts.lead ?? LEAD_S,
     voices: parts.voices ?? [],
     sounds: parts.sounds ?? [],
+    ...(parts.ceiling === undefined ? {} : { ceiling: parts.ceiling }),
     ...(parts.redChair === undefined ? {} : { redChair: parts.redChair }),
     ...(parts.closerFrom === undefined ? {} : { closerFrom: parts.closerFrom }),
     ...(parts.spot === undefined ? {} : { spot: parts.spot }),

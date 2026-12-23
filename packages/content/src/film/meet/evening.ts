@@ -2,7 +2,7 @@
 
 import type { Blocking, DirectedScene, PlanPoint } from '../../comedy/directed.js';
 import type { CharacterId } from '../../characters.js';
-import { NUMBER_14_THIRD } from '../../building/number-14.js';
+import { CLOSED_LANDING } from './landing.js';
 import { LEAD_S, shot, type MeetShot } from './shot.js';
 
 const L = LEAD_S;
@@ -63,7 +63,8 @@ const comesHome = (
 /** 14b. Why they are home: somebody at Number 4 gave them a box. He carries it. */
 export const HOME_WITH_IT = shot('home', {
   light: 'evening',
-  interior: NUMBER_14_THIRD,
+  interior: CLOSED_LANDING,
+  ceiling: true,
   scene: {
     seconds: L + 1.7,
     hour: 23,

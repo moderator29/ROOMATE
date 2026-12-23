@@ -47,6 +47,7 @@ const LANDING_SHUT: InteriorDef = {
 export const THE_KNOCK = shot('knock', {
   light: 'day',
   interior: LANDING_SHUT,
+  ceiling: true,
   sounds: [{ at: SHUT + DOOR_KNOCK_RAPS.soundAt, sound: 'knock', gain: 0.3 }],
   scene: {
     seconds: SHUT + 3.4,

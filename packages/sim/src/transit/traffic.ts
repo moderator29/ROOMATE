@@ -216,8 +216,19 @@ function ringGap(behind: number, ahead: number, length: number): number {
   return raw >= 0 ? raw : raw + length;
 }
 
+/** Lanes by id, kept per list: asked for every vehicle, every step. */
+const laneById = new WeakMap<readonly TrafficLane[], ReadonlyMap<string, TrafficLane>>();
+
 function laneOf(lanes: readonly TrafficLane[], id: string): TrafficLane | undefined {
-  return lanes.find((lane) => lane.id === id);
+  let known = laneById.get(lanes);
+  if (known === undefined) {
+    const built = new Map<string, TrafficLane>();
+    /* The first of an id wins. */
+    for (const lane of lanes) if (!built.has(lane.id)) built.set(lane.id, lane);
+    known = built;
+    laneById.set(lanes, known);
+  }
+  return known.get(id);
 }
 
 /** Picks a kind by weight, deterministically; a fleet of unweighted kinds picks evenly. */
@@ -603,6 +614,7 @@ function junctionGap(
     readonly vehicle: TrafficVehicle;
     readonly pose: VehiclePose;
     readonly lane: TrafficLane;
+    readonly kind: VehicleKind;
   }[],
   crossings: ReadonlyMap<string, readonly LaneCrossing[]>,
   lights: SignalState | null,
@@ -655,7 +667,7 @@ function junctionGap(
 
   for (const other of others) {
     if (other.vehicle.laneId === vehicle.laneId) continue;
-    const otherKind = vehicleKind(other.vehicle.kindId);
+    const otherKind = other.kind;
     const dx = other.pose.x - lane.fromX;
     const dz = other.pose.z - lane.fromZ;
     const along = dx * dirX + dz * dirZ;
@@ -720,7 +732,9 @@ export function stepTraffic(
   /* Where everyone is, once, so the junction check is not a nested search. */
   const poses = before.flatMap((vehicle) => {
     const lane = laneOf(drivable, vehicle.laneId);
-    return lane === undefined ? [] : [{ vehicle, pose: vehiclePose(lane, vehicle), lane }];
+    return lane === undefined
+      ? []
+      : [{ vehicle, pose: vehiclePose(lane, vehicle), lane, kind: vehicleKind(vehicle.kindId) }];
   });
   const honks: number[] = [];
   const moved = before.map((vehicle): TrafficVehicle => {

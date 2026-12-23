@@ -2942,7 +2942,7 @@ export const FLAT_3B: ApartmentDef = {
   spawnPoints: [
     { x: FLAT_START.x, z: FLAT_START.z },
     { x: 2.95, z: 1.65 },
-    { x: 5.1, z: 2 },
+    { x: 5.75, z: 1.7 },
     { x: 9.35, z: 2.65 },
   ],
 };

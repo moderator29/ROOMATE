@@ -19,6 +19,8 @@ export interface StillFood {
   readonly y?: number;
   readonly z?: number;
   readonly turn?: number;
+  /** On its back, face up, its back at `y`: a phone on a table. */
+  readonly lie?: boolean;
   readonly size?: number;
   /** The raccoon who holds it in both paws, in place of a spot on the floor. */
   readonly held?: string;

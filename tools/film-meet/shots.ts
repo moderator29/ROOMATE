@@ -328,6 +328,8 @@ const SQUAT = 3.05;
 /** Faces up a little by day; the thief's kitchen down to three in the morning. */
 const DAY = { curve: '0/0 0.22/0.27 0.55/0.63 1/1', saturation: 1.08 } as const;
 const NIGHT = { curve: '0/0 0.25/0.2 0.6/0.5 1/0.94', saturation: 0.96 } as const;
+/** His eyes over the box have to be read on a phone. */
+const MOONLIT = { curve: '0/0 0.12/0.17 0.45/0.53 1/1', saturation: 1.05 } as const;
 const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   hide: DAY,
   post: DAY,
@@ -339,6 +341,8 @@ const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   queue: DAY,
   laundry: DAY,
   thief: NIGHT,
+  untouched: MOONLIT,
+  knock: DAY,
 };
 function graded(shot: FilmShot): FilmShot {
   const grade = GRADES[shot.id];

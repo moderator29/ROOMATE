@@ -221,7 +221,7 @@ export function middles(place: InteriorDef): { id: string; x: number; z: number 
   return place.rooms.flatMap((room) => {
     const cx = (room.x[0] + room.x[1]) / 2;
     const cz = (room.z[0] + room.z[1]) / 2;
-    for (let r = 0; r < 4; r += 0.25)
+    for (let r = 0; r < 9; r += 0.25)
       for (let a = 0; a < 360; a += 30) {
         const x = cx + Math.sin(a * DEG) * r;
         const z = cz + Math.cos(a * DEG) * r;

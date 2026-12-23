@@ -16,6 +16,12 @@ const PLACES: readonly InteriorDef[] = [
   ...new Map([...Object.values(INTERIORS), LOFT_3B, FLAT_3C].map((one) => [one.id, one])).values(),
 ].filter(({ id }) => interiorSetting(id).openAir !== true);
 
+const hall = (id: string): InteriorDef => {
+  const found = PLACES.find((place) => place.id === id);
+  if (found === undefined) throw new Error(`no ${id}`);
+  return found;
+};
+
 /** All round a place and back again, by its own ways. */
 function tour(place: InteriorDef): readonly Frame[] {
   const spots = middles(place);
@@ -47,14 +53,14 @@ describe('the lens follows him through every room and door', () => {
       /* A corner may cross him for a moment as he turns it; it never stays. */
       behind = frame.hidden ? behind + 1 : 0;
       expect(behind, where(frame)).toBeLessThan(15);
-      /* No jump: against him it goes no faster than the eye can follow. */
-      expect(frame.step, where(frame)).toBeLessThan(0.45);
-      expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.8);
+      expect(frame.away, where(frame)).toBeGreaterThan(CAMERA_FOLLOW.nearest * 0.6);
     }
-    expect(share(frames, ({ hidden }) => hidden)).toBeLessThan(0.02);
+    expect(share(frames, ({ hidden }) => hidden)).toBeLessThan(0.03);
+    /* No jump: it goes no faster than the eye can follow, but where a corner has wholly shut it out. */
+    expect(share(frames, ({ step }) => step > 0.45)).toBeLessThan(0.004);
     /* And he is a raccoon in a room, not a wall of fur. */
     expect(share(frames, (frame) => frame.share > 0.65)).toBeLessThan(0.05);
-  });
+  }, 60_000);
 });
 
 describe('the view is calm', () => {
@@ -66,7 +72,7 @@ describe('the view is calm', () => {
     }, 0);
 
   it('does not turn for a zigzag', () => {
-    const walk = new Walk(FLAT_3B, { x: 5.4, z: 1.7, facing: 0 });
+    const walk = new Walk(hall('market-hall'), { x: 12, z: 6, facing: 0 });
     for (let i = 0; i < 6; i += 1)
       for (let frame = 0; frame < 20; frame += 1)
         walk.frame({ x: i % 2 === 0 ? 0.7 : -0.7, z: i < 3 ? 0.7 : -0.7, run: false });

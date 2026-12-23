@@ -526,8 +526,14 @@ function glide(
   if (flat < 1e-3) return;
   const { leastSpare } = CAMERA_FOLLOW;
   const clear = clearReach(near, state.x, state.y, state.z, dx / flat, dz / flat, nextY, flat, leastSpare);
-  eye.x = state.x + (dx / flat) * clear;
-  eye.z = state.z + (dz / flat) * clear;
+  const roundX = state.x + (dx / flat) * clear;
+  const roundZ = state.z + (dz / flat) * clear;
+  /* Not in one bound: it waits where it is, going along with him, till the way round is short. */
+  const waits =
+    Math.hypot(roundX - fromX, roundZ - fromZ) > most * 2 &&
+    !insideAny(near, fromX, nextY, fromZ, leastSpare);
+  eye.x = waits ? fromX : roundX;
+  eye.z = waits ? fromZ : roundZ;
 }
 
 /** In quickly but eased; out only once there has been room for a while, and slowly. */

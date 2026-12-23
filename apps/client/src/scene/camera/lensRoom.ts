@@ -42,6 +42,13 @@ const LOOKED_OVER = 1.05;
 const SEEN_BESIDE = 0.5;
 /** A frame people walk under (a pergola, a canopy) is wider than this both ways, in metres. */
 const WALKED_UNDER = 1.9;
+/**
+ * A piece no taller than this can be seen over, and would still stand across
+ * the lower half of him: it counts this much taller, so the lens comes in
+ * front of it. The television did it in the first picture of the flat.
+ */
+const OVER_A_SHOULDER = 1.6;
+const KNEES = 0.45;
 /** How tall a house front stands under the sky, for the lens. */
 const HOUSE = 6;
 
@@ -80,7 +87,7 @@ export function pieceBox(object: InteriorObjectDef): SolidBox | null {
     object.depth / 2,
     object.rotation * DEG,
     base,
-    top,
+    top + (top < OVER_A_SHOULDER ? KNEES : 0),
   );
 }
 

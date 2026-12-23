@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHARACTERS, FLAT_3B, FLAT_START } from '@roomate/content';
-import { firstLens, inTheWayOfTheLens } from '@roomate/sim';
+import { inTheWayOfTheLens } from '@roomate/sim';
 import { useWorldLoad, worldReady } from '../perf/worldLoad.ts';
 import { useProfile } from '../state/profile.ts';
+import { lensBehind } from '../scene/camera/arriveBehind.ts';
 import { createLocalGame } from './localGame.ts';
 import { useGameStore } from './store.ts';
 
@@ -12,12 +13,12 @@ describe('a new player who has not walked yet', () => {
     ...FLAT_3B,
     spawnPoints: [
       FLAT_START,
-      ...[1, 2, 3].map((i) => ({ x: FLAT_START.x + 0.7 * i, z: FLAT_START.z + 0.7 * i })),
+      ...[1, 2, 3].map((i) => ({ x: FLAT_START.x - 0.7 * i, z: FLAT_START.z })),
       ...FLAT_3B.spawnPoints.slice(1),
     ],
   };
   const PER_SECOND = 10;
-  const LENS = firstLens(FLAT_START);
+  const LENS = lensBehind(FLAT_START);
   const still = { ...FLAT_START, speed: 0 };
 
   /** How many frames had somebody in the way of him: up to twelve seconds behind the door, then half a minute. */

@@ -129,7 +129,7 @@ type Placed = Pick<
 /**
  * Which of `under` this thing stands on, if any. The one answer to that
  * question: a cut wall's shelf takes its books with it by it, and a counter
- * cleared from in front of the lens takes its kettle (`camera/standing.ts`).
+ * still to come holds back its kettle (`waitsForItsTable.ts`).
  *
  * It goes by where the thing is, not by a list of kinds: the list had left
  * out the bread bin. What is itself fixed to a wall or hung from the ceiling

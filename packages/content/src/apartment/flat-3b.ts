@@ -49,14 +49,12 @@ const MOUNT = {
 
 /**
  * Where a new session stands him: on the rug between the sofa and the
- * coffee table, at the table's east end. The flat's lens stands at a fixed
- * bearing (`CAMERA.yaw`, 45 degrees), so he faces 10: that is already a
- * quarter to his front, the camera's first look needs no turn, and the
- * frame behind him is the television, the north window and the two
- * roommates, who start beside him and by that window facing the same lens.
- * Radians, 0 facing +Z.
+ * coffee table, at the table's east end. The camera opens behind him
+ * (`CAMERA_FOLLOW`), so he faces east: the hall is clear at his back, and
+ * ahead of him are the dining table, the window and the kitchen. Radians, 0
+ * facing +Z.
  */
-export const FLAT_START = { x: 4.75, z: 3, facing: (10 * Math.PI) / 180 } as const;
+export const FLAT_START = { x: 4.75, z: 3, facing: Math.PI / 2 } as const;
 
 export const FLAT_3B: ApartmentDef = {
   id: 'flat-3b',

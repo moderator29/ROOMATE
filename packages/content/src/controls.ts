@@ -28,6 +28,23 @@ export const STICK = {
   clearOfKeysPx: 12,
 } as const;
 
+/** How a thumb is read that stays on the glass while the camera comes round (`input/heldThumb.ts`). */
+export const STICK_HOLD = {
+  /** A swing of more than this is a new direction, in degrees. */
+  anew: 36,
+  /** Less than this of the whole travel is a slip and no move: a little over two pixels. */
+  slip: 0.06,
+  /**
+   * Moved while it points within this of where he goes on the screen, in
+   * degrees, the thumb means where it points. In the flat, thumbs steered seven
+   * ways through the doors as they looked came through 187 times in 210 with
+   * none of this, 192 at 30, and 205 at 60; past that it gains nothing.
+   */
+  meets: 60,
+  /** He comes to a new line by this many degrees a frame, so it is a turn and never a snap. */
+  turnsBy: 15,
+} as const;
+
 /**
  * How the stick stands on the glass. Move: under the thumb, and it follows.
  * Fixed: in its corner. Off: never drawn, and works as Move does.

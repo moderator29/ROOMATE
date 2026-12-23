@@ -186,7 +186,7 @@ export const GLASSHOUSE_FIRE = shot(
               to: 20,
               at: [2.75, 1.85],
               look: [6.4, 2.7],
-              clip: 'pose-flex',
+              clip: 'basket-squat',
               expression: 'smug',
             },
           ],

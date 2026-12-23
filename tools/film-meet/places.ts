@@ -346,7 +346,7 @@ export const STREETS: readonly FilmShot[] = [
     from: 49.7,
     seconds: 3.55,
     lead: 0.5,
-    sounds: [bed('car-drive', -12), says('F3-13', 0.1)],
-    captions: [{ t: 0.1, until: 3.45, who: 'boss', text: 'I do not need the map. I am the map.' }],
+    sounds: [bed('car-drive', -12), says('F3-13', 0.15)],
+    captions: [{ t: 0.15, until: 3.5, who: 'boss', text: 'I do not need the map. I am the map.' }],
   },
 ];

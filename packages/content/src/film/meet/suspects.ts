@@ -42,12 +42,13 @@ export const THE_BOSS = shot(
         },
       ],
       camera: [
+        /* Over the table, which the lens crosses with him: any lower and its top slides through the picture. */
         {
           t: 0,
           follow: 'boss',
           target: [0.1, 0.8, 0],
           azimuth: 48,
-          pitch: 5,
+          pitch: 9,
           distance: 2.7,
           fov: 38,
         },
@@ -56,7 +57,7 @@ export const THE_BOSS = shot(
           follow: 'boss',
           target: [0.1, 0.86, 0],
           azimuth: 42,
-          pitch: 5,
+          pitch: 9,
           distance: 2.2,
           fov: 38,
         },

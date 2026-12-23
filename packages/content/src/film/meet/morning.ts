@@ -31,8 +31,9 @@ export const THE_ALARM = shot('alarm', {
       },
     ],
     camera: [
-      { t: 0, target: [1.15, 0.62, 7.0], azimuth: 20, pitch: 48, distance: 2.1, fov: 40 },
-      { t: 5.4, target: [1.15, 0.64, 6.95], azimuth: 26, pitch: 44, distance: 1.7, fov: 40 },
+      /* From inside the room: looking steeply down, the house takes its walls away. */
+      { t: 0, target: [1.2, 0.66, 6.95], azimuth: 38, pitch: 23, distance: 1.95, fov: 40 },
+      { t: 5.4, target: [1.15, 0.68, 6.9], azimuth: 32, pitch: 22, distance: 1.5, fov: 40 },
     ],
   },
 });
@@ -94,7 +95,14 @@ export const THE_QUEUE = shot(
     scene: {
       seconds: L + 7.4,
       hour: 7.3,
-      struck: ['stool-island-1', 'stool-island-2', 'bowl-island', 'mug-island', 'plant-corner'],
+      struck: [
+        'island',
+        'stool-island-1',
+        'stool-island-2',
+        'bowl-island',
+        'mug-island',
+        'plant-corner',
+      ],
       cast: [
         {
           id: 'billpayer',
@@ -102,8 +110,8 @@ export const THE_QUEUE = shot(
             {
               from: 0,
               to: 20,
-              at: [9.75, 5.45],
-              look: [9.4, 3.4],
+              at: [9.75, 4.4],
+              look: [9.4, 2.4],
               clip: 'pose-arms-folded',
               expression: 'deadpan',
             },
@@ -115,8 +123,8 @@ export const THE_QUEUE = shot(
             {
               from: 0,
               to: 20,
-              at: [9.0, 5.5],
-              look: [9.2, 3.4],
+              at: [9.0, 4.45],
+              look: [9.2, 2.4],
               clip: 'listen',
               expression: 'sleepy',
             },
@@ -128,16 +136,16 @@ export const THE_QUEUE = shot(
             {
               from: 0,
               to: PLANET - 0.2,
-              at: [8.25, 5.45],
-              look: [8.9, 3.4],
+              at: [8.25, 4.4],
+              look: [8.9, 2.4],
               carry: ['face-towel'],
               expression: 'neutral',
             },
             {
               from: PLANET - 0.2,
               to: 20,
-              at: [8.25, 5.45],
-              look: [8.4, 3.4],
+              at: [8.25, 4.4],
+              look: [8.4, 2.4],
               carry: ['face-towel'],
               clip: 'talk',
               expression: 'smug',
@@ -146,10 +154,10 @@ export const THE_QUEUE = shot(
         },
       ],
       camera: [
-        { t: 0, target: [9.0, 0.76, 5.45], azimuth: 176, pitch: 11, distance: 2.7, fov: 42 },
+        { t: 0, target: [9.0, 0.76, 4.4], azimuth: 176, pitch: 11, distance: 2.7, fov: 42 },
         {
           t: PLANET - 0.15,
-          target: [9.05, 0.8, 5.45],
+          target: [9.05, 0.8, 4.4],
           azimuth: 178,
           pitch: 11,
           distance: 2.4,
@@ -157,14 +165,14 @@ export const THE_QUEUE = shot(
         },
         {
           t: PLANET - 0.1,
-          target: [8.25, 0.9, 5.45],
+          target: [8.25, 0.9, 4.4],
           azimuth: 176,
           pitch: 7,
           distance: 1.55,
           fov: 38,
           cut: true,
         },
-        { t: L + 7.4, target: [8.25, 0.93, 5.45], azimuth: 178, pitch: 7, distance: 1.3, fov: 38 },
+        { t: L + 7.4, target: [8.25, 0.93, 4.4], azimuth: 178, pitch: 7, distance: 1.3, fov: 38 },
       ],
     },
   },

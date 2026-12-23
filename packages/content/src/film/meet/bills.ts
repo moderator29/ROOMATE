@@ -114,13 +114,13 @@ export const BILLS_NIGHT = shot(
         stands('boss', CAPTAIN, [4.9, 1], [SHARES, END], 'talk', 'wink'),
       ],
       camera: [
-        { t: 0, target: [4.3, 0.72, 3.4], azimuth: 184, pitch: 13, distance: 3.3, fov: 42 },
+        { t: 0, target: [4.3, 0.72, 3.4], azimuth: 184, pitch: 13, distance: 3, fov: 42 },
         {
           t: ASKS + 1.4,
           target: [4.4, 0.74, 3.3],
           azimuth: 184,
           pitch: 13,
-          distance: 3.1,
+          distance: 2.85,
           fov: 42,
         },
         {

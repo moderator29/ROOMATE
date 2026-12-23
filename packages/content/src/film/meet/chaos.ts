@@ -15,8 +15,9 @@ const line = (who: CharacterId, from: number, seconds: number, text: string): Di
   tone: 'say',
 });
 
-const WASHER: PlanPoint = [13.4, 5.5];
-const SQUATS: PlanPoint = [12.5, 5.5];
+/** In the middle of the living room, where he has the space for it. */
+const WASHER: PlanPoint = [5.3, 1.75];
+const SQUATS: PlanPoint = [4.2, 1.7];
 const SOCK = L + 0.3;
 const LEGS = SOCK + 3;
 const CRASH = LEGS + 2.3;
@@ -34,6 +35,17 @@ export const LAUNDRY_DAY = shot(
     scene: {
       seconds: LAMP + 1.7,
       hour: 9,
+      struck: [
+        'tv',
+        'tv-stand',
+        'coffee-table',
+        'books-coffee',
+        'mug-coffee',
+        'bowl-coffee',
+        'dumbbell-living',
+        'pouf-blue-living',
+        'lamp-floor',
+      ],
       cast: [
         {
           id: 'billpayer',
@@ -73,11 +85,11 @@ export const LAUNDRY_DAY = shot(
         },
       ],
       camera: [
-        { t: 0, target: [13.2, 0.82, 5.5], azimuth: 8, pitch: 10, distance: 2.1, fov: 40 },
-        { t: LEGS - 0.1, target: [13.2, 0.84, 5.5], azimuth: 8, pitch: 10, distance: 1.9, fov: 40 },
+        { t: 0, target: [4.75, 0.82, 1.7], azimuth: 8, pitch: 10, distance: 2.1, fov: 40 },
+        { t: LEGS - 0.1, target: [4.75, 0.84, 1.7], azimuth: 8, pitch: 10, distance: 1.9, fov: 40 },
         {
           t: LEGS - 0.05,
-          target: [12.6, 0.74, 5.5],
+          target: [4.3, 0.74, 1.7],
           azimuth: 6,
           pitch: 9,
           distance: 2.1,
@@ -86,7 +98,7 @@ export const LAUNDRY_DAY = shot(
         },
         {
           t: CRASH + 0.7,
-          target: [12.7, 0.76, 5.5],
+          target: [4.4, 0.76, 1.7],
           azimuth: 6,
           pitch: 9,
           distance: 2.05,
@@ -94,14 +106,14 @@ export const LAUNDRY_DAY = shot(
         },
         {
           t: CRASH + 0.75,
-          target: [13.4, 0.96, 5.5],
+          target: [5.3, 0.96, 1.75],
           azimuth: 2,
           pitch: 7,
           distance: 1.45,
           fov: 38,
           cut: true,
         },
-        { t: LAMP + 1.7, target: [13.4, 0.98, 5.5], azimuth: 0, pitch: 7, distance: 1.25, fov: 38 },
+        { t: LAMP + 1.7, target: [5.3, 0.98, 1.75], azimuth: 0, pitch: 7, distance: 1.25, fov: 38 },
       ],
     },
   },

@@ -178,8 +178,8 @@ export const THE_BILL_PAYER = shot(
 );
 
 const DOOR_C: PlanPoint = [12.9, 6.9];
-const STANDS: PlanPoint = [12.9, 5.4];
-/** 5a. Her door opens, seen across the corridor from the study. */
+const STANDS: PlanPoint = [12.9, 4.25];
+/** 5a. Out of her door and across the corridor to us, in the study. The lens looks no farther than the study's own wall, or the house would take it away. */
 export const THE_BOSS_LADY = shot('bosslady', {
   light: 'morning',
   scene: {
@@ -191,9 +191,9 @@ export const THE_BOSS_LADY = shot('bosslady', {
         id: 'bosslady',
         blocking: [
           { from: 0, to: L + 0.1, at: DOOR_C, facing: 180, expression: 'deadpan' },
-          { from: L + 0.1, to: L + 1.5, path: [DOOR_C, STANDS], expression: 'deadpan' },
+          { from: L + 0.1, to: L + 2.1, path: [DOOR_C, STANDS], expression: 'deadpan' },
           {
-            from: L + 1.5,
+            from: L + 2.1,
             to: 20,
             at: STANDS,
             facing: 180,
@@ -204,10 +204,10 @@ export const THE_BOSS_LADY = shot('bosslady', {
       },
     ],
     camera: [
-      { t: 0, target: [12.95, 0.78, 5.9], azimuth: 188, pitch: 6, distance: 2.3, fov: 38 },
+      { t: 0, target: [12.95, 0.8, 4.7], azimuth: 188, pitch: 6, distance: 2.25, fov: 38 },
       /* Waist up before she puts the clipboard away. */
-      { t: L + 1.4, target: [12.95, 0.99, 5.58], azimuth: 189, pitch: 5, distance: 1.5, fov: 38 },
-      { t: L + 4.7, target: [12.95, 0.96, 5.4], azimuth: 190, pitch: 4, distance: 1.35, fov: 38 },
+      { t: L + 2.1, target: [12.95, 0.99, 4.4], azimuth: 189, pitch: 5, distance: 1.6, fov: 38 },
+      { t: L + 4.7, target: [12.95, 0.96, 4.25], azimuth: 190, pitch: 4, distance: 1.35, fov: 38 },
     ],
   },
 });

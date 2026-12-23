@@ -20,7 +20,7 @@ import { DARK, facesIn } from './faces.ts';
 import { gradeFilter } from './grade.ts';
 import { FPS, placeOf, shotsFrom } from './shot.ts';
 import { plain, Studio } from './studio.ts';
-import { Turns } from './turns.ts';
+import { FILM_TURN, Turns } from './turns.ts';
 import { FFMPEG } from './verdict.ts';
 
 export const LOCK = '/tmp/roomate-render.lock';
@@ -38,7 +38,7 @@ const moments = (flag('at') ?? '0,0.5,1').split(',');
 
 if (!existsSync(list)) throw new Error(`No shot list at ${list}`);
 mkdirSync(out, { recursive: true });
-const turns = new Turns({ lock: LOCK, seconds: 140, hardSeconds: 290, rest: 5 });
+const turns = new Turns({ lock: LOCK, ...FILM_TURN });
 const studio = new Studio(flag('url') ?? SHARED, () => turns.breathe());
 const asked = Date.now();
 await turns.take();

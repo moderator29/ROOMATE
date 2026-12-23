@@ -45,6 +45,7 @@ import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesOf } from './sendTextures.ts';
 import { Only, splitView, type Drawable } from './firstView.ts';
 import { keepShaders } from './keepShaders.ts';
+import { smallPicture, type SmallPicture } from './smallPicture.ts';
 import { restOfPlace, type RestOfPlace } from './restOfPlace.ts';
 import { isBuilt } from './isBuilt.ts';
 import { firstUse, whenDrawn, type FirstUse } from './firstUse.ts';
@@ -121,6 +122,7 @@ type Step = 'files' | 'shaders' | 'textures' | 'first use' | 'frames' | 'done';
 /** The batch being drawn: when it began, and what says the card has done it. */
 interface Using {
   readonly batches: FirstUse;
+  readonly picture: SmallPicture;
   drawn: (() => boolean) | null;
   at: number;
 }
@@ -134,7 +136,8 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
-  const throughPost = useGraphicsTier().settings.post && post;
+  const { settings } = useGraphicsTier();
+  const throughPost = settings.post && post;
   const step = useRef<Step>('files');
   const startedAt = useRef(0);
   const playerAt = useRef<number | null>(null);
@@ -173,6 +176,7 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
     letGo.current = release;
     return () => {
       using.current?.batches.end();
+      using.current?.picture.end();
       using.current = null;
       rest.current?.end();
       rest.current = null;
@@ -297,13 +301,13 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
 
   /** One draw with a few new shaders in it, then nothing until the card has done it. */
   function useSome(now: number): void {
-    const batch = (using.current ??= { batches: firstUse(gl, camera), drawn: null, at: 0 });
-    const { batches } = batch;
-    if (batch.at > 0 && batch.drawn === null) {
-      holdDrawing(true);
-      batch.drawn = whenDrawn(gl);
-      return;
-    }
+    const batch = (using.current ??= {
+      batches: firstUse(gl, camera),
+      picture: smallPicture(gl, throughPost ? settings.postSamples : null),
+      drawn: null,
+      at: 0,
+    });
+    const { batches, picture } = batch;
     if (batch.drawn !== null) {
       if (!batch.drawn()) return;
       batches.took(now - batch.at);
@@ -312,9 +316,10 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
       const tooLong = now - startedAt.current > GIVE_UP_MS * 3;
       if (batches.complete() || tooLong) {
         batches.end();
+        picture.end();
+        using.current = null;
         const missed = newInView();
         if (missed.length > 0 && !tooLong) {
-          using.current = null;
           void build(missed);
           return;
         }
@@ -326,11 +331,10 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
         return;
       }
     }
-    batch.drawn = null;
     batch.at = now;
     batches.nextBatch();
-    if (throughPost) holdDrawing(false);
-    else gl.render(scene, camera);
+    picture.draw(scene, camera);
+    batch.drawn = whenDrawn(gl);
   }
 
   function countFrame(): void {

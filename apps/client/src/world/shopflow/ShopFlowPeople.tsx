@@ -33,6 +33,7 @@ import { Crowd } from '../life/Crowd.tsx';
 import { farUrl } from '../life/crowdCasting.ts';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
+import { drawFront } from '../../render/sendUsed.ts';
 
 type Live = { -readonly [K in keyof CrowdPerson]: CrowdPerson[K] };
 
@@ -241,15 +242,8 @@ export function ShopFlowPeople({
         held.setMatrixAt(h++, s.m);
       }
     }
-    if (held !== null) {
-      held.count = h;
-      held.instanceMatrix.needsUpdate = true;
-      if (held.instanceColor !== null) held.instanceColor.needsUpdate = true;
-    }
-    if (cartons !== null) {
-      cartons.count = c;
-      cartons.instanceMatrix.needsUpdate = true;
-    }
+    if (held !== null) drawFront(held, h);
+    if (cartons !== null) drawFront(cartons, c);
   });
 
   return (

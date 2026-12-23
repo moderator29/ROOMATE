@@ -24,6 +24,7 @@ import {
 import { FLOOR_DIRT, FLOOR_PATCHES, type FloorPatchDef } from '@roomate/content';
 import { crumbsOn, dirtOn, sweptCrumbs, type FloorDirt } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
+import { useSteadyHousehold } from '../game/steady.ts';
 
 /** A sweep under way: which patch, and how far through, 0 to 1. */
 export interface SweepNow {
@@ -126,7 +127,7 @@ export function FloorCrumbs({ floor, seed, sweeps }: FloorCrumbsProps): React.JS
 
 /** The flat's own floor: the household's levels, and the player's and the roommates' sweeps. */
 export function FlatFloorCrumbs({ seed }: { readonly seed: number }): React.JSX.Element {
-  const floor = useGameStore((s) => s.household.floorDirt);
+  const floor = useSteadyHousehold().floorDirt;
   return (
     <FloorCrumbs
       floor={floor}

@@ -23,7 +23,7 @@ import {
 } from '@roomate/content';
 import { nightWeekdayOf, programmeFor, type NightEvent } from '@roomate/sim';
 import { tap } from '../../ui/index.ts';
-import { useGameStore } from '../../game/store.ts';
+import { useMinute } from '../../game/steady.ts';
 import { usePlayNet } from '../../net/play/playStore.ts';
 import { programmeSeed } from '../../world/nightlife/tickets/TonightPanel.tsx';
 import { useTickets } from '../../world/nightlife/tickets/ticketStore.ts';
@@ -57,7 +57,7 @@ export function pickNight(
 }
 
 export function Tonight(): React.JSX.Element | null {
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const flatCode = usePlayNet((s) => s.flatCode);
   const tickets = useTickets((s) => s.tickets);
   const answers = useTickets((s) => s.answers);

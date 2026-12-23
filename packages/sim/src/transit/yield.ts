@@ -53,6 +53,18 @@ export function corridorReach(speedMps: number): number {
   return c.minAheadM + speed * c.aheadSeconds + (speed * speed) / (2 * TRAFFIC.brakeMps2);
 }
 
+/** How far along x or z from the vehicle's middle anybody `corridorGap` counts can be. */
+export function corridorSpan(vehicle: CorridorVehicle): number {
+  const c = TRAFFIC.yieldCorridor;
+  return (
+    vehicle.length / 2 +
+    vehicle.width / 2 +
+    c.marginM +
+    2 * c.characterRadiusM +
+    corridorReach(vehicle.speedMps)
+  );
+}
+
 /**
  * Metres from the vehicle's nose (its tail, reversing) to the nearest
  * character in its corridor, with the character's own radius taken off;

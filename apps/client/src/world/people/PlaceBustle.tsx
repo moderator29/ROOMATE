@@ -28,9 +28,6 @@ function Drawn({
   readonly bustle: Bustle;
   readonly regulars: Regulars;
 }): React.JSX.Element {
-  const minuteOfDay = useGameStore((state) => state.clock.minuteOfDay);
-  const hour = useRef(minuteOfDay / 60);
-  hour.current = minuteOfDay / 60;
   const seconds = useRef(0);
   const peopleRef = useRef<readonly CrowdPerson[]>(regulars.people);
   const castRef = useRef(regulars.models);
@@ -43,7 +40,7 @@ function Drawn({
 
   useFrame((_, delta) => {
     seconds.current += Math.min(delta, 0.1);
-    bustle.step(seconds.current, hour.current);
+    bustle.step(seconds.current, useGameStore.getState().clock.minuteOfDay / 60);
     all.current.length = 0;
     all.current.push(...regulars.people, ...bustle.people);
     peopleRef.current = all.current;

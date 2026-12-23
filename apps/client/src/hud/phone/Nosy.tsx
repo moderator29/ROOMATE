@@ -32,6 +32,7 @@ import {
 } from '@roomate/sim';
 import { tap } from '../../ui/index.ts';
 import { useGameStore } from '../../game/store.ts';
+import { useMinute } from '../../game/steady.ts';
 import { useNosy, type NosyTurn } from '../../state/nosy.ts';
 import styles from './nosy.module.css';
 import msg from './messages.module.css';
@@ -52,7 +53,7 @@ function usesTouch(): boolean {
 
 /** What Nosy may read: the clock and the household's money. Nothing else is sent anywhere. */
 function useContext(): CopilotContext {
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const balance = useGameStore((s) => s.household.balance);
   const paidThrough = useGameStore((s) => s.household.rentPaidThroughDay);
   return useMemo(

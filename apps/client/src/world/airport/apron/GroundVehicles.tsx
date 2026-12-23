@@ -10,6 +10,7 @@ import { airfieldPoses } from '../airfieldClock.ts';
 import { structureMaterials } from '../buildings/structureMaterials.ts';
 import { VEHICLE_KINDS, groundVehicles, type VehicleKind } from './groundService.ts';
 import { VEHICLE_PAINT, buildVehicle } from './vehicleGeometry.ts';
+import { drawFront } from '../../../render/sendUsed.ts';
 
 /** The most of each kind the apron can show at once. */
 const CAPACITY: Readonly<Record<VehicleKind, number>> = {
@@ -95,10 +96,7 @@ export function GroundVehicles(): React.JSX.Element {
     }
     for (const { kind, meshes } of fleets) {
       const n = s.counts.get(kind) ?? 0;
-      for (const mesh of meshes) {
-        mesh.count = n;
-        mesh.instanceMatrix.needsUpdate = true;
-      }
+      for (const mesh of meshes) drawFront(mesh, n);
     }
   });
 

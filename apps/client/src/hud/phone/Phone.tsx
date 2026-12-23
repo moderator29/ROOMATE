@@ -31,6 +31,7 @@ import { motionMs } from '../../ui/motion.ts';
 import { useDismissable } from '../../ui/useDismissable.ts';
 import { usePresence } from '../../ui/usePresence.ts';
 import { useGameStore } from '../../game/store.ts';
+import { useMinute } from '../../game/steady.ts';
 import { useRouter, type Route } from '../../state/router.ts';
 import { usePlayNet } from '../../net/play/playStore.ts';
 import { usePhone, unreadCount, type PhoneApp } from '../../state/phone.ts';
@@ -106,7 +107,7 @@ export function Phone({ onWalkTo }: PhoneProps): React.JSX.Element | null {
   const setMuted = usePhoneBook((s) => s.setMuted);
   const contacts = useContacts();
   const go = useRouter((s) => s.go);
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const balance = useGameStore((s) => s.household.balance);
   const thread = useFlatThread();
   const ground = useGround('clock', open);

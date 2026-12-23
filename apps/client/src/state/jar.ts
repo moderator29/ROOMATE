@@ -69,7 +69,7 @@ import {
 import { takePurseNotes, type PurseNote } from './purseNotes.ts';
 import { useProfile } from './profile.ts';
 import { useDayRecap } from './dayRecap.ts';
-import { useGameStore } from '../game/store.ts';
+import { useMinute } from '../game/steady.ts';
 import { reportSaveIssue } from './saveHealth.ts';
 import { tellStory } from '../story/missions/bus.ts';
 import { useNotices } from './notices.ts';
@@ -847,7 +847,7 @@ function snapshot(store: JarStore): PersistedJar {
  */
 export function useJarClock(): WalletClock {
   const history = useDayRecap((s) => s.history);
-  const clock = useGameStore((s) => s.clock);
+  const clock = useMinute();
   const ledger = useJar((s) => s.ledger);
   const lastFinished = history.reduce((top, day) => Math.max(top, day.day), 0);
   const lastWritten = ledger.reduce((top, txn) => Math.max(top, txn.day), 0);

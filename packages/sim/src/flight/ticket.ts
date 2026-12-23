@@ -46,7 +46,7 @@ export function holdBagFor(carrier: CarrierId, cabin: CabinId): number {
 }
 
 export interface TicketLine {
-  readonly id: 'fare' | 'walk-up' | 'hold-bag' | 'seat';
+  readonly id: 'fare' | 'walk-up' | 'hold-bag' | 'seat' | 'change';
   readonly amountMinor: number;
 }
 
@@ -113,6 +113,24 @@ export function deskDepartures(now: number, seed: number): FlightDeparture[] {
 
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
+/** Six characters for a new pass. */
+function printCode(from: RngState): { readonly code: string; readonly rng: RngState } {
+  let rng = from;
+  let code = '';
+  for (let i = 0; i < 6; i += 1) {
+    const roll = nextInt(rng, CODE_LETTERS.length);
+    rng = roll.state;
+    code += CODE_LETTERS[roll.value] ?? 'A';
+  }
+  return { code, rng };
+}
+
+/** Front rows board first, then the back of the cabin forward. */
+function groupFor(cabin: CabinId, seat: string): Ticket['group'] {
+  const row = parseSeat(seat)?.row ?? 1;
+  return cabin !== 'economy' ? 1 : row >= 20 ? 2 : row >= 12 ? 3 : 4;
+}
+
 /**
  * Buy a seat at the desk and check in, in one go, as a walk-up passenger
  * does. Returns the charge with the ticket; nothing has happened until the
@@ -157,13 +175,9 @@ export function buyAtDesk(input: {
   if (free.length === 0) return { ok: false, reason: 'full' };
   if (quote.totalMinor > input.purseMinor) return { ok: false, reason: 'cannot-afford' };
 
-  let rng = input.rng;
-  let code = '';
-  for (let i = 0; i < 6; i += 1) {
-    const roll = nextInt(rng, CODE_LETTERS.length);
-    rng = roll.state;
-    code += CODE_LETTERS[roll.value] ?? 'A';
-  }
+  const printed = printCode(input.rng);
+  const { code } = printed;
+  let { rng } = printed;
   let seat = chosen;
   if (seat === null) {
     const seatRoll = nextInt(rng, free.length);
@@ -171,9 +185,7 @@ export function buyAtDesk(input: {
     /* `free` is not empty (checked above), so the roll always lands on one. */
     seat = free[seatRoll.value] ?? free[0] ?? '1A';
   }
-  const row = parseSeat(seat)?.row ?? 1;
-  /* Front rows board first, then the back of the cabin forward. */
-  const group: Ticket['group'] = cabin !== 'economy' ? 1 : row >= 20 ? 2 : row >= 12 ? 3 : 4;
+  const group = groupFor(cabin, seat);
 
   return {
     ok: true,
@@ -267,4 +279,97 @@ export function boardFlight(
     return { ok: false, reason: 'gate-closed' };
   if (now < groupCalledAt(ticket)) return { ok: false, reason: 'not-called' };
   return { ok: true, ticket: { ...ticket, boarded: true } };
+}
+
+/** Whether this ticket's gate shut without its holder: the flight is missed, gone or not. */
+export function missedFlight(ticket: Ticket | null, now: number): ticket is Ticket {
+  return (
+    ticket !== null && !ticket.boarded && ticket.departsAt - now <= FLIGHTS.gateClosesSimMinutes
+  );
+}
+
+/**
+ * The flight a missed ticket moves to: the next one to the same place, today
+ * or tomorrow, whose check-in has not closed and which has a seat in the same
+ * cabin. Null when there is none yet.
+ */
+export function nextFlightFor(ticket: Ticket, now: number, seed: number): FlightDeparture | null {
+  return (
+    deskDepartures(now, seed).find(
+      (departure) =>
+        departure.toName === ticket.toName &&
+        departure.flightId !== ticket.flightId &&
+        departure.departsAt - now > FLIGHTS.checkInClosesSimMinutes &&
+        fareFor(departure, ticket.cabin, now) !== null &&
+        freeSeats(departure.flightId, seed, ticket.cabin).length > 0,
+    ) ?? null
+  );
+}
+
+export type MoveRefusal = 'no-ticket' | 'not-missed' | 'no-next' | 'cannot-afford';
+
+/**
+ * Move a missed ticket to the next flight for the change fee.
+ *
+ * The answer is a new ticket in the old one's place, with a new code: the old
+ * one can then neither board nor be moved. What was paid stays paid, the fee
+ * is a line of its own, and a bag already on the belt goes with him. He keeps
+ * his seat if nobody has it on the new flight. As with buying, nothing has
+ * happened until the caller's wallet takes the charge.
+ */
+export function moveTicket(input: {
+  readonly ticket: Ticket | null;
+  readonly now: number;
+  readonly purseMinor: number;
+  readonly rng: RngState;
+  readonly seed: number;
+}):
+  | {
+      readonly ok: true;
+      readonly ticket: Ticket;
+      readonly chargeMinor: number;
+      readonly rng: RngState;
+    }
+  | { readonly ok: false; readonly reason: MoveRefusal } {
+  const { ticket, now, seed } = input;
+  if (ticket === null) return { ok: false, reason: 'no-ticket' };
+  if (!missedFlight(ticket, now)) return { ok: false, reason: 'not-missed' };
+  const next = nextFlightFor(ticket, now, seed);
+  if (next === null) return { ok: false, reason: 'no-next' };
+  const fee = FLIGHTS.changeFeeMinor;
+  if (fee > input.purseMinor) return { ok: false, reason: 'cannot-afford' };
+
+  const printed = printCode(input.rng);
+  let { rng } = printed;
+  const free = freeSeats(next.flightId, seed, ticket.cabin);
+  let { seat } = ticket;
+  if (!free.includes(seat)) {
+    const roll = nextInt(rng, free.length);
+    rng = roll.state;
+    seat = free[roll.value] ?? free[0] ?? seat;
+  }
+  /* One line for the fee however often he is late, so the pass never runs out of room. */
+  const feesBefore = ticket.lines.find((line) => line.id === 'change')?.amountMinor ?? 0;
+  return {
+    ok: true,
+    chargeMinor: fee,
+    rng,
+    ticket: {
+      ...ticket,
+      code: printed.code,
+      flightId: next.flightId,
+      label: next.label,
+      seat,
+      gate: next.gate,
+      group: groupFor(ticket.cabin, seat),
+      departsAt: next.departsAt,
+      lines: [
+        ...ticket.lines.filter((line) => line.id !== 'change'),
+        { id: 'change', amountMinor: feesBefore + fee },
+      ],
+      paidMinor: ticket.paidMinor + fee,
+      cleared: false,
+      boarded: false,
+    },
+  };
 }

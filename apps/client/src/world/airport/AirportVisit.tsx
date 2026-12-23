@@ -12,7 +12,7 @@
 import { useEffect, useState } from 'react';
 import { PlaneTakeoff, ScanLine, Ticket as TicketIcon } from '../../ui/icons/index.ts';
 import { AIRPORT_FLIGHT_COPY, AIRPORT_GATES, clockLabel } from '@roomate/content';
-import { groupCalledAt, simMinute, type SimClock, type Ticket } from '@roomate/sim';
+import { groupCalledAt, missedFlight, simMinute, type SimClock, type Ticket } from '@roomate/sim';
 import { Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useFlight } from '../../state/flight.ts';
@@ -59,6 +59,9 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
 
   const live = ticket !== null && !ticket.boarded && ticket.departsAt > now ? ticket : null;
 
+  /* Missed is missed until the desk moves it or he buys another. */
+  const missed = missedFlight(ticket, now) ? ticket : null;
+
   const step = (
     answer: { readonly ok: boolean; readonly line: string },
     sound: Parameters<typeof playSound>[0],
@@ -70,7 +73,7 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
   return (
     <>
       {/* The open desk shows the whole pass, so the chip steps aside for it. */}
-      {ticket !== null && !open && (live !== null || ticket.boarded) ? (
+      {ticket !== null && !open && (live !== null || missed !== null || ticket.boarded) ? (
         <PassChip ticket={ticket} now={now} />
       ) : null}
 
@@ -125,10 +128,16 @@ export function AirportVisit({ at, clock, coinsMinor }: AirportVisitProps): Reac
         <BookingBody
           now={now}
           ticket={live}
+          missed={missed}
           coinsMinor={coinsMinor}
           onBuy={(departure, cabin, holdBag, seat) => {
             const answer = useFlight.getState().buy(departure, cabin, holdBag, seat, now, clock);
             /* A refusal stays on the sheet with its retry; only a sale is announced. */
+            if (answer.ok) step(answer, 'till');
+            return answer;
+          }}
+          onMove={() => {
+            const answer = useFlight.getState().move(now, clock);
             if (answer.ok) step(answer, 'till');
             return answer;
           }}

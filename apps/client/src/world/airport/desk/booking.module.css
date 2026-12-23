@@ -177,3 +177,11 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--s-2);
 }
+
+/* The flight he missed: a card of its own over whatever else the desk sells. */
+.missed {
+  composes: card from '../../../ui/surface.module.css';
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+}

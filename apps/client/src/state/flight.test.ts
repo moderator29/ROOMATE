@@ -93,3 +93,54 @@ describe('a ticket with a bag and a chosen seat', () => {
     expect(parseFlight(JSON.parse(JSON.stringify({ ticket, rng }))).ticket).toEqual(ticket);
   });
 });
+
+describe('moving a missed flight at the desk', () => {
+  const clockOf = (minute: number): typeof AT => ({
+    day: Math.floor(minute / 1440) + 1,
+    minuteOfDay: minute % 1440,
+  });
+
+  function missed(): number {
+    useProfile.setState({ coinsMinor: OWN });
+    useFlight.getState().reset();
+    const departure = openDeparture();
+    expect(useFlight.getState().buy(departure, 'economy', false, null, NOON, AT).ok).toBe(true);
+    return departure.departsAt - FLIGHTS.gateClosesSimMinutes;
+  }
+
+  it('takes the fee once, with a line on the Trail, and a second press takes nothing', () => {
+    const now = missed();
+    const before = useProfile.getState().coinsMinor;
+    const old = useFlight.getState().ticket;
+    expect(useFlight.getState().move(now, clockOf(now)).ok).toBe(true);
+    expect(useProfile.getState().coinsMinor).toBe(before - FLIGHTS.changeFeeMinor);
+    expect(useJar.getState().ledger.at(-1)?.amountMinor).toBe(FLIGHTS.changeFeeMinor);
+    expect(useFlight.getState().ticket?.code).not.toBe(old?.code);
+
+    expect(useFlight.getState().move(now, clockOf(now)).ok).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBe(before - FLIGHTS.changeFeeMinor);
+  });
+
+  it('comes back from a reload as the moved ticket, so nothing is lost or paid twice', () => {
+    const now = missed();
+    useFlight.getState().move(now, clockOf(now));
+    const { ticket, rng } = useFlight.getState();
+    const back = parseFlight(JSON.parse(JSON.stringify({ ticket, rng })));
+    expect(back.ticket).toEqual(ticket);
+    useFlight.setState({ ticket: back.ticket, rng: back.rng });
+    const coinsNow = useProfile.getState().coinsMinor;
+    expect(useFlight.getState().move(now, clockOf(now)).ok).toBe(false);
+    expect(useProfile.getState().coinsMinor).toBe(coinsNow);
+  });
+
+  it('keeps the ticket and the coins when he has too few', () => {
+    const now = missed();
+    const old = useFlight.getState().ticket;
+    useProfile.setState({ coinsMinor: FLIGHTS.changeFeeMinor - 1 });
+    const said = useFlight.getState().move(now, clockOf(now));
+    expect(said.ok).toBe(false);
+    expect(said.line).toContain('Not enough');
+    expect(useFlight.getState().ticket).toEqual(old);
+    expect(useProfile.getState().coinsMinor).toBe(FLIGHTS.changeFeeMinor - 1);
+  });
+});

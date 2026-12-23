@@ -17,6 +17,7 @@ import {
   buyAtDesk,
   createRng,
   dropBag,
+  moveTicket,
   passSecurity,
   type FlightDeparture,
   type RngState,
@@ -42,7 +43,7 @@ const ticketSchema = z.object({
   lines: z
     .array(
       z.object({
-        id: z.enum(['fare', 'walk-up', 'hold-bag', 'seat']),
+        id: z.enum(['fare', 'walk-up', 'hold-bag', 'seat', 'change']),
         amountMinor: z.number().int().min(0),
       }),
     )
@@ -103,6 +104,8 @@ export interface FlightStore {
     nowMinute: number,
     at: WalletClock,
   ) => FlightAnswer;
+  /** Move a missed ticket to the next flight there, for the change fee, through the wallet. */
+  readonly move: (nowMinute: number, at: WalletClock) => FlightAnswer;
   /** Put the hold bag on the belt. */
   readonly dropBag: (nowMinute: number) => FlightAnswer;
   /** Scan the pass at the security gates. */
@@ -142,6 +145,22 @@ export const useFlight = create<FlightStore>((set, get) => {
       if (!spent.ok) return { ok: false, line: spent.reason };
       keep({ ticket: done.ticket, rng: done.rng });
       return { ok: true, line: COPY.sold };
+    },
+
+    move: (nowMinute, at) => {
+      const done = moveTicket({
+        ticket: get().ticket,
+        now: nowMinute,
+        purseMinor: useProfile.getState().coinsMinor,
+        rng: get().rng,
+        seed: FLIGHTS.scheduleSeed,
+      });
+      if (!done.ok) return { ok: false, line: COPY.moveRefusal[done.reason] };
+      /* The new ticket takes the old one's place only once the Jar has taken the fee. */
+      const spent = spendThroughJar(done.chargeMinor, `${COPY.change} ${done.ticket.label}`, at);
+      if (!spent.ok) return { ok: false, line: spent.reason };
+      keep({ ticket: done.ticket, rng: done.rng });
+      return { ok: true, line: COPY.moved };
     },
 
     dropBag: (nowMinute) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockLabel } from '@roomate/content';
+import { AIRPORT_FLIGHT_COPY, FLIGHTS, clockLabel } from '@roomate/content';
 import { groupCalledAt, type Ticket } from '@roomate/sim';
 import { passLine } from './passLine.ts';
 
@@ -17,5 +17,11 @@ describe('the pass along the top', () => {
     expect(called).not.toBe(clockLabel(groupCalledAt({ ...ticket, group: 1 })));
     expect(passLine(ticket, 800)).toContain(called);
     expect(passLine({ ...ticket, cleared: true }, 800)).toContain(called);
+  });
+
+  it('says the gate has shut, and what to do, once he has missed it', () => {
+    const shuts = ticket.departsAt - FLIGHTS.gateClosesSimMinutes;
+    expect(passLine({ ...ticket, cleared: true }, shuts - 1)).toContain('called');
+    expect(passLine({ ...ticket, cleared: true }, shuts)).toBe(AIRPORT_FLIGHT_COPY.missed.chip);
   });
 });

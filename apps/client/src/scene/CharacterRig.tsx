@@ -8,10 +8,10 @@
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
-import { use, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useAnimations, useGLTF } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import {
   Box3,
   BufferAttribute,
@@ -130,6 +130,7 @@ import { applyLife, createLifeState, eyesFor, lookToward, resolveLifeRig } from 
 import { applyFade, occlusionFade, ownMaterials, playCameraLive, solidity } from './nearFade.ts';
 import { playerBody } from './cameraView.ts';
 import { cutaway } from './props/materials.ts';
+import { useClipActions } from './clipActions.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
 import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
@@ -232,7 +233,10 @@ function GlbRig({
   sit = null,
   aside,
   load,
+  drawn,
 }: {
+  /** Where he leaves how he is drawn for a frame: null while there is no body. */
+  readonly drawn: { current: ((delta: number) => void) | null };
   /** Where his paws go round what he carries in both arms (`CarriedThing.tsx`), in his own space. */
   readonly load?: Load | undefined;
   /** The player's own raccoon: never faded, whatever stands where. */
@@ -278,8 +282,9 @@ function GlbRig({
   useEffect(() => {
     if (player) workOutAhead(clips);
   }, [player, clips]);
-  const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
+  /** The action that is really playing it: the mixer throws them all away when his clips are made anew. */
+  const playedBy = useRef<AnimationAction | null>(null);
   /** The clip he stands at rest in, his own (`clips/standing.ts`). */
   const atEase = standClipFor(characterId);
   /** What is playing and how far in, for the tool in his paws (`HeldTool.tsx`). */
@@ -326,6 +331,7 @@ function GlbRig({
     jointPaws(own);
     return own;
   }, [gltf.scene]);
+  const { mixer, actions } = useClipActions(clips, scene);
   const pose = useMemo(() => resolvePose(scene, characterId), [scene, characterId]);
   const gestures = useMemo(() => resolveGestures(scene), [scene]);
   /*
@@ -424,11 +430,6 @@ function GlbRig({
     seconds: number;
   } | null>(null);
 
-  useEffect(() => {
-    const idle = actions['idle'];
-    if (idle) idle.reset().play();
-  }, [actions]);
-
   /*
    * The same per-pixel sort the character test uses, so the chain reads as
    * metal and the lenses as glass in the flat too, lit by the room he is
@@ -507,9 +508,11 @@ function GlbRig({
     applyGesture(gestures, playing.kind, gestureEnvelope(t) * still);
   }
 
-  useFrame((_, delta) => {
+  /* Drawn by the rig that holds him, ahead of the seat or the bed it then puts him on. */
+  const draw = (delta: number): void => {
     const group = wrapper.current;
     if (!group) return;
+    mixer.update(delta);
     applyYoung(youngRig, young ? 1 : 0);
 
     /*
@@ -909,8 +912,16 @@ function GlbRig({
             ? atEase
             : stride;
     clipSeconds.current += delta;
-    if (want !== current.current) {
-      const from: AnimationAction | null = actions[current.current] ?? null;
+    const now: AnimationAction | null = actions[current.current] ?? null;
+    if (want !== current.current || now !== playedBy.current) {
+      /*
+       * This is the one place a clip is started. The idle used to be started by
+       * an effect of its own, which on a slow page came seconds after he had
+       * begun on something else: it played on over it at full weight, and
+       * somebody asleep on a sofa stood at rest flat on his back, his head
+       * rolling round with the idle.
+       */
+      const from = now === playedBy.current ? now : null;
       const to: AnimationAction | null = actions[want] ?? null;
       if (to) {
         /*
@@ -932,8 +943,10 @@ function GlbRig({
           to.time = ownShare(characterId) * to.getClip().duration;
         }
         if (from) to.crossFadeFrom(from, MOVEMENT.blendMs / 1000, false);
+        /* From nothing at all he is in it now, not a frame later. */ else mixer.update(0);
       }
       current.current = want;
+      playedBy.current = to;
       held.current = 0;
       clipSeconds.current = 0;
     }
@@ -1045,7 +1058,16 @@ function GlbRig({
         worldY(spine.hips),
       );
     }
+  };
+  useLayoutEffect(() => {
+    drawn.current = draw;
   });
+  useLayoutEffect(
+    () => () => {
+      drawn.current = null;
+    },
+    [drawn],
+  );
 
   return (
     <group ref={lean}>
@@ -1603,6 +1625,8 @@ export function CharacterRig({
   const playerShown = usePlayerShown(player);
   const group = useRef<Group>(null);
   const buildGroup = useRef<Group>(null);
+  /** How the body under this rig is drawn for a frame, once there is one. */
+  const drawn = useRef<((delta: number) => void) | null>(null);
   const load: Load = useRef(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
   const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0, tail: 0 });
@@ -1924,6 +1948,7 @@ export function CharacterRig({
   useFrame((_, delta) => {
     const g = group.current;
     if (!g) return;
+    drawn.current?.(delta);
     const here = motion.current;
     const wanted = here.rest ?? null;
     const standY = stepStand(stand.current, here, ground, delta);
@@ -2487,6 +2512,7 @@ export function CharacterRig({
             sit={sit}
             aside={spot.aside}
             load={load}
+            drawn={drawn}
           />
           {/*
             What is in his paws waits for the paws: inside the boundary, so a

@@ -205,6 +205,8 @@ test('Move: it comes along with the thumb and answers a turn back at once', asyn
     await hand.up();
   });
 
+  /* A roommate may have asked something while no thumb was down. */
+  await answerAnyBeat(page);
   await test.step('a button works while the other thumb walks', async () => {
     await hand.down(from);
     await hand.to({ x: from.x, y: from.y - 30 });

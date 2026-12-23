@@ -496,11 +496,12 @@ const LOBBY_PIECES: readonly Piece[] = [
     interactAt: { x: 16.3, z: 1.4, facing: 180 },
   },
   {
+    /* In the far corner: beside the way in, its leaves filled the picture as he turned for the lift. */
     id: 'overnight-lift-tree',
     kind: 'potted-tree',
     room: 'lobby-lifts',
-    x: 12.6,
-    z: 4.6,
+    x: 17.4,
+    z: 4.3,
     size: [0.8, 0.8, 1.8],
     solid: true,
   },

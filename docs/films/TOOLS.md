@@ -50,6 +50,7 @@ Keep faces and anything that must be read between 16% and 72% of the height: a p
 - A shot changed since its take is named in the log and left alone; `--again` films it again.
 - A take with a blank frame, a flash of one frame, a picture that stands still, or a missing frame is thrown away and filmed again, three times at most. A shot that stands still on purpose says `held: true`.
 - `LOOK: the light jumps at 2.79 s` in the log: the whole picture went lighter or darker in one frame while nothing else changed. The take is kept, because a lamp may have been switched on there. Look at that frame; if nobody touched a lamp, it is a fault of the page and no final is drawn.
+- Beside every take, draft or final: `<shot>-look-N.jpg`, every sixth frame at 640 across with its frame number and second. A draft is judged from these, never from a few stills. For an older take: `npx tsx tools/film/sheet.ts <take.mp4> --take`.
 - A take cut short goes on at its first missing frame. The frame before is drawn again and compared (50 dB); if it differs, the take starts over.
 - The finished film has exactly the frames it was planned with, -14 LUFS within half a unit and no peak over -1 dBTP, both measured on the finished file.
 - `join.ts` writes three contact sheets: a still a second, both sides of every cut, and the middle of every caption.

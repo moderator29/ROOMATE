@@ -16,6 +16,9 @@
  * never filmed on a build with uncommitted game code. `--draft` is for
  * judging: any build, and its takes live in a folder of their own.
  *
+ * Beside each take go its sheets, every sixth frame at 640 across
+ * (`<shot>-look-N.jpg`): a take is judged from those, never from a few stills.
+ *
  * Takes its own turns on the machine's render lock: no `flock` round it.
  */
 
@@ -33,6 +36,7 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
+import { takeSheets } from './sheet.ts';
 import { FPS, shotsFrom, type FilmShot } from './shot.ts';
 import { readSlip, slipOf, writeSlip } from './slip.ts';
 import { plain, Studio, type PlainShot, type Size } from './studio.ts';
@@ -168,6 +172,7 @@ async function film(
     throw new Error(`the take is no good: ${wrong.join('; ')}`);
   }
   writeSlip(out, slip);
+  for (const sheet of takeSheets(out, total)) console.log(`  ${sheet}`);
   rmSync(frames, { recursive: true });
 }
 

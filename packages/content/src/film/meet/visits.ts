@@ -229,6 +229,9 @@ const MINE = L + 0.2;
 const RISK = MINE + 1.9;
 /** What the Freeloader tells: us, not him. */
 const TO_US: PlanPoint = [4.2, 3.6];
+/** At each other, less the third of a turn that gives us both faces. */
+const CHEATS_RIGHT: PlanPoint = [4.0, 2.5];
+const CHEATS_LEFT: PlanPoint = [2.95, 2.5];
 /** 13. His protein bar has been handled. */
 export const PROTEIN_BAR = shot(
   'protein',
@@ -251,9 +254,9 @@ export const PROTEIN_BAR = shot(
               from: 0,
               to: MINE + 1.8,
               at: [3.0, 1.6],
-              look: 'freeloader',
-              clip: 'double-take',
-              expression: 'gasp',
+              look: CHEATS_RIGHT,
+              clip: 'talk',
+              expression: 'suspicious',
             },
             { from: MINE + 1.8, to: 20, at: [3.0, 1.6], look: 'freeloader', expression: 'sad' },
           ],
@@ -265,7 +268,7 @@ export const PROTEIN_BAR = shot(
               from: 0,
               to: RISK - 0.3,
               at: [3.95, 1.65],
-              look: 'gymbro',
+              look: CHEATS_LEFT,
               chews: true,
               crumbs: 1,
               expression: 'happy',
@@ -322,7 +325,7 @@ const LOOKS_UP = L + 2.1;
 const HIS_BOWLS: readonly SceneProp[] = [0, 1, 2, 3].map((n) => ({
   id: `his-bowl-${String(n)}`,
   kind: 'empty-bowl',
-  at: [4.38, 0.75 + n * 0.034, 7.08],
+  at: [4.52, 0.75 + n * 0.034, 7.0],
   turn: n * 47,
 }));
 
@@ -333,16 +336,22 @@ export const TABLE_FOR_SIX = shot('six', {
   scene: {
     seconds: L + 3.6,
     hour: 22,
+    /* Our side of the table left open: a chair and a pot of leaves stood in front of him. */
+    struck: ['chair-n1', 'chair-n2', 'vase-table'],
     props: HIS_BOWLS,
     cast: [
-      stays('banker', [4.15, 6.05], { rest: 'chair-n1', look: [4.35, 7.1], expression: 'gasp' }),
+      stays('banker', [3.35, 6.7], { look: [4.4, 6.6], clip: 'listen', expression: 'suspicious' }),
       /* The host is on her feet, at the head of her own table. */
-      stays('shopkeeper', [6.4, 6.7], {
-        look: 'freeloader',
+      stays('shopkeeper', [6.2, 7.0], {
+        look: [4.6, 6.4],
         clip: 'hands-hips',
         expression: 'laughing',
       }),
-      stays('caretaker', [5.55, 6.05], { rest: 'chair-n3', look: 'cook', expression: 'happy' }),
+      stays('caretaker', [5.55, 6.05], {
+        rest: 'chair-n3',
+        look: 'freeloader',
+        expression: 'happy',
+      }),
       {
         id: 'freeloader',
         blocking: [
@@ -351,7 +360,7 @@ export const TABLE_FOR_SIX = shot('six', {
             to: LOOKS_UP,
             at: [4.15, 7.55],
             rest: 'chair-s1',
-            look: [4.15, 6.7],
+            look: [4.3, 6.7],
             crumbs: 1,
             chews: true,
             expression: 'happy',
@@ -361,23 +370,24 @@ export const TABLE_FOR_SIX = shot('six', {
             to: 20,
             at: [4.15, 7.55],
             rest: 'chair-s1',
-            look: [2.8, 5.8],
+            look: [4.3, 4.6],
             crumbs: 1,
             chews: true,
             expression: 'cheeky',
           },
         ],
       },
-      stays('cook', [4.85, 7.55], { rest: 'chair-s2', look: 'shopkeeper', expression: 'laughing' }),
+      stays('cook', [4.85, 7.55], { rest: 'chair-s2', look: [4.4, 6], expression: 'giggle' }),
       stays('student', [5.55, 7.55], {
         rest: 'chair-s3',
-        look: 'caretaker',
+        look: [4.7, 6],
         expression: 'laughing',
       }),
     ],
     camera: [
-      { t: 0, target: [4.95, 0.7, 6.8], azimuth: -97, pitch: 19, distance: 3.1, fov: 40 },
-      { t: L + 3.6, target: [4.75, 0.76, 6.95], azimuth: -101, pitch: 16, distance: 2.45, fov: 40 },
+      /* From the empty side, so that every face is ours. */
+      { t: 0, target: [4.65, 0.8, 7.0], azimuth: -173, pitch: 13, distance: 2.8, fov: 42 },
+      { t: L + 3.6, target: [4.4, 0.86, 7.2], azimuth: -176, pitch: 11, distance: 2.35, fov: 42 },
     ],
   },
 });

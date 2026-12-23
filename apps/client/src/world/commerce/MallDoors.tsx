@@ -6,6 +6,7 @@
  */
 
 import { useMemo } from 'react';
+import { AdditiveBlending } from 'three';
 import { GLASSWHARF_DOORS } from '@roomate/content';
 import { Indoors } from './Indoors.tsx';
 import { Pane } from './Pane.tsx';
@@ -234,9 +235,33 @@ export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Ele
         <meshStandardMaterial color={METAL} metalness={0.4} roughness={0.4} />
       </mesh>
       <mesh position={[0, 4.1, 6.36]}>
-        <boxGeometry args={[3.72, 1.0, 0.1]} />
+        <boxGeometry args={[3.86, 1.14, 0.1]} />
         <meshStandardMaterial color={METAL} metalness={0.4} roughness={0.4} />
       </mesh>
+      {/* The frame of light round it, and what it throws on the words after dark. */}
+      {[-0.51, 0.51].map((y) => (
+        <mesh key={y} position={[0, 4.1 + y, 6.43]} userData-roomateNoSnow>
+          <boxGeometry args={[3.8, 0.055, 0.06]} />
+          <meshBasicMaterial color={night ? '#ffd58f' : '#e9d3a8'} toneMapped={false} />
+        </mesh>
+      ))}
+      {[-1.875, 1.875].map((at) => (
+        <mesh key={at} position={[at, 4.1, 6.43]} userData-roomateNoSnow>
+          <boxGeometry args={[0.055, 1.07, 0.06]} />
+          <meshBasicMaterial color={night ? '#ffd58f' : '#e9d3a8'} toneMapped={false} />
+        </mesh>
+      ))}
+      {night ? (
+        <mesh position={[0, 4.1, 6.475]} renderOrder={3}>
+          <planeGeometry args={[3.6, 0.92]} />
+          <meshBasicMaterial
+            color="#6b4d22"
+            blending={AdditiveBlending}
+            transparent
+            depthWrite={false}
+          />
+        </mesh>
+      ) : null}
     </group>
   );
 }

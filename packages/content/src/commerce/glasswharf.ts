@@ -31,7 +31,7 @@ import type { CharacterId } from '../characters.js';
 import type { RoundsDef } from '../city/hospital.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
 import { frontPoint, type UnitSlot } from './slots.js';
-import { PLAZA_GROUND, PLAZA_KIOSK } from './glasswharfGround.js';
+import { PLAZA_GROUND, PLAZA_KIOSK, PLAZA_LAMPS } from './glasswharfGround.js';
 import { cutToSize } from '../furniture/cutToSize.js';
 
 const WIDTH = 48;
@@ -230,13 +230,13 @@ const FITTINGS: readonly InteriorObjectDef[] = [
   },
   ...PLANTERS.flatMap(([x, z], i) => planter(x, z, i + 1)),
   ...PLAZA_GROUND,
-  /* Lamp columns on the walking line. */
-  ...[6, 18, 30, 42].map((x, i): InteriorObjectDef => ({
+  /* Lamp columns along the kerb. */
+  ...PLAZA_LAMPS.map(({ x, z }, i): InteriorObjectDef => ({
     id: `gw-lamp-${i + 1}`,
     kind: 'park-lamp',
     room: ROOM,
     x,
-    z: 29.6,
+    z,
     width: 0.4,
     depth: 0.4,
     height: 4.2,
@@ -257,12 +257,12 @@ const FITTINGS: readonly InteriorObjectDef[] = [
     solid: true,
   })),
   /* Three-way bins and a bike rack by the kerb. */
-  ...[16, 32].map((x, i): InteriorObjectDef => ({
+  ...[14.6, 33.4].map((x, i): InteriorObjectDef => ({
     id: `gw-bin-${i + 1}`,
     kind: 'park-bin',
     room: ROOM,
     x,
-    z: 29.8,
+    z: 31,
     width: 0.5,
     depth: 0.5,
     height: 1.0,
@@ -378,14 +378,17 @@ const BENCH_IDS = [
   ...PLANTERS.map((_, i) => `gw-bench-${i + 1}`),
 ];
 
-export const GLASSWHARF_VISITORS: readonly VisitorDef[] = (
-  ['billpayer', 'shopkeeper', 'caretaker'] as const
-).map((model, i) => ({
-  id: `gw-sitter-${i + 1}`,
-  model,
-  seats: [...BENCH_IDS.slice(i % BENCH_IDS.length), ...BENCH_IDS.slice(0, i % BENCH_IDS.length)],
-  busy: i % 2 === 1,
-}));
+export const GLASSWHARF_VISITORS: readonly VisitorDef[] = [
+  /* Two at the table by the snow raccoon, who have been talking since it was a snowball. */
+  { id: 'gw-talker-1', model: 'nurse', seats: ['gw-set-3-west'], busy: true },
+  { id: 'gw-talker-2', model: 'landlord', seats: ['gw-set-3-east'], busy: true },
+  ...(['billpayer', 'shopkeeper', 'caretaker'] as const).map((model, i) => ({
+    id: `gw-sitter-${i + 1}`,
+    model,
+    seats: [...BENCH_IDS.slice(i % BENCH_IDS.length), ...BENCH_IDS.slice(0, i % BENCH_IDS.length)],
+    busy: i % 2 === 1,
+  })),
+];
 
 /** People crossing: one from the kerb to the doors and back, one along the fronts. */
 export const GLASSWHARF_WALKERS: readonly RoundsDef[] = [

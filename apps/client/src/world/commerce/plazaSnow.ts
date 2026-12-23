@@ -14,6 +14,7 @@ import {
   GLASSWHARF_PLAZA,
   KERB_SNOW,
   PLAZA_FLOOR,
+  PLAZA_KIOSK,
   PLAZA_SNOW,
   PLAZA_WATER,
   WATER_GRID,
@@ -194,9 +195,22 @@ export function plazaSnow(): BufferGeometry {
   PLAZA_FLOOR.ways.forEach((way, i) => {
     berms(skin, way, i * 7 + 1);
   });
-  GLASSWHARF_PLAZA.objects.forEach(({ kind, x, z, width, depth }, i) => {
-    if (HOLDS_SNOW.has(kind)) round(skin, x, z, width, depth, i);
+  GLASSWHARF_PLAZA.objects.forEach(({ id, kind, x, z, width, depth }, i) => {
+    if (HOLDS_SNOW.has(kind) || id === 'gw-snow-raccoon') round(skin, x, z, width, depth, i);
   });
+  /* Round the back and the sides of the kiosk; the counter's side is kept clear. */
+  const K = PLAZA_KIOSK;
+  const [kw, kd] = [K.depth / 2 + 0.03, K.width / 2 + 0.03];
+  drift(
+    skin,
+    [
+      [K.x + kw, K.z + kd],
+      [K.x - kw, K.z + kd],
+      [K.x - kw, K.z - kd],
+      [K.x + kw, K.z - kd],
+    ],
+    31,
+  );
   const { x, z } = WATER_GRID;
   const w = PLAZA_WATER.halfX + PLAZA_WATER.edge + 0.3;
   const d = PLAZA_WATER.halfZ + PLAZA_WATER.edge + 0.3;

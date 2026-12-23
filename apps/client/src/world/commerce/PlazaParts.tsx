@@ -11,6 +11,7 @@ import { Object3D, RingGeometry, type InstancedMesh } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FORKYARD_TENANTS, WATER_GRID, brandById, type Brand } from '@roomate/content';
 import { directoryTexture } from './brandTextures.ts';
+import { MAP_TALL, plazaMapTexture } from './plazaMap.ts';
 import { waterStone, wetSlabs } from './waterGround.ts';
 import { WATER_JETS, dropAt, jetTop, type JetCell } from './waterJets.ts';
 
@@ -74,22 +75,59 @@ export interface TotemProps {
   readonly night: boolean;
 }
 
+/** How deep the blade is: enough for a map on its side. */
+const DEEP = 0.78;
+
 export function ForkyardTotem({ x, z, height, width, night }: TotemProps): React.JSX.Element {
   const brands = useMemo(
     () => FORKYARD_TENANTS.map((id) => brandById(id)).filter((b): b is Brand => b !== undefined),
     [],
   );
   const face = useMemo(() => directoryTexture('Forkyard', brands, '#2c3a33'), [brands]);
+  const plan = useMemo(plazaMapTexture, []);
   /* The face keeps the directory's own 1:4, centred on the blade. */
   const faceW = width - 0.2;
   const faceH = Math.min(height - 0.4, faceW * 4);
   return (
     <group position={[x, 0, z]}>
+      {/* The body, a foot under it and a cap over it, and a line of light up each edge. */}
       <mesh position={[0, height / 2, 0]}>
-        <boxGeometry args={[width, height, 0.45]} />
-        <meshStandardMaterial color="#3a3a3c" roughness={0.6} />
+        <boxGeometry args={[width, height, DEEP]} />
+        <meshStandardMaterial color="#3d5147" roughness={0.6} />
       </mesh>
-      <mesh position={[0, height - 0.2 - faceH / 2, 0.23]}>
+      {[0.09, height + 0.05].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <boxGeometry args={[width + 0.12, y < 1 ? 0.18 : 0.1, DEEP + 0.12]} />
+          <meshStandardMaterial color="#26332d" roughness={0.6} />
+        </mesh>
+      ))}
+      {[-1, 1].flatMap((sx) =>
+        [-1, 1].map((sz) => (
+          <mesh
+            key={`${String(sx)}${String(sz)}`}
+            position={[(sx * width) / 2, height / 2 + 0.06, (sz * DEEP) / 2]}
+          >
+            <boxGeometry args={[0.05, height - 0.3, 0.05]} />
+            <meshBasicMaterial color={night ? '#ffd9a0' : '#f2dcb4'} toneMapped={false} />
+          </mesh>
+        )),
+      )}
+      {/* Where he is, on both sides: the plaza as it lies. */}
+      {[-1, 1].map((side) => (
+        <mesh
+          key={side}
+          position={[side * (width / 2 + 0.006), 1.75, 0]}
+          rotation={[0, (side * Math.PI) / 2, 0]}
+        >
+          <planeGeometry args={[DEEP - 0.12, (DEEP - 0.12) * MAP_TALL]} />
+          {night ? (
+            <meshBasicMaterial map={plan} toneMapped={false} />
+          ) : (
+            <meshStandardMaterial map={plan} roughness={0.5} />
+          )}
+        </mesh>
+      ))}
+      <mesh position={[0, height - 0.2 - faceH / 2, DEEP / 2 + 0.006]}>
         <planeGeometry args={[faceW, faceH]} />
         {night ? (
           <meshBasicMaterial map={face} toneMapped={false} />

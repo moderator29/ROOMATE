@@ -9,6 +9,8 @@
  */
 
 import type { InteriorObjectDef, RestAnchor } from '../apartment/types.js';
+import { SEASON } from '../season.js';
+import type { FestoonRun } from '../city/frontage.js';
 
 const ROOM = 'glasswharf-plaza';
 
@@ -98,6 +100,8 @@ const KIOSK: readonly InteriorObjectDef[] = [
 const SETS: readonly (readonly [number, number])[] = [
   [20.7, 23.7],
   [18.7, 27.3],
+  /* Out by the snow raccoon, for two who are still talking. */
+  [32.2, 27.2],
 ];
 
 /** A chair from the middle of its table, metres. */
@@ -213,7 +217,47 @@ const CORNER: readonly InteriorObjectDef[] = [
   },
 ];
 
+/**
+ * What people come to see while there is winter: a raccoon somebody built of
+ * the plaza's snow, taller than any of them, with sunglasses, a cup from the
+ * kiosk and a sign. Gone with the thaw.
+ */
+export const SNOW_RACCOON = { x: 29.8, z: 25, facing: 222, height: 1.75 } as const;
+
+/** The sign stuck in the snow before him, in his own hand. */
+export const SNOW_RACCOON_SIGN = {
+  id: 'snow-raccoon',
+  title: 'Saving for a fridge',
+  line: 'Small change is fine. So is ice.',
+  x: SNOW_RACCOON.x - 0.669 * 0.78,
+  z: SNOW_RACCOON.z - 0.743 * 0.78,
+  y: 0.44,
+  width: 1.15,
+  facing: SNOW_RACCOON.facing,
+  onWall: true,
+  ground: '#b98d5e',
+  ink: '#2b2118',
+} as const;
+
+const WINTER_GUEST: readonly InteriorObjectDef[] =
+  SEASON === 'winter'
+    ? [
+        {
+          ...solid(
+            'gw-snow-raccoon',
+            SNOW_RACCOON.x,
+            SNOW_RACCOON.z,
+            1.1,
+            1.1,
+            SNOW_RACCOON.height,
+          ),
+          tagAt: { x: SNOW_RACCOON.x, y: SNOW_RACCOON.height + 0.2, z: SNOW_RACCOON.z },
+        },
+      ]
+    : [];
+
 export const PLAZA_GROUND: readonly InteriorObjectDef[] = [
+  ...WINTER_GUEST,
   ...KIOSK,
   ...SETS.flatMap((at, i) => cafeSet(at, i + 1)),
   ...CORNER,
@@ -389,6 +433,30 @@ export const PLAZA_SNOW = {
   ] satisfies readonly (readonly (readonly [number, number])[])[],
 } as const;
 
+/** The mast on the kiosk's roof the strings are tied to, and how high they are tied in the trees. */
+export const PLAZA_MAST = { x: K.x, z: K.z, high: 5 } as const;
+const IN_TREE = 4.6;
+
+/** Strings of warm bulbs from the kiosk's mast out to the trees, over the middle of the plaza. */
+export const PLAZA_FESTOONS: readonly FestoonRun[] = (
+  [
+    [36, 25, 1.1],
+    [36, 15, 1.2],
+    [11, 15, 0.7],
+    [11, 25, 0.3],
+  ] as const
+).map(([x, z, sag]) => ({
+  from: [PLAZA_MAST.x, PLAZA_MAST.z],
+  to: [x, z],
+  high: [PLAZA_MAST.high, IN_TREE],
+  sag,
+}));
+
+/** The lamp columns: along the kerb, off everybody's way. */
+export const PLAZA_LAMPS: readonly { readonly x: number; readonly z: number }[] = [
+  5, 16.4, 31.6, 43,
+].map((x) => ({ x, z: 31.3 }));
+
 /** Where a lamp or a lit front throws a pool on the ground after dark. */
 export const PLAZA_LIGHT_POOLS: readonly {
   readonly x: number;
@@ -396,7 +464,11 @@ export const PLAZA_LIGHT_POOLS: readonly {
   readonly radius: number;
   readonly strength: number;
 }[] = [
-  ...[6, 18, 30, 42].map((x) => ({ x, z: 29.6, radius: 3.4, strength: 0.5 })),
+  ...PLAZA_LAMPS.map(({ x, z }) => ({ x, z: z - 0.4, radius: 4.2, strength: 0.85 })),
+  /* And what comes down from the strings over the middle. */
+  { x: 21.5, z: 24.4, radius: 5, strength: 0.3 },
+  { x: 29, z: 24.8, radius: 5.4, strength: 0.42 },
+  { x: 26.5, z: 19.6, radius: 5, strength: 0.3 },
   { x: FRONT_X + 0.9, z: K.z, radius: 2.7, strength: 0.6 },
   { x: 28.5, z: 6.6, radius: 3.4, strength: 0.55 },
   ...[12.5, 21.4, 35.1, 41.8].map((x) => ({ x, z: 6, radius: 2.4, strength: 0.34 })),

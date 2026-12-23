@@ -1,12 +1,21 @@
-/** The paw prints in the snow outside Number 14 (`pawPrints.ts`), one draw call. */
+/** Paw prints in the snow (`pawPrints.ts`), one draw call: those outside Number 14, or another place's. */
 
 import { useEffect, useMemo } from 'react';
 import { MeshStandardMaterial } from 'three';
 import { FRONTAGE, WINTER } from '@roomate/content';
-import { pawPrintGeometry, rowTrails } from './pawPrints.ts';
+import { pawPrintGeometry, rowTrails, type Print } from './pawPrints.ts';
 
-export function PawPrints(): React.JSX.Element {
-  const geometry = useMemo(() => pawPrintGeometry(rowTrails(), FRONTAGE.surfaceY + 0.012), []);
+const ROW = rowTrails();
+
+export function PawPrints({
+  prints = ROW,
+  y = FRONTAGE.surfaceY + 0.012,
+}: {
+  /** The Row's own, unless another place has been walked on. */
+  readonly prints?: readonly Print[];
+  readonly y?: number;
+}): React.JSX.Element {
+  const geometry = useMemo(() => pawPrintGeometry(prints, y), [prints, y]);
   const material = useMemo(() => {
     /* The shade in a hollow of snow: the sky's blue, never a hole. */
     const shade = new MeshStandardMaterial({

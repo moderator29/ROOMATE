@@ -7,6 +7,8 @@
  * not listed: every seat in a public room can be sat on.
  */
 
+import { SEASON } from '../season.js';
+
 export interface RoomNotice {
   /** The object in the room it is about. */
   readonly objectId: string;
@@ -86,6 +88,9 @@ export const ROOM_NOTICES: Readonly<Record<string, readonly RoomNotice[]>> = {
     look('air-tree-door-west', 'It has never flown either.'),
   ],
   'glasswharf-plaza': [
+    ...(SEASON === 'winter'
+      ? [look('gw-snow-raccoon', 'He has been saving since November. It keeps melting.')]
+      : []),
     read('gw-pillar-1', 'You are here. No further explanation is given.'),
     look('gw-bikes', 'Locked to each other. Nobody knows which.'),
     look('gw-sculpture', 'It is called Untitled. So is the invoice.'),

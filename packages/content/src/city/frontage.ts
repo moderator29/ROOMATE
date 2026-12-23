@@ -389,6 +389,14 @@ export const DEEP_END_FRONT = {
   closeHour: 4,
 } as const;
 
+/** One string of bulbs: from and to on the ground, how high each end is tied, and how far it hangs, metres. */
+export interface FestoonRun {
+  readonly from: readonly [number, number];
+  readonly to: readonly [number, number];
+  readonly high?: readonly [number, number];
+  readonly sag?: number;
+}
+
 /**
  * Festoon lights strung across the street (16 December, follow-up 6: "the
  * city is dry"; strings of bulbs over a few streets and cafes). Each run

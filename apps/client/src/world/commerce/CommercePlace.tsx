@@ -36,6 +36,8 @@ import { FoodCounter } from './FoodCounter.tsx';
 import { isNight } from './finish.ts';
 import { MallDoors } from './MallDoors.tsx';
 import { ForkyardTotem, Podium, WaterGrid } from './PlazaParts.tsx';
+import { DryPlaces } from './DryPlaces.tsx';
+import { PlazaCheer } from './PlazaCheer.tsx';
 import { PlazaFloor } from './PlazaFloor.tsx';
 import { PlazaKiosk } from './PlazaKiosk.tsx';
 import { PlazaNeighbours } from './PlazaNeighbours.tsx';
@@ -80,6 +82,8 @@ function Plaza({
         <ForkyardTotem {...FORKYARD_TOTEM} night={night} />
         <PlazaKiosk night={night} />
       </Together>
+      <PlazaCheer night={night} />
+      <DryPlaces />
       <PlazaFloor night={night} />
       <WaterGrid night={night} />
       <PlazaNeighbours night={night} hour={hour} />

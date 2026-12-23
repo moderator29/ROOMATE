@@ -577,8 +577,9 @@ export const FLAT_3B: ApartmentDef = {
       id: 'pouf-blue-living',
       kind: 'pouf',
       room: 'living',
-      x: 2.95,
-      z: 2.9,
+      /* By the coffee table's far end: at the near one it stopped him dead on his way in. */
+      x: 5.05,
+      z: 2.3,
       width: 0.5,
       depth: 0.5,
       height: 0.42,
@@ -672,8 +673,8 @@ export const FLAT_3B: ApartmentDef = {
       kit: 'kit/living/plant-calathea',
       kind: 'plant',
       room: 'living',
-      /* Behind the sofa's shoulder, in the strip nobody can walk; its old corner is the way round the table. */
-      x: 4.5,
+      /* Behind the sofa's shoulder, at the mouth of a strip too thin to walk; its old corner is the way round the table. */
+      x: 3.42,
       z: 4.65,
       width: 0.6,
       depth: 0.52,

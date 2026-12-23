@@ -217,3 +217,159 @@ def market_hall():
     person("billpayer", "idle", (6.6, 3.0), -30)
     person("musician", "idle", (-6.4, 3.0), 30)
     day(0.75, 4.4, (-0.75, -1.0, 0.95), warm="#ffe2b8")
+
+
+def kitchen(x, y, wide, tone, tiles, who, seed=1):
+    """One of the food hall's counters: a hood, a pass lit from above, pans, and whoever is cooking."""
+    steel = bpy.data.materials.get("steel")
+    board = bpy.data.materials.get("board")
+    paint = mat("kitchen", tone, 0.4, coat=0.35)
+    tile = mat("tile", "#f3ddb6", 0.25, coat=0.5)
+    warm = lit("#ffd9a0", 6)
+    high = 3.3
+    box((x, y + 2.0, high / 2), (wide, 0.1, high), brickwork(*tiles, "#f6ead2", 0.25, 0.26, 0.13), 0)
+    # copper pans on a rail, their bottoms to the street
+    pan = bpy.data.materials["copper"]
+    rod([(x - wide * 0.44, y + 1.2, 2.2), (x + wide * 0.44, y + 1.2, 2.2)], 0.014, steel)
+    for k, r in enumerate((0.13, 0.17, 0.11, 0.15, 0.19, 0.12, 0.16)):
+        at = x + (k - 3) * wide * 0.127
+        rod([(at, y + 1.2, 2.2), (at, y + 1.2, 1.98)], 0.012, steel)
+        lathe([(0, 0.03), (r * 0.9, 0.03), (r, 0), (r, -0.07)], (at, y + 1.2, 1.98 - r), pan, 36, (math.pi / 2, 0, 0))
+    for q in (-1, 1):
+        box((x + q * wide / 2, y + 1.0, high / 2), (0.14, 2.1, high), paint, 0.01)
+    # the front over the pass, bare: the only name here is the hall's own
+    box((x, y, 2.86), (wide + 0.14, 0.22, 0.88), paint, 0.03)
+    box((x, y - 0.115, 2.47), (wide - 0.1, 0.02, 0.035), warm, 0)
+    for k in range(round(wide / 0.16)):
+        box((x - wide / 2 + 0.08 + k * 0.16, y - 0.12, 0.44), (0.13, 0.03, 0.78), paint, 0.006)
+    box((x, y, 0.44), (wide, 0.2, 0.88), paint, 0)
+    box((x, y - 0.02, 0.89), (wide + 0.1, 0.62, 0.06), board, 0.012)
+    # the range under its hood
+    box((x, y + 1.6, 0.46), (wide - 0.3, 0.6, 0.92), steel, 0.01)
+    box((x, y + 1.6, 2.42), (wide * 0.62, 0.6, 0.2), steel, 0.02)
+    box((x, y + 1.65, 2.75), (wide * 0.3, 0.4, 0.7), steel, 0.02)
+    prop("ph-pot-enamel-01", (x - wide * 0.2, y + 1.5, 0.92), 0, 0.3)
+    lathe([(0, 0), (0.17, 0), (0.18, 0.26), (0.19, 0.27), (0.19, 0.29), (0.02, 0.32), (0.02, 0.36), (0, 0.36)], (x + wide * 0.18, y + 1.5, 0.92), steel)
+    box((x, y + 1.85, 1.62), (wide * 0.9, 0.24, 0.035), steel, 0.004)
+    for k in range(7):
+        r = 0.1 - (k % 3) * 0.015
+        for n in range(4 + k % 3):
+            lathe([(0, 0), (r * 0.6, 0), (r, 0.022), (r * 0.96, 0.026), (0, 0.01)], (x - wide * 0.38 + k * wide * 0.127, y + 1.84, 1.64 + n * 0.022), tile, 24)
+    for k in (-1, 0, 1):
+        at = x + k * wide * 0.3
+        rod([(at, y + 0.12, 2.42), (at, y + 0.12, 2.02)], 0.008, steel)
+        lathe([(0.02, 0.16), (0.1, 0.1), (0.13, 0), (0.12, 0)], (at, y + 0.12, 1.88), bpy.data.materials.get("copper"), 32)
+        lathe([(0, 0), (0.09, 0.02)], (at, y + 0.12, 1.88), warm, 24)
+        glow((at, y + 0.12, 1.86), (at, y + 0.05, 1), 0.2, 26, "#ffc98a")
+    glow((x, y + 0.7, 2.7), (x, y + 1.6, 0.9), wide * 0.8, 300, "#ffdcae", 0.6)
+    # a cook stands on a duckboard, or only the ears would show
+    person(who, "stand-use", (x + 0.1, y + 0.75, 0.32), 8, 12 + seed * 5)
+    for n in range(9):
+        prop("ph-croissant", (x - wide * 0.3 + (n % 3) * 0.13, y - 0.12 + (n // 3) * 0.13, 0.92), 40 * n, 0.1)
+    tray(("orange", "lemon", "tomato", "russet", "pear")[seed % 5], (x + wide * 0.3, y - 0.06, 0.93), (0.6, 0.34, 0.1), 14, seed)
+
+
+def forkyard():
+    """A food hall at dusk: broad steps, a portal like the tines of a fork, one tall pane that turns, the kitchens lit."""
+    look(17.0, -2.75)
+    opening(1.9, 3.2, 1, "swing")
+    slate = mat("slate", "#2d3142", 0.4, 0.3, coat=0.4)
+    coral = mat("coral", "#f28a5c", 0.35, coat=0.6)
+    steel = mat("steel", "#b9bec2", 0.3, 0.9)
+    copper = mat("copper", "#c9793b", 0.25, 1)
+    mat("board", "#c98f58", tex="oak-warm", tile=1.4, bump=0.1)
+    step = mat("step", "#e6dfd3", tex="microcement", tile=2.6, bump=0.15)
+    clay = mat("clay", "#c0734c", 0.55, coat=0.15, noise=30, bump=0.1)
+    joint = mat("joint", "#d8b698", 0.9)
+    glass = pane(shine=0.09)
+    warm = lit("#ffcf96", 3.0)
+
+    # six broad steps, a line of light under each edge
+    rise, going, land = 0.15, 0.42, -1.25
+    box((0, land / 2 + 0.05, -0.2), (40, -land + 0.1, 0.4), step, 0.015)
+    for k in range(1, 6):
+        y, z = land - (k - 1) * going, -k * rise
+        box((0, y - going / 2, z - 0.2), (13.4, going + 0.02, 0.4), step, 0.012)
+    for k in range(6):
+        box((0, land + 0.004 - k * going, -k * rise - 0.045), (13.2, 0.03, 0.012), lit("#ffb066", 2.4), 0)
+    box((0, -12, -0.95), (60, 20, 0.1), mat("street", "#c9cede", tex="paving-slabs", tile=3.0, bump=0.4, tint=0.8, coat=0.25), 0)
+    for q in (-1, 1):
+        lathe([(0, 0), (0.2, 0), (0.26, 0.5), (0.235, 0.5), (0.22, 0.44), (0, 0.44)], (q * 2.1, -1.45, 0), slate)
+        prop("kit-luxe-plant-bird-of-paradise", (q * 2.1, -1.45, 0.36), 40 * q, 1.5)
+        box((q * 9.6, -1.6, -0.35), (5.8, 3.3, 1.1), slate, 0.03)
+        leaves((q * 9.6, -1.8, 0.15), (5.4, 2.6, 0.7), mat("hedge", "#4d7a45", 0.55), 2600, 0.08, 3 + q)
+
+    # the hall: a slate roof floating on glass
+    top = 4.7
+    a = 1.02
+    xs = [2.3, 3.5, 4.95, 6.4, 7.85]
+    for q in (-1, 1):
+        glazing(*sorted((q * a, q * 8.6)), 0, top, [q * a, *(q * x for x in xs), q * 8.55], (0.05, 3.27, top - 0.04), slate, glass, 0.07, 0.18)
+    glazing(-a, a, 3.27, top, [], (3.27, top - 0.04), slate, glass, 0.07, 0.18)
+    box((0, 3.6, 4.9), (19.4, 10.4, 0.34), slate, 0.04)
+    box((0, -1.615, 4.9), (19.4, 0.02, 0.05), coral, 0)
+    for k in range(-12, 13):
+        box((k * 0.74, -0.8, 4.72), (0.5, 1.4, 0.03), bpy.data.materials["board"], 0.004)
+    for x in (-7, -4.6, -2.3, 0, 2.3, 4.6, 7):
+        downlight(x, -0.95, 4.69, 22)
+
+    # the portal: four tines and the bar across them
+    for x in (-1.72, -1.1, 1.1, 1.72):
+        r = 0.1
+        cap = [(r * math.cos(t * math.pi / 16), 6.15 + r * math.sin(t * math.pi / 16)) for t in range(9)]
+        lathe([(r, 0), *cap], (x, -1.72, 0), coral, 32)
+        lathe([(0.2, 0), (0.2, 0.025), (r, 0.03)], (x, -1.72, 0), slate, 32)
+    rod([(-1.82, -1.72, 3.42), (1.82, -1.72, 3.42)], 0.06, coral)
+    box((0, -1.9, 4.14), (3.72, 0.12, 0.98), slate, 0.05)
+    aura("FORKYARD", (0, -1.972, 4.14), 3.2, "#ff7a35", 1.3, "round", 0.022)
+    lettering("FORKYARD", (0, -2.02, 4.14), 3.2, mat("letter", "#fff6ea", 0.4, emit=("#fff0dc", 1.1)), None, "round", 0.02)
+    glow((0, -3.0, 4.1), (0, -2, 4.1), 3.0, 10, "#ffe0c0", 0.6)
+
+    # the pane that turns: hardly any frame, a long bar, a copper foot
+    glass_leaves(copper, pane(shine=0.08), None, 0.065, 0.2)
+    box((0, 0.0, 0.11), (1.78, 0.012, 0.17), copper, 0)
+    box((0.7, -0.075, 1.45), (0.05, 0.04, 2.0), copper, 0.014)
+    for z in (0.62, 2.28):
+        box((0.7, -0.03, z), (0.025, 0.09, 0.025), copper, 0.004)
+
+    # inside: terracotta, copper ducts under a dark roof, a kitchen in every colour
+    box((0, 6, -0.05), (40, 12, 0.1), clay, 0)
+    for k in range(-24, 25):
+        box((k * 0.42, 6, 0.0), (0.012, 12, 0.003), joint, 0)
+    for k in range(28):
+        box((0, k * 0.42, 0.0), (40, 0.012, 0.0034), joint, 0)
+    box((0, 9.2, 3), (44, 0.1, 6), mat("wall", "#e2bd94", 0.9), 0)
+    for y, z in ((3.0, 4.2), (5.2, 4.0)):
+        lathe([(0.27, -10), (0.27, 10)], (0, y, z), copper, 40, (0, math.pi / 2, 0))
+        for x in range(-9, 10, 2):
+            lathe([(0.295, -0.03), (0.295, 0.03)], (x + 0.4, y, z), copper, 40, (0, math.pi / 2, 0))
+    cooks = ("cook", "server", "shopkeeper", "student", "meterreader")
+    walls = (("#eda53c", "#e0902c"), ("#4f9c92", "#418a80"), ("#e8c069", "#dcb054"), ("#e58a78", "#d97a68"), ("#d9a9c4", "#cc98b5"))
+    for k, (x, tone) in enumerate(((0, "#1f9a94"), (-3.5, "#eeb04a"), (3.5, "#e2703f"), (-7, "#9edccf"), (7, "#8a4272"), (-10.5, "#33507e"), (10.5, "#d9b48c"))):
+        kitchen(x, 6.6, 3.2, tone, walls[k % 5], cooks[k % 5], k)
+    chair = "kit-kitchen-bar-stool-oak"
+    table = mat("table", "#c98f58", tex="oak-warm", tile=0.8, bump=0.1)
+    for n, (x, y) in enumerate(((-2.0, 2.5), (2.0, 2.5), (-4.6, 2.7), (4.6, 2.7), (-3.1, 4.6), (3.1, 4.6), (7.2, 2.6), (-7.2, 2.6))):
+        lathe([(0.24, 0), (0.24, 0.02), (0.035, 0.04), (0.035, 0.7), (0.44, 0.71), (0.44, 0.75), (0, 0.75)], (x, y, 0), slate)
+        lathe([(0, 0.75), (0.45, 0.75), (0.45, 0.78), (0, 0.78)], (x, y, 0), table)
+        for q in (-1, 1):
+            prop("rm-dining-chair-oak", (x + q * 0.68, y, 0), 90 * q, 0.86)
+        lathe([(0, 0), (0.08, 0), (0.13, 0.03), (0.125, 0.035), (0, 0.012)], (x - 0.14, y - 0.12, 0.78), mat("plate", "#f7f3ee", 0.25, coat=0.6))
+        prop("ph-croissant", (x - 0.14, y - 0.12, 0.795), 30 * n, 0.075)
+        rod([(x, y, 4.7), (x, y, 2.75)], 0.008, slate)
+        lathe([(0.02, 0.3), (0.05, 0.28), (0.27, 0), (0.26, 0)], (x, y, 2.45), slate, 40)
+        lathe([(0, -0.05), (0.06, -0.03), (0.075, 0.03), (0, 0.1)], (x, y, 2.45), lit("#ffd9a0", 9), 24)
+        glow((x, y, 2.44), (x, y, 0), 0.4, 75, "#ffcb90")
+    glow((0, 1.4, 4.6), (0, 3, 0), 16, 620, "#ffe2c0", 1.0)
+    glow((0, 4.0, 4.5), (0, 6.6, 1.5), 18, 520, "#ffe6c8", 0.8)
+    person("influencer", "sit", (-1.36, 2.5), -78, tall=0.95)
+    person("gymbro", "sit", (1.36, 2.5), 78, tall=0.95)
+    person("techbro", "walk", (0.62, 4.6), 160)
+    person("rider", "idle", (-0.75, 5.5), 185)
+    person("billpayer", "sit", (4.0, 2.7), 75, tall=0.95)
+    person("musician", "sit", (-5.2, 2.7), 75, tall=0.95)
+    # some on their way up, some sitting on the way down
+    for who, clip, x, k, turn in (("server", "walk", 4.2, 3, 170), ("student", "walk", 5.0, 3, 190), ("banker", "stand-use", -4.4, 1, 20), ("nightowl", "idle", -5.3, 1, 60), ("nurse", "walk", -5.6, 4, 150), ("caretaker", "walk", 6.0, 1, 5)):
+        person(who, clip, (x, land - (k - 0.5) * going, -k * rise), turn, 10 + k * 4)
+    dusk(0.85, "#2c4f9a", "#f7bd98", "#f2b0a4")
+    glow((0, -9, 7), (0, -1, 0), 9, 520, "#ffd9bd", 5)

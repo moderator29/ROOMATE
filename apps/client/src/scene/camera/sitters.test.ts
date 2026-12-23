@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CAMERA_FOREGROUND, INTERIORS, KEYTURN_SHOWROOM } from '@roomate/content';
+import { CAMERA_FOREGROUND, INTERIORS, KEYTURN_SHOWROOM, isGoodsKind } from '@roomate/content';
 import { placeVisitors } from '../../world/people/crowdPlan.ts';
 import { modelInRoom } from '../props/drawnAs.ts';
 import { BUILDERS } from '../props/registry.ts';
@@ -88,8 +88,9 @@ describe('every seat in every interior', () => {
   it('is drawn: a model, or parts of its own, in a room that is shown', () => {
     expect(seats.length).toBeGreaterThan(200);
     const bare = seats.filter(({ object, inRoom }) => {
+      if (!inRoom || isGoodsKind(object.kind)) return true;
       const built = BUILDERS[object.kind](object);
-      return !inRoom || (modelInRoom(object, built) === undefined && built.length === 0);
+      return modelInRoom(object, built) === undefined && built.length === 0;
     });
     expect(bare.map(({ place, object }) => `${place} ${object.id}`)).toEqual([]);
   });

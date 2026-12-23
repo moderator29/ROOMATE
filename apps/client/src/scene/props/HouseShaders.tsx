@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
+import { stillCaster } from '../../render/stillCasters.ts';
 import { seeThrough } from '../arriveSwap.ts';
 import { takeSeat } from '../seatDent.ts';
 import { houseMaterial } from './houseFamily.ts';
@@ -42,18 +43,25 @@ export function HouseShaders(): React.JSX.Element {
   useEffect(() => {
     if (ready) setDrawn(true);
   }, [ready]);
-  const { geometry, meshes } = useMemo(() => {
+  const { geometry, own, meshes } = useMemo(() => {
     const shape = speck();
     const own = kinds().map((material) => new Mesh(shape, material));
     const fading = own.flatMap((mesh) => seeThrough(mesh).flatMap(({ clones }) => clones));
     const all = [...own, ...fading.map((material) => new Mesh(shape, material))];
+    for (const mesh of own) mesh.castShadow = true;
     for (const mesh of all) {
       mesh.frustumCulled = false;
-      mesh.castShadow = true;
       mesh.receiveShadow = true;
     }
-    return { geometry: shape, meshes: all };
+    return { geometry: shape, own, meshes: all };
   }, []);
+  /* Furniture throws its shadow into the kept map, whose shaders are its own (`StillShadows.ts`). */
+  useEffect(() => {
+    const releases = own.map(stillCaster);
+    return () => {
+      for (const release of releases) release?.();
+    };
+  }, [own]);
   useEffect(
     () => () => {
       geometry.dispose();

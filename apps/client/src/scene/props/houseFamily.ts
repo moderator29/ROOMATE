@@ -12,7 +12,6 @@
  */
 
 import {
-  BackSide,
   DataTexture,
   DoubleSide,
   type Material,
@@ -55,11 +54,7 @@ export function houseMaterial(from: MeshStandardMaterial): MeshStandardMaterial 
   own.normalMap ??= FLAT;
   own.roughnessMap ??= WHITE;
   own.metalnessMap ??= WHITE;
-  if (own.side !== DoubleSide) {
-    /* It keeps throwing its shadow from its far side, as a one-sided thing does. */
-    own.shadowSide = BackSide;
-    own.side = DoubleSide;
-  }
+  own.side = DoubleSide;
   if (cutOut) {
     own.transparent = false;
     own.depthWrite = true;

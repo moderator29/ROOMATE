@@ -28,6 +28,7 @@ import {
 } from '@roomate/content';
 import { stepMovement, type MoverState } from '../core/movement.js';
 import { clearingStep } from '../world/collision.js';
+import { wallBetween } from '../world/wallBetween.js';
 import { comfortAt, comfortDrain } from '../world/comfort.js';
 import { createRng, nextInt, pickWeighted, type RngState } from '../core/rng.js';
 import type { Obstacles } from '../world/collision.js';
@@ -491,7 +492,11 @@ function walk(
     if (path !== work.agent.path) work.agent = { ...work.agent, path };
 
     const atSpot = Math.hypot(spot.x - work.agent.mover.x, spot.z - work.agent.mover.z);
-    if (path.length === 0 && atSpot <= INTERACT.reachMetres) {
+    if (
+      path.length === 0 &&
+      atSpot <= INTERACT.reachMetres &&
+      !wallBetween(input.apartment, work.agent.mover, spot)
+    ) {
       const verb = work.agent.verb;
       const def = verb === null ? undefined : findInteraction(object.kind, verb);
       if (!def || gateRefusal(def, work.agent.needs) !== undefined) {

@@ -28,6 +28,7 @@ import { canDo, interactionsOf, seatingFor, type SeatRef } from './seating.js';
 import { flatWorkRefusal } from '../economy/household.js';
 import { offeredWithFeet, withFeetTag } from './feet.js';
 import { patchForObject, type FloorDirt } from '../clean/floorDirt.js';
+import { wallBetween } from '../world/wallBetween.js';
 
 export interface ActorState {
   readonly id: string;
@@ -145,6 +146,18 @@ export function distanceToObject(
   return Math.hypot(actor.x - spot.x, actor.z - spot.z);
 }
 
+/** Whether he can lay a hand on it from where he stands: near enough, and no wall between. */
+export function inReachOf(
+  apartment: InteriorDef,
+  actor: Pick<ActorState, 'x' | 'z'>,
+  object: InteriorObjectDef,
+  reach: number = INTERACT.reachMetres,
+): boolean {
+  return (
+    distanceToObject(actor, object) <= reach && !wallBetween(apartment, actor, interactSpot(object))
+  );
+}
+
 function findObject(apartment: InteriorDef, objectId: string): InteriorObjectDef | undefined {
   return apartment.objects.find((o) => o.id === objectId);
 }
@@ -199,7 +212,7 @@ export function resolveInteraction(
 
   /* What is done in a chair is started from the chair, not from the far side of the room. */
   const at = findObject(apartment, seating.on?.objectId ?? objectId) ?? object;
-  if (distanceToObject(actor, at) > INTERACT.reachMetres) {
+  if (!inReachOf(apartment, actor, at)) {
     return { ok: false, reason: REFUSAL.outOfRange };
   }
 
@@ -310,7 +323,7 @@ export function interactablesInRange(
   for (const object of world.apartment.objects) {
     /* First, because everything after it is dear and most of a home is out of reach. */
     const distance = distanceToObject(actor, object);
-    if (distance > reach) continue;
+    if (distance > reach || wallBetween(world.apartment, actor, interactSpot(object))) continue;
     const interactions = interactionsOf(object)
       .filter(
         (def) =>

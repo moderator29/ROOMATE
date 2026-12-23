@@ -13,7 +13,8 @@ const place = (text: string, under: string): readonly Title[] => [
 
 /** Every piece of the film by its shot: what is written over it, and how it follows the last. */
 export const PIECES = {
-  ridge: { shot: 'ridge' },
+  /* Out before the bollard is in front of him. */
+  ridge: { shot: 'ridge', to: 4.2 },
   /* Out as he leaves the card: the next map opens on where he goes instead. */
   'map-day': { shot: 'map-day', to: 4.1, melt: 0.4 },
   /* The Green already picked; out while his face is on its way. */

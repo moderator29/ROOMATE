@@ -31,7 +31,7 @@ const CUES: readonly Cue[] = [
   { file: 'story-cue-old-lanes', from: 'station-above', upTo: 'airport-aerial', gain: 2 },
   { file: 'story-cue-tower-quay', from: 'airport-aerial', upTo: 'passport', gain: -1 },
   { file: 'story-cue-hillcrest', from: 'passport', upTo: 'business', gain: 2 },
-  { file: 'story-cue-larkhill', from: 'coast-above', upTo: 'sunset', gain: 5 },
+  { file: 'story-cue-larkhill', from: 'tram', upTo: 'sunset', gain: 5 },
   { file: 'story-cue-larkhill', from: 'larkhill-above', upTo: 'map-night', gain: 5 },
   { file: 'story-cue-lampside', from: 'map-night', upTo: 'club', gain: 1 },
   { file: 'music-title', from: 'late', upTo: 'flat-out', gain: -4 },

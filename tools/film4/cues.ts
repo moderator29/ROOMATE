@@ -64,9 +64,9 @@ export const CUES: Readonly<Record<string, Cues>> = {
   junction: heard(
     [bed('tone-ring-road', -12), at(0.4, 'car-pass', -16), at(7.4, 'horn-car', -20)],
     say(0.3, 'F4-16'),
-    say(5.5, 'F4-49'),
-    say(8.2, 'F4-50'),
-    say(10.72, 'F4-51'),
+    say(5.4, 'F4-49'),
+    say(8.24, 'F4-50'),
+    say(10.76, 'F4-51'),
   ),
   'market-hall': heard(
     [bed('walla-in-busy', -16), bed('tone-market', -18), at(2.8, 'crate', -18)],

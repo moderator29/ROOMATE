@@ -98,7 +98,6 @@ const ORDER = [
   'tomato',
   'business',
   'belted',
-  'coast-above',
   'tram',
   'beach',
   'beach-bar',

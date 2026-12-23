@@ -41,7 +41,8 @@ function act({ musician, freeloader }: Cast<Who>, t: number): void {
   freeloader.expression = t < START + 3 ? 'proud' : 'happy';
   /* His eyes come up to the mirror at "Gently", and stay there. */
   musician.lookAt = t < START + 3 ? { x: 0.3, y: 1.3, z: 3 } : { x: 0.1, y: 2, z: 1.2 };
-  musician.expression = t < START + 1.6 ? 'happy' : 'deadpan';
+  /* Never a face that hangs his head: the wheel is right under his chin. */
+  musician.expression = t < START + 3.2 ? 'neutral' : 'surprised';
 }
 
 export function CabFareSet(): React.JSX.Element {

@@ -6,10 +6,10 @@
 
 import {
   BoxGeometry,
-  BufferGeometry,
   CanvasTexture,
   PlaneGeometry,
   SRGBColorSpace,
+  type BufferGeometry,
   type Texture,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';

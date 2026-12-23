@@ -68,7 +68,7 @@ function Dress({
   }, [dress, width, depth]);
   useEffect(
     () => () => {
-      for (const part of Object.values(built.parts)) part?.dispose();
+      for (const part of [built.parts.solid, built.parts.glow, built.parts.pools]) part?.dispose();
       built.solid.dispose();
       built.glow.dispose();
       built.pool.dispose();

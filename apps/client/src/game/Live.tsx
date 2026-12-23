@@ -10,14 +10,15 @@
 import type { ReactNode } from 'react';
 import type { GameState } from './store.ts';
 import { useGameStore } from './store.ts';
+import { useMinute, useSteadyNeeds } from './steady.ts';
 
 export function Live({
   children,
 }: {
   readonly children: (clock: GameState['clock'], needs: GameState['needs']) => ReactNode;
 }): ReactNode {
-  const clock = useGameStore((s) => s.clock);
-  const needs = useGameStore((s) => s.needs);
+  const clock = useMinute();
+  const needs = useSteadyNeeds();
   return children(clock, needs);
 }
 

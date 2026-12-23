@@ -21,7 +21,7 @@ import { HUD_METERS, type HudMeterKey } from '@roomate/content';
 import { NeedBar, useCountUp, useFlashOnChange } from '../ui/index.ts';
 import { cx } from '../ui/cx.ts';
 import { vars } from '../ui/index.ts';
-import { useGameStore } from '../game/store.ts';
+import { useSteadyMeters } from '../game/steady.ts';
 import styles from './hud.module.css';
 
 /** One mark a need, the same in the folded chip and the open card. */
@@ -32,7 +32,7 @@ export const NEED_ICON = {
 } as const satisfies Record<HudMeterKey, unknown>;
 
 export function NeedsPanel(): React.JSX.Element {
-  const meters = useGameStore((s) => s.meters);
+  const meters = useSteadyMeters();
 
   return (
     <div className={styles.needs} data-testid="needs-panel">

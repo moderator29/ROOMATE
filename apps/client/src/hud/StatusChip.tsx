@@ -27,7 +27,7 @@ import {
 import { cx } from '../ui/cx.ts';
 import { Unfold } from '../ui/Unfold.tsx';
 import { playSound } from '../audio/bus.ts';
-import { useGameStore } from '../game/store.ts';
+import { useSteadyMeters } from '../game/steady.ts';
 import { useProfile } from '../state/profile.ts';
 import { faceOf, howHeIs } from './howHeIs.ts';
 import { NEED_ICON, NeedsPanel } from './NeedsPanel.tsx';
@@ -89,7 +89,7 @@ export interface StatusChipProps {
 }
 
 export function StatusChip({ onJourney }: StatusChipProps): React.JSX.Element {
-  const meters = useGameStore((s) => s.meters);
+  const meters = useSteadyMeters();
   const characterId = useProfile((s) => s.characterId);
   const [open, setOpen] = useState(false);
   const [pockets, setPockets] = useState(false);

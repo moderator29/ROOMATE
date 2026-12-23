@@ -7,3 +7,14 @@ Sent with the twelve-slide deck (PDF) and a picture of the link card.
 Then:
 
 > Get 2 best of best designs agents for this pitch make it perfect clean diagram pitch flow etc and to make it worth investing you get it make it rich and amazing!!!!
+
+Then (the contact address they gave is left out of the repository):
+
+> Add some extra species make the pdf color out branding colors mixture more like how landing page is built you get me ? I need it to be piwetful add some correct in the pitch and make it professional that represent our project well clean and some amazing roadmap with all info and stuffs you hard from founder and some are this too make it a proposal we can send to many many companies change the entire current looks every things but the informations introduce it in more advance way that speaks well attract well add maths diagram for how things investments stuffs part where needed let leave that amount side to 100k-150k
+> Which creator samuel soledayo babatola is the founder the even studio team size is 6 and what you mean by credits founder of even studio is Omojuni Ebenezer Oluwaseyifunmi
+> The contact email is [given in chat] make it all lovely attractive next gen and amazing the release Window is feb-match and add some more stuffs flow make it professional as ever and attractive explaining how and why this is worth investing with adding some characters arts flow etc and animations as you did for landing page but way better okay ?! Make it high gen and re audit correct all bugs issues and make it detailed clean lovely
+
+> It's samuel email that's there the founder and that's the contact info mine is [given in chat]
+> Don't put 5500 anywhere or any talks about me and founder of agreement this is a pitch the founder is sending to his investors not me the builder eben studio you get me and for the credits remove anything credits non business and the money split this one is okay rough one because I'm sending to founder and he correct it all and we then get it up again after correction... I'm waiting get more agents to make it fast 35 mins to long to be done make this a masterpiece make it detailed about 30-40 pages flow etc
+
+> Make it all coordinated not agents building rubbish okay make it clean and fast and lovely high gen okay

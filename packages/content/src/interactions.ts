@@ -115,11 +115,13 @@ export const REST = {
    */
   lieHeadShare: 0.86,
   /**
-   * Asleep: one slow breath, its depth as a share of the body's front-to-back
-   * size, and the cover that comes up over him once he is flat. The cover's
-   * sizes are shares of his height, so a young raccoon gets a smaller one.
+   * Asleep: one slow breath, how far it lifts his side and how deep it goes
+   * front to back, as shares of his size, and the cover that comes up over
+   * him once he is flat. The cover's sizes are shares of his height, so a
+   * young raccoon gets a smaller one.
    */
   breathSeconds: 4.2,
+  breathRise: 0.07,
   breathDepth: 0.035,
   /**
    * The duvet, draped over the body he actually is in bed: a heightfield

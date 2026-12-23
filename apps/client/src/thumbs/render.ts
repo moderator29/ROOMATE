@@ -109,21 +109,21 @@ export function setPictureSource(next: PictureSource): void {
 export function canPicture(kind: ThumbKind, id: string): boolean {
   switch (kind) {
     case 'prop':
-      return propShapeFor(id) !== undefined;
+      return bakedPictureFor(id) !== undefined;
   }
 }
 
-/** A picture already made this session, without asking for one. */
+/** A picture already asked for this session, without asking for one. */
 export function cachedPicture(kind: ThumbKind, id: string): string | null | undefined {
-  /* A picture baked ahead of time is used as it is: nothing to render. */
-  return bakedPictureFor(id) ?? pictures.get(keyOf(kind, id));
+  return pictures.get(keyOf(kind, id));
 }
 
 /** The picture of this thing, rendered once and then remembered. */
 export function renderPicture(kind: ThumbKind, id: string): Promise<string | null> {
-  const baked = bakedPictureFor(id);
-  if (baked !== undefined) return Promise.resolve(baked);
   const key = keyOf(kind, id);
+  /* A picture baked ahead of time is used as it is: nothing to render, and only now is it fetched. */
+  const baked = bakedPictureFor(id);
+  if (baked !== undefined) pictures.set(key, baked);
   const known = pictures.get(key);
   if (known !== undefined) return Promise.resolve(known);
   const waiting = pending.get(key);

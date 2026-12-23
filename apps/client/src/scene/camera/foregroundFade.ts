@@ -9,6 +9,7 @@
  */
 
 import { CAMERA_FOREGROUND, CAMERA_SUBJECT } from '@roomate/content';
+import { acrossTheWall, wallSpotOf, type SeenThrough } from './acrossTheWall.ts';
 import { wallFadeAt } from './wallFade.ts';
 
 type Vec3 = readonly [number, number, number];
@@ -29,6 +30,10 @@ export interface Standing {
   readonly top: number;
   /** Fixed to a wall: it goes when the wall behind it does, and goes entirely. */
   readonly hung: boolean;
+  /** Hung on a wall or plumbed at one: it goes with it (`acrossTheWall.wallSpotOf`). */
+  readonly fixed?: boolean;
+  /** What people sit on or round: with somebody there it is not cleared. */
+  readonly company?: 'table' | 'chair' | 'seat' | undefined;
   /** The piece it stands on, which it leaves with: a kettle on a worktop. */
   readonly on?: string | undefined;
 }
@@ -190,8 +195,6 @@ export function onLensSide(thing: Standing, eye: Vec3, focus: Vec3): boolean {
 interface Watched {
   readonly thing: Standing;
   readonly show: (opacity: number) => void;
-  /** Whether a piece in use can be let through. Merged furniture cannot: it is there or it is gone. */
-  readonly ghosts: boolean;
   shown: number;
   gone: boolean;
 }
@@ -199,16 +202,12 @@ interface Watched {
 const watched = new Set<Watched>();
 const byId = new Map<string, Watched>();
 
-/** The piece he is using or walking to: never taken away, only let through. */
+/** The piece he is using or walking to. */
 let kept: string | null = null;
 
-/** How high off the floor his body is on it: a bed he lies on top of hides nothing of him. */
-let keptBodyY = 0;
-
-/** Name the piece in use, or null when there is none, and how high his body is. The rig calls this. */
-export function keepForeground(id: string | null, bodyY = 0): void {
+/** Name the piece in use, or null when there is none. The rig calls this. */
+export function keepForeground(id: string | null): void {
   kept = id;
-  keptBodyY = bodyY;
 }
 
 /**
@@ -244,28 +243,51 @@ const SAT_ON_EDGE_M = 0.12;
 
 /** Whether somebody sits on the piece: take it away and he sits on nothing. */
 function satOn(thing: Standing): boolean {
-  if (sitters.size === 0 || thing.hung) return false;
+  return satWithin(thing, SAT_ON_EDGE_M);
+}
+
+/** Whether somebody sits on the piece, or so near its edge. */
+function satWithin(thing: Standing, edge: number): boolean {
+  if (thing.hung) return false;
   const cos = Math.cos(thing.turn);
   const sin = Math.sin(thing.turn);
-  for (const { x, z } of sitters.values()) {
+  const everybody = keptAt === null ? sitters.values() : [...sitters.values(), keptAt];
+  for (const { x, z } of everybody) {
     const dx = x - thing.x;
     const dz = z - thing.z;
     if (
-      Math.abs(dx * cos - dz * sin) <= thing.halfWidth + SAT_ON_EDGE_M &&
-      Math.abs(dx * sin + dz * cos) <= thing.halfDepth + SAT_ON_EDGE_M
+      Math.abs(dx * cos - dz * sin) <= thing.halfWidth + edge &&
+      Math.abs(dx * sin + dz * cos) <= thing.halfDepth + edge
     )
       return true;
   }
   return false;
 }
 
+/** From a table's edge to somebody sat at it, and to a chair drawn up to it, in metres. */
+const AT_TABLE_M = 0.6;
+
+/**
+ * Whether the piece is somebody's seat, the table he sits at, or another
+ * chair at that table: guests at supper were left seated round nothing.
+ */
+function inCompany(thing: Standing): boolean {
+  if (satOn(thing)) return true;
+  if (thing.company === 'table') return satWithin(thing, AT_TABLE_M);
+  if (thing.company !== 'chair') return false;
+  for (const { thing: table } of watched)
+    if (
+      table.company === 'table' &&
+      Math.hypot(table.x - thing.x, table.z - thing.z) < reachOf(table) + AT_TABLE_M &&
+      satWithin(table, AT_TABLE_M)
+    )
+      return true;
+  return false;
+}
+
 /** Register a piece. `show` is called only when its opacity changes. Returns its unregister. */
-export function watchForeground(
-  thing: Standing,
-  show: (opacity: number) => void,
-  ghosts = true,
-): () => void {
-  const entry: Watched = { thing, show, ghosts, shown: 1, gone: false };
+export function watchForeground(thing: Standing, show: (opacity: number) => void): () => void {
+  const entry: Watched = { thing, show, shown: 1, gone: false };
   watched.add(entry);
   if (thing.id !== undefined) byId.set(thing.id, entry);
   return () => {
@@ -278,6 +300,16 @@ export function watchForeground(
 /** How solid a piece is drawn, 1 whole to 0 gone; null for one that is not in the room yet. */
 export function shownOf(id: string): number | null {
   return byId.get(id)?.shown ?? null;
+}
+
+let walls: readonly SeenThrough[] = [];
+
+/** The home's full-height walls, which the lens looks through. Returns the undo. */
+export function seeThroughWalls(here: readonly SeenThrough[]): () => void {
+  walls = here;
+  return () => {
+    if (walls === here) walls = [];
+  };
 }
 
 /** How many pieces are registered, for the cost note in the report. */
@@ -300,9 +332,12 @@ export function stepForegroundFade(
     const { thing } = entry;
     entry.gone =
       on &&
-      (thing.hung
-        ? wallFadeAt([thing.x, thing.top, thing.z], eye, focus) > 0.5
-        : standsInTheWay(thing, eye, focus, entry.gone, sideSlope));
+      (((thing.hung || thing.fixed === true) &&
+        wallFadeAt(wallSpotOf(thing, walls), eye, focus) > 0.5) ||
+        (!thing.hung &&
+          (standsInTheWay(thing, eye, focus, entry.gone, sideSlope) ||
+            (onLensSide(thing, eye, focus) &&
+              acrossTheWall(thing, eye, focus, walls, entry.gone)))));
     if (entry.gone) away.add(under(entry));
   }
   const using = kept === null ? undefined : byId.get(kept);
@@ -334,31 +369,27 @@ function under(entry: Watched): Watched {
   return entry.thing.on === undefined ? entry : (byId.get(entry.thing.on) ?? entry);
 }
 
-/** How solid a piece, and everything on it, should be: 1 whole to 0 gone, before easing. */
+/**
+ * How solid a piece, and everything on it, should be before easing: whole or
+ * gone, and nothing between.
+ */
 function wantedOpacity(
   piece: Watched,
   inUse: boolean,
   eye: Vec3,
   focus: Vec3,
   strength: number,
-): number {
+): 0 | 1 {
   if (strength <= 0) return 1;
   const gone = away.has(piece) ? 0 : 1;
+  if (gone === 1 || piece.thing.hung) return gone;
   /*
-   * In use: never taken away. If any of it stands over him on the lens's
-   * side (a sofa seen from behind, with him on it) he shows through it, and
-   * a piece that cannot be seen through goes only if it hides him.
+   * What anybody sits or lies on is whole, the player's own seat too. He is
+   * seen over the back of a sofa: seen through one, he sat on glass.
    */
-  if (!inUse || piece.thing.hung) {
-    if (gone === 1 || !satOn(piece.thing)) return gone;
-    /* A friend sits on it: he is not left on the air, and it is seen through only where it hides the player. */
-    const hides = coveredShare(piece.thing, eye, focus) > CAMERA_FOREGROUND.coverSatOn;
-    return piece.ghosts && hides ? CAMERA_FOREGROUND.inUse : 1;
-  }
-  const over =
-    strength > 0.5 &&
-    piece.thing.top > keptBodyY + CAMERA_FOREGROUND.inUseRise &&
-    onLensSide(piece.thing, eye, focus);
-  if (!over) return 1;
-  return piece.ghosts ? CAMERA_FOREGROUND.inUse : gone;
+  if (inCompany(piece.thing)) return 1;
+  if (!inUse) return 0;
+  if (piece.thing.company === 'seat' || piece.thing.company === 'chair') return 1;
+  /* Anything else he is using stays until it hides more of him than his shins. */
+  return coveredShare(piece.thing, eye, focus) > CAMERA_FOREGROUND.coverInUse ? 0 : 1;
 }

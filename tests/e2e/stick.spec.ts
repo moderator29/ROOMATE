@@ -225,6 +225,33 @@ test('Fixed: it keeps its corner and is pushed from its own centre', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('the camera is his while a roommate talks', async ({ page }) => {
+  const errors = await openFlat(page, { stickMode: 'fixed' });
+  const hand = await fingers(page);
+  const before = await cameraYaw(page);
+  /* Somebody off to the side who never stops talking, by the module the lens reads. */
+  await page.evaluate(async (at) => {
+    const { speaking } = (await import(at)) as { speaking: object };
+    const here = window.__roomatePerf;
+    const fixed = { id: 'bosslady', x: (here?.x ?? 0) + 2.5, z: here?.z ?? 0 };
+    for (const [key, value] of Object.entries(fixed))
+      Object.defineProperty(speaking, key, { get: () => value, set: () => undefined });
+  }, '/src/scene/camera/speakerTurn.ts');
+  await expect
+    .poll(async () => Math.abs((await cameraYaw(page)) - before), { timeout: 60_000 })
+    .toBeGreaterThan(5);
+  await page.waitForTimeout(4000);
+
+  const turned = await cameraYaw(page);
+  await hand.down({ x: 90, y: 560 });
+  for (let x = 100; x <= 150; x += 10) await hand.to({ x, y: 560 });
+  await expect.poll(() => cameraYaw(page), { timeout: 60_000 }).toBeCloseTo(turned - 60 * 0.32, 0);
+  await hand.up();
+  await page.waitForTimeout(9000);
+  expect(await cameraYaw(page), 'and it stays where he put it').toBeCloseTo(turned - 60 * 0.32, 0);
+  expect(errors).toEqual([]);
+});
+
 test('Off: nothing is drawn and he walks all the same', async ({ page }) => {
   const errors = await openFlat(page, { stickMode: 'off' });
   const hand = await fingers(page);

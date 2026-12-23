@@ -8,7 +8,7 @@ import { bowlAt, foodAt, mugAt } from '../table.ts';
 /** One of the table's four chairs is away: the flat is one short, as they told him. */
 const PAGE = {
   page: 'stills.html',
-  query: 'set=flat&hour=0.2&outside=winter&clear=chair-4,laptop-table,fan-standing,plant-tv',
+  query: 'set=flat&hour=0.2&outside=winter&clear=chair-4,laptop-table,fan-standing,plant-tv,mirror-dining',
 } as const;
 
 /** The gap: the red chair in it faces the table. */
@@ -127,10 +127,14 @@ export const FLAT: readonly ActedShot[] = [
     at: (t) => {
       const { actor, chair } = sitting(GAP, {
         id: 'freeloader',
-        clip: t < 3.6 ? 'seated-listen' : 'seated-doze',
-        face: t < 1.4 ? 'sleepy' : t < 2.4 ? 'side-eye' : t < 3.6 ? 'smug' : 'asleep',
-        /* Along the table at all of them, then at us. */
-        look: [6.4 + ease(t, 2.2, 2.6) * 2.6, 0.8 + ease(t, 2.2, 2.6) * 0.45, 3.1],
+        clip: 'seated-listen',
+        face: t < 1 ? 'sleepy' : 'smug',
+        /* Along the table at all of them, then at us, and there he stays. */
+        look: [
+          6.4 + ease(t, 1, 1.5) * 2.6,
+          0.8 + ease(t, 1, 1.5) * 0.45,
+          3.1,
+        ],
       });
       return {
         light: LIGHT,

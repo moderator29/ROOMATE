@@ -12,7 +12,6 @@ const SUPPER = [
   bowlAt(4.15, 6.52, 'bowl-1'),
   bowlAt(4.85, 6.52, 'bowl-2'),
   bowlAt(5.55, 6.52, 'bowl-3'),
-  bowlAt(4.15, 7.1, 'bowl-4'),
   bowlAt(5.72, 6.95, 'bowl-5'),
   foodAt('bread-loaf', 4.5, 6.8, 20),
   foodAt('noodle-bowl', 5.2, 6.8),
@@ -128,7 +127,7 @@ export const HOMES: readonly ActedShot[] = [
     grade: { curve: '0/0 0.12/0.12 0.35/0.44 0.7/0.82 1/1', saturation: 1.08 },
     page: 'stills.html',
     query:
-      'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s2,chair-s3,fruit-table,vase-table,plant-dining',
+      'set=flat&home=number-4&hour=20.5&outside=winter&clear=chair-s1,chair-s2,chair-s3,fruit-table,vase-table,plant-dining',
     /* The bite comes three seconds in: the film joins him on the way to it. */
     seconds: 4.4,
     cut: [1.2, 4.4],
@@ -137,13 +136,12 @@ export const HOMES: readonly ActedShot[] = [
         { x: 6.22, y: 0, z: 6.8, turn: -90 },
         { id: 'freeloader', clip: 'eat-sandwich', face: 'love-struck' },
       );
-      const him = [6.22, 0.8, 6.8] as const;
       const guest = (
-        id: 'shopkeeper' | 'banker' | 'caretaker' | 'student',
+        id: 'shopkeeper' | 'banker' | 'caretaker',
         x: number,
         z: number,
         rest: Partial<StillActor>,
-      ): StillActor => ({ id, x, z, facing: z < 7 ? 0 : 180, seat: 0.49, ...rest });
+      ): StillActor => ({ id, x, z, facing: 0, seat: 0.49, ...rest });
       return {
         cam: glide(
           { pos: [5.25, 1.45, 8.8], look: [5.2, 0.72, 6.5], fov: 50 },
@@ -157,9 +155,13 @@ export const HOMES: readonly ActedShot[] = [
         cast: [
           actor,
           guest('banker', 4.15, 6.05, { clip: 'seated-talk', face: 'happy' }),
-          guest('shopkeeper', 4.85, 6.05, { clip: 'seated-sip', face: 'giggle' }),
-          guest('caretaker', 5.55, 6.05, { clip: 'seated-talk', face: 'suspicious', look: him }),
-          guest('student', 4.15, 7.55, { clip: 'seated-doze', face: 'asleep' }),
+          guest('shopkeeper', 4.85, 6.05, { clip: 'seated-sip', face: 'happy' }),
+          /* To the lens's side of him, so that a face is seen under the peak. */
+          guest('caretaker', 5.55, 6.05, {
+            clip: 'seated-talk',
+            face: 'crying-laughing',
+            look: [5.9, 1.05, 7.9],
+          }),
         ],
       };
     },

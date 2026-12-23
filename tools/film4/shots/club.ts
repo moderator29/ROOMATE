@@ -1,7 +1,7 @@
-/** The Deep End: a full floor, one red chair in the light, and him asleep on it. */
+/** The Deep End: a full floor, one red chair in the light, and him on it, bored. */
 
 import type { StillActor } from '../../../apps/client/src/stills/stillStage.ts';
-import { crane, sitting, type ActedShot } from '../shot.ts';
+import { crane, ease, sitting, type ActedShot } from '../shot.ts';
 
 /** The widest gap between the club's own dancers: a metre and a half clear all round. */
 const SPOT = { x: -1.5, y: -1.15, z: -0.4, turn: -82 } as const;
@@ -23,11 +23,17 @@ export const CLUB: readonly ActedShot[] = [
     at: (t) => {
       const { actor, chair } = sitting(SPOT, {
         id: 'freeloader',
-        clip: 'seated-doze',
-        face: 'asleep',
+        clip: 'seated-listen',
+        face: t < 3 ? 'sleepy' : 'deadpan',
+        /* At the floor, bored; and then, no less bored, at us. */
+        look: [
+          SPOT.x - 1.5,
+          SPOT.y + 0.45 + ease(t, 3, 3.6) * 0.5,
+          SPOT.z - 0.2 - ease(t, 3, 3.6) * 1,
+        ],
       });
       return {
-        light: { fill: 2 },
+        light: { fill: 2.8 },
         /* Over their heads the whole way, and down in the gap in front of him. */
         cam: crane(
           { pos: [-8.7, 2.3, -2.2], look: [2, -0.4, 0.5], fov: 44 },

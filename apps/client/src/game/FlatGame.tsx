@@ -116,6 +116,7 @@ import { fetched } from '../world/place/placeCode.ts';
 import { doorSaysNo } from '../world/place/doorSaysNo.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { sceneFor } from './sceneFor.ts';
+import { useAheadOfHim } from './aheadOfHim.ts';
 import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
@@ -141,6 +142,7 @@ import {
   CommercePlace,
   DeepEndHall,
   FlightBoards,
+  GreenPlay,
   KerbTravellers,
   MendVisit,
   OvernightPeople,
@@ -240,10 +242,6 @@ const TrainRide = fetched(() =>
   loadChunk(() => import('../world/rail/ride/TrainRide.tsx')).then((m) => m.TrainRide),
 );
 
-/* The Green, the park and its lake (`world/theGreen`). */
-const GreenPlay = fetched(() =>
-  loadChunk(() => import('../world/theGreen/GreenPlay.tsx')).then((m) => m.GreenPlay),
-);
 /* Gull Point, fetched only when a flight lands there (`state/trip.ts`). */
 const CoastPlay = fetched(() =>
   loadChunk(() => import('../world/coast/play/CoastPlay.tsx')).then((m) => m.CoastPlay),
@@ -548,6 +546,8 @@ export function FlatGame({
 
   const liftRiding = useLiftRide((s) => s.ride !== null);
   const portals = usePortals({ place, at: motion, enabled: crossing === null && !liftRiding });
+
+  useAheadOfHim(portals.flatMap(({ portal }) => (portal.to === null ? [] : [portal.to])));
 
   /*
    * The lift is taken out of the row of pills and given its own panel.

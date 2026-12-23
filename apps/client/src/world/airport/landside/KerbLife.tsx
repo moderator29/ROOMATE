@@ -22,6 +22,7 @@ import {
   type InstancedMesh,
 } from 'three';
 import { AIRPORT_KERB, AIRPORT_KERB_TRAVELLERS } from '@roomate/content';
+import { AfterDoor } from '../../../perf/AfterDoor.tsx';
 import { Posted } from '../../people/PlacePeople.tsx';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
 
@@ -149,8 +150,10 @@ export function KerbDownlights({ night }: { readonly night: boolean }): React.JS
 export function KerbTravellers(): React.JSX.Element {
   return (
     <group position-y={AIRPORT_KERB.floorY} name="airport-kerb-travellers">
-      {AIRPORT_KERB_TRAVELLERS.map((def) => (
-        <Posted key={def.id} def={def} />
+      {AIRPORT_KERB_TRAVELLERS.map((def, i) => (
+        <AfterDoor key={def.id} turn={i}>
+          <Posted def={def} />
+        </AfterDoor>
       ))}
     </group>
   );

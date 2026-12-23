@@ -38,6 +38,8 @@ export interface InteriorSetting {
   readonly ownGrounds?: boolean;
   /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
   readonly openAir?: boolean;
+  /** The houses either side are the place's own (`PLAZA_NEIGHBOURS`), so none is made up for it. */
+  readonly ownNeighbours?: boolean;
   /**
    * What the windows look out on (`homes/windowViews.ts`). The Market Row
    * terrace when absent; a home names the view its district has.
@@ -77,7 +79,12 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * market hall's colours stand in until the district has its own
    * buildings (Lane 2 and Lane 10), as for the airport.
    */
-  'glasswharf-plaza': { storey: 0, landmark: 'market-hall', street: 'south' },
+  'glasswharf-plaza': {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownNeighbours: true,
+  },
   forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
   'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },

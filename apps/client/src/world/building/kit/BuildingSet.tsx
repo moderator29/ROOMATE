@@ -38,6 +38,10 @@ interface BuildingSetProps {
   readonly hour?: number;
   /** Every building at one tier: for the harness's side-by-side shots. */
   readonly tier?: KitTier;
+  /** Buildings held at a tier of their own, by id: one that is only ever a backdrop. */
+  readonly held?: ReadonlyMap<string, KitTier>;
+  /** False for houses nobody walks beside: their shadows fall where nobody sees them. */
+  readonly shadows?: boolean;
   /** Told how many buildings are drawn at each tier, when that changes. */
   readonly onPlan?: (plan: Readonly<Record<KitTier, number>>) => void;
 }
@@ -97,6 +101,8 @@ export function BuildingSet({
   night = 0,
   hour = 12,
   tier,
+  held,
+  shadows = true,
   onPlan,
 }: BuildingSetProps): React.JSX.Element {
   useKitEnvironment(night);
@@ -130,7 +136,8 @@ export function BuildingSet({
     let changed = false;
     for (const item of placed) {
       const last = tiers.current.get(item.placement.id) ?? null;
-      const next = tier ?? tierAt(distanceTo(item.lot, x, z), item.tall, last);
+      const next =
+        tier ?? held?.get(item.placement.id) ?? tierAt(distanceTo(item.lot, x, z), item.tall, last);
       if (next !== last || !tiers.current.has(item.placement.id)) {
         tiers.current.set(item.placement.id, next);
         changed = true;
@@ -191,7 +198,7 @@ export function BuildingSet({
           name={`kit-${family}`}
           geometry={geometry}
           material={kitMaterial(family)}
-          castShadow={!NO_SHADOW.has(family)}
+          castShadow={shadows && !NO_SHADOW.has(family)}
           receiveShadow={family !== 'lamp' && family !== 'interior'}
           renderOrder={family === 'glass' || family === 'water' ? 2 : 0}
         />

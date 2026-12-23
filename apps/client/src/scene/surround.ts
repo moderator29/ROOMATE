@@ -306,10 +306,10 @@ export function surroundParts(
 
   /* A neighbour either side, unless a window looks that way. */
   const neighbours = [
-    ...(outlook.windows?.west === true
+    ...(outlook.windows?.west === true || setting.ownNeighbours === true
       ? []
       : terrace(left, west - 0.15, north, south, ground, streetNorth, bounds, 5, litShare)),
-    ...(outlook.windows?.east === true
+    ...(outlook.windows?.east === true || setting.ownNeighbours === true
       ? []
       : terrace(east + 0.15, right, north, south, ground, streetNorth, bounds, 9, litShare)),
   ];

@@ -396,6 +396,8 @@ function roomFloor(room: InteriorRoomDef): Part[] {
   const d = room.z[1] - room.z[0];
   const cx = room.x[0] + w / 2;
   const cz = room.z[0] + d / 2;
+  if (room.ownFloor === true)
+    return [decal(AIRPORT_COLOURS.asphalt, [cx, 0.002, cz], [w, d], { surface: 'floor' })];
   if (room.floor === 'stone' || room.floor === 'asphalt') return slabFloor(room);
   const board = room.floor === 'board';
   const surface = board ? PALETTE.floorWood : PROPS.tilePale;

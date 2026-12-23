@@ -4,12 +4,14 @@
  * water grid. Positions come from `commerce/glasswharf.ts`.
  */
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Pane } from './Pane.tsx';
 import { useFrame } from '@react-three/fiber';
-import { Object3D, type InstancedMesh } from 'three';
+import { Object3D, RingGeometry, type InstancedMesh } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FORKYARD_TENANTS, WATER_GRID, brandById, type Brand } from '@roomate/content';
 import { directoryTexture } from './brandTextures.ts';
+import { soakedGround } from './soakedGround.ts';
 import { WATER_JETS, dropAt, jetTop, type JetCell } from './waterJets.ts';
 
 const STONE = '#d9d3c7';
@@ -142,7 +144,7 @@ export function WaterGrid({ night }: { readonly night: boolean }): React.JSX.Ele
       dummy.updateMatrix();
       core.setMatrixAt(c, dummy.matrix);
       const open = SPLASH_M * (0.5 + 0.5 * ((t * 1.7 + c * 0.37) % 1)) * (0.4 + top);
-      dummy.position.set(cell.x, 0.022, cell.z);
+      dummy.position.set(cell.x, 0.03, cell.z);
       dummy.scale.set(open, 1, open);
       dummy.updateMatrix();
       splash.setMatrixAt(c, dummy.matrix);
@@ -151,34 +153,46 @@ export function WaterGrid({ night }: { readonly night: boolean }): React.JSX.Ele
     core.instanceMatrix.needsUpdate = true;
     splash.instanceMatrix.needsUpdate = true;
   });
+  const wetGround = useMemo(
+    () => soakedGround((columns * pitch) / 2 + 0.7, (rows * pitch) / 2 + 0.7),
+    [columns, rows, pitch],
+  );
+  const nozzles = useMemo(
+    () =>
+      mergeGeometries(
+        cells.map((cell) =>
+          new RingGeometry(0.035, 0.09, 16).rotateX(-Math.PI / 2).translate(cell.x, 0.026, cell.z),
+        ),
+      ),
+    [cells],
+  );
+  useEffect(
+    () => () => {
+      wetGround.dispose();
+      nozzles.dispose();
+    },
+    [wetGround, nozzles],
+  );
   const wet = night ? '#9fdcf2' : '#eef8fb';
   return (
     <group>
-      {/* The wet slab, darker than the dry ones round it, with a stone frame. */}
-      <mesh position={[x, 0.008, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[columns * pitch + 0.9, rows * pitch + 0.9]} />
-        <meshStandardMaterial color="#a59d90" roughness={0.8} />
+      {/* What the spray has soaked: dark stone, clear of snow, with a wandering edge. */}
+      <mesh geometry={wetGround} position={[x, 0, z]} receiveShadow>
+        <meshStandardMaterial vertexColors roughness={0.22} metalness={0.05} />
       </mesh>
-      <mesh position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[columns * pitch + 0.6, rows * pitch + 0.6]} />
-        <meshStandardMaterial color="#8d949a" roughness={0.16} metalness={0.05} />
+      <mesh geometry={nozzles}>
+        {night ? (
+          <meshBasicMaterial color="#7fe0ff" toneMapped={false} />
+        ) : (
+          <meshStandardMaterial color="#565d62" metalness={0.7} roughness={0.35} />
+        )}
       </mesh>
-      {cells.map((cell, i) => (
-        <mesh key={i} position={[cell.x, 0.018, cell.z]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.035, 0.09, 16]} />
-          {night ? (
-            <meshBasicMaterial color="#7fe0ff" toneMapped={false} />
-          ) : (
-            <meshStandardMaterial color="#565d62" metalness={0.7} roughness={0.35} />
-          )}
-        </mesh>
-      ))}
       <instancedMesh
         ref={drops}
         args={[undefined, undefined, cells.length * WATER_JETS.dropsEach]}
         frustumCulled={false}
       >
-        <sphereGeometry args={[1, 7, 5]} />
+        <sphereGeometry args={[1, 4, 3]} />
         <meshStandardMaterial
           color={wet}
           emissive={night ? '#4fb9dc' : '#000000'}

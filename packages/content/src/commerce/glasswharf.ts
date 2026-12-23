@@ -119,7 +119,7 @@ const WALLS: readonly WallDef[] = [
     to: [WIDTH, DEPTH],
     kind: 'low',
     thickness: 0.2,
-    openings: [{ at: 24, width: 6 }],
+    openings: [{ at: 24, width: 12 }],
   },
   { id: 'gw-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.2 },
 ];
@@ -131,7 +131,7 @@ const BENCH_Y = 0.4;
 /** Four to a three-metre bench. Five put the wide heads through each other. */
 const BENCH_SEATS = [-1.08, -0.36, 0.36, 1.08] as const;
 
-/** A raised planter (its tree is planted by the landscape library, `PLAZA_PLANTER_TREES`), and a long stone bench built into its south side. */
+/** A raised planter (its tree is planted by the landscape library, `PLAZA_PLANTER_BEDS`), and a long stone bench built into its south side. */
 function planter(x: number, z: number, n: number): InteriorObjectDef[] {
   const seats: RestAnchor[] = BENCH_SEATS.map((dx) => ({
     x: x + dx,
@@ -143,7 +143,7 @@ function planter(x: number, z: number, n: number): InteriorObjectDef[] {
   return [
     {
       id: `gw-planter-${n}`,
-      kind: 'flowerbed',
+      kind: 'planter-bed',
       room: ROOM,
       x,
       z,
@@ -176,8 +176,14 @@ const PLANTERS: readonly (readonly [number, number])[] = [
   [36, 25],
 ];
 
-/** The young tree in each planter: where, and how high its soil is. */
-export const PLAZA_PLANTER_TREES = PLANTERS.map(([x, z]) => ({ x, z, soil: 0.5 }));
+/** What grows in each planter: a young tree in the middle of a mixed bed, on the kerb's soil. */
+export const PLAZA_PLANTER_BEDS = PLANTERS.map(([x, z]) => ({
+  x,
+  z,
+  width: 3.6,
+  depth: 2.2,
+  soil: 0.6,
+}));
 
 const FITTINGS: readonly InteriorObjectDef[] = [
   ...[...GLASSWHARF_UNITS].map((slot): InteriorObjectDef => ({
@@ -302,7 +308,16 @@ export const GLASSWHARF_PLAZA: InteriorDef = {
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,
-  rooms: [{ id: ROOM, name: 'Glasswharf Plaza', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
+  rooms: [
+    {
+      id: ROOM,
+      name: 'Glasswharf Plaza',
+      x: [0, WIDTH],
+      z: [0, DEPTH],
+      floor: 'stone',
+      ownFloor: true,
+    },
+  ],
   walls: WALLS,
   objects: cutToSize(TAGGED),
   /* Off the crossing, looking up at the fronts. */

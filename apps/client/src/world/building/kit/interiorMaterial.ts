@@ -76,6 +76,39 @@ float boxHit(vec3 ro, vec3 rd, vec3 lo, vec3 hi, out vec3 n) {
   return enter;
 }
 
+/* What a shop keeps down its back wall: stock on shelves, clothes on a rail, or pots and lamps set out. */
+vec3 shopBack(vec2 q, float seed, float kind, vec3 wall) {
+  if (kind < 0.5) {
+    if (q.y < 0.3 || q.y > 2.4) return wall;
+    float shelf = fract(q.y / 0.45);
+    float item = h1(floor(q.x / 0.22) + floor(q.y / 0.45) * 31.0 + seed);
+    return shelf < 0.08 ? vec3(0.95) : mix(vec3(0.85), vec3(item, h1(item * 7.0), h1(item * 13.0)) * 0.8 + 0.1, step(0.25, item));
+  }
+  if (kind < 1.5) {
+    vec3 back = vec3(0.62, 0.60, 0.55);
+    if (abs(q.y - 1.86) < 0.025) return vec3(0.16);
+    float hang = floor(q.x / 0.17);
+    float own = h1(hang + seed * 0.5);
+    float side = abs(fract(q.x / 0.17) - 0.5);
+    float hem = 0.72 + own * 0.5;
+    if (own < 0.14 || q.y > 1.82 || q.y < hem || side > 0.3 + 0.16 * smoothstep(1.82, 1.6, q.y)) return q.y < 0.32 ? vec3(0.42, 0.31, 0.22) : back;
+    return pick(h1(hang * 3.0 + seed), vec3(0.20, 0.26, 0.38), vec3(0.72, 0.62, 0.48), vec3(0.52, 0.22, 0.20), vec3(0.34, 0.42, 0.33)) * (0.75 + 0.5 * (0.5 - side));
+  }
+  vec3 back = vec3(0.24, 0.33, 0.32);
+  if (q.y < 0.4) return back * 0.8;
+  float row = floor((q.y - 0.4) / 0.7);
+  float up = (q.y - 0.4) - row * 0.7;
+  if (row > 2.5) return back;
+  if (up < 0.04) return vec3(0.66, 0.48, 0.30);
+  float place = floor(q.x / 0.6);
+  float own = h1(place + row * 19.0 + seed);
+  vec2 at = vec2((fract(q.x / 0.6) - 0.5) * 0.6, up - 0.04);
+  float tall = 0.2 + own * 0.26;
+  float wide = (0.09 + 0.07 * h1(own * 97.0)) * (0.65 + 0.35 * sin(clamp(at.y / tall, 0.0, 1.0) * 3.1416));
+  if (own < 0.12 || at.y > tall || abs(at.x) > wide) return back;
+  return pick(h1(own * 53.0), vec3(0.88, 0.80, 0.66), vec3(0.72, 0.38, 0.24), vec3(0.44, 0.56, 0.50), vec3(0.90, 0.72, 0.36)) * (1.0 - 1.6 * abs(at.x));
+}
+
 void main() {
   vec3 N = normalize(vNormalW);
   vec3 T = normalize(vec3(N.z, 0.0, -N.x));
@@ -152,11 +185,7 @@ void main() {
     if (style < 0.5 && abs(q.x - W * (0.35 + r3 * 0.3)) < 0.45 && abs(q.y - 1.55) < 0.32) {
       col = abs(q.x - W * (0.35 + r3 * 0.3)) < 0.4 && abs(q.y - 1.55) < 0.27 ? pick(r1, vec3(0.7, 0.55, 0.35), vec3(0.3, 0.45, 0.55), vec3(0.75, 0.72, 0.65), vec3(0.4, 0.5, 0.35)) : vec3(0.08);
     }
-    if (style > 1.5 && style < 2.5 && q.y > 0.3 && q.y < 2.4) {
-      float shelf = fract(q.y / 0.45);
-      float item = h1(floor(q.x / 0.22) + floor(q.y / 0.45) * 31.0 + seed);
-      col = shelf < 0.08 ? vec3(0.95) : mix(vec3(0.85), vec3(item, h1(item * 7.0), h1(item * 13.0)) * 0.8 + 0.1, step(0.25, item));
-    }
+    if (style > 1.5 && style < 2.5) col = shopBack(q, seed, floor(h1(floor(vRoomBox.w + 0.5) + 57.3) * 3.0), col);
     lightReach = 1.0 - 0.45 * (hit.z / D);
   } else if (t == tx) {
     col = wallCol * 0.82;

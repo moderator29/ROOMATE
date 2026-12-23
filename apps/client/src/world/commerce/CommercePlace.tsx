@@ -27,21 +27,33 @@ import {
   SHORT_LEASE_SHOWROOM_PLACE,
   brandById,
   type Brand,
-  type UnitSlot,
 } from '@roomate/content';
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { FoodCounter } from './FoodCounter.tsx';
 import { isNight } from './finish.ts';
 import { MallDoors } from './MallDoors.tsx';
 import { ForkyardTotem, Podium, WaterGrid } from './PlazaParts.tsx';
+import { PlazaFloor } from './PlazaFloor.tsx';
 import { PlazaKiosk } from './PlazaKiosk.tsx';
 import { PlazaNeighbours } from './PlazaNeighbours.tsx';
-import { ShopFront } from './ShopFront.tsx';
+import { PlazaWalls } from './PlazaWalls.tsx';
+import { PlazaWinter } from './PlazaWinter.tsx';
+import { ShopFronts } from './ShopFronts.tsx';
+import type { Front } from './shopFronts.ts';
 import { ShowroomParts } from './ShowroomParts.tsx';
 
-function brandsOf(slots: readonly UnitSlot[]): readonly Brand[] {
-  return slots.map((slot) => brandById(slot.brandId)).filter((b): b is Brand => b !== undefined);
-}
+/** The gallery's floor over the plaza's, metres. */
+const GALLERY_FLOOR = 4.75;
+
+/** Every front on the plaza: the podium's shops, Aisle Nine, and the boutiques on the gallery. */
+const PLAZA_FRONTS: readonly Front[] = [
+  ...GLASSWHARF_UNITS.map((slot) => ({ slot, floor: 0 })),
+  ...GLASSWHARF_GALLERY.map((slot) => ({ slot, floor: GALLERY_FLOOR })),
+].flatMap(({ slot, floor }) => {
+  const brand = brandById(slot.brandId);
+  return brand === undefined ? [] : [{ slot, brand, floor }];
+});
+const PLAZA_BRANDS = PLAZA_FRONTS.map(({ brand }) => brand);
 
 function Plaza({
   night,
@@ -50,36 +62,19 @@ function Plaza({
   readonly night: boolean;
   readonly hour: number;
 }): React.JSX.Element {
-  const slots = useMemo(() => [...GLASSWHARF_UNITS, ...GLASSWHARF_GALLERY], []);
-  const brands = useMemo(() => brandsOf(slots), [slots]);
   return (
     <>
       <Podium width={GLASSWHARF_PLAZA.width} night={night} />
-      {GLASSWHARF_UNITS.map((slot) => {
-        const brand = brandById(slot.brandId);
-        return brand === undefined ? null : (
-          <ShopFront key={slot.id} slot={slot} brand={brand} brands={brands} night={night} />
-        );
-      })}
-      {GLASSWHARF_GALLERY.map((slot) => {
-        const brand = brandById(slot.brandId);
-        return brand === undefined ? null : (
-          <ShopFront
-            key={slot.id}
-            slot={slot}
-            brand={brand}
-            brands={brands}
-            night={night}
-            elevation={4.75}
-          />
-        );
-      })}
+      <ShopFronts fronts={PLAZA_FRONTS} brands={PLAZA_BRANDS} night={night} />
       <MallDoors night={night} />
+      <PlazaFloor night={night} />
+      <PlazaWalls brands={PLAZA_BRANDS} night={night} />
       <ForkyardTotem {...FORKYARD_TOTEM} night={night} />
       <WaterGrid night={night} />
       <PlazaKiosk night={night} />
       <PlazaNeighbours night={night} hour={hour} />
       <PlacePeople crowd={GLASSWHARF_CROWD} />
+      <PlazaWinter />
     </>
   );
 }

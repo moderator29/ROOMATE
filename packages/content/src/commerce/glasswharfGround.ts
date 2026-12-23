@@ -229,26 +229,97 @@ export interface PlazaNeighbour {
   readonly z: number;
   /** Quarter turns: 0 looks down +z, 1 down +x, 2 and 3 back. */
   readonly facing: 0 | 1 | 2 | 3;
+  /** Drawn plainer however near he is: past the corners, or behind the roofs. */
+  readonly backdrop?: true;
 }
 
 /** The far pavement's edge across the boulevard, and across the lane to the east. */
 const SOUTH_LOTS_Z = 46.2;
 const EAST_LOTS_X = 53;
 
-/** The two sides the podium leaves open: across the boulevard, and across the lane. */
+/** The sides the podium leaves open: across the boulevard, across the lane, and behind the west wing. */
 export const PLAZA_NEIGHBOURS: readonly PlazaNeighbour[] = [
-  { id: 'gw-s1', design: 'night-pale', x: -16, z: SOUTH_LOTS_Z, facing: 2 },
+  { id: 'gw-s1', design: 'night-pale', x: -16, z: SOUTH_LOTS_Z, facing: 2, backdrop: true },
   { id: 'gw-s2', design: 'block-six', x: 11, z: SOUTH_LOTS_Z, facing: 2 },
   { id: 'gw-s3', design: 'night-stone', x: 38, z: SOUTH_LOTS_Z, facing: 2 },
-  { id: 'gw-s4', design: 'leafy-block', x: 66, z: SOUTH_LOTS_Z, facing: 2 },
+  { id: 'gw-s4', design: 'leafy-block', x: 66, z: SOUTH_LOTS_Z, facing: 2, backdrop: true },
   { id: 'gw-e1', design: 'block-six', x: EAST_LOTS_X, z: 2, facing: 3 },
   { id: 'gw-e2', design: 'night-glass', x: EAST_LOTS_X, z: 29, facing: 3 },
+  /* Behind Aisle Nine, over its roof. */
+  { id: 'gw-w1', design: 'night-stone', x: -0.2, z: 19, facing: 1 },
   /* Behind the roofs, so the street has a height to it. */
-  { id: 'gw-far', design: 'tower-glass', x: 24, z: 84, facing: 2 },
+  { id: 'gw-far', design: 'tower-glass', x: 24, z: 84, facing: 2, backdrop: true },
 ];
 
 /** Street trees on the far pavements, a trunk every so many metres. */
 export const PLAZA_STREET_TREES: readonly { readonly x: number; readonly z: number }[] = [
   ...[-6, 4, 14, 24, 34, 44].map((x) => ({ x, z: 44.2 })),
   ...[8, 17, 26].map((z) => ({ x: 50.4, z })),
+];
+
+/* ---------------------------------------------------------------- floor */
+
+/** A swept way across the plaza: from, to, and how wide it is laid. */
+export interface PlazaWay {
+  readonly from: readonly [number, number];
+  readonly to: readonly [number, number];
+  readonly width: number;
+}
+
+/**
+ * What the ground is laid with: large slabs in two tones, a darker belt along
+ * the fronts and the kerb, two ways laid across them (to the mall's doors and
+ * to the kiosk) that are kept swept in winter, a slot drain and three covers.
+ */
+export const PLAZA_FLOOR = {
+  /**
+   * Where slabs are laid: the plaza, clear of what is under the fronts and
+   * on to the boulevard's kerb, and the far pavement across it.
+   */
+  fields: [
+    { x: [6, 51.3], z: [4.8, 35.3], y: 0 },
+    { x: [-22, 70], z: [42.9, 46.2], y: -0.02 },
+  ],
+  slab: { width: 1.6, depth: 0.8, joint: 0.014 },
+  pale: '#c3b9a8',
+  dark: '#93897b',
+  /** Most a slab strays from its tone, and the share that were relaid in the other one. */
+  stray: 0.07,
+  relaid: 0.03,
+  /** The belts, each from z to z. */
+  belts: [
+    [4.8, 8.8],
+    [30.4, 35.3],
+  ],
+  ways: [
+    { from: [24, 32], to: [28.5, 5.9], width: 2.4 },
+    { from: [23.6, 30], to: [17.3, 24.4], width: 1.5 },
+  ] satisfies readonly PlazaWay[],
+  way: { colour: '#a89b88', edge: '#6f685e', edgeWidth: 0.16, slab: 0.62 },
+  drain: { z: 9.35, width: 0.16, slot: 0.09, pitch: 0.16, colour: '#4c5153', dark: '#26292b' },
+  /** The drain runs along the fronts from here to here. */
+  drainFrom: 6,
+  drainTo: 48,
+  /** The crossing he comes over: bars of paint across the boulevard. */
+  crossing: { x: 24, width: 4.4, from: 35.7, to: 42.5, bar: 0.5, colour: '#d9d6cc', y: -0.105 },
+  covers: [
+    { x: 14.6, z: 20.2 },
+    { x: 30.9, z: 14.2 },
+    { x: 40.2, z: 27.6 },
+  ],
+  cover: { radius: 0.38, colour: '#54585a', dark: '#2e3234' },
+} as const;
+
+/** Where a lamp or a lit front throws a pool on the ground after dark. */
+export const PLAZA_LIGHT_POOLS: readonly {
+  readonly x: number;
+  readonly z: number;
+  readonly radius: number;
+  readonly strength: number;
+}[] = [
+  ...[6, 18, 30, 42].map((x) => ({ x, z: 29.6, radius: 3.4, strength: 0.5 })),
+  { x: FRONT_X + 0.9, z: K.z, radius: 2.7, strength: 0.6 },
+  { x: 28.5, z: 6.6, radius: 3.4, strength: 0.55 },
+  ...[12.5, 21.4, 35.1, 41.8].map((x) => ({ x, z: 6, radius: 2.4, strength: 0.34 })),
+  ...[14, 19.5, 25].map((z) => ({ x: 7.1, z, radius: 2.4, strength: 0.34 })),
 ];

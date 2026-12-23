@@ -366,6 +366,7 @@ export const REST = {
       banquette: 0.29,
       'gate-seats': 0.16,
       'park-bench': 0.26,
+      'park-chair': 0.24,
       wheelchair: 0.28,
     } as Readonly<Record<string, number>>,
     /** How far over the cushion `backShareOf` is read, metres. */

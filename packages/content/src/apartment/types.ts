@@ -82,6 +82,8 @@ export interface InteriorRoomDef extends Rect {
   readonly id: string;
   readonly name: string;
   readonly floor: FloorKind;
+  /** Ground the place lays itself (`PLAZA_FLOOR`): only what shows in its joints is drawn here. */
+  readonly ownFloor?: boolean;
   /** Left out, a room is warm. */
   readonly warmth?: RoomWarmth;
   /**

@@ -219,18 +219,6 @@ export const ROOM_DRESS = {
   /* Open to its own glass roof: only what lies on the floor. */
   'glasswharf-plaza': {
     ceiling: 9,
-    mats: [
-      {
-        x: 24,
-        z: 30.6,
-        width: 4,
-        depth: 1.9,
-        edge: '#c9a24a',
-        field: '#34505e',
-        stripe: '#3f5f6e',
-      },
-      line(20.6, 26, 0.3, 9, '#7fa6b5'),
-      line(16, 21.4, 9.4, 0.3, '#7fa6b5'),
-    ],
+    mats: [],
   },
 } as const satisfies Readonly<Record<string, RoomDressDef>>;

@@ -22,6 +22,7 @@ import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
 import {
   FACE_FEEL,
   IDLE_ARM_RELAX,
+  HEAD_AHEAD,
   IDLE_HEAD,
   LOOK_AT,
   MOOD_ARMS,
@@ -94,6 +95,12 @@ export interface LifeState {
   aimed: number;
   /** How far his shoulders have come round after a look his head cannot reach, radians. */
   shoulderYaw: number;
+  /** Whether he was given a look last frame. */
+  given: boolean;
+  /** How far he has gone over from his own looks round to one he is given, 0 to 1. */
+  told: number;
+  /** How much of `HEAD_AHEAD` holds his face just now, 0 to 1. */
+  ahead: number;
   /** Radians the idle clip may turn the head just now: eases between `IDLE_HEAD`'s two limits. */
   headLimit: number;
   wantYaw: number;
@@ -115,6 +122,9 @@ export function createLifeState(seed: number): LifeState {
     lookPitch: 0,
     aimed: 0,
     shoulderYaw: 0,
+    given: false,
+    told: 0,
+    ahead: 0,
     headLimit: IDLE_HEAD.maxYawDegrees * (Math.PI / 180),
     wantYaw: 0,
     wantPitch: 0,
@@ -165,6 +175,8 @@ export interface LifeInput {
   readonly standing?: boolean;
   /** Something at his lips, 0 to 1: his head keeps to it, whoever he is looking at (`LOOK_AT.sippingShare`). */
   readonly sipping?: number;
+  /** Stood or sat with his head no part of the act: untold where to look, he faces ahead (`HEAD_AHEAD`). */
+  readonly facesAhead?: boolean;
   /** The idle clip is what is playing, so its head turn is held (`IDLE_HEAD`). */
   readonly idleClip?: boolean;
   /** A line or an emote is playing: the idle's head turn is taken out. */
@@ -272,19 +284,12 @@ function holdIdleHead(rig: LifeRig, state: LifeState, input: LifeInput, up: numb
   const wanted =
     (input.acting === true ? IDLE_HEAD.actingYawDegrees : IDLE_HEAD.maxYawDegrees) * rad;
   state.headLimit = MathUtils.damp(state.headLimit, wanted, IDLE_HEAD.rate, input.delta);
-  if (input.idleClip !== true || rig.head === undefined || rig.faceAhead === null) return;
-  rig.head.getWorldQuaternion(headTurn);
-  faceNow.copy(rig.faceAhead).applyQuaternion(headTurn).setY(0);
-  if (faceNow.lengthSq() < 1e-6) return;
-  faceNow.normalize();
-  const yaw = Math.atan2(forward.z * faceNow.x - forward.x * faceNow.z, forward.dot(faceNow));
-  const fix = (MathUtils.clamp(yaw, -state.headLimit, state.headLimit) - yaw) * up;
-  if (Math.abs(fix) < 1e-4) return;
-  turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
-  turnInWorld(rig.head, UP, fix * (1 - IDLE_HEAD.neck));
+  if (input.idleClip !== true) return;
+  faceWithin(rig, state.headLimit, up);
 }
 
 const chestNow = new Vector3();
+const across = new Vector3();
 const axisUp = new Vector3();
 /** Nearer to straight up or down than this, a bone faces no way in particular. */
 const FACES_LEAST = 0.4;
@@ -312,6 +317,16 @@ function lyingDown(rig: LifeRig): number {
   return 1 - MathUtils.smoothstep(axisUp.y, to, from);
 }
 
+/** Gives back this share of whatever his face is turned past `most` radians from the way his body faces. */
+function faceWithin(rig: LifeRig, most: number, share: number): void {
+  if (share < 1e-3 || rig.head === undefined || rig.faceAhead === null) return;
+  if (!facesNow(rig.head, rig.faceAhead, faceNow)) return;
+  const yaw = Math.atan2(forward.z * faceNow.x - forward.x * faceNow.z, forward.dot(faceNow));
+  const fix = (MathUtils.clamp(yaw, -most, most) - yaw) * share;
+  turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
+  turnInWorld(rig.head, UP, fix * (1 - IDLE_HEAD.neck));
+}
+
 /** Takes this share of whatever turn his head has now back towards the way his body faces. */
 function faceForward(rig: LifeRig, share: number): void {
   if (share < 1e-3 || rig.head === undefined || rig.faceAhead === null) return;
@@ -327,18 +342,20 @@ function holdNeck(rig: LifeRig, free: number, up: number): void {
   if (chest === undefined || head === undefined || chestAhead === null || faceAhead === null)
     return;
   if (up <= 0) return;
+  /*
+   * Not so far up that we look at the underside of his chin, nor down till he
+   * has no face. First of the two: a face straight down faces no way round.
+   */
+  faceNow.copy(faceAhead).applyQuaternion(head.getWorldQuaternion(headTurn));
+  const chin = Math.asin(MathUtils.clamp(faceNow.y, -1, 1));
+  const over = (chin - MathUtils.clamp(chin, -LOOK_AT.mostDown, LOOK_AT.mostUp)) * (1 - free) * up;
+  axisUp.crossVectors(UP, faceNow);
+  if (axisUp.lengthSq() > 1e-6) turnInWorld(head, axisUp.normalize(), over);
   if (!facesNow(chest, chestAhead, chestNow) || !facesNow(head, faceAhead, faceNow)) return;
   const yaw = Math.atan2(chestNow.z * faceNow.x - chestNow.x * faceNow.z, chestNow.dot(faceNow));
   const fix = (MathUtils.clamp(yaw, -LOOK_AT.mostYaw, LOOK_AT.mostYaw) - yaw) * up;
   turnInWorld(rig.neck, UP, fix * IDLE_HEAD.neck);
   turnInWorld(head, UP, fix * (1 - IDLE_HEAD.neck));
-  /* Nor so far up that we look at the underside of his chin, nor down till he has no face. */
-  faceNow.copy(faceAhead).applyQuaternion(head.getWorldQuaternion(headTurn));
-  const chin = Math.asin(MathUtils.clamp(faceNow.y, -1, 1));
-  const over = (chin - MathUtils.clamp(chin, -LOOK_AT.mostDown, LOOK_AT.mostUp)) * (1 - free) * up;
-  if (Math.abs(over) < 1e-4) return;
-  axisUp.crossVectors(UP, faceNow).normalize();
-  turnInWorld(head, axisUp, over);
 }
 
 /**
@@ -494,10 +511,16 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   if (target !== null) {
     state.wantYaw = MathUtils.clamp(target.yaw, -LOOK_AT.maxYaw, LOOK_AT.maxYaw);
     state.wantPitch = MathUtils.clamp(target.pitch, -LOOK_AT.maxPitch, LOOK_AT.maxPitch);
+  } else if (state.given) {
+    /* Let go of, he looks ahead again until he next looks round for himself. */
+    state.wantYaw = 0;
+    state.wantPitch = 0;
   }
+  state.given = target !== null;
   /* Told where to look, he looks there: the clip's own turn of the head is given back first. */
   const aimed = target !== null && input.headActs !== true ? (1 - (input.sipping ?? 0)) * up : 0;
-  state.aimed = MathUtils.damp(state.aimed, aimed, LOOK_AT.rate, input.delta);
+  const pull = target === null ? LOOK_AT.release : LOOK_AT.rate;
+  state.aimed = MathUtils.damp(state.aimed, aimed, pull, input.delta);
   faceForward(rig, state.aimed);
   /* Eyes, then the head, then whatever is left over from the shoulders. */
   const { shoulders } = LOOK_AT;
@@ -505,24 +528,33 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
   const round = MathUtils.clamp(rest * shoulders.share, -shoulders.most, shoulders.most) * still;
   state.shoulderYaw = MathUtils.damp(state.shoulderYaw, round, shoulders.rate, input.delta);
   turnInWorld(rig.chest, UP, state.shoulderYaw);
-  const rate = target === null ? life.look.rate : LOOK_AT.rate;
-  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, rate, input.delta);
-  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, rate, input.delta);
+  const looks = target === null ? MathUtils.lerp(life.look.rate, pull, state.told) : pull;
+  state.lookYaw = MathUtils.damp(state.lookYaw, state.wantYaw, looks, input.delta);
+  state.lookPitch = MathUtils.damp(state.lookPitch, state.wantPitch, looks, input.delta);
   const free =
     (1 - (input.sipping ?? 0) * (1 - LOOK_AT.sippingShare)) *
     MathUtils.lerp(LOOK_AT.lying.share, 1, up);
-  if (target === null) {
-    const looking = (0.3 + 0.7 * still) * rig.lookScale * free;
-    turnInWorld(rig.neck, UP, state.lookYaw * 0.4 * looking);
-    turnInWorld(rig.head, UP, state.lookYaw * 0.6 * looking);
-    turnInWorld(rig.head, side, state.lookPitch * looking);
-  } else {
-    /* Looking at somebody: neck and head take their shares, whatever he is doing. */
-    turnInWorld(rig.neck, UP, state.lookYaw * LOOK_AT.neck * free);
-    turnInWorld(rig.head, UP, state.lookYaw * LOOK_AT.head * free);
-    turnInWorld(rig.neck, side, state.lookPitch * LOOK_AT.neck * free);
-    turnInWorld(rig.head, side, state.lookPitch * LOOK_AT.head * free);
-  }
+  /*
+   * Looking at somebody, neck and head take their shares whatever he is doing;
+   * looking round for himself, as much as he cares to. One goes over into the
+   * other: changed at once, his head sprang back half a turn as a look ended.
+   */
+  state.told = MathUtils.damp(state.told, target === null ? 0 : 1, pull, input.delta);
+  const looking = (0.3 + 0.7 * still) * rig.lookScale;
+  const share = (own: number, given: number): number =>
+    MathUtils.lerp(own * looking, given, state.told) * free;
+  turnInWorld(rig.neck, UP, state.lookYaw * share(0.4, LOOK_AT.neck));
+  turnInWorld(rig.head, UP, state.lookYaw * share(0.6, LOOK_AT.head));
+  /* Up or down the way he is looking: about his body's own side it laid his head on his shoulder. */
+  if (
+    rig.head === undefined ||
+    rig.faceAhead === null ||
+    !facesNow(rig.head, rig.faceAhead, faceNow)
+  )
+    across.copy(side);
+  else across.crossVectors(UP, faceNow).normalize();
+  turnInWorld(rig.neck, across, state.lookPitch * share(0, LOOK_AT.neck));
+  turnInWorld(rig.head, across, state.lookPitch * share(1, LOOK_AT.head));
   turnInWorld(rig.head, side, (input.nod ?? 0) * free);
 
   /* The idle's offered paw let down, so both arms hang when he just stands. */
@@ -612,6 +644,10 @@ export function applyLife(rig: LifeRig, state: LifeState, input: LifeInput): num
       -life.talkGesture * 0.5 * (0.5 + 0.5 * Math.sin(beat * 0.7 + 1)),
     );
   }
+  /* What the clip, the look round and the feeling came to between them. */
+  const ahead = target === null && input.facesAhead === true ? still : 0;
+  state.ahead = MathUtils.damp(state.ahead, ahead, HEAD_AHEAD.rate, input.delta);
+  faceWithin(rig, (HEAD_AHEAD.degrees * Math.PI) / 180, state.ahead * up);
   holdNeck(rig, input.headActs === true ? 1 : (input.sipping ?? 0), up);
   return lift;
 }

@@ -35,3 +35,19 @@ Machine: heavy.sh for builds and checks; the render lock with turns under 3 minu
 
 ## Report to the lead
 1) script and shot list with lengths, 2) voices made, 3) the moving film. Paths, honest scores, what is missing.
+
+## Added 23 December: more places, and how to blend them (his message 8)
+
+This section wins over the lengths and place lists above.
+
+**All three films.** Show how big the game is, through the story: somebody is always going somewhere, and the cut is the journey (a door, a train window, a car, a tap on the city map, a thing passed from hand to hand). Never a list of buildings. Outside first, then through the door and inside, wherever an inside is built. Two or three seconds is enough for a place that is only passed; a joke gets the time it needs.
+
+Places to draw from: The Green in winter (lake, rink, duck queue, the Damp Biscuit), Fern Close (Glasshouse, Number 4), Tern House and Tower Quay, Number 14, Loft 3B, Market Row and its shops, Fairlight Square, the Station Quarter and Riverside Central, the trains, Glasswharf mall and Forkyard, Lampside and Lantern Wharf, the Deep End and the Long Night, the hospital, the airport and cabin, the car and roads, the lake resort, the coast (tram, promenade, beach, harbour, yachts, cliffs), and the city map and lift. Look in packages/content/src/districts and homes, and shoot a still of any place before planning on it. Places a player can really walk into come first. A built place that is not open to players yet may be seen from the air or in passing, but no line or caption may say you can go there.
+
+| Film | Length | At least |
+| --- | --- | --- |
+| The World | 5:00 to 6:00 | 30 different places in 6 or more districts, 12 of them insides, 5 of those homes |
+| Meet the Roommates | 3:00 to 3:30 | 14 different places in 4 or more districts, 4 homes with clearly different looks. Each roommate is met in the part of the world that suits them, then all come home |
+| The City Never Sleeps | 3:00 to 3:30, never over | 14 different places in 5 or more districts, all in one night. The friends go visiting from place to place |
+
+**The World's opening** is the old film's idea, made better: high over the whole world, held long enough to feel its size, then one unbroken move down over the towers, along Market Row, to one window or one door, and in. The old flight is `HALL_DESCENT`, `ROW_EAST` and `SHOPFRONT` in packages/content/src/film/worldTour.ts. Pull out again to the whole world between chapters and drop into the next district, and end by pulling out from the lit window until the whole world is in the picture.

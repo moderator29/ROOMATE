@@ -123,6 +123,13 @@ export const AVENUES: readonly AvenueDef[] = [
       { x: -60, z: 330 },
     ],
   },
+  /* And back to the ring it is named for: Market Row to the Old Lanes was a walk through a field. */
+  {
+    id: 'avenue-ring-lanes',
+    bus: 'bus-1',
+    joins: ['central-bus', 'old-lanes'],
+    points: [ringPoint(0.3), { x: -66, z: 240 }, { x: -60, z: 330 }],
+  },
   {
     id: 'avenue-lanes-harbour',
     bus: 'bus-1',

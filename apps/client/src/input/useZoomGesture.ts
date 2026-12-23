@@ -24,6 +24,7 @@ import {
 } from './zoomGesture.ts';
 import { isTyping } from './typing.ts';
 import { inputSuspended, onRest } from './lifecycle.ts';
+import { oursToMove } from './oursToMove.ts';
 
 /** Where the player has put the camera on the ladder, and whether they are moving it. */
 export interface ZoomGesture {
@@ -88,7 +89,6 @@ export function useZoomGesture(
       if (startSpan === 0) return;
       const fingers = pinchFingers([...event.targetTouches]);
       if (fingers === null) return;
-      event.preventDefault();
       moved(positionFromPinch(startPosition, startSpan, touchSpan(fingers), topIndex()));
     };
 
@@ -109,12 +109,14 @@ export function useZoomGesture(
 
     element.addEventListener('wheel', onWheel, { passive: false });
     element.addEventListener('touchstart', onTouchStart, { passive: true });
-    element.addEventListener('touchmove', onTouchMove, { passive: false });
+    element.addEventListener('touchmove', onTouchMove, { passive: true });
+    const letGo = oursToMove(element);
     element.addEventListener('touchend', onTouchEnd, { passive: true });
     element.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('keydown', onKey);
     return () => {
       stopRest();
+      letGo();
       element.removeEventListener('wheel', onWheel);
       element.removeEventListener('touchstart', onTouchStart);
       element.removeEventListener('touchmove', onTouchMove);

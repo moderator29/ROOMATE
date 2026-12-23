@@ -70,6 +70,7 @@ import {
   takesFirstLook,
 } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
+import { type HallFloor, insideHall } from './camera/insideHall.ts';
 import { RideStage } from './camera/rideLens.ts';
 import { newWatch, speaking, watchSpeaker, type SpeakerWatch } from './camera/speakerTurn.ts';
 import {
@@ -296,6 +297,8 @@ interface CameraRigProps {
   readonly rooms?: readonly RoomSpan[] | undefined;
   /** Indoors, how high the ceiling is, in metres: the lens stays under it. */
   readonly ceilingY?: number | undefined;
+  /** Indoors, the floor of a hall whose own walls do not fade: the lens stays inside them (`camera/insideHall.ts`). */
+  readonly hall?: HallFloor | undefined;
 }
 
 export function CameraRig({
@@ -312,6 +315,7 @@ export function CameraRig({
   ways,
   rooms,
   ceilingY = INTERIOR_KIT.ceiling,
+  hall,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
@@ -1115,7 +1119,13 @@ export function CameraRig({
       );
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
-    camera.lookAt(look.current);
+    if (hall !== undefined && !manual && shot === null && lowShare > 0) {
+      /* The last word, after every easing: wherever they leave it, it is inside. */
+      const inside = insideHall(camera.position, look.current, hall);
+      held.copy(inside.look).sub(look.current).multiplyScalar(lowShare).add(look.current);
+      camera.position.lerp(desired.current.copy(inside.lens), lowShare);
+      camera.lookAt(held);
+    } else camera.lookAt(look.current);
     if (!manual && 'isPerspectiveCamera' in camera) {
       ride.finish(
         camera,

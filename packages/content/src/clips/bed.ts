@@ -76,9 +76,9 @@ const CURLED: KeyPose = {
   lArm: { dir: [0.2, -0.55, 0.81] },
   lFore: { dir: [0.0, -0.55, 0.84] },
   lHand: { x: -24 },
-  /* The top arm: down along his side, the forearm over his middle. */
-  rArm: { dir: [0.15, -0.92, 0.36] },
-  rFore: { dir: [0.3, -0.75, 0.59] },
+  /* The top arm: down along his side and over it, the forearm forward of his middle. */
+  rArm: { dir: [-0.45, -0.8, 0.4] },
+  rFore: { dir: [0.45, -0.4, 0.8] },
   rHand: { x: -8 },
   /* Knees only a little bent, the top one a touch further so it rests ahead of the other. */
   lThigh: { x: 6, z: 4 },

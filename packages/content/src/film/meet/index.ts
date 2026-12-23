@@ -16,7 +16,7 @@ import { THE_ALARM, THE_BATHROOM, THE_QUEUE } from './morning.js';
 import { EXHIBIT_A } from './thief.js';
 import { EVERYBODY_HIDE, LAUNDRY_DAY, SPARE_LAMPS } from './chaos.js';
 import { IN_THE_POST, THE_LANDLORD } from './landlord.js';
-import { ALREADY_LAUGHING, HOME_WITH_IT, LONG_HUG, QUICK_HUG } from './evening.js';
+import { ALREADY_LAUGHING, HOME_WITH_IT, QUICK_HUG, WARM_HUG } from './evening.js';
 
 export { BREAKFAST_LIGHT, SUPPER_LIGHT, THIEF_LIGHT, VISIT_LIGHT } from './light.js';
 export type { MeetLight, MeetShot, ChairLight } from './shot.js';
@@ -51,5 +51,5 @@ export const MEET_SHOTS: readonly MeetShot[] = [
   FIVE_CHAIRS,
   DO_NOT_TOUCH,
   /* New shots go here, at the end: a shot's place on the page is counted from the front. */
-  LONG_HUG,
+  WARM_HUG,
 ];

@@ -3,7 +3,7 @@
 import type { Blocking, DirectedScene, PlanPoint } from '../../comedy/directed.js';
 import type { CharacterId } from '../../characters.js';
 import { CLOSED_LANDING } from './landing.js';
-import { LEAD_S, shot, type MeetShot } from './shot.js';
+import { LEAD_S, shot } from './shot.js';
 
 const L = LEAD_S;
 
@@ -241,29 +241,96 @@ export const QUICK_HUG = shot(
   ],
 );
 
-/** The same hug, held. Nobody says anything funny; the lens comes in on the one who minds it least. */
-export const LONG_HUG: MeetShot = {
-  ...QUICK_HUG,
-  id: 'long-hug',
-  scene: {
-    ...QUICK_HUG.scene,
-    id: 'meet-long-hug',
-    seconds: L + 8.8,
-    cast: QUICK_HUG.scene.cast.map((member) =>
-      member.id === 'boss' || member.id === 'bosslady'
-        ? {
-            ...member,
-            blocking: member.blocking.map((beat) => ({
-              ...beat,
-              clip: 'listen' as const,
-              expression: 'happy' as const,
-            })),
-          }
-        : member,
-    ),
-    camera: [
-      ...QUICK_HUG.scene.camera.slice(0, -1),
-      { t: L + 8.8, target: [4.15, 0.98, 2.3], azimuth: 27, pitch: 7, distance: 1.3, fov: 38 },
-    ],
+/** The second before the arms are round him, and after it. */
+const YES = L + 0.3;
+const CLOSE = YES + 3.2;
+const MELTS = CLOSE + 1.6;
+const PAYS_AT: PlanPoint = [4.3, 2.35];
+/** On his shoulder, turned enough for us to see who is holding on. */
+const LEANS_AT: PlanPoint = [4.72, 2.5];
+/** The hug, and nobody is funny in it. Every face is ours. */
+export const WARM_HUG = shot(
+  'warm-hug',
+  {
+    light: 'evening',
+    closerFrom: CLOSE,
+    voices: [{ id: 'F1-29', who: 'billpayer', at: YES }],
+    scene: {
+      seconds: L + 9,
+      hour: 23.2,
+      struck: CLEARED,
+      cast: [
+        {
+          id: 'billpayer',
+          blocking: [
+            {
+              from: 0,
+              to: CLOSE,
+              at: PAYS_AT,
+              look: [4.35, 4.4],
+              clip: 'talk',
+              expression: 'deadpan',
+            },
+            {
+              from: CLOSE,
+              to: MELTS,
+              at: PAYS_AT,
+              facing: 8,
+              clip: 'listen',
+              expression: 'surprised',
+            },
+            { from: MELTS, to: 20, at: PAYS_AT, facing: 8, clip: 'listen', expression: 'happy' },
+          ],
+        },
+        {
+          id: 'freeloader',
+          blocking: [
+            /* Out of the picture until he has been told he may. */
+            { from: 0, to: CLOSE, at: [5.6, 2.5], look: 'billpayer', expression: 'happy' },
+            {
+              from: CLOSE,
+              to: 20,
+              at: LEANS_AT,
+              facing: 305,
+              clip: 'hug',
+              crumbs: 1,
+              expression: 'happy',
+            },
+          ],
+        },
+        party('boss', [3.45, 1.55], [4.2, 4.2], 'listen', 'happy'),
+        party('bosslady', [5.3, 1.45], [4.5, 4.2], 'listen', 'happy'),
+      ],
+      camera: [
+        { t: 0, target: [4.3, 0.95, 2.35], azimuth: 4, pitch: 7, distance: 1.75, fov: 38 },
+        {
+          t: CLOSE - 0.05,
+          target: [4.3, 0.97, 2.35],
+          azimuth: 4,
+          pitch: 7,
+          distance: 1.5,
+          fov: 38,
+        },
+        {
+          t: CLOSE,
+          target: [4.45, 0.84, 2.35],
+          azimuth: 6,
+          pitch: 9,
+          distance: 2.5,
+          fov: 38,
+          cut: true,
+        },
+        { t: L + 9, target: [4.47, 0.94, 2.4], azimuth: 2, pitch: 8, distance: 1.7, fov: 38 },
+      ],
+    },
   },
-};
+  [
+    {
+      who: 'billpayer',
+      from: YES,
+      to: YES + 3,
+      text: 'Fine. Bring it in. Quick hug.',
+      tone: 'say',
+    },
+  ],
+);

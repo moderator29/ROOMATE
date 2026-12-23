@@ -149,7 +149,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'home', titles: [place('Number 14', 'Third floor', 0, 1.6)] },
   { shot: 'laughing', from: 0.6, to: 3.2 },
   { shot: 'bills', titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
-  { shot: 'long-hug', ...told(['M-23', 4.6]) },
+  { shot: 'warm-hug', ...told(['M-23', 4.6]) },
   { shot: 'chairs', melt: 0.5, ...told(['M-25', 1], ['M-26', 5.3]) },
   { shot: 'untouched', titles: [{ kind: 'place', text: '03:00', t: 0.2, until: 1.8 }] },
 ];
@@ -181,7 +181,7 @@ export const EDIT: FilmEdit = {
     { file: 'music-title', t: starts('nightowl'), until: starts('home'), gain: -14 },
     { file: 'music-play', t: starts('home'), until: starts('bills') + 0.4, gain: -9 },
     /* One quiet phrase under the hug, and the table after it. */
-    { file: 'story-arrive', t: starts('long-hug') + 2.2, gain: -9 },
+    { file: 'story-arrive', t: starts('warm-hug') + 2.2, gain: -9 },
     { file: 'music-title', t: starts('chairs') + 0.3, until: starts('untouched'), gain: -13 },
     { file: 'music-play', t: end / FPS + 0.3, gain: -10 },
   ],

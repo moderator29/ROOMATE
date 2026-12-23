@@ -67,6 +67,25 @@ const MORNING = 0.8;
 
 export const PLACES: readonly FilmShot[] = [
   {
+    /* A bathtub with a sail goes by on the ice, in no hurry at all. */
+    id: 'tub',
+    stage: 'acted',
+    page: 'districts.html',
+    query: 'district=green&panel=off&hour=14&minute=40',
+    seconds: 3.6,
+    at: (t) => ({
+      cam: glide(
+        { pos: [16.9, 0.1, 25.6], look: [12.5, 1.2, 17.4], fov: 42 },
+        { pos: [14.6, 0.35, 23.2], look: [12.3, 1.2, 19.2], fov: 42 },
+        t,
+        0,
+        3.6,
+      ),
+      cast: [],
+    }),
+    sounds: [bed('wind-light', -8), { t: 0.9, file: 'glide-whirr', gain: -12 }],
+  },
+  {
     id: 'ducks',
     stage: 'acted',
     page: 'districts.html',
@@ -273,39 +292,16 @@ const life = (
 /** The streets, with everybody on some errand of their own. */
 export const STREETS: readonly FilmShot[] = [
   life(
-    'up-row',
-    'index',
-    `${ROW}&hour=13`,
-    3,
-    keys(
-      { t: 0, pos: [-40, 9, 27], look: [-90, 4, 0] },
-      { t: 3, pos: [-22, 72, 82], look: [-70, 0, -30] },
-    ),
-    [bed('tone-street', -14), bed('wind-light', -10)],
-  ),
-  life(
-    'bikes',
+    'dusk',
     'index',
     `${ROW}&hour=16.6`,
-    3,
+    3.4,
     keys(
-      { t: 0, pos: [-30, 3.1, 21.3], look: [-9, 0.7, 22.8], fov: 42 },
-      { t: 3, pos: [-31.4, 2.9, 21.3], look: [-12, 0.7, 22.8], fov: 44 },
+      { t: 0, pos: [-27.6, 3, 22.6], look: [-8, 1, 20.4], fov: 42 },
+      { t: 3.4, pos: [-29.6, 2.7, 22.6], look: [-11, 1, 20.4], fov: 44 },
     ),
     [bed('tone-street', -10), { t: 0.4, file: 'bike-pass', gain: -4 }],
     8,
-  ),
-  life(
-    'walkers',
-    'index',
-    `${ROW}&hour=12`,
-    3.6,
-    keys(
-      { t: 0, pos: [-36, 2.7, 20.2], look: [-16, 0.8, 18.4], fov: 42 },
-      { t: 3.6, pos: [-33.6, 2.5, 20.2], look: [-14, 0.8, 18.6], fov: 40 },
-    ),
-    [bed('tone-street', -10), bed('walla-out-sparse', -12)],
-    6,
   ),
   life(
     'junction',

@@ -319,7 +319,7 @@ const USED: Readonly<Record<string, number>> = {
   'city-beach': 1.5,
   'city-boats': 1.8,
   'up-row': 2.6,
-  bikes: 2.3,
+  'city-harbour': 1.8,
   ducks: 7.7,
   biscuit: 3,
 };

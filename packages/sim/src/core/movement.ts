@@ -7,7 +7,12 @@
  */
 
 import { MOVEMENT } from '@roomate/content';
-import { moveWithCollision, type Obstacles, type Position } from '../world/collision.js';
+import {
+  moveWithCollision,
+  outOfThings,
+  type Obstacles,
+  type Position,
+} from '../world/collision.js';
 
 export interface MoverState {
   readonly x: number;
@@ -89,7 +94,7 @@ export function stepMovement(
    * on whatever speed is left, so letting go is a short glide of about a
    * tenth of a metre (`MOVEMENT.deceleration`) rather than a stop dead.
    */
-  let moved: Position = { x: state.x, z: state.z };
+  let moved: Position = outOfThings(state, MOVEMENT.radius, obstacles);
   if (speed > 0) {
     moved = moveWithCollision(
       moved,

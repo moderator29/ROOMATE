@@ -89,7 +89,7 @@ export const HOME_WITH_IT = shot('home', {
       }),
       comesHome('gymbro', 1.65, 1.35, { expression: 'laughing' }),
       comesHome('nightowl', 2.35, 2.15, { expression: 'giggle' }),
-      comesHome('boss', 3.05, 1.4, { expression: 'laughing' }),
+      comesHome('boss', 2.75, 2.75, { expression: 'laughing' }),
       comesHome('bosslady', 3.75, 2.15, { expression: 'happy' }),
     ],
     camera: [

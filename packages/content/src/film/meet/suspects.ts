@@ -272,7 +272,7 @@ export const IN_A_ROW = shot('row', {
             facing: 0,
             clip: 'hide-behind-back',
             crumbs: 1,
-            expression: 'cheeky',
+            expression: 'gasp',
           },
         ],
       },

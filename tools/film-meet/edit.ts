@@ -166,9 +166,8 @@ export const CUTS: readonly Cut[] = [
   { shot: 'bills', to: 11.75, titles: [place('Bills night', 'Flat 3B', 0.1, 1.9)] },
   { shot: 'shares', to: 3.05 },
   { shot: 'warm-hug', from: 0.25, to: 3.5 },
-  /* He is already on his shoulder: his turn on the spot is not seen. */
-  { shot: 'warm-hug', from: 3.875, to: 5 },
-  { shot: 'held', ...told(['M-23', 0.35]) },
+  /* Straight into the arms: they are not seen to close, they go through him. */
+  { shot: 'held', ...told(['M-23', 0.7]) },
   { shot: 'chairs', melt: 0.5, ...told(['M-25', 1], ['M-26', 5.3]) },
   { shot: 'untouched', titles: [{ kind: 'place', text: '03:00', t: 0.2, until: 1.8 }] },
 ];

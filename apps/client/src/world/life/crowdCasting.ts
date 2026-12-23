@@ -55,6 +55,11 @@ function listFor(roleId: string | undefined): readonly CrowdCasting[] {
   return role ?? CROWD_CASTING_ANYONE;
 }
 
+/** The raccoon a keeper is, on the street and in his shop's sheet. */
+export function keeperModel(keeperId: string): CrowdModelId {
+  return castFor(`${KEEPER_PREFIX}${keeperId}`, undefined);
+}
+
 export function castFor(personId: string, roleId: string | undefined): CrowdModelId {
   if (personId.startsWith(KEEPER_PREFIX)) {
     const keeper = CROWD_CASTING_KEEPERS[personId.slice(KEEPER_PREFIX.length)];

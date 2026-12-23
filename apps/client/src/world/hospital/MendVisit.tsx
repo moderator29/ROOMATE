@@ -48,7 +48,7 @@ import { Button, CoinChip, Sheet } from '../../ui/index.ts';
 import { useToasts } from '../../state/toasts.ts';
 import { useMend } from '../../state/mend.ts';
 import { playSound } from '../../audio/bus.ts';
-import { KeeperFace } from '../venue/KeeperFace.tsx';
+import { Portrait } from '../../kit/Portrait.tsx';
 import type { GameApi } from '../../game/types.ts';
 import { PromptPill } from '../venue/PromptPill.tsx';
 import styles from './mend.module.css';
@@ -317,7 +317,7 @@ function DeskBody({
     <div className={styles.desk}>
       <div className={styles.keeper}>
         <span className={styles.face}>
-          <KeeperFace look={MEND_STAFF.nurse.look} name={deskName} />
+          <Portrait characterId="nurse" size="fill" label={deskName} />
         </span>
         <div className={styles.who}>
           <p className={styles.name}>{deskName}</p>

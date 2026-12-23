@@ -17,10 +17,15 @@
   pointer-events: none;
 }
 
-:global(html[data-stick='right']) .plate {
-  right: auto;
-  left: calc(var(--safe-left) + var(--s-3));
-  justify-items: start;
+/*
+ * The right edge in order: the top row, then Nosy's key with this chip on its
+ * inner side, then the clip chip (`comedy.module.css`). Nosy has a key only on
+ * a tall screen held sideways, so only there does the chip make room for it.
+ */
+@media (orientation: landscape) and (min-height: 561px) {
+  :global(:root:has([data-testid='nosy-key'])) .plate {
+    right: calc(var(--safe-right) + var(--s-3) + var(--key) + var(--s-2) + var(--key-reach));
+  }
 }
 
 .comfort {

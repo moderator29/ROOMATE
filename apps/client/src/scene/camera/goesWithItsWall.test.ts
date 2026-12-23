@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   FLAT_3B,
+  FLAT_3C,
   HOME_INTERIORS,
   type InteriorDef,
   type InteriorObjectDef,

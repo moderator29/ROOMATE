@@ -1,6 +1,7 @@
 /** Every shot of The World, in the order of `docs/films/world/shots.md`. */
 
 import type { CharacterId } from '../../../packages/content/src/index.ts';
+import type { Grade } from '../../film/grade.ts';
 import type { FilmShot } from '../../film/shot.ts';
 import { CUES } from '../cues.ts';
 import type { ActedShot } from '../shot.ts';
@@ -10,7 +11,7 @@ import { CABIN } from './cabin.ts';
 import { CLUB } from './club.ts';
 import { COAST } from './coast.ts';
 import { FLAT } from './flat.ts';
-import { FLIGHTS } from './flights.ts';
+import { DAY, FLIGHTS } from './flights.ts';
 import { HOMES } from './homes.ts';
 import { LAKE } from './lake.ts';
 import { MALL } from './mall.ts';
@@ -130,6 +131,20 @@ const ORDER = [
   'ascent',
 ] as const;
 
+/** A little more light and colour, evenly: rooms and views come off the page a shade flat. */
+const ROOM = { curve: '0/0 0.1/0.1 0.4/0.46 0.75/0.86 1/1', saturation: 1.18 } as const;
+const OWN: Readonly<Record<string, Grade>> = {
+  'market-row': DAY,
+  walkers: DAY,
+  junction: DAY,
+  square: DAY,
+  bikes: { curve: '0/0 0.15/0.1 0.45/0.5 0.8/0.88 1/1', saturation: 1.2 },
+  sits: { curve: '0/0 0.1/0.12 0.4/0.5 0.75/0.86 1/1', saturation: 1.12 },
+};
+/** The map is the game's own page, with its own colours. */
+const gradeOf = (shot: FilmShot): Grade | undefined =>
+  shot.grade ?? OWN[shot.id] ?? (shot.stage === 'play' ? undefined : ROOM);
+
 const ALL: readonly FilmShot[] = [...ACTED, ...MAPS, ...TOUR];
 
 /** The film, in the order it is seen, each shot with its captions and its sound. */
@@ -138,8 +153,10 @@ export const SHOTS: readonly FilmShot[] = ORDER.map((id) => {
   if (shot === undefined) throw new Error(`The running order names no such shot: ${id}`);
   const [who, take, from] = SPOKEN[id] ?? [];
   const at = shot.at;
+  const grade = gradeOf(shot);
   return {
     ...shot,
+    ...(grade === undefined ? {} : { grade }),
     ...(at === undefined || who === undefined || take === undefined || from === undefined
       ? {}
       : { at: (t: number) => saying(at(t), who, take, from, t) }),

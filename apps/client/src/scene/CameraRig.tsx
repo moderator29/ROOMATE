@@ -60,7 +60,7 @@ import { inputSuspended, onRest } from '../input/lifecycle.ts';
 import { armAt, indoorArm } from './camera/indoorArm.ts';
 import { wallFadeAt, wallFadeUniforms } from './camera/wallFade.ts';
 import { PIECE_ATTRIBUTE, pieceSolid } from './camera/pieceTable.ts';
-import { keepForeground, stepForegroundFade } from './camera/foregroundFade.ts';
+import { keepForeground, stepForegroundFade, type Standing } from './camera/foregroundFade.ts';
 import { rememberedZoom, rememberZoom } from './camera/zoomMemory.ts';
 import {
   type ArrivalClock,
@@ -68,6 +68,7 @@ import {
   firstTurn,
   stepArrival,
   takesFirstLook,
+  ARRIVAL_CUT,
 } from './camera/arrival.ts';
 import { bearingBehind, putDown } from './camera/arriveBehind.ts';
 import { type HallFloor, insideHall } from './camera/insideHall.ts';
@@ -297,8 +298,12 @@ interface CameraRigProps {
   readonly rooms?: readonly RoomSpan[] | undefined;
   /** Indoors, how high the ceiling is, in metres: the lens stays under it. */
   readonly ceilingY?: number | undefined;
-  /** Indoors, the floor of a hall whose own walls do not fade: the lens stays inside them (`camera/insideHall.ts`). */
-  readonly hall?: HallFloor | undefined;
+  /** Indoors, how big the floor is: the first look is taken along it (`camera/arrival.ts`). */
+  readonly floor?: HallFloor | undefined;
+  /** Indoors, the pieces that do not fade for the lens, drawn by the place and not by the kit (`camera/unfading.ts`). */
+  readonly solids?: readonly Standing[] | undefined;
+  /** Indoors, the walls are the hall's own and do not fade: the lens stays inside them (`camera/insideHall.ts`). */
+  readonly hall?: boolean;
 }
 
 export function CameraRig({
@@ -315,7 +320,9 @@ export function CameraRig({
   ways,
   rooms,
   ceilingY = INTERIOR_KIT.ceiling,
-  hall,
+  floor,
+  solids,
+  hall = false,
 }: CameraRigProps): React.JSX.Element {
   const { camera, size, gl } = useThree();
   /* The player's camera: while it runs, a body in its way may fade (`nearFade.ts`). */
@@ -985,13 +992,25 @@ export function CameraRig({
        * of doors the first thing to see is the street, and put down facing a
        * front door the lens in front of him was inside the house.
        */
-      if (bodyLive && takesFirstLook(indoors, openAir, reducedMotion) && !ARRIVE_OFF) {
+      if (bodyLive && takesFirstLook(indoors, openAir, home, reducedMotion) && !ARRIVE_OFF) {
         const first: ArrivalClock = arrival.current ?? {
           turn: firstTurn(
             home,
             (playerFacing.radians * 180) / Math.PI,
             wantedYaw,
             indoors ? CAMERA_ORBIT.indoorRange : Number.POSITIVE_INFINITY,
+            floor === undefined
+              ? undefined
+              : {
+                  x: t[0],
+                  z: t[2],
+                  ...floor,
+                  solids,
+                  lens: {
+                    flat: framed * Math.cos((pitch * Math.PI) / 180),
+                    y: look.current.y + framed * Math.sin((pitch * Math.PI) / 180),
+                  },
+                },
           ),
           holdMs: firstHold(home),
           sinceMs: 0,
@@ -1010,6 +1029,7 @@ export function CameraRig({
           delta * 1000,
           arrivalSeen.current,
           playerBody.speed > CAMERA_ARRIVAL.walkingSpeed,
+          reducedMotion ? ARRIVAL_CUT : CAMERA_ARRIVAL,
         );
         wantedYaw += first.turn * left;
         perfStats.arrivalLook = left;
@@ -1119,9 +1139,9 @@ export function CameraRig({
       );
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
-    if (hall !== undefined && !manual && shot === null && lowShare > 0) {
+    if (hall && floor !== undefined && !manual && shot === null && lowShare > 0) {
       /* The last word, after every easing: wherever they leave it, it is inside. */
-      const inside = insideHall(camera.position, look.current, hall);
+      const inside = insideHall(camera.position, look.current, floor);
       held.copy(inside.look).sub(look.current).multiplyScalar(lowShare).add(look.current);
       camera.position.lerp(desired.current.copy(inside.lens), lowShare);
       camera.lookAt(held);

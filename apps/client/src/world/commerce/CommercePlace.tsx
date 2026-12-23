@@ -72,15 +72,31 @@ function Plaza({ night }: { readonly night: boolean }): React.JSX.Element {
   );
 }
 
-/** The escalator head, down to the plaza: steel balustrades and a lit comb plate. */
+/** The escalator head, down to the plaza: glass sides, so whoever steps off it is seen, and a lit comb plate. */
 function EscalatorHead({ night }: { readonly night: boolean }): React.JSX.Element {
   return (
     <group position={[20, 0, 27.5]}>
       {[-1, 1].map((side) => (
-        <mesh key={side} position={[side * 0.75, 0.5, 0]}>
-          <boxGeometry args={[0.12, 1.0, 1.4]} />
-          <meshStandardMaterial color="#c3c8cd" metalness={0.6} roughness={0.3} />
-        </mesh>
+        <group key={side} position={[side * 0.75, 0, 0]}>
+          <mesh position={[0, 0.97, 0]}>
+            <boxGeometry args={[0.09, 0.06, 1.4]} />
+            <meshStandardMaterial color="#26292c" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.5, 0]}>
+            <boxGeometry args={[0.02, 0.9, 1.34]} />
+            <meshStandardMaterial
+              color="#cfe0e4"
+              roughness={0.1}
+              transparent
+              opacity={0.28}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh position={[0, 0.03, 0]}>
+            <boxGeometry args={[0.12, 0.06, 1.4]} />
+            <meshStandardMaterial color="#c3c8cd" metalness={0.6} roughness={0.3} />
+          </mesh>
+        </group>
       ))}
       <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[1.3, 1.4]} />

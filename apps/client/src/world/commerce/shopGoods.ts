@@ -88,8 +88,15 @@ const WINDOW: Readonly<Partial<Record<BrandCategory, Show>>> = {
     box(oneOf([p.secondary, p.accent, '#e6f0ff'], r), [0, 0.08, 0.022], [0.5, 0.32, 0.01]),
   ],
   sportswear: shoes,
-  bank: (r) =>
-    r < 0.55 ? [] : [round('#8a6a4a', [0, 0, 0], 0.26, 0.24), round(LEAF, [0, 0.2, 0], 0.42, 0.44)],
+  /* What it lends at, on a card, or something green. */
+  bank: (r, _r2, { palette: p }) =>
+    r < 0.7
+      ? [
+          box(p.paper, [0, 0, 0], [0.36, 0.46, 0.03]),
+          box(p.primary, [0, 0.3, 0.016], [0.36, 0.16, 0.012]),
+          box(p.secondary, [-0.06, 0.12, 0.016], [0.16, 0.07, 0.012]),
+        ]
+      : [round('#8a6a4a', [0, 0, 0], 0.26, 0.24), round(LEAF, [0, 0.2, 0], 0.42, 0.44)],
   coffee: (r, r2, brand) =>
     r < 0.5
       ? [box(oneOf([brand.palette.primary, CARD], r2), [0, 0, 0], [0.22, 0.34, 0.14])]
@@ -131,7 +138,14 @@ const SHELF: Readonly<Partial<Record<BrandCategory, Show>>> = {
           box(p.accent, [0, 0.13, 0], [0.32, 0.12, 0.26]),
         ]
       : shoes(r, r2, { palette: p } as Brand),
-  bank: () => [],
+  bank: (r, _r2, { palette: p }) =>
+    [-0.13, -0.04, 0.05].map((x, i) =>
+      box(
+        oneOf([p.primary, p.secondary, p.accent], (r + i * 0.4) % 1),
+        [x, 0, 0],
+        [0.08, 0.32, 0.24],
+      ),
+    ),
   supermarket: (r, r2, { palette: p }) =>
     r < 0.5
       ? [-0.1, 0.06].map((x, i) =>
@@ -203,6 +217,12 @@ function fittings(slot: UnitSlot, brand: Brand, floor: number): Good[] {
   );
 }
 
+/** Up on the gallery nobody comes near enough to tell a bottle from a box. */
+const plain = (goods: readonly Good[]): readonly Good[] =>
+  goods.map((good) =>
+    good.shape === 'box' ? good : { ...good, shape: 'box', width: good.width * 0.8 },
+  );
+
 /** Everything one front has on show, with its floor at `floor`. */
 export function goodsOf(slot: UnitSlot, brand: Brand, floor: number): readonly Good[] {
   const { width: W, depth: D } = slot;
@@ -219,7 +239,8 @@ export function goodsOf(slot: UnitSlot, brand: Brand, floor: number): readonly G
     out.push(...placed(pieces, slot, floor, [from + i * windowPitch, SHOP_BENCH.height, z]));
   }
   const half = (W * SHOP_SHELVES.share) / 2 - 0.25;
-  const pitch = 0.5;
+  /* The gallery is seen from below and from afar: fewer, further apart. */
+  const pitch = floor > 0 ? 0.75 : 0.5;
   const shelves = [
     ...SHOP_SHELVES.heights.map((y) => [y, -D / 2 + SHOP_SHELVES.back] as const),
     ...(W < SHOP_AISLE.from ? [] : SHOP_AISLE.heights.map((y) => [y, SHOP_AISLE.z] as const)),
@@ -233,5 +254,5 @@ export function goodsOf(slot: UnitSlot, brand: Brand, floor: number): readonly G
       out.push(...placed(pieces, slot, floor, [x, y + 0.025, z]));
     }
   });
-  return out;
+  return floor > 0 ? plain(out) : out;
 }

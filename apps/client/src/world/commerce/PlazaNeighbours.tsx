@@ -44,6 +44,13 @@ const HELD: ReadonlyMap<string, KitTier> = new Map(
 /** Nothing on the plaza is close enough to a planter for its leaves to need keeping off. */
 const CLEAR: Keepouts = { roads: [], footprints: [], doors: [], openings: [] };
 
+/** Kept low: a raised bed is as high as his chest already, and he is watched over it. */
+const LOW_M = 0.45;
+const kept = (plant: PlantRecord): PlantRecord => {
+  const scale = Math.min(1, LOW_M / plant.height);
+  return { ...plant, height: plant.height * scale, spread: plant.spread * Math.sqrt(scale) };
+};
+
 /** Street trees across both streets; in the plaza's own planters a young tree over a mixed bed. */
 const PLANTS: readonly PlantRecord[] = [
   ...PLAZA_STREET_TREES.flatMap((at, i) => {
@@ -57,7 +64,7 @@ const PLANTS: readonly PlantRecord[] = [
     const bed = { id, x, z, y: soil, width: width - 0.3, depth: depth - 0.3 };
     return [
       ...(species === null ? [] : [grow(id, species, { x, z }, { soil })]),
-      ...plantSlot('bed', bed, 'temperate', CLEAR).plants,
+      ...plantSlot('bed', bed, 'temperate', CLEAR).plants.map(kept),
     ];
   }),
 ];
@@ -91,7 +98,7 @@ export function PlazaNeighbours({
           night={night ? 1 : 0}
           hour={hour}
           held={HELD}
-          shadows={false}
+          still
         />
       ))}
       <Planting plants={winter ? WINTER_PLANTS : PLANTS} wind={0.2} winter={winter} />

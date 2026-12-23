@@ -38,7 +38,7 @@ export interface InteriorSetting {
   readonly ownGrounds?: boolean;
   /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
   readonly openAir?: boolean;
-  /** The houses either side are the place's own (`PLAZA_NEIGHBOURS`), so none is made up for it. */
+  /** The houses either side are the place's own (`PLAZA_NEIGHBOURS`), so none is made up for it, nor trees behind it. */
   readonly ownNeighbours?: boolean;
   /**
    * What the windows look out on (`homes/windowViews.ts`). The Market Row

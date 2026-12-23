@@ -22,6 +22,7 @@ import {
   type BuildingPlacement,
   type KitParts,
 } from '@roomate/world';
+import { stillCaster } from '../../../render/stillCasters.ts';
 import { bakeParts, mergeFamily, type FamilyBuffers } from './geometry.ts';
 import { kitMaterial, setKitTime } from './materials.ts';
 import { useKitEnvironment } from './environment.ts';
@@ -40,8 +41,8 @@ interface BuildingSetProps {
   readonly tier?: KitTier;
   /** Buildings held at a tier of their own, by id: one that is only ever a backdrop. */
   readonly held?: ReadonlyMap<string, KitTier>;
-  /** False for houses nobody walks beside: their shadows fall where nobody sees them. */
-  readonly shadows?: boolean;
+  /** The place keeps still shadows (`render/StillShadows.ts`), so these cost nothing between bakes. */
+  readonly still?: boolean;
   /** Told how many buildings are drawn at each tier, when that changes. */
   readonly onPlan?: (plan: Readonly<Record<KitTier, number>>) => void;
 }
@@ -102,7 +103,7 @@ export function BuildingSet({
   hour = 12,
   tier,
   held,
-  shadows = true,
+  still = false,
   onPlan,
 }: BuildingSetProps): React.JSX.Element {
   useKitEnvironment(night);
@@ -195,10 +196,11 @@ export function BuildingSet({
       {meshes.list.map(({ family, geometry }) => (
         <mesh
           key={family}
+          ref={still ? stillCaster : null}
           name={`kit-${family}`}
           geometry={geometry}
           material={kitMaterial(family)}
-          castShadow={shadows && !NO_SHADOW.has(family)}
+          castShadow={!NO_SHADOW.has(family)}
           receiveShadow={family !== 'lamp' && family !== 'interior'}
           renderOrder={family === 'glass' || family === 'water' ? 2 : 0}
         />

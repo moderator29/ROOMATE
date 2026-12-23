@@ -239,12 +239,12 @@ const EAST_LOTS_X = 53;
 
 /** The sides the podium leaves open: across the boulevard, across the lane, and behind the west wing. */
 export const PLAZA_NEIGHBOURS: readonly PlazaNeighbour[] = [
-  { id: 'gw-s1', design: 'night-pale', x: -16, z: SOUTH_LOTS_Z, facing: 2, backdrop: true },
-  { id: 'gw-s2', design: 'block-six', x: 11, z: SOUTH_LOTS_Z, facing: 2 },
+  { id: 'gw-s1', design: 'night-pale', x: -15, z: SOUTH_LOTS_Z, facing: 2, backdrop: true },
+  { id: 'gw-s2', design: 'night-glass', x: 14, z: SOUTH_LOTS_Z, facing: 2 },
   { id: 'gw-s3', design: 'night-stone', x: 38, z: SOUTH_LOTS_Z, facing: 2 },
   { id: 'gw-s4', design: 'leafy-block', x: 66, z: SOUTH_LOTS_Z, facing: 2, backdrop: true },
   { id: 'gw-e1', design: 'block-six', x: EAST_LOTS_X, z: 2, facing: 3 },
-  { id: 'gw-e2', design: 'night-glass', x: EAST_LOTS_X, z: 29, facing: 3 },
+  { id: 'gw-e2', design: 'night-pale', x: EAST_LOTS_X, z: 29, facing: 3 },
   /* Behind Aisle Nine, over its roof. */
   { id: 'gw-w1', design: 'night-stone', x: -0.2, z: 19, facing: 1 },
   /* Behind the roofs, so the street has a height to it. */
@@ -296,7 +296,7 @@ export const PLAZA_FLOOR = {
     { from: [23.6, 30], to: [17.3, 24.4], width: 1.5 },
   ] satisfies readonly PlazaWay[],
   way: { colour: '#a89b88', edge: '#6f685e', edgeWidth: 0.16, slab: 0.62 },
-  drain: { z: 9.35, width: 0.16, slot: 0.09, pitch: 0.16, colour: '#4c5153', dark: '#26292b' },
+  drain: { z: 9.35, width: 0.16, slot: 0.09, pitch: 0.16, colour: '#4a4d4e', dark: '#34383a' },
   /** The drain runs along the fronts from here to here. */
   drainFrom: 6,
   drainTo: 48,

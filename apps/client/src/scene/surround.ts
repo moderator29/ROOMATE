@@ -352,7 +352,7 @@ export function surroundParts(
   /* Trees on the pavement behind the room, never in front of it. */
   const treeZ = streetNorth ? kerbZ - 1.4 : backEdge + 1.6;
   let t = 0;
-  for (let x = left + 4; x < right; x += S.tree.spacing) {
+  for (let x = left + 4; setting.ownNeighbours !== true && x < right; x += S.tree.spacing) {
     if (!inFront(bounds, x, treeZ)) parts.push(...tree(x, treeZ, ground, t));
     t += 1;
   }

@@ -115,6 +115,7 @@ export function Surround({
         objects={NOTHING_OF_ITS_OWN}
         structure={structure}
         lightless={interior.shell !== undefined}
+        still
       />
       <ViewHorizon
         sky={viewSky(setting.view, phase)}

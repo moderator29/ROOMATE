@@ -14,10 +14,10 @@ import type { Good } from './shopGoods.ts';
 
 /** Standing on their foot, a metre each way. */
 const BOX = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-/** Seven sides and a lid: nobody sees under it. */
+/** Six sides and a lid: nobody sees under it. */
 const ROUND = mergeGeometries([
-  new CylinderGeometry(0.36, 0.5, 1, 7, 1, true).translate(0, 0.5, 0),
-  new CircleGeometry(0.36, 7, Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 1, 0),
+  new CylinderGeometry(0.36, 0.5, 1, 6, 1, true).translate(0, 0.5, 0),
+  new CircleGeometry(0.36, 6, Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 1, 0),
 ]);
 
 function Batch({

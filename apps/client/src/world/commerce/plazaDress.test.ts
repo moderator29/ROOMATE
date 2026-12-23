@@ -54,6 +54,7 @@ describe('the floor of the plaza', () => {
 
   it('leads from the crossing to the doors, and to the kiosk', () => {
     const [toDoors, toKiosk] = PLAZA_FLOOR.ways;
+    if (toDoors === undefined || toKiosk === undefined) throw new Error('two ways');
     expect(toDoors.width).toBeGreaterThanOrEqual(2.4);
     expect(Math.abs(toDoors.from[0] - GLASSWHARF_ARRIVAL.x)).toBeLessThan(0.5);
     const doors = GLASSWHARF_DOORS.from + GLASSWHARF_DOORS.width / 2;

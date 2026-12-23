@@ -8,7 +8,7 @@ const DAMP = '#7d766b';
 const JOINT = '#2f2d2b';
 /** Rings from the middle out, as shares of the reach, and how wet each is. */
 const RINGS = [
-  [0.02, 1],
+  [0, 1],
   [0.8, 1],
   [0.95, 0.7],
   [1.05, 0],

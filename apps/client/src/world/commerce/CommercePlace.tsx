@@ -41,6 +41,7 @@ import { PlazaWinter } from './PlazaWinter.tsx';
 import { ShopFronts } from './ShopFronts.tsx';
 import type { Front } from './shopFronts.ts';
 import { ShowroomParts } from './ShowroomParts.tsx';
+import { Together } from './Together.tsx';
 
 /** The gallery's floor over the plaza's, metres. */
 const GALLERY_FLOOR = 4.75;
@@ -64,14 +65,16 @@ function Plaza({
 }): React.JSX.Element {
   return (
     <>
-      <Podium width={GLASSWHARF_PLAZA.width} night={night} />
-      <ShopFronts fronts={PLAZA_FRONTS} brands={PLAZA_BRANDS} night={night} />
-      <MallDoors night={night} />
+      <Together when={night}>
+        <Podium width={GLASSWHARF_PLAZA.width} night={night} />
+        <ShopFronts fronts={PLAZA_FRONTS} brands={PLAZA_BRANDS} night={night} />
+        <MallDoors night={night} />
+        <PlazaWalls brands={PLAZA_BRANDS} night={night} />
+        <ForkyardTotem {...FORKYARD_TOTEM} night={night} />
+        <PlazaKiosk night={night} />
+      </Together>
       <PlazaFloor night={night} />
-      <PlazaWalls brands={PLAZA_BRANDS} night={night} />
-      <ForkyardTotem {...FORKYARD_TOTEM} night={night} />
       <WaterGrid night={night} />
-      <PlazaKiosk night={night} />
       <PlazaNeighbours night={night} hour={hour} />
       <PlacePeople crowd={GLASSWHARF_CROWD} />
       <PlazaWinter />

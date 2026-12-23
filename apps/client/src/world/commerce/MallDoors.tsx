@@ -22,6 +22,16 @@ const STEEL = '#c3c8cd';
 const STONE = '#d8d0c2';
 const LIT = '#ffd9a0';
 
+/** The lobby plant's leaves: which way each leans, how far, and how long it is. */
+const LEAVES = [
+  [0, 0.1, 1.25],
+  [0.9, 0.42, 1.0],
+  [2.1, 0.36, 1.1],
+  [3.2, 0.46, 0.95],
+  [4.3, 0.34, 1.12],
+  [5.4, 0.44, 0.98],
+] as const;
+
 /** The escalator: from just inside the glass on the left up to the right, along the back. */
 const RISE = { fromX: -1.7, toX: 1.9, z: 1.35, width: 1.1, high: 3.4, steps: 13 } as const;
 const RUN = RISE.toX - RISE.fromX;
@@ -108,16 +118,16 @@ export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Ele
             color="#a99f90"
             roughness={0.45}
             emissive={LIT}
-            emissiveIntensity={glow * 0.4}
+            emissiveIntensity={glow * 0.5}
           />
         </mesh>
         <mesh position={[0, HIGH / 2, BACK_Z]}>
           <planeGeometry args={[W, HIGH]} />
           <meshStandardMaterial
-            color="#2c3a33"
+            color="#26332d"
             roughness={0.8}
             emissive={LIT}
-            emissiveIntensity={glow * 0.25}
+            emissiveIntensity={glow * 0.5}
           />
         </mesh>
         {[-1, 1].map((side) => (
@@ -145,6 +155,33 @@ export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Ele
             <boxGeometry args={[W - 1.2, 0.03, 0.12]} />
             <meshBasicMaterial color="#fff0d4" toneMapped={false} />
           </mesh>
+        ))}
+        {/* A dark foot round the walls, and a tall plant in a pot either side. */}
+        <mesh position={[0, 0.16, BACK_Z + 0.03]}>
+          <boxGeometry args={[W, 0.3, 0.04]} />
+          <meshStandardMaterial color="#3b443f" roughness={0.6} />
+        </mesh>
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * (W / 2 - 0.5), 0, FRONT_Z - 0.75]}>
+            <mesh position={[0, 0.27, 0]}>
+              <cylinderGeometry args={[0.25, 0.18, 0.54, 14]} />
+              <meshStandardMaterial color="#b46a45" roughness={0.7} />
+            </mesh>
+            {LEAVES.map(([turn, lean, high]) => (
+              <mesh
+                key={turn}
+                position={[
+                  Math.sin(turn) * lean * 0.5,
+                  0.5 + high / 2,
+                  Math.cos(turn) * lean * 0.5,
+                ]}
+                rotation={[Math.cos(turn) * lean, 0, -Math.sin(turn) * lean]}
+              >
+                <coneGeometry args={[0.09, high, 4]} />
+                <meshStandardMaterial color="#3f6b45" roughness={0.6} />
+              </mesh>
+            ))}
+          </group>
         ))}
         <Escalator />
         {/* The glass front: panes between dark frames, the drum in the middle. */}

@@ -192,7 +192,7 @@ export function WaterGrid({ night }: { readonly night: boolean }): React.JSX.Ele
         args={[undefined, undefined, cells.length * WATER_JETS.dropsEach]}
         frustumCulled={false}
       >
-        <sphereGeometry args={[1, 4, 3]} />
+        <octahedronGeometry args={[1]} />
         <meshStandardMaterial
           color={wet}
           emissive={night ? '#4fb9dc' : '#000000'}

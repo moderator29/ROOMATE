@@ -76,9 +76,10 @@ function patch(material: Material): Held {
   const before = material.onBeforeCompile.bind(material);
   const text = material.onBeforeCompile.toString();
   /* three's own key is the text of `onBeforeCompile`, which from here on is this one for everybody. */
-  const key = material.customProgramCacheKey.bind(material);
-  const plain = !Object.hasOwn(material, 'customProgramCacheKey');
-  material.customProgramCacheKey = () => `${plain ? text : key()}|still-face`;
+  const key = Object.hasOwn(material, 'customProgramCacheKey')
+    ? material.customProgramCacheKey.bind(material)
+    : () => text;
+  material.customProgramCacheKey = () => `${key()}|still-face`;
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms, renderer) => {
     before(shader, renderer);
     shader.uniforms['stillFaceToward'] = held.toward;

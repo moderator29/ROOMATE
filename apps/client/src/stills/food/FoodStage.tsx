@@ -6,10 +6,11 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Box3, Group, Matrix4, Mesh, type Object3D, Vector3 } from 'three';
 import { FOOD_PROPS } from '@roomate/content';
 import { type FoodKind, foodParts } from '../../scene/props/food/index.ts';
-import { goodsParts } from '../../scene/props/goods/index.ts';
+import type { goodsParts } from '../../scene/props/goods/index.ts';
 import { BUILDERS } from '../../scene/props/registry.ts';
 import { paintedMaterialFor } from '../../scene/props/materials.ts';
 import { paintParts, placeParts } from '../../scene/props/shapes.tsx';
+import { loadChunk } from '../../platform/loadChunk.ts';
 import { bowl } from './bowl.ts';
 
 declare global {
@@ -41,13 +42,16 @@ function bone(root: Object3D, name: string): Object3D | null {
 }
 
 /** Drawn exactly as the game draws a prop: painted, merged, one mesh a surface. */
-function stand({ id, far = false, prop, good }: StillFood): Group {
+function stand(
+  { id, far = false, prop, good }: StillFood,
+  shopGoods: typeof goodsParts | null,
+): Group {
   const known = FOOD_PROPS[id];
   if (known === undefined && prop === undefined && good === undefined) return bowl();
   const began = performance.now();
   const parts =
-    good !== undefined
-      ? goodsParts(good, !far)
+    good !== undefined && shopGoods !== null
+      ? shopGoods(good, !far)
       : prop !== undefined
         ? BUILDERS[prop.kind]({ id, room: '', x: 0, z: 0, rotation: 0, solid: false, ...prop })
         : foodParts(known?.kind as FoodKind, known?.height ?? 0, !far);
@@ -80,8 +84,13 @@ function Food({ food }: { readonly food: StillFood }): React.JSX.Element | null 
   asked.current = food;
   useEffect(() => {
     let wanted = true;
-    void document.fonts.load('800 40px "Mona Sans"').then(() => {
-      const made = stand(asked.current);
+    /* The shop's goods are a download of their own, fetched only for a still that has one. */
+    const shop =
+      asked.current.good === undefined
+        ? null
+        : loadChunk(() => import('../../scene/props/goods/index.ts'));
+    void Promise.all([shop, document.fonts.load('800 40px "Mona Sans"')]).then(([goods]) => {
+      const made = stand(asked.current, goods?.goodsParts ?? null);
       made.traverse((node) => {
         node.castShadow = true;
         node.receiveShadow = true;

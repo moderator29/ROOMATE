@@ -263,6 +263,83 @@ export const ROOMS: readonly ActedShot[] = [
     }),
   },
   {
+    /* Eight kitchens, sixty chairs, and he has brought a better one. */
+    id: 'forkyard',
+    stage: 'acted',
+    page: 'index.html',
+    query: 'play&at=forkyard&debug=1&hour=15.6',
+    seconds: 4.8,
+    at: (t) => {
+      const { actor, chair } = sitting(
+        { x: 14.5, y: 0, z: 12.6, turn: -62 },
+        {
+          id: 'freeloader',
+          clip: 'seated-sip',
+          face: 'smug',
+          look: t < 3 ? [13.2, 0.7, 13] : [12.4, 1, 13],
+        },
+      );
+      return {
+        alone: true,
+        contact: true,
+        light: { fill: 0.9 },
+        cam: glide(
+          { pos: [14.2, 1.65, 16.6], look: [13.3, 0.85, 12.2], fov: 46 },
+          { pos: [13.8, 1.45, 15.9], look: [13.3, 0.8, 12.3], fov: 42 },
+          t,
+          0,
+          4.8,
+        ),
+        chair,
+        food: [
+          { id: 'noodle-bowl', x: 13.1, y: 0.57, z: 12.5 },
+          { id: 'cold-pizza', x: 13.75, y: 0.57, z: 12.45, turn: 40 },
+        ],
+        cast: [
+          actor,
+          {
+            id: 'gymbro',
+            x: 12.15,
+            z: 13,
+            facing: 75,
+            clip: 'argue-point',
+            face: 'frustrated',
+            look: [14.4, 0.9, 12.6],
+          },
+          {
+            id: 'influencer',
+            x: 13.05,
+            z: 11.95,
+            facing: 0,
+            seat: 0.3,
+            clip: 'seated-argue',
+            face: 'surprised',
+            look: [12.2, 1.1, 13],
+          },
+          {
+            id: 'student',
+            x: 13.75,
+            z: 11.95,
+            facing: 0,
+            seat: 0.3,
+            clip: 'seated-listen',
+            face: 'side-eye',
+            look: [14.5, 0.9, 12.7],
+          },
+          {
+            id: 'cook',
+            x: 15.5,
+            z: 11.6,
+            facing: -50,
+            clip: 'shrug',
+            face: 'deadpan',
+            look: [14.4, 0.9, 12.6],
+          },
+        ],
+      };
+    },
+  },
+  {
     /* The Landlord looks up from his ledger. */
     id: 'number-nine',
     stage: 'acted',

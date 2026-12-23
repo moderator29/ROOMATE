@@ -323,6 +323,17 @@ export const STREETS: readonly FilmShot[] = [
     { kind: 'push', metres: 24, rise: -10, pan: 5 },
     [bed('wind-light', -8)],
   ),
+  /* A plane leaves the ground, from the same film. */
+  {
+    id: 'plane',
+    stage: 'set',
+    page: 'film3.html',
+    query: '',
+    from: 118,
+    seconds: 5,
+    lead: 0.5,
+    sounds: [bed('tone-runway', -6), bed('wind-strong', -14)],
+  },
   /* Inside the car, from the holiday film: its own lens, lines and lips. */
   {
     id: 'drive',

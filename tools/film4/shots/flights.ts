@@ -35,6 +35,13 @@ const UP: readonly Waypoint[] = [
   { t: 11.5, ...HIGH },
 ];
 
+/** At noon, up out of the Row for the next chapter. */
+const OUT: readonly Waypoint[] = [
+  { t: 0, pos: [-44, 9, 25.6], look: [-12, 6, 17], fov: 50 },
+  { t: 2, pos: [-82, 25, 25], look: [0, 9, 13], fov: 52 },
+  { t: 4, pos: [-150, 52, 24.4], look: [26, 13, 4], fov: 50 },
+];
+
 const STREET = (hour: number): string =>
   `play&at=home-kerb&debug=1&hour=${String(hour)}&weather=bright`;
 const FLAT =
@@ -68,6 +75,17 @@ export const FLIGHTS: readonly ActedShot[] = [
     warm: true,
     grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.28 },
     at: (t) => ({ outdoor: true, cam: flight(DOWN, t), cast: [] }),
+  },
+  {
+    id: 'up-row',
+    stage: 'acted',
+    page: 'index.html',
+    query: STREET(13),
+    seconds: 4,
+    lead: 6,
+    warm: true,
+    grade: { curve: '0/0 0.2/0.1 0.5/0.5 0.8/0.86 1/1', saturation: 1.25 },
+    at: (t) => ({ outdoor: true, cam: flight(OUT, t), cast: [] }),
   },
   {
     /* In through the glass at the pace it was reached with, and round to the table. */

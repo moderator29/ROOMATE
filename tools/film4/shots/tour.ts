@@ -135,17 +135,6 @@ export const TOUR: readonly FilmShot[] = [
   inside('hotel-lobby', `${ROW}/block-j/the-overnight/f0`, 12, 4.6, walk(2.2, 10)),
   inside('hotel-roof', `${ROW}/block-j/the-overnight/roof`, 12.5, 4, walk(2, 14, 1.7)),
   inside('hotel-room', `${ROW}/block-j/the-overnight/f9/room-904`, 12.5, 4, walk(0.8, 14)),
-  /* Up again, out of the Row, to the whole city. */
-  empty(
-    'up-row',
-    'index',
-    `${CITY}&hour=13`,
-    4,
-    keys(
-      { t: 0, pos: [-40, 9, 27], look: [-90, 4, 0] },
-      { t: 4, pos: [-20, 85, 95], look: [-70, 0, -30] },
-    ),
-  ),
   empty(
     'green-above',
     'districts',
@@ -229,15 +218,15 @@ export const TOUR: readonly FilmShot[] = [
   empty('lampside', 'nightlife', 'view=corner&time=night&panel=off', 4.8, push(6, 0.4)),
   empty('club', 'nightlife', 'inside=deep-end&panel=off', 5, push(2.5)),
   empty('long-night', 'index', 'play&at=the-long-night&debug=1&hour=23', 3.6, walk(2, 8)),
-  /* Straight down over the sleeping Row. */
+  /* Down over the sleeping Row, to his own front door. */
   empty(
     'late',
     'index',
     `${CITY}&hour=23.9`,
     6.8,
     keys(
-      { t: 0, pos: [-18, 95, 26.5], look: [-18, 0, 19] },
-      { t: 3, pos: [-16, 40, 26], look: [-18, 2, 18] },
+      { t: 0, pos: [-17, 46, 38], look: [-18, 0, 17] },
+      { t: 3, pos: [-13, 24, 31], look: [-18, 2, 17.6] },
       { t: 6, pos: [-10, 9, 25.5], look: [-18.3, 4, 17.3] },
     ),
   ),

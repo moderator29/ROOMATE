@@ -1,8 +1,8 @@
 /**
  * Who is speaking, as a face.
  *
- * The playable cast and the Landlord are drawn by `RaccoonMark` from their
- * own colours; the keepers by `KeeperFace` from theirs; the Landlord's note
+ * The playable cast and the Landlord are shown by `RaccoonMark`; a keeper by
+ * `KeeperFace`, as the raccoon who stands at that counter; the Landlord's note
  * is a folded sheet, because a note has no face and a raccoon drawn for it
  * would be a lie about who is talking.
  */
@@ -30,7 +30,11 @@ export function StoryFace({ speaker, player, size }: StoryFaceProps): React.JSX.
   }
   if (speaker === 'keeper-pell' || speaker === 'keeper-mirek') {
     const keeper = speaker === 'keeper-pell' ? KEEPERS.pell : KEEPERS.mirek;
-    return <KeeperFace look={keeper.look} name={keeper.name} size={size} />;
+    return (
+      <span style={{ width: size, height: size }}>
+        <KeeperFace keeper={keeper} />
+      </span>
+    );
   }
   return <RaccoonMark characterId={speaker === 'you' ? player : speaker} size={size} />;
 }

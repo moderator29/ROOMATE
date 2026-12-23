@@ -191,7 +191,7 @@ export const TERN_LOBBY: InteriorDef = {
     piece('plant-desk', 'plant', 'lobby', [15.4, 9.8], [0.6, 0.6, 1.2]),
     piece('bin-lobby', 'pedal-bin', 'lobby', [11.2, 10.4], [0.34, 0.34, 0.55]),
     piece(
-      'door-street',
+      'tern-door-street',
       'sliding-door',
       'lobby',
       [TERN_LOBBY_DOOR.x, LOBBY_D - 0.1],

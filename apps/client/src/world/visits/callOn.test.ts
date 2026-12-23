@@ -9,6 +9,7 @@ import {
 } from '@roomate/content';
 import { cancelKnock, stepKnock } from '../../game/playerKnock.ts';
 import { targetFor } from '../../map/travelWorld.ts';
+import { opensOnApproach } from '../../scene/autoDoors.ts';
 import { callOn } from './callOn.ts';
 
 vi.mock('../../audio/index.ts', () => ({ playSound: vi.fn() }));
@@ -32,6 +33,13 @@ describe.each(HOME_HOSTS)('calling on $who', (host) => {
     const door = outside.objects.find(({ id }) => id === host.door.objectId);
     expect(target?.landing.x).toBe(door?.interactAt?.x);
     expect(target?.landing.z).toBe(door?.interactAt?.z);
+  });
+
+  it('stays shut to whoever walks up, and opens by itself to him alone', () => {
+    const door = outside.objects.find(({ id }) => id === host.door.objectId);
+    if (door === undefined) throw new Error('no door to knock at');
+    expect(opensOnApproach(door, 'boss')).toBe(false);
+    expect(opensOnApproach(door, host.who)).toBe(true);
   });
 
   /** Knocks at an hour and plays the knock through. */

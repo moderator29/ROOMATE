@@ -13,6 +13,8 @@ import {
   PORTALS,
   type InteriorObjectDef,
   type WallDef,
+  hostAtDoor,
+  type CharacterId,
 } from '@roomate/content';
 import { enters, solidBox, type SolidBox } from './camera/clearance.ts';
 import { hangsOnWall } from './props/wallMounts.ts';
@@ -233,10 +235,14 @@ const ENTERED = new Set(
 /**
  * Whether a door object opens to whoever walks up. A neighbour's, a locked
  * store's and a hotel room's before the key card stay shut: they used to
- * swing wide for anybody on the landing and then say they were locked.
+ * swing wide for anybody on the landing and then say they were locked. So
+ * does a friend's, unless `who` is playing the friend who lives there: he is
+ * let in after the knock (`callOn`), or he is not.
  */
-export function opensOnApproach(door: InteriorObjectDef): boolean {
-  return door.kind === 'door' && ENTERED.has(door.id);
+export function opensOnApproach(door: InteriorObjectDef, who: CharacterId | null): boolean {
+  if (door.kind !== 'door' || !ENTERED.has(door.id)) return false;
+  const host = hostAtDoor(door.id);
+  return host === null || host.who === who;
 }
 
 /** When a door object starts to open and when it is done, as metres from its middle. */

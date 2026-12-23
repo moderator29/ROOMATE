@@ -135,7 +135,7 @@ const CUTS: readonly Cut[] = [
   { shot: 'rope-list', sounds: goingOn(2.95, AT_THE_ROPE) },
   { shot: 'drop', sounds: [at(0, 'door-open', -8), ...RECORD, bed('walla-in-packed', -11)] },
   {
-    shot: 'dance-off',
+    shot: 'dance-long',
     sounds: [...RECORD, bed('walla-in-packed', -11), at(3.4, 'applause', -10)],
   },
   {

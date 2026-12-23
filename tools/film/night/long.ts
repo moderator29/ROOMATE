@@ -58,9 +58,25 @@ function told(shot: FilmShot, id: string, t: number, again?: readonly [number, n
   };
 }
 
+/** The dance-off, with the feet in it. */
+const danced = (shot: FilmShot): FilmShot => {
+  const { at } = shot;
+  if (at === undefined) return shot;
+  return {
+    ...shot,
+    at: (t) => {
+      const spec = at(t);
+      return {
+        ...spec,
+        cast: (spec.cast ?? []).map((one) => ({ ...one, clip: t < 3.7 ? 'dance' : 'pose-flex' })),
+      };
+    },
+  };
+};
+
 /** Shots of the first cut that he tells over now: whose take, which line, when. */
 const TOLD: Readonly<Record<string, (shot: FilmShot) => FilmShot>> = {
-  'dance-off': (shot) => told(shot, 'F2-27', 2.75),
+  'dance-off': (shot) => told({ ...danced(shot), id: 'dance-long' }, 'F2-27', 2.75),
   'last-train': (shot) => told(shot, 'N-18', 5.6),
   map: (shot) => told(shot, 'N-19', 6.6, [10.6, 12.3]),
   'bag-has-a-chair': (shot) => told(shot, 'N-20', 0.1),
@@ -100,7 +116,7 @@ const HOOK_LONG: FilmShot = {
         },
       },
     ],
-    cuts: [{ t: 0, from: PHONE_LENS, to: lens([-12.15, 1.0, -0.1], [-9, 0.78, -0.1], 37) }],
+    cuts: [{ t: 0, from: PHONE_LENS, to: lens([-12.3, 1.0, -0.2], [-9, 0.78, -0.2], 38) }],
   }),
 };
 
@@ -310,16 +326,20 @@ const ROW_LONG: FilmShot = (() => {
       ...short,
       id: 'row-long',
       seconds,
-      hands: [{ kind: 'stick', t: 0.3, until: seconds - 0.1, lean: [0, -1] }],
+      /* Along the houses, then over the crossing: not into those who wait for the bus. */
+      hands: [
+        { kind: 'stick', t: 0.3, until: 1.5, lean: [0, -1] },
+        { kind: 'stick', t: 1.55, until: seconds - 0.1, lean: [0.75, -0.65] },
+      ],
     },
     'N-08',
     0.1,
   );
 })();
 
-/** The coffee cart on Market Row, and where a customer stands at it. */
-const CART = { x: 35, z: 18.85 } as const;
-const BUY_Z = CART.z + 1.3;
+/** The Row's own pavement, under the lit windows: he has his coffee already. */
+const CART = { x: -14.3 } as const;
+const BUY_Z = 18.55;
 const M = (() => {
   const free = 0.4;
   const whole = free + lasts('F2-05') + 1.0;
@@ -330,7 +350,7 @@ const MARKET: FilmShot = {
   id: 'market',
   stage: 'acted',
   page: 'index.html',
-  query: `${STREET}&at=home-kerb&${away(60, 18.75)}&hour=17.8`,
+  query: `${STREET}&at=home-kerb&${away(30, 18.75)}&hour=17.8`,
   ...staged({
     seconds: M.end,
     stage: {
@@ -358,7 +378,7 @@ const MARKET: FilmShot = {
     ],
     beats: [
       { t: M.free + lasts('F2-05') + 0.1, cast: { freeloader: { face: 'cheeky' } } },
-      { t: M.moving - 0.1, cast: { boss: { clip: 'marshal' }, freeloader: { face: 'gasp' } } },
+      { t: M.moving - 0.1, cast: { boss: { clip: 'argue-point' }, freeloader: { face: 'gasp' } } },
     ],
     cuts: [
       {
@@ -384,44 +404,46 @@ const MARKET: FilmShot = {
 const GONE_X = 400;
 const SQ = { x: -82, z: -9 } as const;
 const RUN_S = 0.3 + lasts('F2-10');
+/** The lit pavement on the square's north side: the square itself has a bandstand in the way. */
+const N = { x: -77.5, z: -32.65 } as const;
 const RUN: FilmShot = {
   id: 'square-run',
   stage: 'acted',
   page: 'index.html',
-  query: `${STREET}&at=square&${away(-60, -31)}&hour=18.4`,
+  query: `${STREET}&at=deep-end-front&${away(-60, -31)}&hour=18.4`,
   ...staged({
     seconds: RUN_S + 1.6,
     stage: {
       alone: true,
       cast: [
-        actor('boss', SQ.x + 0.6, SQ.z + 0.5, 20, { y: PAVE, clip: 'phone', face: 'gasp' }),
-        actor('billpayer', SQ.x - 0.7, SQ.z + 0.1, 30, { y: PAVE, face: 'deadpan' }),
-        actor('freeloader', SQ.x - 1.6, SQ.z + 0.6, 40, { y: PAVE, face: 'happy' }),
-        actor('gymbro', SQ.x + 1.7, SQ.z - 0.2, 0, { y: PAVE, clip: 'basket-squat' }),
+        actor('boss', N.x + 0.2, N.z + 0.4, 15, { y: PAVE, clip: 'phone', face: 'gasp' }),
+        actor('billpayer', N.x - 0.85, N.z - 0.35, 25, { y: PAVE, face: 'deadpan' }),
+        actor('freeloader', N.x - 1.9, N.z + 0.5, 35, { y: PAVE, face: 'happy' }),
+        actor('gymbro', N.x + 1.4, N.z - 0.2, 350, { y: PAVE, clip: 'pose-flex', face: 'cheeky' }),
       ],
-      light: { fill: 14 },
+      light: { fill: 16 },
     },
     said: [{ id: 'F2-10', t: 0.4 }],
     walks: {
-      boss: [SQ.x + 8.5, SQ.z + 1.2, RUN_S, RUN_S + 2.4],
-      gymbro: [SQ.x + 9.6, SQ.z + 0.2, RUN_S + 0.1, RUN_S + 2.5],
-      billpayer: [SQ.x + 6.4, SQ.z + 1.6, RUN_S + 0.25, RUN_S + 2.6],
-      freeloader: [SQ.x + 5.4, SQ.z + 0.6, RUN_S + 0.45, RUN_S + 2.9],
+      boss: [N.x + 8.2, N.z + 0.5, RUN_S, RUN_S + 2.3],
+      gymbro: [N.x + 9.6, N.z - 0.2, RUN_S, RUN_S + 2.3],
+      billpayer: [N.x + 7.0, N.z, RUN_S + 0.1, RUN_S + 2.5],
+      freeloader: [N.x + 5.8, N.z + 0.5, RUN_S + 0.25, RUN_S + 2.7],
     },
     beats: [
-      { t: RUN_S - 0.2, cast: { gymbro: { clip: null, face: 'gasp' } } },
+      { t: RUN_S - 0.25, cast: { gymbro: { clip: null, face: 'gasp' } } },
       { t: RUN_S, cast: { boss: { clip: null } } },
     ],
     cuts: [
       {
         t: 0,
-        from: lens([SQ.x + 1.6, 1.15, SQ.z + 4.0], [SQ.x + 0.4, 0.95, SQ.z + 0.3], 38),
-        to: lens([SQ.x + 1.5, 1.12, SQ.z + 3.6], [SQ.x + 0.45, 0.96, SQ.z + 0.4], 36),
+        from: lens([N.x + 0.9, 1.18, N.z + 4.0], [N.x - 0.1, 0.92, N.z + 0.2], 40),
+        to: lens([N.x + 0.8, 1.15, N.z + 3.5], [N.x, 0.94, N.z + 0.2], 38),
       },
       {
         t: RUN_S,
-        from: lens([SQ.x + 8.6, 1.1, SQ.z + 5.4], [SQ.x + 1.5, 0.9, SQ.z + 0.6], 38),
-        to: lens([SQ.x + 9.4, 1.1, SQ.z + 5.4], [SQ.x + 5.5, 0.9, SQ.z + 0.8], 40),
+        from: lens([N.x + 8.6, 1.1, N.z + 3.4], [N.x + 1.5, 0.85, N.z + 0.2], 38),
+        to: lens([N.x + 9.0, 1.1, N.z + 3.6], [N.x + 5.0, 0.85, N.z + 0.2], 42),
       },
     ],
   }),
@@ -446,15 +468,33 @@ const TICKETS: FilmShot = {
   ...staged({
     seconds: T.end,
     stage: {
+      alone: true,
       cast: [
         actor('billpayer', -30.2, -5, 285, { clip: 'press-button', face: 'deadpan' }),
         actor('boss', -29.0, -5.5, 280, { clip: 'hands-hips', face: 'cheeky' }),
         actor('freeloader', -28.7, -4.3, 285, { face: 'happy' }),
         actor('gymbro', -27.6, -5.5, 280, { clip: 'pose-arms-folded', face: 'cheeky' }),
+        /* Others with a train to catch, well behind. */
+        actor('student', -22, -9.5, 270),
+        actor('nurse', -33, -11, 90),
+        actor('banker', -20, -12.5, 270),
       ],
-      light: { fill: 8 },
+      light: {
+        fill: 16,
+        face: {
+          color: '#ffe6c4',
+          strength: 1.1,
+          who: ['billpayer', 'boss', 'freeloader', 'gymbro'],
+        },
+      },
     },
     onTime: true,
+    walks: {
+      student: [-34, -9.5, 0, T.end],
+      nurse: [-19, -11, 0, T.end],
+      banker: [-31, -12.5, 0, T.end],
+      freeloader: [STAFF_GATE.x - 0.15, STAFF_GATE.z + 1.75, T.gate, T.gate + 1.6],
+    },
     said: [
       { id: 'F2-11', t: T.five },
       { id: 'N-13', t: T.proof, over: true },
@@ -467,23 +507,23 @@ const TICKETS: FilmShot = {
         t: T.gate - 0.02,
         cast: {
           freeloader: {
-            x: STAFF_GATE.x,
-            z: STAFF_GATE.z + 2.0,
+            x: STAFF_GATE.x - 0.1,
+            z: STAFF_GATE.z + 3.3,
             facing: 180,
             clip: null,
             face: 'cheeky',
           },
           boss: {
-            x: STAFF_GATE.x - 1.5,
-            z: STAFF_GATE.z + 2.6,
-            facing: 150,
+            x: STAFF_GATE.x - 1.25,
+            z: STAFF_GATE.z + 3.2,
+            facing: 165,
             clip: 'argue-point',
             face: 'gasp',
           },
           billpayer: {
-            x: STAFF_GATE.x - 2.4,
-            z: STAFF_GATE.z + 3.2,
-            facing: 150,
+            x: STAFF_GATE.x + 1.0,
+            z: STAFF_GATE.z + 3.7,
+            facing: 190,
             clip: 'facepalm',
           },
           gymbro: { x: GONE_X, z: 0 },
@@ -499,15 +539,16 @@ const TICKETS: FilmShot = {
       { t: T.four - 0.2, from: lens([-30.0, 1.1, -2.6], [-28.7, 0.92, -4.35], 34) },
       {
         t: T.gate,
+        /* In the gateway itself: from further off he is behind its glass. */
         from: lens(
-          [STAFF_GATE.x + 1.2, 1.1, STAFF_GATE.z - 3.4],
-          [STAFF_GATE.x - 0.6, 0.9, STAFF_GATE.z + 1.4],
-          42,
+          [STAFF_GATE.x - 0.3, 1.12, STAFF_GATE.z - 0.5],
+          [STAFF_GATE.x - 0.2, 0.9, STAFF_GATE.z + 3],
+          46,
         ),
         to: lens(
-          [STAFF_GATE.x + 1.0, 1.1, STAFF_GATE.z - 3.0],
-          [STAFF_GATE.x - 0.8, 0.92, STAFF_GATE.z + 1.8],
-          40,
+          [STAFF_GATE.x - 0.35, 1.12, STAFF_GATE.z - 0.7],
+          [STAFF_GATE.x - 0.35, 0.92, STAFF_GATE.z + 3],
+          44,
         ),
       },
     ],
@@ -536,7 +577,7 @@ const SEAT: FilmShot = {
         actor('boss', 17.0, SEAT_Z, 180, { seat: 0.15, clip: 'seated-phone', face: 'cheeky' }),
         actor('freeloader', 17.6, SEAT_Z, 190, { seat: 0.15, clip: 'seated-doze', face: 'asleep' }),
       ],
-      food: [{ id: 'his-bag', good: 'duffel-bag', x: 15.75, y: 0.32, z: SEAT_Z + 0.05, turn: 0 }],
+      food: [{ id: 'his-bag', good: 'duffel-bag', x: 15.55, y: 0.17, z: SEAT_Z, turn: 0 }],
       light: { fill: 8 },
     },
     said: [
@@ -546,13 +587,15 @@ const SEAT: FilmShot = {
     ],
     beats: [
       { t: S.taken, cast: { gymbro: { clip: 'seated-talk' } } },
+      /* A step back, out of the lens's way. */
+      { t: S.taken - 0.17, cast: { billpayer: { x: 14.55, z: -31.9, facing: 40 } } },
       { t: S.taken + lasts('F2-18') + 0.1, cast: { billpayer: { face: 'eye-roll' } } },
     ],
     cuts: [
       {
         t: 0,
-        from: lens([19.9, 1.35, -32.4], [16.2, 0.7, -30.6], 44),
-        to: lens([19.3, 1.25, -32.45], [16.0, 0.7, -30.6], 42),
+        from: lens([18.8, 1.38, -32.3], [15.7, 0.68, -30.8], 46),
+        to: lens([18.6, 1.3, -32.35], [15.6, 0.68, -30.8], 44),
       },
       { t: S.free - 0.2, from: lens([14.3, 1.1, -30.75], [15.75, 0.92, -31.45], 44) },
       {
@@ -580,15 +623,29 @@ const BAR: FilmShot = {
   ...staged({
     seconds: B.end,
     stage: {
-      cast: [actor('billpayer', -4.2, -5.65, 200, { face: 'deadpan', clip: 'talk' })],
+      /* The bar's own guests stood where the order is given: ours, and somebody to serve them. */
+      alone: true,
+      cast: [
+        actor('billpayer', -3.75, -5.55, 350, { face: 'deadpan', clip: 'talk' }),
+        actor('server', -5.1, -7.45, 20, { clip: 'bar-serve' }),
+        actor('freeloader', -5.6, -5.4, 30, { clip: 'cheer', face: 'giggle' }),
+      ],
       /* Five of them, and four who came. */
       food: [0, 1, 2, 3, 4].map((i) => ({
         id: 'water-bottle',
-        x: -4.95 + i * 0.24,
+        x: -5.35 + i * 0.25,
         y: BAR_TOP,
-        z: -6.5,
+        z: -6.42,
       })),
-      light: { fill: 12, face: { from: [-5, 2.2, -7.2], color: '#ffcf9a', strength: 1.1 } },
+      light: {
+        fill: 12,
+        face: {
+          from: [-5.2, 2.0, -3.6],
+          color: '#ffcf9a',
+          strength: 1.1,
+          who: ['billpayer', 'freeloader'],
+        },
+      },
     },
     said: [
       { id: 'F2-28', t: B.five },
@@ -598,8 +655,8 @@ const BAR: FilmShot = {
     cuts: [
       {
         t: 0,
-        from: lens([-5.7, 1.5, -7.75], [-4.3, 1.0, -5.75], 44),
-        to: lens([-5.5, 1.45, -7.6], [-4.35, 1.04, -5.85], 42),
+        from: lens([-4.0, 1.22, -2.9], [-4.3, 1.0, -5.8], 38),
+        to: lens([-4.05, 1.2, -3.25], [-4.35, 1.03, -5.8], 38),
       },
     ],
   }),

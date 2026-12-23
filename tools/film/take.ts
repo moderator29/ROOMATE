@@ -37,7 +37,7 @@ import {
 import { join, resolve } from 'node:path';
 import { flag, has } from '../perf/browser.ts';
 import { takeSheets } from './sheet.ts';
-import { FPS, shotsFrom, type FilmShot } from './shot.ts';
+import { FPS, placeOf, shotsFrom, type FilmShot } from './shot.ts';
 import { readSlip, slipOf, writeSlip } from './slip.ts';
 import { plain, Studio, type PlainShot, type Size } from './studio.ts';
 import { FILM_TURN, Turns } from './turns.ts';
@@ -200,6 +200,15 @@ for (const asked of every('film')) {
 
 const turns = new Turns({ lock: LOCK, ...FILM_TURN });
 const bad: string[] = [];
+/* A place stays open for the next shot there: a street takes a minute to load. */
+let open: { readonly at: string; readonly studio: Studio } | null = null;
+async function studioAt(url: string, shot: FilmShot): Promise<Studio> {
+  const at = `${url} ${placeOf(shot)}`;
+  if (open?.at === at) return open.studio;
+  await open?.studio.close();
+  open = { at, studio: new Studio(url, () => turns.breathe()) };
+  return open.studio;
+}
 for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
   for (const { name: called, url, folder, build, shots } of films) {
     const shot = shots[round];
@@ -215,7 +224,7 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
     if (disk.bavail * disk.bsize < ROOM) throw new Error('Under 3 GB of disk left: stopped.');
     console.log(`${new Date().toISOString().slice(11, 19)} ${called}/${shot.id}`);
     for (let attempt = 1; ; attempt += 1) {
-      const studio = new Studio(url, () => turns.breathe());
+      const studio = await studioAt(url, shot);
       try {
         await turns.take();
         const frames = join(folder, `${shot.id}.frames`);
@@ -225,11 +234,13 @@ for (let round = 0; films.some((f) => f.shots.length > round); round += 1) {
         const why = error instanceof Error ? (error.message.split('\n')[0] ?? '') : String(error);
         console.log(`  ${shot.id} try ${String(attempt)}: ${why}`);
         for (const said of studio.problems().slice(0, 4)) console.log(`  page: ${said}`);
+        /* A page that fell over is not filmed again. */
+        await studio.close();
+        open = null;
         if (attempt < TRIES) continue;
         bad.push(`${called}/${shot.id}: ${why}`);
         break;
       } finally {
-        await studio.close();
         await turns.giveAfter(ANOTHER);
       }
     }
@@ -241,4 +252,5 @@ for (const { name: called, folder } of films)
     `${called}: ${String(readdirSync(folder).filter((f) => /^[a-z0-9-]+\.mp4$/.test(f)).length)} takes in ${folder}`,
   );
 for (const line of bad) console.log(`NOT DONE ${line}`);
+await (open as { readonly studio: Studio } | null)?.studio.close();
 process.exit(bad.length === 0 ? 0 : 1);

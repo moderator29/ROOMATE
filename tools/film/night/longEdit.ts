@@ -73,6 +73,16 @@ const CUTS: readonly Cut[] = [
     ],
   },
   {
+    shot: 'bikes',
+    from: 1.15,
+    sounds: [
+      bed('tone-street', -10),
+      bed('bike-drive', -12),
+      at(0.5, 'bus-bell', -12),
+      at(1.9, 'bike-pass', -10),
+    ],
+  },
+  {
     shot: 'market',
     titles: [{ t: 0.2, until: 2.2, kind: 'place', text: '17:50', under: 'Market Row' }],
     sounds: [
@@ -102,15 +112,6 @@ const CUTS: readonly Cut[] = [
       bed('tone-square-night', -10),
       bed('walla-out-sparse', -14),
       ...steps('step-run', 2.2, 4.2, 0.17, -8),
-    ],
-  },
-  {
-    shot: 'wheels',
-    sounds: [
-      bed('tone-ring-road', -9),
-      at(0.6, 'bus-bell', -10),
-      at(1.6, 'bike-pass', -8),
-      at(2.6, 'car-pass', -10),
     ],
   },
   {

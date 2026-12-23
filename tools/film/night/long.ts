@@ -958,28 +958,17 @@ const BIKES: FilmShot = told(
     id: 'bikes',
     stage: 'acted',
     page: 'index.html',
-    query: `${CITY}&${away(60, 18.2)}&hour=18.7`,
+    query: `${CITY}&hour=16.8`,
     seconds: lasts('N-37') + 1.6,
     meet: { x: [-4, 4], z: [21.9, 22.9] },
     at: (t) => {
       const x = -2.5 - 4.17 * t;
-      return { cam: lens([x - 7.5, 1.7, 22.75], [x + 3, 0.95, 22.5], 34), cast: [] };
+      return { cam: lens([x - 10 + t * 0.95, 2 - t * 0.12, 22.7], [x + 3, 1, 22.5], 32), cast: [] };
     },
   },
   'N-37',
   1.35,
 );
-
-/** The taxi out to Larkhill, on the road. */
-const TAXI: FilmShot = {
-  id: 'taxi',
-  stage: 'empty',
-  page: 'car.html',
-  query: 'lens=follow&beat=away&play=1&hour=0.8',
-  seconds: 3,
-  move: { kind: 'hold' },
-};
-const DASH: FilmShot = { ...TAXI, id: 'dash', query: 'lens=dash&beat=away&play=1&hour=0.8' };
 
 /** The hall's lamps are down for the night; the sleepers are to be seen all the same. */
 const LAMPS_UP: Grade = { curve: '0/0 0.2/0.3 0.6/0.74 1/1', saturation: 1 };
@@ -1050,16 +1039,6 @@ const PLACES: readonly FilmShot[] = [
     push(5, 0.3, -6),
     'N-31',
   ),
-  /* A crossroads of the Row at night: bicycles, scooters, a taxi, the tram stop. */
-  place(
-    'wheels',
-    'index.html',
-    `${CITY}&hour=18.7`,
-    lasts('N-37') + 0.5,
-    keys(
-      { t: 0, pos: [9, 2.6, 30], look: [-14, 1.6, 23], fov: 48 },
-      { t: 4, pos: [5, 2.0, 29], look: [-18, 1.6, 23.5], fov: 46 },
-    ),
     'N-37',
   ),
   place(
@@ -1093,7 +1072,5 @@ export const SHOTS: readonly FilmShot[] = [
   QUIET,
   ROW_LONG,
   BIKES,
-  TAXI,
-  DASH,
   ...PLACES.map((shot) => (shot.id === 'airport-night' ? { ...shot, grade: LAMPS_UP } : shot)),
 ];

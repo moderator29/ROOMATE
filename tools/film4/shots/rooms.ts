@@ -269,6 +269,7 @@ export const ROOMS: readonly ActedShot[] = [
     page: 'index.html',
     query: 'play&at=forkyard&debug=1&hour=15.6',
     seconds: 4.8,
+    lead: 2,
     at: (t) => {
       const { actor, chair } = sitting(
         { x: 14.5, y: 0, z: 12.6, turn: -62 },

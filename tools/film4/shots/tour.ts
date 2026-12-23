@@ -108,7 +108,7 @@ export const TOUR: readonly FilmShot[] = [
   empty('mall-atrium', 'mall', 'view=atrium&panel=off', 3.2, crane(5, 2, 25)),
   empty('fashion', 'mall', 'view=fashion&panel=off', 3.8, push(3)),
   empty('supermarket', 'mall', 'view=supermarket&panel=off', 3.4, push(3)),
-  empty('ninth-course', 'mall', 'view=r-ninth-course&panel=off', 4, push(1.8)),
+  empty('ninth-course', 'mall', 'view=r-ninth-course&panel=off&hour=19.5', 4, push(1.8)),
   empty('station-above', 'districts', 'district=station&view=above&panel=off', 3, push(18, -6)),
   empty('concourse', 'rail', 'view=concourse&panel=off', 4.6, push(4, 0.2, -6)),
   empty('rail-aerial', 'rail', 'view=aerial&panel=off', 3, push(26, -7)),

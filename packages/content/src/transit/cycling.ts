@@ -9,7 +9,7 @@
 /** The fleet: a share of the hour's traffic curve, at a bicycle's pace. */
 export const CYCLING = {
   /** Bikes out at the busiest hour, across the district's own streets. */
-  maxBikes: 12,
+  maxBikes: 26,
   /** A raccoon's cruising pace on a city bike. */
   speedKph: 15,
   /**

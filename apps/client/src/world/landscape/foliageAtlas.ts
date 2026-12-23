@@ -356,14 +356,16 @@ const PAINT: Readonly<Record<FoliageCell, (p: Painter) => void>> = {
   bark: paintBark,
 };
 
-/** The painted atlas as bytes: RGBA, row 0 at the bottom. Pure. */
-export function paintFoliageAtlas(): Uint8Array {
-  const out = new Uint8Array(WIDTH * HEIGHT * 4);
-  ORDER.forEach((cell, index) => {
-    const painter = new Painter((index % ATLAS.columns) * C, Math.floor(index / ATLAS.columns) * C);
-    PAINT[cell](painter);
-    const source = painter.data;
-    for (let i = 0; i < source.length; i += 4) {
+/** Paints one kind of leaf into its own cell of the atlas. */
+function paintCell(out: Uint8Array, cell: FoliageCell, index: number): void {
+  const x0 = (index % ATLAS.columns) * C;
+  const y0 = Math.floor(index / ATLAS.columns) * C;
+  const painter = new Painter(x0, y0);
+  PAINT[cell](painter);
+  const source = painter.data;
+  for (let y = y0; y < y0 + C; y += 1) {
+    for (let x = x0; x < x0 + C; x += 1) {
+      const i = (y * WIDTH + x) * 4;
       const alpha = source[i + 3] ?? 0;
       if (alpha <= 0) continue;
       /* Straight alpha: the colour stays the leaf's even where the edge
@@ -373,44 +375,68 @@ export function paintFoliageAtlas(): Uint8Array {
       }
       out[i + 3] = Math.round(Math.min(1, alpha) * 255);
     }
-  });
+  }
   /* Fill the transparent texels with their cell's mean leaf colour, so the
      filtered edge of a leaf blends towards leaf rather than black. */
-  ORDER.forEach((_, index) => {
-    const x0 = (index % ATLAS.columns) * C;
-    const y0 = Math.floor(index / ATLAS.columns) * C;
-    let sum = 0;
-    let count = 0;
-    for (let y = y0; y < y0 + C; y += 1) {
-      for (let x = x0; x < x0 + C; x += 1) {
-        const i = (y * WIDTH + x) * 4;
-        if ((out[i + 3] ?? 0) > 128) {
-          sum += out[i + 1] ?? 0;
-          count += 1;
-        }
+  let sum = 0;
+  let count = 0;
+  for (let y = y0; y < y0 + C; y += 1) {
+    for (let x = x0; x < x0 + C; x += 1) {
+      const i = (y * WIDTH + x) * 4;
+      if ((out[i + 3] ?? 0) > 128) {
+        sum += out[i + 1] ?? 0;
+        count += 1;
       }
     }
-    const mean = count === 0 ? 180 : Math.round(sum / count);
-    for (let y = y0; y < y0 + C; y += 1) {
-      for (let x = x0; x < x0 + C; x += 1) {
-        const i = (y * WIDTH + x) * 4;
-        if ((out[i + 3] ?? 0) === 0) {
-          out[i] = mean;
-          out[i + 1] = mean;
-          out[i + 2] = mean;
-        }
+  }
+  const mean = count === 0 ? 180 : Math.round(sum / count);
+  for (let y = y0; y < y0 + C; y += 1) {
+    for (let x = x0; x < x0 + C; x += 1) {
+      const i = (y * WIDTH + x) * 4;
+      if ((out[i + 3] ?? 0) === 0) {
+        out[i] = mean;
+        out[i + 1] = mean;
+        out[i + 2] = mean;
       }
     }
+  }
+}
+
+/** The painted atlas as bytes: RGBA, row 0 at the bottom. Pure. */
+export function paintFoliageAtlas(): Uint8Array {
+  const out = new Uint8Array(WIDTH * HEIGHT * 4);
+  ORDER.forEach((cell, index) => {
+    paintCell(out, cell, index);
   });
   return out;
 }
+
+/* What is painted of the shared atlas so far, a cell at a time. */
+let ahead: Uint8Array | null = null;
+let painted = 0;
+
+function paintNext(): Uint8Array {
+  ahead ??= new Uint8Array(WIDTH * HEIGHT * 4);
+  const cell = ORDER[painted];
+  if (cell !== undefined) paintCell(ahead, cell, painted);
+  painted += 1;
+  return ahead;
+}
+
+/** The shared atlas in pieces, for a quiet moment before it is needed. */
+export const FOLIAGE_STEPS: readonly (() => void)[] = ORDER.map(() => () => {
+  if (shared === null) paintNext();
+});
 
 let shared: DataTexture | null = null;
 
 /** The one foliage texture, painted on first use and shared after. */
 export function foliageAtlas(): DataTexture {
   if (shared !== null) return shared;
-  const texture = new DataTexture(paintFoliageAtlas(), WIDTH, HEIGHT, RGBAFormat, UnsignedByteType);
+  let bytes = paintNext();
+  while (painted < ORDER.length) bytes = paintNext();
+  ahead = null;
+  const texture = new DataTexture(bytes, WIDTH, HEIGHT, RGBAFormat, UnsignedByteType);
   texture.colorSpace = SRGBColorSpace;
   texture.generateMipmaps = true;
   texture.minFilter = LinearMipmapLinearFilter;

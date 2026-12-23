@@ -1180,6 +1180,13 @@ export const FIRST_LOOK = {
   reachMetres: 6.2,
   /** To either side of that line: a body's width and his own. */
   sideMetres: 0.95,
+  /**
+   * A roommate setting off from a standstill turns to his way first, at this
+   * pace, until he is this near to it: at the gait's own rate an about-turn
+   * is a quarter of a second, and reads as a jump.
+   */
+  turnDegPerSec: 240,
+  turnedWithinDeg: 20,
   /** Between two of them, wherever they are put instead. */
   apartMetres: 0.9,
 } as const;

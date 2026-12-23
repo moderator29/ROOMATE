@@ -13,6 +13,7 @@ import {
   INTERIORS,
   KIND_POINTS,
   REST,
+  SEATING,
   isPublicPlace,
   type InteractionDef,
   type InteriorDef,
@@ -20,7 +21,8 @@ import {
 } from '@roomate/content';
 import { NO_RESERVATIONS, reserveSeat, type Reservations } from '../ai/reservations.js';
 import { restAnchorsFor, restCapacity, restFrameFor, restPoseFor } from './rest.js';
-import { interactionsOf, poseOf, seatingFor } from './seating.js';
+import { interactSpot } from './interact.js';
+import { interactionsOf, poseOf, seatingFor, seesScreen } from './seating.js';
 import { findInteraction } from './catalogue.js';
 import { roomThings, seatFrameIn } from './roomThings.js';
 import { buildObstacles } from '../world/obstacles.js';
@@ -114,6 +116,37 @@ describe('every sitting and lying job the game offers', () => {
       });
       expect(pose?.frame?.table, id).toBeDefined();
     }
+  });
+
+  it('works at the front of a screen, whoever has the good seats', () => {
+    const behind: string[] = [];
+    const screens = JOBS.filter(({ object }) => SEATING.screens.includes(object.kind));
+    expect(new Set(screens.map(({ object }) => object.id)).size).toBeGreaterThan(8);
+    for (const job of screens) {
+      /* One more in the room each time round, until he is on his feet. */
+      let taken = NO_RESERVATIONS;
+      for (let sat = 0; ; sat += 1) {
+        const how = seated(job, taken);
+        const under = job.place.objects.find(({ id }) => id === how?.on?.objectId);
+        const at = how?.on && under ? restFrameFor(under, 'sit', how.on.seat)?.head : undefined;
+        if (!seesScreen(job.object, at ?? interactSpot(job.object)))
+          behind.push(`${job.name} after ${String(sat)}`);
+        if (!how?.on || !under) break;
+        const capacity = restCapacity(under, 'sit');
+        taken = reserveSeat(taken, under.id, how.on.seat, `other-${String(sat)}`, capacity);
+      }
+    }
+    expect(behind).toEqual([]);
+  });
+
+  it('has every laptop at home open towards a seat', () => {
+    const away = JOBS.filter(
+      (job) =>
+        job.object.kind === 'laptop' &&
+        !isPublicPlace(job.name.slice(0, job.name.lastIndexOf(`/${job.object.id} `))) &&
+        seated(job)?.on === null,
+    ).map(({ name }) => name);
+    expect(away).toEqual([]);
   });
 
   it('watches a television from a seat that faces it, and from the sofa where there is one', () => {

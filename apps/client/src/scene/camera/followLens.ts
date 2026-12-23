@@ -951,16 +951,17 @@ function wholeFrom(
   cz: number,
   shoulders: readonly number[],
 ): boolean {
-  const flat = Math.hypot(cx - x, cz - z);
+  const flat = Math.sqrt((cx - x) ** 2 + (cz - z) ** 2);
   if (flat < 1e-3) return true;
   const dx = (cx - x) / flat;
   const dz = (cz - z) / flat;
-  for (const aside of shoulders) {
+  for (let i = 0; i < shoulders.length; i += 1) {
+    const aside = shoulders[i] ?? 0;
     const fromX = x + dz * aside;
     const fromZ = z - dx * aside;
     /* A shoulder against the wall is not behind it. */
     if (aside !== 0 && !seesPast(near, x, y, z, fromX, y, fromZ)) continue;
-    const long = Math.hypot(cx - fromX, cz - fromZ);
+    const long = Math.sqrt((cx - fromX) ** 2 + (cz - fromZ) ** 2);
     const ux = (cx - fromX) / long;
     const uz = (cz - fromZ) / long;
     if (clearReach(near, fromX, y, fromZ, ux, uz, cy, long, LINING) < long - 1e-6) return false;

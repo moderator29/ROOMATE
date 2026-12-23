@@ -26,6 +26,7 @@ import {
 } from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
 import { playSound } from '../audio/index.ts';
+import { throwsShadow } from './sunBody.ts';
 import { doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
 import {
@@ -214,6 +215,7 @@ export function AutoDoors({
               key={`${piece}-${String(most)}`}
               ref={(mesh) => {
                 drawn.current[piece] = mesh;
+                if (mesh !== null && piece === 'leaf') throwsShadow(mesh);
               }}
               args={[pieceGeometry(piece), doorMaterials()[piece], most]}
               /* A lever casts nothing: a hand's breadth of handle, and the edge is inside the leaf's own shadow. */

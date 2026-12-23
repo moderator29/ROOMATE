@@ -37,20 +37,23 @@ export function solidBox(
   return { x, z, halfWidth, halfDepth, cos: Math.cos(turn), sin: Math.sin(turn), base, top };
 }
 
-/** Where a level line enters and leaves a box's plan, `spare` metres bigger all round. */
-const span = { from: 0, to: 0 };
+/**
+ * The line being tried and the answers, in one array: numbers handed from
+ * function to function are each put on the heap by the engine, and there are
+ * tens of thousands of these a second.
+ */
+const line = new Float64Array(11);
+const [X, Y, Z, DX, DZ, HEIGHT, WANTED, SPARE, REACH, FROM, TO] = [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+] as const;
 
-/** Fills `span`; false where the line misses it, or starts inside it. */
-function crosses(
-  box: SolidBox,
-  x: number,
-  z: number,
-  dx: number,
-  dz: number,
-  spare: number,
-): boolean {
-  const ex = x - box.x;
-  const ez = z - box.z;
+/** Fills in where the line enters and leaves a box, `SPARE` metres bigger all round or as it is; false where it misses it. */
+function crosses(box: SolidBox, spared: boolean): boolean {
+  const ex = (line[X] ?? 0) - box.x;
+  const ez = (line[Z] ?? 0) - box.z;
+  const dx = line[DX] ?? 0;
+  const dz = line[DZ] ?? 0;
+  const spare = spared ? (line[SPARE] ?? 0) : 0;
   const ox = ex * box.cos - ez * box.sin;
   const oz = ex * box.sin + ez * box.cos;
   const vx = dx * box.cos - dz * box.sin;
@@ -76,20 +79,24 @@ function crosses(
     to = Math.min(to, Math.max(a, b));
   }
   if (from > to || to <= 0) return false;
-  span.from = from;
-  span.to = to;
+  line[FROM] = from;
+  line[TO] = to;
   return true;
 }
 
 /** How far along a level line a box begins, in metres, or null where the line misses it. */
 export function enters(box: SolidBox, x: number, z: number, dx: number, dz: number): number | null {
-  return crosses(box, x, z, dx, dz, 0) ? Math.max(0, span.from) : null;
+  line[X] = x;
+  line[Z] = z;
+  line[DX] = dx;
+  line[DZ] = dz;
+  return crosses(box, false) ? Math.max(0, line[FROM] ?? 0) : null;
 }
 
-/** True when a spot on the plan is inside the box. */
-function within(box: SolidBox, x: number, z: number): boolean {
-  const ex = x - box.x;
-  const ez = z - box.z;
+/** True when the line starts inside the box. */
+function within(box: SolidBox): boolean {
+  const ex = (line[X] ?? 0) - box.x;
+  const ez = (line[Z] ?? 0) - box.z;
   return (
     Math.abs(ex * box.cos - ez * box.sin) < box.halfWidth &&
     Math.abs(ex * box.sin + ez * box.cos) < box.halfDepth
@@ -116,52 +123,66 @@ export function clearReach(
   wanted: number,
   spare: number,
 ): number {
-  let reach = wanted;
-  /* Coming in for one box can put another in the way; each pass only comes in, and few are needed. */
+  line[X] = x;
+  line[Y] = y;
+  line[Z] = z;
+  line[DX] = dx;
+  line[DZ] = dz;
+  line[HEIGHT] = height;
+  line[WANTED] = wanted;
+  line[SPARE] = spare;
+  trace(boxes);
+  return line[REACH] ?? 0;
+}
+
+/** Tries the line against every box, and leaves how far it goes in `REACH`. */
+function trace(boxes: readonly SolidBox[]): void {
+  const x = line[X] ?? 0;
+  const y = line[Y] ?? 0;
+  const z = line[Z] ?? 0;
+  const dx = line[DX] ?? 0;
+  const dz = line[DZ] ?? 0;
+  const height = line[HEIGHT] ?? 0;
+  const spare = line[SPARE] ?? 0;
+  let reach = line[WANTED] ?? 0;
+  const rise = height - y;
+  /*
+   * Coming in for one box can put another in the way; each pass only comes in,
+   * and few are needed.
+   */
   for (let pass = 0; pass < 4; pass += 1) {
     const before = reach;
     for (let i = 0; i < boxes.length; i += 1) {
       const box = boxes[i];
       if (box === undefined || box.off === true) continue;
-      reach = heldBy(box, x, y, z, dx, dz, height, reach, spare);
+      const over = box.top + spare;
+      const under = box.base - spare;
+      /* The line climbs from his chest to the lens: what is wholly under or over both never stops it. */
+      if (rise >= 0 ? over <= y || under >= height : over <= height || under >= y) continue;
+      /* Most are nowhere near the line, and cost no more than this. */
+      const ex = box.x - x;
+      const ez = box.z - z;
+      const round = box.halfWidth + box.halfDepth + spare * 2;
+      const along = ex * dx + ez * dz;
+      if (along < -round || along - round > reach || Math.abs(ex * dz - ez * dx) > round) continue;
+      if (!crosses(box, true)) continue;
+      /* He stands against it, nearer than the spare: measured as it is. On it or in it, it is his seat. */
+      if ((line[FROM] ?? 0) <= 0 && (within(box) || !crosses(box, false))) continue;
+      const from = line[FROM] ?? 0;
+      const to = line[TO] ?? 0;
+      if (reach <= from) continue;
+      const slope = rise / reach;
+      /* Heights of the line where it comes to the box and where it leaves it (or ends). */
+      const near = y + slope * from;
+      const far = y + slope * Math.min(to, reach);
+      if (Math.min(near, far) >= over || Math.max(near, far) <= under) continue;
+      /* A steeper line goes over it: nearer in, the same height is steeper. */
+      const overIt = rise > 0 && over > y ? (rise * from) / (over - y) : 0;
+      reach = Math.max(Math.max(0, from), Math.min(reach, overIt));
     }
     if (reach === before) break;
   }
-  return Math.max(0, reach);
-}
-
-/** The furthest up to `reach` that this one box allows. */
-function heldBy(
-  box: SolidBox,
-  x: number,
-  y: number,
-  z: number,
-  dx: number,
-  dz: number,
-  height: number,
-  reach: number,
-  spare: number,
-): number {
-  const over = box.top + spare;
-  const under = box.base - spare;
-  const rise = height - y;
-  /* The line climbs from his chest to the lens: what is wholly under or over both never stops it. */
-  if (rise >= 0 ? over <= y || under >= height : over <= height || under >= y) return reach;
-  if (!crosses(box, x, z, dx, dz, spare)) return reach;
-  if (span.from <= 0) {
-    /* He stands against it, nearer than the spare: measured as it is. On it or in it, it is his seat. */
-    if (within(box, x, z) || !crosses(box, x, z, dx, dz, 0)) return reach;
-  }
-  const { from, to } = span;
-  if (reach <= from) return reach;
-  const slope = rise / reach;
-  /* Heights of the line where it comes to the box and where it leaves it (or ends). */
-  const near = y + slope * from;
-  const far = y + slope * Math.min(to, reach);
-  if (Math.min(near, far) >= over || Math.max(near, far) <= under) return reach;
-  /* A steeper line goes over it: nearer in, the same height is steeper. */
-  const overIt = rise > 0 && over > y ? (rise * from) / (over - y) : 0;
-  return Math.max(Math.max(0, from), Math.min(reach, overIt));
+  line[REACH] = Math.max(0, reach);
 }
 
 /** Whether nothing stands in a straight line between two points, the boxes as big as they are. */
@@ -174,7 +195,7 @@ export function seesPast(
   eyeY: number,
   eyeZ: number,
 ): boolean {
-  const flat = Math.hypot(eyeX - x, eyeZ - z);
+  const flat = Math.sqrt((eyeX - x) ** 2 + (eyeZ - z) ** 2);
   if (flat < 1e-6) return true;
   const dx = (eyeX - x) / flat;
   const dz = (eyeZ - z) / flat;
@@ -189,6 +210,18 @@ export function insideAny(
   z: number,
   spare: number,
 ): boolean {
+  line[X] = x;
+  line[Y] = y;
+  line[Z] = z;
+  line[SPARE] = spare;
+  return holds(boxes);
+}
+
+function holds(boxes: readonly SolidBox[]): boolean {
+  const x = line[X] ?? 0;
+  const y = line[Y] ?? 0;
+  const z = line[Z] ?? 0;
+  const spare = line[SPARE] ?? 0;
   for (let i = 0; i < boxes.length; i += 1) {
     const box = boxes[i];
     if (box === undefined || box.off === true) continue;

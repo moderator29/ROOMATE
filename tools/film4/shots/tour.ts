@@ -68,8 +68,8 @@ export const TOUR: readonly FilmShot[] = [
     `${CITY}&hour=10.5`,
     5,
     keys(
-      { t: 0, pos: [30, 14, 27], look: [-18, 2, 18] },
-      { t: 5, pos: [6, 4, 25.8], look: [-22, 2.4, 18] },
+      { t: 0, pos: [-9, 6.8, 24], look: [-32, 1.6, 18] },
+      { t: 5, pos: [-17, 2.5, 21.6], look: [-38, 1.4, 18.2] },
     ),
   ),
   /* Down on the pavement with everybody: walkers in twos, and the cycle lane beside them. */

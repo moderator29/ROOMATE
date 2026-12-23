@@ -818,10 +818,20 @@ export const CAMERA_FOLLOW = {
   shoulder: 0.27,
   /**
    * Somebody else between the lens and him: nobody is ever faded, so the lens
-   * goes round them, to this many degrees, till this many metres are clear
-   * beside them. Nearer him than \`beside\` metres they stand with him.
+   * goes round them, to `most` degrees, till `clear` metres are free beside
+   * them, and keeps `touch` metres off anybody. Nearer him than `beside`
+   * metres they stand with him. Where there is no way round somebody within
+   * `half` metres of its line it comes in past them, to `least` metres of him.
    */
-  others: { clear: 0.62, beside: 0.75, most: 38, settleMs: 420 },
+  others: {
+    clear: 0.62,
+    beside: 0.75,
+    touch: 0.6,
+    half: 0.3,
+    least: 1.1,
+    most: 38,
+    settleMs: 300,
+  },
 
   /** How far off a wall or a tall piece the lens stays, in metres, and never nearer than the second. */
   spare: 0.15,
@@ -835,6 +845,8 @@ export const CAMERA_FOLLOW = {
   sidelong: 4.5,
   /** And it measures from where he will be this much later, at the pace he has, in seconds. */
   foresees: 0.36,
+  /** From his first step it reckons with at least this pace, in metres a second. */
+  foreseesPace: 2.5,
   /** In quickly, but eased; out only after a while of clear space, and slowly. Milliseconds. */
   inMs: 110,
   outAfterMs: 500,

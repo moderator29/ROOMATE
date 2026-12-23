@@ -35,7 +35,8 @@ export function aheadOn(path: readonly Spot[], at: Spot, metres: number): Spot {
     const next = path[i];
     if (next === undefined) break;
     const leg = Math.hypot(next.x - x, next.z - z);
-    if (leg >= left) return { x: x + ((next.x - x) * left) / leg, z: z + ((next.z - z) * left) / leg };
+    if (leg >= left)
+      return { x: x + ((next.x - x) * left) / leg, z: z + ((next.z - z) * left) / leg };
     left -= leg;
     [x, z] = [next.x, next.z];
   }

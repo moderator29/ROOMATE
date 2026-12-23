@@ -1,11 +1,12 @@
 /**
- * The film's two house lights the game has no staged look for: a friend's
- * home by day, and any home full of people after dark, every lamp on. The
- * morning and the dead of night are the game's own (`render/homeLight.ts`).
+ * The film's three house lights the game has no staged look for: a friend's
+ * home by day, the breakfast table seen against the sun, and any home full of
+ * people after dark, every lamp on. The morning and the dead of night are the game's own (`render/homeLight.ts`).
  */
 
 import {
   DAY_HOME,
+  MORNING_HOME,
   NIGHT_HOME,
   type HomeLightLook,
   type PracticalLamp,
@@ -26,6 +27,16 @@ const lit = (
   reach: number,
   shadows = false,
 ): PracticalLamp => ({ objectId, height, colour: '#ffc583', intensity, reach, shadows });
+
+/**
+ * Breakfast: the game's morning with the sun behind them, as it is, and the
+ * light the table throws back up into the faces turned to the fifth chair.
+ */
+export const BREAKFAST_LIGHT: HomeLightLook = {
+  ...MORNING_HOME,
+  fillScale: 0.92,
+  lamps: [...MORNING_HOME.lamps, { ...lit('table', 1.55, 2.6, 3.2), colour: '#ffd9ae' }],
+};
 
 /** Supper: a lamp over the table, one by the sofa, one over the hob. Other homes' lamps are skipped. */
 export const SUPPER_LIGHT: HomeLightLook = {

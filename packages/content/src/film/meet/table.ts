@@ -56,7 +56,7 @@ const TURNS = L + 1.05;
 
 /** 1. Out of the fifth chair: they were waiting for us, and one stops chewing. */
 export const MORNING_TABLE = shot('morning', {
-  light: 'morning',
+  light: 'breakfast',
   sounds: [{ at: L, sound: 'freeloader-munch', gain: 0.8 }],
   scene: {
     seconds: L + 3.2,
@@ -70,7 +70,7 @@ export const MORNING_TABLE = shot('morning', {
           {
             from: 0,
             to: TURNS,
-            at: at(-1.06, -0.12),
+            at: at(-1.22, -0.02),
             look: MIDDLE,
             clip: 'pose-arms-folded',
             expression: 'suspicious',
@@ -78,7 +78,7 @@ export const MORNING_TABLE = shot('morning', {
           {
             from: TURNS,
             to: 9,
-            at: at(-1.06, -0.12),
+            at: at(-1.22, -0.02),
             look: at(0.2, 0.9),
             clip: 'pose-arms-folded',
             expression: 'suspicious',
@@ -149,7 +149,7 @@ export const MORNING_TABLE = shot('morning', {
         target: [TABLE.x, 0.84, TABLE.z - 0.2],
         azimuth: 4,
         pitch: 15,
-        distance: 2.45,
+        distance: 2.6,
         fov: 42,
       },
       {
@@ -157,7 +157,7 @@ export const MORNING_TABLE = shot('morning', {
         target: [TABLE.x, 0.86, TABLE.z - 0.2],
         azimuth: 0,
         pitch: 13,
-        distance: 2.25,
+        distance: 2.4,
         fov: 42,
       },
     ],
@@ -166,7 +166,7 @@ export const MORNING_TABLE = shot('morning', {
 
 /** 2. The box, and whose name is on it. Her eyes come up over the top. */
 export const THE_BOX = shot('box', {
-  light: 'morning',
+  light: 'breakfast',
   scene: {
     seconds: L + 2.8,
     hour: 9.5,

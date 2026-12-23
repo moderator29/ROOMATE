@@ -10,7 +10,7 @@ import type { DirectedLine, DirectedScene, PlanPoint } from '../../comedy/direct
 import { CEILING_FIXTURES } from '../../comedy/film1Set.js';
 import type { TakeSound, TakeVoice } from '../meetSlots.js';
 
-export type MeetLight = 'morning' | 'day' | 'evening' | 'night';
+export type MeetLight = 'breakfast' | 'morning' | 'day' | 'evening' | 'night';
 
 export interface MeetShot {
   readonly id: string;

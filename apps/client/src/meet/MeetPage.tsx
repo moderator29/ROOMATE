@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import { useFrame } from '@react-three/fiber';
 import { Object3D, type SpotLight } from 'three';
 import {
+  BREAKFAST_LIGHT,
   DEAD_OF_NIGHT_HOME,
   MEET_FPS,
   MEET_SHOTS,
@@ -40,6 +41,7 @@ import { actTake } from '../film1takes/takeLips.ts';
 const FPS = 24;
 
 const LIGHT: Readonly<Record<MeetLight, HomeLightLook>> = {
+  breakfast: BREAKFAST_LIGHT,
   morning: MORNING_HOME,
   day: VISIT_LIGHT,
   evening: SUPPER_LIGHT,

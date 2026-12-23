@@ -16,7 +16,16 @@ it('leaves next to nothing behind', () => {
   for (const { x, z } of middles(FLAT_3B)) walk.to(x, z, true);
   const lens = newFollow();
   const ask: FollowAsk = {
-    ...{ arm: 2.8, tilt: 14, fov: 55, widest: 75, leans: 0, handTurn: 0, his: false },
+    ...{
+      arm: 2.8,
+      tilt: 14,
+      fov: 55,
+      widest: 75,
+      aspect: UPRIGHT,
+      leans: 0,
+      handTurn: 0,
+      his: false,
+    },
     ...{ x: 0, y: 0, z: 0, extraTurn: 0, others: [], seconds: 1 / 60, placed: true },
   };
   const run = (): void => {

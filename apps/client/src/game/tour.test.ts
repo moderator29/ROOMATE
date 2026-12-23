@@ -7,12 +7,8 @@ const STILL: TourMoment = {
   seconds: 1,
   done: [],
   skipped: false,
-  x: 0,
-  z: 0,
   inReach: false,
   needLow: false,
-  quest: true,
-  acting: false,
 };
 
 /** Plays the tour a second at a time and keeps what the profile would. */
@@ -72,7 +68,7 @@ describe('the tour', () => {
     p.done.push('move');
     /* In reach the whole time it was up: that is not a new moment. */
     p.play(TOUR.cardSeconds + 1, { inReach: true });
-    for (const id of ['needs', 'quest', 'interface', 'freeplay'] as const) p.done.push(id);
+    p.done.push('needs');
     expect(inTurn(p.play(10, { inReach: true }))).toEqual([]);
     p.play(3);
     expect(inTurn(p.play(3, { inReach: true }))).toEqual(['interact']);
@@ -84,22 +80,14 @@ describe('the tour', () => {
     expect(p.done).toContain('interact');
   });
 
-  it('does not wait for a quest that is not there', () => {
+  it('takes using something as proof that he can walk', () => {
     const p = player();
-    p.done.push('move', 'interact', 'needs');
-    expect(inTurn(p.play(3, { quest: false }))).toEqual(['interface']);
-  });
-
-  it('leaves him on his own once he walks off or takes something up', () => {
-    for (const going of [{ x: TOUR.freeplayMetres }, { acting: true }]) {
-      const p = player();
-      p.done.push('move', 'interact', 'needs', 'quest', 'interface');
-      p.play(2);
-      expect(p.tour.card).toBe('freeplay');
-      p.play(1, going);
-      expect(p.done).toContain('freeplay');
-      expect(p.tour.card).toBeNull();
-    }
+    p.play(3);
+    expect(p.tour.card).toBe('move');
+    p.done.push('interact');
+    p.play(2);
+    expect(p.done).toContain('move');
+    expect(p.tour.card).toBe('needs');
   });
 
   it('holds scenes only so long into his life, and nothing at all once skipped', () => {

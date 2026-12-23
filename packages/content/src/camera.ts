@@ -925,3 +925,42 @@ export const CAMERA_ARRIVAL = {
    */
   longestFrameMs: 100,
 } as const;
+
+/**
+ * What has to be clear between the player and the lens when a room is first
+ * shown (`packages/sim/src/ai/clearView.ts`): the length of the indoor arm,
+ * at its longest.
+ */
+export const FIRST_LOOK = {
+  reachMetres: 6.2,
+  /** To either side of that line: a body's width and his own. */
+  sideMetres: 0.95,
+  /** Between two of them, wherever they are put instead. */
+  apartMetres: 0.9,
+} as const;
+/**
+ * Who is speaking (`scene/camera/speakerTurn.ts`): the lens turns until the
+ * player and the speaker are both in the picture, and comes back after.
+ */
+export const CAMERA_SPEAKER = {
+  /** The share of the picture's half width a speaker has to stand inside. */
+  inside: 0.72,
+  /** Nearer the lens than this, in metres, he is a wall of fur and not a face. */
+  nearest: 1.6,
+  /** And at no less than this share of the player's own distance, or he fills the foot of the picture. */
+  nearestShare: 0.55,
+  /** A raccoon's width, in metres, and how much of it one may hide of the other. */
+  bodyMetres: 0.62,
+  /** How far back the arm may go when a turn alone will not hold both. */
+  armScales: [1, 1.2, 1.45],
+  /** A step back counts as this many degrees of turning. */
+  stepBackDegrees: 20,
+  /** How far the aim may leave him for the speaker, as a share of the way between them. */
+  aimShares: [0, 0.25, 0.5],
+  /** And each of those steps counts as this many degrees: he is the middle of the picture until he cannot be. */
+  stepAsideDegrees: 25,
+  /** How long the turn takes to settle, in milliseconds. */
+  settleMs: 420,
+  /** Quiet for this long, in milliseconds, and the lens goes back. */
+  holdMs: 1200,
+} as const;

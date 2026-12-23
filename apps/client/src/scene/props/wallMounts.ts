@@ -81,8 +81,12 @@ const HUNG_ABOVE_M = 1.2;
  * (`camera/wallFade.ts`): the wall-mounted kinds, and whatever else is
  * fixed up a wall rather than standing on the floor or a surface.
  */
-export function hangsOnWall(object: Pick<InteriorObjectDef, 'kind' | 'elevation'>): boolean {
+export function hangsOnWall(
+  object: Pick<InteriorObjectDef, 'kind' | 'elevation'> & Partial<Pick<InteriorObjectDef, 'kit'>>,
+): boolean {
   if (WALL_MOUNTED.has(object.kind)) return true;
+  /* A cove light runs along the top of a wall: without the wall it is a beam in mid-air. */
+  if (object.kit?.includes('/cove-') === true) return true;
   return (object.elevation ?? 0) >= HUNG_ABOVE_M && !FROM_CEILING.has(object.kind);
 }
 

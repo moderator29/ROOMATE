@@ -27,6 +27,7 @@ import { useProfile } from '../state/profile.ts';
 import { cx } from '../ui/cx.ts';
 import { haptic } from '../ui/haptics.ts';
 import { byAKey } from './keysOnGlass.ts';
+import { thumbLifted } from './lift.ts';
 import { onRest } from './lifecycle.ts';
 import { clickForSecondThumb } from './secondThumb.ts';
 import { StickMachine, type PointerKind, type Spot } from './stick.ts';
@@ -163,9 +164,11 @@ export function Joystick({ onChange, side, trial = false }: JoystickProps): Reac
 
   const end = useCallback(
     (e: React.PointerEvent<HTMLDivElement>): void => {
-      if (machine.release(e.pointerId)) publish();
+      if (!machine.release(e.pointerId)) return;
+      if (!trial) thumbLifted(e.timeStamp);
+      publish();
     },
-    [machine, publish],
+    [machine, publish, trial],
   );
 
   const strength = STICK_STRENGTH[look];

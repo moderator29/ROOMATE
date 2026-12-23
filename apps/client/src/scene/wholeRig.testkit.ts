@@ -106,7 +106,8 @@ export async function played(
   let store: ReturnType<typeof root.render> | null = null;
   await act(async () => {
     store = root.render(createElement(Rig, { characterId: who, motion: { current: motion } }));
-    await Promise.resolve();
+    /* Long enough for a promise already kept (`bodyReady.ts`) to be read as one. */
+    await new Promise((done) => setTimeout(done, 0));
   });
   const state = (store as ReturnType<typeof root.render> | null)?.getState();
   if (state === undefined) throw new Error('nothing was mounted');

@@ -237,6 +237,8 @@ export interface GameState {
   readonly landlord: LandlordState;
   /** Every device in the home and what it is set to. */
   readonly devices: readonly DeviceState[];
+  /** A fan or an AC of this room is within his reach. */
+  readonly deviceNear: boolean;
   /** Each room's air, how it feels with the people and the fans in it, and the word. */
   readonly climate: readonly RoomAir[];
   /** The room the player is standing in, by id, or null in a doorway. */
@@ -306,6 +308,8 @@ export interface GameState {
   readonly pair: PairView | null;
   /** The flat's answer to the last item the player tried to use. */
   readonly itemUse: ItemUse | null;
+  /** The roommate he last spoke to, and when (`performance.now()`): the lens turns to them. */
+  readonly spokeTo: { readonly id: CharacterId; readonly at: number } | null;
   /** The small idle motion the player's own raccoon is in the middle of. */
   readonly gesture: Gesture | null;
   /** The face a game event has put on the player's own raccoon, or null for his own. */
@@ -348,6 +352,7 @@ const INITIAL_GAME_STATE: GameState = {
   },
   landlord: createLandlord(),
   devices: [],
+  deviceNear: false,
   climate: [],
   roomId: null,
   roomName: null,
@@ -377,6 +382,7 @@ const INITIAL_GAME_STATE: GameState = {
   reaction: null,
   pair: null,
   itemUse: null,
+  spokeTo: null,
   gesture: null,
   expression: null,
   humour: [],

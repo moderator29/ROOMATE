@@ -8,7 +8,7 @@
  * raccoon with no model of his own wears `STAND_IN_MODEL`: never a capsule.
  */
 
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { use, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
@@ -85,6 +85,7 @@ import { createRoomEnvironment, ROOM_ENV_INTENSITY } from './lighting/roomEnviro
 import { CharacterSunburn } from './lighting/characterEnv.ts';
 import { createPlaceLight, type PlaceLight } from './lighting/placeLight.ts';
 import { debugEnabled, perfStats } from '../perf/stats.ts';
+import { speaking } from './camera/speakerTurn.ts';
 import { useCharacterLods } from '../perf/characterLod.ts';
 import { tuneCharacterMaterials } from './studio/characterMaterial.ts';
 import { applyPose, findBone, resolvePose } from './studio/idlePose.ts';
@@ -111,7 +112,7 @@ import {
   isAuthoredClip,
   type MoodPosture,
 } from '@roomate/content';
-import { authoredClips } from './clips/authorClips.ts';
+import { authoredClips, workOutAhead } from './clips/authorClips.ts';
 import { onTheMark } from './clips/onTheMark.ts';
 import { WornItems } from './WornItems.tsx';
 import { Trimmings } from './Trimmings.tsx';
@@ -121,6 +122,7 @@ import { LedPaws } from './handheld/ledPaws.ts';
 import { HandheldDriver, gulpNow, hasHandheld, sippingNow } from './handheld/driver.ts';
 import { HandheldProps, handheldReady } from './handheld/HandheldProps.tsx';
 import { jointPaws } from './handheld/pawJoints.ts';
+import { bodyReady } from './bodyReady.ts';
 import { mendWeights } from './tailWeights.ts';
 import { buildProp } from './handheld/shapes.ts';
 import { playSound } from '../audio/bus.ts';
@@ -256,6 +258,8 @@ function GlbRig({
   const camera = useThree((state) => state.camera);
   const place = useThree((state) => state.scene);
   const gltf = useGLTF(url);
+  /* His skin is got ready between frames, not on the one he comes in on. */
+  use(bodyReady(gltf.scene));
   const light = useRef<PlaceLight | null>(null);
   const sunburn = useContext(CharacterSunburn);
   // The player's model is in: the crowd may start loading (`perf/playerFirst.ts`).
@@ -270,6 +274,9 @@ function GlbRig({
     ],
     [characterId, gltf.animations, gltf.scene],
   );
+  useEffect(() => {
+    if (player) workOutAhead(clips);
+  }, [player, clips]);
   const { actions } = useAnimations(clips, wrapper);
   const current = useRef<Pose | CharacterClip>('idle');
   /** The clip he stands at rest in, his own (`clips/standing.ts`). */
@@ -529,7 +536,8 @@ function GlbRig({
      */
     const inBed = (lie?.current.pose ?? null) !== null && lie?.current.pose !== 'seat-in';
     const playCamera = playCameraLive();
-    const wantedSolid = solidity(!player && !framed && !inBed, playCamera, fromCamera, () =>
+    const mayGo = !player && !framed && !inBed && speaking.framed !== characterId;
+    const wantedSolid = solidity(mayGo, playCamera, fromCamera, () =>
       occlusionFade(camera.position, nearPoint, focus, solid.current < 0.5),
     );
     /* A film cuts: easing across a cut would draw a few frames of ghost. */
@@ -540,6 +548,7 @@ function GlbRig({
     if (debugEnabled()) {
       perfStats.nearestRaccoonM = Math.min(perfStats.nearestRaccoonM, fromCamera);
       perfStats.nearFadeMin = Math.min(perfStats.nearFadeMin, solid.current);
+      if (!player) perfStats.others[characterId] = { x: nearPoint.x, z: nearPoint.z };
     }
 
     /* On the first frame his clip has posed, and again if he grows up (`firstPlaced.ts`). */

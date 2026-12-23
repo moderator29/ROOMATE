@@ -937,6 +937,38 @@ export const FIRST_LOOK = {
   apartMetres: 0.9,
 } as const;
 /**
+ * The same line in ordinary play (`packages/sim/src/ai/leaveTheLine.ts`): a
+ * flatmate with nothing to do, who stands between the lens and a player who
+ * is standing still, takes a step or two out of it.
+ */
+export const STEP_ASIDE = {
+  /** How long the player has stood still before anybody minds, in seconds. */
+  stillSeconds: 1.5,
+  /** Between two looks at who is in the way, in seconds. */
+  checkSeconds: 1,
+  /** The least between two moves of the same one, in seconds. */
+  restSeconds: 10,
+  /** Half a body seen across, in metres: his and the player's. */
+  bodyHalfMetres: 0.32,
+  /** How tall a body is, in metres: under the line to the lens he hides nobody. */
+  bodyTallMetres: 1.3,
+  /** The point of the player that has to be seen, above the floor, in metres. */
+  seenAtMetres: 0.7,
+  /** How far clear of the line he goes to stand, past only just out of it, in metres. */
+  spareMetres: 0.15,
+  /** The steps he will take, in metres, the shortest that does it. */
+  steps: [0.6, 0.9, 1.3, 1.8],
+  /** How many ways he looks for room. */
+  ways: 12,
+  /** Between him and anybody else where he goes, in metres. */
+  apartMetres: 0.7,
+  /** Nearer than this he is there, in metres. */
+  thereMetres: 0.08,
+  /** Longer on the way than this, he stops where he is, in seconds. */
+  patienceSeconds: 3,
+} as const;
+
+/**
  * Who is speaking (`scene/camera/speakerTurn.ts`): the lens turns until the
  * player and the speaker are both in the picture, and comes back after.
  */

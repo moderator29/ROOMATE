@@ -1113,6 +1113,7 @@ export function CameraRig({
     wallFadeUniforms.uFadeStrength.value +=
       (fadeWanted - wallFadeUniforms.uFadeStrength.value) * fadeEase;
     lensStands.x = camera.position.x;
+    lensStands.y = camera.position.y;
     lensStands.z = camera.position.z;
     lensStands.live = indoors;
     wallFadeUniforms.uFadeEye.value.copy(camera.position);

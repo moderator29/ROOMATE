@@ -88,6 +88,8 @@ import {
   type FaceReactionCue,
   greetablesInRange,
   keepTheView,
+  leaveTheLine,
+  NOBODY_LEAVING,
   stepAgents,
   type AgentsState,
   activeQuest,
@@ -661,6 +663,8 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
   state.agents = clearTheView(state.agents, state, firstLens(state), home.spawnPoints, seatedAt);
   lensStands.live = false;
   let viewKept = true;
+  /* Who is stepping out of the line to him in ordinary play. */
+  let leaving = NOBODY_LEAVING;
 
   const roommates = startingRoommates(options.playerId, cast);
   /** Each roommate's grievance count and when it last grew: a fresh one shows as surprise. */
@@ -1701,6 +1705,19 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     if (useTourCard.getState().card !== card) useTourCard.setState({ card });
   }
 
+  /** Something has the room: a scene, an event waiting, or a row. */
+  function inAScene(): boolean {
+    return hasHim() || state.confrontationId !== null;
+  }
+
+  /** He has a line up, or the player has only just spoken to him. */
+  function inTalk(id: string, nowMs: number): boolean {
+    const { spokeTo, bubbles } = state;
+    const holdMs = SPEECH_TIMING.holdSeconds * 1000;
+    if (spokeTo?.id === id && nowMs - spokeTo.at < holdMs) return true;
+    return bubbles.some((bubble) => bubble.actorId === id);
+  }
+
   /** The seat a flatmate is drawn on, which is not where he stopped walking. */
   function seatedAt(agent: AgentsState['agents'][number]): RestFrame['origin'] | null {
     const { targetObjectId, verb, activity, seat } = agent;
@@ -1910,6 +1927,15 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
       state.agents = clearTheView(state.agents, state, lens, home.spawnPoints, seatedAt);
     }
     viewKept = keep;
+    ({ leaving, state: state.agents } = leaveTheLine(leaving, state.agents, {
+      player: { x: state.x, z: state.z },
+      lens: lensStands,
+      obstacles,
+      apartment: home,
+      dtSeconds,
+      held: keep || !lensStands.live || state.action !== null || inAScene(),
+      talking: (id) => inTalk(id, nowMs),
+    }));
     if (keep && debugEnabled()) {
       perfStats.firstLook = {
         lens: [lens.x, lens.z],

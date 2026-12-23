@@ -905,9 +905,15 @@ export const CAMERA_MEMORY = {
 /**
  * The first look on arriving somewhere (`scene/camera/arrival.ts`): the lens
  * stands a quarter to the front of him, holds, then eases to where the rig
- * would have it. He sees his own face once before he sees his back.
+ * would have it. He sees his own face once before he sees his back. That is
+ * for coming home; anywhere else he sees the place first.
  */
 export const CAMERA_ARRIVAL = {
+  /**
+   * Anywhere but home the lens comes in behind him instead, within this many
+   * degrees of straight behind, so the first picture is the place he faces.
+   */
+  behindDegrees: 50,
   /** How far off straight-on the lens stands, in degrees: a three-quarter view of his face. */
   frontQuarterDegrees: 35,
   /** How long it holds if he does not move, in milliseconds. A push on the stick ends the hold at once. */

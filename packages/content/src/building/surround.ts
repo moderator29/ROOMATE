@@ -39,12 +39,6 @@ export interface InteriorSetting {
   /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
   readonly openAir?: boolean;
   /**
-   * Somewhere people go for what is in it: a shop, a hall, a bar. Coming in,
-   * the first thing to see is the place. A home shows him his own face first
-   * (`camera/arrival.ts`), and here that turned the lens to the door.
-   */
-  readonly placeFirst?: boolean;
-  /**
    * What the windows look out on (`homes/windowViews.ts`). The Market Row
    * terrace when absent; a home names the view its district has.
    */
@@ -62,12 +56,12 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
   'number-14-ground': { storey: 0, landmark: 'number-14', street: 'north' },
   'number-14-third': { storey: 3, landmark: 'number-14', street: 'north' },
   'number-14-fifth': { storey: 5, landmark: 'number-14', street: 'north' },
-  'green-crate': { storey: 0, landmark: 'green-crate', street: 'south', placeFirst: true },
-  'market-hall': { storey: 0, landmark: 'market-hall', street: 'south', placeFirst: true },
-  'the-mend': { storey: 0, landmark: 'the-mend', street: 'south', placeFirst: true },
-  'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south', placeFirst: true },
+  'green-crate': { storey: 0, landmark: 'green-crate', street: 'south' },
+  'market-hall': { storey: 0, landmark: 'market-hall', street: 'south' },
+  'the-mend': { storey: 0, landmark: 'the-mend', street: 'south' },
+  'the-long-night': { storey: 0, landmark: 'the-long-night', street: 'south' },
   /* The Overnight faces south onto the north street, like the Mend. */
-  'overnight-lobby': { storey: 0, landmark: 'the-overnight', street: 'south', placeFirst: true },
+  'overnight-lobby': { storey: 0, landmark: 'the-overnight', street: 'south' },
   'overnight-floor-9': { storey: 9, landmark: 'the-overnight', street: 'south' },
   'overnight-room-904': { storey: 9, landmark: 'the-overnight', street: 'south' },
   'overnight-roof': { storey: 12, landmark: 'the-overnight', street: 'south' },
@@ -76,23 +70,17 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * airfield, the piers, the landside road and station, in
    * `apps/client/src/world/airport/`), so it borrows no street.
    */
-  'riverside-intl': {
-    storey: 0,
-    landmark: 'market-hall',
-    street: 'south',
-    ownGrounds: true,
-    placeFirst: true,
-  },
+  'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
   /*
    * Glasswharf (Lane 11): the plaza and the showrooms at street level, the
    * food court on the podium's top floor. The Row has no podium, so the
    * market hall's colours stand in until the district has its own
    * buildings (Lane 2 and Lane 10), as for the airport.
    */
-  'glasswharf-plaza': { storey: 0, landmark: 'market-hall', street: 'south', placeFirst: true },
-  forkyard: { storey: 2, landmark: 'market-hall', street: 'south', placeFirst: true },
-  'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south', placeFirst: true },
-  'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south', placeFirst: true },
+  'glasswharf-plaza': { storey: 0, landmark: 'market-hall', street: 'south' },
+  forkyard: { storey: 2, landmark: 'market-hall', street: 'south' },
+  'keyturn-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
+  'short-lease-showroom': { storey: 0, landmark: 'market-hall', street: 'south' },
   /*
    * The Deep End, the club in the old baths on Fairlight Square: the hall
    * is a closed room with only high arched windows, and it draws its own
@@ -100,13 +88,7 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * Its lot is a generated building (`DEEP_END_LOT`), so the square's own
    * pavilion lends the colours.
    */
-  'the-deep-end': {
-    storey: 0,
-    landmark: 'the-long-night',
-    street: 'south',
-    ownGrounds: true,
-    placeFirst: true,
-  },
+  'the-deep-end': { storey: 0, landmark: 'the-long-night', street: 'south', ownGrounds: true },
   /* The showcase homes, Lane 26: `homes/places.ts`. */
   ...HOME_SETTINGS,
   ...LANDLORD_SETTINGS,

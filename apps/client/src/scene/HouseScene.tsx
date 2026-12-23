@@ -28,6 +28,7 @@ import {
   SURROUND,
   homeLightAt,
   interiorSetting,
+  isHomeInterior,
   type CameraZoom,
   type HomeLightLook,
   type InteriorDef,
@@ -337,7 +338,7 @@ export function HouseScene({
           {...(devNumber('pitch') === null ? {} : { pitch: devNumber('pitch') ?? 0 })}
           indoors
           openAir={interiorSetting(interior.id).openAir === true}
-          placeFirst={interiorSetting(interior.id).placeFirst === true}
+          home={isHomeInterior(interior.id)}
           ceilingY={interior.shell?.ceiling}
           rooms={interior.rooms}
         />

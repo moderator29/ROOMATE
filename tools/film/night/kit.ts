@@ -223,10 +223,12 @@ export function staged({
   readonly captions: readonly Caption[];
   readonly sounds: readonly SoundCue[];
 } {
+  /* The stage reads them until the first that has not come yet: one out of order hid all after it. */
+  const inOrder = [...beats].sort((a, b) => a.t - b.t);
   return {
     seconds,
     at: (t) => {
-      const spec = specAt(stage, beats, t);
+      const spec = specAt(stage, inOrder, t);
       const cam = lensAt(cuts, seconds, t);
       const talking = speaker(said, t);
       const lit = flash === undefined || t < flash ? 0 : Math.max(0, 1 - (t - flash) / FLASH.dies);

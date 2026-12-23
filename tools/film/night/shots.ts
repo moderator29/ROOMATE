@@ -433,40 +433,43 @@ const ROW: FilmShot = {
   hands: [{ kind: 'stick', t: 0.3, until: 3.1, lean: [0, -1] }],
 };
 
+const OUT_STAGE = staged({
+  seconds: 3.2,
+  stage: {
+    cast: [
+      actor('boss', -11.2, 18.85, 270, { y: PAVE, face: 'cheeky' }),
+      actor('gymbro', -10.4, 18.35, 270, { y: PAVE, face: 'giggle' }),
+      actor('freeloader', -9.5, 18.9, 270, { y: PAVE, face: 'happy' }),
+      actor('billpayer', -8.7, 18.4, 270, { y: PAVE, face: 'deadpan' }),
+    ],
+    /* The Row's own walkers take this corner in a crowd, straight through them. */
+    alone: true,
+  },
+  walks: {
+    boss: [-15.3, 18.85],
+    gymbro: [-14.5, 18.35],
+    freeloader: [-13.6, 18.9],
+    billpayer: [-12.8, 18.4],
+  },
+  cuts: [
+    {
+      t: 0,
+      from: lens([-13.7, 1.0, 21.3], [-10.2, 0.86, 18.7], 31),
+      to: lens([-17.8, 1.0, 21.3], [-14.3, 0.86, 18.7], 31),
+    },
+  ],
+});
+
 /**
- * The way out, the last sun full in their faces: from their own front door
- * towards us, on the one stretch of the Row where nobody else is in the way,
- * and everybody else is behind them.
+ * The way out, the last sun full in their faces and the lens going with them.
+ * Who else is out is seen a cut later, in the real game.
  */
 const OUT: FilmShot = {
   id: 'row-out',
   stage: 'acted',
   page: 'index.html',
   query: `${STREET}&at=home-kerb&${away(34, 18.75)}&hour=16.75`,
-  ...staged({
-    seconds: 3.2,
-    stage: {
-      cast: [
-        actor('boss', -17.4, 18.95, 270, { y: PAVE, face: 'cheeky' }),
-        actor('gymbro', -16.7, 18.3, 270, { y: PAVE, face: 'giggle' }),
-        actor('freeloader', -16.0, 18.95, 270, { y: PAVE, face: 'happy' }),
-        actor('billpayer', -15.3, 18.35, 270, { y: PAVE, face: 'deadpan' }),
-      ],
-    },
-    walks: {
-      boss: [-21.4, 18.95],
-      gymbro: [-20.7, 18.3],
-      freeloader: [-19.9, 18.95],
-      billpayer: [-19.2, 18.35],
-    },
-    cuts: [
-      {
-        t: 0,
-        from: lens([-22.3, 0.95, 19.95], [-17.4, 0.85, 18.65], 36),
-        to: lens([-23.5, 0.95, 19.85], [-20.4, 0.88, 18.65], 38),
-      },
-    ],
-  }),
+  ...OUT_STAGE,
 };
 
 /* ------------------------------------------------------------ the station */
@@ -771,7 +774,7 @@ const HIS_HOURS_STAGE = staged({
       actor('nightowl', DOOR.x + 1.85, DOOR.z + 0.1, 268, { face: 'happy' }),
       actor('boss', FAR_OFF, DOOR.z - 0.26, 92, { face: 'cheeky' }),
       actor('billpayer', FAR_OFF, DOOR.z + 0.64, 70, { face: 'sleepy' }),
-      actor('gymbro', FAR_OFF, DOOR.z - 0.86, 112, { face: 'yawn' }),
+      actor('gymbro', FAR_OFF, DOOR.z - 0.74, 108, { face: 'yawn' }),
       actor('freeloader', FAR_OFF, DOOR.z + 0.3, 84, { face: 'happy' }),
     ],
     /* The hall's lamp behind him falls on the four; the landing's falls on him. */
@@ -793,10 +796,10 @@ const HIS_HOURS_STAGE = staged({
     {
       t: 0.6,
       cast: {
-        boss: { x: DOOR.x - 1 },
-        billpayer: { x: DOOR.x - 1.15 },
-        gymbro: { x: DOOR.x - 1.1 },
-        freeloader: { x: DOOR.x - 1.75 },
+        boss: { x: DOOR.x - 1.4 },
+        billpayer: { x: DOOR.x - 1.05 },
+        gymbro: { x: DOOR.x - 1.05 },
+        freeloader: { x: DOOR.x - 1.8 },
       },
     },
     { t: 5.65, cast: { boss: { face: 'deadpan' }, gymbro: { face: 'deadpan' } } },

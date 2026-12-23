@@ -16,7 +16,14 @@ import { markFur } from './furLife.ts';
 import { bindPlace, mendSome } from './tailWeights.ts';
 import { jointPaws, readyToJoint } from './handheld/pawJoints.ts';
 
-const ready = new WeakMap<Object3D, Promise<void>>();
+/**
+ * Who the skin is for: one of the cast, a far level of somebody, or a passer-by,
+ * who carries what he holds in a paw without fingers.
+ */
+type Wearer = 'cast' | 'far' | 'passerby';
+
+/** One of the cast may pass by in the street too: each wearing is got ready once. */
+const ready = new WeakMap<Object3D, Map<Wearer, Promise<void>>>();
 
 function skinsOf(model: Object3D): SkinnedMesh[] {
   const skins: SkinnedMesh[] = [];
@@ -26,10 +33,10 @@ function skinsOf(model: Object3D): SkinnedMesh[] {
   return skins;
 }
 
-function* jobsFor(model: Object3D, far: boolean): Generator<undefined, void> {
+function* jobsFor(model: Object3D, wearer: Wearer): Generator<undefined, void> {
   for (const skin of skinsOf(model)) {
     while (mendSome(skin)) yield;
-    yield* readyToJoint(skin);
+    if (wearer !== 'passerby') yield* readyToJoint(skin);
   }
   /*
    * With fingers his skin is a shape of its own, and `installFur` mends and
@@ -38,20 +45,22 @@ function* jobsFor(model: Object3D, far: boolean): Generator<undefined, void> {
    * measured (`followFur`).
    */
   const worn = cloneSkeleton(model);
-  jointPaws(worn);
+  if (wearer !== 'passerby') jointPaws(worn);
   for (const skin of skinsOf(worn)) {
-    while (!far && mendSome(skin)) yield;
+    while (wearer === 'cast' && mendSome(skin)) yield;
     const hips = bindPlace(skin, /Hips$/);
     if (hips !== null) markFur(skin.geometry, hips, bindPlace(skin, /Head$/));
     yield;
   }
 }
 
-/** Resolves when every skin in this model is ready to wear. The same promise for the same model. */
-export function bodyReady(model: Object3D, far = false): Promise<void> {
-  const known = ready.get(model);
+/** Resolves when every skin in this model is ready to wear. The same promise for the same model and wearer. */
+export function bodyReady(model: Object3D, wearer: Wearer = 'cast'): Promise<void> {
+  const wearings = ready.get(model) ?? new Map<Wearer, Promise<void>>();
+  ready.set(model, wearings);
+  const known = wearings.get(wearer);
   if (known !== undefined) return known;
-  const jobs = jobsFor(model, far);
+  const jobs = jobsFor(model, wearer);
   const made = new Promise<void>((done, failed) => {
     const next = (): void => {
       try {
@@ -63,6 +72,6 @@ export function bodyReady(model: Object3D, far = false): Promise<void> {
     };
     next();
   });
-  ready.set(model, made);
+  wearings.set(wearer, made);
   return made;
 }

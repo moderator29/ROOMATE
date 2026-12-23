@@ -38,6 +38,12 @@ export const LOOK_AT = {
   sippingShare: 0.1,
   /** The same for the feeling's own lean of his back. */
   sippingBack: 0.25,
+  /**
+   * Lying down his head stays on the cushion and his eyes do the looking: it
+   * makes this share of a turn. He is lying when his chest is nearer flat than
+   * `to`, upright past `from` (1 is straight up).
+   */
+  lying: { share: 0.15, from: 0.75, to: 0.4 },
   maxPitch: 0.45,
   /** The eye turn, radians, that puts the iris at the edge of its travel. */
   eyeReach: 0.4,

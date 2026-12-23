@@ -5,4 +5,5 @@ export * from './autoDoor.js';
 export * from './treatments.js';
 export * from './shell.js';
 export * from './wallFaces.js';
+export * from './ways.js';
 export * from './roomNotices.js';

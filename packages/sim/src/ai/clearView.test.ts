@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from '@roomate/content';
 import { createRng } from '../core/rng.js';
+import { isBlocked } from './blocked.js';
 import { createAgents, type AgentsState } from './agents.js';
-import { clearTheView, firstLens, inTheWayOfTheLens, keepTheView } from './clearView.js';
+import {
+  clearTheView,
+  firstLens,
+  inTheWayOfTheLens,
+  jobsOffTheLine,
+  keepTheView,
+} from './clearView.js';
 import type { Agent } from './types.js';
 
 const SPOTS = FLAT_3B.spawnPoints;
@@ -71,8 +78,60 @@ describe('the first look at a room', () => {
   it('lets nobody walk into it or sit down in it, and lets him out of it', () => {
     const walked = household((agent, i) => (i === 0 ? at(agent, 1) : {}));
     for (const next of [seated, walked]) {
-      expect(keepTheView(calm, next, PLAYER, LENS, inTheSeat).agents).toEqual(calm.agents);
-      expect(keepTheView(next, calm, PLAYER, LENS, inTheSeat).agents).toEqual(calm.agents);
+      expect(keepTheView(calm, next, 0, PLAYER, LENS, inTheSeat, FLAT_3B).agents).toEqual(
+        calm.agents,
+      );
+      expect(keepTheView(next, calm, 0, PLAYER, LENS, inTheSeat, FLAT_3B).agents).toEqual(
+        calm.agents,
+      );
     }
+  });
+
+  it('gives a job on the far side of it up for a while, not the rest of the morning at its edge', () => {
+    const [first] = calm.agents;
+    if (first === undefined) throw new Error('nobody home');
+    const off = (index: number, change: Partial<Agent>) => (index === 0 ? change : {});
+    const going = { activity: 'walking', targetObjectId: 'sofa', verb: 'sit' } as const;
+    const before = household((_, i) => off(i, going));
+    const after = household((agent, i) => off(i, { ...at(agent, 1), ...going }));
+    const noWayIn = { ...FLAT_3B, objects: [] };
+    const held = { ...after, reservations: { 'sofa#0': first.id } };
+    const kept = keepTheView(before, held, 100, PLAYER, LENS, onHisFeet, noWayIn);
+    expect(kept.agents[0]).toMatchObject({ activity: 'idle', targetObjectId: null });
+    expect(kept.agents[0]?.mover).toMatchObject({ x: first.mover.x, z: first.mover.z });
+    expect(isBlocked(kept.agents[0]?.blocked ?? [], 'sofa', 101)).toBe(true);
+    expect(kept.agents[0]?.nextDecisionMinute).toBeGreaterThan(100);
+    expect(kept.reservations).toEqual({});
+  });
+
+  it('lets him cross it out of sight, but not sit down on it', () => {
+    const crossing = household((agent, i) => (i === 0 ? at(agent, 1) : {}));
+    expect(jobsOffTheLine(crossing, 100, PLAYER, LENS, inTheSeat)).toEqual(crossing);
+    const sat = household((_, i) => (i === 0 ? { activity: 'using', targetObjectId: 'sofa' } : {}));
+    const [up] = jobsOffTheLine(sat, 100, PLAYER, LENS, inTheSeat).agents;
+    expect(up).toMatchObject({ activity: 'idle', targetObjectId: null, nextDecisionMinute: 100 });
+    expect(isBlocked(up?.blocked ?? [], 'sofa', 101)).toBe(true);
+  });
+
+  it('goes round to a job on the far side, and never over the line', () => {
+    const walking = {
+      activity: 'walking',
+      targetObjectId: 'laptop-table',
+      seatOn: 'chair-4',
+    } as const;
+    const from = { x: 2.92, z: 2.03 };
+    const before = household((agent, i) =>
+      i === 0 ? { ...walking, mover: { ...agent.mover, ...from } } : {},
+    );
+    const lens = { x: PLAYER.x - ARM, z: PLAYER.z };
+    const onIt = { x: 3.5, z: PLAYER.z };
+    const after = household((agent, i) =>
+      i === 0 ? { ...walking, mover: { ...agent.mover, ...onIt } } : {},
+    );
+    const kept = keepTheView(before, after, 100, PLAYER, lens, onHisFeet, FLAT_3B);
+    const [him] = kept.agents;
+    expect(him).toMatchObject({ activity: 'walking', targetObjectId: 'laptop-table' });
+    expect(him?.path.length).toBeGreaterThan(1);
+    for (const point of him?.path ?? []) expect(inTheWayOfTheLens(PLAYER, point, lens)).toBe(false);
   });
 });

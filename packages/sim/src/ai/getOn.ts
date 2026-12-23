@@ -43,7 +43,7 @@ export function getOn({ agents, clock }: GettingOn, home: Home): GettingOn {
   return { agents: state, clock: next };
 }
 
-/** Back to his clock: when each next makes up his mind counts from now. */
+/** Back to his clock: when each next makes up his mind, or tries a thing again, counts from now. */
 export function turnedBack({ agents, clock }: GettingOn, his: SimClock): AgentsState {
   const ahead = hoursBetween(his, clock) * 60;
   return {
@@ -51,6 +51,7 @@ export function turnedBack({ agents, clock }: GettingOn, his: SimClock): AgentsS
     agents: agents.agents.map((agent) => ({
       ...agent,
       nextDecisionMinute: agent.nextDecisionMinute - ahead,
+      blocked: agent.blocked.map((one) => ({ ...one, untilMinute: one.untilMinute - ahead })),
     })),
   };
 }

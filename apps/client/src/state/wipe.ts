@@ -51,6 +51,7 @@ import { useThings } from './things.ts';
 import { useTickets } from '../world/nightlife/tickets/ticketStore.ts';
 import { useDailyStreak } from './dailyStreak.ts';
 import { useNotices } from './notices.ts';
+import { usePlace } from '../world/place/placeStore.ts';
 
 export function wipeSave(): void {
   useProfile.getState().reset();
@@ -79,4 +80,5 @@ export function wipeSave(): void {
   useBadges.getState().reset();
   useFlatLog.getState().reset();
   useGameBests.getState().reset();
+  usePlace.getState().startOver();
 }

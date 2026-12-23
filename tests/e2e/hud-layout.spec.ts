@@ -663,7 +663,9 @@ test.describe('HUD layout', () => {
     }, info) => {
       await openFlat(page, side);
       await page.getByTestId('radial-centre').dispatchEvent('click');
-      const rows = page.locator('[data-testid^="radial-"]:not([data-testid="radial-centre"])');
+      const rows = page.locator(
+        'button[data-testid^="radial-"]:not([data-testid="radial-centre"])',
+      );
       await expect(rows.first()).toBeVisible({ timeout: 20_000 });
       const boxOf = async (key: Locator): Promise<Box> => {
         const box = await key.boundingBox();

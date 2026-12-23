@@ -359,62 +359,68 @@ const WALK: FilmShot = {
 };
 
 const ROPE_Z = -32.95;
+const ROPE_STAGE = staged({
+  seconds: 6.6,
+  stage: {
+    cast: [
+      actor('boss', -83.2, ROPE_Z + 0.65, 270, { y: PAVE, face: 'cheeky' }),
+      actor('billpayer', -82.0, ROPE_Z + 1.05, 270, { y: PAVE, face: 'deadpan' }),
+      actor('freeloader', -81.3, ROPE_Z + 0.4, 270, { y: PAVE, face: 'happy' }),
+    ],
+    light: {
+      fill: 16,
+      /* The lit shop window along the street, on the one it leaves dark. */
+      face: { from: [-82, 1.8, -33.5], color: '#e8ecf6', strength: 7, who: ['boss'] },
+    },
+  },
+  said: [
+    { id: 'F2-20', t: 1.25 },
+    { id: 'F2-21', t: 3.05 },
+    { id: 'F2-22', t: 4.55 },
+  ],
+  /* Straight past everybody who has been standing there since nine. */
+  walks: {
+    boss: [-87.95, ROPE_Z + 0.5, 0, 2.45],
+    billpayer: [-86.95, ROPE_Z + 0.95, 0, 2.45],
+    freeloader: [-86.45, ROPE_Z + 0.3, 0, 2.45],
+  },
+  beats: [
+    {
+      t: 2.45,
+      cast: {
+        boss: { facing: 290, clip: 'hands-hips' },
+        billpayer: { facing: 325, clip: 'pose-arms-folded' },
+        freeloader: { facing: 285, clip: 'cheer' },
+      },
+    },
+  ],
+  cuts: [
+    {
+      t: 0,
+      from: lens([-79.5, 1.6, -28], [-88, 1.8, -34], 42),
+      to: lens([-80.3, 1.55, -27.95], [-87.9, 1.7, -33.9], 41),
+    },
+    /* From the door: his face, coming on, and the whole queue he is leaving behind. */
+    {
+      t: 1.1,
+      from: lens([-90.6, 1.05, -30.9], [-84.8, 0.95, -32.4], 36),
+      to: lens([-90.9, 1.05, -30.8], [-87.2, 0.95, -32.4], 34),
+    },
+    { t: 2.95, from: lens([-88.4, 1.1, -29.9], [-86.95, 0.98, ROPE_Z + 0.95], 32) },
+    { t: 4.45, from: lens([-89.9, 1.08, -30.7], [-87.95, 0.95, ROPE_Z + 0.5], 32) },
+  ],
+});
 const ROPE: FilmShot = {
   id: 'rope',
   stage: 'acted',
   page: 'index.html',
   query: `${STREET}&at=deep-end-front&${away(-60, -31)}&hour=22.17`,
-  ...staged({
-    seconds: 6.6,
-    stage: {
-      cast: [
-        actor('boss', -83.2, ROPE_Z + 0.65, 270, { y: PAVE, face: 'cheeky' }),
-        actor('billpayer', -82.0, ROPE_Z + 1.05, 270, { y: PAVE, face: 'deadpan' }),
-        actor('freeloader', -81.3, ROPE_Z + 0.4, 270, { y: PAVE, face: 'happy' }),
-      ],
-      light: {
-        fill: 16,
-        /* The lit shop window along the street, on the one it leaves dark. */
-        face: { from: [-82, 1.8, -33.5], color: '#e8ecf6', strength: 7, who: ['boss'] },
-      },
-    },
-    said: [
-      { id: 'F2-20', t: 1.25 },
-      { id: 'F2-21', t: 3.05 },
-      { id: 'F2-22', t: 4.55 },
-    ],
-    /* Straight past everybody who has been standing there since nine. */
-    walks: {
-      boss: [-87.95, ROPE_Z + 0.5, 0, 2.7],
-      billpayer: [-86.95, ROPE_Z + 0.95, 0, 2.7],
-      freeloader: [-86.45, ROPE_Z + 0.3, 0, 2.7],
-    },
-    beats: [
-      {
-        t: 2.7,
-        cast: {
-          boss: { facing: 290, clip: 'hands-hips' },
-          billpayer: { facing: 325, clip: 'pose-arms-folded' },
-          freeloader: { facing: 285, clip: 'cheer' },
-        },
-      },
-    ],
-    cuts: [
-      {
-        t: 0,
-        from: lens([-79.5, 1.6, -28], [-88, 1.8, -34], 42),
-        to: lens([-80.3, 1.55, -27.95], [-87.9, 1.7, -33.9], 41),
-      },
-      /* From the door: his face, coming on, and the whole queue he is leaving behind. */
-      {
-        t: 1.1,
-        from: lens([-90.6, 1.05, -30.9], [-84.8, 0.95, -32.4], 36),
-        to: lens([-90.9, 1.05, -30.8], [-87.2, 0.95, -32.4], 34),
-      },
-      { t: 2.95, from: lens([-88.4, 1.1, -29.9], [-86.95, 0.98, ROPE_Z + 0.95], 32) },
-      { t: 4.45, from: lens([-89.9, 1.08, -30.7], [-87.95, 0.95, ROPE_Z + 0.5], 32) },
-    ],
-  }),
+  ...ROPE_STAGE,
+  at: (t) => {
+    const spec = ROPE_STAGE.at(t);
+    /* From behind them the shop's light would be on the back of his head. */
+    return t < 1.1 ? { ...spec, light: { fill: 10 } } : spec;
+  },
 };
 
 const ROW: FilmShot = {

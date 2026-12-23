@@ -22,6 +22,7 @@ import {
 import { plantObstacles, type Bounds, type KitInstance } from '@roomate/world';
 import { solidBox, type SolidBox } from '../scene/camera/clearance.ts';
 import { AWNING_REACH_M, awningOf, type KitPlot } from './kit/kitBuilding.ts';
+import { KIT_COUNTER, type KitCounterSpot } from './kit/kitCounter.ts';
 import { MARKET_ROW_KIT_PLAN } from './marketRow.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
 import { marketRowParts } from './marketRowParts.ts';
@@ -214,6 +215,10 @@ function partBoxes({ x, y, z, rotationY, tiltX, sx, sy, sz }: KitInstance): read
   return [solidBox(x, z, sx / 2, deep / 2, rotationY, base, top)];
 }
 
+/** A rebuilt shop's own counter, up to the goods laid out on it. */
+const counterBox = ({ x, z, width, facing }: KitCounterSpot): SolidBox =>
+  solidBox(x, z, width / 2, KIT_COUNTER.depth / 2, facing, 0, G + KIT_COUNTER.top + 0.25);
+
 let made: readonly SolidBox[] | null = null;
 
 /** All of it but the cars. Worked out the first time the street is opened, and kept. */
@@ -233,6 +238,7 @@ export function marketRowStanding(): readonly SolidBox[] {
     ...LOOP_ROUTE.stops.flatMap(stopBoxes),
     ...plantBoxes(),
     ...marketRowParts().flatMap(partBoxes),
+    ...MARKET_ROW_KIT_PLAN.counters.map(counterBox),
     ...MARKET_ROW_KIT_PLAN.plots.flatMap(awningBoxes),
     ...frontage.blocks.map((block) => bounds(block, PUT_OUT_TOP_M)),
     ...frontage.built

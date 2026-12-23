@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOOP_ROUTE, STREET_KIT } from '@roomate/content';
 import type { SolidBox } from '../scene/camera/clearance.ts';
+import { MARKET_ROW_KIT_PLAN } from './marketRow.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
 import { marketRowRoads } from './marketRowSolid.ts';
 import { marketRowStanding } from './marketRowStanding.ts';
@@ -67,6 +68,13 @@ describe('what stands on Market Row, for the lens', () => {
     ] as const)
       expect(near(x, z).some((box) => box.top > 1.9)).toBe(true);
     expect(near(-36.2, -33.4).some((box) => box.base < 1.6 && box.halfWidth > 3)).toBe(true);
+  });
+
+  it("has the rebuilt shops' counters", () => {
+    const { counters } = MARKET_ROW_KIT_PLAN;
+    expect(counters.length).toBeGreaterThan(0);
+    for (const spot of counters)
+      expect(at(spot).some((box) => box.halfWidth === spot.width / 2)).toBe(true);
   });
 
   it("has the stops' panels and flags turned as they are drawn", () => {

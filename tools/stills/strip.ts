@@ -7,7 +7,11 @@
  *   flock -w 1500 /tmp/roomate-render.lock timeout 170 npx tsx tools/stills/strip.ts plan.json --out raw
  *
  * A plan is `{ query, strips: [{ name, spec, frames, everyMs, settle, size }] }`.
- * Each frame is a PNG with its own shadow, as the renderer drew it.
+ * Each frame is a PNG with its own shadow, as the renderer drew it. Of a walk
+ * it also writes `<name>.json`: where his hips and the balls of his feet were
+ * in each frame, from his own spot, so that what a page does with the strip
+ * can be measured. Of one whole stride, `everyMs` is the stride
+ * (`strideAt`) over the frames and his speed.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -39,7 +43,11 @@ interface Plan {
 }
 type Stage = typeof globalThis & {
   __filmStep?: (ms?: number) => void;
-  roomateStill?: { set: (spec: StillSpec) => void; tally: () => { readonly cast: number } };
+  roomateStill?: {
+    set: (spec: StillSpec) => void;
+    tally: () => { readonly cast: number };
+    feet: () => readonly number[];
+  };
 };
 
 /** The same picture, `by` metres further along. */
@@ -123,6 +131,7 @@ async function main(): Promise<void> {
         await set(strip.spec);
         await page.waitForTimeout(60);
       }
+      const feet: (readonly number[])[] = [];
       for (let i = 0; i < strip.frames; i += 1) {
         if (goes !== 0) {
           await set(at(settle * 60 + i * strip.everyMs));
@@ -136,7 +145,14 @@ async function main(): Promise<void> {
           join(out, `${strip.name}-${String(i).padStart(2, '0')}.png`),
           Buffer.from(data.slice(data.indexOf(',') + 1), 'base64'),
         );
+        if (goes !== 0) {
+          const seen = await page.evaluate(() => (globalThis as Stage).roomateStill?.feet() ?? []);
+          const spot = at(settle * 60 + i * strip.everyMs).cast?.[0]?.x ?? 0;
+          /* The two heights are as they are; the rest is along x. */
+          feet.push(seen.map((value, k) => (k === 2 || k === 4 ? value : value - spot)));
+        }
       }
+      if (feet.length > 0) writeFileSync(join(out, `${strip.name}.json`), JSON.stringify(feet));
       console.log(`${strip.name} ${String(Math.round((Date.now() - began) / 1000))}s`);
     }
   } finally {

@@ -314,6 +314,7 @@ export const FORKYARD: InteriorDef = {
   name: 'Forkyard',
   style: 'hall',
   ceiling: 4.6,
+  paint: { wall: '#d8a878', ceiling: '#56646b' },
   finish: {
     lower: '#d8cbb4',
     upper: '#f2ece1',

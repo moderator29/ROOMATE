@@ -515,6 +515,8 @@ export const THE_LONG_NIGHT: InteriorDef = {
   id: 'the-long-night',
   name: 'The Long Night',
   style: 'bar',
+  ceiling: 3,
+  paint: { ceiling: '#33272b' },
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

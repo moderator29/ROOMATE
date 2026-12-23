@@ -5,6 +5,7 @@
  */
 
 import { useMemo, useRef } from 'react';
+import { ClearGlass } from '../../scene/camera/ClearGlass.tsx';
 import { useFrame } from '@react-three/fiber';
 import { Object3D, type InstancedMesh } from 'three';
 import {
@@ -48,7 +49,7 @@ export function Podium({
       {/* Glass balustrade on the gallery edge. */}
       <mesh position={[width / 2, 5.3, 5.15]}>
         <boxGeometry args={[width, 1.1, 0.04]} />
-        <meshStandardMaterial color={GLASS} transparent opacity={0.3} depthWrite={false} />
+        <ClearGlass color={GLASS} opacity={0.3} />
       </mesh>
       <mesh position={[width / 2, 5.87, 5.15]}>
         <boxGeometry args={[width, 0.05, 0.08]} />
@@ -84,12 +85,12 @@ export function MallDoors({ night }: { readonly night: boolean }): React.JSX.Ele
       </mesh>
       <mesh position={[0, 1.6, 5.02]}>
         <boxGeometry args={[w - 0.4, 3.2, 0.04]} />
-        <meshStandardMaterial color={GLASS} transparent opacity={0.35} depthWrite={false} />
+        <ClearGlass color={GLASS} opacity={0.3} />
       </mesh>
       {/* The revolving drum. */}
       <mesh position={[0, 1.2, 5.2]}>
         <cylinderGeometry args={[1.1, 1.1, 2.4, 24, 1, true]} />
-        <meshStandardMaterial color={GLASS} transparent opacity={0.4} side={2} depthWrite={false} />
+        <ClearGlass color={GLASS} opacity={0.3} bothSides />
       </mesh>
       <mesh position={[0, 2.45, 5.2]}>
         <cylinderGeometry args={[1.15, 1.15, 0.1, 24]} />

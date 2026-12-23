@@ -399,7 +399,7 @@ export function HouseScene({
         {LIVELY_ROOMS.has(interior.id) && outside !== 'own' ? (
           /* Who works and shops in it, and the boards over them. */
           <Suspense fallback={null}>
-            <RoomLife interiorId={interior.id} />
+            <RoomLife interior={interior} />
           </Suspense>
         ) : null}
         {children}

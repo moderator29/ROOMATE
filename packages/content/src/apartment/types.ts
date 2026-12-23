@@ -689,6 +689,8 @@ export interface InteriorDef {
   readonly style?: InteriorStyleId;
   /** Floor to ceiling in metres, on a style. Left out, the kit's own: a hall stands taller. */
   readonly ceiling?: number;
+  /** Its own paint over the style's: what makes two rooms of one style two places. */
+  readonly paint?: { readonly wall?: string; readonly ceiling?: string; readonly trim?: string };
   /** Floor plan size in metres. */
   readonly width: number;
   readonly depth: number;

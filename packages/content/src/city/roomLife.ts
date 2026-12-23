@@ -4,12 +4,13 @@
  * here; the room's own scene draws them (`world/rooms/RoomLife.tsx`).
  */
 
-import { MARKET_HALL_CEILING, MARKET_HALL_INTERIOR } from './marketHall.js';
+import { MARKET_HALL_INTERIOR } from './marketHall.js';
 import { MARKET_HALL_CROWD } from './marketHallPeople.js';
 import { MARKET_STALLS, type MarketStall } from './marketHallDressing.js';
 import type { PlaceCrowdDef } from './people.js';
+import type { RoomDressDef } from '../interior/dress.js';
+import { ROOM_DRESS } from './roomDress.js';
 import { GREEN_CRATE_CROWD, LONG_NIGHT_CROWD } from './roomPeople.js';
-import { INTERIOR_KIT } from '../interior/kit.js';
 
 /** A painted board on two rods from the ceiling, the same on both faces. */
 export interface HangingBoard {
@@ -29,10 +30,11 @@ export interface HangingBoard {
 }
 
 export interface RoomLifeDef {
-  readonly crowd: PlaceCrowdDef;
+  /** Left out where the place draws its own people. */
+  readonly crowd?: PlaceCrowdDef;
   readonly boards: readonly HangingBoard[];
-  /** What the boards hang from, metres off the floor. */
-  readonly ceiling: number;
+  /** What hangs from its ceiling, and how high that is. */
+  readonly dress: RoomDressDef;
 }
 
 /** Four times as wide as tall, like every sign in the city. */
@@ -98,7 +100,7 @@ const overStall = (stall: MarketStall): readonly HangingBoard[] => {
 export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   [GREEN_CRATE_CROWD.interior.id]: {
     crowd: GREEN_CRATE_CROWD,
-    ceiling: INTERIOR_KIT.ceiling,
+    dress: ROOM_DRESS['green-crate'],
     boards: [
       {
         id: 'greens',
@@ -128,7 +130,7 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   },
   [LONG_NIGHT_CROWD.interior.id]: {
     crowd: LONG_NIGHT_CROWD,
-    ceiling: INTERIOR_KIT.ceiling,
+    dress: ROOM_DRESS['the-long-night'],
     boards: [
       {
         id: 'tonight',
@@ -146,7 +148,7 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
   },
   [MARKET_HALL_INTERIOR.id]: {
     crowd: MARKET_HALL_CROWD,
-    ceiling: MARKET_HALL_CEILING,
+    dress: ROOM_DRESS['market-hall'],
     boards: [
       ...MARKET_STALLS.flatMap(overStall),
       {
@@ -162,5 +164,61 @@ export const ROOM_LIFE: Readonly<Record<string, RoomLifeDef>> = {
         ink: '#f4c542',
       },
     ],
+  },
+  /* These draw their own people (`commerce/`, `leisure/`, the Mend's visit). */
+  'overnight-lobby': {
+    dress: ROOM_DRESS['overnight-lobby'],
+    boards: [
+      {
+        id: 'late-checkout',
+        title: 'Late checkout',
+        line: 'Noon. It was always noon.',
+        x: 5.2,
+        z: 4.6,
+        y: 3,
+        width: 1.9,
+        facing: 45,
+        ground: '#5a4636',
+        ink: '#f0dfc0',
+      },
+    ],
+  },
+  'keyturn-showroom': {
+    dress: ROOM_DRESS['keyturn-showroom'],
+    boards: [
+      {
+        id: 'careful-owner',
+        title: 'One careful owner',
+        line: 'And three we do not discuss.',
+        x: 8.6,
+        z: 7.6,
+        y: 3.3,
+        width: 2.6,
+        facing: 45,
+        ground: '#1f2a3a',
+        ink: '#f4c542',
+      },
+    ],
+  },
+  'short-lease-showroom': {
+    dress: ROOM_DRESS['short-lease-showroom'],
+    boards: [
+      {
+        id: 'bring-it-back',
+        title: 'Bring it back',
+        line: 'Same colour, if you can.',
+        x: 8.6,
+        z: 7.6,
+        y: 3.2,
+        width: 2.6,
+        facing: 45,
+        ground: '#d9662b',
+        ink: '#fff4e2',
+      },
+    ],
+  },
+  forkyard: {
+    dress: ROOM_DRESS.forkyard,
+    boards: [],
   },
 };

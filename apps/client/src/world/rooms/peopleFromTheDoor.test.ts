@@ -62,7 +62,9 @@ function lobbyAt(hour: number): readonly Spot[] {
 }
 
 const PEOPLE = new Map<string, readonly Spot[]>([
-  ...Object.entries(ROOM_LIFE).map(([id, { crowd }]) => [id, everybody(crowd)] as const),
+  ...Object.entries(ROOM_LIFE).flatMap(([id, { crowd }]) =>
+    crowd === undefined ? [] : [[id, everybody(crowd)] as const],
+  ),
   ...SHOWROOMS.map(({ interior, crowd }) => [interior.id, everybody(crowd)] as const),
   ...[FORKYARD_CROWD, GLASSWHARF_CROWD].map(
     (crowd) => [crowd.interior.id, everybody(crowd)] as const,

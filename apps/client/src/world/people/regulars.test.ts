@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MARKET_HALL_CROWD, ROOM_LIFE } from '@roomate/content';
+import {
+  MARKET_HALL_CROWD,
+  ROOM_LIFE,
+  type PlaceCrowdDef,
+  type RoomLifeDef,
+} from '@roomate/content';
 import { regularsOf } from './regulars.ts';
+
+/** The rooms whose people this renderer draws. */
+const hasCrowd = (life: RoomLifeDef): life is RoomLifeDef & { crowd: PlaceCrowdDef } =>
+  life.crowd !== undefined;
 
 describe('the people who stay where they are, drawn with the crowd', () => {
   it('are all of them, each where he was put and as who he was cast', () => {
@@ -17,13 +26,13 @@ describe('the people who stay where they are, drawn with the crowd', () => {
   });
 
   it('are never the player’s own twin', () => {
-    for (const { crowd } of Object.values(ROOM_LIFE))
+    for (const { crowd } of Object.values(ROOM_LIFE).filter(hasCrowd))
       for (const player of ['cook', 'server', 'student', 'nurse'] as const)
         expect([...regularsOf(crowd, player).models.values()]).not.toContain(player);
   });
 
   it('only a place with a passing crowd asks to have them drawn with it', () => {
-    for (const { crowd } of Object.values(ROOM_LIFE))
+    for (const { crowd } of Object.values(ROOM_LIFE).filter(hasCrowd))
       if (crowd.together === true) expect(crowd.bustle).toBeDefined();
   });
 });

@@ -793,9 +793,9 @@ export const CAMERA_HALL = {
  * glass is the same share.
  */
 export const CAMERA_PUBLIC = {
-  pitch: 8,
-  aimHeight: 1.05,
-  upright: { pitch: 8, aimHeight: 1.25 },
+  pitch: 10,
+  aimHeight: 1,
+  upright: { pitch: 11, aimHeight: 1.1 },
 } as const;
 
 /**

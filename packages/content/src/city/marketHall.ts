@@ -20,7 +20,7 @@ const MARKET_HALL_SIZE = { width: 24, depth: 14 } as const;
 const W = MARKET_HALL_SIZE.width;
 const D = MARKET_HALL_SIZE.depth;
 /** Metres: high enough for lamps over a stall's awning. */
-export const MARKET_HALL_CEILING = 3.6;
+export const MARKET_HALL_CEILING = 4.4;
 /** Where the street door sits along the front wall, and its width. */
 const DOOR_AT = W / 2;
 const DOOR_WIDTH = 2.4;
@@ -91,6 +91,7 @@ export const MARKET_HALL_INTERIOR: InteriorDef = {
   name: 'Market hall',
   style: 'hall',
   ceiling: MARKET_HALL_CEILING,
+  paint: { wall: '#e6c79a', ceiling: '#5b6f68' },
   width: W,
   depth: D,
   cellSize: 0.25,

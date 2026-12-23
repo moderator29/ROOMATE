@@ -45,8 +45,10 @@ const HIGH_STOREY = 5;
 export function horizonOf(interior: InteriorDef, setting: InteriorSetting): string | null {
   if (setting.ownGrounds === true) return null;
   if (setting.view !== undefined && BAKED_VIEWS.has(setting.view)) return setting.view;
+  /* Above the roofs there is no wall of a neighbour to hide it, kit or not: the hotel's terrace. */
+  if (setting.storey > HIGH_STOREY) return 'city-high';
   if (interior.style === undefined) return null;
-  return setting.storey >= HIGH_STOREY ? 'city-high' : 'city-low';
+  return setting.storey === HIGH_STOREY ? 'city-high' : 'city-low';
 }
 
 /** How close to a side wall an opening counts as a window in that wall, in metres. */

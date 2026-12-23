@@ -8,6 +8,7 @@
  */
 
 import { useMemo } from 'react';
+import { ClearGlass } from '../../scene/camera/ClearGlass.tsx';
 import {
   FORKYARD_COUNTERS,
   FORKYARD_CROWD,
@@ -84,13 +85,7 @@ function EscalatorHead({ night }: { readonly night: boolean }): React.JSX.Elemen
           </mesh>
           <mesh position={[0, 0.5, 0]}>
             <boxGeometry args={[0.02, 0.9, 1.34]} />
-            <meshStandardMaterial
-              color="#cfe0e4"
-              roughness={0.1}
-              transparent
-              opacity={0.28}
-              depthWrite={false}
-            />
+            <ClearGlass color="#cfe0e4" opacity={0.28} />
           </mesh>
           <mesh position={[0, 0.03, 0]}>
             <boxGeometry args={[0.12, 0.06, 1.4]} />

@@ -4,8 +4,12 @@ import { loadChunk } from '../../platform/loadChunk.ts';
 import { fetched } from '../place/placeCode.ts';
 
 export const LIVELY_ROOMS: ReadonlySet<string> = new Set([
+  'forkyard',
   'green-crate',
+  'keyturn-showroom',
   'market-hall',
+  'overnight-lobby',
+  'short-lease-showroom',
   'the-long-night',
 ]);
 

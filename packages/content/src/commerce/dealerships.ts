@@ -243,6 +243,10 @@ function showroom(
   prefix: string,
   name: string,
   floorFinish: { lower: string; upper: string; trim: string },
+  look: {
+    readonly paint: NonNullable<InteriorDef['paint']>;
+    readonly floor: NonNullable<InteriorDef['rooms'][number]['surface']>;
+  },
   bays: readonly ShowroomBay[],
 ): Showroom {
   const room = `${prefix}-floor`;
@@ -251,11 +255,12 @@ function showroom(
     name,
     style: 'showroom',
     ceiling: 4.2,
+    paint: look.paint,
     finish: { ...floorFinish, dado: 1.0, grooves: false },
     width: WIDTH,
     depth: DEPTH,
     cellSize: 0.25,
-    rooms: [{ id: room, name, x: [0, WIDTH], z: [0, DEPTH], floor: 'tile' }],
+    rooms: [{ id: room, name, x: [0, WIDTH], z: [0, DEPTH], floor: 'tile', surface: look.floor }],
     walls: walls(prefix),
     objects: cutToSize([...fittings(prefix, room), ...bayObjects(room, bays)]),
     spawnPoints: [{ x: DOOR_AT, z: DEPTH - 1.2 }],
@@ -277,6 +282,8 @@ export const KEYTURN_SHOWROOM: Showroom = showroom(
   'keyturn-showroom',
   'Keyturn Motors',
   { lower: '#2b2f36', upper: '#f4f5f7', trim: '#8f949b' },
+  /* A gallery: charcoal walls, pale stone, the cars lit like pictures. */
+  { paint: { wall: '#3d4650', ceiling: '#23282e' }, floor: 'terrazzo' },
   [
     {
       id: 'kt-bay-1',
@@ -323,6 +330,8 @@ export const SHORT_LEASE_SHOWROOM: Showroom = showroom(
   'short-lease-showroom',
   'The Short Lease, Glasswharf',
   { lower: '#4e6470', upper: '#fafaf6', trim: '#e0a53f' },
+  /* A garage: sunny brickish paint over bare concrete. */
+  { paint: { wall: '#e2b45c', ceiling: '#7f8f94' }, floor: 'concrete' },
   [
     {
       id: 'sl-bay-1',

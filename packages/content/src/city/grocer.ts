@@ -336,6 +336,8 @@ export const GREEN_CRATE: InteriorDef = {
   id: 'green-crate',
   name: 'The Green Crate',
   style: 'grocer',
+  ceiling: 3.4,
+  paint: { wall: '#7d9a68', ceiling: '#d9c4a0' },
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

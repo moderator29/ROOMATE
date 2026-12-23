@@ -1,10 +1,20 @@
-/** The people of a public room and the boards over it (`ROOM_LIFE`), for whichever room it is. */
+/** What makes a public room a place (`ROOM_LIFE`): its people, the boards over them and what hangs from its ceiling. */
 
 import { useEffect, useMemo } from 'react';
-import { MeshStandardMaterial } from 'three';
-import { ROOM_LIFE, type HangingBoard } from '@roomate/content';
+import { AdditiveBlending, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import {
+  ROOM_LIFE,
+  type HangingBoard,
+  type InteriorDef,
+  type RoomDressDef,
+} from '@roomate/content';
+import { useLowCamera } from '../../scene/useLowCamera.ts';
 import { PlacePeople } from '../people/PlacePeople.tsx';
 import { boardsGeometry, boardsTexture } from './boards.ts';
+import { dressGeometry } from './dress.ts';
+
+/** How much of a lamp's light shows on the floor under it. */
+const POOL = 0.3;
 
 function Boards({
   boards,
@@ -28,20 +38,75 @@ function Boards({
     },
     [geometry, material],
   );
-  return <mesh name="room-boards" geometry={geometry} material={material} castShadow />;
+  return <mesh name="room-boards" geometry={geometry} material={material} />;
+}
+
+function Dress({
+  dress,
+  width,
+  depth,
+}: {
+  readonly dress: RoomDressDef;
+  readonly width: number;
+  readonly depth: number;
+}): React.JSX.Element {
+  const built = useMemo(() => {
+    const solid = new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
+    const glow = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+    return {
+      parts: dressGeometry(dress, { width, depth }),
+      solid,
+      glow,
+      pool: new MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: POOL,
+        blending: AdditiveBlending,
+        depthWrite: false,
+      }),
+    };
+  }, [dress, width, depth]);
+  useEffect(
+    () => () => {
+      for (const part of Object.values(built.parts)) part?.dispose();
+      built.solid.dispose();
+      built.glow.dispose();
+      built.pool.dispose();
+    },
+    [built],
+  );
+  const { parts, solid, glow, pool } = built;
+  return (
+    <>
+      {parts.solid === null ? null : (
+        <mesh name="room-dress" geometry={parts.solid} material={solid} receiveShadow />
+      )}
+      {parts.glow === null ? null : (
+        <mesh name="room-lamps" geometry={parts.glow} material={glow} />
+      )}
+      {parts.pools === null ? null : (
+        <mesh name="room-lamplight" geometry={parts.pools} material={pool} renderOrder={1} />
+      )}
+    </>
+  );
 }
 
 export function RoomLife({
-  interiorId,
+  interior,
 }: {
-  readonly interiorId: string;
+  readonly interior: InteriorDef;
 }): React.JSX.Element | null {
-  const life = ROOM_LIFE[interiorId];
+  const life = ROOM_LIFE[interior.id];
+  /* From the map's height the ceiling is off, and what hangs from it with it. */
+  const under = useLowCamera(true);
   if (life === undefined) return null;
   return (
     <>
-      <PlacePeople crowd={life.crowd} />
-      <Boards boards={life.boards} ceiling={life.ceiling} />
+      {life.crowd === undefined ? null : <PlacePeople crowd={life.crowd} />}
+      {life.boards.length === 0 || !under ? null : (
+        <Boards boards={life.boards} ceiling={life.dress.ceiling} />
+      )}
+      {under ? <Dress dress={life.dress} width={interior.width} depth={interior.depth} /> : null}
     </>
   );
 }

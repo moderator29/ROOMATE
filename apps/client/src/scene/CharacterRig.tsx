@@ -65,6 +65,7 @@ import {
   LOOK_SCALE,
   STRIDES,
   HEAD_ACTS,
+  HEAD_AHEAD,
   GAIT_FEEL,
   CARRY_WEIGHT,
   GAIT_MANNER,
@@ -718,6 +719,7 @@ function GlbRig({
       peer: faceDriver.current?.peer() ?? 0,
       idleClip: current.current === 'idle',
       atRest,
+      facesAhead: facesAhead(current.current),
       headActs: (HEAD_ACTS as readonly string[]).includes(current.current),
       standing: onlyStanding(current.current, motion.current),
       /* A line being said or an emote being drawn: he faces the room, not where the idle looks. */
@@ -1518,6 +1520,19 @@ function onlyStanding(clip: string, motion: Motion): boolean {
     (rest ?? null) === null &&
     (grip ?? null) === null &&
     action === null
+  );
+}
+
+/** A clip of standing or sitting there, in which his head has nothing of its own to do. */
+function facesAhead(clip: string): boolean {
+  if ((HEAD_ACTS as readonly string[]).includes(clip)) return false;
+  if ((HEAD_AHEAD.except as readonly string[]).includes(clip)) return false;
+  return (
+    clip === 'idle' ||
+    isStandClip(clip) ||
+    clip === 'talk' ||
+    clip === 'listen' ||
+    (isAuthoredClip(clip) && AUTHORED_CLIP_DEFS[clip].seat === true)
   );
 }
 

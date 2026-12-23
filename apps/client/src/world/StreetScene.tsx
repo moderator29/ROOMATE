@@ -59,6 +59,7 @@ import type { Motion } from '../scene/CharacterRig.tsx';
 import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugHour } from '../perf/stats.ts';
+import { drawnRatio } from '../perf/pixelRatio.ts';
 import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
@@ -486,7 +487,7 @@ export function StreetScene({
       <Canvas
         resize={{ offsetSize: true }}
         shadows={{ enabled: settings.shadows, type: PCFShadowMap }}
-        dpr={[1, 2]}
+        dpr={drawnRatio()}
         gl={{
           /* With the post stack on, SMAA does the edges and the buffer's
              own multisampling would be paid for twice. */

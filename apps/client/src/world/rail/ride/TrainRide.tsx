@@ -12,6 +12,7 @@ import type { CharacterId, Outfit } from '@roomate/content';
 import { useGameStore } from '../../../game/store.ts';
 import { useGraphicsTier } from '../../../render/graphicsTier.ts';
 import { PlaceComing } from '../../../perf/PlaceComing.tsx';
+import { drawnRatio } from '../../../perf/pixelRatio.ts';
 import { WorldWarmUp } from '../../../perf/WorldWarmUp.tsx';
 import { worldPending } from '../../../perf/worldLoad.ts';
 import { useTrainRide } from '../../../state/trainRide.ts';
@@ -45,7 +46,7 @@ export function TrainRide({
     <Canvas
       resize={{ offsetSize: true }}
       shadows={tier === 'low' ? false : 'percentage'}
-      dpr={[1, 2]}
+      dpr={drawnRatio()}
       camera={{ near: 0.05, far: 1800 }}
       gl={{ antialias: true, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 0.9 }}
       scene={{ background: new Color('#bcd4e6') }}

@@ -17,6 +17,8 @@ import { AgXToneMapping, PCFShadowMap, type Group } from 'three';
 import type { CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import { PlaceComing } from '../../../perf/PlaceComing.tsx';
+import { AdaptiveQuality } from '../../../perf/AdaptiveQuality.tsx';
+import { drawnRatio } from '../../../perf/pixelRatio.ts';
 import { RestWhenCovered } from '../../../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../../scene/CameraRig.tsx';
@@ -101,13 +103,14 @@ export function CoastPlay({
     <Canvas
       resize={{ offsetSize: true }}
       shadows={{ enabled: true, type: PCFShadowMap }}
-      dpr={[1, 2]}
+      dpr={drawnRatio()}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: AgXToneMapping }}
       camera={{ fov: 50, near: 0.3, far: 2400, position: [start.x, 8, start.z + 10] }}
       data-testid="coast-play"
     >
       <WorldWarmUp post={false} />
       <RestWhenCovered />
+      <AdaptiveQuality />
       <Suspense fallback={<PlaceComing />}>
         <Scene
           minuteOfDay={Math.round(landedAt * 60)}

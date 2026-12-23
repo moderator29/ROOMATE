@@ -19,6 +19,7 @@ import { MakeWay } from './MakeWay.tsx';
 import { ModelBoundary } from './ModelBoundary.tsx';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
+import { drawnRatio } from '../perf/pixelRatio.ts';
 import { AgXToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
   CAMERA,
@@ -286,7 +287,7 @@ export function HouseScene({
       resize={{ offsetSize: true }}
       // three 0.187 dropped the soft variant R3F still asks for by default.
       shadows={{ type: PCFShadowMap }}
-      dpr={[1, 2]}
+      dpr={drawnRatio()}
       gl={{
         /* The post stack smooths its own buffer; a second set of samples here is only cost. */
         antialias: !settings.post,

@@ -95,12 +95,14 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
             {refusal}
           </p>
         )}
+        {/* Up out of the way of the dials, and only while the car is standing. */}
         <button
           type="button"
-          className={cx(styles.prompt, (!parked || stage !== 'ready') && styles.quiet)}
+          className={cx(styles.prompt, styles.getOut, !parked && styles.rolling)}
+          tabIndex={parked ? 0 : -1}
           data-testid="drive-get-out"
           data-parked={parked ? 'yes' : 'no'}
-          aria-label={parked ? undefined : `${tt('drive.out')}. ${tt('drive.out.stop')}.`}
+          aria-hidden={!parked}
           disabled={stage !== 'ready'}
           onClick={() => {
             tap();
@@ -110,13 +112,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
           <span className={styles.icon}>
             <LogOut size={20} strokeWidth={2.6} aria-hidden />
           </span>
-          {/* Rolling, it folds to its icon: the road has the screen. */}
-          {parked ? (
-            <span className={styles.text}>
-              <span>{tt('drive.out')}</span>
-              <span className={styles.note}>{riding.label}</span>
-            </span>
-          ) : null}
+          <span className={styles.text}>{tt('drive.out')}</span>
         </button>
         <div className={styles.pedals}>
           <Pedal

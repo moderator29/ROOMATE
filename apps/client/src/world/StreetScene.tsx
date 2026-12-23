@@ -254,15 +254,20 @@ export function StreetScene({
    */
   const left = useDriving((s) => s.left);
   const riding = useDriving((s) => s.riding);
-  const kerb = useMemo(() => {
-    const row = ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles);
-    return row.map((pair) => {
-      const moved = left[pair.record.id];
-      return moved === undefined
-        ? pair
-        : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
-    });
-  }, [ownGarage, left]);
+  const row = useMemo(
+    () => ownedKerbVehicles(MARKET_ROW_LAYOUT, HOME_LANDMARK, ownGarage.vehicles),
+    [ownGarage],
+  );
+  const kerb = useMemo(
+    () =>
+      row.map((pair) => {
+        const moved = left[pair.record.id];
+        return moved === undefined
+          ? pair
+          : { record: pair.record, drawn: { ...pair.drawn, ...moved } };
+      }),
+    [row, left],
+  );
   /* The one being driven is drawn by `DriveSeat` instead: a car cannot be
      at the kerb and under the player at the same time. */
   const mine = useMemo(
@@ -274,8 +279,15 @@ export function StreetScene({
      by `HeroVehicles`; the rest stay in the fleet's instanced meshes. */
   const owned = useMemo(() => splitOwned(mine), [mine]);
   const parked = useMemo(
-    () => [...parkedClearOf(parkedVehiclesOf(MARKET_ROW_LAYOUT), mine), ...owned.fleet],
-    [mine, owned],
+    () => [
+      ...parkedClearOf(
+        parkedVehiclesOf(MARKET_ROW_LAYOUT),
+        mine,
+        row.map((pair) => pair.drawn),
+      ),
+      ...owned.fleet,
+    ],
+    [mine, owned, row],
   );
   /*
    * The day's sky, rolled from the district's seed so that the light and the

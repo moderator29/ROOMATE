@@ -355,7 +355,14 @@
 
 /* At the wheel it stands over the pedals and the way out of the car, on both holds. */
 .eyes[data-driving] {
-  bottom: calc(var(--safe-bottom) + 176px);
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: 36%;
+}
+
+@media (orientation: landscape) {
+  .eyes[data-driving] {
+    bottom: calc(29% + var(--s-2));
+  }
 }
 
 .chip {

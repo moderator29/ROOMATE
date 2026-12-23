@@ -213,13 +213,29 @@ export function ownedKerbVehicles(
  * parked there, and two cars in one bay is the kind of thing the founder
  * circled in `docs/refs/founder/02-street-cars-wrong.png`. The dressing
  * gives way: it is scenery, and the player's car is not.
+ *
+ * `mine` is where every one of them stands now. `bays` is their places at
+ * home, kept free with room to pull out while one is away or being driven,
+ * so nobody gets in to a windscreen full of the car in front.
  */
 export function parkedClearOf(
   parked: readonly DrawnVehicle[],
   mine: readonly DrawnVehicle[],
+  bays: readonly DrawnVehicle[],
 ): readonly DrawnVehicle[] {
-  if (mine.length === 0) return parked;
-  return parked.filter((car) =>
-    mine.every((ours) => Math.hypot(ours.x - car.x, ours.z - car.z) > OWNED_KERB.takenM),
+  if (mine.length === 0 && bays.length === 0) return parked;
+  return parked.filter(
+    (car) =>
+      mine.every((ours) => Math.hypot(ours.x - car.x, ours.z - car.z) > OWNED_KERB.takenM) &&
+      bays.every((bay) => !inTheWayOut(bay, car)),
   );
+}
+
+/** Whether a parked car stands in a bay, or on the length of road ahead of it. */
+function inTheWayOut(bay: DrawnVehicle, car: DrawnVehicle): boolean {
+  const dx = car.x - bay.x;
+  const dz = car.z - bay.z;
+  const ahead = dx * Math.sin(bay.facing) + dz * Math.cos(bay.facing);
+  const aside = Math.abs(dx * Math.cos(bay.facing) - dz * Math.sin(bay.facing));
+  return aside < OWNED_KERB.takenM && ahead > -OWNED_KERB.behindM && ahead < OWNED_KERB.pullOutM;
 }

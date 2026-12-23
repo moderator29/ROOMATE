@@ -33,7 +33,7 @@ import { readPlacement } from '../overlay/placements.ts';
 import { settleBubbles, type BodyBox } from '../overlay/bubbleLayout.ts';
 import { topBands } from '../overlay/topBands.ts';
 import { playerBody } from '../scene/cameraView.ts';
-import { insideTheCar, useDriverView } from '../scene/camera/driveLens.ts';
+import { atWheel, useDriverView } from '../scene/camera/driveLens.ts';
 import { useGameStore, type Bubble } from '../game/store.ts';
 import { useComedyView } from '../comedy/useComedyView.ts';
 import { isSelf } from '../comedy/names.ts';
@@ -185,7 +185,7 @@ export function SpeechLayer(): React.JSX.Element | null {
       const shown: Shown[] = [];
       for (const [id, { element, bornAt, own }] of anchors.current) {
         /* Behind his own eyes at the wheel there is no head to talk over, only the road. */
-        if (own && insideTheCar()) {
+        if (own && atWheel.share > 0) {
           element.style.setProperty('--off', '1');
           out.push(id);
           continue;

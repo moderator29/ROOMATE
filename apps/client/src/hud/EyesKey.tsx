@@ -50,7 +50,7 @@ export function EyesKey(): React.JSX.Element | null {
     <div className={styles.eyes} data-driving={driving ? '' : undefined}>
       <IconButton
         icon={Eye}
-        size="s"
+        size={driving ? 'm' : 's'}
         label={label}
         pressed={on}
         onClick={toggle}

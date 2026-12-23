@@ -16,6 +16,7 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { bodyOf, cutPaws, type PawMesh } from './pawMesh.ts';
+import { growFur } from './pawFur.ts';
 import { pawOnRim, posePaws, type PawJoints } from './pawPose.ts';
 import { wheelAngle, type HeroCarState } from './heroCar.ts';
 
@@ -43,6 +44,7 @@ function draw(paws: PawMesh, from: SkinnedMesh): Drawn {
     material.normalMap = skin.normalMap;
     material.color.copy(skin.color);
   }
+  growFur(material, paws.scale);
   const bones = [new Bone(), new Bone(), new Bone(), new Bone()] as const;
   const [left, right] = paws.fore.map((fore) => fore.clone().invert());
   const mesh = new SkinnedMesh(paws.geometry, material);
@@ -80,10 +82,10 @@ export function DriverPaws({
 }: DriverPawsProps): React.JSX.Element | null {
   const { scene } = useGLTF(getCharacter(characterId)?.model ?? STAND_IN_MODEL);
   const drawn = useMemo(() => {
-    const paws = cutPaws(scene);
+    const paws = cutPaws(scene, DRIVER_PAWS.sleeved.includes(characterId));
     const body = bodyOf(scene);
     return paws === null || body === null ? null : draw(paws, body);
-  }, [scene]);
+  }, [scene, characterId]);
   useEffect(() => () => drawn?.dispose(), [drawn]);
 
   const up = useRef(0);

@@ -52,7 +52,7 @@ describe.each(CHARACTERS.map((c) => [c.id, c.model ?? STAND_IN_MODEL] as const))
   it('has both paws round the rim, straight ahead and on full lock', async () => {
     const paws = cutPaws((await loadFile(url)).scene);
     if (paws === null) throw new Error('no paws');
-    expect((paws.geometry.index?.count ?? 0) / 3).toBeLessThan(6000);
+    expect((paws.geometry.index?.count ?? 0) / 3).toBeLessThan(18_500);
     for (const steer of [0, HERO_CAR.maxSteer, -HERO_CAR.maxSteer]) {
       const skin = skinAt(paws, wheelAngle(steer));
       for (const left of [true, false]) {

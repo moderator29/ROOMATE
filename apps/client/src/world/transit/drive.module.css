@@ -54,15 +54,21 @@
 }
 
 /*
- * Getting out of a car that is still rolling is not offered as gold. It is
- * quiet and it says why, rather than vanishing: `docs/FEEL.md` §10, an
- * action you cannot take still tells you the rule.
+ * Getting out: under the bars at the top of the glass, off the dials and the
+ * road, there only while the car is standing.
  */
-.quiet {
-  border-color: var(--id-line);
-  background-color: var(--id-glass);
-  background-image: none;
-  color: var(--id-text-soft);
+.cluster .getOut {
+  position: fixed;
+  top: calc(var(--safe-top) + 60px);
+  right: calc(var(--safe-right) + var(--s-3));
+  min-height: var(--touch-min);
+  font-size: var(--t-small);
+  transition: opacity var(--dur-base) var(--ease);
+}
+
+.cluster .rolling {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .icon {
@@ -179,9 +185,9 @@
   }
 }
 
-/* Held upright the counter pill stands over Go, so this is a rung higher. */
+/* Held upright the counter pill and the eye key stand over Go, so this is over both. */
 @media (orientation: portrait) {
   .onFoot {
-    bottom: calc(var(--safe-bottom) + var(--s-4) + 136px);
+    bottom: calc(var(--safe-bottom) + var(--s-4) + 204px);
   }
 }

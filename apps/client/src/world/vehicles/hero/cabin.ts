@@ -61,7 +61,8 @@ export const CABIN_COLOURS = {
   gold: '#d4a64a',
   black: '#141517',
   wheel: '#26211e',
-  thread: '#c99a5b',
+  thread: '#a07c4c',
+  seam: '#8d6d45',
   visor: '#c9bfad',
   metalDark: '#8f9398',
 } as const;
@@ -362,8 +363,8 @@ function dashboard(parts: CabinParts): void {
   );
   /* Sewn along the pad's front edge and the hood's. */
   const sewn = (from: number, to: number, y: number, z: number): BufferGeometry[] =>
-    Array.from({ length: Math.floor((to - from) / 0.017) }, (_, i) =>
-      tint(put(box(0.0095, 0.002, 0.002), { at: [from + i * 0.017, y, z] }), c.thread),
+    Array.from({ length: Math.floor((to - from) / 0.0095) }, (_, i) =>
+      tint(put(box(0.0058, 0.0013, 0.0013), { at: [from + i * 0.0095, y, z] }), c.thread),
     );
   add(parts, 'plastic', ...sewn(-0.71, 0.11, 1.095, 0.596));
   /* One thin line of dull metal across under the vents. */
@@ -670,11 +671,11 @@ const RIM_TUBE = [0.0165, 0.0145] as const;
 
 /** Thread round the inside of the rim, over and under, as a sewn cover has it. */
 function stitches(): BufferGeometry[] {
-  const count = 60;
+  const count = 116;
   return Array.from({ length: count }, (_, i) => {
     const a = (i / count) * Math.PI * 2;
     const r = STEERING_RIM_M - RIM_TUBE[0] * 0.72;
-    return put(box(0.0022, 0.0085, 0.0022), {
+    return put(box(0.0013, 0.0046, 0.0013), {
       at: [Math.cos(a) * r, Math.sin(a) * r, -RIM_TUBE[1] * 0.74],
       turn: [0, 0, a + 0.5],
     });
@@ -698,7 +699,7 @@ export function buildSteeringWheel(): CabinParts {
   );
   /* `turned` spins about X; the wheel's axis is Z. */
   add(parts, 'vinyl', tint(put(rim, { turn: [0, Math.PI / 2, 0] }), c.wheel));
-  add(parts, 'plastic', ...stitches().map((g) => tint(g, c.thread)));
+  add(parts, 'plastic', ...stitches().map((g) => tint(g, c.seam)));
   for (const angle of [Math.PI, 0, -Math.PI / 2]) {
     const [x, y] = [Math.cos(angle), Math.sin(angle)];
     const long = STEERING_RIM_M - 0.05;

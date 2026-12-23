@@ -517,10 +517,18 @@ export const OWNED_KERB = {
    * onto its own bonnet, and the door has to stay walkable.
    */
   firstAlongM: 4.2,
-  /** Nose to tail, in metres. A length and a bit of room to get out. */
-  gapM: 5.6,
+  /**
+   * How far along the second and the third stand: past the zebra, and across
+   * the road from there. The kerb between is a crossing and two bus stops, and
+   * every one of them has open road ahead, so he never gets in behind a car.
+   */
+  secondAlongM: 18.2,
+  farAlongM: 26.7,
   /** A dressing car this close to an owned one is not drawn: the space is taken. */
   takenM: 3.2,
+  /** Nor one within this of a home bay: behind its middle, and ahead of it, where he pulls out. */
+  behindM: 5.2,
+  pullOutM: 18,
 } as const;
 
 /**

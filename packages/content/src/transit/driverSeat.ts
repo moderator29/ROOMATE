@@ -24,16 +24,19 @@ export const DRIVER_EYE = {
    * level he looks at rest: a touch over it, so the horizon is a little under
    * half way down, as in the founder's picture, and the dash has the bottom.
    * `pillar`, `mirrorOut` and `mirrorUp` are where the pillar's foot and the
-   * mirror stand from straight ahead, in degrees, out to their own sides.
+   * mirror stand from straight ahead, in degrees, out to their own sides,
+   * and `roof` how far up the slim edge the mirror hangs from is.
    */
-  tall: { shape: 0.46, fov: 76, down: -1.5, pillar: 16.5, mirrorOut: 9, mirrorUp: 30 },
-  wide: { shape: 2.16, fov: 62, down: -3, pillar: 41, mirrorOut: 16, mirrorUp: 23 },
+  tall: { shape: 0.46, fov: 76, down: -1.5, pillar: 16.5, mirrorOut: 1, mirrorUp: 32.5, roof: 38 },
+  wide: { shape: 2.16, fov: 62, down: -3, pillar: 41, mirrorOut: 16, mirrorUp: 25.5, roof: 32 },
   /**
    * From the seat the front of the car is not drawn over this height, ahead
    * of here and inside of here (cabin frame): the roof, the visors and the
    * posts, but not the door mirrors (`hero/seatView.ts`).
    */
   open: { above: 1.115, behind: -0.3, within: 0.86 },
+  /** The roof drawn instead: how far ahead of him its edge is, metres, and its size. */
+  roof: { aheadM: 0.44, size: [1.3, 0.03, 1] as const },
   /** The pillar drawn instead: how far out it leans, degrees, how far off, and half its width. */
   pillar: { lean: 13, far: 0.86, thickM: 0.019 },
   mirror: { far: 0.6, wideM: 0.12 },
@@ -97,6 +100,13 @@ export const DRIVER_PAWS = {
   close: { knuckle: 1.0, finger: 1.25, fold: 0.6, swing: 0.1 },
   /** Where each forearm comes from, in the cabin frame, out from the wheel's middle line: below the picture. */
   elbow: [0.4, 0.7, -0.06] as const,
+  /** His fur: how long over the arm, metres, how much of that over the paw, and in how many layers. */
+  fur: { longM: 0.006, pawShare: 0.3, layers: 6 },
+  /** Who wears a sleeve to the wrist: cloth has no fur, and is drawn as it is. */
+  sleeved: [
+    ...['nightowl', 'landlord', 'cook', 'bosslady', 'cryptodegen', 'rider', 'shopkeeper'],
+    ...['server', 'student', 'influencer', 'techbro', 'banker', 'nurse'],
+  ] as readonly string[],
   /** They come up onto the wheel as the engine starts, from this far below, in this long. */
   riseM: 0.3,
   riseMs: 520,

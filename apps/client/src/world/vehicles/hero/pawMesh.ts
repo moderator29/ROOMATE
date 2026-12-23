@@ -20,6 +20,7 @@ import {
 } from 'three';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { DRIVER_PAWS } from '@roomate/content';
+import { layFur } from './pawFur.ts';
 import { closePaw, pawBones } from '../../../scene/handheld/pawFit.ts';
 import { jointPaws } from '../../../scene/handheld/pawJoints.ts';
 
@@ -82,8 +83,8 @@ export function bodyOf(root: Object3D): SkinnedMesh | null {
   return found.find((mesh) => mesh.geometry.getIndex() !== null) ?? null;
 }
 
-/** Cuts the two paws out of a body. Null for one with no arms to cut. */
-export function cutPaws(model: Object3D): PawMesh | null {
+/** Cuts the two paws out of a body, `sleeved` or bare. Null for one with no arms to cut. */
+export function cutPaws(model: Object3D, sleeved = false): PawMesh | null {
   const root = cloneSkeleton(model);
   jointPaws(root);
   root.updateMatrixWorld(true);
@@ -173,5 +174,6 @@ export function cutPaws(model: Object3D): PawMesh | null {
   geometry.setAttribute('skinIndex', new BufferAttribute(new Uint16Array(out.joint), 4));
   geometry.setAttribute('skinWeight', new BufferAttribute(new Float32Array(out.weight), 4));
   geometry.setIndex(out.index);
+  layFur(geometry, (corner) => (out.weight[corner * 4] ?? 0) > 0.5 || !sleeved);
   return { geometry, fore: [left.fore, right.fore], scale: DRIVER_PAWS.longM / long };
 }

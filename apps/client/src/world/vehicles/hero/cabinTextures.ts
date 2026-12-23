@@ -318,6 +318,42 @@ function paintSign(): Texture {
   return finish(c, false);
 }
 
+/** What the mirror shows: the street behind, soft, as a small glass has it. Repeats sideways. */
+function paintBehind(): Texture {
+  const w = 512;
+  const h = 96;
+  const { c, g } = canvas(w, h);
+  const rand = seeded(41);
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
+  sky.addColorStop(0, '#8fb2d2');
+  sky.addColorStop(1, '#dbe6ec');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h);
+  /* Two rows of fronts, taller at the sides of each street that runs away from him. */
+  for (let x = 0; x < w; x += 16) {
+    const open = Math.abs(((x + 8) % 256) - 128) / 128;
+    const tall = h * (0.1 + 0.62 * open + rand() * 0.08);
+    g.fillStyle = ['#8d7a68', '#7f8a92', '#a08d76', '#6d7780'][Math.floor(rand() * 4)] ?? '#7f8a92';
+    g.fillRect(x, h * 0.62 - tall, 17, tall);
+    g.fillStyle = 'rgba(255, 232, 190, 0.5)';
+    for (let y = h * 0.62 - tall + 6; y < h * 0.52; y += 9) g.fillRect(x + 4, y, 8, 4);
+  }
+  const road = g.createLinearGradient(0, h * 0.62, 0, h);
+  road.addColorStop(0, '#767a7e');
+  road.addColorStop(1, '#4b4f54');
+  g.fillStyle = road;
+  g.fillRect(0, h * 0.62, w, h * 0.38);
+  g.fillStyle = '#d8d8d2';
+  for (const mid of [0, 256, 512]) {
+    g.beginPath();
+    g.moveTo(mid + 128, h * 0.62);
+    g.lineTo(mid + 134, h);
+    g.lineTo(mid + 122, h);
+    g.fill();
+  }
+  return finish(c, true);
+}
+
 export interface CabinTextures {
   readonly fabric: Texture;
   readonly grain: Texture;
@@ -326,6 +362,7 @@ export interface CabinTextures {
   readonly figures: Texture;
   readonly screen: Texture;
   readonly sign: Texture;
+  readonly behind: Texture;
 }
 
 let painted: CabinTextures | null = null;
@@ -340,6 +377,7 @@ export function cabinTextures(): CabinTextures {
     figures: paintFigures(),
     screen: paintScreen(),
     sign: paintSign(),
+    behind: paintBehind(),
   };
   return painted;
 }

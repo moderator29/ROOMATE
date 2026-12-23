@@ -4,8 +4,9 @@
  * A lens has to stand back from the glass to have the dash and the wheel in
  * the picture, and from there a hatchback's roof is a lid over the top third
  * of an upright phone. So the front of the car over the window line is not
- * drawn from the seat, and two slim pieces stand in for it at the edge of the
- * glass: a dark pillar, and the mirror. They are placed by the screen's shape
+ * drawn from the seat, and slim pieces stand in for it at the edge of the
+ * glass: a dark pillar, and
+ * the roof's edge with the mirror on it. They are placed by the screen's shape
  * (`DRIVER_EYE`), so the road is as open upright as held sideways.
  */
 
@@ -16,12 +17,14 @@ import {
   Matrix4,
   Mesh,
   MeshStandardMaterial,
+  PlaneGeometry,
   Vector3,
 } from 'three';
 import { DRIVER_EYE } from '@roomate/content';
 import { byShape } from '../../../scene/camera/driveLens.ts';
-import { join, pipe, put, softBox, tint } from '../build/geo.ts';
+import { join, pipe, softBox, tint } from '../build/geo.ts';
 import { CABIN_COLOURS } from './cabin.ts';
+import { cabinTextures } from './cabinTextures.ts';
 import type { HeroCarRig } from './heroCar.ts';
 
 const RAD = Math.PI / 180;
@@ -86,29 +89,37 @@ function pillar(): BufferGeometry {
   ]);
 }
 
-function mirror(): BufferGeometry {
+/** The mirror's case and its stalk. The stalk runs up past the roof's edge, which hides its end. */
+function mirrorCase(): BufferGeometry {
   const { wideM } = DRIVER_EYE.mirror;
   const tall = wideM * 0.27;
   return join([
-    tint(put(softBox(wideM, tall, 0.022, 16), {}), CABIN_COLOURS.black),
-    tint(
-      put(softBox(wideM * 0.92, tall * 0.76, 0.004, 12), { at: [0, 0, -0.0125] }),
-      CABIN_COLOURS.metalDark,
-    ),
+    tint(softBox(wideM, tall, 0.022, 16), CABIN_COLOURS.black),
     tint(
       pipe(
         [
           [0, tall * 0.4, 0.01],
-          [0, tall * 1.6, 0.03],
-          [0, tall * 5, 0.05],
+          [0, tall * 1.4, 0.02],
+          [0, tall * 4, 0.03],
         ],
-        0.005,
+        0.0065,
         6,
         6,
       ),
       CABIN_COLOURS.black,
     ),
   ]);
+}
+
+/** The glass in it, looking back at him. */
+function mirrorGlass(): PlaneGeometry {
+  const { wideM } = DRIVER_EYE.mirror;
+  const made = new PlaneGeometry(wideM * 0.92, wideM * 0.2);
+  const uv = made.getAttribute('uv');
+  for (let i = 0; i < uv.count; i += 1) uv.setX(i, 0.5 - (uv.getX(i) - 0.5) * 0.45);
+  made.rotateY(Math.PI);
+  made.translate(0, 0, -0.0125);
+  return made;
 }
 
 export interface SeatView {
@@ -137,24 +148,36 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
   edge.name = 'seat-view';
   edge.position.set(...DRIVER_EYE.at);
   edge.visible = false;
-  const [post, glass] = [pillar(), mirror()].map((geometry) => {
-    const mesh = new Mesh(geometry, material);
+  const behind = cabinTextures().behind.clone();
+  const silver = new MeshStandardMaterial({ map: behind, roughness: 0.35 });
+  const piece = (geometry: BufferGeometry, look = material): Mesh => {
+    const mesh = new Mesh(geometry, look);
     mesh.userData['roomateNoSnow'] = true;
-    edge.add(mesh);
     return mesh;
-  });
+  };
+  const post = piece(pillar());
+  const mirror = piece(mirrorCase());
+  mirror.add(piece(mirrorGlass(), silver));
+  const roof = piece(tint(softBox(...DRIVER_EYE.roof.size, 12, 9), CABIN_COLOURS.dashTop));
+  edge.add(post, mirror, roof);
   rig.cabin.add(edge);
 
   let open = false;
   return {
     show: (asked, aspect) => {
-      if (asked && post !== undefined && glass !== undefined) {
+      if (asked) {
+        const { aheadM, size } = DRIVER_EYE.roof;
+        const up = byShape(aspect, 'mirrorUp');
         post.rotation.y = byShape(aspect, 'pillar') * RAD;
-        glass.rotation.x = -byShape(aspect, 'mirrorUp') * RAD;
-        /* Square to the glass wherever it hangs, so it never looks crooked. */
-        glass.position.set(
-          ...off(-byShape(aspect, 'mirrorOut'), byShape(aspect, 'mirrorUp'), DRIVER_EYE.mirror.far),
+        mirror.position.set(...off(-byShape(aspect, 'mirrorOut'), up, DRIVER_EYE.mirror.far));
+        mirror.rotation.x = -up * RAD;
+        roof.position.set(
+          0,
+          Math.tan(byShape(aspect, 'roof') * RAD) * aheadM,
+          aheadM - size[2] / 2,
         );
+        /* The street behind goes by as he turns. */
+        behind.offset.x = (rig.root.parent?.rotation.y ?? 0) / Math.PI;
       }
       if (asked === open) return;
       open = asked;
@@ -165,9 +188,12 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
     },
     dispose: () => {
       for (const { geometry } of parts) geometry.dispose();
-      post?.geometry.dispose();
-      glass?.geometry.dispose();
+      edge.traverse((node) => {
+        if (node instanceof Mesh) (node as Mesh).geometry.dispose();
+      });
       material.dispose();
+      silver.dispose();
+      behind.dispose();
     },
   };
 }

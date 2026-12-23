@@ -753,6 +753,8 @@
 
 .card {
   display: grid;
+  /* No wider than the sheet, however long a name in it: a district's list ran off the right edge. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--rm-sp-4);
 }
 

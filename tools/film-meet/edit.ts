@@ -116,6 +116,7 @@ export const CUTS: readonly Cut[] = [
   { shot: 'ride', to: 4.35, titles: [place('Market Row', 'Outside Number 14')] },
   { shot: 'drive' },
   { shot: 'mall-lamp', titles: [place('Quay Galleria', 'Glasswharf', 0.1, 2.6)] },
+  { shot: 'mall-card' },
   { shot: 'mall-declined' },
   /* The city, on the words; then each of them where they belong. */
   { shot: 'city-square', to: 2.7, ...told(['M-18', 0]) },

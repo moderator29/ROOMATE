@@ -347,6 +347,7 @@ const GRADES: Readonly<Record<string, FilmShot['grade']>> = {
   knock: DAY,
   protein: GLASS,
   'mall-lamp': DAY,
+  'mall-card': DAY,
   'mall-declined': DAY,
   ride: STREET,
   junction: STREET,

@@ -34,6 +34,7 @@ import {
 import { TrafficEar } from '../../audio/TrafficEar.tsx';
 import { playAt } from '../../audio/engine/engine.ts';
 import { outlineOf, type OutlinePoint } from './asking.ts';
+import { atWheel } from '../../scene/camera/driveLens.ts';
 import { characterSpots, type CharacterSpot } from '../presence/characterSpots.ts';
 import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
@@ -276,7 +277,7 @@ export function Traffic({
     for (const walker of walkersRef?.current ?? []) walkers.push(walker);
     for (const spot of characterSpots()) walkers.push(spot);
     /* The player's car is its whole outline to them, not just the driver in it. */
-    const his = drivenRef?.current ?? null;
+    const his = atWheel.car;
     if (his !== null) walkers.push(...outlineOf(his, outline.current));
     if (!opened.current && walkers.length > 0) {
       opened.current = true;

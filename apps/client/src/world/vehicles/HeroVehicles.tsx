@@ -183,7 +183,8 @@ export function HeroVehicles({
   useFrame((_, delta) => {
     if (driven === null) return;
     const pose = drivenRef.current;
-    driven.root.visible = pose !== null;
+    /* From its seat it is the shared cabin that is drawn (`StreetHeroCars`), not its shell over the dash. */
+    driven.root.visible = pose !== null && !insideTheCar();
     if (pose === null) return;
     const was = last.current;
     const moved = was === null ? 0 : Math.hypot(pose.x - was.x, pose.z - was.z);

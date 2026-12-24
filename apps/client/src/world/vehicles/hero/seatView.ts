@@ -128,8 +128,12 @@ export interface SeatView {
   readonly dispose: () => void;
 }
 
-/** Ready a built car, doors shut, to be looked out of. */
+/** Ready a built car to be looked out of. */
 export function seatViewOf(rig: HeroCarRig): SeatView {
+  /* Measured with every door shut: he is still getting in, and an open door's frame was left up. */
+  const doors = Object.values(rig.doors);
+  const swung = doors.map((door) => door.rotation.y);
+  for (const door of doors) door.rotation.y = 0;
   rig.fitted.updateMatrixWorld(true);
   const toCabin = rig.cabin.matrixWorld.clone().invert();
   const place = new Matrix4();
@@ -141,6 +145,9 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
     if (made === null) return;
     mesh.geometry = made.geometry;
     parts.push(made);
+  });
+  doors.forEach((door, i) => {
+    door.rotation.y = swung[i] ?? 0;
   });
 
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });

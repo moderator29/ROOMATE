@@ -4696,3 +4696,5 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Walkers make way.** Whoever is on foot in the road he is asking for walks to the side they are nearer (`life/roundCar.ts`), so he no longer crawls at a busy crossing. The car still never drives through anybody. Held for more than two seconds with his foot down, the screen says by what.
 - **His own arms.** Fur in his own colour in a few drawn layers, cloth left as cloth (`DRIVER_PAWS.sleeved`), and four fingers and a thumb made in code round the rim, because the models close theirs in one piece.
 - **Get out** is a small key at the top, there only while the car is standing. The eye key is over the dash line.
+- **Everybody keeps right, and so does he.** With nobody steering, a car nearly in line with its street comes over into its own lane (`DRIVING.lane`). The traffic knows the whole outline of his car, not just the driver in it, so an oncoming car stops short of his bonnet (`transit/asking.ts`).
+- **Speech stands over the skyline** while he is in the seat: a head seen from there is at the height of the road.

@@ -7,17 +7,18 @@
  * make ref 12 of 15 December. So the towers' ground shadows
  * (`towerShadows` in `@roomate/world`) are painted into one picture, laid
  * on the ground as a single soft dark sheet, and faded out near the player
- * where the real shadow map takes over. Repainted only when the sun moves
+ * where the real shadow map takes over (`shadowSheet.ts`). Repainted only when the sun moves
  * a step; one draw call.
  */
 
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { CanvasTexture, Color, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three';
+import { CanvasTexture, Color, MeshBasicMaterial, Vector3 } from 'three';
 import { CITY_SKY_VEIL, TOWER_SHADOW } from '@roomate/content';
 import { towerShadows, type TowerBox } from '@roomate/world';
 import { taskEach } from '../../perf/taskEach.ts';
 import { outdoorSun } from '../../scene/lighting/outdoorSun.ts';
+import { FOLLOW_GLSL, openSheet } from './shadowSheet.ts';
 
 /** The sun is re-aimed every five minutes of game time, not every frame. */
 const HOUR_STEP = 1 / 12;
@@ -105,7 +106,7 @@ export function TowerShadows({
 
   const canvas = useMemo(spareCanvas, []);
   const texture = useMemo(() => new CanvasTexture(canvas), [canvas]);
-  const geometry = useMemo(() => new PlaneGeometry(TOWER_SHADOW.span, TOWER_SHADOW.span), []);
+  const geometry = useMemo(openSheet, []);
   const focus = useMemo(() => ({ value: new Vector3() }), []);
   const material = useMemo(() => {
     const made = new MeshBasicMaterial({
@@ -118,7 +119,8 @@ export function TowerShadows({
     made.onBeforeCompile = (shader) => {
       shader.uniforms.uFocus = focus;
       shader.vertexShader = shader.vertexShader
-        .replace('void main() {', 'varying vec3 vGround;\nvoid main() {')
+        .replace('void main() {', 'uniform vec3 uFocus;\nvarying vec3 vGround;\nvoid main() {')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\n${FOLLOW_GLSL}`)
         .replace(
           '#include <project_vertex>',
           '#include <project_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;',

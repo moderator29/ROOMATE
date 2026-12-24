@@ -89,10 +89,11 @@ export function FootSpots(): React.JSX.Element {
   const at = useMemo(() => new Matrix4(), []);
   useFrame(() => {
     let n = 0;
-    for (const { x, z, resting, aside } of bodiesHere()) {
+    for (const { x, z, resting } of bodiesHere()) {
       /* On a seat his feet hang: the seat has its own shade. */
       if (resting || n >= SPOT.most) continue;
-      at.makeTranslation(x + aside.x, SPOT.liftM, z + aside.z);
+      /* Where he is drawn: his step aside is in it already. */
+      at.makeTranslation(x, SPOT.liftM, z);
       spots.mesh.setMatrixAt(n, at);
       n += 1;
     }

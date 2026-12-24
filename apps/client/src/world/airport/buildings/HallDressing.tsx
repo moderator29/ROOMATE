@@ -243,7 +243,7 @@ export function HallDressing(): React.JSX.Element {
   const heaps = useMemo(() => HEAPS.map(luggageParts), []);
   const kit = useMemo(
     () => ({
-      body: new RoundedBoxGeometry(1, 1, 1, 3, 0.08),
+      body: new RoundedBoxGeometry(1, 1, 1, 2, 0.08),
       part: new BoxGeometry(1, 1, 1),
       wheel: new CylinderGeometry(1, 1, 1, 10),
       shell: new MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 }),

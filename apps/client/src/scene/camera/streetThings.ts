@@ -236,8 +236,11 @@ export function clearOfVehicles(
         Math.abs(dx * box.sin + dz * box.cos) - box.halfDepth,
       );
     };
+    const his = gap(x, z);
+    /* On his way out of this one: it is round him, not in the way. */
+    if (his < 0) continue;
     /* As near as he stands to it himself is near enough for the lens. */
-    const least = Math.min(NET.air, gap(x, z) - 0.02);
+    const least = Math.min(NET.air, his - 0.02);
     for (let k = 1; k <= NET.steps && k / NET.steps <= clear; k += 1) {
       const t = k / NET.steps;
       if (y + (eye.y - y) * t > box.top + NET.air) continue;

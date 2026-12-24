@@ -22,6 +22,11 @@ describe('the way from him to the lens', () => {
     expect(clearOfVehicles([], 0, 0.55, 0, EYE)).toBe(1);
   });
 
+  it('lets the lens be while he is still inside the one he is getting out of', () => {
+    const own = solidBox(0.03, 0, 0.9, 2.1, 0, 0, 1.45);
+    expect(clearOfVehicles([own], 0, 0.55, 0, { x: 0.2, y: 2.7, z: 5.2 })).toBe(1);
+  });
+
   it('is still somewhere with him right against the flank', () => {
     expect(clearOfVehicles([VAN], 0.98, 0.55, 0, EYE)).toBeGreaterThan(0);
   });

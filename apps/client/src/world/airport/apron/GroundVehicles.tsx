@@ -1,13 +1,25 @@
 /**
- * The ground vehicles on screen: one instanced mesh per kind and material,
- * placed each frame from `groundVehicles`, the body tinted per kind.
+ * The ground vehicles on screen: one instanced mesh per kind, and one
+ * more for a kind with a laid surface on it, placed
+ * each frame from `groundVehicles`, the body tinted per kind.
  */
 
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, DynamicDrawUsage, Euler, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+import {
+  Color,
+  DynamicDrawUsage,
+  Euler,
+  InstancedMesh,
+  Matrix4,
+  Quaternion,
+  Vector3,
+  type BufferGeometry,
+  type Material,
+} from 'three';
 import { airfieldPoses } from '../airfieldClock.ts';
-import { structureMaterials } from '../buildings/structureMaterials.ts';
+import { inOneFinish, isPlain, type PlainSlot } from '../buildings/oneFinish.ts';
+import { plainMaterial, structureMaterials } from '../buildings/structureMaterials.ts';
 import { VEHICLE_KINDS, groundVehicles, type VehicleKind } from './groundService.ts';
 import { VEHICLE_PAINT, buildVehicle } from './vehicleGeometry.ts';
 import { drawFront } from '../../../render/sendUsed.ts';
@@ -30,38 +42,41 @@ const CAPACITY: Readonly<Record<VehicleKind, number>> = {
 
 export function GroundVehicles(): React.JSX.Element {
   const fleets = useMemo(() => {
-    const materials = structureMaterials();
     return VEHICLE_KINDS.map((kind) => {
       const tint = new Color(VEHICLE_PAINT[kind]);
-      const meshes: InstancedMesh[] = [];
+      const plain: [PlainSlot, BufferGeometry][] = [];
+      const looks: [BufferGeometry, Material][] = [];
       for (const [slot, geometry] of buildVehicle(kind)) {
-        const material = materials.get(slot);
-        if (material === undefined) continue;
+        const material = isPlain(slot) ? undefined : structureMaterials().get(slot);
+        if (isPlain(slot)) plain.push([slot, geometry]);
+        else if (material !== undefined) looks.push([geometry, material]);
+      }
+      const whole = inOneFinish(plain);
+      if (whole !== null) looks.unshift([whole, plainMaterial()]);
+      const meshes = looks.map(([geometry, material], at) => {
         const mesh = new InstancedMesh(geometry, material, CAPACITY[kind]);
-        mesh.name = `apron-${kind}-${slot}`;
+        mesh.name = `apron-${kind}-${String(at)}`;
         mesh.instanceMatrix.setUsage(DynamicDrawUsage);
         mesh.frustumCulled = false;
         /* The hall's sun shades the hall: out here a shadow was drawn and never seen. */
         mesh.castShadow = false;
         mesh.receiveShadow = true;
         mesh.count = 0;
-        if (slot === 'paint') {
+        if (material === plainMaterial())
           for (let i = 0; i < CAPACITY[kind]; i += 1) mesh.setColorAt(i, tint);
-        }
-        meshes.push(mesh);
-      }
+        return mesh;
+      });
       return { kind, meshes };
     });
   }, []);
 
   useEffect(
     () => () => {
-      for (const { meshes } of fleets) {
+      for (const { meshes } of fleets)
         for (const mesh of meshes) {
           mesh.geometry.dispose();
           mesh.dispose();
         }
-      }
     },
     [fleets],
   );
@@ -95,10 +110,8 @@ export function GroundVehicles(): React.JSX.Element {
       s.m.compose(s.p, s.q, s.k);
       for (const mesh of meshes) mesh.setMatrixAt(i, s.m);
     }
-    for (const { kind, meshes } of fleets) {
-      const n = s.counts.get(kind) ?? 0;
-      for (const mesh of meshes) drawFront(mesh, n);
-    }
+    for (const { kind, meshes } of fleets)
+      for (const mesh of meshes) drawFront(mesh, s.counts.get(kind) ?? 0);
   });
 
   return (

@@ -28,18 +28,14 @@ const PANES: Readonly<Record<OutsideOf, readonly Box3[]>> = {
 
 /** Nearer the glass than this the lens may look past its edge, metres. */
 const AT_THE_GLASS_M = 0.4;
-/** The picture as it is here, against as wide as it is judged: some eight degrees more to every side. */
-const WIDER = 0.74;
+/** The picture as it is here, against as wide as it is judged: some seven degrees more to every side. */
+const WIDER = 0.7;
 
 const picture = new Frustum();
 const seen = new Matrix4();
 
 /** Reads the camera's own matrices: call it once they are this frame's. */
-export function showsOutside(
-  camera: PerspectiveCamera,
-  into: Record<OutsideOf, boolean>,
-  wider: number = WIDER,
-): void {
+export function showsOutside(camera: PerspectiveCamera, into: Record<OutsideOf, boolean>): void {
   const { x, y, z } = camera.position;
   const inside =
     x > HALL.x0 + AT_THE_GLASS_M &&
@@ -53,7 +49,7 @@ export function showsOutside(
     return;
   }
   seen.copy(camera.projectionMatrix);
-  for (const at of [0, 5, 8, 9]) seen.elements[at] = (seen.elements[at] ?? 0) * wider;
+  for (const at of [0, 5, 8, 9]) seen.elements[at] = (seen.elements[at] ?? 0) * WIDER;
   picture.setFromProjectionMatrix(seen.multiply(camera.matrixWorldInverse));
   const through = (box: Box3): boolean => picture.intersectsBox(box);
   into.field = PANES.field.some(through);

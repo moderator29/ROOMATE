@@ -130,19 +130,19 @@ function Stands(): React.JSX.Element {
  * the length of the hall between him and the field, so the door does not
  * wait for any of it: it comes in behind the glass once he is there.
  */
-const FAR = [
+const FAR: readonly {
+  readonly name: string;
+  /** The side of the glass it is seen through, or null for either. */
+  readonly side: OutsideOf | null;
+  readonly Part: ComponentType<FarProps>;
+}[] = [
   { name: 'airport: land', side: null, Part: Land },
   { name: 'airport: forecourt', side: 'front', Part: Forecourt },
   { name: 'airport: field', side: 'field', Part: Field },
   { name: 'airport: stands', side: 'field', Part: Stands },
   { name: 'airport: aircraft', side: 'field', Part: AirportAircraft },
   { name: 'airport: ground crews', side: 'field', Part: GroundVehicles },
-] as const satisfies readonly {
-  readonly name: string;
-  /** The side of the glass it is seen through, or null for either. */
-  readonly side: OutsideOf | null;
-  readonly Part: ComponentType<FarProps>;
-}[];
+];
 
 export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Element {
   const camera = useThree((state) => state.camera);

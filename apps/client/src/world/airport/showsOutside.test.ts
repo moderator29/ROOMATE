@@ -1,6 +1,7 @@
 /** What cannot be seen from inside the terminal is not drawn, and what comes into the picture was there before. */
 import { describe, expect, it } from 'vitest';
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { HALL } from './buildings/hallCeilingShape.ts';
 import { showsOutside, type OutsideOf } from './showsOutside.ts';
 
 const DEG = Math.PI / 180;
@@ -14,9 +15,29 @@ function from(x: number, z: number, way: number, aspect = 390 / 844, down = 12):
   return camera;
 }
 
-const shown = (camera: PerspectiveCamera, wider?: number): Record<OutsideOf, boolean> => {
+/** Points all over the panes of each side: what of them is in the picture, he sees through. */
+const ALONG = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+const at = (from: number, to: number, share: number): number => from + (to - from) * share;
+const GLASS: Readonly<Record<OutsideOf, readonly Vector3[]>> = (() => {
+  const [field, front, ends]: Vector3[][] = [[], [], []];
+  for (const along of ALONG)
+    for (const up of [1, 2.2, 3.4, 4.4]) {
+      field?.push(new Vector3(at(HALL.x0, HALL.x1, along), up, HALL.z0));
+      front?.push(new Vector3(at(HALL.x0, HALL.x1, along), up, HALL.z1));
+      for (const x of [HALL.x0, HALL.x1])
+        ends?.push(new Vector3(x, up, at(HALL.z0, HALL.z1, along)));
+    }
+  return { field: [...(field ?? []), ...(ends ?? [])], front: [...(front ?? []), ...(ends ?? [])] };
+})();
+const inPicture = (camera: PerspectiveCamera, side: OutsideOf): boolean =>
+  GLASS[side].some((point) => {
+    const { x, y, z } = point.clone().project(camera);
+    return Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(z) < 1;
+  });
+
+const shown = (camera: PerspectiveCamera): Record<OutsideOf, boolean> => {
   const into = { field: false, front: false };
-  showsOutside(camera, into, wider);
+  showsOutside(camera, into);
   return into;
 };
 
@@ -53,9 +74,10 @@ describe('what shows through the glass', () => {
       for (let way = 0; way < 360; way += 2) {
         const now = shown(from(x, z, way, aspect));
         for (const turn of [-step, step]) {
-          const next = shown(from(x, z, way + turn, aspect), 1);
+          const next = from(x, z, way + turn, aspect);
           for (const side of ['field', 'front'] as const)
-            if (next[side]) expect(now[side], `${side} from ${x}, ${z} at ${way}`).toBe(true);
+            if (inPicture(next, side))
+              expect(now[side], `${side} from ${x}, ${z} at ${way}`).toBe(true);
         }
       }
   });

@@ -1,11 +1,18 @@
-/** A built structure on screen: one mesh per material slot, or per stretch of it, disposed with it. It stands still. */
+/** A built structure on screen: one mesh for all that is a plain colour and one for each laid surface, or as many as it has stretches. It stands still. */
 
 import { useEffect, useMemo } from 'react';
-import type { BufferGeometry } from 'three';
+import type { BufferGeometry, Material } from 'three';
 import { stillCaster } from '../../../render/stillCasters.ts';
+import { inOneFinish, isPlain, type PlainSlot } from './oneFinish.ts';
 import { inStretches } from './stretches.ts';
 import type { StructureSlot } from './structure.ts';
-import { structureMaterials } from './structureMaterials.ts';
+import { plainMaterial, structureMaterials } from './structureMaterials.ts';
+
+interface Built {
+  readonly geometry: BufferGeometry;
+  readonly material: Material;
+  readonly throws: boolean;
+}
 
 const WHOLE: readonly number[] = [];
 
@@ -25,38 +32,50 @@ export function StructureMeshes({
   /** Where along x it is cut, for one so long that he never sees all of it. */
   readonly cuts?: readonly number[];
 }): React.JSX.Element {
-  const pieces = useMemo(
-    () =>
-      [...parts].flatMap(([slot, geometry]) =>
-        (cuts.length === 0 ? [geometry] : inStretches(geometry, cuts)).map((piece) => ({
-          slot,
-          piece,
-        })),
-      ),
-    [parts, cuts],
-  );
+  const pieces = useMemo(() => {
+    /* A lamp and a pane throw no shade, so in the hall they are apart from what does. */
+    const throwing: [PlainSlot, BufferGeometry][] = [];
+    const clear: [PlainSlot, BufferGeometry][] = [];
+    const whole: Built[] = [];
+    for (const [slot, geometry] of parts) {
+      const throws = shadows === 'throws' && slot !== 'glass' && slot !== 'lit';
+      if (isPlain(slot)) (throws ? throwing : clear).push([slot, geometry]);
+      else {
+        const material = structureMaterials().get(slot);
+        if (material !== undefined) whole.push({ geometry, material, throws });
+      }
+    }
+    for (const [list, throws] of [
+      [throwing, true],
+      [clear, false],
+    ] as const) {
+      const geometry = inOneFinish(list);
+      if (geometry !== null) whole.push({ geometry, material: plainMaterial(), throws });
+    }
+    return cuts.length === 0
+      ? whole
+      : whole.flatMap((one) =>
+          inStretches(one.geometry, cuts).map((geometry) => ({ ...one, geometry })),
+        );
+  }, [parts, cuts, shadows]);
   useEffect(
     () => () => {
-      for (const { piece } of pieces) piece.dispose();
+      for (const { geometry } of pieces) geometry.dispose();
     },
     [pieces],
   );
-  const materials = structureMaterials();
   return (
     <group name={name}>
-      {pieces.map(({ slot, piece }) => {
-        const material = materials.get(slot);
-        return material === undefined ? null : (
-          <mesh
-            key={piece.id}
-            ref={stillCaster}
-            geometry={piece}
-            material={material}
-            castShadow={shadows === 'throws' && slot !== 'glass' && slot !== 'lit'}
-            receiveShadow={shadows !== 'none'}
-          />
-        );
-      })}
+      {pieces.map(({ geometry, material, throws }) => (
+        <mesh
+          key={geometry.id}
+          ref={stillCaster}
+          geometry={geometry}
+          material={material}
+          castShadow={throws}
+          receiveShadow={shadows !== 'none'}
+        />
+      ))}
     </group>
   );
 }

@@ -23,6 +23,7 @@ import {
 } from 'three';
 import { AIRPORT_NIGHT_FRONT, FACADE_SETS } from '@roomate/content';
 import { surfaceMaterial } from '../field/surfaces.ts';
+import { PLAIN, oneFinish, setGlazing, type PlainSlot } from './oneFinish.ts';
 import type { StructureSlot } from './structure.ts';
 
 const loader = new TextureLoader();
@@ -87,6 +88,13 @@ function seamMaps(): { normal: CanvasTexture; rough: CanvasTexture } {
 }
 
 let made: Map<StructureSlot, Material> | null = null;
+let merged: MeshStandardMaterial | null = null;
+
+/** What every plain surface is drawn with in one go (`oneFinish.ts`). */
+export function plainMaterial(): MeshStandardMaterial {
+  merged ??= oneFinish();
+  return merged;
+}
 
 /**
  * What is laid with a photographed surface, made when it is first asked for:
@@ -124,6 +132,21 @@ export function structureMaterials(): { readonly get: typeof materialOf } {
   return { get: materialOf };
 }
 
+/** The plain ones as materials of their own, for a mesh that wears a single one. */
+function plainSlots(slots: readonly PlainSlot[]): [StructureSlot, Material][] {
+  return slots.map((slot) => {
+    const finish: (typeof PLAIN)[PlainSlot] & { readonly glows?: number } = PLAIN[slot];
+    const material = new MeshStandardMaterial({
+      color: finish.colour,
+      metalness: finish.metal,
+      roughness: finish.rough,
+    });
+    if (slot === 'glass') material.emissive.set(GLASS_DAY_EMISSIVE);
+    else material.emissive.set(finish.colour).multiplyScalar(finish.glows ?? 0);
+    return [slot, material];
+  });
+}
+
 function plain(): Map<StructureSlot, Material> {
   const seams = seamMaps();
   return new Map<StructureSlot, Material>([
@@ -140,24 +163,7 @@ function plain(): Map<StructureSlot, Material> {
         side: DoubleSide,
       }),
     ],
-    [
-      'glass',
-      new MeshStandardMaterial({
-        color: '#3d5866',
-        metalness: 0.85,
-        roughness: 0.05,
-        emissive: GLASS_DAY_EMISSIVE,
-      }),
-    ],
-    ['steel', new MeshStandardMaterial({ color: '#59606a', metalness: 0.65, roughness: 0.42 })],
-    ['dark', new MeshStandardMaterial({ color: '#25292e', metalness: 0.2, roughness: 0.6 })],
-    ['white', new MeshStandardMaterial({ color: '#e6e8e9', metalness: 0.1, roughness: 0.45 })],
-    [
-      'lit',
-      new MeshStandardMaterial({ color: '#fff4dc', emissive: '#fff1d0', emissiveIntensity: 1.4 }),
-    ],
-    ['foliage', new MeshStandardMaterial({ color: '#4d6b39', roughness: 0.9 })],
-    ['bark', new MeshStandardMaterial({ color: '#6a563f', roughness: 0.95 })],
+    ...plainSlots(['glass', 'steel', 'dark', 'white', 'lit', 'foliage', 'bark']),
     /* The hall's inner ceiling, seen from below: warm and matte. */
     [
       'ceiling',
@@ -171,8 +177,7 @@ function plain(): Map<StructureSlot, Material> {
       }),
     ],
     /* Vehicle bodies: white, coloured per vehicle by the instance colour. */
-    ['paint', new MeshStandardMaterial({ color: '#ffffff', metalness: 0.25, roughness: 0.42 })],
-    ['hivis', new MeshStandardMaterial({ color: '#d4e04a', emissive: '#2a2e08', roughness: 0.5 })],
+    ...plainSlots(['paint', 'hivis']),
   ]);
 }
 
@@ -191,6 +196,8 @@ export function setLandsideNight(night: boolean): void {
     glass.emissive.set(night ? look.glazing.colour : GLASS_DAY_EMISSIVE);
     glass.emissiveIntensity = night ? look.glazing.intensity : 1;
   }
+  if (night) setGlazing(look.glazing.colour, look.glazing.intensity);
+  else setGlazing(null);
   if (road instanceof MeshStandardMaterial) {
     road.roughness = night ? look.wetRoad.roughness : 1;
     road.color.setScalar(ROAD_LIFT * (night ? look.wetRoad.darken : 1));
@@ -199,6 +206,8 @@ export function setLandsideNight(night: boolean): void {
 
 /** Let go of the materials, when the airport is left. */
 export function disposeStructureMaterials(): void {
+  merged?.dispose();
+  merged = null;
   if (made === null) return;
   for (const material of made.values()) {
     const standard = material as MeshStandardMaterial;

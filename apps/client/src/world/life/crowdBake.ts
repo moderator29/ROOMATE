@@ -602,16 +602,13 @@ function* framesOf(gltf: GLTF, rides: boolean): Generator<undefined, ModelFrames
 }
 
 /** Each model's poses, once a session: working them out is most of what a crowd costs to start. */
-const kept = new WeakMap<GLTF, ModelFrames | null>();
+const kept = new Map<CrowdModelId, ModelFrames | null>();
 
-function* framesKept(
-  gltf: GLTF,
-  id: CrowdModelId | undefined,
-): Generator<undefined, ModelFrames | null> {
-  const known = kept.get(gltf);
+function* framesKept(gltf: GLTF, id: CrowdModelId): Generator<undefined, ModelFrames | null> {
+  const known = kept.get(id);
   if (known !== undefined) return known;
-  const made = yield* framesOf(gltf, id !== undefined && RIDERS.includes(id));
-  kept.set(gltf, made);
+  const made = yield* framesOf(gltf, RIDERS.includes(id));
+  kept.set(id, made);
   return made;
 }
 
@@ -628,20 +625,21 @@ export function* poseInTurn(
   gltfs: readonly GLTF[],
   ids: readonly CrowdModelId[],
 ): Generator<undefined, void> {
-  for (const [m, gltf] of gltfs.entries()) {
-    yield* framesKept(gltf, ids[m]);
+  for (const [m, id] of ids.entries()) {
+    const gltf = gltfs[m];
+    if (gltf !== undefined) yield* framesKept(gltf, id);
     yield undefined;
   }
 }
 
-function atlasOf(gltfs: readonly GLTF[], cells: number): CanvasTexture {
+function atlasOf(gltfs: readonly (GLTF | undefined)[], cells: number): CanvasTexture {
   const cell = CROWD_LOD.farTexturePx;
   const canvas = document.createElement('canvas');
   canvas.width = cell * cells;
   canvas.height = cell * cells;
   const context = canvas.getContext('2d');
   gltfs.forEach((gltf, m) => {
-    const mesh = skinnedIn(gltf.scene);
+    const mesh = gltf === undefined ? undefined : skinnedIn(gltf.scene);
     const image = mesh === undefined ? null : imageOf(mapOf(mesh));
     if (image === null || context === null) return;
     context.drawImage(image, (m % cells) * cell, Math.floor(m / cells) * cell, cell, cell);
@@ -736,16 +734,19 @@ function cornerGeometry(
 
 /**
  * Bakes the far copies of `ids`, in that order, into one instanced
- * figure. `gltfs[i]` is the far file of `ids[i]`. With `thinned`,
+ * figure. `gltfs[i]` is the far file of `ids[i]`; one not here yet keeps its place. With `thinned`,
  * also the figure for the people furthest off (`FarLite`), on the same frames.
  */
 export function bakeFar(
-  gltfs: readonly GLTF[],
+  gltfs: readonly (GLTF | undefined)[],
   ids: readonly CrowdModelId[],
   capacity: number,
   thinned = false,
 ): FarBake {
-  const models = gltfs.map((gltf, m) => atOnce(framesKept(gltf, ids[m])));
+  const models = ids.map((id, m) => {
+    const gltf = gltfs[m];
+    return gltf === undefined ? null : atOnce(framesKept(gltf, id));
+  });
   const corners = Math.max(3, ...models.map((model) => model?.index.length ?? 0));
   const cells = Math.ceil(Math.sqrt(Math.max(1, ids.length)));
 

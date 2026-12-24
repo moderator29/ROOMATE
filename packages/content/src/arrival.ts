@@ -24,4 +24,6 @@ export const AFTER_DOOR = {
   /** People who are there when it opens: this many at most, and only this near to where he comes in. */
   peopleBeside: 2,
   besideMetres: 7,
+  /** Where everybody comes after the door: this many of the nearest are not kept waiting for the rest. */
+  nearestFirst: 4,
 } as const;

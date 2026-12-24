@@ -17,6 +17,7 @@
  * `--to <place id>` times another door: the flat is opened and left to settle
  * first, then he is sent there, with nothing of the place asked for ahead.
  * `--files` lists every file on its way in that time, the largest first; one that never came says Infinity.
+ * `--work <n>` names so many of the things it worked on in each stage, 14 if not asked.
  * `--look <folder>` then draws after all, and keeps what he sees as the door opens and in the seconds after it.
  */
 
@@ -251,10 +252,11 @@ async function main(): Promise<void> {
       round.push(one);
     }
     tell();
+    const rows = Number(flag('work') ?? '14');
     for (const [i, [from, stage]] of [[0, 'the page and its code'] as const, ...stages].entries()) {
       const to = stages[i]?.[0] ?? until;
       console.log(`  ${stage}, ${s(from).trim()} to ${s(to).trim()} s, worked on:`);
-      for (const { ms, where } of spentBetween(profile, zero + from * 1000, zero + to * 1000, 14))
+      for (const { ms, where } of spentBetween(profile, zero + from * 1000, zero + to * 1000, rows))
         console.log(`    ${ms.toFixed(0).padStart(6)} ms  ${where}`);
     }
   } finally {

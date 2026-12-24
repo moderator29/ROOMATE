@@ -14,7 +14,7 @@ import { railSeatFrame } from './railSeat.ts';
 const SHOE_M = 0.08;
 
 describe('a place on the train', () => {
-  it.each(CHARACTERS.flatMap(({ id, model }) => (model === undefined ? [] : [{ id, model }])))(
+  it.each(CHARACTERS.flatMap(({ id, model }) => (model === null ? [] : [{ id, model }])))(
     'has $id with his feet on the floor in front of it',
     async ({ model }) => {
       const body = await loadBody(model);

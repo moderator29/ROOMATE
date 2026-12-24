@@ -23,7 +23,8 @@ import { flightRideAt, type FlightRideFrame, type FlightRidePose } from '@roomat
 import { loopSound, playSound, setSoundGain, stopSound } from '../../../../audio/bus.ts';
 import { CharacterRig, type MotionRef } from '../../../../scene/CharacterRig.tsx';
 import { AirlinerCabin } from '../AirlinerCabin.tsx';
-import { LapBelt, cabinSeatOrigin, type CabinSeat } from '../CabinPeople.tsx';
+import { LapBelt, type CabinSeat } from '../CabinPeople.tsx';
+import { cabinSeatFrame } from '../cabinSeat.ts';
 import { flightLens, flightShot, type FlightLens } from './flightDirector.ts';
 
 const X_AXIS = new Vector3(1, 0, 0);

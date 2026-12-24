@@ -20,7 +20,7 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [x] The plaza out of the street opens sooner than main's: 7.9 s against 12.7 s in the one clean pair (software drawing, not a phone)
 - [x] First use of shaders is drawn into 8 pixels, not the whole picture (`perf/smallPicture.ts`): the Row, the airport, the Green, the plaza and the flat looked at, nothing black or half built
 - [ ] The Row: its mount is most of what is left (furniture, crowd, fleet, the sky's bake). Its people do not come after the door yet
-- [ ] The Row's crowd after the door: wait for a look on screen, so nobody is seen popping in
+- [x] The Row's crowd, its cyclists and the street story come after the door, the nearest four first, and ease in
 - [x] The HUD draws itself again when a minute or a point changes, not eight times a second (`game/steady.ts`)
 - [x] The street's own arithmetic, Market Row at one o'clock, same people and cars in the same places to the last digit: traffic 1.5 to 0.4 ms a frame, the bumper check 0.85 to 0.09 (node on the build machine, not a phone)
 - [x] The crowd, the airport's planes and vans, and the Green's grass send the graphics chip only the ones drawn (`render/sendUsed.ts`)
@@ -34,7 +34,8 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [ ] The Row's longest frames: find what falls in them (the city's own photograph for the glass is the first suspect)
 - [ ] The title's script is 922 KB against its 580 (`pnpm perf:chunks`): the 3D library is out of it, the rules and the account's own code are most of the rest
 - [ ] The flat's script is 1,883 KB against its 1,500 (`pnpm perf:chunks`)
-- [ ] First sets (`FIRST_SET`): The Green has one; Market Row, the airport, the market hall and the rest still wait for everything they ask for
+- [x] A first set for Market Row: it opens on small copies of its ground and walls, the whole ones and the people after the door
+- [ ] First sets for the airport, Glasswharf Plaza and the market hall: they still wait for everything they ask for
 - [x] The Green: the nearest four come first, the whole pictures wait until the door is open, and its paw prints and the towers' fronts are painted in a fifth and a half of the time
 - [ ] A crowd's flipbook went to the graphics card in one frame when the rest join, some 15 MB worked out from its sizes. It is sent a picture or two a frame now, and still has to be looked at
 - [ ] The Green in summer: small copies of its grass set, before `SEASON` turns

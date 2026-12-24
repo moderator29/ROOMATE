@@ -60,6 +60,7 @@ import type { InputSource } from '../input/useInput.ts';
 import { useGameStore } from '../game/store.ts';
 import { debugHour } from '../perf/stats.ts';
 import { drawnRatio } from '../perf/pixelRatio.ts';
+import { AfterDoor } from '../perf/AfterDoor.tsx';
 import { LatePlayer } from '../perf/LatePlayer.tsx';
 import { AdaptiveQuality } from '../perf/AdaptiveQuality.tsx';
 import { LetGoOfCanvas } from '../perf/LetGoOfCanvas.tsx';
@@ -109,6 +110,7 @@ import '../render/goodPixels.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { SurfaceStreamer } from '../render/SurfaceStreamer.tsx';
+import { Sharpen } from '../render/openingPicture.ts';
 import { CityPost } from './city/CityPost.tsx';
 import { beyondReach } from './city/towerReach.ts';
 import { TowerShadows } from './city/TowerShadows.tsx';
@@ -117,6 +119,7 @@ import { StreetLevelView, streetLevelAsked } from '../render/StreetLevelView.tsx
 import { NightLights } from '../render/NightLights.tsx';
 import { STREET_WET } from './detailMap.ts';
 import { CityLife } from './life/CityLife.tsx';
+import { WithCrowd } from './life/Crowd.tsx';
 import { GroundShadow } from './life/GroundShadow.tsx';
 import { cycleLanesOfDistrict, lanesOfDistrict } from './transit/lanes.ts';
 import { Cyclists, bikeCapacity } from './transit/Cyclists.tsx';
@@ -534,6 +537,7 @@ export function StreetScene({
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
         <RowPaving />
+        <Sharpen />
         {winter ? (
           <Winter
             sleet={weather.id === 'sleet'}
@@ -550,13 +554,15 @@ export function StreetScene({
         <Frontage plan={MARKET_ROW_FRONTAGE} winter={winter} />
         <DeepEndFront winter={winter} hour={clockSky.hour} night={sky.night} />
         {winter && filmShot === null ? (
-          <StreetStory
-            player={characterId}
-            {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
-            onPose={(pose) => {
-              staged.current = pose.actors.filter((a) => a.onStage);
-            }}
-          />
+          <AfterDoor turn={1}>
+            <StreetStory
+              player={characterId}
+              {...(filming ? { time: () => FILM_CLOCK.current - CITY_FILM.storyFromS * 1000 } : {})}
+              onPose={(pose) => {
+                staged.current = pose.actors.filter((a) => a.onStage);
+              }}
+            />
+          </AfterDoor>
         ) : null}
         {winter && filmShot === null && !filming ? <ColdIdle motionRef={motionRef} /> : null}
         {winter ? (
@@ -657,14 +663,19 @@ export function StreetScene({
             snow={winter}
             {...(filming || filmShot !== null ? { lensClearM: CITY_FILM.lensClearM } : {})}
           />
-          <Cyclists
-            lanes={cycleLanes}
-            seed={MARKET_ROW_LAYOUT.def.seed}
-            hours={clockSky.hour}
-            signals={signals}
-            clockRef={signalClock}
-            link={bikeRide}
-          />
+          {/* No bicycle rides without its rider, and the crowd draws those. */}
+          <AfterDoor turn={0}>
+            <WithCrowd fade>
+              <Cyclists
+                lanes={cycleLanes}
+                seed={MARKET_ROW_LAYOUT.def.seed}
+                hours={clockSky.hour}
+                signals={signals}
+                clockRef={signalClock}
+                link={bikeRide}
+              />
+            </WithCrowd>
+          </AfterDoor>
         </group>
         <HeroVehicles
           parked={owned.models}

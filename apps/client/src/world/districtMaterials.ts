@@ -361,10 +361,9 @@ export function trianglesOfBatch(batch: Batch): number {
   return (shape.index?.count ?? shape.getAttribute('position').count) / 3;
 }
 
-/** Which streamed surface set dresses each batch, once it has arrived. */
+/** Which streamed surface set dresses each batch. The paving has slabs of its own. */
 export const SURFACE_OF_BATCH: Readonly<Partial<Record<Batch, SurfaceId>>> = {
   asphalt: 'asphalt',
-  paving: 'paving',
   chunk: 'plaster',
 };
 

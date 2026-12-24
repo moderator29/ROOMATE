@@ -206,10 +206,19 @@ function NearestFirst(props: CrowdProps & Settled): React.JSX.Element {
   );
 }
 
-/** What goes with the crowd, its breath, and has nobody to belong to before they are in. */
-export function WithCrowd({ children }: { readonly children: ReactNode }): React.JSX.Element {
+/**
+ * What goes with the crowd and has nobody to belong to before they are in: its
+ * breath, and the bicycles, which ease in as their riders do (`fade`).
+ */
+export function WithCrowd({
+  children,
+  fade = false,
+}: {
+  readonly children: ReactNode;
+  readonly fade?: boolean;
+}): React.JSX.Element {
   return (
-    <ModelBoundary name="crowd's own" fade={false}>
+    <ModelBoundary name="crowd's own" fade={fade}>
       <OnceIn>{children}</OnceIn>
     </ModelBoundary>
   );

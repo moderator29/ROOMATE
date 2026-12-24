@@ -4753,6 +4753,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** the whole pictures of a first set go to the graphics card only once the door is open. **Why:** on a quick line they came in behind it and kept him waiting for what the small copies were there to spare him.
 - **Decision:** the soft spot under a foot is one part, `render/FootSpots.tsx`, for halls and homes, with each look's numbers in `FOOT_SPOTS`. A scene draws one set, whoever asks. **Why:** two copies held the same fault, and two at once would be twice as dark. A body's place in `bodiesHere` already holds his step aside: nobody adds it again.
 - **Decided against:** building the cafe's room at The Green after its door. It is a twentieth of the work, and four more draw calls for as long as he is there.
+- **Decision:** Market Row has a first set too: the light it stands in, the sky and 21 small copies of what its ground and walls wear, 117 KB in all. A picture packed for the card (KTX2) gets its small copy from its own level of that size, and the whole one takes its place in the material (`openingPacked`): the same maps, so no shader is built again while he plays. The crowd, the bicycles with their riders and the street story come after the door. **Why:** the Row's door waited for 8.4 MB, nine whole raccoons among them.
+- **Decision:** the street no longer fetches `textures/surfaces/paving` (432 KB). Its slabs always took its place, so nobody ever saw it.
 
 ## 24 December 2026: the seats places build for themselves come down too
 

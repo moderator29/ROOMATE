@@ -34,17 +34,34 @@ export const FIRST_PICTURE = {
 
 const FIRST = '.first.webp';
 
-/** The small copy of a picture. */
-export const firstCopyOf = (url: string): string => url.replace(/\.webp$/, FIRST);
+/** The small copy of a picture. One packed for the graphics card keeps its own name in it. */
+export const firstCopyOf = (url: string): string => url.replace(/\.webp$/, '') + FIRST;
 
 /** The whole picture a small copy stands for, or null where the file is itself. */
-export const sharpOf = (url: string): string | null =>
-  url.endsWith(FIRST) ? url.replace(FIRST, '.webp') : null;
+export const sharpOf = (url: string): string | null => {
+  if (!url.endsWith(FIRST)) return null;
+  const whole = url.slice(0, -FIRST.length);
+  return whole.endsWith('.ktx2') ? whole : `${whole}.webp`;
+};
 
 /** The Green's own surfaces, the ground under his feet first. */
 const GREEN_PICTURES: readonly string[] = ['gravel', 'stone', 'planks', 'boards', 'tiles'].flatMap(
   (set) => laid(`districts/textures/green/${set}`, ['color', 'normal'], 'webp'),
 );
+
+/** What the Row's ground and walls wear, the road under his feet first. */
+const ROW_PICTURES: readonly string[] = [
+  ...laid('road', ['asphalt_color', 'asphalt_normal', 'asphalt_rough'], 'ktx2'),
+  ...laid('road', ['paving_color', 'paving_normal', 'paving_rough'], 'ktx2'),
+  ...laid('textures/pbr/paving-slabs/1k', ['color', 'normal', 'orm'], 'webp'),
+  ...laid('textures/surfaces/asphalt', ['normal', 'grain', 'rough'], 'ktx2'),
+  ...laid('textures/surfaces/plaster', ['normal', 'grain', 'rough'], 'ktx2'),
+  ...laid('districts/textures/plaster', ['color', 'normal', 'orm'], 'webp'),
+  ...laid('districts/textures/tiles', ['color', 'normal', 'orm'], 'webp'),
+];
+
+/** The far copy of everybody in a crowd, which comes once the door is open. */
+const CROWD_FILES = CROWD_MODEL_IDS.map((id) => `${CROWD_MODEL_DIR}/crowd/${id}.glb`);
 
 /**
  * The FIRST SET of a place: the few files without which it is not itself.
@@ -58,6 +75,12 @@ const GREEN_PICTURES: readonly string[] = ['gravel', 'stone', 'planks', 'boards'
  */
 const FIRST_SET: Readonly<Record<string, readonly string[]>> = {
   [THE_GREEN]: ['/assets/sky/city-day-1k.webp', ...GREEN_PICTURES.map(firstCopyOf)],
+  [SEED_DISTRICT]: [
+    /* The light everything stands in: without it the whole street changes colour when it comes. */
+    '/assets/sky/hdri/wide_street_01_256.hdr',
+    '/assets/sky/city-day-1k.webp',
+    ...ROW_PICTURES.map(firstCopyOf),
+  ],
 };
 
 /** What the door of this place waits for, or nothing where it has no first set. */
@@ -76,23 +99,11 @@ const NEAR_THE_DOOR: Readonly<Record<string, readonly string[]>> = {
     '/assets/raccoon/caretaker.glb',
     '/assets/raccoon/banker.glb',
   ],
-  [SEED_DISTRICT]: [
-    ...laid('textures/surfaces/paving', ['normal', 'grain', 'rough'], 'ktx2'),
-    ...laid('textures/surfaces/asphalt', ['normal', 'grain', 'rough'], 'ktx2'),
-    ...laid('textures/surfaces/plaster', ['normal', 'grain', 'rough'], 'ktx2'),
-    ...laid('road', ['paving_color', 'paving_normal', 'paving_rough'], 'ktx2'),
-    ...laid('road', ['asphalt_color', 'asphalt_normal', 'asphalt_rough'], 'ktx2'),
-    ...laid('textures/pbr/paving-slabs/1k', ['color', 'normal', 'orm'], 'webp'),
-    ...laid('districts/textures/plaster', ['color', 'normal', 'orm'], 'webp'),
-    ...laid('districts/textures/tiles', ['color', 'normal', 'orm'], 'webp'),
-  ],
+  [SEED_DISTRICT]: [...ROW_PICTURES, ...CROWD_FILES],
   [HOSPITAL]: ['/assets/raccoon/nurse.glb', '/assets/backdrops/view-city-low-day.webp'],
   [SOCIAL_VENUE]: ['/assets/gallery/rm-pendant-ring/rm-pendant-ring.glb'],
   [GLASSWHARF]: ['/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.glb'],
-  [THE_GREEN]: [
-    ...GREEN_PICTURES,
-    ...CROWD_MODEL_IDS.map((id) => `${CROWD_MODEL_DIR}/crowd/${id}.glb`),
-  ],
+  [THE_GREEN]: [...GREEN_PICTURES, ...CROWD_FILES],
   [FORKYARD_PLACE]: ['/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.glb'],
 };
 

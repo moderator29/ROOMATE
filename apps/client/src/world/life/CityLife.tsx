@@ -35,7 +35,7 @@ import {
 } from '@roomate/sim';
 import { crowdGroundFor, type DistrictLayout, type MarketDef } from '@roomate/world';
 import { CrowdEar } from '../../audio/CrowdEar.tsx';
-import { Crowd } from './Crowd.tsx';
+import { Crowd, WithCrowd } from './Crowd.tsx';
 import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
@@ -44,6 +44,7 @@ import { createRoundCar } from './roundCar.ts';
 import { askingCar } from '../transit/asking.ts';
 import { andTownsfolk, givenRoom } from './givenRoom.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
+import { AfterDoor } from '../../perf/AfterDoor.tsx';
 import { districtRoads } from '../road/districtRoads.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
 import { createSnowCrew } from './snowCrew.ts';
@@ -341,24 +342,31 @@ export function CityLife({
     <group>
       {/* The ear counts the people near it: a neat street sounds calm (Lane 16). */}
       <CrowdEar peopleRef={people} viewerRef={viewerRef} />
-      <Crowd
-        peopleRef={people}
-        capacity={
-          CROWD.population + passers.capacity + crew.capacity + terrace.capacity + queue.capacity
-        }
-        viewerRef={viewerRef}
-        rolesRef={roles}
-        lite={lite}
-        umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
-        ride={ride}
-      />
-      <Lamps layout={layout} strength={glow} />
-      {breathe ? (
-        <Breath
-          heads={() => people.current.map((p) => ({ id: p.id, x: p.x, z: p.z, facing: p.facing }))}
+      {/* The door waits for the street, not for who is in it: the nearest are asked for first. */}
+      <AfterDoor turn={0}>
+        <Crowd
+          peopleRef={people}
+          capacity={
+            CROWD.population + passers.capacity + crew.capacity + terrace.capacity + queue.capacity
+          }
           viewerRef={viewerRef}
+          rolesRef={roles}
+          lite={lite}
+          umbrellas={isWetWeather(weather) ? SLEET.umbrellaShare : 0}
+          ride={ride}
         />
-      ) : null}
+        {breathe ? (
+          <WithCrowd>
+            <Breath
+              heads={() =>
+                people.current.map((p) => ({ id: p.id, x: p.x, z: p.z, facing: p.facing }))
+              }
+              viewerRef={viewerRef}
+            />
+          </WithCrowd>
+        ) : null}
+      </AfterDoor>
+      <Lamps layout={layout} strength={glow} />
     </group>
   );
 }

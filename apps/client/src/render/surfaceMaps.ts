@@ -1,9 +1,9 @@
 /**
  * The street's real surfaces: CC0 grain, normal and roughness maps, as KTX2.
  *
- * Streamed after first load (`SurfaceStreamer`), so the first frame is the
- * generated grain and the 8 MB first-load budget is untouched; a second or
- * two later tarmac, slabs and plaster each take their own surface. Baked by
+ * The street opens on their small copies and takes the whole ones once he is
+ * in it (`SurfaceStreamer`): the same maps, so no shader is built again.
+ * Baked by
  * `tools/textures/bake-surfaces.ts` from ambientCG sets logged in ASSETS.csv.
  */
 
@@ -21,14 +21,17 @@ const sets = new Map<SurfaceId, SurfaceSet>();
 /** Where the baked maps are served from. */
 export const SURFACE_BASE = '/assets/textures/surfaces';
 
-/** Ready the three maps of a set for tiling, and keep it. */
+/** Readies a map for tiling. */
+export function tiledMap(texture: Texture): Texture {
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Keeps a set for whatever is dressed from now on. */
 export function keepSurface(id: SurfaceId, set: SurfaceSet): void {
-  for (const texture of [set.grain, set.normal, set.rough]) {
-    texture.wrapS = RepeatWrapping;
-    texture.wrapT = RepeatWrapping;
-    texture.anisotropy = 8;
-    texture.needsUpdate = true;
-  }
   sets.set(id, set);
 }
 

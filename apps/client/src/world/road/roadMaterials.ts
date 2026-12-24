@@ -57,6 +57,7 @@ import {
   gratePixels,
   kerbStonePixels,
   pavingPixels,
+  plainPixels,
   surfaceMaps,
   tactilePixels,
   toTexture,
@@ -72,6 +73,9 @@ export type RoadMaterialSet = Readonly<Record<RoadSurfaceId, SurfaceMaps>>;
 
 let override: Partial<RoadMaterialSet> = {};
 let generated: RoadMaterialSet | null = null;
+
+/** The two surfaces with real pictures of their own (`roadAssets.ts`). */
+type StreamedId = 'asphalt' | 'paving';
 
 /** Which of the kit's materials draw with each surface's maps. */
 const USES: Readonly<Record<RoadSurfaceId, readonly (keyof RoadMaterials)[]>> = {
@@ -89,6 +93,27 @@ const USES: Readonly<Record<RoadSurfaceId, readonly (keyof RoadMaterials)[]>> = 
  * sharpens when the real ones stream in, without a redraw.
  */
 export function setRoadMaterialSet(set: Partial<RoadMaterialSet>): void {
+  wear(set);
+  if (!cache || !set.asphalt) return;
+  cache.asphalt.color.setScalar(ASPHALT.photo.lift);
+  cache.asphalt.normalScale.setScalar(ASPHALT.photo.normal);
+}
+
+/**
+ * The generated maps for a surface whose pictures did not come, or in a street
+ * that never asks for them. Painting them is a tenth of a second of the page
+ * standing still, so nobody waits for it who will not see it.
+ */
+export function paintRoadSurface(id: StreamedId): void {
+  wear({
+    [id]:
+      id === 'asphalt'
+        ? surfaceMaps(asphaltPixels(), ASPHALT.tile, ASPHALT.normalStrength)
+        : surfaceMaps(pavingPixels(), PAVING.tile, PAVING.normalStrength),
+  });
+}
+
+function wear(set: Partial<RoadMaterialSet>): void {
   override = { ...override, ...set };
   if (!cache) return;
   for (const id of Object.keys(set) as RoadSurfaceId[]) {
@@ -99,10 +124,6 @@ export function setRoadMaterialSet(set: Partial<RoadMaterialSet>): void {
       material.map = maps.map;
       material.roughnessMap = maps.roughnessMap;
       material.normalMap = maps.normalMap;
-      if (id === 'asphalt') {
-        material.color.setScalar(ASPHALT.photo.lift);
-        material.normalScale.setScalar(ASPHALT.photo.normal);
-      }
       material.needsUpdate = true;
     }
   }
@@ -110,8 +131,9 @@ export function setRoadMaterialSet(set: Partial<RoadMaterialSet>): void {
 
 function generatedSet(): RoadMaterialSet {
   generated ??= {
-    asphalt: surfaceMaps(asphaltPixels(), ASPHALT.tile, ASPHALT.normalStrength),
-    paving: surfaceMaps(pavingPixels(), PAVING.tile, PAVING.normalStrength),
+    /* Only their colour, until `roadAssets.ts` has their pictures or `paintRoadSurface` is asked. */
+    asphalt: surfaceMaps(plainPixels(ASPHALT.base), ASPHALT.tile, ASPHALT.normalStrength),
+    paving: surfaceMaps(plainPixels(PAVING.base), PAVING.tile, PAVING.normalStrength),
     kerb: surfaceMaps(kerbStonePixels(), KERB_STONE.tile, 0.6),
     tactile: surfaceMaps(tactilePixels(), 0.4, 1.2),
     verge: surfaceMaps(vergePixels(), 1.5, 0.8),

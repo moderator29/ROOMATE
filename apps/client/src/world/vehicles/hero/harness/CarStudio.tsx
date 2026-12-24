@@ -42,7 +42,7 @@ import {
 } from '@roomate/content';
 import { CharacterRig, type Motion } from '../../../../scene/CharacterRig.tsx';
 import { RenderFoundation } from '../../../../render/foundation/RenderFoundation.tsx';
-import { roadMaterials } from '../../../road/roadMaterials.ts';
+import { paintRoadSurface, roadMaterials } from '../../../road/roadMaterials.ts';
 import { CarBelt } from '../CarBelt.tsx';
 import { STEERING_RIM_M as RIM } from '../cabin.ts';
 import { useSeatView } from '../useSeatView.ts';
@@ -153,7 +153,11 @@ function Ground({
 
 /** A street to drive down: asphalt, lane lines, kerbs and pavements. */
 function Street(): React.JSX.Element {
-  const m = useMemo(() => roadMaterials(), []);
+  const m = useMemo(() => {
+    paintRoadSurface('asphalt');
+    paintRoadSurface('paving');
+    return roadMaterials();
+  }, []);
   const length = 320;
   return (
     <group position={[0, 0, length / 2 - 40]}>

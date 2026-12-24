@@ -5,8 +5,8 @@
  * main coordinator, logged in `ASSETS.csv`), compressed to KTX2 and served
  * from `/assets/road/`. The road opens on their small copies, and the whole
  * ones take their place through `setRoadMaterialSet` once he is in the street
- * (`render/openingPicture.ts`). If anything fails, the generated maps
- * simply stay, which is the fallback the hook exists for.
+ * (`render/openingPicture.ts`). If anything fails, that
+ * surface is painted instead (`paintRoadSurface`).
  *
  * The granite tile and the grate from the same approval are not used: the
  * tile reads as dark paving rather than a kerb stone, and the grate carries a
@@ -23,7 +23,7 @@ import {
 import { ktx2LoaderFor } from '../../perf/gltfLoaders.ts';
 import { ROAD_ASSETS, SEED_DISTRICT, firstSetOf } from '@roomate/content';
 import { openingPacked } from '../../render/openingPicture.ts';
-import { setRoadMaterialSet } from './roadMaterials.ts';
+import { paintRoadSurface, setRoadMaterialSet } from './roadMaterials.ts';
 import type { SurfaceMaps } from './roadTextures.ts';
 
 let started: Promise<void> | null = null;
@@ -68,8 +68,11 @@ async function lay(id: RoadSet, load: (url: string) => Promise<Texture>): Promis
 export function streamRoadAssets(renderer: WebGLRenderer): Promise<void> {
   const load = (url: string): Promise<Texture> => ktx2LoaderFor(renderer).loadAsync(url);
   started ??= Promise.allSettled(
-    /* The generated maps stay where one fails: the street is already drawn on them. */
-    (Object.keys(ROAD_ASSETS.sets) as RoadSet[]).map((id) => lay(id, load)),
+    (Object.keys(ROAD_ASSETS.sets) as RoadSet[]).map((id) =>
+      lay(id, load).catch(() => {
+        paintRoadSurface(id);
+      }),
+    ),
   ).then(() => undefined);
   return started;
 }

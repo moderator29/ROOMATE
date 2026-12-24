@@ -14,9 +14,7 @@
 import { useEffect, useMemo } from 'react';
 import {
   BoxGeometry,
-  BufferAttribute,
   type BufferGeometry,
-  Color,
   CanvasTexture,
   CylinderGeometry,
   IcosahedronGeometry,
@@ -32,8 +30,7 @@ import {
 } from 'three';
 import { ROAD_CLASSES, STREET_KIT as K } from '@roomate/content';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { tileGeometry } from '../../perf/tileGeometry.ts';
+import { weldPlaced, type Placed } from '../../perf/weldPlaced.ts';
 import { LevelTileBatch } from '../../render/LevelTileBatch.tsx';
 import type { LevelTile } from '../../render/levelTiles.ts';
 import type { StreetPiece, StreetPieceKind } from './furnish.ts';
@@ -466,18 +463,9 @@ function lampParts(
 
 /** One square's pieces of one material, at each level (`levelTiles.ts`). */
 interface Square {
-  readonly near: BufferGeometry[];
-  readonly far: BufferGeometry[];
-  readonly beyond: BufferGeometry[];
-}
-
-/** One square's pieces as one geometry, corners shared. */
-function welded(list: BufferGeometry[]): BufferGeometry {
-  const merged = mergeGeometries(list);
-  for (const g of list) g.dispose();
-  const [whole] = tileGeometry(merged, LEVEL_TILE_M, Infinity);
-  /* Safe: a square is only made when a piece goes into it, so there is always one. */
-  return whole as BufferGeometry;
+  readonly near: Placed[];
+  readonly far: Placed[];
+  readonly beyond: Placed[];
 }
 
 /**
@@ -502,24 +490,9 @@ export function StreetFurniture({
   const winter = winterAsked();
   const merged = useMemo(() => {
     const signs = new Map<number, Material>();
+    /* Each kind's parts once, however many of it stand in the street. */
+    const known = new Map<string, readonly Part[]>();
     const cells = new Map<Material, Map<string, Square>>();
-    const put = (part: Part, frame: Matrix4, geometry: BufferGeometry): BufferGeometry => {
-      /* A copy either way: `toNonIndexed` hands an unindexed shape back as itself. */
-      const g = geometry.index === null ? geometry.clone() : geometry.toNonIndexed();
-      g.applyMatrix4(frame.clone().multiply(part.local));
-      if (part.colour) {
-        const c = new Color(part.colour);
-        const n = g.getAttribute('position').count;
-        const colours = new Float32Array(n * 3);
-        for (let i = 0; i < n * 3; i += 3) {
-          colours[i] = c.r;
-          colours[i + 1] = c.g;
-          colours[i + 2] = c.b;
-        }
-        g.setAttribute('color', new BufferAttribute(colours, 3));
-      }
-      return g;
-    };
     /* A piece goes whole into the square it stands in, so no bench is half plain. */
     const add = (part: Part, frame: Matrix4, x: number, z: number): void => {
       const byCell = cells.get(part.material) ?? new Map<string, Square>();
@@ -527,9 +500,11 @@ export function StreetFurniture({
       const key = `${String(Math.floor(x / LEVEL_TILE_M))}:${String(Math.floor(z / LEVEL_TILE_M))}`;
       const cell = byCell.get(key) ?? { near: [], far: [], beyond: [] };
       byCell.set(key, cell);
-      cell.near.push(put(part, frame, part.geometry));
-      const plain = part.plain ?? PLAIN.get(part.geometry) ?? part.geometry;
-      const simple = put(part, frame, plain);
+      const at = frame.clone().multiply(part.local);
+      const { colour } = part;
+      cell.near.push({ geometry: part.geometry, at, colour });
+      const geometry = part.plain ?? PLAIN.get(part.geometry) ?? part.geometry;
+      const simple = { geometry, at, colour };
       cell.far.push(simple);
       if (part.small !== true) cell.beyond.push(simple);
     };
@@ -551,7 +526,10 @@ export function StreetFurniture({
                 .clone()
                 .multiply(new Matrix4().makeRotationY(hash2(p.at.x, p.at.z) * Math.PI * 2))
             : frame;
-      for (const part of partsOf(p.kind, face, winter)) add(part, turned, p.at.x, p.at.z);
+      const kind = face === null ? p.kind : `${p.kind} ${String(kmh)}`;
+      const parts = known.get(kind) ?? partsOf(p.kind, face, winter);
+      known.set(kind, parts);
+      for (const part of parts) add(part, turned, p.at.x, p.at.z);
     }
     for (const spot of lamps)
       for (const { part, frame } of lampParts(spot, lens))
@@ -566,9 +544,9 @@ export function StreetFurniture({
     return [...cells.entries()].map(([material, byCell]) => ({
       material,
       tiles: [...byCell.values()].map(({ near, far, beyond }): LevelTile => ({
-        near: welded(near),
-        far: welded(far),
-        beyond: beyond.length === 0 ? null : welded(beyond),
+        near: weldPlaced(near),
+        far: weldPlaced(far),
+        beyond: beyond.length === 0 ? null : weldPlaced(beyond),
       })),
     }));
   }, [pieces, lamps, lens, extra, winter]);

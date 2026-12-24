@@ -30,10 +30,10 @@ const FINE_M = 0.05;
 /** Past this a wall is another street's. */
 const MOST_M = 5;
 
-function solidAt(layout: DistrictLayout, x: number, z: number): boolean {
-  return layout.buildings.some(
-    (b) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2,
-  );
+type Building = DistrictLayout['buildings'][number];
+
+function solidAt(buildings: readonly Building[], x: number, z: number): boolean {
+  return buildings.some((b) => Math.abs(x - b.x) < b.width / 2 && Math.abs(z - b.z) < b.depth / 2);
 }
 
 /** Every metre of every pavement with a wall behind it. */
@@ -46,8 +46,14 @@ export function pavementSlices(layout: DistrictLayout, roads: RoadLayout): reado
     const toWall = run.outward[0] ?? { x: 0, z: 1 };
     for (let s = STEP_M / 2; s < length; s += STEP_M) {
       const { at } = sampleAt(run.points, cum, s);
+      /* Only the walls it could reach: a district has a hundred, and it looks a hundred times. */
+      const near = layout.buildings.filter(
+        (b) =>
+          Math.abs(at.x - b.x) < b.width / 2 + MOST_M &&
+          Math.abs(at.z - b.z) < b.depth / 2 + MOST_M,
+      );
       let deep = 0;
-      while (deep < MOST_M && !solidAt(layout, at.x + toWall.x * deep, at.z + toWall.z * deep))
+      while (deep < MOST_M && !solidAt(near, at.x + toWall.x * deep, at.z + toWall.z * deep))
         deep += FINE_M;
       if (deep < MOST_M) out.push({ x: at.x, z: at.z, in: toWall, deep });
     }

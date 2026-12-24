@@ -20,14 +20,14 @@ export const TILE_KEY = 'roomateTile';
 /** Tile numbers are kept under this either side of the origin. */
 const SPAN = 4096;
 
-interface Channel {
+export interface Channel {
   readonly name: string;
   readonly size: number;
   readonly data: Float32Array;
 }
 
 /** Three floats a corner or fewer, as every builder here writes them. */
-function channelsOf(source: BufferGeometry): readonly Channel[] {
+export function channelsOf(source: BufferGeometry): readonly Channel[] {
   return Object.entries(source.attributes).map(([name, attribute]) => {
     if (!(attribute.array instanceof Float32Array) || !(attribute instanceof BufferAttribute))
       throw new Error(`tileGeometry: "${name}" is not a plain float attribute.`);
@@ -36,7 +36,7 @@ function channelsOf(source: BufferGeometry): readonly Channel[] {
 }
 
 /** An attribute as it is drawn: a normal in four signed bytes, anything else as it was. */
-function packed(name: string, size: number, data: Float32Array): BufferAttribute {
+export function packed(name: string, size: number, data: Float32Array): BufferAttribute {
   if (name !== 'normal') return new BufferAttribute(data, size);
   const bytes = new Int8Array((data.length / 3) * 4);
   for (let i = 0, o = 0; i < data.length; i += 3, o += 4) {
@@ -62,7 +62,7 @@ function recordsOf(channels: readonly Channel[], corners: number) {
 }
 
 /** For each corner, the first one that is the same in every attribute. */
-function firstOfEach(channels: readonly Channel[], corners: number): Uint32Array {
+export function firstOfEach(channels: readonly Channel[], corners: number): Uint32Array {
   const { words, stride } = recordsOf(channels, corners);
   const slots = 2 ** Math.ceil(Math.log2(corners * 2 + 2));
   const table = new Int32Array(slots).fill(-1);

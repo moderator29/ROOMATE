@@ -7,7 +7,7 @@
 
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, Color, Matrix4, PlaneGeometry, type InstancedMesh } from 'three';
-import { roadMaterials } from '../../road/roadMaterials.ts';
+import { paintRoadSurface, roadMaterials } from '../../road/roadMaterials.ts';
 
 /** The cross-section, metres from the north building line. */
 export const STREET = {
@@ -44,7 +44,11 @@ export function StreetGround({ night }: { night: number }): React.JSX.Element {
     return out;
   }, []);
   const road = pavement + carriageway / 2;
-  const surfaces = roadMaterials();
+  const surfaces = useMemo(() => {
+    paintRoadSurface('asphalt');
+    paintRoadSurface('paving');
+    return roadMaterials();
+  }, []);
   const geometry = useMemo(
     () => ({
       ground: inMetres(new PlaneGeometry(GROUND_SIZE, GROUND_SIZE), GROUND_SIZE, GROUND_SIZE),

@@ -131,6 +131,14 @@ const mix3 = (
  * mottling. The stones stand up out of the binder in the height, so the
  * surface glints at a low sun and in the wet.
  */
+/** One colour and no relief: what a surface wears for the moment before its own maps. */
+export function plainPixels(colour: string): SurfacePixels {
+  const px = blank(1);
+  px.albedo.set([...rgb(colour), 255]);
+  px.rough.set([235, 235, 235, 255]);
+  return px;
+}
+
 export function asphaltPixels(size = 512): SurfacePixels {
   const px = blank(size);
   const base = rgb(ASPHALT.base);

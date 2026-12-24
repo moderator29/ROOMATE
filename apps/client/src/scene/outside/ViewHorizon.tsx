@@ -27,6 +27,7 @@ import {
 } from 'three';
 import type { ViewSky } from '@roomate/content';
 import { fillingComing } from '../../perf/worldLoad.ts';
+import { DRAWN } from '../drawOrder.ts';
 import type { PlanBounds } from '../surround.ts';
 
 /** Metres out to the painted horizon, and how tall the band is. */
@@ -302,7 +303,7 @@ export function ViewHorizon({
   const cx = (bounds.minX + bounds.maxX) / 2;
   const cz = (bounds.minZ + bounds.maxZ) / 2;
   return (
-    <mesh name="view-horizon" position={[cx, EYE, cz]} renderOrder={-1}>
+    <mesh name="view-horizon" position={[cx, EYE, cz]} renderOrder={DRAWN.horizon}>
       <cylinderGeometry args={[RADIUS, RADIUS, HEIGHT, 48, 1, true]} />
       <meshBasicMaterial
         map={still ?? map}

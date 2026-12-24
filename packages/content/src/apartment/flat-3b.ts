@@ -658,8 +658,8 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
     },
     {
-      /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Low
-       * enough for the cat to keep the sofa's back. */
+      /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Tuesday
+       * lies on it, looking over the sofa. */
       id: 'console-sofa',
       kit: 'kit/luxe/buffet-sideboard',
       kind: 'bookcase',

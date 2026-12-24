@@ -64,10 +64,6 @@ const FEET_ELSEWHERE: Readonly<Record<string, string>> = {
   lounger: 'his legs lie along it',
 };
 
-/** Waiting for its cut: `flat-3b.ts` says why (`UNCUT`). */
-const WAITING = ['number-14/f3/flat-3b/sofa'];
-const waiting = (name: string): boolean => WAITING.some((one) => name.endsWith(one));
-
 /** What his feet go on: a stool's rail, a chair's rung for the short, or the floor. */
 const feetUnder = (frame: RestFrame, id: string): number =>
   frame.feetM ?? (SHORT_SHINS.includes(id) ? frame.rungM : undefined) ?? 0;
@@ -115,7 +111,7 @@ describe('every seat, every body', () => {
   it('puts both his feet on the floor, or on the rail of a stool', () => {
     const wrong: string[] = [];
     for (const { name, object, index } of SEATS) {
-      if (FEET_ELSEWHERE[object.kind] !== undefined || waiting(name)) continue;
+      if (FEET_ELSEWHERE[object.kind] !== undefined) continue;
       const frame = restFrameFor(object, 'sit', index);
       if (frame === undefined) continue;
       for (const [id, loaded] of cast) {

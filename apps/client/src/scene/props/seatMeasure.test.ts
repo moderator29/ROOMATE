@@ -121,12 +121,10 @@ describe('the measure of a seat', () => {
 });
 
 describe('a seat cut for a person', () => {
-  it("is nowhere but 3B's long sofa, which waits for its throw (`UNCUT` in `flat-3b.ts`)", () => {
+  it('is nowhere', () => {
     const pieces = SEATS.filter(
       ({ object, measure }) => !cut.except.includes(object.kind) && personSized(measure),
     ).map(({ place, object }) => `${place}/${object.id}`);
-    expect([...new Set(pieces)]).toEqual([
-      'mainland/riverside/market-row/block-a/number-14/f3/flat-3b/sofa',
-    ]);
+    expect([...new Set(pieces)]).toEqual([]);
   });
 });

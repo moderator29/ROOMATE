@@ -234,14 +234,7 @@ export function cutToSize<T extends InteriorObjectDef>(
   });
 }
 
-/**
- * A home, cut the same way, with the worktops it is cooked and washed up at
- * left as they are, and any piece in `waiting` whose model cannot take the cut yet.
- */
-export function cutHome<T extends InteriorObjectDef>(
-  pieces: readonly T[],
-  waiting: readonly string[] = [],
-): readonly T[] {
-  const cut = cutToSize(pieces, HOME_KEEPS);
-  return pieces.map((piece, i) => (waiting.includes(piece.id) ? piece : (cut[i] ?? piece)));
+/** A home, cut the same way, with the worktops it is cooked and washed up at left as they are. */
+export function cutHome<T extends InteriorObjectDef>(pieces: readonly T[]): readonly T[] {
+  return cutToSize(pieces, HOME_KEEPS);
 }

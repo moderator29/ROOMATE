@@ -350,8 +350,9 @@ function trodden(gravel: MeshStandardMaterial): MeshStandardMaterial {
   return bareOfSnow(gravel);
 }
 
-export function greenMaterials(winter: boolean): GreenMaterials {
-  const lawn = surfaceMaterial('grass', {
+/** Made only where it is worn: making it is what fetches its pictures, close to a megabyte of them. */
+function grass(): MeshStandardMaterial {
+  return surfaceMaterial('grass', {
     tint: GREEN_COLOURS.lawn,
     vertexColors: true,
     macro: 0.5,
@@ -359,6 +360,9 @@ export function greenMaterials(winter: boolean): GreenMaterials {
     ao: 0.5,
     scale: 1.1,
   });
+}
+
+export function greenMaterials(winter: boolean): GreenMaterials {
   const signs = bareOfSnow(new MeshStandardMaterial({ map: signTexture(winter), roughness: 0.62 }));
   signs.emissiveMap = signs.map;
   /* A honey-coloured wood: the set it is cut from is a dark one. */
@@ -377,7 +381,7 @@ export function greenMaterials(winter: boolean): GreenMaterials {
   const gravel = wearing('gravel', GREEN_COLOURS.gravel, 0.95, 1.6);
   const indoors = bareOfSnow(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }));
   return {
-    lawn: winter ? snowMaterial() : lawn,
+    lawn: winter ? snowMaterial() : grass(),
     gravel: winter ? trodden(gravel) : gravel,
     boards: wearing('boards', GREEN_COLOURS.boards, 0.72, 1),
     tiles: bareOfSnow(wearing('tiles', GREEN_COLOURS.tiles, 0.78, 1.2)),

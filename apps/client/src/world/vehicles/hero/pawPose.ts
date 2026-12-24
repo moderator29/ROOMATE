@@ -18,8 +18,11 @@ const thumb = new Vector3();
 const spot = new Vector3();
 
 /** How far round a paw is for the wheel at `angle`: with the rim at first, then letting it slide. */
-export function pawTurn(side: 1 | -1, angle: number): number {
-  const { up, down } = DRIVER_WHEEL.slips;
+export function pawTurn(
+  side: 1 | -1,
+  angle: number,
+  { up, down }: { readonly up: number; readonly down: number } = DRIVER_WHEEL.slips,
+): number {
   const most = angle * side > 0 ? up : down;
   return most * Math.tanh(angle / most);
 }
@@ -167,12 +170,13 @@ export function rimWrists(
 ): readonly [Vector3, Vector3] {
   const sin = Math.sin(pose.facing);
   const cos = Math.cos(pose.facing);
+  const { pawAt, slips, wristM } = DRIVER_WHEEL.outside;
   out.forEach((at, i) => {
     const side = i === 0 ? 1 : -1;
-    const round = side * DRIVER_WHEEL.outside.pawAt - pawTurn(side, angle);
+    const round = side * pawAt - pawTurn(side, angle, slips);
     at.set(Math.sin(round), Math.cos(round), 0)
       .multiplyScalar(STEERING_RIM_M)
-      .setZ(-backM - DRIVER_WHEEL.outside.wristM)
+      .setZ(-backM - wristM)
       .applyMatrix4(column)
       .multiplyScalar(HERO_CAR.fit);
     const { x, z } = at;

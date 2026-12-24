@@ -85,10 +85,19 @@ export const DRIVER_WHEEL = {
   slips: { up: 0.42, down: 0.85 },
   /**
    * Seen from outside. His arms are not half as long as the way to the wheel,
-   * so he holds it lower, at a quarter to three, and it comes this far back to him on its column, metres, in this long; his
-   * wrists stay this far behind the rim, and his arms give this much.
+   * so it comes back to him on its column, metres, in this long, and he holds
+   * it low, where his short arms are. His paws go this far round with it, up
+   * or down, his wrists stay this far behind the rim, and his arms give no
+   * more than this: any longer and they read as rubber.
    */
-  outside: { pawAt: 1.6, backM: 0.27, easeMs: 260, wristM: 0.045, stretch: 1.65 },
+  outside: {
+    pawAt: 2.2,
+    backM: 0.27,
+    easeMs: 260,
+    slips: { up: 0.25, down: 0.25 },
+    wristM: 0.045,
+    stretch: 1.2,
+  },
 } as const;
 
 export const DRIVER_DIALS = {

@@ -34,6 +34,7 @@ import {
 import {
   CHARACTERS,
   CITY_LIGHT,
+  DRIVER_WHEEL,
   HERO_CAR,
   HERO_LIVERIES,
   type CarLensId,
@@ -44,13 +45,13 @@ import { CharacterRig, type Motion } from '../../../../scene/CharacterRig.tsx';
 import { RenderFoundation } from '../../../../render/foundation/RenderFoundation.tsx';
 import { roadMaterials } from '../../../road/roadMaterials.ts';
 import { CarBelt } from '../CarBelt.tsx';
-import { STEERING_RIM_M as RIM } from '../cabin.ts';
 import { useSeatView } from '../useSeatView.ts';
 import { DriverPaws } from '../DriverPaws.tsx';
 import { DriveLens, driverFov } from '../../../../scene/camera/driveLens.ts';
 import { CarLens } from '../CarLens.tsx';
 import { HeroCar } from '../HeroCar.tsx';
-import { PARKED, type HeroCarRig, type HeroCarState } from '../heroCar.ts';
+import { PARKED, wheelAngle, type HeroCarRig, type HeroCarState } from '../heroCar.ts';
+import { rimWrists } from '../pawPose.ts';
 import { FULL_CAR, tripAt, tripBeats, type Passenger, type TripBeats } from '../ride.ts';
 import { WorldLens } from '../../../../film4/WorldLens.tsx';
 
@@ -254,11 +255,17 @@ function Scene(): React.JSX.Element {
       motion.expression = p.expression;
       const wheel = rig.current?.steering;
       if (CREW[i]?.passenger.seat === 'driver' && p.clip === 'drive' && wheel !== undefined) {
-        const [left, right] = grips[i] ?? [new Vector3(), new Vector3()];
-        wheel.updateWorldMatrix(true, false);
-        wheel.localToWorld(left.set(RIM, 0, -0.02));
-        wheel.localToWorld(right.set(-RIM, 0, -0.02));
-        motion.grip = [left, right];
+        /* As the game has him, seen from outside (`DRIVER_WHEEL.outside`). */
+        const { backM, stretch } = DRIVER_WHEEL.outside;
+        const at = grips[i] ?? [new Vector3(), new Vector3()];
+        if (lens !== 'seat') wheel.position.z = -backM;
+        motion.grip = rimWrists(
+          { x: kerbX, z: frame.along, facing: 0 },
+          wheelAngle(state.current.steer),
+          backM,
+          at,
+        );
+        motion.gripStretch = stretch;
       } else {
         motion.grip = null;
       }

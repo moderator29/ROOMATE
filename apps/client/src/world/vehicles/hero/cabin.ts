@@ -727,11 +727,7 @@ export function buildSteeringWheel(): CabinParts {
     );
   }
   /* The column it comes back to him on, seen from outside (`DRIVER_WHEEL.outside`): in the dash otherwise. */
-  add(
-    parts,
-    'plastic',
-    tint(put(softBox(0.05, 0.05, 0.3, 10), { at: [0, -0.004, 0.17] }), c.metalDark),
-  );
+  add(parts, 'plastic', tint(rod([0, -0.004, 0.02], [0, -0.004, 0.32], 0.017, 12), c.wheel));
   add(
     parts,
     'vinyl',

@@ -19,6 +19,7 @@ import { atWheel, eyeOf, insideTheCar } from '../../../scene/camera/driveLens.ts
 import { useProfile } from '../../../state/profile.ts';
 import type { DrawnVehicle } from '../../vehicle/drawn.ts';
 import { worldOf } from '../seat.ts';
+import { glowFrom, glowOut } from './cabinGlow.ts';
 import { buildRiderBars } from './riderBars.ts';
 import { pawOnBar, poseOnBars } from './pawPose.ts';
 import { useDrawnPaws } from './DriverPaws.tsx';
@@ -65,6 +66,7 @@ export function RiderSeat({ kindId, colour, drivenRef }: RiderSeatProps): React.
     atWheel.cabin = true;
     return () => {
       atWheel.cabin = false;
+      glowOut();
     };
   }, []);
   useFrame((_, delta) => {
@@ -81,6 +83,8 @@ export function RiderSeat({ kindId, colour, drivenRef }: RiderSeatProps): React.
       turning.current.rotation.y = (pose.steer ?? 0) * RIDER_SEAT.bars.turnShare;
     }
     bars.show(pose.speedMps ?? 0, delta);
+    /* The dial's light on his paws; his lamp is lit by the hour. */
+    glowFrom(bars.root, group.visible ? (pose.lamps?.head ?? 0) : 0);
   });
   return (
     <group ref={place} visible={false}>

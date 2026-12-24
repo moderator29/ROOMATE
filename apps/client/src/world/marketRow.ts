@@ -30,6 +30,7 @@ import { shopSigns, type SignQuad } from './city/signPlan.ts';
 import { planTowerSignage } from './city/towerSignage.ts';
 import { facadeSigns, type FacadeSign } from './city/facadeSignPlan.ts';
 import { planBanners, type BannerPlan } from './city/bannerPlan.ts';
+import { laneOffsetOf } from './transit/lanes.ts';
 import { furnitureDoors } from './road/doors.ts';
 import { streetlightSpots } from './road/streetlights.ts';
 import { MARKET_ROW_REBUILT, marketRowKitPlan } from './kit/marketRowKit.ts';
@@ -131,4 +132,8 @@ export const MARKET_ROW_BANNERS: BannerPlan = planBanners({
 export const MARKET_ROW_WAYS: OutdoorWays = {
   streets: MARKET_ROW_LAYOUT.streets,
   squares: MARKET_ROW_LAYOUT.square === null ? [] : [MARKET_ROW_LAYOUT.square],
+  lanes: {
+    traffic: laneOffsetOf(MARKET_ROW_LAYOUT),
+    cycle: laneOffsetOf(MARKET_ROW_LAYOUT, 'cycle'),
+  },
 };

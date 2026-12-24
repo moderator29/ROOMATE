@@ -19,6 +19,7 @@
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
  */
 
+import { inCar, useDriving } from '../state/driving.ts';
 import { throwsShadow } from '../scene/sunBody.ts';
 import { handNameOf, jointMesh } from '../scene/handheld/pawJoints.ts';
 import { useEffect, useMemo, useRef } from 'react';
@@ -38,6 +39,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
   CHARACTER_LOD_BANDS,
+  FROM_A_CAR_LOD_BANDS,
   GATE_TIER,
   LOD_WORTH_FETCHING,
   lodLevelFor,
@@ -262,7 +264,11 @@ export function useCharacterLods(
 
   useFrame(() => {
     scene.getWorldPosition(where);
-    const wanted = lodLevelFor(where.distanceTo(camera.position), level.current, bands);
+    const wanted = lodLevelFor(
+      where.distanceTo(camera.position),
+      level.current,
+      inCar(useDriving.getState()) ? FROM_A_CAR_LOD_BANDS : bands,
+    );
     const worth = wanted > 0 && together >= company;
     /* A lighter body is worth nothing to a picture nobody sees yet: the door does not wait for one. */
     if (!asked.current && !gettingReady() && (worth || (casts.current && takesShadowOnly(root)))) {

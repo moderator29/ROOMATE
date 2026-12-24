@@ -237,7 +237,13 @@ export function DriveSeat({
     );
     controls.current = now;
     pedals.setBacks(now.gear !== 'drive' && !now.held);
-    const road = roadUnder(ways, state.current.x, state.current.z, state.current.facing);
+    const road = roadUnder(
+      ways,
+      state.current.x,
+      state.current.z,
+      state.current.facing,
+      vehicle.kindId === 'bicycle' ? 'cycle' : 'traffic',
+    );
     const free = stepDriveClear(
       state.current,
       { ...asked, road: road?.runs, laneRightM: road?.laneRightM },

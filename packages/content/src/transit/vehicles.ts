@@ -588,7 +588,7 @@ export const DRIVING = {
    * into its own lane too, coming over at no more than `overDeg`, by this
    * many degrees for each metre it is out.
    */
-  lane: { withinDeg: 13, perSecond: 1.3, aboveMps: 2, overDeg: 8, degPerM: 5 },
+  lane: { withinDeg: 13, perSecond: 1.3, aboveMps: 2, overDeg: 10, degPerM: 8 },
   /** Below this, in metres a second, the car counts as stopped. */
   stoppedMps: 0.25,
   /** How close a raccoon must be to a vehicle to get in, in metres. */

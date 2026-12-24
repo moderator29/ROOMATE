@@ -80,6 +80,7 @@ import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useRelief } from '../../perf/relief.ts';
+import { inCar, useDriving } from '../../state/driving.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
@@ -536,7 +537,8 @@ function CrowdDrawn({
     const holders = chooseNear(
       near.slots.map((slot) => slot?.id ?? null),
       visible.map(({ person, fromLens }) => ({ id: person.id, d: fromLens })),
-      useRelief.getState().strained ? STRAINED_BANDS : NEAR_BANDS,
+      /* From a car they go by at a drive, and the car itself takes their triangles. */
+      useRelief.getState().strained || inCar(useDriving.getState()) ? STRAINED_BANDS : NEAR_BANDS,
     );
     /* All taken: his model is fetched now, so that he has it the moment one is free. */
     for (const { info, fromLens } of visible) {

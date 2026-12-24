@@ -47,6 +47,13 @@ export const CROWD_LOD_BANDS: Readonly<Record<DeviceTier, LodBands>> = {
 };
 
 /**
+ * Everybody, while he drives a car: himself through the back glass, five
+ * metres off, and whoever he passes, with the car between them and the lens.
+ * Whole only for a lens beside them. The car takes the triangles.
+ */
+export const FROM_A_CAR_LOD_BANDS: LodBands = { lod1M: 3, lod2M: 9, hysteresisM: 0.8 };
+
+/**
  * Raccoons in one picture before any of them is worth a lighter body. Each
  * lighter body is two more files, some 300 KB: the flat's four, every one of
  * them past the first boundary once the camera stood further back, cost a new

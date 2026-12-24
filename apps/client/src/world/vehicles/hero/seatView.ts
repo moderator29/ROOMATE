@@ -184,6 +184,7 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
   });
 
   let open = false;
+  let shades = false;
   return {
     show: (asked, aspect, night) => {
       if (asked) {
@@ -203,10 +204,13 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
         silver.color.setScalar(1 - night);
         silver.emissiveIntensity = night;
       }
+      /* By day only: under the moon the dials light it, and the sun's shadows are what is seen. */
+      const wanted = asked && night < 0.5;
+      if (wanted !== shades) for (const mesh of shading) mesh.castShadow = wanted;
+      shades = wanted;
       if (asked === open) return;
       open = asked;
       edge.visible = asked;
-      for (const mesh of shading) mesh.castShadow = asked;
       for (const { geometry, kept } of parts) {
         geometry.setDrawRange(0, asked ? kept : Number.POSITIVE_INFINITY);
       }

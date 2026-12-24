@@ -442,7 +442,8 @@ export function buildHeroCar(
     if (!name.startsWith('body.')) continue;
     const part = new Mesh(mesh.geometry, materialOf(name, mesh.material));
     part.name = name;
-    part.castShadow = !name.endsWith('.glass');
+    /* The paint casts the whole shape: the trim's own shadow falls inside it. */
+    part.castShadow = name.endsWith('.paint');
     part.receiveShadow = true;
     shell.add(part);
   }

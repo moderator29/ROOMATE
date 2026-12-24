@@ -15,7 +15,7 @@
  */
 
 import { create } from 'zustand';
-import type { VehicleKindId } from '@roomate/content';
+import { vehicleKind, type VehicleKindId } from '@roomate/content';
 
 /** A vehicle the player owns, as the street drew it. */
 export interface DrivableVehicle {
@@ -98,6 +98,10 @@ export interface DrivingStore {
 }
 
 const PEDALS_UP = { braking: false, going: false, backs: true, heldBy: null };
+
+/** Behind the glass of a car, not on a saddle in the open. */
+export const inCar = ({ riding }: Pick<DrivingStore, 'riding'>): boolean =>
+  riding !== null && vehicleKind(riding.kindId).wheels === 4;
 
 export const useDriving = create<DrivingStore>((set, get) => ({
   nearby: null,

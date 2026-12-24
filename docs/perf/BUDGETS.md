@@ -22,22 +22,22 @@ CI runs the first-load test and the scenes marked `ci` in `tools/perf/scenes.ts`
 
 ## First load
 
-Measured 2026-12-22T23:21:10.869Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
+Measured 2026-12-24T00:49:16.742Z, viewport 844x390, production build (`pnpm build:client`) served by `vite preview`, a fresh browser with an empty cache and service workers blocked. The steps run in one browser, in order, so a file fetched by an earlier step is not counted twice: the total is what a new player downloads before playing.
 
-**PASS**: 6.7 MB as served, against 8.0 MB (7.1 MB uncompressed).
+**PASS**: 7.8 MB as served, against 8.0 MB (8.2 MB uncompressed).
 
-Script for the first screen: 135 KB as served, against 450 KB (pass).
+Script for the first screen: 132 KB as served, against 450 KB (pass).
 
 The first load ends at a defined moment, not when the network goes quiet: the `roomate:first-playable` mark, set once the player's raccoon has loaded and the flat has drawn it, plus 1 s. A file asked for after that arrives late. Late files are measured in the same run and held to their own budget below.
 
-**Arrives late: PASS**: 3.8 MB as served, against 4.0 MB.
+**Arrives late: PASS**: 3.1 MB as served, against 4.0 MB.
 
 | Step | What happens | Counts toward | Files | As served | Uncompressed |
 | --- | --- | --- | ---: | ---: | ---: |
-| Title | A new player opens the game: the title screen. | first load | 29 | 1.0 MB | 1.0 MB |
-| Character studio | They go on to make their raccoon. | first load | 203 | 3.8 MB | 4.1 MB |
-| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 47 | 1.9 MB | 1.9 MB |
-| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 69 | 3.8 MB | 3.9 MB |
+| Title | A new player opens the game: the title screen. | first load | 23 | 1.0 MB | 1.0 MB |
+| Character studio | They go on to make their raccoon. | first load | 72 | 3.8 MB | 4.2 MB |
+| The flat | Made, they arrive in Flat 3B: up to the player in and the flat drawn. | first load | 69 | 3.0 MB | 3.0 MB |
+| Arrives late | What the game asks for once the player can play: late roommates, dressing. | arrives late | 45 | 3.1 MB | 3.1 MB |
 
 Arrives late, largest first:
 
@@ -47,18 +47,18 @@ Arrives late, largest first:
 | `/assets/raccoon/bosslady.glb` | 337 KB |
 | `/assets/gallery/kit-luxe-palm-bamboo-planter/kit-luxe-palm-bamboo-planter.glb` | 206 KB |
 | `/assets/gallery/kit-luxe-palm-potted/kit-luxe-palm-potted.glb` | 134 KB |
-| `/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb` | 131 KB |
-| `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 129 KB |
 | `/assets/gallery/kit-luxe-plant-bird-of-paradise/kit-luxe-plant-bird-of-paradise.glb` | 126 KB |
-| `/thresholds/market-row-wide.webp` | 120 KB |
 | `/thresholds/street-wide.webp` | 119 KB |
-| `/assets/gallery/ph-potted-plant-04/ph-potted-plant-04.glb` | 117 KB |
-| `/assets/gallery/ph-modern-wooden-cabinet/ph-modern-wooden-cabinet.glb` | 110 KB |
+| `/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb` | 118 KB |
+| `/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb` | 118 KB |
 | `/assets/gallery/kit-luxe-rattan-sofa/kit-luxe-rattan-sofa.glb` | 109 KB |
+| `/thresholds/number-14-third-wide.webp` | 103 KB |
+| `/assets/gallery/kit-luxe-rattan-armchair/kit-luxe-rattan-armchair.glb` | 99 KB |
+| `/assets/sky/hdri/urban_courtyard_02_256.hdr` | 92 KB |
 
 | Kind | As served |
 | --- | ---: |
-| model | 2.9 MB |
+| model | 4.0 MB |
 | script | 1.9 MB |
 | image | 1.7 MB |
 | style | 0.1 MB |
@@ -74,14 +74,14 @@ The twelve largest files:
 | `/assets/raccoon/boss.glb` | 547 KB |
 | `/assets/raccoon/billpayer.glb` | 547 KB |
 | `/media/landing/hero-morning-wide-2880.webp` | 231 KB |
-| `/assets/FlatScreen-CWEkhq6V.js` | 215 KB |
-| `/assets/three-DPrYDdkE.js` | 212 KB |
+| `/assets/three-DNoK3zb_.js` | 212 KB |
+| `/assets/play-kit-BR4j3hgt.js` | 179 KB |
 | `/media/landing/facade-wide.webp` | 173 KB |
+| `/assets/gallery/kit-living-headphones-hook/kit-living-headphones-hook.glb` | 152 KB |
 | `/media/landing/flat-wide.webp` | 147 KB |
-| `/assets/gallery/kit-luxe-clothes-rail/kit-luxe-clothes-rail.glb` | 118 KB |
-| `/assets/gallery/kit-luxe-lounge-chair-velvet/kit-luxe-lounge-chair-velvet.glb` | 118 KB |
-| `/assets/backdrops/view-duplex-row-day.webp` | 116 KB |
-| `/assets/textures/pbr/oak-boards/1k/color.webp` | 108 KB |
+| `/assets/play-own-2-yOABRsGe.js` | 133 KB |
+| `/assets/gallery/kit-living-plant-money-tree/kit-living-plant-money-tree.glb` | 131 KB |
+| `/assets/gallery/kit-living-plant-monstera/kit-living-plant-monstera.glb` | 129 KB |
 
 ## Scenes
 

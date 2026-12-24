@@ -51,8 +51,8 @@ export function BodyShades({ dark = SHADE.dark }: { readonly dark?: number }): R
     for (const body of bodiesHere()) {
       if (count >= MOST) break;
       if (body.resting) continue;
-      /* Where he is drawn, a step aside included, not where his walk has him. */
-      place.makeTranslation(body.x + body.aside.x, SHADE.y, body.z + body.aside.z);
+      /* Where he is drawn: his step aside is in it already. */
+      place.makeTranslation(body.x, SHADE.y, body.z);
       drawn.setMatrixAt(count, place);
       count += 1;
     }

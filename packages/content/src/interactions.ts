@@ -481,9 +481,16 @@ export const REST = {
      * Seats too high for the floor have a step for his feet: how far under the
      * top it is, and where its tread lies ahead of the middle and how deep it
      * is. Measured on all twenty: a rail flush with the legs, a chair's height
-     * down, had the shortest legs hanging in front of it.
+     * down, had the shortest legs hanging in front of it. `roomM` is from the
+     * middle to whatever he faces: the longest feet come to 0.44.
      */
-    step: { on: ['bar-stool'] as readonly string[], underM: 0.19, aheadM: 0.3, deepM: 0.09 },
+    step: {
+      on: ['bar-stool'] as readonly string[],
+      underM: 0.19,
+      aheadM: 0.3,
+      deepM: 0.09,
+      roomM: 0.45,
+    },
     /**
      * The rung across a dining chair's front legs, for the five whose shins
      * are too short for the floor: its top over the floor, and as thick

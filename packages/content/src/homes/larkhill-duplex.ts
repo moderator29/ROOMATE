@@ -287,9 +287,9 @@ export const DUPLEX_GROUND: InteriorDef = {
     onTop('fruit-island', 'bowl', 'kitchen', [9.1, 2.7], [0.34, 0.34, 0.15], MOUNT.worktop),
     onTop('mug-island', 'mug', 'kitchen', [9.75, 2.6], [0.11, 0.11, 0.1], MOUNT.worktop),
     onTop('books-island', 'books', 'kitchen', [10.1, 2.75], [0.26, 0.2, 0.05], MOUNT.worktop),
-    piece('stool-1', 'bar-stool', 'kitchen', [8.7, 3.55], [0.4, 0.4, 0.68], 180),
-    piece('stool-2', 'bar-stool', 'kitchen', [9.4, 3.55], [0.4, 0.4, 0.68], 180),
-    piece('stool-3', 'bar-stool', 'kitchen', [10.1, 3.55], [0.4, 0.4, 0.68], 180),
+    piece('stool-1', 'bar-stool', 'kitchen', [8.7, 3.7], [0.4, 0.4, 0.68], 180),
+    piece('stool-2', 'bar-stool', 'kitchen', [9.4, 3.7], [0.4, 0.4, 0.68], 180),
+    piece('stool-3', 'bar-stool', 'kitchen', [10.1, 3.7], [0.4, 0.4, 0.68], 180),
     onTop(
       'pendant-island-1',
       'pendant-lamp',

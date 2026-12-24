@@ -4745,3 +4745,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **White paint no longer glows.** The fleet wore the scene's sky as a map of its own, and three.js draws such a map at full strength whatever the scene has turned its sky down to: a noon sky on every van at nine in the evening. After dark the paint now takes the sky from the scene, as the walls do.
 - **He gets in and out on the side that is free.** With a vehicle within 2 m of his own flank, or no standing there, it is the far door (`exitSide`), and he can get back in from either.
 - **The street's lens is never in a standing vehicle nor behind one.** The plan goes round it as it does a post, and what is left is made up by coming closer. Vehicles are as tall there as they are drawn; until now they stopped at their windows. Moving traffic is left out, so that the lens keeps still.
+
+## 24 December 2026: the nearest four first, and one soft spot
+
+- **Decision:** where people come after the door, the nearest four are fetched and posed before the rest (`AFTER_DOOR.nearestFirst`), those in his picture first. Everybody is cast before a file is asked for, so nobody changes raccoon when the others join. **Why:** a park that stays empty after its door has opened reads as dead. At The Green four models are 22 of the 32 people in view.
+- **Decision:** the whole pictures of a first set go to the graphics card only once the door is open. **Why:** on a quick line they came in behind it and kept him waiting for what the small copies were there to spare him.
+- **Decision:** the soft spot under a foot is one part, `render/FootSpots.tsx`, for halls and homes, with each look's numbers in `FOOT_SPOTS`. A scene draws one set, whoever asks. **Why:** two copies held the same fault, and two at once would be twice as dark. A body's place in `bodiesHere` already holds his step aside: nobody adds it again.
+- **Decided against:** building the cafe's room at The Green after its door. It is a twentieth of the work, and four more draw calls for as long as he is there.

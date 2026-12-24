@@ -101,6 +101,12 @@ export class HeldBasis {
 export interface InputSource {
   /** Reads the current intent. Called once a frame, never triggers a render. */
   readonly read: () => MoveInput;
+  /**
+   * The same push as the last `read`, still in screen terms: x to the right,
+   * z down. What a car steers by, whichever way the lens looks. A source
+   * that has no screen (a harness, a walk) leaves it out.
+   */
+  readonly pushed?: () => { readonly x: number; readonly z: number };
   /** The joystick calls this; tilt beyond MOVEMENT.runTilt is a run. */
   readonly setStick: (x: number, z: number, run: boolean) => void;
 }
@@ -128,6 +134,7 @@ export function useInput(): InputSource {
   /* Screen space, as the thumb pushed it; turned into the world on read. */
   const stick = useRef<StickVector>(STICK_REST);
   const basis = useRef(new HeldBasis());
+  const last = useRef<StickVector>(STICK_REST);
 
   useEffect(() => {
     const down = (e: KeyboardEvent): void => {
@@ -183,8 +190,11 @@ export function useInput(): InputSource {
     if (suspended) pad.reset();
     const { vector, device } = pickDevice(suspended, stick.current, padMove, keys.vector);
     driveNow.device = device;
+    last.current = vector;
     return basis.current.worldOf(vector.x, vector.z, vector.run);
   }, [keys, pad]);
 
-  return { read, setStick };
+  const pushed = useCallback(() => last.current, []);
+
+  return { read, pushed, setStick };
 }

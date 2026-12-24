@@ -7,6 +7,7 @@ export * from './traffic.js';
 export * from './yield.js';
 export * from './owning.js';
 export * from './driving.js';
+export * from './driveControls.js';
 export * from './signals.js';
 export * from './network/index.js';
 export * from './buses.js';

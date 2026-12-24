@@ -36,6 +36,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import {
+  DRIVER_WHEEL,
   HERO_CAR,
   HERO_CAR_URL,
   HERO_DOORS,
@@ -43,7 +44,6 @@ import {
   type HeroLivery,
 } from '@roomate/content';
 import {
-  DIALS_MOUNT,
   SCREEN_MOUNT,
   STEERING_MOUNT,
   buildCabin,
@@ -54,6 +54,7 @@ import {
   type CabinSlot,
 } from './cabin.ts';
 import { cabinTextures } from './cabinTextures.ts';
+import { buildCluster, type Cluster, type Gear } from './cluster.ts';
 
 /** The file's parts, by mesh name (`body.paint`, `door.fl.glass`, `wheel.tyre`). */
 export interface HeroCarSource {
@@ -151,6 +152,9 @@ export interface HeroCarState {
   readonly braking: boolean;
   /** The dials and the screen: 0 dark (engine off), 1 lit, more while they sweep at the key. */
   readonly dash: number;
+  /** For the dials: metres a second, and what the lever is in. */
+  readonly speedMps: number;
+  readonly gear: Gear;
 }
 
 export const PARKED: HeroCarState = {
@@ -163,6 +167,8 @@ export const PARKED: HeroCarState = {
   headlamps: 0,
   braking: false,
   dash: 0,
+  speedMps: 0,
+  gear: 'P',
 };
 
 export interface HeroCarRig {
@@ -187,6 +193,7 @@ export interface HeroCarRig {
   };
   /** The dials and the screen, lit with the engine. */
   readonly dash: readonly { readonly material: MeshStandardMaterial; readonly glow: number }[];
+  readonly cluster: Cluster;
   readonly radius: number;
   readonly dispose: () => void;
 }
@@ -283,6 +290,8 @@ function cabinMeshes(parts: CabinParts, into: Group, materials: Map<CabinSlot, M
     mesh.name = `cabin.${slot}`;
     mesh.castShadow = slot !== 'mirror';
     mesh.receiveShadow = true;
+    /* Indoors: the street's lying snow is not on his dash (`winter/snowCover.ts`). */
+    mesh.userData['roomateNoSnow'] = slot !== 'jamb';
     into.add(mesh);
   }
 }
@@ -306,6 +315,7 @@ function face(texture: Texture, w: number, h: number, glow: number): Mesh {
   });
   const mesh = new Mesh(new PlaneGeometry(w, h), material);
   mesh.rotation.y = Math.PI;
+  mesh.userData['roomateNoSnow'] = true;
   return mesh;
 }
 
@@ -437,20 +447,19 @@ export function buildHeroCar(
   cabin.name = 'cabin';
   cabinMeshes(buildCabin(), cabin, materials);
   const t = cabinTextures();
-  const dials = face(t.dials, DIALS_MOUNT.size[0], DIALS_MOUNT.size[1], 0.9);
-  dials.position.set(...DIALS_MOUNT.at);
-  dials.rotation.x = DIALS_MOUNT.tilt;
-  cabin.add(dials);
+  const cluster = buildCluster();
+  cabin.add(cluster.face);
   const screen = face(t.screen, SCREEN_MOUNT.size[0], SCREEN_MOUNT.size[1], 0.75);
   screen.position.set(...SCREEN_MOUNT.at);
   screen.rotation.x = SCREEN_MOUNT.tilt;
   cabin.add(screen);
-  const dash = [dials, screen].flatMap((mesh, i) =>
-    mesh.material instanceof MeshStandardMaterial
-      ? [{ material: mesh.material, glow: i === 0 ? HERO_CAR.dash.litGlow : 0.75 }]
-      : [],
-  );
-  owned.push(dials.material as Material, screen.material as Material);
+  const dash = [
+    { material: cluster.face.material, glow: HERO_CAR.dash.litGlow },
+    ...(screen.material instanceof MeshStandardMaterial
+      ? [{ material: screen.material, glow: 0.75 }]
+      : []),
+  ];
+  owned.push(cluster, screen.material as Material);
   sprung.add(cabin);
 
   /* The steering wheel: a tilt on the column, a turn about its own axis. */
@@ -501,6 +510,7 @@ export function buildHeroCar(
     paint,
     lamps: { head, tail },
     dash,
+    cluster,
     radius: w.radius * scale * HERO_CAR.fit,
     dispose: () => {
       for (const thing of owned) thing.dispose();
@@ -522,14 +532,20 @@ function doorEase(t: number): number {
   return 1 - (1 - u) * (1 - u) * (1 - u);
 }
 
+/** How far round the steering wheel is, about its own axis, for the road wheels at `steer`. */
+export function wheelAngle(steer: number): number {
+  return -Math.max(-1, Math.min(1, steer / HERO_CAR.maxSteer)) * DRIVER_WHEEL.lock;
+}
+
 /** Put the car in the state asked for. Cheap: transforms and two numbers. */
-export function poseHeroCar(rig: HeroCarRig, state: HeroCarState): void {
+export function poseHeroCar(rig: HeroCarRig, state: HeroCarState, seconds = 1): void {
+  rig.cluster.show(state.speedMps, state.gear, state.dash, seconds);
   for (const door of HERO_DOORS) {
     const sign = door.endsWith('l') ? -1 : 1;
     const open = doorEase(state.doors[door]);
     rig.doors[door].rotation.y = (sign * open * (HERO_CAR.door.openDeg[door] * Math.PI)) / 180;
   }
-  rig.steering.rotation.z = -state.steer * HERO_CAR.steeringRatio * 0.12;
+  rig.steering.rotation.z = wheelAngle(state.steer);
   const spin = state.rolledM / rig.radius;
   for (const wheel of rig.wheels) {
     wheel.steer.rotation.y = wheel.front ? state.steer : 0;

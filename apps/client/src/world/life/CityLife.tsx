@@ -40,6 +40,8 @@ import type { RideLink } from './rideLink.ts';
 import { Breath } from '../winter/Breath.tsx';
 import { Lamps } from './Lamps.tsx';
 import { createPassers } from './passers.ts';
+import { createRoundCar } from './roundCar.ts';
+import { askingCar } from '../transit/asking.ts';
 import { andTownsfolk, givenRoom } from './givenRoom.ts';
 import { useWorldLoad } from '../../perf/worldLoad.ts';
 import { districtRoads } from '../road/districtRoads.ts';
@@ -209,6 +211,7 @@ export function CityLife({
   const room = useMemo(() => createArrivalRoom(), []);
   const elbows = useMemo(() => createElbowRoom(ground), [ground]);
   const roundLens = useMemo(() => createRoundLens(), []);
+  const roundCar = useMemo(() => createRoundCar(), []);
   const nudges = useMemo(() => createNudges(), []);
   const clock = useRef<SimClock>(start);
   const people = useRef<readonly CrowdPerson[]>([]);
@@ -306,6 +309,8 @@ export function CityLife({
     room.step(all, viewerRef.current, LOOK, dt, useWorldLoad.getState().stage === 'ready');
     /* Nor two of them in one place. */
     elbows.step(all, viewerRef.current, givenRoom(cast.current), frozen ? 0 : dt);
+    /* Whoever is in the road he is driving down gets out of it. */
+    roundCar.step(all, askingCar(), frozen ? 0 : dt);
     /* And nobody walks through the camera. */
     roundLens.step(all, camera.position, LOOK, dt);
     reportCharacters(presence, all);

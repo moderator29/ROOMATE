@@ -3,13 +3,31 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { MARKET_ROW, MARKINGS, VEHICLE_KINDS } from '@roomate/content';
+import { MARKET_ROW, MARKINGS, VEHICLE_KINDS, vehicleKind } from '@roomate/content';
+import { footprintBounds, vehicleGap, type Bounds } from '@roomate/sim';
 import { generateDistrict } from '@roomate/world';
-import { MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import { HOME_LANDMARK, MARKET_ROW_LAYOUT } from '../marketRowLayout.ts';
+import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { districtRoadNetwork } from '../road/districtNetwork.ts';
 import { layoutRoads } from '../road/layout.ts';
 import { pedCrossings } from '../road/pedCrossings.ts';
-import { parkedVehiclesOf } from './parked.ts';
+import { ownedKerbVehicles, parkedClearOf, parkedVehiclesOf } from './parked.ts';
+
+/** This many of the player's own at home. */
+const owned = (count: number): readonly DrawnVehicle[] =>
+  ownedKerbVehicles(
+    MARKET_ROW_LAYOUT,
+    HOME_LANDMARK,
+    Array.from({ length: count }, (_, i) => ({
+      id: `v${String(i)}`,
+      kindId: 'hatchback' as const,
+      colour: '#3f6f8c',
+      boughtOnDay: 1,
+      paidMinor: 1,
+      keptAt: 'home-kerb' as const,
+      requestId: `r${String(i)}`,
+    })),
+  ).map((pair) => pair.drawn);
 
 describe('parked vehicles', () => {
   const layout = generateDistrict(MARKET_ROW);
@@ -43,7 +61,7 @@ describe('the zebras', () => {
 
   it('are clear of every parked car, its whole length and width', () => {
     expect(zebras.length).toBeGreaterThan(40);
-    const onOne = parkedVehiclesOf(MARKET_ROW_LAYOUT).flatMap((car) => {
+    const onOne = [...parkedVehiclesOf(MARKET_ROW_LAYOUT), ...owned(3)].flatMap((car) => {
       const kind = VEHICLE_KINDS.find((entry) => entry.id === car.kindId);
       const long = (kind?.length ?? 5) / 2;
       const wide = (kind?.width ?? 2.2) / 2;
@@ -65,4 +83,32 @@ describe('the zebras', () => {
     });
     expect(onOne).toEqual([]);
   });
+});
+
+describe('pulling out from home', () => {
+  const street = parkedVehiclesOf(MARKET_ROW_LAYOUT);
+  const boxOf = (car: DrawnVehicle): Bounds => {
+    const kind = vehicleKind(car.kindId);
+    return footprintBounds(car.x, car.z, car.facing, kind.length, kind.width);
+  };
+
+  it.each([1, 2, 3])(
+    'has a clear length of road ahead of every car, with %i at the kerb',
+    (count) => {
+      const row = owned(count);
+      expect(row).toHaveLength(count);
+      for (const driven of row) {
+        const others = row.filter((car) => car !== driven);
+        /* As the street is drawn while he is in it: his own bay is still his. */
+        const standing = [...parkedClearOf(street, others, row), ...others];
+        const { length, width } = vehicleKind(driven.kindId);
+        const boxes = standing.map(boxOf);
+        const gap = vehicleGap({ ...driven, length, width, speedMps: 1 }, boxes);
+        expect(gap).toBeGreaterThan(length);
+        for (const car of standing) {
+          expect(Math.hypot(car.x - driven.x, car.z - driven.z)).toBeGreaterThan(length);
+        }
+      }
+    },
+  );
 });

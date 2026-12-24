@@ -269,6 +269,8 @@ function airportMinute(): number {
   return (clock.day - 1) * 1440 + clock.minuteOfDay;
 }
 
+const NO_PUSH = { x: 0, z: 0 } as const;
+
 export function FlatGame({
   characterId,
   seed,
@@ -447,6 +449,7 @@ export function FlatGame({
         perfStats.inputDevice = driveNow.device;
         return drive.input;
       },
+      pushed: () => (driveNow.driver === 'held' ? NO_PUSH : (input.pushed?.() ?? NO_PUSH)),
       setStick: input.setStick,
     }),
     [input, game, inFlat, inMend, inOvernight],

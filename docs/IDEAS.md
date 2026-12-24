@@ -2880,3 +2880,11 @@ And from the street that day: **other sheets as wide as a district** (the statio
 - **A plan you can step into.** Tap a room on the home's floor plan and stand in it, looking through his eyes. Medium.
 - **Day, dusk, night.** Three small lights on the home's card: the same room at each hour before he moves in. Small to medium.
 - **A mirror that shows him.** In the eye view nobody sees his own raccoon; the bathroom mirror and dark windows would. Medium; needs a cheap reflection on phones.
+
+## 23 December 2026: from the driver's seat
+
+- **Indicators that blink.** Lean on the wheel at a junction and the arrow by the dial ticks, on the dash and on the car. Small.
+- **The dash map shows the real street.** The screen has a painted map; the guide's own small map could be drawn there when a trip is on. Small to medium.
+- **A roommate beside him.** In the passenger seat, seen by looking right, with a remark about his driving. Medium.
+- **Something on the mirror.** A hanging trinket he picks in the shop, swinging a little in a bend. Small, and something to earn.
+- **Wipers.** They sweep when it rains or snows. Small.

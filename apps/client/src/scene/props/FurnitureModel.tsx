@@ -36,6 +36,7 @@ import { stillCaster } from '../../render/stillCasters.ts';
 import { WHITE, joinHouse } from './houseFamily.ts';
 import { lightShade } from './litShades.ts';
 import { takeSeat } from '../seatDent.ts';
+import { rungOf } from './chairRung.ts';
 import { moveSeat } from './moveSeat.ts';
 import { pieceIsHere } from './piecesHere.ts';
 
@@ -108,7 +109,7 @@ export function FurnitureModelView({
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
     const line = seatLine(object, model);
-    if (line !== null) moveSeat(copy, box, line);
+    if (line !== null) moveSeat(copy, box, line, rungOf(object, model, line.to));
     const size = box.getSize(new Vector3());
     const centre = box.getCenter(new Vector3());
     const tall = model.stands ?? object.height;
@@ -144,6 +145,7 @@ export function FurnitureModelView({
     model.fit,
     model.stands,
     model.unit,
+    model.frontLegs,
     model.tint,
     object.width,
     object.height,

@@ -86,15 +86,26 @@ export function seatForward(
   return Math.max(0, leaning, front + past - hip.thigh, front - overEdgeM(frame, hip));
 }
 
-/** How far behind the front edge his hip joint may be for a thigh sloping to the floor to clear it. */
-function overEdgeM(
-  { origin, hipOver, feetM = 0 }: RestFrame,
+/** How high what his feet go on is: the floor, a stool's rail, or a chair's rung if his legs are too short for the floor. */
+export function feetOnM(
+  frame: RestFrame,
   { thigh, shin }: Pick<DrawnHip, 'thigh' | 'shin'>,
 ): number {
+  const { origin, hipOver, feetM = 0, rungM } = frame;
+  if (rungM === undefined || shin === undefined) return feetM;
+  const joint = (hipOver ?? REST.sitHipOverSeatM) - REST.seat.feet.jointUnderM;
+  const needM = origin.y + REST.sitSink + joint - feetM - shin;
+  return needM > thigh * REST.seat.rung.slopeMost ? rungM : feetM;
+}
+
+/** How far behind the front edge his hip joint may be for a thigh sloping to the floor to clear it. */
+function overEdgeM(frame: RestFrame, hip: Pick<DrawnHip, 'thigh' | 'shin'>): number {
+  const { origin, hipOver } = frame;
+  const { thigh, shin } = hip;
   if (shin === undefined) return thigh;
   const { overEdgeM: over, jointUnderM } = REST.seat.feet;
   const joint = (hipOver ?? REST.sitHipOverSeatM) - jointUnderM;
-  const needM = origin.y + REST.sitSink + joint - feetM - shin;
+  const needM = origin.y + REST.sitSink + joint - feetOnM(frame, hip) - shin;
   const room = joint - (hipOver === undefined ? over.firm : over.soft);
   return room / Math.tan(thighDropFor(needM, thigh, Infinity));
 }

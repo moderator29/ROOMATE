@@ -11,7 +11,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Line3, Vector3 } from 'three';
 import { CHARACTERS, INTERIORS, REST, type InteriorObjectDef } from '@roomate/content';
-import { restAnchorsFor, restFrameFor } from '@roomate/sim';
+import { restAnchorsFor, restFrameFor, type RestFrame } from '@roomate/sim';
 import { seatGeometry } from '../props/seatGeometry.testkit.ts';
 import { loadBody, type LoadedBody, type PosedBody } from './posedBody.testkit.ts';
 
@@ -68,6 +68,10 @@ const FEET_ELSEWHERE: Readonly<Record<string, string>> = {
 const WAITING = ['number-14/f3/flat-3b/sofa'];
 const waiting = (name: string): boolean => WAITING.some((one) => name.endsWith(one));
 
+/** What his feet go on: a stool's rail, a chair's rung for the short, or the floor. */
+const feetUnder = (frame: RestFrame, id: string): number =>
+  frame.feetM ?? (SHORT_SHINS.includes(id) ? frame.rungM : undefined) ?? 0;
+
 /** The lowest of one foot over whatever it should be on. */
 function airUnder(body: PosedBody, side: string, floorM: number): number {
   const ankle = place(body, `${side}Foot`);
@@ -118,7 +122,7 @@ describe('every seat, every body', () => {
         const body = loaded.sit(frame);
         const most = SHORT_SHINS.includes(id) ? ON_TOES_M : FLAT_M;
         for (const side of ['Left', 'Right']) {
-          const air = airUnder(body, side, frame.feetM ?? 0);
+          const air = airUnder(body, side, feetUnder(frame, id));
           if (air > most) wrong.push(`${name} ${id}: ${side} ${air.toFixed(3)}`);
         }
       }

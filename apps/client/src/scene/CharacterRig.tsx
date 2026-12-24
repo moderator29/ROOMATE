@@ -173,6 +173,7 @@ import {
 import {
   fitRestFrame,
   reclineFor,
+  feetOnM,
   seatForward,
   seatLip,
   tableEdge,
@@ -2428,11 +2429,12 @@ export function CharacterRig({
         const thigh = bones.thighs[0];
         const shin = bones.knees[0];
         const foot = bones.ankles[0];
-        const forward = seatForward(asIs, {
+        const his = {
           back: seatOfBack(characterId) * scale[1],
           thigh: thigh && shin ? boneLength(thigh, shin) : 0.2,
           shin: (shin && foot ? boneLength(shin, foot) : 0.2) + sit.current.ankleM * scale[1],
-        });
+        };
+        const forward = seatForward(asIs, his);
         const plan = seatPlan(asIs, forward, stood);
         seatMoment(plan, { x: stood.x, z: stood.z, facing: here.facing }, k, sitting);
         const there = k >= 1 && target === 1;
@@ -2440,6 +2442,8 @@ export function CharacterRig({
         lie.current.time = there ? null : k * SIT_IN_CLIP_SECONDS;
         lie.current.tuck = MathUtils.smoothstep(k, 0.06, SIT_BEATS.round);
         sit.current.weight = sitting.bent;
+        /* On a chair's rung his feet go up as his legs bend, not all at once. */
+        sit.current.floorY += (feetOnM(asIs, his) - (asIs.feetM ?? 0)) * sitting.bent;
         sit.current.lap = sitting.lap;
         sit.current.recline =
           reclineFor(asIs, forward, seatSpine(characterId), scale[1]) * sitting.lean;

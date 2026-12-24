@@ -470,6 +470,14 @@ export const REST = {
     },
     /** Seats too high for the floor, whose feet go on a rail `cut.cushionM` under the top. */
     footrestOn: ['bar-stool'] as readonly string[],
+    /**
+     * The rung across a dining chair's front legs, for the five whose shins
+     * are too short for the floor: its top over the floor, how thick it
+     * is and how far ahead of the legs' middles it is fixed, metres. Taken by whoever would have to slope his thighs past
+     * `slopeMost` (a sine) to stand on the floor; everybody else's feet are
+     * down in front of it.
+     */
+    rung: { kind: 'chair', topM: 0.11, radiusM: 0.011, aheadM: 0.017, slopeMost: 0.6 },
     /** How much of its sway his tail keeps while it is folded up beside him. */
     tailStirs: 0.08,
     /**

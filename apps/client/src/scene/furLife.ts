@@ -71,6 +71,28 @@ uniform float roomateFurEarX;
 uniform vec3 roomateBellyAt;
 uniform vec3 roomateBellyReach;
 uniform vec3 roomateBellyBy;
+varying vec3 vFurWas;
+varying vec3 vFurIs;
+varying float vFurFolds;
+`;
+
+const FRAGMENT_HEAD = /* glsl */ `
+varying vec3 vFurWas;
+varying vec3 vFurIs;
+varying float vFurFolds;
+`;
+
+/** Leaves out the skin a folded tail has pulled into a web: the same triangle, now against as he was built. */
+const FRAGMENT_TEAR = /* glsl */ `
+  if (vFurFolds > 0.0001) {
+    vec3 furIsX = dFdx(vFurIs);
+    vec3 furIsY = dFdy(vFurIs);
+    vec3 furWasX = dFdx(vFurWas);
+    vec3 furWasY = dFdy(vFurWas);
+    const float furTears = ${(FUR_LIFE.tuckTears * FUR_LIFE.tuckTears).toFixed(2)};
+    if (dot(furIsX, furIsX) > furTears * dot(furWasX, furWasX) ||
+        dot(furIsY, furIsY) > furTears * dot(furWasY, furWasY)) discard;
+  }
 `;
 
 const VERTEX_BODY = /* glsl */ `
@@ -80,6 +102,8 @@ const VERTEX_BODY = /* glsl */ `
   float belly = max(0.0, 1.0 - dot(fromBelly, fromBelly));
   transformed += roomateBellyBy * belly * belly;
   float tailW = ${ATTRIBUTE}.x;
+  vFurWas = transformed;
+  vFurFolds = tailW * roomateFurTuck;
   if (tailW > 0.001) {
     vec3 fromRoot = transformed - roomateFurPivot;
     float a = (roomateFurTail + roomateFurTip * tailW) * tailW;
@@ -89,11 +113,14 @@ const VERTEX_BODY = /* glsl */ `
     /* A lift curls the tail up as it swings. */
     fromRoot.y += roomateFurLift * tailW * length(fromRoot.xz);
     /* Sat down, it stands up beside his hip, clear of the backrest. */
-    float tuckShare = min(1.0, tailW * ${FUR_LIFE.tuckRoot.toFixed(3)});
-    vec3 tucked = vec3(fromRoot.x * ${FUR_LIFE.tuckIn.toFixed(3)}, max(0.0, -fromRoot.z) * ${FUR_LIFE.tuckUp.toFixed(3)}, fromRoot.y * ${FUR_LIFE.tuckFlat.toFixed(3)}) + roomateFurTuckTo;
-    fromRoot = mix(fromRoot, tucked, roomateFurTuck * tuckShare);
+    vec3 tucked = vec3(fromRoot.x * ${FUR_LIFE.tuckIn.toFixed(3)}, max(0.0, -fromRoot.z) * ${FUR_LIFE.tuckUp.toFixed(3)}, fromRoot.y * ${FUR_LIFE.tuckFlat.toFixed(3)});
+    tucked = tailW < 0.5
+      ? fromRoot * clamp((0.5 - tailW) / ${FUR_LIFE.tuckPinch.toFixed(3)}, 0.0, 1.0)
+      : tucked * min(1.0, (tailW - 0.5) / ${FUR_LIFE.tuckPinch.toFixed(3)}) + roomateFurTuckTo;
+    fromRoot = mix(fromRoot, tucked, roomateFurTuck);
     transformed = roomateFurPivot + fromRoot;
   }
+  vFurIs = transformed;
   float earW = ${ATTRIBUTE}.y;
   if (abs(earW) > 0.001) {
     float side = sign(earW);
@@ -251,6 +278,17 @@ export function shadeInside(shader: { fragmentShader: string }): void {
   );
 }
 
+/** Puts `FRAGMENT_TEAR` into a skin's shader, once. */
+function cutTornFur(shader: { fragmentShader: string }): void {
+  if (shader.fragmentShader.includes(FRAGMENT_HEAD)) return;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>\n${FRAGMENT_HEAD}`)
+    .replace(
+      '#include <clipping_planes_fragment>',
+      `${FRAGMENT_TEAR}\n#include <clipping_planes_fragment>`,
+    );
+}
+
 /**
  * Installs the tail and ears on every skinned mesh under `root`, chaining
  * whatever the material already does (the face, the near fade). Returns
@@ -306,6 +344,7 @@ function chainFur(material: Material, made: FurUniforms): void {
   joinFamily(material, 'fur', (shader) => {
     injectFur(shader, made);
     shadeInside(shader);
+    cutTornFur(shader);
   });
   material.needsUpdate = true;
 }
@@ -349,16 +388,22 @@ export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
   const marks = geometry.getAttribute(ATTRIBUTE);
   const out = new BufferAttribute(new Float32Array(position.count * 3), 3);
   for (let i = 0; i < position.count; i += 1) {
-    const share = Math.min(1, marks.getX(i) * FUR_LIFE.tuckRoot);
+    const mark = marks.getX(i);
+    const x = position.getX(i) - pivot.x;
     const y = position.getY(i) - pivot.y;
     const z = position.getZ(i) - pivot.z;
+    const { tuckPinch, tuckIn, tuckUp, tuckFlat } = FUR_LIFE;
+    if (mark < 0.5) {
+      const kept = Math.min(1, (0.5 - mark) / tuckPinch);
+      out.setXYZ(i, pivot.x + x * kept, pivot.y + y * kept, pivot.z + z * kept);
+      continue;
+    }
+    const full = Math.min(1, (mark - 0.5) / tuckPinch);
     out.setXYZ(
       i,
-      pivot.x +
-        (position.getX(i) - pivot.x) * (1 + (FUR_LIFE.tuckIn - 1) * share) +
-        tuckTo.x * share,
-      pivot.y + y + (Math.max(0, -z) * FUR_LIFE.tuckUp + tuckTo.y - y) * share,
-      pivot.z + z + (y * FUR_LIFE.tuckFlat + tuckTo.z - z) * share,
+      pivot.x + tuckTo.x + x * tuckIn * full,
+      pivot.y + tuckTo.y + Math.max(0, -z) * tuckUp * full,
+      pivot.z + tuckTo.z + y * tuckFlat * full,
     );
   }
   return out;

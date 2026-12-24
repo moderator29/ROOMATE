@@ -16,6 +16,7 @@ import {
   type Object3D,
 } from 'three';
 import { onSeatLine } from '@roomate/content';
+import { withRung, type Rung } from './chairRung.ts';
 
 interface Line {
   readonly from: number;
@@ -26,20 +27,25 @@ interface Line {
 const moved = new WeakMap<BufferGeometry, Map<string, BufferGeometry>>();
 
 /** Gives every mesh under `root` its seat at `line.to`. `box` is the whole of it, in the world. */
-export function moveSeat(root: Object3D, box: Box3, line: Line): void {
+export function moveSeat(root: Object3D, box: Box3, line: Line, rung: Rung | null): void {
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     const mesh = child as Mesh<BufferGeometry>;
     const sizes = moved.get(mesh.geometry) ?? new Map<string, BufferGeometry>();
     moved.set(mesh.geometry, sizes);
-    const key = `${mesh.name}/${line.from.toFixed(3)}/${line.to.toFixed(3)}`;
-    const geometry = sizes.get(key) ?? movedCopy(mesh, box, line);
+    const key = `${mesh.name}/${line.from.toFixed(3)}/${line.to.toFixed(3)}/${rung?.key ?? ''}`;
+    const geometry = sizes.get(key) ?? movedCopy(mesh, box, line, rung);
     sizes.set(key, geometry);
     mesh.geometry = geometry;
   });
 }
 
-function movedCopy(mesh: Mesh<BufferGeometry>, box: Box3, line: Line): BufferGeometry {
+function movedCopy(
+  mesh: Mesh<BufferGeometry>,
+  box: Box3,
+  line: Line,
+  rung: Rung | null,
+): BufferGeometry {
   const source = mesh.geometry.getAttribute('position');
   const position = new Float32Array(source.count * 3);
   const back = mesh.matrixWorld.clone().invert();
@@ -52,7 +58,8 @@ function movedCopy(mesh: Mesh<BufferGeometry>, box: Box3, line: Line): BufferGeo
   }
   const copy = mesh.geometry.clone();
   copy.setAttribute('position', new BufferAttribute(position, 3));
-  copy.computeBoundingBox();
-  copy.computeBoundingSphere();
-  return copy;
+  const whole = rung === null ? copy : withRung(copy, rung, box, back);
+  whole.computeBoundingBox();
+  whole.computeBoundingSphere();
+  return whole;
 }

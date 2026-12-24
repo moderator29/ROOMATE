@@ -43,6 +43,11 @@ export interface FurnitureModel {
   readonly tint?: string;
   /** How far up the model its seat is, a share of its height: a low seat keeps its tall back (`seatLine`). */
   readonly seatShare?: number;
+  /** Its front legs, as shares of its width and depth: where they stand, and where they meet the seat. A rung goes between them. */
+  readonly frontLegs?: {
+    readonly foot: readonly [number, number];
+    readonly seat: readonly [number, number];
+  };
   /** A lamp's light: its own colour map lit in this colour, so the bright strip glows and blooms. */
   readonly glow?: string;
   /** A finish in place of the model's own, 0 a mirror and 1 chalk: polished stone threw a lamp back in his eyes. */
@@ -79,7 +84,12 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   sofa: model('rm-sofa-boucle-cream'),
   table: model('rm-dining-table-oak'),
   /* Meshy made the leather grey; ref 16's chairs are warm tan. */
-  chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f', seatShare: 0.544 },
+  chair: {
+    ...model('rm-dining-chair-leather'),
+    tint: '#c98d5f',
+    seatShare: 0.544,
+    frontLegs: { foot: [0.019, 0.941], seat: [0.1, 0.9] },
+  },
   armchair: model('rm-armchair-boucle'),
   /* The black round table read as a hole in the rug from above; this one has a top that takes light. */
   'coffee-table': { ...model('ph-coffee-table-round-01'), roughness: 0.5 },

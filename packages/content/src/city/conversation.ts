@@ -139,9 +139,19 @@ export const FUR_LIFE = {
   tuckUp: 0.3,
   tuckIn: 0.35,
   tuckFlat: 0.2,
-  /** How sharply it folds at the root, so no fur is left half way, hanging through the seat. */
-  tuckRoot: 1.6,
+  /**
+   * Where it folds, the skin between him and it is pinched shut on each side
+   * and none is left half way, hanging through the seat: what is less tail
+   * than body closes on the root inside his back, the rest tapers to the
+   * tail's own end, each over this much of the way from half and half.
+   */
+  tuckPinch: 0.35,
   tuckTo: [0.165, -0.04, -0.03] as const,
+  /**
+   * The threads left between those two ends are stretched past this many
+   * times their size, and are not drawn.
+   */
+  tuckTears: 2,
   /**
    * The tail on the move, on a spring: radians it is left behind per radian a
    * second of turn, its swing and its bob with each step, and how far a push

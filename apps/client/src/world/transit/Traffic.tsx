@@ -37,6 +37,7 @@ import { outlineOf, type OutlinePoint } from './asking.ts';
 import { atWheel } from '../../scene/camera/driveLens.ts';
 import { characterSpots, type CharacterSpot } from '../presence/characterSpots.ts';
 import {
+  reportRolling,
   reportStill,
   reportVehicles,
   useVehicleSource,
@@ -139,6 +140,8 @@ const INDICATE_STEER = 0.06;
 
 /** Slower than this a car counts as stopped, and its brake lamps stay lit. */
 const STOPPED_MPS = 0.2;
+/** Slower than this the lens goes round it: it is stopping beside him, or just setting off. */
+const CRAWLS_MPS = 2.5;
 
 /*
  * A driver who sounds the horn also flashes the headlamps: the gesture a
@@ -389,7 +392,15 @@ export function Traffic({
     reportVehicles(footprintSource, solid);
     reportStill(
       footprintSource,
-      fleet.filter(({ sound }) => (sound?.speedMps ?? 0) < STOPPED_MPS).map(vehicleBox),
+      fleet.filter(({ sound }) => (sound?.speedMps ?? 0) < CRAWLS_MPS).map(vehicleBox),
+    );
+    reportRolling(
+      footprintSource,
+      fleet.flatMap(({ x, z, facing, kindId, sound }) => {
+        const speedMps = sound?.speedMps ?? 0;
+        const { length, width } = vehicleKind(kindId);
+        return speedMps < STOPPED_MPS ? [] : [{ x, z, facing, length, width, speedMps }];
+      }),
     );
     /* How many of the road's own are out, counted before the player's car
        joins the list: the read-out is about the traffic, not about them. */

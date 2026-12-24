@@ -27,8 +27,10 @@ import {
   VEHICLE_LOOK,
   type BikeStyleId,
   type CrowdModelId,
+  vehicleKind,
 } from '@roomate/content';
 import {
+  type CorridorVehicle,
   createTraffic,
   seedTraffic,
   stepTraffic,
@@ -51,7 +53,11 @@ import {
   useCharacterSource,
   type CharacterSpot,
 } from '../presence/characterSpots.ts';
-import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
+import {
+  reportRolling,
+  useVehicleSource,
+  vehicleFootprints,
+} from '../presence/vehicleFootprints.ts';
 import { BIKE_POINTS, buildBikeKit, steerPivot, steerTurn, type BikeShape } from './bicycles.ts';
 import { BIKE_FLEET } from './bikeFleet.ts';
 
@@ -224,6 +230,7 @@ export function Cyclists({
   }, [hours]);
   const bikes = useRef(new Map<number, Bike>());
   const source = useCharacterSource('cyclists');
+  const rolls = useVehicleSource('cyclists');
   const others = useRef<CharacterSpot[]>([]);
   const spots = useRef<CharacterSpot[]>([]);
   const characterId = useProfile((s) => s.characterId);
@@ -264,6 +271,7 @@ export function Cyclists({
 
     const mine = spots.current;
     mine.length = 0;
+    const going: CorridorVehicle[] = [];
     let riders = 0;
     const fits = link.fits;
     parts.begin();
@@ -276,6 +284,9 @@ export function Cyclists({
       if (lane === undefined) continue;
       const pose = vehiclePose(lane, vehicle);
       mine.push({ x: pose.x, z: pose.z, facing: pose.facing });
+      const { length, width } = vehicleKind('bicycle');
+      const { speedMps } = vehicle;
+      if (speedMps >= CYCLING.footDownMps) going.push({ ...pose, length, width, speedMps });
       let bike = bikes.current.get(vehicle.id);
       if (bike === undefined || bike.model === avoid) {
         bike = bikeFor(vehicle.id, avoid);
@@ -372,6 +383,7 @@ export function Cyclists({
     }
     link.count = riders;
     reportCharacters(source, mine);
+    reportRolling(rolls, going);
 
     parts.end();
 

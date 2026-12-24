@@ -6,8 +6,8 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { FLAT_LAMPS_DRAWN, type HomeLight, type InteriorDef } from '@roomate/content';
-import { BodyShades } from './BodyShades.tsx';
+import { FLAT_LAMPS_DRAWN, FOOT_SPOTS, type HomeLight, type InteriorDef } from '@roomate/content';
+import { FootSpots } from '../../render/FootSpots.tsx';
 import { HomeGlows } from './HomeGlows.tsx';
 import { HomeLamps } from './HomeLamps.tsx';
 import { ObjectShades } from './ObjectShades.tsx';
@@ -45,7 +45,7 @@ export function LitHome({
       {/* Every room's at once: a room looked into has its lamps on too. */}
       <HomeGlows patches={light.glows} hour={hour} />
       <ObjectShades objects={home.objects} dark={SHADE_DARK} />
-      <BodyShades dark={SHADE_DARK} />
+      <FootSpots look={FOOT_SPOTS.home} dark={SHADE_DARK} />
     </>
   );
 }

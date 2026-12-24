@@ -124,6 +124,10 @@ export interface FarLite {
 }
 
 export interface FarBake {
+  /** What it is drawn from, for sending ahead of the frame that needs it. */
+  readonly textures: readonly Texture[];
+  /** Which of the models are in it yet. */
+  readonly here: readonly boolean[];
   /** Present when asked for: see `FarLite`. */
   readonly lite: FarLite | null;
   readonly geometry: BufferGeometry;
@@ -202,18 +206,16 @@ function clipNamed(gltf: GLTF, name: string): AnimationClip | undefined {
 const at = new Vector3();
 
 /**
- * Poses a model's own skeleton and reads its skinned vertices back in the
- * model's space. `after` runs once the clip is applied, to bend whatever the
- * clip did; it returns a rise in the same units, added to every vertex.
+ * Poses a model's own skeleton. `after` runs once the clip is applied, to bend
+ * whatever the clip did; it returns a rise in the model's units.
  */
-function posed(
+function pose(
   root: Object3D,
-  mesh: SkinnedMesh,
   mixer: AnimationMixer,
   clip: AnimationClip | undefined,
   time: number,
   after?: () => number,
-): Float32Array {
+): number {
   mixer.stopAllAction();
   if (clip !== undefined) {
     const action = mixer.clipAction(clip);
@@ -224,6 +226,19 @@ function posed(
   root.updateMatrixWorld(true);
   const rise = after?.() ?? 0;
   root.updateMatrixWorld(true);
+  return rise;
+}
+
+/** Poses it, and reads its skinned vertices back in the model's space, `after`'s rise on each. */
+function posed(
+  root: Object3D,
+  mesh: SkinnedMesh,
+  mixer: AnimationMixer,
+  clip: AnimationClip | undefined,
+  time: number,
+  after?: () => number,
+): Float32Array {
+  const rise = pose(root, mixer, clip, time, after);
   const count = mesh.geometry.getAttribute('position').count;
   const out = new Float32Array(count * 3);
   for (let i = 0; i < count; i += 1) {
@@ -262,14 +277,13 @@ function measureOf(standing: Float32Array): { centre: Vector3; height: number } 
 /** Where a sitter's hips are, and a stander's ankles, as shares of his height. */
 function seatOf(
   root: Object3D,
-  mesh: SkinnedMesh,
   mixer: AnimationMixer,
   { centre, height }: Pick<ModelMeasure, 'centre' | 'height'>,
   idle?: AnimationClip,
 ): Pick<ModelMeasure, 'seat' | 'ahead' | 'ankle'> {
   const rig = resolveLifeRig(root);
   const out = { seat: 0.3, ahead: 0, ankle: 0 };
-  posed(root, mesh, mixer, idle, 0, () => {
+  pose(root, mixer, idle, 0, () => {
     const foot = rig.foot[0];
     if (foot !== undefined) out.ankle = (foot.getWorldPosition(at).y - centre.y) / height;
     applySit(rig, 1);
@@ -305,7 +319,7 @@ export function measureModel(gltf: GLTF): ModelMeasure {
   const mixer = new AnimationMixer(root);
   const idle = clipNamed(gltf, 'idle');
   const { centre, height } = measureOf(posed(root, mesh, mixer, idle, 0));
-  const sat = seatOf(root, mesh, mixer, { centre, height }, idle);
+  const sat = seatOf(root, mixer, { centre, height }, idle);
   mixer.stopAllAction();
   const result = { centre, height, ...sat };
   measured.set(gltf, result);
@@ -445,14 +459,20 @@ export function sharedNormals(
   return out;
 }
 
-function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
+/** A model's poses, one to a step. */
+function* framesOf(gltf: GLTF, rides: boolean): Generator<undefined, ModelFrames | null> {
   const root = cloneSkeleton(gltf.scene);
   const mesh = skinnedIn(root);
   if (mesh === undefined) return null;
   const mixer = new AnimationMixer(root);
   const idle = clipNamed(gltf, 'idle');
   const walk = clipNamed(gltf, 'walk');
-  const geometry = mesh.geometry;
+  /* The file's own arrays in a shell of its own: between two steps nobody else may find him with his tail tucked. */
+  const geometry = new BufferGeometry();
+  for (const [name, values] of Object.entries(mesh.geometry.attributes))
+    geometry.setAttribute(name, values);
+  geometry.setIndex(mesh.geometry.index);
+  mesh.geometry = geometry;
   const index = geometry.getIndex();
   const uvAttribute = geometry.getAttribute('uv');
   const count = geometry.getAttribute('position').count;
@@ -476,7 +496,8 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
     return 0;
   });
   geometry.setAttribute('position', upright);
-  const { seat, ahead } = seatOf(root, mesh, mixer, { centre, height }, idle);
+  yield undefined;
+  const { seat, ahead } = seatOf(root, mixer, { centre, height }, idle);
 
   /* The walk, with the life layer's arms and rise baked in. Played through
      once first so the stride's width is known before a frame is kept. */
@@ -488,10 +509,13 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
   const walking: Float32Array[] = [];
   for (let pass = 0; pass < 2; pass += 1) {
     for (let f = 0; f < CROWD_LOD.walkFrames; f += 1) {
-      const frame = posed(root, mesh, mixer, walk, (f / CROWD_LOD.walkFrames) * walkSeconds, () =>
-        applyLife(rig, life, walkInput),
-      );
-      if (pass === 1) walking.push(frame);
+      const time = (f / CROWD_LOD.walkFrames) * walkSeconds;
+      const alive = (): number => applyLife(rig, life, walkInput);
+      if (pass === 0) pose(root, mixer, walk, time, alive);
+      else {
+        walking.push(posed(root, mesh, mixer, walk, time, alive));
+        yield undefined;
+      }
     }
   }
 
@@ -519,6 +543,7 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
           return -drop * legLengthOf(rig);
         }),
       );
+      yield undefined;
       if (footDown) {
         ride = {
           hipUp: (hip.y - centre.y) / height,
@@ -561,9 +586,15 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
     });
     return out;
   };
+  yield undefined;
+  const normals: Float32Array[] = [];
+  for (const frame of frames) {
+    normals.push(longer(sharedNormals(frame, corners, places), 3, 'at'));
+    yield undefined;
+  }
   return {
     frames: frames.map((frame) => longer(frame, 3, 'at')),
-    normals: frames.map((frame) => longer(sharedNormals(frame, corners, places), 3, 'at')),
+    normals,
     uv: longer(uv, 2, 'skin'),
     index: corners,
     thin,
@@ -575,35 +606,44 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
 }
 
 /** Each model's poses, once a session: working them out is most of what a crowd costs to start. */
-const kept = new WeakMap<GLTF, ModelFrames | null>();
+const kept = new Map<CrowdModelId, ModelFrames | null>();
 
-function framesKept(gltf: GLTF, id: CrowdModelId | undefined): ModelFrames | null {
-  const known = kept.get(gltf);
+function* framesKept(gltf: GLTF, id: CrowdModelId): Generator<undefined, ModelFrames | null> {
+  const known = kept.get(id);
   if (known !== undefined) return known;
-  const made = framesOf(gltf, id !== undefined && RIDERS.includes(id));
-  kept.set(gltf, made);
+  const made = yield* framesOf(gltf, RIDERS.includes(id));
+  kept.set(id, made);
   return made;
 }
 
-/** The same work a model at a time, for a crowd that comes in while he plays (`perf/inTurn.ts`). */
+/** All of it now, behind a door that is shut. */
+function atOnce<T>(job: Generator<undefined, T>): T {
+  for (;;) {
+    const { done, value } = job.next();
+    if (done === true) return value;
+  }
+}
+
+/** The same work a pose at a time, for a crowd that comes in while he plays (`perf/inTurn.ts`). */
 export function* poseInTurn(
   gltfs: readonly GLTF[],
   ids: readonly CrowdModelId[],
 ): Generator<undefined, void> {
-  for (const [m, gltf] of gltfs.entries()) {
-    framesKept(gltf, ids[m]);
+  for (const [m, id] of ids.entries()) {
+    const gltf = gltfs[m];
+    if (gltf !== undefined) yield* framesKept(gltf, id);
     yield undefined;
   }
 }
 
-function atlasOf(gltfs: readonly GLTF[], cells: number): CanvasTexture {
+function atlasOf(gltfs: readonly (GLTF | undefined)[], cells: number): CanvasTexture {
   const cell = CROWD_LOD.farTexturePx;
   const canvas = document.createElement('canvas');
   canvas.width = cell * cells;
   canvas.height = cell * cells;
   const context = canvas.getContext('2d');
   gltfs.forEach((gltf, m) => {
-    const mesh = skinnedIn(gltf.scene);
+    const mesh = gltf === undefined ? undefined : skinnedIn(gltf.scene);
     const image = mesh === undefined ? null : imageOf(mapOf(mesh));
     if (image === null || context === null) return;
     context.drawImage(image, (m % cells) * cell, Math.floor(m / cells) * cell, cell, cell);
@@ -698,16 +738,19 @@ function cornerGeometry(
 
 /**
  * Bakes the far copies of `ids`, in that order, into one instanced
- * figure. `gltfs[i]` is the far file of `ids[i]`. With `thinned`,
+ * figure. `gltfs[i]` is the far file of `ids[i]`; one not here yet keeps its place. With `thinned`,
  * also the figure for the people furthest off (`FarLite`), on the same frames.
  */
 export function bakeFar(
-  gltfs: readonly GLTF[],
+  gltfs: readonly (GLTF | undefined)[],
   ids: readonly CrowdModelId[],
   capacity: number,
   thinned = false,
 ): FarBake {
-  const models = gltfs.map((gltf, m) => framesKept(gltf, ids[m]));
+  const models = ids.map((id, m) => {
+    const gltf = gltfs[m];
+    return gltf === undefined ? null : atOnce(framesKept(gltf, id));
+  });
   const corners = Math.max(3, ...models.map((model) => model?.index.length ?? 0));
   const cells = Math.ceil(Math.sqrt(Math.max(1, ids.length)));
 
@@ -815,6 +858,7 @@ export function bakeFar(
     };
   }
 
+  const textures = [pos.texture, nrm.texture, idx.texture, uv.texture, atlas];
   return {
     lite,
     geometry,
@@ -827,13 +871,15 @@ export function bakeFar(
     trianglesPerFigure: corners / 3,
     textureBytes:
       pos.bytes + nrm.bytes + idx.bytes + uv.bytes + atlasBytes + (liteIndex?.bytes ?? 0),
+    textures,
+    here: models.map((model) => model !== null),
     dispose() {
       geometry.dispose();
       material.dispose();
       lite?.geometry.dispose();
       lite?.material.dispose();
       liteIndex?.texture.dispose();
-      for (const texture of [pos.texture, nrm.texture, idx.texture, uv.texture, atlas]) {
+      for (const texture of textures) {
         texture.dispose();
       }
     },

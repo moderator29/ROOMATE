@@ -7,10 +7,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AgXToneMapping, PCFShadowMap, type Group, type Mesh } from 'three';
-import type { CharacterId } from '@roomate/content';
+import { THE_GREEN, type CharacterId } from '@roomate/content';
 import type { MoverState } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
 import { useGameStore } from '../../game/store.ts';
+import { DressLate } from '../../perf/arriveLate.ts';
 import { AdaptiveQuality } from '../../perf/AdaptiveQuality.tsx';
 import { drawnRatio } from '../../perf/pixelRatio.ts';
 import { RestWhenCovered } from '../../perf/RestWhenCovered.tsx';
@@ -97,16 +98,18 @@ export function GreenPlay({
       camera={{ fov: 50, near: 0.3, far: 2400, position: [start.x, 8, start.z + 10] }}
       data-testid="green-play"
     >
-      <GreenScene
-        minuteOfDay={Math.round(arrivedAt * 60)}
-        frozen={false}
-        viewer={viewer}
-        viewerRef={viewerRef}
-        raccoon={null}
-        weather={weather.id}
-      />
+      <DressLate.Provider value>
+        <GreenScene
+          minuteOfDay={Math.round(arrivedAt * 60)}
+          frozen={false}
+          viewer={viewer}
+          viewerRef={viewerRef}
+          raccoon={null}
+          weather={weather.id}
+        />
+      </DressLate.Provider>
       {/* Behind the door (`docs/design/ARRIVALS.md`): it opens on a park already drawn. */}
-      <WorldWarmUp />
+      <WorldWarmUp place={THE_GREEN} />
       <RestWhenCovered />
       <AdaptiveQuality />
       <StreetCostProbe />

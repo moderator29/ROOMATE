@@ -23,6 +23,7 @@ import {
 } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferAttribute, type Camera, Matrix4 } from 'three';
+import { DRAWN } from '../drawOrder.ts';
 import { ModelBoundary } from '../ModelBoundary.tsx';
 
 import {
@@ -221,6 +222,8 @@ export interface SceneryProps {
    * models come a moment after him. Everything else is there when his door opens.
    */
   readonly behindDoors?: BehindDoors | undefined;
+  /** When its merged parts are drawn (`drawOrder.ts`): with the room, unless they stand outside it. */
+  readonly drawn?: number;
 }
 
 interface BehindDoors {
@@ -257,6 +260,7 @@ export function Scenery({
   lightless = false,
   plain = false,
   behindDoors,
+  drawn = DRAWN.room,
 }: SceneryProps): React.JSX.Element {
   const goods = useMemo(
     () => objects.filter((object): object is GoodsObject => isGoodsKind(object.kind)),
@@ -383,7 +387,11 @@ export function Scenery({
           customDepthMaterial={pieceDepthMaterial(mesh.surface === 'leaf')}
           receiveShadow={takesShadow(mesh.surface)}
           renderOrder={
-            isDecal(mesh.surface) ? 2 : mesh.surface === 'glass' || mesh.surface === 'pane' ? 1 : 0
+            isDecal(mesh.surface)
+              ? 2
+              : mesh.surface === 'glass' || mesh.surface === 'pane'
+                ? 1
+                : drawn
           }
         />
       ))}

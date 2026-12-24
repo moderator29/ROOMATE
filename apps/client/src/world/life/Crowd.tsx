@@ -34,7 +34,17 @@
  * somebody wearing it comes near.
  */
 
-import { use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  use,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -48,6 +58,7 @@ import {
   Sphere,
   Vector3,
   type InstancedMesh,
+  type Texture,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
@@ -68,11 +79,13 @@ import { useGround } from '../../scene/walk/ground.ts';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { farSolid, leaveOut, lensIn } from './farCopy.ts';
 import { localFrustum } from './localFrustum.ts';
-import { FRAME, bakeFar, packed, poseInTurn, type RideFit } from './crowdBake.ts';
+import { FRAME, bakeFar, packed, poseInTurn, type FarBake, type RideFit } from './crowdBake.ts';
+import { sendSome } from '../../perf/sendTextures.ts';
 import { CameLate } from '../../perf/AfterDoor.tsx';
 import { inTurn } from '../../perf/inTurn.ts';
 import type { RideLink } from './rideLink.ts';
-import { castAvoiding, farUrl, hashUnit, modelIndex, nearUrl } from './crowdCasting.ts';
+import { drawnAs, firstFew, type Casting, type Drawn, type FirstFew } from './castCrowd.ts';
+import { farUrl, hashUnit, modelIndex, nearUrl } from './crowdCasting.ts';
 import { usePlayerFirst } from '../../perf/playerFirst.ts';
 import { CrowdNear, type NearCrowd, type NearSlot } from './CrowdNear.tsx';
 import { chooseNear, type NearBands } from './nearTier.ts';
@@ -147,22 +160,106 @@ export function Crowd(props: CrowdProps): React.JSX.Element | null {
   const go = usePlayerFirst();
   const late = useContext(CameLate);
   const settled = useDoorHeld();
+  /* Settled once: once everybody is posed, this crowd is still the one that began with a few. */
+  const [byTurns] = useState(() => late && !allPosed);
   if (!go) return null;
   return (
     <ModelBoundary name="crowd" fade="once open" late={late}>
-      <CrowdDrawn {...props} settled={settled} />
+      {byTurns ? (
+        <NearestFirst {...props} settled={settled} />
+      ) : (
+        <CrowdDrawn {...props} settled={settled} first={null} />
+      )}
     </ModelBoundary>
   );
 }
 
+type Settled = { readonly settled: { readonly current: (() => void) | null } };
+
+/** Gives everybody their part before a file is asked for, so that the nearest can be asked for first. */
+function NearestFirst(props: CrowdProps & Settled): React.JSX.Element {
+  const { peopleRef, viewerRef, rolesRef, castRef } = props;
+  const camera = useThree((state) => state.camera);
+  const characterId = useProfile((state) => state.characterId);
+  const [first] = useState(() => {
+    const picture = new Frustum().setFromProjectionMatrix(
+      new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    const at = new Vector3();
+    return firstFew(
+      {
+        people: peopleRef.current,
+        roles: rolesRef.current,
+        cast: castRef?.current,
+        playerModel: crowdModelOf(characterId),
+      },
+      viewerRef.current,
+      ({ x, z, floorY = 0 }) => picture.containsPoint(at.set(x, floorY + FIGURE_HEIGHT_M / 2, z)),
+    );
+  });
+  return (
+    <Suspense fallback={null}>
+      <CrowdDrawn {...props} first={first} />
+    </Suspense>
+  );
+}
+
+/** What goes with the crowd, its breath, and has nobody to belong to before they are in. */
+export function WithCrowd({ children }: { readonly children: ReactNode }): React.JSX.Element {
+  return (
+    <ModelBoundary name="crowd's own" fade={false}>
+      <OnceIn>{children}</OnceIn>
+    </ModelBoundary>
+  );
+}
+
+function OnceIn({ children }: { readonly children: ReactNode }): ReactNode {
+  /* Late, it asks for nothing itself: the nearest few are fetched before the rest. */
+  if (useContext(CameLate)) use(everybody);
+  else useGLTF(FAR_URLS);
+  return children;
+}
+
 const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);
 
-let posing: Promise<void> | null = null;
+/** Everybody's poses, worked out: once a session. */
+let allPosed = false;
+let sayEverybody: () => void = () => undefined;
+const everybody = new Promise<void>((done) => {
+  sayEverybody = done;
+});
+const posing = new Map<string, Promise<void>>();
 
-/** The crowd's poses, worked out a model at a time between frames, once a session. */
-function posed(gltfs: readonly GLTF[]): Promise<void> {
-  posing ??= inTurn(poseInTurn(gltfs, CROWD_MODEL_IDS));
-  return posing;
+/** These models' poses, worked out a few at a time between frames. */
+function posed(gltfs: readonly GLTF[], ids: readonly CrowdModelId[]): Promise<void> {
+  const key = ids.join();
+  const known = posing.get(key);
+  if (known !== undefined) return known;
+  const made = inTurn(poseInTurn(gltfs, ids));
+  posing.set(key, made);
+  return made;
+}
+
+type LaterModels = ReadonlyMap<CrowdModelId, GLTF | undefined>;
+
+/** The rest of the crowd, fetched and posed while the nearest few are already there. */
+function TheRest({
+  first,
+  onIn,
+}: {
+  /** Who is in already. */
+  readonly first: readonly CrowdModelId[];
+  readonly onIn: (gltfs: LaterModels) => void;
+}): null {
+  const ids = useMemo(() => CROWD_MODEL_IDS.filter((id) => !first.includes(id)), [first]);
+  const gltfs = useGLTF(ids.map(farUrl)) as unknown as GLTF[];
+  use(posed(gltfs, ids));
+  useEffect(() => {
+    allPosed = true;
+    sayEverybody();
+    onIn(new Map(ids.map((id, i) => [id, gltfs[i]])));
+  }, [ids, gltfs, onIn]);
+  return null;
 }
 
 interface Viewer {
@@ -223,18 +320,6 @@ function giveWay(
 
 /** Below this a person is blended from standing into the walk, m/s. */
 const WALK_BLEND = 0.35;
-
-interface Drawn {
-  facing: number;
-  phase: number;
-  model: CrowdModelId;
-  /** Where they are drawn this frame: see `giveWay`. */
-  readonly at: { x: number; z: number };
-  /** How solid their far copy is (`farCopy.ts`); undefined until their first frame. */
-  solid: number | undefined;
-  /** Drawn as the thinned figure (`FarLite`) when they are not near. */
-  thin: boolean;
-}
 
 /** Where in the baked pedal stroke a crank angle is, in frames from the top. */
 function rideStep(crank: number): number {
@@ -347,21 +432,35 @@ function CrowdDrawn({
   umbrellas = 0,
   ride,
   settled,
-}: CrowdProps & {
-  readonly settled: { readonly current: (() => void) | null };
-}): React.JSX.Element {
-  const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
+  first,
+}: CrowdProps &
+  Settled & {
+    /** Who comes before the rest where he is playing already; null for everybody at once. */
+    readonly first: FirstFew | null;
+  }): React.JSX.Element {
+  const ids = first?.models ?? CROWD_MODEL_IDS;
+  const here = useGLTF(ids.map(farUrl)) as unknown as GLTF[];
   /* He is playing already: nobody in the crowd may cost him a frame. */
-  if (useContext(CameLate)) use(posed(gltfs));
+  if (first !== null) use(posed(here, ids));
+  const [rest, setRest] = useState<LaterModels | null>(null);
+  const gltfs = useMemo(
+    () => CROWD_MODEL_IDS.map((id) => here[ids.indexOf(id)] ?? rest?.get(id)),
+    [rest, here, ids],
+  );
   const thinned = lite !== undefined;
   const liteFrom = lite?.fromMetres ?? Infinity;
   const drawnTo = lite?.untilMetres ?? Infinity;
   /* The far draw keeps a slot for every rider the bikes can put out. */
   const farCapacity = capacity + (ride?.capacity ?? 0);
-  const bake = useMemo(
+  const made = useMemo(
     () => bakeFar(gltfs, CROWD_MODEL_IDS, farCapacity, thinned),
     [gltfs, farCapacity, thinned],
   );
+  /* While he plays, a flipbook is drawn from once the card has it: until then the one before it. */
+  const [ready, setReady] = useState(made);
+  const bake = first === null ? made : ready;
+  const sending = useRef<{ readonly made: FarBake; readonly left: Texture[] } | null>(null);
+  const onCard = useRef<FarBake | null>(null);
   useEffect(() => () => bake.dispose(), [bake]);
   useEffect(() => {
     if (ride === undefined) return undefined;
@@ -411,7 +510,8 @@ function CrowdDrawn({
     [brollyParts],
   );
   const groundAt = useGround();
-  const drawn = useRef(new Map<string, Drawn>());
+  const [parts] = useState(() => first?.drawn ?? new Map<string, Drawn>());
+  const drawn = useRef(parts);
   useEffect(() => {
     const people = drawn.current;
     return () => {
@@ -467,12 +567,24 @@ function CrowdDrawn({
     const farMesh = far.current;
     const shadeMesh = shade.current;
     if (farMesh === null || shadeMesh === null) return;
+    if (first !== null && onCard.current !== made) {
+      if (sending.current?.made !== made) sending.current = { made, left: [...made.textures] };
+      if (sendSome(state.gl, sending.current.left, performance.now(), false)) {
+        onCard.current = made;
+        setReady(made);
+      }
+      if (onCard.current === null) return;
+    }
     const s = scratch;
     localFrustum(camera, farMesh, s.frustum, s.view);
     const viewer = viewerRef.current;
     const people = peopleRef.current;
-    const playerModel = playerModelRef.current;
-    const roles = rolesRef.current;
+    const casting: Casting = {
+      people,
+      roles: rolesRef.current,
+      cast: castRef?.current,
+      playerModel: playerModelRef.current,
+    };
     const seen = new Set<string>();
     const visible: { person: CrowdPerson; d: number; fromLens: number; info: Drawn }[] = [];
     lensIn(camera, farMesh, s.lens);
@@ -480,29 +592,11 @@ function CrowdDrawn({
     for (const person of people) {
       if (visible.length >= capacity) break;
       seen.add(person.id);
-      let info = drawn.current.get(person.id);
-      if (info === undefined) {
-        /* Nobody is cast as the raccoon already standing next to them. */
-        const nearby = new Set<CrowdModelId>(playerModel === null ? [] : [playerModel]);
-        for (const other of people) {
-          if (other.id === person.id) continue;
-          const cast = drawn.current.get(other.id);
-          if (cast === undefined) continue;
-          if (Math.hypot(other.x - person.x, other.z - person.z) <= CROWD_LOD.castApartMetres) {
-            nearby.add(cast.model);
-          }
-        }
-        info = {
-          facing: person.facing,
-          phase: hashUnit(person.id) * CROWD_LOD.walkFrames,
-          model:
-            castRef?.current.get(person.id) ??
-            castAvoiding(person.id, roles.get(person.id), nearby),
-          at: { x: person.x, z: person.z },
-          solid: undefined,
-          thin: false,
-        };
-        drawn.current.set(person.id, info);
+      const info = drawnAs(person, casting, drawn.current);
+      /* His model is still on its way: he comes in with it, and is nobody until then. */
+      if (bake.here[modelIndex(info.model)] !== true) {
+        leaveOut(person.id, true);
+        continue;
       }
       info.facing +=
         shortestTurn(info.facing, person.facing) * (1 - Math.exp(-MOTION_LIFE.turnRate * delta));
@@ -852,6 +946,11 @@ function CrowdDrawn({
             mesh.count = 0;
           }}
         />
+      ) : null}
+      {first !== null && rest === null ? (
+        <ModelBoundary name="crowd's rest" fade={false}>
+          <TheRest first={first.models} onIn={setRest} />
+        </ModelBoundary>
       ) : null}
       <TalkBubbles talkRef={saidRef} />
       <primitive object={hands.batch.mesh} />

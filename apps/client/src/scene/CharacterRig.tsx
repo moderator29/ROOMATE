@@ -1985,6 +1985,7 @@ export function CharacterRig({
     const stood = { x: here.x + spot.aside.x, z: here.z + spot.aside.z };
     spot.x = stood.x;
     spot.z = stood.z;
+    spot.y = stand.current.level + (g.parent?.matrixWorld.elements[13] ?? 0);
     spot.resting = wanted !== null;
     spot.knocking = here.clip === 'door-knock';
     // The anchor is held after the raccoon lets go of it, so getting up is

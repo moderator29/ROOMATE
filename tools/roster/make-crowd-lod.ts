@@ -19,8 +19,10 @@
  * couple of hundred triangles over the far copy's own points, so it wants no
  * second texture and no second set of poses (`crowdBake.ts`, `FarLite`).
  *
+ * Of the clips each file keeps only the moments the bake reads (`readMoments.ts`).
+ *
  * With `--textures` only the texture of each far copy and its thinned figure
- * are made again; its shape and its clips are left as they are.
+ * are made again, and with `--clips` only its clips cut down; its shape is left as it is.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -33,6 +35,7 @@ import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer
 import sharp from 'sharp';
 import { coveredPixels, fillGutters } from './fillGutters.ts';
 import { withImage } from '../characters/glbImage.ts';
+import { withReadMoments, type Keys } from './readMoments.ts';
 import { thinFigure } from './thinFigure.ts';
 import {
   CROWD_LOD,
@@ -79,7 +82,29 @@ async function farTexture(full: Document): Promise<Uint8Array<ArrayBuffer>> {
   return Uint8Array.from(small);
 }
 
+/** Only the moments of its clips that the crowd reads, by the document the file opens as. */
+function readMoments(far: Buffer, doc: Document): Buffer {
+  const clips = new Map(
+    doc
+      .getRoot()
+      .listAnimations()
+      .map((clip) => [clip.getName(), clip.listChannels()]),
+  );
+  return withReadMoments(far, CROWD_LOD.walkFrames, (clip, channel): Keys => {
+    const sampler = clips.get(clip)?.[channel]?.getSampler();
+    const [times, values] = [sampler?.getInput(), sampler?.getOutput()];
+    if (!times || !values) throw new Error(`${clip} has a channel with no keys.`);
+    /* Whole numbers become shares by multiplying, as three's loader does: dividing rounds the other way. */
+    const share = values.getNormalized() ? 1 / 32767 : 1;
+    return {
+      times: Float32Array.from(times.getArray() ?? []),
+      values: Float32Array.from(values.getArray() ?? [], (v) => v * share),
+    };
+  });
+}
+
 async function main(): Promise<void> {
+  const clipsOnly = process.argv.includes('--clips');
   const texturesOnly = process.argv.includes('--textures');
   await MeshoptSimplifier.ready;
   await MeshoptDecoder.ready;
@@ -93,9 +118,16 @@ async function main(): Promise<void> {
     const source = FOLDER;
     const out = resolve(source, 'crowd');
     mkdirSync(out, { recursive: true });
+    const file = resolve(out, `${id}.glb`);
+    if (clipsOnly) {
+      const far = readFileSync(file);
+      const cut = readMoments(far, await io.readBinary(far));
+      writeFileSync(file, cut);
+      process.stdout.write(`${id}: ${far.byteLength} -> ${cut.byteLength} bytes\n`);
+      continue;
+    }
     const doc = await io.readBinary(readFileSync(resolve(source, `${id}.glb`)));
     const texture = await farTexture(doc);
-    const file = resolve(out, `${id}.glb`);
     /** The finished file, with its texture and its thinned figure; every other byte as it was. */
     const finish = async (far: Buffer, said: string): Promise<void> => {
       const lite = thinFigure(await io.readBinary(far), CROWD_LOD.liteTriangles);
@@ -136,8 +168,9 @@ async function main(): Promise<void> {
       meshopt({ encoder: MeshoptEncoder, level: 'high' }),
     );
     /* From the file as written: only then are its points in the order they keep. */
+    const far = Buffer.from(await io.writeBinary(doc));
     await finish(
-      Buffer.from(await io.writeBinary(doc)),
+      readMoments(far, await io.readBinary(far)),
       `${before} -> ${triangles(doc)} triangles`,
     );
   }

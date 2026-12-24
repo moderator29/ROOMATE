@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { GREEN_PLAN, type WeatherId } from '@roomate/content';
 import { CityTowers } from '../city/CityTowers.tsx';
+import { Sharpen } from '../../render/openingPicture.ts';
 import { DistrictLight } from '../districts/DistrictLight.tsx';
 import type { DistrictModule, DistrictSceneProps } from '../districts/types.ts';
 import { Planting } from '../landscape/Planting.tsx';
@@ -161,6 +162,7 @@ export function GreenScene({
         <BankTrees trees={trees.over} shadows={shadows} winter={winter} />
       </group>
       <Land night={night} winter={winter} />
+      <Sharpen />
       <BankTrees trees={trees.near} shadows={shadows} winter={winter} />
       <Planting plants={beds} wind={0.3} />
       <GreenWater hours={hours} secondsRef={seconds} winter={winter} />

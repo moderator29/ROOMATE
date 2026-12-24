@@ -25,8 +25,9 @@ import {
   type TubPaint,
 } from '@roomate/content';
 import type { CrowdPerson } from '@roomate/sim';
+import { AfterDoor } from '../../perf/AfterDoor.tsx';
 import { placePeople, type PersonSpot } from '../districts/people.ts';
-import { Crowd } from '../life/Crowd.tsx';
+import { Crowd, WithCrowd } from '../life/Crowd.tsx';
 import { Breath } from '../winter/Breath.tsx';
 import {
   DUCK_COUNT,
@@ -257,28 +258,33 @@ export function GreenLife({
     <>
       <primitive object={made.tubs} />
       <primitive object={made.ducks} />
-      <Crowd
-        peopleRef={people}
-        capacity={people.current.length}
-        viewerRef={viewerRef}
-        rolesRef={roles}
-      />
-      {winter ? (
-        <Breath
-          heads={() =>
-            people.current
-              .filter((p) => !indoors(p.x, p.z))
-              .map((p) => ({
-                id: p.id,
-                x: p.x,
-                y: p.floorY ?? 0,
-                z: p.z,
-                facing: p.facing,
-              }))
-          }
+      {/* The door waits for the park, not for who is in it: they come once he is there. */}
+      <AfterDoor turn={0}>
+        <Crowd
+          peopleRef={people}
+          capacity={people.current.length}
           viewerRef={viewerRef}
+          rolesRef={roles}
         />
-      ) : null}
+        {winter ? (
+          <WithCrowd>
+            <Breath
+              heads={() =>
+                people.current
+                  .filter((p) => !indoors(p.x, p.z))
+                  .map((p) => ({
+                    id: p.id,
+                    x: p.x,
+                    y: p.floorY ?? 0,
+                    z: p.z,
+                    facing: p.facing,
+                  }))
+              }
+              viewerRef={viewerRef}
+            />
+          </WithCrowd>
+        ) : null}
+      </AfterDoor>
     </>
   );
 }

@@ -19,6 +19,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Color, ShaderMaterial, Vector3 } from 'three';
 import { BACKDROP, INDOOR_BACKDROP, PROPS, SKYLINE } from '@roomate/content';
 import { SCREEN_QUAD_VERTEX, glsl as n } from './screenQuad.ts';
+import { DRAWN } from '../drawOrder.ts';
 import type { SkyState } from './timeOfDay.ts';
 
 const FRAGMENT = /* glsl */ `
@@ -157,7 +158,6 @@ export function Backdrop({ sky, night, indoors = false }: BackdropProps): React.
         vertexShader: SCREEN_QUAD_VERTEX,
         fragmentShader: FRAGMENT,
         uniforms: values,
-        depthTest: false,
         depthWrite: false,
         toneMapped: false,
       }),
@@ -193,7 +193,7 @@ export function Backdrop({ sky, night, indoors = false }: BackdropProps): React.
   useEffect(() => () => material.dispose(), [material]);
 
   return (
-    <mesh material={material} renderOrder={-1} frustumCulled={false}>
+    <mesh material={material} renderOrder={DRAWN.backdrop} frustumCulled={false}>
       <planeGeometry args={[1, 1]} />
     </mesh>
   );

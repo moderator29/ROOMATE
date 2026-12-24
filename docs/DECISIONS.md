@@ -4693,7 +4693,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** while a journey plays, and until the door at the far end opens, the clock of the room stands still; when it lands, the promised minutes are lived at once, his needs, the house and the hour, by the rules every minute has (`map/onTheWay.ts`, `passMinutes` in `game/localGame.ts`). A walk or a taxi begun by Go, on the map or by walking out of a door plays between 1.2 and 2 real seconds (`TRAVEL_PLAYBACK`), with one line of text and the skip. From Go and from a door the place is changed when he sets off, behind its own way in, so it is got ready during the journey and not after it. The train ride and the flight keep their length and their skip.
 - **Why the clock:** the playback was counted twice. The room's clock ran on while the journey played and the promised minutes came on top: a promised 21 was 30 on a fast phone and 45 on a slow machine, while his needs did not move by any of the promised ones. Within one place the promised minutes were lost altogether.
 - **Why the length:** the founder: "users don't have the Patience, should be less than 2 seconds".
-- **What went with it:** the music cue and the changing background of a told journey are for rides long enough to hear them; a walk keeps its opening mark and its arrival. One rule for every way there is but the train and the flight: the wait for a car booked in the Kerb app and the ride in it play by the same numbers, where they took 12 to 40 seconds and 5.5.
+- **What went with it:** the music cue and the changing background of a told journey are for rides long enough to hear them; a walk keeps its opening mark and its arrival. One rule for every way there is but the train and the flight: the wait for a car booked in the Kerb app and the ride in it play by the same numbers, where they took 12 to 40 seconds and 5.5. They cost the minutes they show as well, which they never did before: the wait and the ride, by the same hand as Go (`map/spendJourney.ts`).
 
 ## 24 December 2026: a way in is never a bare screen
 
@@ -4726,6 +4726,19 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
 
+## 24 December 2026: people's shadows are one shared part
+
+- **Decision:** a place with many people in it says `crowded` in its setting, or puts `PeopleShadows` beside its own sun, and every body's shadow is thrown by his lightest copy, only while it could be seen, with a soft spot under every foot. The street's sun already took the same light bodies; it is the same part (`render/shadowOnly.ts`), and no place builds another.
+- **Why:** in the airport's hall people's shadows were the dearest thing in the picture, up to 290,000 triangles, and most of them fell where nobody looked.
+
+## 24 December 2026: a place opens on its first set
+
+- **Decision:** a place may name its first set (`FIRST_SET`, `packages/content/src/arrivalFiles.ts`): the few files without which it is not itself. They are asked for first and alone, and the door opens when they are in, never on a silence or a count of seconds; twenty seconds is the end of any wait. The Green is the first: its sky and a small copy of each of its five surfaces, 26 KB of pictures beside its code. The whole pictures take over in the same textures and come into focus, then the people come (`AfterDoor`). A place without a first set keeps the older rule, but its four seconds now count from the last bytes of a model, not the last whole file.
+- **Why:** at 1.6 Mbit the park's 28 files shared the line, none finished in four seconds, and the door opened on a park with nothing in it. Waiting for all of them took 17 seconds.
+- **Also:** while a door is shut nothing is fetched for later. He stands still there, and the street's code took that for a quiet moment and used his line.
+- **Known:** a picture says nothing until it is whole, so for places without a first set pictures still count only when finished. In summer The Green's lawn would need small copies of its grass too.
+- **The far crowd's files** carry the nine moments it is posed at, not two whole clips: 3,486 KB to 1,001. Change a far body, or `CROWD_LOD.walkFrames`, and run `tools/roster/make-crowd-lod.ts` again.
+
 ## 24 December 2026: three faults of the drive at night
 
 - **The cabin has its own light after dark.** The dials' warm glow falls on his paws, the rim, the spokes and the dash, with a little of the street from above (`DRIVER_NIGHT`, `hero/cabinGlow.ts`). It is worked out in the cabin's own materials, not by a lamp in the scene, which every wall in the street would pay for.
@@ -4733,3 +4746,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **On a street he gets in and out at the kerb,** away from the traffic, whichever side the wheel is on; on the road side only when there is no standing at the kerb. He does not step out in front of anything that could not stop in time: he crosses to the other side if that is clear, or waits at the shut door, five seconds at most. Off a street it is his own side, unless a vehicle is within 2 m of it (`exitSide`). He can get back in from either.
 - **A car stopping beside him counts as standing** for the street's lens from 2.5 m/s down, so it goes round before the car is on it.
 - **The street's lens is never in a standing vehicle nor behind one.** The plan goes round it as it does a post, and what is left is made up by coming closer. Vehicles are as tall there as they are drawn; until now they stopped at their windows. Traffic going by is left out, so that the lens keeps still.
+
+## 24 December 2026: the nearest four first, and one soft spot
+
+- **Decision:** where people come after the door, the nearest four are fetched and posed before the rest (`AFTER_DOOR.nearestFirst`), those in his picture first. Everybody is cast before a file is asked for, so nobody changes raccoon when the others join. **Why:** a park that stays empty after its door has opened reads as dead. At The Green four models are 22 of the 32 people in view.
+- **Decision:** the whole pictures of a first set go to the graphics card only once the door is open. **Why:** on a quick line they came in behind it and kept him waiting for what the small copies were there to spare him.
+- **Decision:** the soft spot under a foot is one part, `render/FootSpots.tsx`, for halls and homes, with each look's numbers in `FOOT_SPOTS`. A scene draws one set, whoever asks. **Why:** two copies held the same fault, and two at once would be twice as dark. A body's place in `bodiesHere` already holds his step aside: nobody adds it again.
+- **Decided against:** building the cafe's room at The Green after its door. It is a twentieth of the work, and four more draw calls for as long as he is there.

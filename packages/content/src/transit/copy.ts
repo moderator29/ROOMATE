@@ -35,8 +35,8 @@ export const TRANSIT_COPY = {
   'kerb.quote.fare': '{fare} coins',
   'kerb.quote.band': '{band}, so the fare is {factor} of plain',
   'kerb.quote.plain': 'Plain fare, no busy-hour factor',
-  'kerb.quote.distance': '{metres} m, about {minutes} minutes',
-  'kerb.quote.distance.one': '{metres} m, about a minute',
+  'kerb.quote.distance': '{metres} m, {minutes} minutes in all',
+  'kerb.quote.distance.one': '{metres} m, a minute in all',
   'kerb.quote.agreed': 'This is what you pay. Nothing is added.',
   'kerb.quote.after': 'Leaves you {left} coins',
   /* The purse, on the sheet, so the coins are watched out rather than found

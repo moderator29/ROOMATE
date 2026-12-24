@@ -37,7 +37,7 @@ function hexToRgb(hex: string): readonly [number, number, number] {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-const clamp = (v: number): number => Math.max(0, Math.min(255, Math.round(v)));
+const clamp = (v: number): number => (v <= 0 ? 0 : v >= 255 ? 255 : Math.round(v));
 
 /** Where the glass sits in a bay-by-storey cell, in 0..1 of the cell. */
 export function glassRect(
@@ -253,10 +253,9 @@ export function paintFacade(
         }
         case 'frame':
         case 'fin':
-          [r, g, b] = frame;
-          r += grain * 0.4;
-          g += grain * 0.4;
-          b += grain * 0.4;
+          r = frame[0] + grain * 0.4;
+          g = frame[1] + grain * 0.4;
+          b = frame[2] + grain * 0.4;
           rough = 0.38;
           metal = 0.7;
           break;
@@ -335,16 +334,28 @@ export function paintFacade(
   /* The relief, as a normal: frames and fins stand out, glass sits back. */
   const normal = new Uint8Array(size * size * 4);
   const strength = 6;
+  const flat = clamp(127.5);
   for (let py = 0; py < size; py += 1) {
+    const row = py * size;
+    const under = (py === 0 ? size - 1 : py - 1) * size;
+    const over = (py === size - 1 ? 0 : py + 1) * size;
     for (let px = 0; px < size; px += 1) {
-      const l = height[py * size + ((px - 1 + size) % size)] ?? 0;
-      const rr = height[py * size + ((px + 1) % size)] ?? 0;
-      const d = height[((py - 1 + size) % size) * size + px] ?? 0;
-      const u = height[((py + 1) % size) * size + px] ?? 0;
+      const l = height[row + (px === 0 ? size - 1 : px - 1)] ?? 0;
+      const rr = height[row + (px === size - 1 ? 0 : px + 1)] ?? 0;
+      const d = height[under + px] ?? 0;
+      const u = height[over + px] ?? 0;
+      const at = (row + px) * 4;
+      /* Most of a front is flat. */
+      if (l === rr && d === u) {
+        normal[at] = flat;
+        normal[at + 1] = flat;
+        normal[at + 2] = 255;
+        normal[at + 3] = 255;
+        continue;
+      }
       const nx = (l - rr) * strength;
       const ny = (d - u) * strength;
-      const len = Math.hypot(nx, ny, 1);
-      const at = (py * size + px) * 4;
+      const len = Math.sqrt(nx * nx + ny * ny + 1);
       normal[at] = clamp((nx / len) * 127.5 + 127.5);
       normal[at + 1] = clamp((ny / len) * 127.5 + 127.5);
       normal[at + 2] = clamp((1 / len) * 127.5 + 127.5);

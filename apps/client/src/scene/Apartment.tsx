@@ -32,6 +32,7 @@ import {
   type WallFinish,
   CUT_SECTION,
   seenFrom,
+  interiorSetting,
 } from '@roomate/content';
 import { DressLate } from '../perf/arriveLate.ts';
 import { Scenery } from './props/Prop.tsx';
@@ -58,6 +59,8 @@ import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 import { ExitPlates } from './ExitPlates.tsx';
 import { SlidingDoors } from './SlidingDoors.tsx';
+import { RoomsBehindWalls } from './home/RoomsBehindWalls.tsx';
+import { doorways } from './autoDoors.ts';
 import { HomeInterior } from './home/HomeInterior.tsx';
 import { wallRuns, windowHoles, type WallHeights, type WallRun } from './wallRuns.ts';
 
@@ -926,6 +929,10 @@ const WholeInterior = memo(function WholeInterior({
     };
   }, [props, extras]);
   const standingHere = useSame(fitted);
+  const leavesHung = useMemo(
+    () => doorways(walls, apartment.objects, cutIds),
+    [walls, apartment.objects, cutIds],
+  );
 
   /* Read as the home mounts: the camera is told where he stands before that (`openViewAt`). */
   const behindDoors = useMemo(() => {
@@ -943,6 +950,7 @@ const WholeInterior = memo(function WholeInterior({
       <Scenery
         objects={standingHere}
         structure={structure}
+        still={interiorSetting(apartment.id).crowded === true}
         behindDoors={behindDoors}
         walls={wallPlaced}
         swap={swap}
@@ -964,6 +972,9 @@ const WholeInterior = memo(function WholeInterior({
       <KitLife objects={objects} />
       <WallArt objects={objects} />
       <DevHide />
+      {focusRef === undefined || !low || apartment.solidRooms !== true ? null : (
+        <RoomsBehindWalls home={apartment} doors={leavesHung} focusRef={focusRef} />
+      )}
       {focusRef === undefined ? null : (
         <>
           <AutoDoors

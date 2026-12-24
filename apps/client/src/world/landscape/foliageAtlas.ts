@@ -63,28 +63,33 @@ export function cellUv(cell: FoliageCell): CellUv {
   };
 }
 
-/** A stable number in [0, 1) for a cell, a motif and an index. */
+const mixed = (h: number, code: number): number => Math.imul(h ^ code, 16_777_619);
+
+/* Where each salt leaves the hash: bark asks for one of them for every texel. */
+const salted = new Map<string, number>();
+
+/** A stable number in [0, 1) for a cell, a motif and an index: the text `salt:index`, hashed without writing it out. */
 function hash(salt: string, index: number): number {
-  let h = 2_166_136_261;
-  const key = `${salt}:${index}`;
-  for (let i = 0; i < key.length; i += 1) {
-    h ^= key.charCodeAt(i);
-    h = Math.imul(h, 16_777_619);
+  let h = salted.get(salt);
+  if (h === undefined) {
+    h = 2_166_136_261;
+    for (const letter of `${salt}:`) h = mixed(h, letter.charCodeAt(0));
+    salted.set(salt, h);
   }
+  if (Number.isInteger(index) && index >= 0) {
+    let place = 1;
+    while (place * 10 <= index) place *= 10;
+    for (; place >= 1; place /= 10) h = mixed(h, 48 + (Math.floor(index / place) % 10));
+  } else for (const letter of String(index)) h = mixed(h, letter.charCodeAt(0));
   h ^= h >>> 13;
   h = Math.imul(h, 0x5bd1e995);
   h ^= h >>> 15;
   return (h >>> 0) / 4_294_967_296;
 }
 
-/** RGBA in 0..1, row 0 at the bottom of the image. */
+/** One cell of the atlas as RGBA in 0..1, row 0 at the bottom of the image. */
 class Painter {
-  readonly data = new Float32Array(WIDTH * HEIGHT * 4);
-
-  constructor(
-    private readonly cellX: number,
-    private readonly cellY: number,
-  ) {}
+  readonly data = new Float32Array(ATLAS.cell * ATLAS.cell * 4);
 
   /** Lay one pixel over what is there, in cell coordinates (0..256, y up). */
   plot(x: number, y: number, grey: number, alpha: number, warm = 0): void {
@@ -92,7 +97,7 @@ class Painter {
     const px = Math.floor(x);
     const py = Math.floor(y);
     if (px < 3 || py < 3 || px >= ATLAS.cell - 3 || py >= ATLAS.cell - 3) return;
-    const i = ((this.cellY + py) * WIDTH + this.cellX + px) * 4;
+    const i = (py * ATLAS.cell + px) * 4;
     const a = Math.min(1, alpha);
     const keep = 1 - a;
     const r = grey * (1 + warm * 0.12);
@@ -110,7 +115,7 @@ class Painter {
       const px = Math.floor(x);
       const py = Math.floor(y) + dy;
       if (px < 0 || py < 0 || px >= ATLAS.cell || py >= ATLAS.cell) continue;
-      this.data[((this.cellY + py) * WIDTH + this.cellX + px) * 4 + 3] = 0;
+      this.data[(py * ATLAS.cell + px) * 4 + 3] = 0;
     }
   }
 
@@ -133,9 +138,20 @@ class Painter {
     const reach = length + width;
     const fullness = options.fullness ?? 0.8;
     for (let py = Math.floor(y - reach); py <= y + reach; py += 1) {
-      for (let px = Math.floor(x - reach); px <= x + reach; px += 1) {
+      const dy = py + 0.5 - y;
+      /* Where this row can meet the leaf at all, a texel to spare: a thin blade is a sliver of its square. */
+      let from = -reach;
+      let to = reach;
+      const within = (slope: number, low: number, high: number): void => {
+        if (Math.abs(slope) < 1e-6) return;
+        const [a, b] = [low / slope, high / slope];
+        from = Math.max(from, Math.min(a, b) - 1.5);
+        to = Math.min(to, Math.max(a, b) + 1.5);
+      };
+      within(ux, -dy * uy, length - dy * uy);
+      within(-uy, -width / 2 - 0.5 - dy * ux, width / 2 + 0.5 - dy * ux);
+      for (let px = Math.floor(x + from); px <= x + to; px += 1) {
         const dx = px + 0.5 - x;
-        const dy = py + 0.5 - y;
         const along = dx * ux + dy * uy;
         if (along < 0 || along > length) continue;
         const across = -dx * uy + dy * ux;
@@ -360,18 +376,19 @@ const PAINT: Readonly<Record<FoliageCell, (p: Painter) => void>> = {
 function paintCell(out: Uint8Array, cell: FoliageCell, index: number): void {
   const x0 = (index % ATLAS.columns) * C;
   const y0 = Math.floor(index / ATLAS.columns) * C;
-  const painter = new Painter(x0, y0);
+  const painter = new Painter();
   PAINT[cell](painter);
   const source = painter.data;
   for (let y = y0; y < y0 + C; y += 1) {
     for (let x = x0; x < x0 + C; x += 1) {
       const i = (y * WIDTH + x) * 4;
-      const alpha = source[i + 3] ?? 0;
+      const j = ((y - y0) * C + x - x0) * 4;
+      const alpha = source[j + 3] ?? 0;
       if (alpha <= 0) continue;
       /* Straight alpha: the colour stays the leaf's even where the edge
          fades, so a mip never darkens the silhouette into a halo. */
       for (let k = 0; k < 3; k += 1) {
-        out[i + k] = Math.round(Math.min(1, source[i + k] ?? 0) * 255);
+        out[i + k] = Math.round(Math.min(1, source[j + k] ?? 0) * 255);
       }
       out[i + 3] = Math.round(Math.min(1, alpha) * 255);
     }

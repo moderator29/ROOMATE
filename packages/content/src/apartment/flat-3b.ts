@@ -66,6 +66,7 @@ export const FLAT_3B: ApartmentDef = {
   /** The interior kit's home: warm plaster, oak, black-framed glass. */
   style: 'modern-home',
   light: FLAT_LIGHT,
+  solidRooms: true,
   /*
    * The bigger plan (founder brief 974a6992, 15 December): the east wing adds a
    * study with a library wall, a roof terrace under a pergola, the Boss

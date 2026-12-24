@@ -6,7 +6,8 @@
  * not moved. Here the still casters (`stillCasters.ts`) are drawn into a map
  * of their own only when they or the sun change. Each frame three clears
  * its map as ever, the kept depth is copied in, and only what moves is drawn
- * on top. So a walking raccoon's shadow is this frame's, never a late one.
+ * on top. A caster that has just come counts as moving for a moment
+ * (`stillArrivals.ts`), so a room filling up is not a new map for every chair. So a walking raccoon's shadow is this frame's, never a late one.
  *
  * How it hooks in, with nothing of three's changed:
  * - the bake renders a scene of its own that borrows the light and the
@@ -27,7 +28,15 @@ import {
   type Light,
   type WebGLRenderer,
 } from 'three';
-import { casterSignature, casterVersion, castersIn, oneOfEachShadow } from './stillCasters.ts';
+import { BEHIND_WALLS_LAYER } from './behindWalls.ts';
+import {
+  casterSignature,
+  casterVersion,
+  castersIn,
+  oneOfEachShadow,
+  shownIn,
+} from './stillCasters.ts';
+import { Arrivals } from './stillArrivals.ts';
 
 /** Layers nothing else in the game uses: the stamp's, and the bake's empty picture. */
 const STAMP_LAYER = 28;
@@ -46,8 +55,14 @@ export class StillShadows {
   private readonly bakeCamera = new OrthographicCamera();
   private readonly bakeTarget = new WebGLRenderTarget(1, 1);
   private kept: WebGLRenderTarget | null = null;
+  /** Every still caster in the scene, shown or not, as of `listed`. */
+  private standing: readonly Mesh[] = [];
+  private listed = -1;
+  /** The ones in the kept map. */
   private casters: readonly Mesh[] = [];
-  private seen = { version: -1, signature: 0, light: '' };
+  /** Casters that have come since the last bake, and cast for themselves until the next. */
+  private readonly arrivals = new Arrivals();
+  private seen = { signature: 0, light: '' };
   /** How many lamps the last bake had: a shadow's shader is built for a number of them. */
   private lamps = 0;
 
@@ -72,6 +87,8 @@ export class StillShadows {
 
     light.layers.enable(BAKE_LAYER);
     light.shadow.camera.layers.enable(STAMP_LAYER);
+    /* A sofa the lens cannot see still stands in the sun. */
+    light.shadow.camera.layers.enable(BEHIND_WALLS_LAYER);
     this.bakeCamera.layers.set(BAKE_LAYER);
     this.bakeScene.matrixWorldAutoUpdate = false;
   }
@@ -82,24 +99,33 @@ export class StillShadows {
    * made now: a shadow's shader built in the middle of a walk is a stop.
    */
   update(behindDoor: boolean): void {
-    if (this.seen.version !== casterVersion()) {
-      for (const mesh of this.casters) mesh.castShadow = true;
-      this.casters = castersIn(this.scene);
-      for (const mesh of this.casters) mesh.castShadow = false;
+    if (this.listed !== casterVersion()) {
+      this.listed = casterVersion();
+      this.standing = castersIn(this.scene);
+      /* One let go and taken up again casts for itself once more, and is in the kept map already. */
+      for (const mesh of this.casters) mesh.castShadow = !this.standing.includes(mesh);
     }
-    const signature = casterSignature(this.casters);
+    /* A piece is put in the room hidden and shown when it is ready: it has come once it is shown. */
+    const here = this.standing.filter(shownIn);
     const light = this.lightKey();
-    const { seen } = this;
     const lampsSame = !behindDoor || this.otherLights().length === this.lamps;
+    const present = new Set(here);
     if (
       lampsSame &&
       this.kept !== null &&
-      seen.version === casterVersion() &&
-      seen.signature === signature &&
-      seen.light === light
-    )
-      return;
-    this.seen = { version: casterVersion(), signature, light };
+      this.seen.light === light &&
+      this.casters.every((mesh) => present.has(mesh)) &&
+      this.seen.signature === casterSignature(this.casters)
+    ) {
+      const newcomers = here.length - this.casters.length;
+      if (newcomers === 0) return;
+      if (!behindDoor && this.arrivals.canWait(newcomers, here.length)) return;
+    }
+    this.arrivals.joined();
+    for (const mesh of this.casters) mesh.castShadow = true;
+    this.casters = here;
+    for (const mesh of here) mesh.castShadow = false;
+    this.seen = { signature: casterSignature(here), light };
     this.bake(behindDoor);
   }
 

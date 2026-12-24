@@ -731,6 +731,12 @@ export interface InteriorDef {
    * one, and built as it always was.
    */
   readonly light?: HomeLight;
+  /**
+   * Its rooms hide one another's furniture: solid walls between them, doors
+   * without glass (`sightWays`), so what no straight line reaches from the
+   * lens is not drawn. Say so only once every door of it has been walked.
+   */
+  readonly solidRooms?: true;
 }
 
 /**
@@ -768,6 +774,8 @@ export interface ApartmentDef {
   readonly objects: readonly ObjectDef[];
   /** Real lamps by the hour, as on `InteriorDef`. */
   readonly light?: HomeLight;
+  /** Its rooms hide one another's furniture, as on `InteriorDef`. */
+  readonly solidRooms?: true;
   /** Where a raccoon appears when it joins. */
   readonly spawnPoints: readonly { readonly x: number; readonly z: number }[];
   /**

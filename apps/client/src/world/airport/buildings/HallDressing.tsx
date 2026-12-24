@@ -32,6 +32,7 @@ import {
   LUGGAGE_SIZE,
   type LuggagePiece,
 } from '@roomate/content';
+import { stillCaster } from '../../../render/stillCasters.ts';
 import { HALL_POOLS } from './hallPools.ts';
 
 const LOOK = AIRPORT_HALL_LOOK;
@@ -133,7 +134,7 @@ function Instanced({
   const ref = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const mesh = ref.current;
-    if (mesh === null) return;
+    if (mesh === null) return undefined;
     const colour = new Color();
     parts.forEach((p, i) => {
       mesh.setMatrixAt(i, p.matrix);
@@ -142,6 +143,7 @@ function Instanced({
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor !== null) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere();
+    return stillCaster(mesh);
   }, [parts]);
   return (
     <instancedMesh

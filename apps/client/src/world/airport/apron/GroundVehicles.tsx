@@ -41,7 +41,8 @@ export function GroundVehicles(): React.JSX.Element {
         mesh.name = `apron-${kind}-${slot}`;
         mesh.instanceMatrix.setUsage(DynamicDrawUsage);
         mesh.frustumCulled = false;
-        mesh.castShadow = slot !== 'glass' && slot !== 'lit';
+        /* The hall's sun shades the hall: out here a shadow was drawn and never seen. */
+        mesh.castShadow = false;
         mesh.receiveShadow = true;
         mesh.count = 0;
         if (slot === 'paint') {

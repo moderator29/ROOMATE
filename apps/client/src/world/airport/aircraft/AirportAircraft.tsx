@@ -129,7 +129,8 @@ export function AirportAircraft(): React.JSX.Element {
           mesh.instanceMatrix.setUsage(DynamicDrawUsage);
           mesh.count = 0;
           mesh.frustumCulled = false;
-          mesh.castShadow = lod === 0;
+          /* Each has its own shade on the ground, below; the hall's sun does not reach the stands. */
+          mesh.castShadow = false;
           mesh.receiveShadow = lod === 0;
           mesh.name = `aircraft-${id}-${lod}-${slot}`;
           meshes[slot] = mesh;

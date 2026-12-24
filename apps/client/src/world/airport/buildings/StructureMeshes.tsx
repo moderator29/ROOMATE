@@ -1,7 +1,8 @@
-/** A built structure on screen: one mesh per material slot, disposed with it. */
+/** A built structure on screen: one mesh per material slot, disposed with it. It stands still, and so does its shadow. */
 
 import { useEffect } from 'react';
 import type { BufferGeometry } from 'three';
+import { stillCaster } from '../../../render/stillCasters.ts';
 import type { StructureSlot } from './structure.ts';
 import { structureMaterials } from './structureMaterials.ts';
 
@@ -28,6 +29,7 @@ export function StructureMeshes({
         return material === undefined ? null : (
           <mesh
             key={slot}
+            ref={stillCaster}
             geometry={geometry}
             material={material}
             castShadow={shadows && slot !== 'glass' && slot !== 'lit'}

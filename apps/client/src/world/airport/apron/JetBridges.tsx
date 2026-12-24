@@ -47,7 +47,8 @@ export function JetBridges(): React.JSX.Element {
       const mesh = new InstancedMesh(unit, material, count);
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       mesh.frustumCulled = false;
-      mesh.castShadow = piece !== 'cabGlass';
+      /* Beyond what the hall's sun shades. */
+      mesh.castShadow = false;
       mesh.receiveShadow = true;
       mesh.name = `bridge-${piece}`;
       out.set(piece, mesh);

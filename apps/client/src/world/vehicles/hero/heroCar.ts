@@ -54,6 +54,7 @@ import {
   type CabinSlot,
 } from './cabin.ts';
 import { cabinTextures } from './cabinTextures.ts';
+import { lightInside } from './cabinGlow.ts';
 import { buildCluster, type Cluster, type Gear } from './cluster.ts';
 
 /** The file's parts, by mesh name (`body.paint`, `door.fl.glass`, `wheel.tyre`). */
@@ -284,6 +285,9 @@ function cabinMeshes(parts: CabinParts, into: Group, materials: Map<CabinSlot, M
     let material = materials.get(slot);
     if (material === undefined) {
       material = cabinMaterial(slot);
+      if (slot !== 'mirror' && slot !== 'jamb' && material instanceof MeshStandardMaterial) {
+        lightInside(material);
+      }
       materials.set(slot, material);
     }
     const mesh = new Mesh(geometry, material);

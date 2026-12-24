@@ -30,7 +30,12 @@ import { NIGHT_STREET_SKY } from '../vehicle/VehicleFleet.tsx';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
 import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
 import { StreetHeroCars } from './hero/StreetHeroCars.tsx';
-import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
+import {
+  reportStill,
+  reportVehicles,
+  useVehicleSource,
+  vehicleBox,
+} from '../presence/vehicleFootprints.ts';
 
 /**
  * Whether an owned vehicle is drawn here. A kind the street fleet draws as a
@@ -134,6 +139,7 @@ export function HeroVehicles({
         return footprintBounds(vehicle.x, vehicle.z, vehicle.facing, kind.length, kind.width);
       }),
     );
+    reportStill(footprintSource, parked.map(vehicleBox));
   }, [parked, footprintSource]);
 
   const standing = useMemo(

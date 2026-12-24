@@ -16,6 +16,7 @@ import {
   endsOf,
   stepDriveClear,
   doorSpot,
+  exitSide,
   exitSpot,
   isParked,
   parkedAt,
@@ -70,6 +71,56 @@ describe('getting in and out', () => {
     const stopped = drive(rolling, { throttle: 0, steer: 0, brake: true }, 3);
     expect(isParked(stopped)).toBe(true);
     expect(exitSpot(stopped, CAR)).toEqual(doorSpot(stopped, CAR));
+  });
+});
+
+describe('the side he gets out on', () => {
+  const open = { boxes: [], arena: { minX: -50, maxX: 50, minZ: -50, maxZ: 50 } };
+  const stopped = parkedAt(0, 0, 0);
+  /** A van alongside, this far from the flank on that side of a car that faces up Z. */
+  const van = (
+    side: 1 | -1,
+    gap: number,
+  ): { minX: number; maxX: number; minZ: number; maxZ: number } => {
+    const near = CAR.width / 2 + gap;
+    const [a, b] = [side * near, side * (near + 2)];
+    return { minX: Math.min(a, b), maxX: Math.max(a, b), minZ: -2.7, maxZ: 2.7 };
+  };
+
+  it('is his own while there is room there', () => {
+    expect(exitSide(stopped, CAR, [], open)).toBe('driver');
+    expect(exitSide(stopped, CAR, [van(1, 2.5)], open)).toBe('driver');
+    expect(exitSide(stopped, CAR, [van(-1, 0.6)], open)).toBe('driver');
+  });
+
+  it('is the far one with a van close beside his own', () => {
+    for (const gap of [0.4, 1, 1.6]) {
+      expect(exitSide(stopped, CAR, [van(1, gap)], open)).toBe('far');
+    }
+    const [own, far] = [exitSpot(stopped, CAR), exitSpot(stopped, CAR, 'far')];
+    expect(far.x).toBeCloseTo(-own.x);
+    expect(far.z).toBeCloseTo(own.z);
+  });
+
+  it('is never into a wall, and is the roomier one with a van on both', () => {
+    const far = exitSpot(stopped, CAR, 'far');
+    const wall = { minX: far.x - 1, maxX: far.x + 0.1, minZ: -5, maxZ: 5 };
+    expect(exitSide(stopped, CAR, [van(1, 0.6)], { ...open, boxes: [wall] })).toBe('driver');
+    expect(exitSide(stopped, CAR, [van(1, 0.5), van(-1, 1.7)], open)).toBe('far');
+    expect(exitSide(stopped, CAR, [van(1, 1.7), van(-1, 0.5)], open)).toBe('driver');
+  });
+
+  it('lets him back in from where it put him', () => {
+    expect(canEnter(stopped, CAR, exitSpot(stopped, CAR, 'far'))).toBe(true);
+    expect(canEnter(stopped, CAR, { x: 0, z: -CAR.length / 2 - 2 })).toBe(false);
+  });
+
+  it('turns with the car', () => {
+    const turned = parkedAt(10, 5, Math.PI / 2);
+    const own = exitSpot(turned, CAR);
+    const beside = { minX: 7, maxX: 13, minZ: own.z - 1.5, maxZ: own.z };
+    expect(exitSide(turned, CAR, [beside], open)).toBe('far');
+    expect(exitSpot(turned, CAR, 'far').z).toBeCloseTo(10 - own.z);
   });
 });
 

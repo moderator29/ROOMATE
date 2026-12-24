@@ -89,7 +89,15 @@ import {
 } from './camera/streetHeading.ts';
 import { drawnYaw } from './camera/drawnYaw.ts';
 import { holdLens, newLeash } from './camera/streetLeash.ts';
-import { newAside, offPosts, outOfWalls, stepAside } from './camera/streetThings.ts';
+import { stillVehicles } from '../world/presence/vehicleFootprints.ts';
+import {
+  STREET_BODY,
+  clearOfVehicles,
+  newAside,
+  offPosts,
+  outOfWalls,
+  stepAside,
+} from './camera/streetThings.ts';
 import { useDriving } from '../state/driving.ts';
 import { playerLoading } from '../perf/playerFirst.ts';
 import { roomInSight, useWorldLoad } from '../perf/worldLoad.ts';
@@ -545,6 +553,9 @@ export function CameraRig({
   const fit = useRef<number | null>(null);
   /** How much of the offset was clear last frame, eased so corners glide. */
   const easedClear = useRef(1);
+  /** The same for the vehicles standing in the way of the street's lens. */
+  const easedPast = useRef(1);
+  const unheld = useRef(new Vector3());
 
   /** The bearing the camera is actually at, easing towards the one it wants. */
   const easedYaw = useRef<number>(CAMERA.yaw);
@@ -1068,27 +1079,36 @@ export function CameraRig({
       !riding &&
       shot === null &&
       easedPosition.current <= STREET_REST + 0.3;
+    /* The eases below go on from where the lens would be, not from where a van held it. */
+    if (goesRound && easedPast.current < 0.999) camera.position.copy(unheld.current);
     if (goesRound) {
       const halfTall = Math.tan((fov * Math.PI) / 360);
-      stepAside(aside.current, things, blockers, {
-        x: t[0],
-        y: t[1] - CAMERA_STREET.watched,
-        z: t[2],
-        offsetX: offset.x,
-        offsetY: offset.y,
-        offsetZ: offset.z,
-        lookX: look.current.x,
-        lookY: look.current.y,
-        lookZ: look.current.z,
-        eyeX: camera.position.x,
-        eyeZ: camera.position.z,
-        halfWide: halfTall * aspect,
-        halfTall,
-        /* What he turned himself stays as he left it until it has eased back. */
-        his: orbit.current.held === true || Math.abs(orbit.current.yaw) > 3,
-        seconds: delta,
-        placed: placed || cutNow,
-      });
+      const vehicles = stillVehicles();
+      stepAside(
+        aside.current,
+        things,
+        blockers,
+        {
+          x: t[0],
+          y: t[1] - CAMERA_STREET.watched,
+          z: t[2],
+          offsetX: offset.x,
+          offsetY: offset.y,
+          offsetZ: offset.z,
+          lookX: look.current.x,
+          lookY: look.current.y,
+          lookZ: look.current.z,
+          eyeX: camera.position.x,
+          eyeZ: camera.position.z,
+          halfWide: halfTall * aspect,
+          halfTall,
+          /* What he turned himself stays as he left it until it has eased back. */
+          his: orbit.current.held === true || Math.abs(orbit.current.yaw) > 3,
+          seconds: delta,
+          placed: placed || cutNow,
+        },
+        vehicles,
+      );
       const to = aside.current.offset;
       offset.set(to.x, to.y, to.z);
       easedClear.current = 1;
@@ -1124,6 +1144,17 @@ export function CameraRig({
       const { held: his = false, yaw } = orbit.current;
       const free = placed || cutNow || his || Math.abs(yaw) > 3;
       holdLens(leash.current, camera.position, t[0], t[2], delta, free);
+      /* Last, and laid over the leash rather than into it: never in a van, nor behind one. */
+      const chest = t[1] - CAMERA_STREET.watched + STREET_BODY.tall / 2;
+      const open = clearOfVehicles(stillVehicles(), t[0], chest, t[2], camera.position);
+      const ms = open < easedPast.current ? CAMERA_FEEL.wallPullInMs : CAMERA_FEEL.wallEaseOutMs;
+      easedPast.current += (open - easedPast.current) * (1 - Math.exp((-delta * 1000) / ms));
+      if (free) easedPast.current = open;
+      if (easedPast.current < 0.999) {
+        unheld.current.copy(camera.position);
+        held.set(t[0], chest, t[2]);
+        camera.position.lerpVectors(held, camera.position, easedPast.current);
+      }
     } else if (blockers !== undefined && blockers.length > 0) {
       held.subVectors(camera.position, look.current);
       const clearNow = clearCameraFraction(
@@ -1133,7 +1164,10 @@ export function CameraRig({
       );
       if (clearNow < 1) camera.position.copy(look.current).addScaledVector(held, clearNow);
     }
-    if (!goesRound) leash.current.fresh = true;
+    if (!goesRound) {
+      leash.current.fresh = true;
+      easedPast.current = 1;
+    }
     if (follows && solid !== undefined && shot === null) {
       const { eye, look: at } = inside.lens;
       desired.current.copy(look.current).add(offset);
@@ -1141,7 +1175,11 @@ export function CameraRig({
       camera.position.lerpVectors(desired.current, camera.position, lowShare);
       held.set(at.x, at.y, at.z);
       camera.lookAt(held.lerpVectors(look.current, held, lowShare));
-    } else camera.lookAt(look.current);
+    } else {
+      /* Brought in close by a van, it looks at him rather than on ahead of him. */
+      held.set(t[0], look.current.y, t[2]);
+      camera.lookAt(held.lerp(look.current, easedPast.current));
+    }
     /* The stick is read against the picture as it is drawn, wherever the lens is on its way to. */
     let seenFrom =
       shot === null && (goesRound || follows)

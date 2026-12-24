@@ -18,11 +18,13 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { RENDER_QUALITY } from '@roomate/content';
-import { FRESH_QUALITY, nextQuality } from './qualitySteps.ts';
+import { freshQuality, nextQuality } from './qualitySteps.ts';
+import { homeStep, ratioAt, ratioLadder } from './pixelRatio.ts';
 import { reliefAllowed, useRelief } from './relief.ts';
 import { exposeStatsForDebug, perfStats } from './stats.ts';
 import { useBudgetProbe } from './useBudgetProbe.ts';
 import { timesCovered } from './worldCovered.ts';
+import { drawingHeld, worldCovered } from './worldLoad.ts';
 import { useProfile } from '../state/profile.ts';
 
 /*
@@ -30,9 +32,8 @@ import { useProfile } from '../state/profile.ts';
  * rate the game is held to, and what it is allowed to give up to get there
  * — so they live in `packages/content` and this reads them.
  */
-const HANDHELD = window.matchMedia('(pointer: coarse)').matches;
-const LADDER = HANDHELD ? RENDER_QUALITY.handheldLadder : RENDER_QUALITY.ladder;
-const PINNED = RENDER_QUALITY.pinned;
+const LADDER = ratioLadder();
+const FRESH = freshQuality(homeStep());
 const { sampleMs: SAMPLE_MS } = RENDER_QUALITY;
 
 export function AdaptiveQuality(): null {
@@ -42,7 +43,7 @@ export function AdaptiveQuality(): null {
   const setFrameloop = useThree((state) => state.setFrameloop);
   const invalidate = useThree((state) => state.invalidate);
 
-  const state = useRef(FRESH_QUALITY);
+  const state = useRef(FRESH);
   const frames = useRef(0);
   const sampleStart = useRef(performance.now());
   const covered = useRef(timesCovered());
@@ -66,14 +67,14 @@ export function AdaptiveQuality(): null {
   }, []);
 
   useEffect(() => {
-    const asked = quality === 'auto' ? LADDER[0] : PINNED[quality];
-    const device = window.devicePixelRatio || 1;
-    const ceiling = Math.min(device, asked);
-    /* Asked once a visit, not at every door: a phone held at 30 frames would blur each time. */
-    state.current = { ...FRESH_QUALITY, pixelsMatter: !useRelief.getState().keepSharp };
+    const { keepSharp, rung } = useRelief.getState();
+    /* Asked once a visit, not at every door: a phone held at 30 frames would blur each time,
+       and one that needed fewer points in the last place would crawl into this one. */
+    state.current = { ...FRESH, ...(keepSharp ? { pixelsMatter: false } : rung) };
+    const ceiling = ratioAt(quality, state.current.step);
     setDpr(ceiling);
     perfStats.dpr = ceiling;
-    perfStats.deviceDpr = device;
+    perfStats.deviceDpr = window.devicePixelRatio || 1;
   }, [setDpr, quality]);
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export function AdaptiveQuality(): null {
        */
       frames.current = 0;
       sampleStart.current = performance.now();
-      state.current = { ...state.current, slowSince: null };
+      state.current = { ...state.current, slowSince: null, slowSamples: 0, fastSince: null };
       invalidate();
     };
     document.addEventListener('visibilitychange', onVisibility);
@@ -112,12 +113,13 @@ export function AdaptiveQuality(): null {
     perfStats.nearestRaccoonM = Infinity;
     perfStats.nearFadeMin = 1;
     const now = performance.now();
-    /* It rested under another screen since the last count: that is not a slow frame. */
-    if (covered.current !== timesCovered()) {
+    /* It rested under another screen since the last count, or is still being got ready behind
+       its card: neither is a slow frame. */
+    if (covered.current !== timesCovered() || drawingHeld() || worldCovered()) {
       covered.current = timesCovered();
       frames.current = 0;
       sampleStart.current = now;
-      state.current = { ...state.current, slowSince: null };
+      state.current = { ...state.current, slowSince: null, slowSamples: 0, fastSince: null };
       return;
     }
     const elapsed = now - sampleStart.current;
@@ -134,18 +136,22 @@ export function AdaptiveQuality(): null {
     perfStats.geometries = gl.info.memory.geometries;
 
     // A player who picked a step wants that step. Only `auto` is allowed to
-    // move anything under their feet.
-    if (quality !== 'auto') return;
+    // move anything under their feet, and never on a machine that is only
+    // taking the picture.
+    if (quality !== 'auto' || !reliefAllowed()) return;
     const was = state.current;
-    const next = nextQuality(was, fps, now, LADDER.length);
+    const next = nextQuality(was, fps, now, LADDER);
     state.current = next;
     if (next.step !== was.step) {
-      const ratio = Math.min(window.devicePixelRatio || 1, LADDER[next.step] ?? 1);
+      /* Kept where every canvas reads it (`pixelRatio.ts`), or its next render would undo this. */
+      const { step, best, fpsAtHome } = next;
+      useRelief.setState({ rung: { step, best, fpsAtHome } });
+      const ratio = ratioAt(quality, next.step);
       perfStats.dpr = ratio;
       setDpr(ratio);
     }
     if (!next.pixelsMatter && was.pixelsMatter) useRelief.setState({ keepSharp: true });
-    if (next.strained && !was.strained && reliefAllowed()) useRelief.setState({ strained: true });
+    if (next.strained && !was.strained) useRelief.setState({ strained: true });
   });
 
   return null;

@@ -6,13 +6,13 @@
 
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { createRoomEnvironment } from '../lighting/roomEnvironment.ts';
+import { createRoomEnvironment, type RoomColours } from '../lighting/roomEnvironment.ts';
 import { setPropEnvironment } from './materials.ts';
 
-export function PropEnvironment(): null {
+export function PropEnvironment({ colours }: { readonly colours?: RoomColours | undefined }): null {
   const gl = useThree((state) => state.gl);
   useEffect(() => {
-    setPropEnvironment(createRoomEnvironment(gl));
-  }, [gl]);
+    setPropEnvironment(createRoomEnvironment(gl, colours));
+  }, [gl, colours]);
   return null;
 }

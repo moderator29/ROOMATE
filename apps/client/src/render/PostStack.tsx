@@ -29,6 +29,8 @@ import {
   NoToneMapping,
   type ShaderMaterial,
   type Texture,
+  Vector2,
+  type WebGLRenderer,
 } from 'three';
 import {
   BloomEffect,
@@ -39,7 +41,6 @@ import {
   HueSaturationEffect,
   LUT3DEffect,
   type LuminanceMaterial,
-  RenderPass,
   SMAAEffect,
   SMAAPreset,
   ToneMappingEffect,
@@ -48,8 +49,10 @@ import {
 } from 'postprocessing';
 import type { N8AOPostPass } from 'n8ao';
 import { POST_FX, type TierSettings } from '@roomate/content';
+import { CrispEffect } from './crispEffect.ts';
 import { perfStats } from '../perf/stats.ts';
 import { readGoodPixels } from './goodPixels.ts';
+import { FreshEffectPass, keepNoDepth, ScenePass } from './tilePasses.ts';
 import { drawingHeld } from '../perf/worldLoad.ts';
 import { loadChunk } from '../platform/loadChunk.ts';
 
@@ -75,6 +78,20 @@ function useOcclusion(wanted: boolean): typeof N8AOPostPass | null {
   return wanted ? pass : null;
 }
 
+const drawn = new Vector2();
+
+/**
+ * A new size or a new pixel ratio resizes the stack in the very frame it is
+ * first drawn at, never rebuilds it. The ratio alone used to pass it by: the
+ * canvas shrank for a slow phone, and the scene was still drawn as large.
+ */
+function fitToCanvas(stack: EffectComposer, gl: WebGLRenderer): void {
+  const { x, y } = gl.getDrawingBufferSize(drawn);
+  if (stack.inputBuffer.width === x && stack.inputBuffer.height === y) return;
+  const size = gl.getSize(drawn);
+  stack.setSize(size.x, size.y);
+}
+
 interface PostStackProps {
   readonly settings: TierSettings;
   /** The grade as a 3D lookup table; without one, the fixed gentle grade. */
@@ -94,12 +111,12 @@ export function PostStack({
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
-  const size = useThree((state) => state.size);
 
   const { postSamples, ambientOcclusion, bloom, bloomSteps, edgeFilter } = settings;
   const Occlusion = useOcclusion(ambientOcclusion);
   const composer = useRef<EffectComposer | null>(null);
   const glowing = useRef<BloomEffect | null>(null);
+  const crisping = useRef<CrispEffect | null>(null);
   const get = useThree((state) => state.get);
 
   /*
@@ -113,7 +130,7 @@ export function PostStack({
       frameBufferType: HalfFloatType,
       multisampling: Math.min(postSamples, gl.capabilities.maxSamples),
     });
-    made.addPass(new RenderPass(scene, camera));
+    made.addPass(new ScenePass(scene, camera));
     if (Occlusion !== null) {
       const ao = new Occlusion(scene, camera);
       ao.configuration.aoRadius = POST_FX.aoRadius;
@@ -135,8 +152,10 @@ export function PostStack({
         })
       : null;
     if (glow !== null) readGoodPixels(glow.luminancePass.fullscreenMaterial as ShaderMaterial);
+    /* First, on the scene as it was drawn. Under a physical sky its neighbours have no sky yet. */
+    const crisp = sky === undefined ? new CrispEffect() : null;
     const effects = [
-      ...(sky ?? []),
+      ...(crisp === null ? (sky ?? []) : [crisp]),
       ...(glow === null ? [] : [glow]),
       new ToneMappingEffect({ mode: ToneMappingMode.AGX }),
       ...(lut === undefined
@@ -151,11 +170,17 @@ export function PostStack({
       }),
       ...(edgeFilter ? [new SMAAEffect({ preset: SMAAPreset.MEDIUM })] : []),
     ];
-    made.addPass(new EffectPass(camera, ...effects));
+    made.addPass(
+      sky === undefined
+        ? new FreshEffectPass(camera, ...effects)
+        : new EffectPass(camera, ...effects),
+    );
+    keepNoDepth(made);
     const { width, height } = get().size;
     made.setSize(width, height);
     composer.current = made;
     glowing.current = glow;
+    crisping.current = crisp;
 
     /* Said as it is built, not when it first draws: a model that lands behind
        the loading card has its shaders built for where they will be drawn. */
@@ -166,6 +191,7 @@ export function PostStack({
     return () => {
       composer.current = null;
       glowing.current = null;
+      crisping.current = null;
       gl.toneMapping = before === NoToneMapping ? AgXToneMapping : before;
       gl.info.autoReset = true;
       perfStats.postPasses = 0;
@@ -179,11 +205,6 @@ export function PostStack({
       (glowing.current.luminancePass.fullscreenMaterial as LuminanceMaterial).threshold = glowsFrom;
   });
 
-  /* A resize resizes the stack rather than rebuilding every pass. */
-  useEffect(() => {
-    composer.current?.setSize(size.width, size.height);
-  }, [size]);
-
   /*
    * The whole frame's cost, every pass of it. Three resets its counters on
    * each render call, so with a stack the last pass — one full-screen
@@ -194,6 +215,8 @@ export function PostStack({
     /* Still behind its loading card: `perf/WorldWarmUp.tsx` says when. */
     const stack = composer.current;
     if (stack === null || drawingHeld()) return;
+    fitToCanvas(stack, gl);
+    crisping.current?.setFor(gl.getPixelRatio(), window.devicePixelRatio || 1);
     gl.info.autoReset = false;
     gl.info.reset();
     stack.render(delta);

@@ -8,17 +8,21 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { CHARACTERS, FUR_LIFE, GLASSHOUSE, INTERIORS } from '@roomate/content';
+import { CHARACTERS, FUR_LIFE, GLASSHOUSE, INTERIORS, REST } from '@roomate/content';
 import { restFrameFor, type RestFrame } from '@roomate/sim';
 import { loadBody, type LoadedBody } from './posedBody.testkit.ts';
 
 /** The most of his tail that may be inside him, and how high over his hip bone it may stand. */
 const INSIDE_MOST = 0.1;
+/** The Musician's is broad where it leaves him: the underside of it is what he sits on. */
+const SAT_ON: Readonly<Record<string, number>> = { musician: 0.2 };
 const WAIST_M = 0.17;
 /** How his body is cut up to be asked: slices this tall, wedges this wide (radians), and how much fur gives. */
 const SLICE_M = 0.03;
 const WEDGE = 0.26;
 const GIVE_M = 0.015;
+/** How thick a dining chair's back is. */
+const SHELL_M = 0.02;
 
 const CAST = CHARACTERS.flatMap((c) => (c.model === null ? [] : [{ id: c.id, model: c.model }]));
 
@@ -79,8 +83,27 @@ describe('the tail of somebody sat down', () => {
     const wrong: string[] = [];
     for (const [id, loaded] of cast) {
       const { inside, top } = tailOf(loaded, frame);
-      if (inside > INSIDE_MOST || top > WAIST_M)
+      if (inside > (SAT_ON[id] ?? INSIDE_MOST) || top > WAIST_M)
         wrong.push(`${id}: ${(inside * 100).toFixed(0)}% inside him, ${top.toFixed(2)} m up`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('is on his side of the back of a dining chair, not out through it', () => {
+    const frame = firstSeat('chair');
+    const { back = 0, backSlope = 0 } = frame;
+    const seatY = frame.origin.y + REST.sitSink;
+    const [sin, cos] = [Math.sin(frame.facing), Math.cos(frame.facing)];
+    const wrong: string[] = [];
+    for (const [id, loaded] of cast) {
+      const { points } = loaded.sit(frame);
+      const through = points.map((p, i) => {
+        if ((loaded.tail[i] ?? 0) < 0.02) return 0;
+        const ahead = (p.x - frame.head.x) * sin + (p.z - frame.head.z) * cos;
+        return -ahead - back - (p.y - seatY - REST.seat.backReadAtM) * backSlope;
+      });
+      const most = Math.max(...through);
+      if (most > SHELL_M) wrong.push(`${id}: ${most.toFixed(3)} behind it`);
     }
     expect(wrong).toEqual([]);
   });
@@ -90,7 +113,9 @@ describe('the tail of somebody sat down', () => {
     afterAll(() => Object.assign(FUR_LIFE, now));
 
     it('goes through most of them', async () => {
-      Object.assign(FUR_LIFE, { tuckUp: 0.75, tuckTo: [0.11, -0.06, 0.07] });
+      Object.assign(FUR_LIFE, {
+        sat: { ...FUR_LIFE.sat, aim: [0.1, 1, 0.3], turnOver: 0.2, rise: 1 },
+      });
       let through = 0;
       for (const { model } of CAST) {
         const { inside, top } = tailOf(await loadBody(model), sofaSeat());

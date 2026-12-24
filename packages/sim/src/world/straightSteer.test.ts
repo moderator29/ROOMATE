@@ -12,10 +12,9 @@ import { stopsOf } from './straightSteer.testkit.js';
  * stops anybody must be taken out.
  */
 const STILL_STOPS: Readonly<Record<string, readonly string[]>> = {
-  'flat-3b': ['chair-3', 'console-sofa', 'sofa', 'table'],
+  'flat-3b': ['console-sofa', 'sofa'],
   'keyhole-lettings': ['keyhole-chair-4', 'keyhole-desk'],
   'landlord-home': [
-    'landlord-armchair',
     'landlord-coffee-table',
     'landlord-home-chair-19',
     'landlord-sofa',

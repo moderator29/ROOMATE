@@ -38,6 +38,7 @@
  * look at.
  */
 
+import { REST } from '../interactions.js';
 import type { ObjectDef, RoomId } from './types.js';
 
 /** One of the fifteen states on sheet 13. */
@@ -203,8 +204,7 @@ export const MESS_STATES: readonly MessStateDef[] = [
     rotation: 0,
   },
   {
-    // Along the near arm of the sofa at 4.2, 3.9, whose pad tops out at
-    // 0.75. The seat was the obvious place and the wrong one: the sofa has
+    // Along the near arm of the sofa at 4.2, 3.9. The seat was the obvious place and the wrong one: the sofa has
     // its back to the camera, so nothing on the cushions is ever seen.
     id: 'cushion',
     cause: cleanlinessBelow(22),
@@ -214,7 +214,7 @@ export const MESS_STATES: readonly MessStateDef[] = [
     width: 0.22,
     depth: 0.6,
     height: 0.14,
-    elevation: 0.75,
+    elevation: REST.seat.cut.armrestM,
     rotation: 0,
   },
   {

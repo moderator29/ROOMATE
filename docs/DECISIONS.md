@@ -4698,3 +4698,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Get out** is a small key at the top, there only while the car is standing. The eye key is over the dash line.
 - **Everybody keeps right, and so does he.** With nobody steering, a car nearly in line with its street comes over into its own lane (`DRIVING.lane`). The traffic knows the whole outline of his car, not just the driver in it, so an oncoming car stops short of his bonnet (`transit/asking.ts`).
 - **Speech stands over the skyline** while he is in the seat: a head seen from there is at the height of the road.
+
+## 24 December 2026: seats and tables come down to the raccoons
+
+- **Decision:** every seat and table is cut to one rule (`REST.seat.cut`, `cutToSize`): cushions at 0.24 m, tables at 0.48, coffee tables 0.23, side tables 0.33, bar stools 0.45 with a rail 0.21 under the top. What stands on a table comes down with it. Every home goes through the rule, and so does furniture the player buys and puts down.
+- **Why:** measured on all twenty bodies. Their shins are 8 to 18 cm, and at the old heights most feet hung. At 0.24 fifteen stand flat; the five shortest rest their feet on a rung let into the front legs of the dining chairs.
+- **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
+- **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
+- **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.

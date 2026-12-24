@@ -15,7 +15,7 @@
  * width, depth and height, and anything sat on keeps its top where it was.
  */
 
-import { KIT_COLOURS, PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
+import { KIT_COLOURS, PALETTE, PROPS, REST, type InteriorObjectDef } from '@roomate/content';
 import { ball, box, cylinder, disc, lathe, soft, tube, type Part, type Vec3 } from '../shapes.tsx';
 
 const CHROME = KIT_COLOURS.chrome;
@@ -269,6 +269,8 @@ export function barStool(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   const r = w / 2;
   const pad = h - 0.075;
+  const rest = h - REST.seat.cut.cushionM;
+  const foot = r * 1.05;
   return [
     lathe(
       PROPS.cushion,
@@ -302,9 +304,14 @@ export function barStool(o: InteriorObjectDef): Part[] {
         [r * 0.82, pad],
       ],
     ),
-    ...splayedLegs(PALETTE.woodWarm, r * 0.48, r * 0.74, pad - 0.02, 0.016),
-    /* The footrest: four slim dark rails between the legs, where the feet find them. */
-    ...rails(PROPS.charcoal, r * 0.65, h * 0.3, 0.007),
+    ...splayedLegs(PALETTE.woodWarm, r * 0.48, foot, pad - 0.02, 0.016),
+    /* The footrest: four slim dark rails outside the legs, a chair's height under the pad. */
+    ...rails(
+      PROPS.charcoal,
+      foot + ((r * 0.48 - foot) * rest) / (pad - 0.02) + 0.02,
+      rest - 0.009,
+      0.009,
+    ),
   ];
 }
 

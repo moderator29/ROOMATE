@@ -21,6 +21,7 @@
  * the camera looks down into them.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
@@ -159,7 +160,7 @@ export const GLASSHOUSE: InteriorDef = {
     },
   ],
 
-  objects: [
+  objects: cutHome([
     // ------------------------------------------------------------------ //
     // Living: the glass, the fire, the L of sofas, the woven chairs.
     // ------------------------------------------------------------------ //
@@ -1046,7 +1047,7 @@ export const GLASSHOUSE: InteriorDef = {
       solid: true,
     },
     ...ceilingLights(ROOMS),
-  ],
+  ]),
 
   spawnPoints: [
     { x: GLASSHOUSE_DOOR.x, z: GLASSHOUSE_DOOR.z },

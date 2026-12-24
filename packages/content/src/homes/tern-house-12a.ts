@@ -24,6 +24,7 @@
  * from +Z.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
@@ -135,7 +136,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
     { id: 'nook-fin', from: [5, 0], to: [5, 1.3], kind: 'partition', thickness: 0.12 },
   ],
 
-  objects: [
+  objects: cutHome([
     // ------------------------------------------------------------------ //
     // The balcony: one chair facing out, a little table, plants.
     // ------------------------------------------------------------------ //
@@ -980,7 +981,7 @@ export const TERN_HOUSE_12A: InteriorDef = {
       solid: false,
     },
     ...ceilingLights(ROOMS),
-  ],
+  ]),
 
   spawnPoints: [
     { x: TERN_12A_DOOR.x, z: TERN_12A_DOOR.z },

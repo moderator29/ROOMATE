@@ -31,7 +31,9 @@ function floorBy(home: InteriorDef, from: Position, obstacles: Obstacles): boole
 
 describe('put down against the sofa of 3B, four centimetres into it', () => {
   const obstacles = buildObstacles(FLAT_3B);
-  const spot = { x: 3.47, z: 3.19 };
+  const sofa = FLAT_3B.objects.find(({ id }) => id === 'sofa');
+  if (sofa === undefined) throw new Error('3B has no sofa');
+  const spot = { x: 3.47, z: sofa.z - sofa.depth / 2 - radius + 0.04 };
 
   it('is a place he cannot stand in', () => {
     expect(isWalkable(spot.x, spot.z, radius, obstacles)).toBe(false);

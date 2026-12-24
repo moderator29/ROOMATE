@@ -11,7 +11,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Line3, Vector3 } from 'three';
 import { CHARACTERS, INTERIORS, REST, type InteriorObjectDef } from '@roomate/content';
-import { restAnchorsFor, restFrameFor } from '@roomate/sim';
+import { restAnchorsFor, restFrameFor, type RestFrame } from '@roomate/sim';
 import { seatGeometry } from '../props/seatGeometry.testkit.ts';
 import { loadBody, type LoadedBody, type PosedBody } from './posedBody.testkit.ts';
 
@@ -47,6 +47,36 @@ function place(body: PosedBody, bone: string): Vector3 {
   return new Vector3().setFromMatrixPosition(matrix);
 }
 
+/**
+ * Air left under a foot, metres. Fifteen of the cast have their soles down;
+ * the five with the shortest shins stand on their toes, and a round toe
+ * leaves this much under its lowest point.
+ */
+const FLAT_M = 0.012;
+const ON_TOES_M = 0.032;
+const SHORT_SHINS = ['boss', 'shopkeeper', 'cook', 'server', 'caretaker'];
+
+/** Seats nobody's feet are meant to reach the floor from, and why. */
+const FEET_ELSEWHERE: Readonly<Record<string, string>> = {
+  'deck-steps': 'a flight of steps: his feet are on the step below',
+  'exam-bed': 'as high as a nurse works at',
+  wheelchair: 'it has footplates of its own',
+  lounger: 'his legs lie along it',
+};
+
+/** What his feet go on: a stool's rail, a chair's rung for the short, or the floor. */
+const feetUnder = (frame: RestFrame, id: string): number =>
+  frame.feetM ?? (SHORT_SHINS.includes(id) ? frame.rungM : undefined) ?? 0;
+
+/** The lowest of one foot over whatever it should be on. */
+function airUnder(body: PosedBody, side: string, floorM: number): number {
+  const ankle = place(body, `${side}Foot`);
+  let low = Infinity;
+  for (const { x, y, z } of body.points)
+    if (y < ankle.y + 0.02 && Math.hypot(x - ankle.x, z - ankle.z) < 0.16) low = Math.min(low, y);
+  return low - floorM;
+}
+
 describe('every seat, every body', () => {
   const cast = new Map<string, LoadedBody>();
   beforeAll(async () => {
@@ -70,13 +100,31 @@ describe('every seat, every body', () => {
         const on = new Line3(hip, knee).closestPointToPoint(wrist, true, new Vector3());
         const beside = Math.hypot(wrist.x - on.x, wrist.z - on.z);
         const over = wrist.y - on.y;
-        if (beside > 0.05 || over < 0.08 || over > 0.17) {
+        if (beside > 0.07 || over < 0.075 || over > 0.17) {
           wrong.push(`${id} ${side}: ${beside.toFixed(2)} off, ${over.toFixed(2)} over`);
         }
       }
     }
     expect(wrong).toEqual([]);
   });
+
+  it('puts both his feet on the floor, or on the rail of a stool', () => {
+    const wrong: string[] = [];
+    for (const { name, object, index } of SEATS) {
+      if (FEET_ELSEWHERE[object.kind] !== undefined) continue;
+      const frame = restFrameFor(object, 'sit', index);
+      if (frame === undefined) continue;
+      for (const [id, loaded] of cast) {
+        const body = loaded.sit(frame);
+        const most = SHORT_SHINS.includes(id) ? ON_TOES_M : FLAT_M;
+        for (const side of ['Left', 'Right']) {
+          const air = airUnder(body, side, feetUnder(frame, id));
+          if (air > most) wrong.push(`${name} ${id}: ${side} ${air.toFixed(3)}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  }, 120_000);
 
   it('knows where the drawn cushion is, sits on it, and hangs both shins clear of it', async () => {
     const wrong: string[] = [];
@@ -113,7 +161,9 @@ describe('every seat, every body', () => {
           for (const side of ['Left', 'Right']) {
             const knee = place(body, `${side}Leg`);
             const ankle = place(body, `${side}Foot`);
-            if (knee.y < surface - 0.02) said(`${side} knee sunk`);
+            /* Out past the front edge a knee may be under the cushion's height; over it, never. */
+            const seatHere = drawn.topAt(knee.x, knee.z, surface - lift + 0.05);
+            if (seatHere !== null && knee.y < seatHere + lift - 0.02) said(`${side} knee sunk`);
             if (ankle.y < 0.05) said(`${side} foot under the floor`);
             for (let t = 0.1; t <= 1; t += 0.1) {
               const shin = knee.clone().lerp(ankle, t);

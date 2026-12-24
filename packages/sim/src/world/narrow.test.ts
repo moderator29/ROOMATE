@@ -10,8 +10,6 @@ const LET_STAND: readonly (readonly [home: string, a: string, b: string, metres:
   /* The television's front: nobody has to walk it, and the way round is 1.26 m. */
   ['flat-3b', 'coffee-table', 'tv-stand', 0.675],
   ['flat-3b', 'pouf-blue-living', 'tv-stand', 0.675],
-  ['flat-3b', 'coffee-table', 'sofa', 0.75],
-  ['flat-3b', 'pouf-blue-living', 'sofa', 0.85],
 ];
 
 /** Between two pieces standing square to the room. */

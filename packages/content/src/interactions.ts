@@ -98,8 +98,12 @@ export const REST = {
    * the body, so the client works it out from this (`restFit.ts`).
    */
   sitHipShare: 0.1935,
-  /** How far the hip bone stays above the cushion: the backside under it. */
-  sitHipOverSeatM: 0.14,
+  /**
+   * How far the hip bone stays above a firm seat: the backside under it, read
+   * off all twenty on 23 December (0.14 until they were made slimmer, and
+   * everybody was four centimetres off his chair).
+   */
+  sitHipOverSeatM: 0.1,
   /** A resting wrist over the thigh bone: the thigh's own thickness, and the paw's. */
   sitPawOverThighM: 0.12,
   /**
@@ -369,7 +373,7 @@ export const REST = {
       wheelchair: 0.28,
     } as Readonly<Record<string, number>>,
     /** How far over the cushion `backShareOf` is read, metres. */
-    backReadAtM: 0.15,
+    backReadAtM: 0.12,
     /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
     backSlopeOf: { 'sofa/open': 0.55, 'sofa/loft': 0.2, 'armchair/loft': 0.4 } as Readonly<
       Record<string, number>
@@ -464,13 +468,22 @@ export const REST = {
       puff: 0.3,
       shadeMost: 0.62,
     },
+    /** Seats too high for the floor, whose feet go on a rail `cut.cushionM` under the top. */
+    footrestOn: ['bar-stool'] as readonly string[],
+    /**
+     * The rung across a dining chair's front legs, for the five whose shins
+     * are too short for the floor: its top over the floor, and as thick
+     * as the legs it is let into, metres. Taken by whoever would have to slope his thighs past
+     * `slopeMost` (a sine) to stand on the floor; everybody else's feet are
+     * down in front of it.
+     */
+    rung: { kind: 'chair', topM: 0.11, radiusM: 0.007, slopeMost: 0.6 },
     /** How much of its sway his tail keeps while it is folded up beside him. */
     tailStirs: 0.08,
     /**
      * His feet (`scene/seatedFeet.ts`). Toes point this share of the way out
      * they were built, and no further than `toesOutMost` degrees. Short legs
-     * hang: not under `fromM` of air, all the way at `fullM`, and toes that
-     * can touch the floor (`toeM` ahead of the ankle) only touch it. Short legs
+     * hang: all the way with `fullM` of air under toes pointed down (`toeM` ahead of the ankle). Short legs
      * have a round belly over them, so the knees part (`apart`) to either side
      * of it and the thighs are seen. Left then right, in degrees: how much higher that knee is, how far out its shin, its toes down, its sole
      * rolled in; and whether that heel goes back to the front of the seat.
@@ -478,9 +491,21 @@ export const REST = {
     feet: {
       toesOutShare: 0.55,
       toesOutMost: 14,
+      /**
+       * Legs a little short for the seat come down to the floor: the thighs
+       * slope to it, in radians, no further than `most`, then the toes, in
+       * degrees. Past both he hangs, eased back over `letGoM` of height.
+       */
+      reach: { most: 0.7, letGoM: 0.05, tipToes: 44 },
+      /**
+       * A thigh that slopes goes over the front edge, not through it: his hip
+       * joint is `jointUnderM` below his hip bone, and at the edge the thigh's
+       * middle is this far over the cushion, a firm one and one that gives.
+       */
+      overEdgeM: { firm: 0.03, soft: -0.03 },
+      jointUnderM: 0.038,
       hang: {
-        fromM: 0.03,
-        fullM: 0.07,
+        fullM: 0.04,
         toeM: 0.13,
         legs: [
           { knee: 8, apart: 26, shin: 9, toes: 34, roll: 7, heel: true },
@@ -508,19 +533,24 @@ export const REST = {
     hipOverSoftM: 0.09,
     soft: ['sofa', 'armchair'] as readonly string[],
     /**
-     * A seat cut for a raccoon, metres: his knee is under 0.35 off the floor
-     * and his thigh 0.2 long. `cushionM` and `depthM` (backrest to lip) are
-     * what to build to; nothing may pass the `most` values except the kinds
-     * meant to be high or long.
+     * A seat cut for a raccoon, metres. Measured on all twenty on 23 December,
+     * after they were made smaller: at 0.24 fifteen have both soles flat with
+     * their thighs sloping under 30 degrees, and the five with the shortest
+     * shins (the Boss, the shopkeeper, the cook, the server, the caretaker)
+     * are on their toes. `cushionM` and `depthM` (backrest to lip) are what to
+     * build to; nothing may pass the `most` values except the kinds meant to
+     * be high or long.
      */
     cut: {
-      cushionM: 0.3,
+      cushionM: 0.24,
       depthM: 0.35,
       /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
       widthM: 0.75,
-      armrestM: 0.48,
-      mostCushionM: 0.34,
+      armrestM: 0.42,
+      mostCushionM: 0.28,
       mostDepthM: 0.4,
+      /** Of a firm chair's back, how much is left over the lower seat: a chair and not a footstool. */
+      backKeeps: 0.85,
       except: [
         'stool',
         'bar-stool',
@@ -533,24 +563,26 @@ export const REST = {
   },
   /**
    * Everything else a body touches, cut for a raccoon like `seat.cut`:
-   * heights over the floor, metres. Measured off all twenty bodies on
-   * 22 December; elbows hang at 0.52 to 0.71 standing and 0.56 to 0.67 sat
-   * on a firm 0.30 seat.
+   * heights over the floor, metres. What is sat up to was measured with the
+   * seat on 23 December: elbows are 0.46 to 0.55 up, sat on a firm 0.24, and
+   * the highest knee 0.41. What is stood at (worktop, handle, bar) is as it
+   * was cut on 22 December.
    */
   cutFor: {
     bedTopM: 0.34,
-    tableM: 0.56,
-    tableKneeRoomM: 0.5,
+    tableM: 0.48,
+    tableKneeRoomM: 0.42,
     worktopM: 0.6,
     /** How far in from the front edge a paw comes down: taps, hob and board belong within it. */
     worktopReachM: 0.15,
     stoolM: 0.45,
-    footrestM: 0.28,
+    /** A stool's footrest: a chair's cushion under its top, so the legs on it are a chair's. */
+    footrestM: 0.21,
     doorHandleM: 0.62,
     /** A bar drunk at from a `stoolM` stool. */
     barM: 0.7,
-    coffeeTableM: 0.28,
-    sideTableM: 0.4,
+    coffeeTableM: 0.23,
+    sideTableM: 0.33,
   },
   /** The least gap between two raccoons sharing one piece of furniture. */
   seatGap: 0.8,

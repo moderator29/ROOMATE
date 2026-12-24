@@ -6,7 +6,10 @@ import { InstancedMesh, Scene, Vector3 } from 'three';
 import { FOOT_SPOTS } from '@roomate/content';
 import { bodyAt, bodyHere } from '../scene/bodiesHere.ts';
 
-const fiber = vi.hoisted(() => ({ frames: [] as (() => void)[], scene: null }));
+const fiber = vi.hoisted((): { frames: (() => void)[]; scene: object | null } => ({
+  frames: [],
+  scene: null,
+}));
 vi.mock('@react-three/fiber', () => ({
   useFrame: (frame: () => void) => fiber.frames.push(frame),
   useThree: (pick: (state: { scene: unknown }) => unknown) => pick(fiber),

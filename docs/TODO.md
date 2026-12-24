@@ -36,7 +36,7 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [ ] The flat's script is 1,883 KB against its 1,500 (`pnpm perf:chunks`)
 - [ ] First sets (`FIRST_SET`): The Green has one; Market Row, the airport, the market hall and the rest still wait for everything they ask for
 - [x] The Green: the nearest four come first, the whole pictures wait until the door is open, and its paw prints and the towers' fronts are painted in a fifth and a half of the time
-- [ ] A crowd's flipbook goes to the graphics card in one frame when the rest join: some 40 MB of it, to be sent in stretches
+- [ ] A crowd's flipbook went to the graphics card in one frame when the rest join, some 15 MB worked out from its sizes. It is sent a picture or two a frame now, and still has to be looked at
 - [ ] The Green in summer: small copies of its grass set, before `SEASON` turns
 - [ ] Timed on a real phone: nobody has
 

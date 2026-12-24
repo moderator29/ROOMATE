@@ -124,6 +124,10 @@ export interface FarLite {
 }
 
 export interface FarBake {
+  /** What it is drawn from, for sending ahead of the frame that needs it. */
+  readonly textures: readonly Texture[];
+  /** Which of the models are in it yet. */
+  readonly here: readonly boolean[];
   /** Present when asked for: see `FarLite`. */
   readonly lite: FarLite | null;
   readonly geometry: BufferGeometry;
@@ -854,6 +858,7 @@ export function bakeFar(
     };
   }
 
+  const textures = [pos.texture, nrm.texture, idx.texture, uv.texture, atlas];
   return {
     lite,
     geometry,
@@ -866,13 +871,15 @@ export function bakeFar(
     trianglesPerFigure: corners / 3,
     textureBytes:
       pos.bytes + nrm.bytes + idx.bytes + uv.bytes + atlasBytes + (liteIndex?.bytes ?? 0),
+    textures,
+    here: models.map((model) => model !== null),
     dispose() {
       geometry.dispose();
       material.dispose();
       lite?.geometry.dispose();
       lite?.material.dispose();
       liteIndex?.texture.dispose();
-      for (const texture of [pos.texture, nrm.texture, idx.texture, uv.texture, atlas]) {
+      for (const texture of textures) {
         texture.dispose();
       }
     },

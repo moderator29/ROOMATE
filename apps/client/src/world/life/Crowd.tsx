@@ -58,6 +58,7 @@ import {
   Sphere,
   Vector3,
   type InstancedMesh,
+  type Texture,
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
@@ -78,7 +79,8 @@ import { useGround } from '../../scene/walk/ground.ts';
 import { shadowGeometry, shadowMaterial } from './GroundShadow.tsx';
 import { farSolid, leaveOut, lensIn } from './farCopy.ts';
 import { localFrustum } from './localFrustum.ts';
-import { FRAME, bakeFar, packed, poseInTurn, type RideFit } from './crowdBake.ts';
+import { FRAME, bakeFar, packed, poseInTurn, type FarBake, type RideFit } from './crowdBake.ts';
+import { sendSome } from '../../perf/sendTextures.ts';
 import { CameLate } from '../../perf/AfterDoor.tsx';
 import { inTurn } from '../../perf/inTurn.ts';
 import type { RideLink } from './rideLink.ts';
@@ -450,10 +452,15 @@ function CrowdDrawn({
   const drawnTo = lite?.untilMetres ?? Infinity;
   /* The far draw keeps a slot for every rider the bikes can put out. */
   const farCapacity = capacity + (ride?.capacity ?? 0);
-  const bake = useMemo(
+  const made = useMemo(
     () => bakeFar(gltfs, CROWD_MODEL_IDS, farCapacity, thinned),
     [gltfs, farCapacity, thinned],
   );
+  /* While he plays, a flipbook is drawn from once the card has it: until then the one before it. */
+  const [ready, setReady] = useState(made);
+  const bake = first === null ? made : ready;
+  const sending = useRef<{ readonly made: FarBake; readonly left: Texture[] } | null>(null);
+  const onCard = useRef<FarBake | null>(null);
   useEffect(() => () => bake.dispose(), [bake]);
   useEffect(() => {
     if (ride === undefined) return undefined;
@@ -560,6 +567,14 @@ function CrowdDrawn({
     const farMesh = far.current;
     const shadeMesh = shade.current;
     if (farMesh === null || shadeMesh === null) return;
+    if (first !== null && onCard.current !== made) {
+      if (sending.current?.made !== made) sending.current = { made, left: [...made.textures] };
+      if (sendSome(state.gl, sending.current.left, performance.now(), false)) {
+        onCard.current = made;
+        setReady(made);
+      }
+      if (onCard.current === null) return;
+    }
     const s = scratch;
     localFrustum(camera, farMesh, s.frustum, s.view);
     const viewer = viewerRef.current;
@@ -579,7 +594,7 @@ function CrowdDrawn({
       seen.add(person.id);
       const info = drawnAs(person, casting, drawn.current);
       /* His model is still on its way: he comes in with it, and is nobody until then. */
-      if (gltfs[modelIndex(info.model)] === undefined) {
+      if (bake.here[modelIndex(info.model)] !== true) {
         leaveOut(person.id, true);
         continue;
       }

@@ -720,7 +720,8 @@ export const FLAT_3B: ApartmentDef = {
     {
       id: 'vase-console',
       kit: 'living/vase',
-      kind: 'bowl',
+      /* Not a bowl: a bowl is food, and Bill walked over to eat from it. */
+      kind: 'sculpture',
       room: 'living',
       x: 4.74,
       z: 4.72,

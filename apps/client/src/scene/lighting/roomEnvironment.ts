@@ -21,14 +21,27 @@ import { createGradientEnvironment } from './gradientEnvironment.ts';
  */
 export const ROOM_ENV_INTENSITY = 0.15;
 
-export function createRoomEnvironment(renderer: WebGLRenderer): Texture {
+export interface RoomColours {
+  readonly top: string;
+  readonly horizon: string;
+  readonly bottom: string;
+}
+
+const GREEN_FLAT: RoomColours = {
+  top: PALETTE.wallUpper,
+  horizon: PALETTE.wallGreen,
+  bottom: PALETTE.floorWood,
+};
+
+export function createRoomEnvironment(
+  renderer: WebGLRenderer,
+  colours: RoomColours = GREEN_FLAT,
+): Texture {
   return createGradientEnvironment(renderer, {
-    key: 'flat',
+    key: colours === GREEN_FLAT ? 'flat' : `flat|${Object.values(colours).join('|')}`,
     /* The size of the sky files, so going from this to a place's own sky builds no shader. */
     width: 256,
     height: 128,
-    top: PALETTE.wallUpper,
-    horizon: PALETTE.wallGreen,
-    bottom: PALETTE.floorWood,
+    ...colours,
   });
 }

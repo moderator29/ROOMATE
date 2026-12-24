@@ -121,6 +121,14 @@ export const PERF_SCENES: readonly PerfScene[] = [
     ci: false,
   },
   {
+    id: 'airport',
+    label: 'Riverside International, the hall from its doors, 12:00',
+    kind: 'interior',
+    query:
+      'at=place:mainland/riverside/airport-edge/terminal-block/riverside-international&x=7&z=27.6&f=3.1416&hour=12',
+    ci: false,
+  },
+  {
     id: 'grocer',
     label: 'The grocer, at the counter',
     kind: 'interior',

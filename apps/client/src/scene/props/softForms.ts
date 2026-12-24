@@ -80,6 +80,34 @@ export function cushion(size: Vec3, form: CushionForm = {}): BufferGeometry {
   return built;
 }
 
+/**
+ * A scatter cushion: two square faces sewn edge to edge, full in the middle,
+ * flat at the seam, its corners standing out in points as a cover's do.
+ * Upright, facing +z, middle at the origin.
+ */
+export function scatterCushion([w, h, t]: Vec3, detail = 10): BufferGeometry {
+  const built = new BoxGeometry(w, h, t, detail, detail, 1);
+  const position = built.getAttribute('position');
+  const uv = built.getAttribute('uv');
+  const colour = new Float32Array(position.count * 3);
+  for (let i = 0; i < position.count; i += 1) {
+    const u = (2 * position.getX(i)) / w;
+    const v = (2 * position.getY(i)) / h;
+    const inU = Math.max(0, 1 - u * u);
+    const inV = Math.max(0, 1 - v * v);
+    const x = (w / 2) * u * (1 - 0.09 * inV);
+    const y = (h / 2) * v * (1 - 0.09 * inU);
+    const full = 0.03 + 0.97 * (inU * inV) ** 0.42;
+    position.setXYZ(i, x, y, Math.sign(position.getZ(i)) * (t / 2) * full);
+    uv.setXY(i, x, y);
+    const lit = 0.72 + 0.28 * Math.min(1, full * 1.15);
+    colour.set([lit, lit, lit], i * 3);
+  }
+  built.setAttribute('color', new BufferAttribute(colour, 3));
+  built.computeVertexNormals();
+  return built;
+}
+
 export interface ClothForm {
   /** Folds across the width, and how deep each is, in metres. */
   readonly folds: number;

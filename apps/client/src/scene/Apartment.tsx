@@ -53,6 +53,7 @@ import { KitLife } from './KitLife.tsx';
 import { DevHide } from './DevHide.tsx';
 import { WallArt } from './WallArt.tsx';
 import { inHisSight } from './inHisSight.ts';
+import { sectionedWalls } from './ceilingSection.ts';
 import { cameraView, useCameraLevel } from './cameraView.ts';
 import { AutoDoors } from './AutoDoors.tsx';
 import { ExitPlates } from './ExitPlates.tsx';
@@ -847,13 +848,11 @@ const WholeInterior = memo(function WholeInterior({
      * ceilings indoors, faded only for an overhead camera).
      */
     const ceiling = heights.full;
-    for (const wall of walls) {
-      const carries = style === undefined ? wall.kind === 'exterior' : wall.kind !== 'low';
-      if (!carries || cutIds.has(wall.id)) continue;
+    const standing = { inside: low, cut: cutIds, styled: style !== undefined };
+    for (const wall of sectionedWalls(walls, standing)) {
       const [x1, z1] = wall.from;
       const [x2, z2] = wall.to;
       const length = Math.hypot(x2 - x1, z2 - z1);
-      if (length < 0.05) continue;
       placed.push(
         ...placeParts(
           [

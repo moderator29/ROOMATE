@@ -9,6 +9,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { AgXToneMapping, Color } from 'three';
 import { FLIGHT_RIDE_LENS, type CharacterId, type Outfit } from '@roomate/content';
 import { PlaceComing } from '../../../../perf/PlaceComing.tsx';
+import { drawnRatio } from '../../../../perf/pixelRatio.ts';
 import { WorldWarmUp } from '../../../../perf/WorldWarmUp.tsx';
 import { worldPending } from '../../../../perf/worldLoad.ts';
 import { useCabinRide } from '../../../../state/cabinRide.ts';
@@ -37,7 +38,7 @@ export function CabinRide({ characterId, seat, worn }: CabinRideProps): React.JS
   return (
     <Canvas
       resize={{ offsetSize: true }}
-      dpr={[1, 2]}
+      dpr={drawnRatio()}
       gl={{ antialias: true, toneMapping: AgXToneMapping, toneMappingExposure: 1.1 }}
       camera={{ fov: FLIGHT_RIDE_LENS.seat.fov, near: 0.05, far: 80 }}
       scene={{ background: new Color('#cdd9df') }}

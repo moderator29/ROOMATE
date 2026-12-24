@@ -18,13 +18,17 @@
 
 import { describe, expect, it } from 'vitest';
 import { FLAT_3B } from '@roomate/content';
+import { modelInRoom } from './drawnAs.ts';
 import { EVERY_BUILDER as BUILDERS } from './everyBuilder.testkit.ts';
 
 /** What `mergeParts` keys its batches on. */
 const groupsOfFlat = (): ReadonlySet<string> => {
   const groups = new Set<string>();
   for (const object of FLAT_3B.objects) {
-    for (const part of BUILDERS[object.kind](object)) {
+    const built = BUILDERS[object.kind](object);
+    /* Drawn from its own model: its built parts never reach the merge. */
+    if (modelInRoom(object, built) !== undefined) continue;
+    for (const part of built) {
       groups.add(`${part.surface ?? 'solid'}|${part.colour}|${String(part.opacity ?? 1)}`);
     }
   }
@@ -43,6 +47,8 @@ describe('what the flat costs to draw', () => {
     // batch with the fridge, the bunting and the rug.
     // 58 since the real surfaces (15 December): the plaster and the oak
     // slats are a material each, and every kit wall now draws in one.
-    expect(groupsOfFlat().size).toBeLessThanOrEqual(58);
+    // 51 since 23 December, and counted truly: a thing drawn from its own
+    // model never reached the merge, and used to be counted here all the same.
+    expect(groupsOfFlat().size).toBeLessThanOrEqual(51);
   });
 });

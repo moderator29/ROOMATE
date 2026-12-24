@@ -8,19 +8,29 @@
  */
 
 import { useMemo } from 'react';
+import { eveningShare, type HomeLight } from '@roomate/content';
 import { RenderFoundation } from '../render/foundation/RenderFoundation.tsx';
 import { useGradeLut, useLook } from '../render/foundation/hooks.ts';
+import { mixGrade } from '../render/foundation/look.ts';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { PostStack } from '../render/PostStack.tsx';
 
 interface InteriorRenderProps {
   readonly hour: number;
   readonly focus: readonly [number, number, number];
+  /** A home with lamps of its own, and the evening they make. */
+  readonly light?: HomeLight | undefined;
 }
 
-export function InteriorRender({ hour, focus }: InteriorRenderProps): React.JSX.Element {
+export function InteriorRender({ hour, focus, light }: InteriorRenderProps): React.JSX.Element {
   const { settings } = useGraphicsTier();
-  const lut = useGradeLut(useLook('interior', hour).grade);
+  const street = useLook('interior', hour).grade;
+  const own = light?.eveningGrade;
+  const grade = useMemo(
+    () => (own === undefined ? street : mixGrade(street, own, eveningShare(hour))),
+    [street, own, hour],
+  );
+  const lut = useGradeLut(grade);
   const focusRef = useMemo(() => ({ current: focus }), [focus]);
   return (
     <>

@@ -6,6 +6,7 @@
  * rather than something a screenshot has to be squinted at to prove.
  */
 
+import type { CorridorVehicle } from './yield.js';
 import { describe, expect, it } from 'vitest';
 import { DRIVING, OWNED_KERB, vehicleKind } from '@roomate/content';
 import {
@@ -17,6 +18,8 @@ import {
   stepDriveClear,
   doorSpot,
   exitSide,
+  type AroundCar,
+  type ExitSide,
   exitSpot,
   isParked,
   parkedAt,
@@ -87,15 +90,19 @@ describe('the side he gets out on', () => {
     return { minX: Math.min(a, b), maxX: Math.max(a, b), minZ: -2.7, maxZ: 2.7 };
   };
 
+  const around = { vehicles: [], obstacles: open, kerb: null, coming: [] };
+  const sideOf = (state: DriveState, vehicles: AroundCar['vehicles'], more = {}): ExitSide =>
+    exitSide(state, CAR, { ...around, vehicles, ...more }).side;
+
   it('is his own while there is room there', () => {
-    expect(exitSide(stopped, CAR, [], open)).toBe('driver');
-    expect(exitSide(stopped, CAR, [van(1, 2.5)], open)).toBe('driver');
-    expect(exitSide(stopped, CAR, [van(-1, 0.6)], open)).toBe('driver');
+    expect(sideOf(stopped, [])).toBe('driver');
+    expect(sideOf(stopped, [van(1, 2.5)])).toBe('driver');
+    expect(sideOf(stopped, [van(-1, 0.6)])).toBe('driver');
   });
 
   it('is the far one with a van close beside his own', () => {
     for (const gap of [0.4, 1, 1.6]) {
-      expect(exitSide(stopped, CAR, [van(1, gap)], open)).toBe('far');
+      expect(sideOf(stopped, [van(1, gap)])).toBe('far');
     }
     const [own, far] = [exitSpot(stopped, CAR), exitSpot(stopped, CAR, 'far')];
     expect(far.x).toBeCloseTo(-own.x);
@@ -105,9 +112,11 @@ describe('the side he gets out on', () => {
   it('is never into a wall, and is the roomier one with a van on both', () => {
     const far = exitSpot(stopped, CAR, 'far');
     const wall = { minX: far.x - 1, maxX: far.x + 0.1, minZ: -5, maxZ: 5 };
-    expect(exitSide(stopped, CAR, [van(1, 0.6)], { ...open, boxes: [wall] })).toBe('driver');
-    expect(exitSide(stopped, CAR, [van(1, 0.5), van(-1, 1.7)], open)).toBe('far');
-    expect(exitSide(stopped, CAR, [van(1, 1.7), van(-1, 0.5)], open)).toBe('driver');
+    expect(sideOf(stopped, [van(1, 0.6)], { obstacles: { ...open, boxes: [wall] } })).toBe(
+      'driver',
+    );
+    expect(sideOf(stopped, [van(1, 0.5), van(-1, 1.7)])).toBe('far');
+    expect(sideOf(stopped, [van(1, 1.7), van(-1, 0.5)])).toBe('driver');
   });
 
   it('lets him back in from where it put him', () => {
@@ -119,8 +128,39 @@ describe('the side he gets out on', () => {
     const turned = parkedAt(10, 5, Math.PI / 2);
     const own = exitSpot(turned, CAR);
     const beside = { minX: 7, maxX: 13, minZ: own.z - 1.5, maxZ: own.z };
-    expect(exitSide(turned, CAR, [beside], open)).toBe('far');
+    expect(sideOf(turned, [beside])).toBe('far');
     expect(exitSpot(turned, CAR, 'far').z).toBeCloseTo(10 - own.z);
+  });
+
+  it('is the kerb side on a street, whichever side the wheel is on', () => {
+    expect(sideOf(stopped, [], { kerb: 'far' })).toBe('far');
+    expect(sideOf(stopped, [], { kerb: 'driver' })).toBe('driver');
+    /* A car parked near it, with room for him between, is no reason to step into the road. */
+    expect(sideOf(stopped, [van(-1, 1.8)], { kerb: 'far' })).toBe('far');
+  });
+
+  it('is the road side only when there is no standing at the kerb', () => {
+    expect(sideOf(stopped, [van(-1, 0.7)], { kerb: 'far' })).toBe('driver');
+    const { x } = exitSpot(stopped, CAR, 'far');
+    const wall = { minX: x - 1, maxX: x + 0.1, minZ: -5, maxZ: 5 };
+    const obstacles = { ...open, boxes: [wall] };
+    expect(sideOf(stopped, [], { kerb: 'far', obstacles })).toBe('driver');
+  });
+
+  it('is not in front of anything that could not stop in time: he waits for it', () => {
+    /** A car this far up the road behind him, in the lane by that side. */
+    const car = (side: 1 | -1, back: number, speedMps = 10): CorridorVehicle => ({
+      ...{ x: side * 2.4, z: -back, facing: 0, speedMps },
+      ...{ length: CAR.length, width: CAR.width },
+    });
+    const at = (coming: readonly CorridorVehicle[], kerb: ExitSide): ReturnType<typeof exitSide> =>
+      exitSide(stopped, CAR, { ...around, kerb, coming });
+    expect(at([car(1, 14)], 'driver')).toEqual({ side: 'far', clear: true });
+    expect(at([car(1, 14), car(-1, 14)], 'driver')).toEqual({ side: 'driver', clear: false });
+    expect(at([car(1, 90)], 'driver')).toEqual({ side: 'driver', clear: true });
+    /* Gone by already, and one in the next lane but one. */
+    expect(at([car(1, -8)], 'driver').clear).toBe(true);
+    expect(at([{ ...car(1, 14), x: 6 }], 'driver')).toEqual({ side: 'driver', clear: true });
   });
 });
 

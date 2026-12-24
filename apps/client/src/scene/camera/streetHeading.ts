@@ -82,6 +82,8 @@ function isOn(line: StreetLine, x: number, z: number): boolean {
 export interface RoadUnder {
   readonly runs: number;
   readonly laneRightM: number;
+  /** Which of its sides the nearer pavement is on. */
+  readonly kerb: 'left' | 'right';
 }
 
 /**
@@ -109,7 +111,11 @@ export function roadUnder(
     const right = ((z - line.from.z) * way.x - (x - line.from.x) * way.z) * ahead;
     /* Too narrow for two lanes: the middle will do. */
     const lane = line.width / 2 > painted * 1.5 ? painted : 0;
-    best = { runs: Math.atan2(way.x, way.z), laneRightM: lane - right };
+    best = {
+      runs: Math.atan2(way.x, way.z),
+      laneRightM: lane - right,
+      kerb: right < 0 ? 'left' : 'right',
+    };
   }
   return best;
 }

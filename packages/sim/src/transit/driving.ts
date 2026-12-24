@@ -19,6 +19,7 @@
 
 import { DRIVING, MOVEMENT, type VehicleKind } from '@roomate/content';
 import { isWalkable, type Bounds, type Obstacles } from '../world/collision.js';
+import { corridorGap, type CorridorVehicle } from './yield.js';
 
 /** Where a vehicle is and what it is doing. Metres, radians, seconds. */
 export interface DriveState {
@@ -233,29 +234,52 @@ export function canEnter(state: DriveState, kind: VehicleKind, at: Spot): boolea
   return isParked(state) && doorAway(state, kind, at) <= DRIVING.enterReachM;
 }
 
+/** What there is round a car somebody is getting out of. */
+export interface AroundCar {
+  /** Everything with wheels, standing or not, as boxes on the ground. */
+  readonly vehicles: readonly Bounds[];
+  readonly obstacles: Obstacles;
+  /** The side the pavement is on; null off a street. */
+  readonly kerb: ExitSide | null;
+  /** What is rolling just now, but for the car itself. */
+  readonly coming: readonly CorridorVehicle[];
+}
+
 /**
- * The side to get in and out on. His own, unless a vehicle stands close beside it or
- * there is no standing there: then the far one, if that is any better. He was
- * put down between his car and a van, with nowhere to be seen from.
+ * The side to get in and out on. On a street the kerb's, away from the
+ * traffic, whichever side the wheel is on; the road's only when there is no
+ * standing at the kerb. Off a street his own, unless a vehicle is close
+ * beside it. `clear` is false while something that could not stop in time is
+ * coming at the spot: he waits for it.
  */
 export function exitSide(
   state: DriveState,
   kind: VehicleKind,
-  vehicles: readonly Bounds[],
-  obstacles: Obstacles,
-): ExitSide {
-  const room = (side: ExitSide): number => {
-    const { x, z } = exitSpot(state, kind, side);
-    if (!isWalkable(x, z, MOVEMENT.radius, obstacles)) return -1;
-    let least = DRIVING.besideM - DRIVING.doorAcrossM;
+  { vehicles, obstacles, kerb, coming }: AroundCar,
+): { readonly side: ExitSide; readonly clear: boolean } {
+  const wide = DRIVING.besideM - DRIVING.doorAcrossM;
+  const look = (side: ExitSide): { side: ExitSide; room: number; clear: boolean } => {
+    const spot = exitSpot(state, kind, side);
+    const clear = coming.every((one) => corridorGap(one, [spot]) === Number.POSITIVE_INFINITY);
+    if (!isWalkable(spot.x, spot.z, MOVEMENT.radius, obstacles)) return { side, room: -1, clear };
+    let room: number = wide;
     for (const box of vehicles) {
-      const dx = Math.max(box.minX - x, 0, x - box.maxX);
-      const dz = Math.max(box.minZ - z, 0, z - box.maxZ);
-      least = Math.min(least, Math.hypot(dx, dz));
+      const dx = Math.max(box.minX - spot.x, 0, spot.x - box.maxX);
+      const dz = Math.max(box.minZ - spot.z, 0, spot.z - box.maxZ);
+      room = Math.min(room, Math.hypot(dx, dz));
     }
-    return least;
+    return { side, room, clear };
   };
-  return room('far') > room('driver') ? 'far' : 'driver';
+  const first = look(kerb ?? 'driver');
+  const other = look(first.side === 'far' ? 'driver' : 'far');
+  /* At the kerb it is enough that he fits; with none, that he has it to himself. */
+  const enough = kerb === null ? wide : MOVEMENT.radius;
+  const fits = first.room >= enough;
+  const crosses = fits
+    ? !first.clear && other.clear && other.room >= enough
+    : other.room > first.room;
+  const { side, clear } = crosses ? other : first;
+  return { side, clear };
 }
 
 /**

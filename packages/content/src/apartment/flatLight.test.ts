@@ -20,7 +20,9 @@ describe('the light in Flat 3B', () => {
     const noon = homeLightAt({ light: FLAT_LIGHT }, 12);
     const night = homeLightAt({ light: FLAT_LIGHT }, 21);
     expect(night.key.intensity).toBeLessThan(noon.key.intensity / 10);
-    expect(night.fill).toBeLessThan(noon.fill / 5);
+    /* The sky's own part of the fill: by night the rest is the lamps', off the walls. */
+    const sky = ({ fill, fillTint }: typeof noon): number => fill * (1 - (fillTint?.share ?? 0));
+    expect(sky(night)).toBeLessThan(sky(noon) / 5);
     for (const lamp of FLAT_LIGHT.lamps) expect(lampAt(lamp, 21)).toBeGreaterThan(lampAt(lamp, 12));
   });
 });

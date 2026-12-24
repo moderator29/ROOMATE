@@ -26,6 +26,13 @@ export interface LightLevels {
    * out, he wears the sky's picture at `reflection`, as the furniture does.
    */
   readonly onBodies?: number;
+  /**
+   * How strongly the furniture drawn from models wears the room's own colours
+   * (`HomeLight.room`), as its walls and its built pieces do. Left out, a model
+   * has only the sky's picture, and at night that is next to nothing: a plant
+   * out of reach of every lamp stood black in a warm room (24 December).
+   */
+  readonly onThings?: number;
   readonly key: {
     readonly colour: string;
     readonly intensity: number;
@@ -159,6 +166,9 @@ export function homeLightAt(home: { readonly light: HomeLight }, hour: number): 
           },
         }),
     reflection: between(day.reflection, evening.reflection, t),
+    ...(day.onThings === undefined || evening.onThings === undefined
+      ? {}
+      : { onThings: between(day.onThings, evening.onThings, t) }),
     ...(day.onBodies === undefined || evening.onBodies === undefined
       ? {}
       : { onBodies: between(day.onBodies, evening.onBodies, t) }),

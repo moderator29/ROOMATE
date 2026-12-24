@@ -360,7 +360,7 @@ export function HouseScene({
           <InteriorRender hour={skyHour} focus={aim} light={lit?.light} />
         </ModelBoundary>
       )}
-      <PropEnvironment colours={lit?.light.room} />
+      <PropEnvironment colours={lit?.light.room} onThings={levels?.onThings} />
       <ModelBoundary name="flat" fade={false}>
         {outside === 'own' ? null : outside === 'winter' ? (
           <>

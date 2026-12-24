@@ -249,6 +249,7 @@ export function HouseScene({
   }, [interior, rooms]);
 
   const { settings } = useGraphicsTier();
+  const crowded = interiorSetting(interior.id).crowded === true;
   /* A home on the home kit brings its own key and lamps: the clock keeps only a share of its fill. */
   const lit = useMemo(
     () => interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light }),
@@ -322,6 +323,7 @@ export function HouseScene({
           hours={skyHour}
           centre={centre}
           haze={SURROUND.haze}
+          crowded={crowded}
           voidProbe={devVoidProbe()}
           {...(homeLight === undefined
             ? ownLight

@@ -29,6 +29,7 @@ import {
 import { IDLE, LIGHT_POOL, PALETTE } from '@roomate/content';
 import { setPoolStrength } from '../props/materials.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
+import { PeopleShadows } from '../../render/PeopleShadows.tsx';
 import { useStillShadows } from '../../render/useStillShadows.ts';
 import { Backdrop } from './Backdrop.tsx';
 import { skyAt } from './timeOfDay.ts';
@@ -96,6 +97,8 @@ export interface SunRigProps {
   /** A lit home's own colour for the fill, in place of the sky's (`HomeLight`). */
   readonly fillTint?: { readonly colour: string; readonly share: number } | undefined;
   readonly sunScale?: number;
+  /** Dozens of people in it: see `PeopleShadows.tsx`. */
+  readonly crowded?: boolean;
 }
 
 /** What nothing-drawn looks like under `voidProbe`: a colour no scene uses. */
@@ -111,6 +114,7 @@ export function SunRig({
   fillScale = 1,
   fillTint,
   sunScale = 1,
+  crowded = false,
 }: SunRigProps): React.JSX.Element {
   const sky = useMemo(() => skyAt(hours, centre), [hours, centre]);
   const fill = useRef<HemisphereLight>(null);
@@ -208,6 +212,7 @@ export function SunRig({
         shadow-camera-far={48}
         shadow-bias={SHADOW.bias}
       />
+      {crowded ? <PeopleShadows light={sun} /> : null}
     </>
   );
 }

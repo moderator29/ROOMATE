@@ -17,6 +17,7 @@
  *
  * Under a street's sun the lightest level also throws his shadow at every
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
+ * So it is in every place that asks for `PeopleShadows`.
  */
 
 import { throwsShadow } from '../scene/sunBody.ts';
@@ -45,7 +46,7 @@ import {
 } from '@roomate/content';
 import { ktx2LoaderFor } from './gltfLoaders.ts';
 import { followFur } from '../scene/furLife.ts';
-import { SHADOW_ONLY_LAYER, takesShadowOnly } from '../render/shadowOnly.ts';
+import { SHADOW_ONLY_LAYER, shadowSeen, takesShadowOnly } from '../render/shadowOnly.ts';
 import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
 import { bodyReady } from '../scene/bodyReady.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
@@ -280,6 +281,10 @@ export function useCharacterLods(
           /* No far files: he stays at full detail, which is correct, only dearer. */
         },
       );
+    }
+    if (casting.current !== null) {
+      const seen = shadowSeen(root, camera, where);
+      for (const mesh of casting.current) mesh.visible = seen;
     }
     const ready = levels.current;
     const next = ready === null ? 0 : wanted;

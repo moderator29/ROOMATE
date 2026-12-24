@@ -4725,3 +4725,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
 - **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
+
+## 24 December 2026: people's shadows are one shared part
+
+- **Decision:** a place with many people in it says `crowded` in its setting, or puts `PeopleShadows` beside its own sun, and every body's shadow is thrown by his lightest copy, only while it could be seen, with a soft spot under every foot. The street's sun already took the same light bodies; it is the same part (`render/shadowOnly.ts`), and no place builds another.
+- **Why:** in the airport's hall people's shadows were the dearest thing in the picture, up to 290,000 triangles, and most of them fell where nobody looked.

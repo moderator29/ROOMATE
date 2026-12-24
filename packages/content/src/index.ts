@@ -62,6 +62,7 @@ export * from './perf/budgets.js';
 export * from './perf/vehicleBudgets.js';
 export * from './perf/assetBudgets.js';
 export * from './perf/lodBands.js';
+export * from './perf/peopleShadows.js';
 export * from './roommates.js';
 export * from './tabs.js';
 export * from './stage.js';

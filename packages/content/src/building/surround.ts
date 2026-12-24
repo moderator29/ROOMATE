@@ -36,6 +36,12 @@ export interface InteriorSetting {
    * piers and landside), so no borrowed street or block is built round it.
    */
   readonly ownGrounds?: boolean;
+  /**
+   * Dozens of people in it. Their shadows are thrown by their lightest
+   * bodies, each has a soft spot under his feet, and what stands still throws
+   * a shadow that is kept (`render/PeopleShadows.tsx`).
+   */
+  readonly crowded?: boolean;
   /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
   readonly openAir?: boolean;
   /**
@@ -70,7 +76,13 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * airfield, the piers, the landside road and station, in
    * `apps/client/src/world/airport/`), so it borrows no street.
    */
-  'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
+  'riverside-intl': {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownGrounds: true,
+    crowded: true,
+  },
   /*
    * Glasswharf (Lane 11): the plaza and the showrooms at street level, the
    * food court on the podium's top floor. The Row has no podium, so the

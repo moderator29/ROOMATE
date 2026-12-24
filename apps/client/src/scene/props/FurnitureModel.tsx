@@ -26,6 +26,7 @@ import {
 import {
   REST,
   furnitureModelUrl,
+  seatLine,
   runOf,
   type FurnitureModel,
   type InteriorObjectDef,
@@ -35,6 +36,8 @@ import { stillCaster } from '../../render/stillCasters.ts';
 import { WHITE, joinHouse } from './houseFamily.ts';
 import { lightShade } from './litShades.ts';
 import { takeSeat } from '../seatDent.ts';
+import { rungOf } from './chairRung.ts';
+import { moveSeat } from './moveSeat.ts';
 import { pieceIsHere } from './piecesHere.ts';
 
 const DEG = Math.PI / 180;
@@ -96,8 +99,7 @@ export function FurnitureModelView({
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
-    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
-    if (level === 1 && object.kind === 'pendant-lamp') {
+    if (blocksNothing(object.kind, level)) {
       copy.traverse((child) => {
         child.castShadow = false;
       });
@@ -105,6 +107,8 @@ export function FurnitureModelView({
     copy.rotation.y = model.turn * DEG;
     copy.updateMatrixWorld(true);
     const box = new Box3().setFromObject(copy);
+    const line = seatLine(object, model);
+    if (line !== null) moveSeat(copy, box, line, rungOf(object, model, line.to));
     const size = box.getSize(new Vector3());
     const centre = box.getCenter(new Vector3());
     const tall = model.stands ?? object.height;
@@ -140,11 +144,13 @@ export function FurnitureModelView({
     model.fit,
     model.stands,
     model.unit,
+    model.frontLegs,
     model.tint,
     object.width,
     object.height,
     object.depth,
     object.kind,
+    object.restAt,
     level,
   ]);
 
@@ -185,6 +191,15 @@ export function FurnitureModelView({
     </group>
   );
 }
+
+/**
+ * The sun is let in through the ceiling, so what is fixed to one stands in no
+ * light to block. A downlight's housing left a round stain on the sofa, the
+ * door and the picture at noon; a pendant hangs low enough for its shade to
+ * be its own, but not in a home lit through its windows alone.
+ */
+export const blocksNothing = (kind: InteriorObjectDef['kind'], level: 0 | 1): boolean =>
+  kind === 'ceiling-light' || (level === 1 && kind === 'pendant-lamp');
 
 /** One copy of the model, scaled and placed in the object's frame. */
 interface Tile {

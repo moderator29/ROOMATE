@@ -139,8 +139,12 @@ export const TRANSIT_COPY = {
      one thing you have to do first. */
   'drive.in': 'Get in',
   'drive.out': 'Get out',
-  'drive.out.stop': 'Stop first',
+  'drive.held.raccoon': 'Waiting for a raccoon to cross',
+  'drive.held.road': 'No way through. Back up',
+  'drive.held.vehicle': 'A car is in the way. Back up',
+  'drive.go': 'Go',
   'drive.brake': 'Brake',
+  'drive.reverse': 'Reverse',
 
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',

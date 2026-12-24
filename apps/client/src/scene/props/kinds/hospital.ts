@@ -30,6 +30,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { ball, box, cone, cylinder, round, type Part, type Vec3 } from '../shapes.tsx';
+import { seatTop } from '../seatTop.ts';
 
 const C = MEND_COLOURS;
 
@@ -105,7 +106,7 @@ export function waitingBench(o: InteriorObjectDef): Part[] {
   const { width: w, depth: d, height: h } = o;
   const seats = Math.max(1, Math.round(w / 0.62));
   const pitch = w / seats;
-  const seatY = h * 0.52;
+  const seatY = seatTop(o, h * 0.52 + 0.04) - 0.04;
   const parts: Part[] = [box(PROPS.steel, [0, seatY - 0.08, 0], [w * 0.96, 0.06, 0.08])];
   for (let i = 0; i < seats; i += 1) {
     const x = -w / 2 + pitch * (i + 0.5);

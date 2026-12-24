@@ -11,13 +11,13 @@ export interface ThumbProps {
 }
 
 /**
- * The picture of a thing you can own: the real object, rendered. While it is
- * being made the shape of it breathes; if the thing has no object to draw,
+ * The picture of a thing you can own: a picture of the real object. While it
+ * is on its way the shape of it breathes; if the thing has no object to draw,
  * nothing is drawn and the words carry the card. Never an icon in a tile.
  */
 export function Thumb({ itemId, size = 'm' }: ThumbProps): React.JSX.Element | null {
   const well = useRef<HTMLSpanElement>(null);
-  const thumb = useItemThumbnail('prop', itemId, well);
+  const thumb = useItemThumbnail(itemId, well);
   if (thumb.status === 'none') return null;
   return (
     <span

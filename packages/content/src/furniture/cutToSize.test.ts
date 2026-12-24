@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { InteriorObjectDef } from '../apartment/types.js';
 import { REST } from '../interactions.js';
 import { INTERIORS } from '../building/index.js';
+import { BREEZE } from '../homes/devices.js';
+import { KITCHEN_3AM } from '../comedy/kitchen3am.js';
 import { cutToSize } from './cutToSize.js';
 
 const at = (
@@ -54,5 +56,14 @@ describe('a room cut for raccoons', () => {
     const hotel = Object.entries(INTERIORS).filter(([place]) => /overnight|room-904/.test(place));
     expect(hotel.length).toBeGreaterThan(2);
     for (const [, { objects }] of hotel) expect(cutToSize(objects)).toEqual(objects);
+  });
+});
+
+describe('what lies on a table without being part of the room', () => {
+  it('lies on it as it is cut: the bills the fan blows, the bottle at 3am', () => {
+    expect(BREEZE.billTableY - REST.cutFor.tableM).toBeGreaterThan(0);
+    expect(BREEZE.billTableY - REST.cutFor.tableM).toBeLessThan(0.01);
+    const bottle = KITCHEN_3AM.dressing?.find(({ id }) => id === 'bottle-table');
+    expect(bottle?.elevation).toBeCloseTo(REST.cutFor.tableM);
   });
 });

@@ -22,6 +22,7 @@
 import { brotliCompressSync, constants } from 'node:zlib';
 import { existsSync } from 'node:fs';
 import { devices, type CDPSession, type Page } from '@playwright/test';
+import { flatModels } from './flatModels.ts';
 import { flag, launch, seedScript, serve, type Served } from './browser.ts';
 import {
   compressible,
@@ -277,6 +278,7 @@ async function main(): Promise<void> {
       viewport: `${viewport.width}x${viewport.height}`,
       steps,
       late: flat.late,
+      flatModels: flatModels(),
     };
     writeFirstLoad(load);
     const verdict = judgeFirstLoad(load);

@@ -1,0 +1,381 @@
+From a07814354a9fa508b5634ef552ace1485dd6e09f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:53:31 +0000
+Subject: [PATCH 1/3] 3B's island and stools leave the way to the study open
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ packages/content/src/apartment/flat-3b.ts   | 16 ++++++++--------
+ packages/content/src/comedy/film1Morning.ts |  2 +-
+ 2 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/packages/content/src/apartment/flat-3b.ts b/packages/content/src/apartment/flat-3b.ts
+index bf7f4dec8..ad0f1039d 100644
+--- a/packages/content/src/apartment/flat-3b.ts
++++ b/packages/content/src/apartment/flat-3b.ts
+@@ -475,7 +475,7 @@ export const FLAT_3B: ApartmentDef = {
+       kind: 'counter',
+       room: 'kitchen',
+       x: 10.2,
+-      z: 3.6,
++      z: 3.1,
+       width: 1.2,
+       depth: 0.7,
+       height: MOUNT.worktop,
+@@ -488,7 +488,7 @@ export const FLAT_3B: ApartmentDef = {
+       kind: 'bar-stool',
+       room: 'kitchen',
+       x: 9.9,
+-      z: 4.3,
++      z: 3.8,
+       width: 0.4,
+       depth: 0.4,
+       height: 0.68,
+@@ -500,7 +500,7 @@ export const FLAT_3B: ApartmentDef = {
+       kind: 'bar-stool',
+       room: 'kitchen',
+       x: 10.5,
+-      z: 4.3,
++      z: 3.8,
+       width: 0.4,
+       depth: 0.4,
+       height: 0.68,
+@@ -512,7 +512,7 @@ export const FLAT_3B: ApartmentDef = {
+       kind: 'bowl',
+       room: 'kitchen',
+       x: 10.5,
+-      z: 3.55,
++      z: 3.05,
+       width: 0.3,
+       depth: 0.3,
+       height: 0.14,
+@@ -525,7 +525,7 @@ export const FLAT_3B: ApartmentDef = {
+       kind: 'mug',
+       room: 'kitchen',
+       x: 9.85,
+-      z: 3.7,
++      z: 3.2,
+       width: 0.11,
+       depth: 0.11,
+       height: 0.1,
+@@ -660,8 +660,8 @@ export const FLAT_3B: ApartmentDef = {
+       id: 'bin-bag',
+       kind: 'bin-bag',
+       room: 'kitchen',
+-      x: 11.62,
+-      z: 3.97,
++      x: 11.04,
++      z: 3.2,
+       width: 0.45,
+       depth: 0.45,
+       height: 0.6,
+@@ -2943,6 +2943,6 @@ export const FLAT_3B: ApartmentDef = {
+     { x: FLAT_START.x, z: FLAT_START.z },
+     { x: 2.95, z: 1.65 },
+     { x: 5.75, z: 1.7 },
+-    { x: 9.35, z: 2.65 },
++    { x: 9.15, z: 2.4 },
+   ],
+ };
+diff --git a/packages/content/src/comedy/film1Morning.ts b/packages/content/src/comedy/film1Morning.ts
+index 728d151cd..f35b6b68a 100644
+--- a/packages/content/src/comedy/film1Morning.ts
++++ b/packages/content/src/comedy/film1Morning.ts
+@@ -26,7 +26,7 @@ const BEHIND_CHAIR: PlanPoint = [6.7, 1.78];
+ const COUNTER: PlanPoint = [10.85, 2.35];
+ const SINK: PlanPoint = [10.95, 1.1];
+ const FACING_THIEF: PlanPoint = [9.1, 2.55];
+-const BILL_STOP: PlanPoint = [10.0, 2.85];
++const BILL_STOP: PlanPoint = [9.7, 2.4];
+ const BILL_ROOM: PlanPoint = [2.3, 7.3];
+ 
+ const NIGHT_OWL: readonly Blocking[] = [
+-- 
+2.43.0
+
+
+From 6d28d62f007f01d2a88be9d61ca7ab1e58a214e1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 09:59:34 +0000
+Subject: [PATCH 2/3] A low console closes the strip behind 3B's sofa
+
+He could nose into it at either end and be wedged. It runs the sofa's whole
+back, under the cat's place, with a book left open, a plant that thrives and
+one that nobody watered. The two scenes played behind the sofa leave it out.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ packages/content/src/apartment/flat-3b.ts    | 60 +++++++++++++++++---
+ packages/content/src/comedy/film1Evening.ts  |  6 +-
+ packages/content/src/comedy/film1Set.ts      |  8 +++
+ packages/content/src/film/meetSlotsFlat.ts   |  4 +-
+ packages/sim/src/world/straightSteer.test.ts | 10 +---
+ 5 files changed, 67 insertions(+), 21 deletions(-)
+
+diff --git a/packages/content/src/apartment/flat-3b.ts b/packages/content/src/apartment/flat-3b.ts
+index d5ed3879a..1ad92c22a 100644
+--- a/packages/content/src/apartment/flat-3b.ts
++++ b/packages/content/src/apartment/flat-3b.ts
+@@ -44,6 +44,8 @@ const MOUNT = {
+   /** Worktop surface: the counter is 0.92 with a 0.04 top. */
+   worktop: 0.94,
+   table: 0.75,
++  /** The marble of the console behind the sofa. */
++  console: 0.603,
+   coffeeTable: 0.4,
+   bedside: 0.5,
+ } as const;
+@@ -668,19 +670,63 @@ export const FLAT_3B: ApartmentDef = {
+       rotation: 0,
+       solid: false,
+     },
++    {
++      /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Low
++       * enough for the cat to keep the sofa's back. */
++      id: 'console-sofa',
++      kit: 'kit/luxe/buffet-sideboard',
++      kind: 'bookcase',
++      room: 'living',
++      x: 4.2,
++      z: 4.64,
++      width: 2.2,
++      depth: 0.54,
++      height: 0.8,
++      rotation: 0,
++      solid: true,
++    },
+     {
+       id: 'plant-corner',
+       kit: 'kit/living/plant-calathea',
+       kind: 'plant',
+       room: 'living',
+-      /* Behind the sofa's shoulder, at the mouth of a strip too thin to walk; its old corner is the way round the table. */
+-      x: 3.42,
+-      z: 4.65,
+-      width: 0.6,
+-      depth: 0.52,
+-      height: 0.6,
++      /* One end of the console thrives; the other is somebody's turn to water. */
++      x: 5.07,
++      z: 4.64,
++      width: 0.3,
++      depth: 0.27,
++      height: 0.3,
++      elevation: MOUNT.console,
+       rotation: 0,
+-      solid: true,
++      solid: false,
++    },
++    {
++      id: 'plant-forgotten',
++      kit: 'kit/hall/balcony-plant-dead',
++      kind: 'plant',
++      room: 'living',
++      x: 3.3,
++      z: 4.64,
++      width: 0.13,
++      depth: 0.13,
++      height: 0.28,
++      elevation: MOUNT.console,
++      rotation: 30,
++      solid: false,
++    },
++    {
++      id: 'book-console',
++      kit: 'kit/living/open-book',
++      kind: 'books',
++      room: 'living',
++      x: 4.36,
++      z: 4.6,
++      width: 0.26,
++      depth: 0.23,
++      height: 0.02,
++      elevation: MOUNT.console,
++      rotation: 160,
++      solid: false,
+     },
+ 
+     // ----------------------------------------------------------------- //
+diff --git a/packages/content/src/comedy/film1Evening.ts b/packages/content/src/comedy/film1Evening.ts
+index bf63941f2..932bf9d2e 100644
+--- a/packages/content/src/comedy/film1Evening.ts
++++ b/packages/content/src/comedy/film1Evening.ts
+@@ -8,7 +8,7 @@
+ 
+ import type { Blocking, DirectedLine, DirectedScene, PlanPoint, ShotKey } from './directed.js';
+ import type { ReelScript } from './film.js';
+-import { CEILING_FIXTURES } from './film1Set.js';
++import { CEILING_FIXTURES, SOFA_CONSOLE } from './film1Set.js';
+ 
+ const THERMOSTAT: PlanPoint = [0.62, 1.55];
+ const ROW_SPOT: PlanPoint = [2.35, 2.05];
+@@ -167,8 +167,8 @@ export const FILM1_EVENING: DirectedScene = {
+   props: [],
+   fridge: ['fresh-milk', 'sliced-bread', 'orange-fizz'],
+   dressing: [],
+-  /* The Boss Lady comes in past the sofa's shoulder, where the plant stands. */
+-  struck: [...CEILING_FIXTURES, 'plant-corner'],
++  /* The Boss Lady comes in past the sofa's shoulder, where the console stands. */
++  struck: [...CEILING_FIXTURES, ...SOFA_CONSOLE],
+   camera: CAMERA,
+   cues: [
+     { at: 1.4, sound: 'clink' },
+diff --git a/packages/content/src/comedy/film1Set.ts b/packages/content/src/comedy/film1Set.ts
+index 0fa0ab47f..38d4a89fd 100644
+--- a/packages/content/src/comedy/film1Set.ts
++++ b/packages/content/src/comedy/film1Set.ts
+@@ -18,3 +18,11 @@ const HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pend
+ export const CEILING_FIXTURES: readonly string[] = FLAT_3B.objects
+   .filter((object) => HUNG.has(object.kind) && (object.elevation ?? 0) > 1.5)
+   .map((object) => object.id);
++
++/** The console behind the sofa and what stands on it, for scenes played back there. */
++export const SOFA_CONSOLE: readonly string[] = [
++  'console-sofa',
++  'plant-corner',
++  'plant-forgotten',
++  'book-console',
++];
+diff --git a/packages/content/src/film/meetSlotsFlat.ts b/packages/content/src/film/meetSlotsFlat.ts
+index 33a1be1cd..598e20e82 100644
+--- a/packages/content/src/film/meetSlotsFlat.ts
++++ b/packages/content/src/film/meetSlotsFlat.ts
+@@ -15,7 +15,7 @@
+ 
+ import { ECONOMY } from '../economy.js';
+ import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
+-import { CEILING_FIXTURES } from '../comedy/film1Set.js';
++import { CEILING_FIXTURES, SOFA_CONSOLE } from '../comedy/film1Set.js';
+ import { FLOOR_DIRT } from '../apartment/floorDirt.js';
+ import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
+ import type { InteriorObjectDef } from '../apartment/types.js';
+@@ -561,7 +561,7 @@ export const MEET_LANDLORD: MeetSlotTake = {
+     fridge: [],
+     dressing: [FAN],
+     /* The lamp is the crash in the laundry: it is not where it stood. */
+-    struck: ['plant-corner', ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
++    struck: [...SOFA_CONSOLE, ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
+     camera: [
+       /* The whisper, close. */
+       face(0, HALL_BOSS, 90, 0.86, 1.8),
+diff --git a/packages/sim/src/world/straightSteer.test.ts b/packages/sim/src/world/straightSteer.test.ts
+index 6015ba502..3bdf25f1e 100644
+--- a/packages/sim/src/world/straightSteer.test.ts
++++ b/packages/sim/src/world/straightSteer.test.ts
+@@ -8,15 +8,7 @@ import { stopsOf } from './straightSteer.testkit.js';
+  * stops anybody must be taken out.
+  */
+ const STILL_STOPS: Readonly<Record<string, readonly string[]>> = {
+-  'flat-3b': [
+-    'chair-3',
+-    'island',
+-    'plant-corner',
+-    'sofa',
+-    'stool-island-1',
+-    'stool-island-2',
+-    'table',
+-  ],
++  'flat-3b': ['chair-3', 'console-sofa', 'sofa', 'table'],
+   'keyhole-lettings': ['keyhole-chair-4', 'keyhole-desk'],
+   'landlord-home': [
+     'landlord-armchair',
+-- 
+2.43.0
+
+
+From d1a484721a3bc8ddd603e23cf4b5fc9912359710 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:13:10 +0000
+Subject: [PATCH 3/3] Nobody in the flat is exhausted for long while awake, in
+ any household
+
+The limit was loosened on the doors' hash. It counted tired minutes asleep,
+which is most of what it saw. Awake, over seven households, the worst is 0.17.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ docs/TODO.md                       |  3 ++-
+ packages/sim/src/ai/agents.test.ts | 32 ++++++++++++------------------
+ 2 files changed, 15 insertions(+), 20 deletions(-)
+
+diff --git a/docs/TODO.md b/docs/TODO.md
+index a625cadac..6dfb41dcd 100644
+--- a/docs/TODO.md
++++ b/docs/TODO.md
+@@ -6,7 +6,8 @@ Every ask he made on 21 and 22 December, with its status and proof: `docs/founde
+ 
+ Lane `t22-world` (23 December): the homes and the public rooms.
+ 
+-- [ ] Put the Boss's limit back: at most 0.45 of the time exhausted in each of the six households (`packages/sim/src/ai/agents.test.ts`), as soon as D's seats are joined. One of the six may be over it until then. When it comes back, count WAKING minutes only (a night asleep is most of what the count sees now). Or, if simpler, pay the roommates' rest by the hour, as the player's already is (`packages/sim/src/needs/rest.ts`). Weigh the two then; nothing to build now.
++- [ ] Door leaves longer than their corridor is wide: open, a 1.0 m leaf's edge goes up to 24 cm into the wall opposite (found by session D). Shorter or double leaves there; the opening stays 1.0 m clear.
++- [x] The Boss's limit is back for every household, counted while he is awake (`packages/sim/src/ai/agents.test.ts`): under 0.30 in the worst of seven, where it was 0.45 of the whole day.
+ - [x] Two of 3B's doors were blocked by the bed and a plant; a test holds every door clear
+ - [x] Every door of every home a metre clear past its frame and its open leaf (`DOORWAY_M`)
+ - [ ] 3B's dining table and all that goes with it, east: 1.2 m between chair 3 and the sofa
+diff --git a/packages/sim/src/ai/agents.test.ts b/packages/sim/src/ai/agents.test.ts
+index 8c9ba5d8b..15d6685c4 100644
+--- a/packages/sim/src/ai/agents.test.ts
++++ b/packages/sim/src/ai/agents.test.ts
+@@ -92,7 +92,8 @@ function live(options: RunOptions = {}): Run {
+       const asleepNow =
+         agent.activity === 'using' && (agent.verb === 'sleep' || agent.verb === 'nap');
+       if (asleepNow) resting.set(agent.id, (resting.get(agent.id) ?? 0) + 1);
+-      if (agent.needs.energy < NEEDS.criticalBelow) {
++      /* Awake only: his night is paid when he wakes, so tired in bed is a bar that has not moved yet. */
++      else if (agent.needs.energy < NEEDS.criticalBelow) {
+         shattered.set(agent.id, (shattered.get(agent.id) ?? 0) + 1);
+       }
+     }
+@@ -134,7 +135,9 @@ function live(options: RunOptions = {}): Run {
+     doubleBooked,
+     sharedSofa,
+     restingShare: new Map([...resting].map(([id, n]) => [id, n / Math.max(1, steps)])),
+-    shatteredShare: new Map([...shattered].map(([id, n]) => [id, n / Math.max(1, steps)])),
++    shatteredShare: new Map(
++      [...shattered].map(([id, n]) => [id, n / Math.max(1, steps - (resting.get(id) ?? 0))]),
++    ),
+   };
+ }
+ 
+@@ -214,27 +217,18 @@ describe('the flat runs without the player', () => {
+      * it back used to leave him at.
+      *
+      * Over several households, not one: moving a bin bag changes who meets
+-     * whom, and one household's share for the Boss runs from 0.07 up.
++     * whom. Counted while he is awake: a night's rest is paid on waking, so a
++     * tired raccoon in bed is a bar that has not moved yet, and counting it
++     * made a change of furniture look like a change in him (seeds 11 and 36,
++     * 23 December). Over forty-eight households the worst is 0.25.
+      */
+-    const seeds = [7, 1, 2, 3, 11, 23];
++    const seeds = [7, 1, 2, 3, 11, 23, 36];
+     const households = seeds.map((seed) => live({ minutes: 60 * 48, seed }).shatteredShare);
+     for (const id of run.shatteredShare.keys()) {
+-      const mean = households.reduce((sum, one) => sum + (one.get(id) ?? 0), 0) / seeds.length;
+-      expect(mean, `${id} shattered`).toBeLessThan(0.3);
+-      /*
+-       * TEMPORARY, 23 December: the limit is 0.45 for all six, and comes back
+-       * when everybody who sits has a seat of his own (`docs/TODO.md`, lane
+-       * t22-world). The wider doors changed who meets whom. Seed 11, traced:
+-       * the same steps before and after until 17:18 on the first day, when he
+-       * goes to a different chair for company; every way to his bed is as long
+-       * as it was or shorter, and nobody is ever in it. He starts both nights
+-       * tired instead of one, and a night counts here from the first minute.
+-       * Seed 36 is the same. His mean over forty-eight households is 0.22, as
+-       * it was.
+-       */
+       const shares = households.map((one) => one.get(id) ?? 0);
+-      expect(shares.filter((share) => share >= 0.45).length, `${id} shattered`).toBeLessThan(2);
+-      expect(Math.max(...shares), `${id} shattered in his worst household`).toBeLessThan(0.6);
++      const mean = shares.reduce((sum, one) => sum + one, 0) / seeds.length;
++      expect(mean, `${id} shattered`).toBeLessThan(0.15);
++      expect(Math.max(...shares), `${id} shattered in his worst household`).toBeLessThan(0.3);
+     }
+   }, 60_000);
+ 
+-- 
+2.43.0
+

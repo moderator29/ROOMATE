@@ -936,6 +936,8 @@ export const SHELL_COPY = {
   'hud.devices.close': 'Put the controls away',
   'hud.eyes.in': 'See through his eyes',
   'hud.eyes.out': 'See my raccoon',
+  'hud.eyes.seat': 'Drive from the seat',
+  'hud.eyes.car': 'See the car',
   'hud.hide': 'Hide buttons',
   'hud.show': 'Show buttons',
   'hud.emote': 'Emote',

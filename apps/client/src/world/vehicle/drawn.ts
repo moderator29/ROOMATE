@@ -35,6 +35,10 @@ export interface DrawnVehicle {
    * vehicle (stable id), how fast, and the throttle when it is known.
    */
   readonly sound?: { readonly id: number; readonly speedMps: number; readonly throttle?: number };
+  /** How fast it is going, metres a second, backwards below nought: the driver's dials. */
+  readonly speedMps?: number;
+  /** What the lever is in, for the same dials. */
+  readonly gear?: 'P' | 'D' | 'R';
   /** The hero car being driven: its driver's door, its dash, and his belt. */
   readonly hero?: { readonly door: number; readonly dash: number; readonly belted: boolean };
 }

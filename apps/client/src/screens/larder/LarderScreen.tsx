@@ -290,11 +290,7 @@ export function LarderScreen({
                 <ul className={styles.rows}>
                   {bag.map((line) => (
                     <li key={line.id} className={styles.row}>
-                      <ItemThumb
-                        kind="prop"
-                        id={line.itemId}
-                        fallback={<ShoppingBasket size={18} />}
-                      />
+                      <ItemThumb id={line.itemId} fallback={<ShoppingBasket size={18} />} />
                       <span className={styles.rowBody}>
                         <span className={styles.rowName}>{kitchenName(line.itemId)}</span>
                         <span className={styles.rowMeta}>

@@ -11,13 +11,13 @@ import { loadBody } from './posedBody.testkit.ts';
 
 /** Metres. */
 const MAY_DIP = 0.003;
-/** The Gym Bro's trainers are skinned half to the shin at the heel: its hidden back edge follows the shin. */
-const HEEL_FOLLOWS_SHIN: Readonly<Record<string, number>> = { gymbro: 0.015 };
+/** The Gym Bro's trainers are skinned half to the shin at the heel: its hidden back edge follows the shin. The Meter Reader's boots, a little. */
+const HEEL_FOLLOWS_SHIN: Readonly<Record<string, number>> = { gymbro: 0.015, meterreader: 0.008 };
 
 const SEATS = [
   { seat: 'the sofa', surface: REST.seat.cut.cushionM, hipOver: REST.seat.hipOverSoftM },
-  { seat: 'a firm seat', surface: REST.seat.cut.cushionM, hipOver: 0.14 },
-  { seat: 'a low bench', surface: 0.25, hipOver: 0.14 },
+  { seat: 'a firm seat', surface: REST.seat.cut.cushionM, hipOver: undefined },
+  { seat: 'a low bench', surface: 0.22, hipOver: undefined },
 ] as const;
 
 describe('soles, sat down', () => {

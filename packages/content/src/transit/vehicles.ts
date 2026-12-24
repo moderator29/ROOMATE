@@ -495,6 +495,18 @@ export const TRAFFIC_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
  * fewer, and never a word about a real place or a real make.
  */
 /**
+ * How people on foot make way for the car the player drives: from this far
+ * ahead of its nose until this far past its tail, clear of where it would
+ * wait for them by this much more, at a hurry.
+ */
+export const DRIVEN_BERTH = {
+  aheadM: 9,
+  behindM: 0.6,
+  spareM: 0.15,
+  stepMps: 1.9,
+} as const;
+
+/**
  * Where a vehicle you own stands when nobody is driving it.
  *
  * `docs/VEHICLE-CONTRACT.md` §8: the kerb outside Number 14, and the garage
@@ -517,10 +529,18 @@ export const OWNED_KERB = {
    * onto its own bonnet, and the door has to stay walkable.
    */
   firstAlongM: 4.2,
-  /** Nose to tail, in metres. A length and a bit of room to get out. */
-  gapM: 5.6,
+  /**
+   * How far along the second and the third stand: past the zebra, and across
+   * the road from there. The kerb between is a crossing and two bus stops, and
+   * every one of them has open road ahead, so he never gets in behind a car.
+   */
+  secondAlongM: 18.2,
+  farAlongM: 26.7,
   /** A dressing car this close to an owned one is not drawn: the space is taken. */
   takenM: 3.2,
+  /** Nor one within this of a home bay: behind its middle, and ahead of it, where he pulls out. */
+  behindM: 5.2,
+  pullOutM: 18,
 } as const;
 
 /**
@@ -546,20 +566,29 @@ export const DRIVING = {
   /** Reverse tops out at this share of the forward speed. */
   reverseShare: 0.3,
   /**
-   * How fast the front wheels come over, in radians a second, and how much
-   * of that is left at speed.
-   *
-   * Full lock parked and a fifth of it at the top of the dial: a car that
-   * steers as hard at fifty as it does in a parking space spins on the
-   * spot, which reads as ice rather than as a car.
+   * How fast the front wheels come over, in shares of full lock a second:
+   * quick in a parking space, slower at speed so that a twitch of the thumb
+   * is not a swerve, and quicker again on the way back to straight.
    */
-  steerRateRadPerS: 2.6,
-  steerAtSpeed: 0.2,
+  steerRateRadPerS: 2.4,
+  steerRateAtSpeed: 0.55,
+  steerBack: 1.5,
+  /** How much of full lock is left at top speed: a car that steers as hard at forty as when parking spins. */
+  steerAtSpeed: 0.13,
   /**
    * How much of the steering becomes a turn, as radians a second per metre
-   * a second. Multiplied by the speed, so a standing car does not pivot.
+   * a second: full lock is a circle of about three metres' radius at a crawl.
+   * Multiplied by the speed, so a standing car does not pivot.
    */
-  turnPerSteer: 0.55,
+  turnPerSteer: 0.34,
+  /**
+   * Holding a lane. With nobody steering, a car within this many degrees of
+   * the street's own line straightens to it, closing this share a second,
+   * once it rolls faster than this. On a street with two ways it settles
+   * into its own lane too, coming over at no more than `overDeg`, by this
+   * many degrees for each metre it is out.
+   */
+  lane: { withinDeg: 13, perSecond: 1.3, aboveMps: 2, overDeg: 8, degPerM: 5 },
   /** Below this, in metres a second, the car counts as stopped. */
   stoppedMps: 0.25,
   /** How close a raccoon must be to a vehicle to get in, in metres. */
@@ -583,6 +612,25 @@ export const DRIVING = {
    * lets it squeeze down the Row without snagging on a kerbstone.
    */
   bumpRadiusFrac: 0.82,
+  /** How near the car in front a drive may stop, metres: near enough to park nose to tail. */
+  carGapM: 0.6,
+  /** Held up this long with his foot down, seconds, he is told by what. */
+  heldAfterS: 2,
+  /** Standing still, for that: slower than this, metres a second. */
+  heldUnderMps: 0.7,
+} as const;
+
+/**
+ * What a thumb on the stick asks of the car: across is the wheel, up is go,
+ * down is the brake and then reverse. Shares of the stick's own travel.
+ */
+export const DRIVE_STICK = {
+  /** A thumb pushing up is never quite straight: this much across is still straight ahead. */
+  steerDead: 0.14,
+  /** Over 1, small pushes steer gently and only the last of the travel is full lock. */
+  steerCurve: 1.6,
+  /** Up or down this much before it is go or brake, so steering alone is neither. */
+  goDead: 0.2,
 } as const;
 
 /**

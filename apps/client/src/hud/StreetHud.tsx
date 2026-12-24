@@ -82,8 +82,7 @@ export function StreetHud(): React.JSX.Element {
         <HideHudKey />
       </div>
 
-      {/* At the wheel the car has the lens. */}
-      {hidden || atWheel ? null : <EyesKey />}
+      {hidden ? null : <EyesKey />}
 
       <Phone />
     </div>

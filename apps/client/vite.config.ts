@@ -5,13 +5,27 @@ import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sharedAs, siteAddress } from './src/site/copy/share.ts';
 import { SITE_PAGES } from './src/site/siteRoute.ts';
+import { isWorkspace, layersOf } from '../../tools/dev/chunks.ts';
 import { WORKTREE_META, worktreeId } from '../../tools/dev/worktree.ts';
 
 /** Below this a shared chunk costs more as a request than it saves as bytes. */
-const SMALLEST_CHUNK = 24 * 1024;
+const SMALLEST_CHUNK = 96 * 1024;
 
-const isWorkspace = (id: string): boolean =>
-  /[/\\]packages[/\\](content|shared|sim|world)[/\\]/.test(id);
+/** The same for icons: all of them together are 33 KB, and the home page draws a dozen. */
+const SMALLEST_ICONS = 8 * 1024;
+
+/** Which file each part of the script goes in, known once every import is (`tools/dev/chunks.ts`). */
+let layerOf: (id: string) => string | null = () => null;
+const knowLayers: Plugin = {
+  name: 'roomate-chunk-layers',
+  apply: 'build',
+  buildEnd(error) {
+    if (error !== undefined) return;
+    layerOf = layersOf([...this.getModuleIds()], {
+      getModuleInfo: (id) => this.getModuleInfo(id),
+    });
+  },
+};
 
 /**
  * How the script is cut up.
@@ -22,7 +36,10 @@ const isWorkspace = (id: string): boolean =>
  * are cut by who uses them instead: the slice every entry shares in one
  * chunk, the slice only the 3D game needs in another. This only works while
  * the packages say `"sideEffects": false`, which lets the bundler follow a
- * name through the barrel file to the one module behind it.
+ * name through the barrel file to the one module behind it. The icons come
+ * through one door the same way, and are cut the same way.
+ *
+ * Everything else goes by layers (`tools/dev/chunks.ts`).
  */
 const codeSplitting = {
   groups: [
@@ -35,6 +52,14 @@ const codeSplitting = {
       entriesAware: true,
       entriesAwareMergeThreshold: SMALLEST_CHUNK,
     },
+    {
+      name: 'icons',
+      test: /node_modules[/\\]lucide-react[/\\]/,
+      priority: 2,
+      entriesAware: true,
+      entriesAwareMergeThreshold: SMALLEST_ICONS,
+    },
+    { name: (id: string) => layerOf(id), priority: 1, includeDependenciesRecursively: false },
   ],
 };
 
@@ -199,7 +224,14 @@ function worktreeMeta(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), absoluteShareCard(), sharePages(), assetGalleryData(), worktreeMeta()],
+  plugins: [
+    react(),
+    knowLayers,
+    absoluteShareCard(),
+    sharePages(),
+    assetGalleryData(),
+    worktreeMeta(),
+  ],
   define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
   /*
    * The repository keeps one `.env`, at its root, and `.env.example` beside

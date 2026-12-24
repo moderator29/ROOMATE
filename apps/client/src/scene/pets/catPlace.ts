@@ -4,7 +4,8 @@
  * She lies on something or she does not lie there. On top of a thing she
  * keeps clear of what stands on it and of whoever is sat by it, moving along
  * it if she can; with no room left the spot is taken, and she has others.
- * On the floor she faces out into the room; on top, the way the object does.
+ * On the floor she faces out into the room; on top, the way the object does,
+ * unless her perch turns her round.
  */
 
 import type { CatPerch, InteriorObjectDef } from '@roomate/content';
@@ -63,7 +64,7 @@ export function catPlace(
       x: object.x + u * Math.cos(turn) + v * Math.sin(turn),
       y: perch.on === 'floor' ? 0 : (object.elevation ?? 0) + object.height + perch.up,
       z: object.z - u * Math.sin(turn) + v * Math.cos(turn),
-      facing: turn,
+      facing: turn + (perch.turn ?? 0) * DEG,
     };
     const taken =
       others.some((thing) => thing.id !== object.id && inHerWay(place, thing)) ||

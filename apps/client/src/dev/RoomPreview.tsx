@@ -2,9 +2,10 @@ import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, SkinnedMesh, Vector3 } from 'three';
 import { posedPoints } from '../scene/posedPoints.ts';
-import { characterIdSchema } from '@roomate/shared';
+import { characterIdSchema, type CharacterId } from '@roomate/shared';
 import {
   ANIM_HINTS,
+  AUTHORED_CLIPS,
   CAMERA,
   FLAT_3B,
   HOME_FLAG,
@@ -19,6 +20,7 @@ import {
   messObjects,
   type CatClip,
   type CharacterBuild,
+  type CharacterClip,
   type InteriorObjectDef,
   type MessId,
 } from '@roomate/content';
@@ -26,7 +28,7 @@ import { HouseScene } from '../scene/HouseScene.tsx';
 import { useGameStore } from '../game/store.ts';
 import { CharacterRig, useStaticMotion, type MotionRef } from '../scene/CharacterRig.tsx';
 import { CatRig } from '../scene/CatRig.tsx';
-import { restFrameFor } from '@roomate/sim';
+import { atTable, restFrameFor } from '@roomate/sim';
 import { exposeStatsForDebug, perfStats } from '../perf/stats.ts';
 
 export interface RoomPreviewProps {
@@ -391,6 +393,49 @@ function LoftHousehold({ query }: { readonly query: URLSearchParams }): React.JS
   );
 }
 
+/** Dev only: somebody sat on a seat of the room, the way the game seats them. */
+function Sitter({
+  who,
+  seat,
+  room,
+  clip,
+}: {
+  readonly who: CharacterId;
+  readonly seat: InteriorObjectDef;
+  readonly room: readonly InteriorObjectDef[];
+  readonly clip: CharacterClip | null;
+}): React.JSX.Element {
+  const motion = useStaticMotion(seat.x, seat.z, seat.rotation);
+  const frame = restFrameFor(seat, 'sit', 0);
+  motion.current.action = 'sit';
+  motion.current.clip = clip;
+  motion.current.rest = frame === undefined ? null : atTable(frame, room);
+  return <CharacterRig characterId={who} motion={motion} />;
+}
+
+/** Dev only: `sat=chair-1:boss,chair-2:cook&clip=eat` fills the seats for a picture. */
+function Sitters({
+  query,
+  room,
+}: {
+  readonly query: URLSearchParams;
+  readonly room: readonly InteriorObjectDef[];
+}): React.JSX.Element {
+  const clip = AUTHORED_CLIPS.find((one) => one === query.get('clip')) ?? null;
+  return (
+    <Suspense fallback={null}>
+      {(query.get('sat') ?? '').split(',').map((pair) => {
+        const [id, name] = pair.split(':');
+        const seat = room.find((one) => one.id === id);
+        const who = characterIdSchema.safeParse(name);
+        return seat === undefined || !who.success ? null : (
+          <Sitter key={pair} who={who.data} seat={seat} room={room} clip={clip} />
+        );
+      })}
+    </Suspense>
+  );
+}
+
 /** Dev only: the room with one raccoon in it, for screenshots and eyeballing. */
 export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
   const picked = characterIdSchema.safeParse(query.get('character'));
@@ -449,6 +494,7 @@ export function RoomPreview({ query }: RoomPreviewProps): React.JSX.Element {
         <OutlineReader />
         <DevEye query={query} />
         {interior === LOFT_3B ? <LoftHousehold query={query} /> : null}
+        <Sitters query={query} room={interior?.objects ?? FLAT_3B.objects} />
         <RestDriver query={query} motion={motion} />
         {guest === undefined ? null : (
           <Guest x={guest[0] ?? 0} z={guest[1] ?? 0} facing={guest[2] ?? 0} />

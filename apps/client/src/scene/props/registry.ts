@@ -35,7 +35,8 @@ import * as plumbing from './kinds/plumbing.ts';
 import * as wares from './kinds/wares.ts';
 import * as market from './kinds/market.ts';
 import { loftPiece } from './kinds/loft.ts';
-import { placeLaid } from './kinds/placeLaid.ts';
+import { stoneTop, placeLaid } from './kinds/placeLaid.ts';
+import { sheers } from './kinds/sheers.ts';
 import { sofaCorner } from './kinds/sofaCorner.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
@@ -168,7 +169,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'desk-fan': lounge.deskFan,
   'clothes-rail': lounge.clothesRail,
   bookcase: lounge.bookcase,
-  'wall-shelf': lounge.wallShelf,
+  'wall-shelf': (o) => (o.look === 'laid' ? stoneTop(o) : lounge.wallShelf(o)),
   'projector-screen': lounge.projectorScreen,
   'mic-stand': lounge.micStand,
   'stage-lights': lounge.stageLights,
@@ -306,7 +307,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'ceiling-fan': kit.ceilingFan,
   'air-con': kit.airCon,
   'ceiling-light': kit.ceilingLight,
-  curtains: home.curtains,
+  curtains: (o) => (o.look === 'sheer' ? sheers(o) : home.curtains(o)),
   socket: home.socket,
   cable: home.cable,
   charger: home.charger,

@@ -26,7 +26,7 @@
         "triangles": 2000,
         "textureSize": 1024
       },
-      "bytes": 24500,
+      "bytes": 19296,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.glb"
@@ -46,7 +46,7 @@
         "triangles": 800,
         "textureSize": 512
       },
-      "bytes": 17152,
+      "bytes": 11952,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.lod1.glb"
@@ -66,7 +66,7 @@
         "triangles": 200,
         "textureSize": 256
       },
-      "bytes": 11468,
+      "bytes": 6264,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-air-purifier/kit-living-air-purifier.lod2.glb"

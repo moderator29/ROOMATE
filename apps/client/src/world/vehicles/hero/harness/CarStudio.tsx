@@ -11,6 +11,8 @@
  *   &beat=allShut|start|away|brake|stopped|engineOff|end, &after= seconds on
  *   &livery=private                       the private car instead of the taxi
  *   &hour=19                              dusk, lamps lit
+ *   /car.html?lens=seat&beat=away&after=3  the driver's own eyes, as the game has them
+ *   &steer=0.6&kph=31&who=boss            the wheel, the dials and the paws there
  *
  * Lenses: the car's own (`HERO_CAR.lenses`: dash, passenger, rear, follow,
  * side), the studio's fixed ones (quarter, rear-quarter, doors, cabin) and
@@ -30,6 +32,7 @@ import {
   Vector3,
 } from 'three';
 import {
+  CHARACTERS,
   CITY_LIGHT,
   HERO_CAR,
   HERO_LIVERIES,
@@ -42,6 +45,9 @@ import { RenderFoundation } from '../../../../render/foundation/RenderFoundation
 import { roadMaterials } from '../../../road/roadMaterials.ts';
 import { CarBelt } from '../CarBelt.tsx';
 import { STEERING_RIM_M as RIM } from '../cabin.ts';
+import { useSeatView } from '../useSeatView.ts';
+import { DriverPaws } from '../DriverPaws.tsx';
+import { DriveLens, driverFov } from '../../../../scene/camera/driveLens.ts';
 import { CarLens } from '../CarLens.tsx';
 import { HeroCar } from '../HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from '../heroCar.ts';
@@ -58,6 +64,7 @@ const FIXED = {
   'rear-quarter': { at: [-4.2, 1.9, -5.6], look: [0, 0.8, -0.3], fov: 34 },
   doors: { at: [4.9, 1.6, -0.9], look: [0.4, 0.95, -0.45], fov: 40 },
   cabin: { at: [1.25, 1.55, -0.6], look: [-0.1, 0.85, 0.35], fov: 62 },
+  seat: { at: [0, 1, 0], look: [0, 1, 1], fov: 60 },
   front: { at: [0.3, 0.9, 4.2], look: [0, 0.65, 1.8], fov: 30 },
 } as const;
 type FixedLens = keyof typeof FIXED;
@@ -173,6 +180,17 @@ function Street(): React.JSX.Element {
   );
 }
 
+/** What `lens=seat` is asked to show. */
+const ASKED: Partial<HeroCarState> = {
+  ...(params.has('steer') ? { steer: Number(params.get('steer')) * HERO_CAR.maxSteer } : {}),
+  ...(params.has('kph') ? { speedMps: Number(params.get('kph')) / 3.6, gear: 'D' } : {}),
+};
+const WHO = CHARACTERS.find(({ id }) => id === params.get('who'))?.id ?? 'boss';
+const SEAT_CAR = { kindId: HERO_CAR.street.kind } as const;
+const always = (): boolean => true;
+const never = (): boolean => false;
+const look = new Vector3();
+
 function Scene(): React.JSX.Element {
   const lens = lensAsked();
   const livery = liveryAsked();
@@ -186,6 +204,7 @@ function Scene(): React.JSX.Element {
   const [belted, setBelted] = useState<readonly boolean[]>(() => CREW.map(() => false));
   const car = useRef<Group>(null);
   const rig = useRef<HeroCarRig | null>(null);
+  useSeatView(rig, lens === 'seat' ? always : never);
   const state = useRef<HeroCarState>(PARKED);
   const focus = useRef<readonly [number, number, number]>([0, 0, 0]);
   const shown = useRef<CarLensId | FixedLens>('quarter');
@@ -197,6 +216,7 @@ function Scene(): React.JSX.Element {
   });
   const motions = useMemo(() => CREW.map(() => newMotion()), []);
   const grips = useMemo(() => CREW.map(() => [new Vector3(), new Vector3()] as const), []);
+  const eyes = useMemo(() => new DriveLens(), []);
   const crew = useMemo(() => CREW.map((c) => c.passenger), []);
   /* The car waits at the kerb on the left of the road, nose up the street. */
   const kerbX = 4.9;
@@ -215,6 +235,7 @@ function Scene(): React.JSX.Element {
       ...frame.car,
       steer: frame.car.steer + sway,
       headlamps: hour >= 18.5 || hour < 6.5 ? 1 : 0,
+      ...ASKED,
     };
     if (frame.passengers.some((p, i) => p.belted !== belted[i])) {
       setBelted(frame.passengers.map((p) => p.belted));
@@ -244,7 +265,18 @@ function Scene(): React.JSX.Element {
     });
     const now = lens === 'auto' ? tripLens(BEATS, clock.current) : lens;
     shown.current = now;
-    if (now in FIXED) {
+    if (now === 'seat' && camera instanceof PerspectiveCamera) {
+      const pose = { x: kerbX, z: frame.along, facing: 0, colour: '', ...SEAT_CAR };
+      eyes.step({
+        ...{ on: true, car: { ...pose, steer: state.current.steer }, turned: 0, tilted: 0 },
+        ...{ steering: false, still: true, aspect: camera.aspect, seconds: delta },
+      });
+      camera.position.set(eyes.x, eyes.y, eyes.z);
+      eyes.ahead(look);
+      camera.lookAt(look);
+      camera.fov = driverFov(camera.aspect);
+      camera.updateProjectionMatrix();
+    } else if (now in FIXED) {
       const fixed = FIXED[now as FixedLens];
       camera.position.set(kerbX + fixed.at[0], fixed.at[1], frame.along + fixed.at[2]);
       camera.lookAt(kerbX + fixed.look[0], fixed.look[1], frame.along + fixed.look[2]);
@@ -261,7 +293,11 @@ function Scene(): React.JSX.Element {
       <Street />
       <group ref={car} position={[kerbX, 0, 0]}>
         <HeroCar livery={livery} state={state} rigRef={rig}>
+          {lens === 'seat' ? (
+            <DriverPaws characterId={WHO} state={state} shown={always} holding={always} />
+          ) : null}
           {CREW.map((c, i) => {
+            if (lens === 'seat' && c.passenger.seat === 'driver') return null;
             const motion = motions[i];
             return motion === undefined ? null : (
               <CharacterRig key={c.id} characterId={c.id} motion={motion} />

@@ -23,7 +23,7 @@ describe('the kerb outside Number 14', () => {
     expect(kerbSpots(LAYOUT, 'no-such-building', 3)).toHaveLength(0);
   });
 
-  it('stands them on the road side of the pavement, nose to tail', () => {
+  it('stands them on the road side of the pavement, with room to pull out', () => {
     const spots = kerbSpots(LAYOUT, 'number-14', 3);
     expect(HOME).toBeDefined();
     if (HOME === undefined) return;
@@ -49,15 +49,12 @@ describe('the kerb outside Number 14', () => {
       expect(spot.z).toBeLessThan(LAYOUT.bounds.maxZ);
     }
 
-    /* Nose to tail, in the order they were bought. */
-    for (let i = 1; i < spots.length; i += 1) {
-      const a = spots[i - 1];
-      const b = spots[i];
-      expect(a).toBeDefined();
-      expect(b).toBeDefined();
-      if (a === undefined || b === undefined) return;
-      expect(Math.hypot(b.x - a.x, b.z - a.z)).toBeCloseTo(OWNED_KERB.gapM, 2);
-    }
+    /* In the order they were bought: two on this side with road between, the third across it. */
+    const [first, second, third] = spots;
+    if (first === undefined || second === undefined || third === undefined) return;
+    expect(Math.hypot(second.x - first.x, second.z - first.z)).toBeGreaterThan(9);
+    expect(Math.cos(second.facing - first.facing)).toBeCloseTo(1);
+    expect(Math.cos(third.facing - first.facing)).toBeCloseTo(-1);
   });
 
   it('leaves the street door walkable', () => {

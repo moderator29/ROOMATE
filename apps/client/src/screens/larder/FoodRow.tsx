@@ -49,7 +49,6 @@ export function FoodRow({
       data-testid={`larder-line-${String(line.id)}`}
     >
       <ItemThumb
-        kind="prop"
         id={line.itemId}
         fallback={meal === undefined ? <Package size={18} /> : <Soup size={18} />}
       />

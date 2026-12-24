@@ -13,6 +13,7 @@
  * - `elevation` is the height of the object's underside above the floor.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import { INTERIOR_KIT } from '../interior/kit.js';
 import { FLAT_LIGHT } from './flatLight.js';
@@ -44,8 +45,8 @@ const MOUNT = {
   /** Worktop surface: the counter is 0.92 with a 0.04 top. */
   worktop: 0.94,
   table: 0.75,
-  /** The marble of the console behind the sofa. */
-  console: 0.603,
+  /** The dark top on the console behind the sofa. */
+  console: 0.617,
   coffeeTable: 0.4,
   bedside: 0.5,
 } as const;
@@ -272,7 +273,7 @@ export const FLAT_3B: ApartmentDef = {
     },
   ],
 
-  objects: [
+  objects: cutHome([
     // ----------------------------------------------------------------- //
     // Kitchen, east end. The fridge is the hero prop.
     // ----------------------------------------------------------------- //
@@ -657,8 +658,8 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
     },
     {
-      /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Low
-       * enough for the cat to keep the sofa's back. */
+      /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Tuesday
+       * lies on it, looking over the sofa. */
       id: 'console-sofa',
       kit: 'kit/luxe/buffet-sideboard',
       kind: 'bookcase',
@@ -670,6 +671,21 @@ export const FLAT_3B: ApartmentDef = {
       height: 0.8,
       rotation: 0,
       solid: true,
+    },
+    {
+      /* The console's own top is as white as its body: a dark one makes it a piece of furniture. */
+      id: 'top-console',
+      kind: 'wall-shelf',
+      look: 'laid',
+      room: 'living',
+      x: 4.2,
+      z: 4.64,
+      width: 2.16,
+      depth: 0.55,
+      height: 0.014,
+      elevation: 0.603,
+      rotation: 0,
+      solid: false,
     },
     {
       id: 'plant-corner',
@@ -758,8 +774,8 @@ export const FLAT_3B: ApartmentDef = {
       restAt: [
         { x: 3.72, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
         { x: 4.68, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
-        // A nap runs along the sofa, head on the left-hand arm.
-        { x: 3.35, z: 3.84, surfaceY: 0.43, facing: 90, pose: 'lie', pillowM: 0.15 },
+        /* A nap runs along the sofa, head on the loose cushion: that keeps its size when the seat is cut down, so this is 0.17 m after it. */
+        { x: 3.35, z: 3.84, surfaceY: 0.43, facing: 90, pose: 'lie', pillowM: 0.3 },
       ],
     },
     {
@@ -899,13 +915,14 @@ export const FLAT_3B: ApartmentDef = {
       /* Sheer linen beside the glass: it softens the frame, it never hides the view. */
       id: 'curtains-living',
       kind: 'curtains',
+      look: 'sheer',
       room: 'living',
-      x: 2.68,
-      z: 0.12,
-      width: 0.5,
+      x: 3.1,
+      z: 0.18,
+      width: 1.2,
       depth: 0.1,
-      height: 2.5,
-      elevation: 0.05,
+      height: INTERIOR_KIT.ceiling - 0.13,
+      elevation: 0.005,
       rotation: 0,
       solid: false,
     },
@@ -1928,13 +1945,14 @@ export const FLAT_3B: ApartmentDef = {
     {
       id: 'curtains-living-east',
       kind: 'curtains',
+      look: 'sheer',
       room: 'living',
-      x: 6.15,
-      z: 0.12,
-      width: 0.5,
+      x: 5.42,
+      z: 0.18,
+      width: 1.36,
       depth: 0.1,
-      height: 2.5,
-      elevation: 0.05,
+      height: INTERIOR_KIT.ceiling - 0.13,
+      elevation: 0.005,
       rotation: 0,
       solid: false,
     },
@@ -3053,8 +3071,8 @@ export const FLAT_3B: ApartmentDef = {
       id: 'picture-living',
       kind: 'picture',
       room: 'living',
-      x: 4.12,
-      z: 4.925,
+      x: 4.1,
+      z: 4.89,
       width: 1.5,
       depth: 0.05,
       height: 0.86,
@@ -3062,15 +3080,15 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 180,
       solid: false,
     },
+    /* Oak from the hall's opening to the corridor's: the pale sofa stood in front of a wall of its own colour. */
     {
-      /* Warm timber either side of the picture, as the hall has. */
-      id: 'slats-sofa-west',
+      id: 'slats-sofa-1',
       kit: 'kit/luxe/fluted-panel-oak',
       kind: 'folding-screen',
       room: 'living',
-      x: 3.13,
+      x: 3.416,
       z: 4.93,
-      width: 0.36,
+      width: 0.733,
       depth: 0.03,
       height: 2.5,
       elevation: 0.12,
@@ -3078,13 +3096,27 @@ export const FLAT_3B: ApartmentDef = {
       solid: false,
     },
     {
-      id: 'slats-sofa-east',
+      id: 'slats-sofa-2',
       kit: 'kit/luxe/fluted-panel-oak',
       kind: 'folding-screen',
       room: 'living',
-      x: 5.11,
+      x: 4.149,
       z: 4.93,
-      width: 0.36,
+      width: 0.733,
+      depth: 0.03,
+      height: 2.5,
+      elevation: 0.12,
+      rotation: 180,
+      solid: false,
+    },
+    {
+      id: 'slats-sofa-3',
+      kit: 'kit/luxe/fluted-panel-oak',
+      kind: 'folding-screen',
+      room: 'living',
+      x: 4.883,
+      z: 4.93,
+      width: 0.733,
       depth: 0.03,
       height: 2.5,
       elevation: 0.12,
@@ -3237,7 +3269,7 @@ export const FLAT_3B: ApartmentDef = {
       rotation: 0,
       solid: false,
     },
-  ],
+  ]),
 
   /*
    * Where a session opens. The first is the player's (`FLAT_START`); the

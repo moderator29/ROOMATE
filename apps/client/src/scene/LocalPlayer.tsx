@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
+import type { Vector3 } from 'three';
 import { useFrame } from '@react-three/fiber';
 import { stepMovement, withVehicles, type MoverState, type Obstacles } from '@roomate/sim';
 import { MOVEMENT } from '@roomate/content';
@@ -47,6 +48,8 @@ export interface Ride {
   readonly rest: RestFrame;
   /** What he does in the seat: hands on the wheel, say. Absent: the plain sit. */
   readonly clip?: CharacterClip;
+  /** Where his wrists go to hold what he drives by, in the world, and how much his arms give. */
+  readonly grip?: { readonly at: readonly [Vector3, Vector3]; readonly stretch: number } | null;
 }
 
 export interface LocalPlayerProps {
@@ -258,6 +261,8 @@ export function LocalPlayer({
        his head comes through the roof. */
     motion.current.action = ride ? 'sit' : action;
     motion.current.rest = ride ? ride.rest : rest;
+    motion.current.grip = ride?.grip?.at ?? null;
+    if (ride?.grip) motion.current.gripStretch = ride.grip.stretch;
     /* A seat's own clip is the ride's, and goes with it when he gets out. */
     if (ride?.clip !== undefined) {
       motion.current.clip = ride.clip;

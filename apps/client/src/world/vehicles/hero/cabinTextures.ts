@@ -318,32 +318,39 @@ function paintSign(): Texture {
   return finish(c, false);
 }
 
+const DAY_FRONTS = ['#8d7a68', '#7f8a92', '#a08d76', '#6d7780'];
+const NIGHT_FRONTS = ['#2b2630', '#232a36', '#332c33', '#1e2531'];
+
 /** What the mirror shows: the street behind, soft, as a small glass has it. Repeats sideways. */
-function paintBehind(): Texture {
+function paintBehind(night: boolean): Texture {
   const w = 512;
   const h = 96;
   const { c, g } = canvas(w, h);
   const rand = seeded(41);
   const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
-  sky.addColorStop(0, '#8fb2d2');
-  sky.addColorStop(1, '#dbe6ec');
+  sky.addColorStop(0, night ? '#0c1730' : '#8fb2d2');
+  sky.addColorStop(1, night ? '#2a3350' : '#dbe6ec');
   g.fillStyle = sky;
   g.fillRect(0, 0, w, h);
   /* Two rows of fronts, taller at the sides of each street that runs away from him. */
   for (let x = 0; x < w; x += 16) {
     const open = Math.abs(((x + 8) % 256) - 128) / 128;
     const tall = h * (0.1 + 0.62 * open + rand() * 0.08);
-    g.fillStyle = ['#8d7a68', '#7f8a92', '#a08d76', '#6d7780'][Math.floor(rand() * 4)] ?? '#7f8a92';
+    const fronts = night ? NIGHT_FRONTS : DAY_FRONTS;
+    g.fillStyle = fronts[Math.floor(rand() * 4)] ?? '#7f8a92';
     g.fillRect(x, h * 0.62 - tall, 17, tall);
-    g.fillStyle = 'rgba(255, 232, 190, 0.5)';
-    for (let y = h * 0.62 - tall + 6; y < h * 0.52; y += 9) g.fillRect(x + 4, y, 8, 4);
+    g.fillStyle = night ? 'rgba(255, 205, 130, 0.85)' : 'rgba(255, 232, 190, 0.5)';
+    for (let y = h * 0.62 - tall + 6, row = 0; y < h * 0.52; y += 9, row += 1) {
+      /* At night not everybody is in. */
+      if (!night || (x / 16 + row * 2) % 5 < 2) g.fillRect(x + 4, y, 8, 4);
+    }
   }
   const road = g.createLinearGradient(0, h * 0.62, 0, h);
-  road.addColorStop(0, '#767a7e');
-  road.addColorStop(1, '#4b4f54');
+  road.addColorStop(0, night ? '#3a3a42' : '#767a7e');
+  road.addColorStop(1, night ? '#15171d' : '#4b4f54');
   g.fillStyle = road;
   g.fillRect(0, h * 0.62, w, h * 0.38);
-  g.fillStyle = '#d8d8d2';
+  g.fillStyle = night ? '#6d6c6a' : '#d8d8d2';
   for (const mid of [0, 256, 512]) {
     g.beginPath();
     g.moveTo(mid + 128, h * 0.62);
@@ -363,6 +370,7 @@ export interface CabinTextures {
   readonly screen: Texture;
   readonly sign: Texture;
   readonly behind: Texture;
+  readonly behindNight: Texture;
 }
 
 let painted: CabinTextures | null = null;
@@ -377,7 +385,8 @@ export function cabinTextures(): CabinTextures {
     figures: paintFigures(),
     screen: paintScreen(),
     sign: paintSign(),
-    behind: paintBehind(),
+    behind: paintBehind(false),
+    behindNight: paintBehind(true),
   };
   return painted;
 }

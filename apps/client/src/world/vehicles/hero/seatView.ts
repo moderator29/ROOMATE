@@ -19,6 +19,7 @@ import {
   MeshStandardMaterial,
   PlaneGeometry,
   Vector3,
+  Color,
 } from 'three';
 import { DRIVER_EYE } from '@roomate/content';
 import { byShape } from '../../../scene/camera/driveLens.ts';
@@ -123,8 +124,8 @@ function mirrorGlass(): PlaneGeometry {
 }
 
 export interface SeatView {
-  /** Open the front for the seat, or put the car back whole. `aspect` is the screen's. */
-  readonly show: (open: boolean, aspect: number) => void;
+  /** Open the front for the seat, or put the car back whole. `aspect` is the screen's, `night` how dark it is. */
+  readonly show: (open: boolean, aspect: number, night: number) => void;
   readonly dispose: () => void;
 }
 
@@ -156,7 +157,12 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
   edge.position.set(...DRIVER_EYE.at);
   edge.visible = false;
   const behind = cabinTextures().behind.clone();
-  const silver = new MeshStandardMaterial({ map: behind, roughness: 0.35 });
+  /* After dark the same street with its windows and lamps lit, over the day's put out. */
+  const dark = cabinTextures().behindNight.clone();
+  const silver = new MeshStandardMaterial({
+    ...{ map: behind, emissiveMap: dark, emissive: new Color('#ffffff') },
+    ...{ emissiveIntensity: 0, roughness: 0.35 },
+  });
   const piece = (geometry: BufferGeometry, look = material): Mesh => {
     const mesh = new Mesh(geometry, look);
     mesh.userData['roomateNoSnow'] = true;
@@ -169,9 +175,17 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
   edge.add(post, mirror, roof);
   rig.cabin.add(edge);
 
+  /* What the cabin's own pieces shade is seen from in here and nowhere else. */
+  const shading: Mesh[] = [];
+  rig.sprung.traverse((node) => {
+    if (node instanceof Mesh && node.name.startsWith('cabin.') && node.name !== 'cabin.mirror') {
+      shading.push(node as Mesh);
+    }
+  });
+
   let open = false;
   return {
-    show: (asked, aspect) => {
+    show: (asked, aspect, night) => {
       if (asked) {
         const { aheadM, size } = DRIVER_EYE.roof;
         const up = byShape(aspect, 'mirrorUp');
@@ -185,10 +199,14 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
         );
         /* The street behind goes by as he turns. */
         behind.offset.x = (rig.root.parent?.rotation.y ?? 0) / Math.PI;
+        dark.offset.x = behind.offset.x;
+        silver.color.setScalar(1 - night);
+        silver.emissiveIntensity = night;
       }
       if (asked === open) return;
       open = asked;
       edge.visible = asked;
+      for (const mesh of shading) mesh.castShadow = asked;
       for (const { geometry, kept } of parts) {
         geometry.setDrawRange(0, asked ? kept : Number.POSITIVE_INFINITY);
       }
@@ -201,6 +219,7 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
       material.dispose();
       silver.dispose();
       behind.dispose();
+      dark.dispose();
     },
   };
 }

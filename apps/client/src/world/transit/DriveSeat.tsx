@@ -22,9 +22,11 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Vector3 } from 'three';
 import {
   DRIVE_VIEW,
   DRIVING,
+  DRIVER_WHEEL,
   TRAFFIC,
   HERO_CAR,
   collectionModelForKind,
@@ -57,6 +59,8 @@ import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
+import { wheelAngle } from '../vehicles/hero/heroCar.ts';
+import { rimWrists } from '../vehicles/hero/pawPose.ts';
 import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
 import { playSound } from '../../audio/bus.ts';
@@ -79,7 +83,8 @@ export interface DriveSeatProps {
   /** The streets, for holding a lane. */
   readonly ways: OutdoorWays;
   /** After dark the headlamps are on. */
-  readonly night: boolean;
+  /** How dark it is, 0 to 1. */
+  readonly night: number;
   /** The vehicle's pose, written every frame for `Traffic` to draw. */
   readonly drivenRef: { current: DrawnVehicle | null };
   /** Where the raccoon's body and mover go, written every frame. */
@@ -158,6 +163,7 @@ export function DriveSeat({
   /* How far ahead the camera is looking, eased, so pulling away does not
      throw the lens up the road and stopping does not snatch it back. */
   const lead = useRef(0);
+  const wrists = useRef<readonly [Vector3, Vector3]>([new Vector3(), new Vector3()]);
   /* Seconds he has been kept standing with his foot down. */
   const held = useRef(0);
   /* What the pedals remember from one frame to the next. */
@@ -194,6 +200,7 @@ export function DriveSeat({
       drivenRef.current = null;
       rideRef.current = null;
       atWheel.car = null;
+      atWheel.wheelBack = 0;
       feedDrive({ ...driveNow(), driving: false, speedMps: 0 });
     },
     [park, vehicle.vehicleId, drivenRef, rideRef],
@@ -275,8 +282,8 @@ export function DriveSeat({
       spin: spin.current,
       steer: next.steer * HERO_CAR.maxSteer,
       lamps: {
-        head: night ? 1 : 0,
-        tail: asked.brake ? 1 : night ? 0.4 : 0,
+        head: night > 0.5 ? 1 : 0,
+        tail: asked.brake ? 1 : night > 0.5 ? 0.4 : 0,
         indicator: 'none',
         reverse: now.gear === 'reverse',
       },
@@ -294,6 +301,12 @@ export function DriveSeat({
     atWheel.car = drivenRef.current;
     atWheel.stage = stageRef.current;
     atWheel.seated = seated.current;
+    atWheel.night = night;
+    /* Seen from outside the wheel comes to him once he is belted in, and goes back before he gets out. */
+    const { backM, easeMs, stretch } = DRIVER_WHEEL.outside;
+    const holds = hero && live;
+    const back = holds ? backM * (1 - atWheel.share) : 0;
+    atWheel.wheelBack += (back - atWheel.wheelBack) * (1 - Math.exp((-delta * 1000) / easeMs));
 
     /*
      * The driver. The mover goes to the door he will step out of, so letting
@@ -319,7 +332,20 @@ export function DriveSeat({
     rideRef.current =
       beats === null
         ? { x: door.x, z: door.z, facing: next.facing, rest }
-        : { x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip };
+        : {
+            ...{ x: door.x, z: door.z, facing: next.facing, rest, clip: beats.clip },
+            grip: holds
+              ? {
+                  at: rimWrists(
+                    next,
+                    wheelAngle(next.steer * HERO_CAR.maxSteer),
+                    atWheel.wheelBack,
+                    wrists.current,
+                  ),
+                  stretch,
+                }
+              : null,
+          };
 
     /*
      * The camera. It aims at the cabin and runs ahead of it in proportion to

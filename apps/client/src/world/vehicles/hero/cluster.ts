@@ -61,13 +61,23 @@ function needle(): BufferGeometry {
   return made;
 }
 
-/** Quads for the figures: tens, units, gear. */
-function figures(): { geometry: BufferGeometry; set: (slot: number, figure: string) => void } {
+/** Where one figure stands on a face: its middle, and how tall, in metres. */
+export interface Slot {
+  readonly x: number;
+  readonly y: number;
+  readonly tall: number;
+}
+
+/** Quads for figures that change, one a slot. */
+export function figures(slots: readonly Slot[]): {
+  readonly geometry: BufferGeometry;
+  readonly set: (slot: number, figure: string) => void;
+} {
   const position: number[] = [];
   const index: number[] = [];
-  DIALS_FACE.figures.forEach(({ x, y, tall }, i) => {
+  slots.forEach(({ x, y, tall }, i) => {
     const half = (tall * FIGURES.cell[0]) / FIGURES.cell[1] / 2;
-    const [l, r, t, b] = [across(x - half), across(x + half), up(y - tall / 2), up(y + tall / 2)];
+    const [l, r, t, b] = [x - half, x + half, y + tall / 2, y - tall / 2];
     position.push(l, b, 0, r, b, 0, r, t, 0, l, t, 0);
     index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   });
@@ -123,7 +133,10 @@ export function buildCluster(): Cluster {
     return made;
   });
   const print = lamp('#ffffff', t.figures);
-  const laid = figures();
+  /* Tens, units, gear. */
+  const laid = figures(
+    DIALS_FACE.figures.map(({ x, y, tall }) => ({ x: across(x), y: up(y), tall: tall * M_PER_PX })),
+  );
   const figure = new Mesh(laid.geometry, print);
   figure.position.z = 0.0015;
   face.add(figure);

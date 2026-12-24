@@ -11,6 +11,7 @@
 import {
   DRIVER_EYE,
   HERO_CAR,
+  RIDER_SEAT,
   vehicleKind,
   type DriveView,
   type VehicleKindId,
@@ -22,8 +23,8 @@ import type { DrawnVehicle } from '../../world/vehicle/drawn.ts';
 
 const RAD = Math.PI / 180;
 
-/** Whether a kind is driven from inside: everything with a roof. On two wheels the lens stays behind. */
-export function hasDriverSeat(kindId: VehicleKindId): boolean {
+/** Whether a kind is driven from under a roof, with a dash and a wheel, and not from a saddle over bars. */
+export function hasRoof(kindId: VehicleKindId): boolean {
   return vehicleKind(kindId).wheels > 2;
 }
 
@@ -31,6 +32,21 @@ export function hasDriverSeat(kindId: VehicleKindId): boolean {
 export function cabinLift(kindId: VehicleKindId): number {
   const own = seatHeight(vehicleKind(HERO_CAR.street.kind));
   return Math.max(0, seatHeight(vehicleKind(kindId)) - own);
+}
+
+/** His eyes on this kind, metres from its middle: ahead +Z, its left +X, the road at nought. */
+export function eyeOf(kindId: VehicleKindId): readonly [number, number, number] {
+  if (!hasRoof(kindId)) {
+    const { overSeatM, aheadM } = RIDER_SEAT.eye;
+    return [0, seatHeight(vehicleKind(kindId)) + overSeatM, aheadM];
+  }
+  const [x, y, z] = DRIVER_EYE.at;
+  return [x * HERO_CAR.fit, y * HERO_CAR.fit + cabinLift(kindId), z * HERO_CAR.fit];
+}
+
+/** Seconds after he starts getting on or in that the lens sets off from behind. */
+export function setsOffAfter(kindId: VehicleKindId): number {
+  return hasRoof(kindId) ? DRIVER_EYE.inAfterS : RIDER_SEAT.inAfterS;
 }
 
 /** The drive as the lens and the cabin read it. Written by `DriveSeat`, one frame, one writer. */
@@ -43,7 +59,11 @@ export const atWheel: {
   cabin: boolean;
   /** How far into the seat the picture is, 0 to 1. Written by the lens. */
   share: number;
-} = { car: null, stage: 'in', seated: 0, cabin: false, share: 0 };
+  /** How far back the wheel has come to him, metres. */
+  wheelBack: number;
+  /** How dark it is out, 0 to 1. */
+  night: number;
+} = { car: null, stage: 'in', seated: 0, cabin: false, share: 0, wheelBack: 0, night: 0 };
 
 /** Whether the picture is near enough the seat to be drawn as one: his paws, the shared cabin. */
 export function insideTheCar(): boolean {
@@ -58,7 +78,7 @@ export function driveViewNow(): DriveView {
 export function useDriverView(): boolean {
   const riding = useDriving((s) => s.riding);
   const seat = useProfile((s) => s.settings.driveView === 'seat');
-  return seat && riding !== null && hasDriverSeat(riding.kindId);
+  return seat && riding !== null;
 }
 
 export function toggleDriveView(): void {
@@ -118,7 +138,8 @@ export class DriveLens {
   step(ask: DriveLensAsk): void {
     const E = DRIVER_EYE;
     const { car } = ask;
-    const rest = byShape(ask.aspect, 'down');
+    const onBars = car !== null && !hasRoof(car.kindId);
+    const rest = byShape(ask.aspect, 'down') + (onBars ? RIDER_SEAT.downMore : 0);
     if (this.#linear === 0) {
       this.#aside = 0;
       this.#bend = 0;
@@ -157,10 +178,9 @@ export class DriveLens {
 
     const sin = Math.sin(car.facing);
     const cos = Math.cos(car.facing);
-    const x = E.at[0] * HERO_CAR.fit;
-    const z = E.at[2] * HERO_CAR.fit;
+    const [x, y, z] = eyeOf(car.kindId);
     this.x = car.x + x * cos + z * sin;
-    this.y = E.at[1] * HERO_CAR.fit + cabinLift(car.kindId);
+    this.y = y;
     this.z = car.z - x * sin + z * cos;
     this.heading = car.facing / RAD + this.#aside + this.#bend;
   }

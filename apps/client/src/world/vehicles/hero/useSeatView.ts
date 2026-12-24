@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { atWheel } from '../../../scene/camera/driveLens.ts';
 import type { HeroCarRig } from './heroCar.ts';
 import { seatViewOf, type SeatView } from './seatView.ts';
 
@@ -25,6 +26,6 @@ export function useSeatView(
     }
     if (now === null) return;
     held.current ??= { rig: now, view: seatViewOf(now) };
-    held.current.view.show(inside(), size.width / size.height);
+    held.current.view.show(inside(), size.width / size.height, atWheel.night);
   });
 }

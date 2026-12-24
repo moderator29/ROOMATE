@@ -9,4 +9,5 @@ export * from './copy.js';
 export * from './vehicleModels.js';
 export * from './heroCar.js';
 export * from './driverSeat.js';
+export * from './riderSeat.js';
 export * from './marks.js';

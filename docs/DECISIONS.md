@@ -4706,3 +4706,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
 - **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
+
+## 24 December 2026: the driver's seat, second round
+
+- **Two wheels have a view of their own.** From a bicycle, a scooter or a motorcycle the eye key goes to his own eyes: the bars, his paws on the grips, one small speed dial, and what tells one from another (a painted nose, a lamp, a bell). `RIDER_SEAT`, `hero/RiderSeat.tsx`. This replaces "on two wheels the lens stays behind".
+- **From outside his paws are on the wheel.** His arms are not half as long as the way there. So, seen from outside only, the wheel comes 0.27 m back to him on its column and his arms give up to two thirds more (`DRIVER_WHEEL.outside`). Moving the seat instead would put his knees through the dash. From the seat the wheel is where it was.
+- **On full lock the rim slides through his paws** (`DRIVER_WHEEL.slips`), as it does for a real driver, and his arm stays off the dials.
+- **The mirror has a night.** The same painted street with its windows lit, faded by the hour.
+- **The inside of a shut car casts no shadow,** because nobody can see where it would fall: about 20,000 triangles fewer for every such car near the player. From the seat it does.

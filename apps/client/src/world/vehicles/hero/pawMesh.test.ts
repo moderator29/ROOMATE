@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { CHARACTERS, DRIVER_EYE, DRIVER_WHEEL, HERO_CAR, STAND_IN_MODEL } from '@roomate/content';
 import { Matrix4, Vector3 } from 'three';
 import { loadFile } from '../../../scene/clips/posedBody.testkit.ts';
-import { STEERING_MOUNT, STEERING_RIM_M } from './cabin.ts';
+import { DIALS_MOUNT, STEERING_MOUNT, STEERING_RIM_M } from './cabin.ts';
 import { wheelAngle } from './heroCar.ts';
 import { cutPaws, type PawMesh } from './pawMesh.ts';
 import { pawOnRim, posePaws, type PawJoints } from './pawPose.ts';
@@ -19,10 +19,7 @@ const newJoints = (): PawJoints => ({
 /** Every corner of the paws in the cabin, with how much of it is paw rather than sleeve. */
 function skinAt(paws: PawMesh, angle: number): { at: Vector3; paw: number; left: boolean }[] {
   const pose = newJoints();
-  const rest = [
-    pawOnRim(1, paws.scale, new Matrix4()),
-    pawOnRim(-1, paws.scale, new Matrix4()),
-  ] as const;
+  const rest = [pawOnRim(1, paws.scale), pawOnRim(-1, paws.scale)] as const;
   posePaws(paws, rest, angle, 1, pose);
   const fore = paws.fore.map((m) => m.clone().invert());
   const { position, skinWeight, skinIndex } = paws.geometry.attributes;
@@ -66,6 +63,37 @@ describe.each(CHARACTERS.map((c) => [c.id, c.model ?? STAND_IN_MODEL] as const))
           expect(at.distanceTo(eye)).toBeGreaterThan(DRIVER_EYE.nearM / HERO_CAR.fit);
         }
       }
+    }
+  }, 60_000);
+});
+
+/** How much of the dials' face his arms hide from his eye, 0 to 1. */
+function dialsHidden(paws: PawMesh, angle: number): number {
+  const eye = new Vector3(...DRIVER_EYE.at);
+  const [dx, dy, dz] = DIALS_MOUNT.at;
+  const [wide, tall] = DIALS_MOUNT.size;
+  const cells = new Set<string>();
+  const [across, down] = [16, 8];
+  for (const { at } of skinAt(paws, angle)) {
+    const ahead = at.z - eye.z;
+    if (ahead < 0.05 || at.z > dz) continue;
+    const far = (dz - eye.z) / ahead;
+    const u = (eye.x + (at.x - eye.x) * far - dx) / wide + 0.5;
+    const v = (eye.y + (at.y - eye.y) * far - dy) / tall + 0.5;
+    if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+    cells.add(`${String(Math.floor(u * across))}:${String(Math.floor(v * down))}`);
+  }
+  return cells.size / (across * down);
+}
+
+describe('the dials', () => {
+  it('are clear of his arms, and nearly so on full lock', async () => {
+    const paws = cutPaws((await loadFile(STAND_IN_MODEL)).scene);
+    if (paws === null) throw new Error('no paws');
+    expect(dialsHidden(paws, 0)).toBeLessThan(0.12);
+    /* Paws fixed to the rim hid a fifth. */
+    for (const lock of [DRIVER_WHEEL.lock, -DRIVER_WHEEL.lock]) {
+      expect(dialsHidden(paws, lock)).toBeLessThan(0.17);
     }
   }, 60_000);
 });

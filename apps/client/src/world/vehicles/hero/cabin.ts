@@ -13,7 +13,7 @@
  * the shell as `HERO_CAR.scale` draws it.
  */
 
-import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, PlaneGeometry, Vector3 } from 'three';
 import {
   HERO_CAR,
   HERO_DRIVER_FORWARD_M,
@@ -675,9 +675,10 @@ function stitches(): BufferGeometry[] {
   return Array.from({ length: count }, (_, i) => {
     const a = (i / count) * Math.PI * 2;
     const r = STEERING_RIM_M - RIM_TUBE[0] * 0.72;
-    return put(box(0.0013, 0.0046, 0.0013), {
-      at: [Math.cos(a) * r, Math.sin(a) * r, -RIM_TUBE[1] * 0.74],
-      turn: [0, 0, a + 0.5],
+    /* Flat, and facing him: a stitch has no other side to see. */
+    return put(new PlaneGeometry(0.0013, 0.0046), {
+      at: [Math.cos(a) * r, Math.sin(a) * r, -RIM_TUBE[1] * 0.76],
+      turn: [0, Math.PI, -(a + 0.5)],
     });
   });
 }
@@ -725,6 +726,12 @@ export function buildSteeringWheel(): CabinParts {
       ),
     );
   }
+  /* The column it comes back to him on, seen from outside (`DRIVER_WHEEL.outside`): in the dash otherwise. */
+  add(
+    parts,
+    'plastic',
+    tint(put(softBox(0.05, 0.05, 0.3, 10), { at: [0, -0.004, 0.17] }), c.metalDark),
+  );
   add(
     parts,
     'vinyl',

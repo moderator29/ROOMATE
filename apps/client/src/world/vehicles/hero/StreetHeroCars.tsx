@@ -103,6 +103,7 @@ function DrivenHeroCar({
     const pose = drivenRef.current;
     if (group === null) return;
     atWheel.cabin = rig.current !== null;
+    if (rig.current !== null) rig.current.steering.position.z = -atWheel.wheelBack;
     group.visible = pose !== null && (!shared || insideTheCar());
     if (pose === null) return;
     since.current += delta;

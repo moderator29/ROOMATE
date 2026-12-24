@@ -132,6 +132,49 @@ export function gripPaws(arms: readonly Arm[], targets: readonly Vector3[], weig
   });
 }
 
+/** Each forearm and paw as his model has it, from the bone before. */
+const own = new WeakMap<Object3D, Vector3>();
+
+function lengthen(bone: Object3D, by: number): void {
+  let was = own.get(bone);
+  if (was === undefined) {
+    was = bone.position.clone();
+    own.set(bone, was);
+  }
+  bone.position.copy(was).multiplyScalar(by);
+}
+
+/** His arms as long as his model has them. */
+export function ownArms(arms: readonly Arm[]): void {
+  for (const { fore, hand } of arms) {
+    lengthen(fore, 1);
+    lengthen(hand, 1);
+  }
+}
+
+/** `gripPaws`, with arms that give up to `most` times their length to get there. */
+export function reachPaws(
+  arms: readonly Arm[],
+  targets: readonly Vector3[],
+  weight: number,
+  most: number,
+): void {
+  ownArms(arms);
+  arms.forEach((arm, i) => {
+    const target = targets[i];
+    if (target === undefined) return;
+    arm.upper.updateWorldMatrix(true, true);
+    shoulder.setFromMatrixPosition(arm.upper.matrixWorld);
+    elbow.setFromMatrixPosition(arm.fore.matrixWorld);
+    wrist.setFromMatrixPosition(arm.hand.matrixWorld);
+    const long = shoulder.distanceTo(elbow) + elbow.distanceTo(wrist);
+    const by = Math.min(most, Math.max(1, (shoulder.distanceTo(target) * 1.02) / long));
+    lengthen(arm.fore, 1 + (by - 1) * weight);
+    lengthen(arm.hand, 1 + (by - 1) * weight);
+  });
+  gripPaws(arms, targets, weight);
+}
+
 const lap = [new Vector3(), new Vector3()] as const;
 const kneeAt = new Vector3();
 

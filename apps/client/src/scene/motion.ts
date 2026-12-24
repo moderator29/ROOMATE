@@ -115,6 +115,8 @@ export interface Motion {
    * to the clip.
    */
   grip?: readonly [Vector3, Vector3] | null;
+  /** How much his arms may give to get there: 1.5 is half as long again. Unset, not at all. */
+  gripStretch?: number;
   /**
    * What each paw is doing for a player leading it live: a knife's edge
    * brought down here, a spoon taken round there, a paw keeping a carrot

@@ -146,7 +146,7 @@ import { softDisc } from './softDisc.ts';
 import { findTrunk, leanBack } from './seatedSpine.ts';
 import { createSeatMoment, seatMoment, seatPlan, type SeatPlan } from './seatStage.ts';
 import { bodiesHere, bodyAt, bodyHere, type BodyHere } from './bodiesHere.ts';
-import { findArms, gripPaws, type Arm } from './pawGrip.ts';
+import { findArms, gripPaws, ownArms, reachPaws, type Arm } from './pawGrip.ts';
 import { layPaws, pawsRest, sitsOver } from './seatedPaws.ts';
 import { createSpots, leaveSeat, pressSeat } from './seatDent.ts';
 import { createStand, stepStand, useGround } from './walk/ground.ts';
@@ -396,6 +396,8 @@ function GlbRig({
   /** The arms, closed on `motion.grip` when it is set (`pawGrip.ts`). */
   const arms = useMemo(() => findArms((name) => findBone(scene, name)), [scene]);
   const gripWeight = useRef(0);
+  /** What his arms gave to reach, kept until he has let go of it. */
+  const reaching = useRef<Motion['grip']>(null);
   const armsRound = useRef<readonly [Vector3, Vector3]>([new Vector3(), new Vector3()]);
   /** The everyday things in his paws, and his paws on them (`handheld/driver.ts`). */
   const handheld = useMemo(
@@ -824,11 +826,20 @@ function GlbRig({
       const down = layPaws(arms, legs, hipBone, facingAhead, paws, lapWeight.current);
       if (sit !== null && lapWeight.current > 0.9) sit.current.paw = down;
     }
-    const grip = motion.current.grip ?? pawsRound(load, lean.current, armsRound.current);
-    gripWeight.current = MathUtils.damp(gripWeight.current, grip === null ? 0 : 1, 5, delta);
+    const holding = motion.current.grip ?? null;
+    const stretch = motion.current.gripStretch ?? 1;
+    if (holding !== null && stretch > 1) reaching.current = holding;
+    const grip = holding ?? reaching.current ?? pawsRound(load, lean.current, armsRound.current);
+    const holds = grip !== null && (holding !== null || reaching.current === null);
+    gripWeight.current = MathUtils.damp(gripWeight.current, holds ? 1 : 0, 5, delta);
+    if (reaching.current !== null && gripWeight.current < 0.01) {
+      reaching.current = null;
+      ownArms(arms);
+    }
     if (grip !== null && arms.length > 0 && gripWeight.current > 0.001) {
       lean.current?.updateMatrixWorld(true);
-      gripPaws(arms, grip, gripWeight.current);
+      if (reaching.current === null) gripPaws(arms, grip, gripWeight.current);
+      else reachPaws(arms, grip, gripWeight.current, stretch);
     }
     if (handheld !== null && lean.current && handheldReady()) {
       handheld.update(current.current, actions[current.current]?.time ?? 0, lean.current);

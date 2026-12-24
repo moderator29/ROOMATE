@@ -71,7 +71,7 @@ import { IndoorRig } from './camera/indoorRig.ts';
 import type { SolidBox } from './camera/clearance.ts';
 import type { LensRoom } from './camera/lensRoom.ts';
 import { EyeLens, eyeFov, eyes, useEyes } from './camera/eyeLens.ts';
-import { DriveLens, atWheel, driveViewNow, driverFov, hasDriverSeat } from './camera/driveLens.ts';
+import { DriveLens, atWheel, driveViewNow, driverFov, setsOffAfter } from './camera/driveLens.ts';
 import { RideStage } from './camera/rideLens.ts';
 import {
   newWatch,
@@ -1175,12 +1175,7 @@ export function CameraRig({
       /* On foot in his eyes he keeps them on the way in, until the seat has the lens. */
       const throughHis = useEyes.getState().on && shot === null && !ride.held;
       const { car } = atWheel;
-      const sits =
-        riding &&
-        car !== null &&
-        atWheel.stage !== 'out' &&
-        driveViewNow() === 'seat' &&
-        hasDriverSeat(car.kindId);
+      const sits = riding && car !== null && atWheel.stage !== 'out' && driveViewNow() === 'seat';
       lens.step({
         on: throughHis && (!riding || (sits && seat.share < 1)),
         x: t[0],
@@ -1201,7 +1196,7 @@ export function CameraRig({
           atWheel.cabin &&
           shot === null &&
           !ride.held &&
-          (atWheel.seated >= DRIVER_EYE.inAfterS || lens.share > 0),
+          (atWheel.seated >= setsOffAfter(car.kindId) || lens.share > 0),
         car,
         turned: playerTurn.degrees,
         tilted: orbit.current.tilt,

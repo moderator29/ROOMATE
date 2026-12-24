@@ -288,7 +288,8 @@ function cabinMeshes(parts: CabinParts, into: Group, materials: Map<CabinSlot, M
     }
     const mesh = new Mesh(geometry, material);
     mesh.name = `cabin.${slot}`;
-    mesh.castShadow = slot !== 'mirror';
+    /* Inside a shut body its shadow falls on nothing seen: drawn from the seat only (`seatView.ts`). */
+    mesh.castShadow = false;
     mesh.receiveShadow = true;
     /* Indoors: the street's lying snow is not on his dash (`winter/snowCover.ts`). */
     mesh.userData['roomateNoSnow'] = slot !== 'jamb';
@@ -338,7 +339,6 @@ function roofSign(): Mesh {
   return mesh;
 }
 
-/** Build one hero car from the loaded file. */
 /**
  * The car, built. `paintColour` overrides the livery's paint: an owned car
  * wears the colour its owner bought.
@@ -421,7 +421,8 @@ export function buildHeroCar(
       if (!name.startsWith(`door.${door}.`)) continue;
       const part = new Mesh(mesh.geometry, materialOf(name, mesh.material));
       part.name = name;
-      part.castShadow = !name.endsWith('.glass');
+      /* The painted panel casts the door's whole shape: its trim would only draw it again. */
+      part.castShadow = name.endsWith('.paint');
       part.receiveShadow = true;
       skin.add(part);
     }

@@ -744,7 +744,7 @@ export function StreetScene({
             input={input}
             obstacles={MARKET_ROW_OBSTACLES}
             ways={MARKET_ROW_WAYS}
-            night={sky.night > 0.5}
+            night={sky.night}
             drivenRef={driven}
             rideRef={ride}
             focusRef={focusRef}

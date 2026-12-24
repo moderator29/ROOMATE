@@ -24,11 +24,12 @@ import {
 } from '@roomate/content';
 import { footprintBounds, topSpeedOf } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
-import { hasDriverSeat, insideTheCar } from '../../scene/camera/driveLens.ts';
+import { hasRoof, insideTheCar } from '../../scene/camera/driveLens.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { NIGHT_STREET_SKY } from '../vehicle/VehicleFleet.tsx';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
 import { buildVehicle, leanFor, poseVehicle } from './vehicle.ts';
+import { RiderSeat } from './hero/RiderSeat.tsx';
 import { StreetHeroCars } from './hero/StreetHeroCars.tsx';
 import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 
@@ -183,7 +184,7 @@ export function HeroVehicles({
   useFrame((_, delta) => {
     if (driven === null) return;
     const pose = drivenRef.current;
-    /* From its seat it is the shared cabin that is drawn (`StreetHeroCars`), not its shell over the dash. */
+    /* From its seat it is the shared cabin that is drawn, or the bars (`RiderSeat`), and not this over them. */
     driven.root.visible = pose !== null && !insideTheCar();
     if (pose === null) return;
     const was = last.current;
@@ -209,7 +210,7 @@ export function HeroVehicles({
     () => parked.filter((vehicle) => vehicle.kindId === HERO_CAR.street.kind),
     [parked],
   );
-  const roofed = riding !== null && hasDriverSeat(riding.kindId) ? riding : null;
+  const roofed = riding !== null && hasRoof(riding.kindId) ? riding : null;
 
   return (
     <group name="hero-vehicles">
@@ -219,6 +220,9 @@ export function HeroVehicles({
         shared={roofed !== null && roofed.kindId !== HERO_CAR.street.kind}
         drivenRef={drivenRef}
       />
+      {riding === null || roofed !== null ? null : (
+        <RiderSeat kindId={riding.kindId} colour={riding.colour} drivenRef={drivenRef} />
+      )}
       {standing.map((made, index) => (
         <primitive key={`${made.model.id}-${String(index)}`} object={made.root} />
       ))}

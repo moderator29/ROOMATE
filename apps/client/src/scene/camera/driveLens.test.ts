@@ -8,7 +8,8 @@ import {
   cabinLift,
   driveViewNow,
   driverFov,
-  hasDriverSeat,
+  eyeOf,
+  hasRoof,
   toggleDriveView,
   type DriveLensAsk,
 } from './driveLens.ts';
@@ -95,9 +96,28 @@ describe("the driver's own eyes", () => {
   });
 });
 
-describe('which cars have a seat to look out of', () => {
-  it('is everything with a roof, a taller one from higher up, and nothing on two wheels', () => {
-    for (const { id, wheels } of VEHICLE_KINDS) expect(hasDriverSeat(id)).toBe(wheels > 2);
+describe('where his eyes are', () => {
+  it('is over the saddle on two wheels, no lower than a tall raccoon and no higher than a van', () => {
+    for (const { id, wheels } of VEHICLE_KINDS) {
+      expect(hasRoof(id)).toBe(wheels > 2);
+      if (wheels > 2) continue;
+      const [x, y] = eyeOf(id);
+      expect(x).toBe(0);
+      expect(y).toBeGreaterThan(1.1);
+      expect(y).toBeLessThan(1.75);
+    }
+  });
+
+  it('looks further down at the bars than over a dash', () => {
+    const lens = new DriveLens();
+    const car = { ...CAR, kindId: 'scooter' } as const;
+    run(lens, { on: true, car }, 2);
+    expect(lens.share).toBe(1);
+    expect(lens.down).toBeGreaterThan(0);
+    expect(lens.x).toBeCloseTo(car.x + Math.sin(car.facing) * eyeOf('scooter')[2]);
+  });
+
+  it('is higher in a taller car', () => {
     expect(cabinLift('hatchback')).toBe(0);
     expect(cabinLift('van')).toBeGreaterThan(cabinLift('sedan'));
   });

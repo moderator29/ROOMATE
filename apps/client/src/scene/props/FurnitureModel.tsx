@@ -32,6 +32,7 @@ import {
   type InteriorObjectDef,
 } from '@roomate/content';
 import { useAssetGLTF } from '../../perf/gltfLoaders.ts';
+import { standsInRoom } from '../../render/behindWalls.ts';
 import { stillCaster } from '../../render/stillCasters.ts';
 import { WHITE, joinHouse } from './houseFamily.ts';
 import { lightShade } from './litShades.ts';
@@ -159,13 +160,15 @@ export function FurnitureModelView({
     const releases: (() => void)[] = [];
     for (const { copy } of placed.tiles)
       copy.traverse((child) => {
-        const release = child instanceof Mesh ? stillCaster(child as Mesh) : undefined;
+        if (!(child instanceof Mesh)) return;
+        const release = stillCaster(child as Mesh);
         if (release !== undefined) releases.push(release);
+        releases.push(standsInRoom(child as Mesh, object.room));
       });
     return () => {
       for (const release of releases) release();
     };
-  }, [placed]);
+  }, [placed, object.room]);
 
   const root = useRef<Group>(null);
   useEffect(() => pieceIsHere(object.id), [object.id, placed]);

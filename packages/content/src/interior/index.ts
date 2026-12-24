@@ -6,5 +6,6 @@ export * from './treatments.js';
 export * from './shell.js';
 export * from './wallFaces.js';
 export * from './sightLine.js';
+export * from './sightWays.js';
 export * from './ways.js';
 export * from './roomNotices.js';

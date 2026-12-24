@@ -13,6 +13,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import { DRIVER_EYE, HERO_CAR, vehicleKind, type HeroDoor } from '@roomate/content';
+import type { ExitSide } from '@roomate/sim';
 import type { DrawnVehicle } from '../../vehicle/drawn.ts';
 import { playSound } from '../../../audio/bus.ts';
 import { insideHisEyes } from '../../../scene/camera/eyeLens.ts';
@@ -20,6 +21,7 @@ import { atWheel, cabinLift, insideTheCar } from '../../../scene/camera/driveLen
 import { useProfile } from '../../../state/profile.ts';
 import { CarBelt } from './CarBelt.tsx';
 import { DriverPaws } from './DriverPaws.tsx';
+import { glowFrom, glowOut } from './cabinGlow.ts';
 import { HeroCar } from './HeroCar.tsx';
 import { PARKED, type HeroCarRig, type HeroCarState } from './heroCar.ts';
 import { useSeatView } from './useSeatView.ts';
@@ -31,27 +33,30 @@ export function doorSwing(seconds: number): number {
   return Math.sin(Math.PI * t);
 }
 
-function withDriverDoor(state: HeroCarState, open: number): HeroCarState {
+/** `far`: he is getting out across the car (`exitSide`). */
+function withHisDoor(state: HeroCarState, open: number, far: boolean): HeroCarState {
   const doors: Record<HeroDoor, number> = { ...state.doors };
-  doors[HERO_CAR.seats.driver.door] = open;
+  doors[HERO_CAR.seats[far ? 'front' : 'driver'].door] = open;
   return { ...state, doors };
 }
 
-/** A hero car at the kerb. `justLeft`: the player has just got out of it. */
+/** A hero car at the kerb. `justLeft`: the side the player has just got out of it on. */
 function ParkedHeroCar({
   vehicle,
   justLeft,
 }: {
   readonly vehicle: DrawnVehicle;
-  readonly justLeft: boolean;
+  readonly justLeft: ExitSide | null;
 }): React.JSX.Element {
   const state = useRef<HeroCarState>(PARKED);
   /* He got out with the door open (`DriveSeat`): it swings shut behind him. */
-  const since = useRef(justLeft ? HERO_CAR.street.doorSeconds / 2 : Number.POSITIVE_INFINITY);
+  const since = useRef(
+    justLeft !== null ? HERO_CAR.street.doorSeconds / 2 : Number.POSITIVE_INFINITY,
+  );
   useFrame((_, delta) => {
     if (!Number.isFinite(since.current)) return;
     since.current += delta;
-    state.current = withDriverDoor(PARKED, doorSwing(since.current));
+    state.current = withHisDoor(PARKED, doorSwing(since.current), justLeft === 'far');
     if (since.current > HERO_CAR.street.doorSeconds) {
       since.current = Number.POSITIVE_INFINITY;
       playSound('carDoor');
@@ -95,6 +100,7 @@ function DrivenHeroCar({
   useEffect(
     () => () => {
       atWheel.cabin = false;
+      glowOut();
     },
     [],
   );
@@ -125,7 +131,7 @@ function DrivenHeroCar({
     const sway = 1 - atWheel.share * (1 - (still ? 0 : DRIVER_EYE.bodySway));
     const rolledM = (pose.spin ?? 0) * vehicleKind(pose.kindId).wheelRadius;
     const hero = pose.hero;
-    state.current = withDriverDoor(
+    state.current = withHisDoor(
       {
         ...PARKED,
         steer,
@@ -139,7 +145,11 @@ function DrivenHeroCar({
         gear: pose.gear ?? 'P',
       },
       hero?.door ?? doorSwing(since.current),
+      hero?.far ?? false,
     );
+    /* His lamps are lit by the hour, and the cabin with them. */
+    const { dash, headlamps } = state.current;
+    if (rig.current !== null) glowFrom(rig.current.cluster.face, Math.min(1, dash) * headlamps);
     const belt = hero?.belted ?? false;
     if (belt !== belted) setBelted(belt);
   });
@@ -173,17 +183,20 @@ export function StreetHeroCars({
   drivenRef,
 }: StreetHeroCarsProps): React.JSX.Element {
   /* Where the last drive ended, so the car left there opens its door. */
-  const leftAt = useRef<{ x: number; z: number } | null>(null);
+  const leftAt = useRef<{ x: number; z: number; side: ExitSide } | null>(null);
   useFrame(() => {
     const pose = drivenRef.current;
-    if (pose !== null) leftAt.current = { x: pose.x, z: pose.z };
+    if (pose === null) return;
+    leftAt.current = { x: pose.x, z: pose.z, side: pose.hero?.far === true ? 'far' : 'driver' };
   });
   const wasDriving = useRef(driving !== null);
   const justLeft = useMemo(() => {
     const ended = wasDriving.current && driving === null;
     const at = leftAt.current;
-    return parked.map(
-      (vehicle) => ended && at !== null && Math.hypot(vehicle.x - at.x, vehicle.z - at.z) < 0.75,
+    return parked.map((vehicle) =>
+      ended && at !== null && Math.hypot(vehicle.x - at.x, vehicle.z - at.z) < 0.75
+        ? at.side
+        : null,
     );
   }, [parked, driving]);
   useEffect(() => {
@@ -196,7 +209,7 @@ export function StreetHeroCars({
         <ParkedHeroCar
           key={`${String(vehicle.x)}:${String(vehicle.z)}`}
           vehicle={vehicle}
-          justLeft={justLeft[index] ?? false}
+          justLeft={justLeft[index] ?? null}
         />
       ))}
       {driving === null ? null : (

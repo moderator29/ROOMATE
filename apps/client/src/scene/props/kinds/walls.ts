@@ -272,7 +272,8 @@ export function door(o: InteriorObjectDef): Part[] {
   const own = STREET_DOORS.find(({ objectId }) => objectId === o.id)?.leaf;
   if (own !== undefined)
     return [
-      box(own.paint, [0, h / 2, 0], [w, h, d], swings),
+      /* Up to the head of its doorway: nothing of the street shows over it. */
+      box(own.paint, [0, (h + HEAD_GAP_M) / 2, 0], [w, h + HEAD_GAP_M, d], swings),
       box(PROPS.gold, [0, 0.13, 0], [w + 0.012, 0.16, d - 0.08], { ...swings, surface: 'gloss' }),
       ...(own.keyhole ? keyhole(w, h, swings) : []),
       ...lever(w, d, swings),
@@ -286,6 +287,9 @@ export function door(o: InteriorObjectDef): Part[] {
     ...numberPlate(o, swings),
   ];
 }
+
+/** The doorway is this much taller than a door object's leaf, metres. */
+const HEAD_GAP_M = 0.09;
 
 /** A keyhole big enough to look through, in a brass edge, on both faces: the lettings office's joke and its sign. */
 function keyhole(w: number, h: number, extra: PartExtra): Part[] {

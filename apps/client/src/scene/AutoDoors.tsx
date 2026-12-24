@@ -25,7 +25,6 @@ import {
   type Object3D,
 } from 'three';
 import { AUTO_DOOR, CUT_SECTION, type InteriorObjectDef, type WallDef } from '@roomate/content';
-import { playSound } from '../audio/index.ts';
 import { throwsShadow } from './sunBody.ts';
 import { doorAnswered, doorOpen, setApproachOpen } from '../game/doorSwing.ts';
 import { perfStats } from '../perf/stats.ts';
@@ -50,6 +49,7 @@ import {
   type Swing,
 } from './autoDoors.ts';
 import { bodiesHere } from './bodiesHere.ts';
+import { doorCue } from './doorCue.ts';
 import { LEVER_HEIGHT_M, leverGeometry } from './props/doorLever.ts';
 import { clearAngle, type FloorSpot } from './leafClear.ts';
 import { dropLeaf, hangLeaf, setLeaf } from './camera/doorLeaves.ts';
@@ -115,7 +115,7 @@ export function AutoDoors({
         AUTO_DOOR,
       );
       if (wasShut && nearest !== null) swing.side = sideOf(door, nearest.x, nearest.z);
-      cue(wasShut, swing, door.x, door.z, px, pz);
+      doorCue(wasShut, swing, door.x, door.z, px, pz);
       swings.current.set(door.id, swing);
       if (swing.open > 0) open += 1;
 
@@ -159,7 +159,7 @@ export function AutoDoors({
         step,
         asks ? { ...inwardReach(object), openBy: null } : inwardReach(object),
       );
-      cue(wasShut, swing, object.x, object.z, px, pz);
+      doorCue(wasShut, swing, object.x, object.z, px, pz);
       swings.current.set(object.id, swing);
       setApproachOpen(object.id, swing.open);
       if (swing.open > 0) open += 1;
@@ -281,18 +281,6 @@ function drawLeaves(
 const before = new Matrix4();
 
 const flip = (side: 1 | -1): 1 | -1 => (side === 1 ? -1 : 1);
-
-/** The soft sound as a door starts to open and as it settles shut. */
-function cue(wasShut: boolean, swing: Swing, x: number, z: number, px: number, pz: number): void {
-  if (wasShut && swing.open > 0) sound('doorOpen', x, z, px, pz);
-  else if (!wasShut && swing.open === 0) sound('doorClose', x, z, px, pz);
-}
-
-function sound(id: 'doorOpen' | 'doorClose', x: number, z: number, px: number, pz: number): void {
-  const far = Math.hypot(px - x, pz - z);
-  if (far > AUTO_DOOR.hearWithin) return;
-  playSound(id, { gain: AUTO_DOOR.gain * (1 - far / AUTO_DOOR.hearWithin) });
-}
 
 /**
  * The leaves' three materials, made once and shared by every door.

@@ -74,7 +74,10 @@ describe('one clock, on the map and in the game', () => {
     watch(5);
     expect(minuteNow()).toBe(from);
     usePause.setState({ paused: false });
-    const leave = eatsInFlat(() => undefined);
+    const leave = eatsInFlat(
+      () => undefined,
+      () => undefined,
+    );
     watch(5);
     expect(minuteNow()).toBe(from);
     leave();

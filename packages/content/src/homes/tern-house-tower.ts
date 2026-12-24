@@ -162,13 +162,13 @@ export const TERN_LOBBY: InteriorDef = {
     piece('parcel-shelf', 'sideboard', 'mail', [15.7, 1.7], [1.2, 0.4, 0.9], 270),
     hung('parcels', 'basket', 'mail', [15.7, 1.6], [0.5, 0.36, 0.3], 0.9),
 
-    // Reception: the desk, the concierge, the directory.
-    piece('reception', 'reception-desk', 'lobby', [12.6, 6.4], [2.8, 0.8, 1.05], 270, {
+    // Reception: the desk, the concierge, the directory. Clear of the way from the post room to the street.
+    piece('reception', 'reception-desk', 'lobby', [14.2, 6.4], [2.8, 0.8, 1.05], 270, {
       verbs: ['use'],
-      interactAt: { x: 11.6, z: 6.4, facing: 90 },
+      interactAt: { x: 13.2, z: 6.4, facing: 90 },
     }),
-    piece('concierge', 'staff', 'lobby', [13.5, 6.4], [0.5, 0.5, 1.2], 270),
-    hung('screen-desk', 'tv', 'lobby', [12.75, 6.0], [0.5, 0.05, 0.32], 1.05, 270),
+    piece('concierge', 'staff', 'lobby', [15.1, 6.4], [0.5, 0.5, 1.2], 270),
+    hung('screen-desk', 'tv', 'lobby', [14.35, 6.0], [0.5, 0.05, 0.32], 1.05, 270),
     piece('directory', 'wayfinding-sign', 'lobby', [9.6, 8.8], [0.5, 0.3, 1.9]),
 
     // The waiting corner by the glass.
@@ -197,10 +197,10 @@ export const TERN_LOBBY: InteriorDef = {
       'sliding-door',
       'lobby',
       [TERN_LOBBY_DOOR.x, LOBBY_D - 0.1],
-      [2.4, 0.2, 2.4],
+      [2.4, 0.2, 2.2],
       0,
       {
-        solid: true,
+        solid: false,
         interactAt: { x: TERN_LOBBY_DOOR.x, z: TERN_LOBBY_DOOR.z, facing: 0 },
       },
     ),

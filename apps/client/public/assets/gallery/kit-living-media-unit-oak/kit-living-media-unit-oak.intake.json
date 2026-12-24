@@ -46,7 +46,7 @@
         "triangles": 2000,
         "textureSize": 512
       },
-      "bytes": 266800,
+      "bytes": 69368,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod1.glb"
@@ -66,7 +66,7 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 79996,
+      "bytes": 58824,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-media-unit-oak/kit-living-media-unit-oak.lod2.glb"

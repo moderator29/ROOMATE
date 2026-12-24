@@ -258,6 +258,48 @@ function windowBay(
   }
 }
 
+/** A shut leaf in its opening, the sidelight beside it, the number over it and the step before it. */
+function leafAndStep(
+  c: FaceContext,
+  storey: Storey,
+  bay: BayDef,
+  index: number,
+  at: Readonly<Record<'a0' | 'a1' | 'o1' | 'door0' | 'door1' | 'head', number>>,
+): void {
+  const { a0, a1, o1, door0, door1, head } = at;
+  const { y0 } = storey;
+  const mid = (door0 + door1) / 2;
+  const s = c.sink;
+  /* The leaf, recessed, with a tall steel pull. */
+  s.faceBox(c.face, bay.finish ?? 'metal-black', door0, door1, y0, head, -0.24, -0.18);
+  s.faceBox(c.face, 'steel', door1 - 0.16, door1 - 0.12, y0 + 0.7, y0 + 1.6, -0.18, -0.13);
+  /* A sidelight where the bay is wider than the leaf. */
+  if (o1 - door1 > 0.25) {
+    frame(c, door1, o1, y0, head);
+    pane(
+      c,
+      storey,
+      door1 + FRAME,
+      o1 - FRAME,
+      y0 + FRAME,
+      head - FRAME,
+      index,
+      GLASS_B + 0.002,
+      GLASS_B - 0.02,
+    );
+  } else {
+    wall(c, door1, o1, y0, head);
+  }
+  /* The house number plate above the door, backlit. Numerals are wayfinding (D-012). */
+  s.faceBox(c.face, 'steel', mid - 0.13, mid + 0.13, head + 0.18, head + 0.38, 0, 0.02);
+  s.faceQuad(c.face, 'lamp', mid - 0.11, mid + 0.11, head + 0.2, head + 0.22, 0.021);
+  if (y0 < 0.01) {
+    /* The step, and a dark mat let into it. */
+    s.faceBox(c.face, 'concrete-pale', a0 - 0.1, a1 + 0.1, 0, 0.12, 0, 1.0);
+    s.faceBox(c.face, 'rubber', door0 + 0.05, door1 - 0.05, 0.12, 0.13, 0.1, 0.7);
+  }
+}
+
 function doorBay(
   c: FaceContext,
   storey: Storey,
@@ -296,33 +338,11 @@ function doorBay(
   wall(c, a0, o0, y0, y0 + h);
   wall(c, o1, a1, y0, y0 + h);
   wall(c, o0, o1, head, y0 + h);
-  /* The leaf, recessed, with a tall steel pull. */
-  s.faceBox(c.face, bay.finish ?? 'metal-black', door0, door1, y0, head, -0.24, -0.18);
-  s.faceBox(c.face, 'steel', door1 - 0.16, door1 - 0.12, y0 + 0.7, y0 + 1.6, -0.18, -0.13);
-  /* A sidelight where the bay is wider than the leaf. */
-  if (o1 - door1 > 0.25) {
-    frame(c, door1, o1, y0, head);
-    pane(
-      c,
-      storey,
-      door1 + FRAME,
-      o1 - FRAME,
-      y0 + FRAME,
-      head - FRAME,
-      index,
-      GLASS_B + 0.002,
-      GLASS_B - 0.02,
-    );
+  if (bay.walkThrough === true) {
+    /* The place hangs its own leaves here: a flush sill, and nothing in the way. */
+    s.faceBox(c.face, 'concrete-pale', a0 - 0.1, a1 + 0.1, 0, 0.02, -0.2, 1.0);
   } else {
-    wall(c, door1, o1, y0, head);
-  }
-  /* The house number plate above the door, backlit. Numerals are wayfinding (D-012). */
-  s.faceBox(c.face, 'steel', mid - 0.13, mid + 0.13, head + 0.18, head + 0.38, 0, 0.02);
-  s.faceQuad(c.face, 'lamp', mid - 0.11, mid + 0.11, head + 0.2, head + 0.22, 0.021);
-  if (y0 < 0.01) {
-    /* The step, and a dark mat let into it. */
-    s.faceBox(c.face, 'concrete-pale', a0 - 0.1, a1 + 0.1, 0, 0.12, 0, 1.0);
-    s.faceBox(c.face, 'rubber', door0 + 0.05, door1 - 0.05, 0.12, 0.13, 0.1, 0.7);
+    leafAndStep(c, storey, bay, index, { a0, a1, o1, door0, door1, head });
   }
   if (bay.canopy === true) {
     /* A steel canopy with a lit soffit and two downlights over the step. */

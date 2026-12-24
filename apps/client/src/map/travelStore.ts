@@ -12,11 +12,12 @@
  */
 
 import { create } from 'zustand';
-import { TRAVEL_PLAYBACK, t } from '@roomate/content';
+import { t } from '@roomate/content';
 import {
   advanceJourney,
   canCancel,
   journeyProgress,
+  journeySeconds,
   minutesLeft,
   startJourney,
   type Journey,
@@ -31,7 +32,7 @@ import {
   type WalletClock,
 } from '@roomate/sim';
 import { useGameStore } from '../game/store.ts';
-import { flatRunning } from '../state/feed.ts';
+import { flatRunning, passInFlat } from '../state/feed.ts';
 import { dayBegun, spendMinutes } from '../state/oneClock.ts';
 import { useDiscoveries, type DiscoveryGrant } from '../state/discoveries.ts';
 import { useJar } from '../state/jar.ts';
@@ -97,6 +98,14 @@ export interface TravelStore {
   ) => void;
   /** The line the journey under way follows, in city metres, for the map to draw. */
   readonly route: readonly CityPoint[] | null;
+  /** He is put down behind the destination's door already, and it opens when the journey is over. */
+  readonly ahead: boolean;
+  /**
+   * Gets the destination ready while the journey plays, not after it: the
+   * place is changed at once, behind its own way in. For a journey the room
+   * he is in plays out itself; the map and the train have a screen of their own.
+   */
+  readonly goAhead: () => void;
   /** Real seconds of playback. The journey spends sim minutes for them. */
   readonly tick: (realSeconds: number) => void;
   /**
@@ -111,14 +120,6 @@ export interface TravelStore {
   /** Put the arrival card away. */
   readonly acknowledge: () => void;
   readonly clearRefusal: () => void;
-}
-
-/** Sim minutes a journey of this length spends per real second of playback. */
-function playbackFor(minutes: number): number {
-  return Math.max(
-    TRAVEL_PLAYBACK.minRealSeconds,
-    minutes * TRAVEL_PLAYBACK.realSecondsPerSimMinute,
-  );
 }
 
 /**
@@ -142,6 +143,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
   playbackSeconds: 0,
   arrival: null,
   refusal: null,
+  ahead: false,
 
   choose: (placeId) => {
     if (get().journey !== null) return;
@@ -187,11 +189,21 @@ export const useTravel = create<TravelStore>((set, get) => ({
       destination: plan.to,
       route,
       journey: started.journey,
-      playbackSeconds: playbackFor(plan.minutes),
+      playbackSeconds: journeySeconds(plan.minutes),
       refusal: null,
       arrival: null,
+      ahead: false,
     });
     if (started.journey.phase === 'arrived') land(started.journey);
+  },
+
+  goAhead: () => {
+    const { journey } = get();
+    if (journey?.phase !== 'travelling') return;
+    const target = targetFor(journey.plan.to);
+    if (target === null || target.place === usePlace.getState().place) return;
+    set({ ahead: true });
+    usePlace.getState().placeAt(target.place, target.landing, journey.plan.to);
   },
 
   tick: (realSeconds) => {
@@ -212,7 +224,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
   },
 
   acknowledge: () => {
-    set({ arrival: null, destination: null, journey: null, route: null });
+    set({ arrival: null, destination: null, journey: null, route: null, ahead: false });
   },
 
   clearRefusal: () => {
@@ -230,17 +242,17 @@ export const useTravel = create<TravelStore>((set, get) => ({
 function land(journey: Journey): void {
   const target = targetFor(journey.plan.to);
   const node = nodeOf(journey.plan.to);
-  let after: { readonly day: number; readonly minuteOfDay: number };
-  if (dayBegun() && !flatRunning()) {
-    /* He was hungry on the way too: a journey is lived like any other minutes. */
-    spendMinutes(journey.plan.minutes);
-    after = clockNow();
-  } else {
+  /* He was hungry on the way too: a journey is lived like any other minutes. */
+  if (flatRunning()) passInFlat(journey.plan.minutes);
+  else if (dayBegun()) spendMinutes(journey.plan.minutes);
+  else {
     const { day, minuteOfDay } = clockNow();
-    after = advanceMinutes({ day, minuteOfDay }, journey.plan.minutes);
-    useGameStore.getState().patch({ clock: after, phase: clockPhase(after) });
+    const clock = advanceMinutes({ day, minuteOfDay }, journey.plan.minutes);
+    useGameStore.getState().patch({ clock, phase: clockPhase(clock) });
   }
-  if (target !== null) usePlace.getState().placeAt(target.place, target.landing, journey.plan.to);
+  const after = clockNow();
+  if (target !== null && !useTravel.getState().ahead)
+    usePlace.getState().placeAt(target.place, target.landing, journey.plan.to);
   /*
    * Finding the place is settled here, where the journey really ends, and
    * against the place the player chose rather than the doorstep they were

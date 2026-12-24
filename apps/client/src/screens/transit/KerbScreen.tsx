@@ -21,7 +21,13 @@ import {
   type ServiceId,
   type VehicleKindId,
 } from '@roomate/content';
-import { clockAt, type FareQuote, type TransitRefusal } from '@roomate/sim';
+import {
+  clockAt,
+  waitMinutes,
+  waitPlaybackSeconds,
+  type FareQuote,
+  type TransitRefusal,
+} from '@roomate/sim';
 import { playMoment } from '../../audio/index.ts';
 import { Button, Sheet, tap } from '../../ui/index.ts';
 import { KerbCar } from '../../world/transit/KerbCar.tsx';
@@ -86,7 +92,8 @@ function lineFor(offer: Offer): string {
       ? tt('kerb.walk.line.one')
       : tt('kerb.walk.line', { minutes: offer.quote.rideMinutes });
   }
-  if (offer.service === 'flag') return tt('kerb.flag.line', { wait: offer.quote.waitSeconds });
+  if (offer.service === 'flag')
+    return tt('kerb.flag.line', { wait: Math.round(waitMinutes(offer.quote)) });
   return tt('kerb.loop.line', { headway: LOOP_ROUTE.headwayMinutes });
 }
 
@@ -148,8 +155,8 @@ export function KerbScreen(): React.JSX.Element {
   }, [ride, tick]);
 
   /* How far along the arriving vehicle is, for the view of it pulling in. */
-  if (ride !== null && ride.quote.waitSeconds > 0 && ride.phase === 'waiting') {
-    progress.current = 1 - ride.secondsLeft / ride.quote.waitSeconds;
+  if (ride !== null && ride.phase === 'waiting') {
+    progress.current = 1 - ride.secondsLeft / Math.max(0.1, waitPlaybackSeconds(ride.quote));
   } else if (ride !== null) {
     progress.current = 1;
   }

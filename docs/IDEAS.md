@@ -2881,6 +2881,13 @@ And from the street that day: **other sheets as wide as a district** (the statio
 - **Day, dusk, night.** Three small lights on the home's card: the same room at each hour before he moves in. Small to medium.
 - **A mirror that shows him.** In the eye view nobody sees his own raccoon; the bathroom mirror and dark windows would. Medium; needs a cheap reflection on phones.
 
+## 23 December 2026: from the doors to the street
+
+- **The quay on foot.** Tern House and Keyhole both open on it: thirty metres of quay, rail, water and the two fronts, so he can walk between them instead of home. Medium to large.
+- **The motor road.** Keyturn and the Short Lease stand side by side: one short pavement joins them and the plaza. Medium.
+- **A cab at the airport's stand.** One is always waiting there now: tap it from the kerb and ride, at the fare Go asks. Small to medium.
+- **The barrier's joke.** The Short Lease's arm comes down again a moment too early on whoever dawdles, and beeps. Small.
+
 ## 23 December 2026: from the driver's seat
 
 - **Indicators that blink.** Lean on the wheel at a junction and the arrow by the dial ticks, on the dash and on the car. Small.

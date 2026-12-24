@@ -284,6 +284,8 @@ export interface BayDef {
   readonly opens?: string;
   /** For a door: a canopy over it. */
   readonly canopy?: boolean;
+  /** A doorway he walks through: the bay is left open for leaves that slide or swing. */
+  readonly walkThrough?: boolean;
   /**
    * For fins: the battens' finish (timber by default, bronze for a louvre
    * screen). For a door: the leaf's finish, an accent (black by default).

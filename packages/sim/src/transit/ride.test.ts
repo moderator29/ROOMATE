@@ -1,16 +1,16 @@
 /**
  * A ride, timed.
  *
- * The thing worth asserting is not that the arithmetic works — it is that a
- * player can see the ride happen. Every Flag ride in Market Row is one sim
- * minute, because the two furthest kerbs in it are 151 m apart, so the ride
- * is always the floor and the floor is the whole experience.
+ * The thing worth asserting is not that the arithmetic works: it is that
+ * nobody waits. A car called at the kerb comes, and gets him there, in the
+ * time every other journey takes: less than two seconds each, on the
+ * founder's word of 23 December, and long enough to read one line.
  */
 
 import { describe, expect, it } from 'vitest';
-import { HOME_KERB, KERB_DESTINATIONS, RIDE_PLAYBACK } from '@roomate/content';
+import { HOME_KERB, KERB_DESTINATIONS, TRAVEL_PLAYBACK } from '@roomate/content';
 import { quoteFlag } from './fare.js';
-import { advanceRide, hailRide, playbackSeconds, skipRide } from './ride.js';
+import { advanceRide, hailRide, playbackSeconds, skipRide, waitPlaybackSeconds } from './ride.js';
 
 const kerbs = [
   { id: HOME_KERB.id, x: HOME_KERB.x, z: HOME_KERB.z },
@@ -32,16 +32,15 @@ function everyRide() {
 }
 
 describe('watching a ride', () => {
-  it('is long enough to see a vehicle cross the card', () => {
+  it('takes no longer than any other journey, the wait for the car and the ride alike', () => {
     const rides = everyRide();
     expect(rides.length).toBeGreaterThan(5);
     for (const quote of rides) {
-      expect(playbackSeconds(quote), `${quote.destinationId} is over too fast`).toBeGreaterThan(4);
+      for (const seconds of [hailRide(quote).secondsLeft, playbackSeconds(quote)]) {
+        expect(seconds, quote.destinationId).toBeGreaterThanOrEqual(TRAVEL_PLAYBACK.minRealSeconds);
+        expect(seconds, quote.destinationId).toBeLessThanOrEqual(TRAVEL_PLAYBACK.maxRealSeconds);
+      }
     }
-  });
-
-  it('keeps the ride floor above the floor on a wait', () => {
-    expect(RIDE_PLAYBACK.minRideSeconds).toBeGreaterThan(RIDE_PLAYBACK.minRealSeconds);
   });
 
   it('still ends when its seconds are spent, and can still be skipped', () => {
@@ -49,7 +48,7 @@ describe('watching a ride', () => {
     expect(quote).toBeDefined();
     if (quote === undefined) return;
     const waiting = hailRide(quote);
-    const atKerb = advanceRide(waiting, quote.waitSeconds);
+    const atKerb = advanceRide(waiting, waitPlaybackSeconds(quote));
     expect(atKerb.phase).toBe('boarding');
     const riding = { ...atKerb, phase: 'riding' as const, secondsLeft: playbackSeconds(quote) };
     expect(advanceRide(riding, playbackSeconds(quote) - 1).phase).toBe('riding');

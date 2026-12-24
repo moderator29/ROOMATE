@@ -1,6 +1,7 @@
 export * from './world/collision.js';
 export { wallBetween } from './world/wallBetween.js';
 export * from './world/obstacles.js';
+export * from './world/streetDoor.js';
 export * from './world/discovery.js';
 export * from './world/comfort.js';
 export * from './core/movement.js';

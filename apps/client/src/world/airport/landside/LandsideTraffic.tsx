@@ -14,9 +14,11 @@ import {
   Color,
   DynamicDrawUsage,
   Euler,
+  Frustum,
   InstancedMesh,
   Matrix4,
   Quaternion,
+  Sphere,
   Vector3,
 } from 'three';
 import {
@@ -30,7 +32,14 @@ import { airfieldMinute } from '../airfieldClock.ts';
 import { Structure } from '../buildings/structure.ts';
 import { structureMaterials } from '../buildings/structureMaterials.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
-import { LANES, MONORAIL, TRAIN, landsideTraffic, type TrafficKind } from './landsideTraffic.ts';
+import {
+  LANES,
+  MONORAIL,
+  TRAIN,
+  landsideTraffic,
+  type TrafficKind,
+  type TrafficPlacement,
+} from './landsideTraffic.ts';
 import { drawFront } from '../../../render/sendUsed.ts';
 
 const KINDS: readonly TrafficKind[] = ['car', 'taxi', 'bus', 'monorail', 'train'];
@@ -52,12 +61,31 @@ const PAINTS: Readonly<Record<TrafficKind, readonly string[]>> = {
   train: ['#e9eaea'],
 };
 
-/** Along the road, the stretch in front of the terminal drawn with the near fleet. */
-const NEAR_X = [-130, 180] as const;
+/** This near the lens a car on the road is one of the city's own, modelled and with somebody at the wheel. */
+const MODELLED_M = 60;
 /** The road's far edge: anything south of it is in a car park. */
 const ROAD_END_Z = LANDSIDE.throughRoad[1] + 1;
 /** How many vehicles the road carries, so the near fleet has a slot for each. */
 const ROAD_VEHICLES = LANES.reduce((sum, lane) => sum + lane.vehicles, 0);
+/** From the middle of each kind to its furthest corner, metres, with a car's length over for its shadow. */
+const REACH_M: Readonly<Record<TrafficKind, number>> = {
+  car: 7,
+  taxi: 7,
+  bus: 12,
+  monorail: 12,
+  train: 17,
+};
+/** This near the lens a vehicle is drawn wherever he looks: its shadow and its sound are in the picture before it is. */
+const CLOSE_BY_M = 30;
+/** The cab at the stand before the doors: always one waiting, dark and parked. */
+const WAITING_CAB: DrawnVehicle = {
+  x: LANDSIDE.cabStand.cab.x,
+  z: LANDSIDE.cabStand.cab.z,
+  facing: -Math.PI / 2,
+  kindId: 'flagcar',
+  colour: PAINTS.taxi[0] ?? '#e8b92f',
+};
+const NEAR_VEHICLES = ROAD_VEHICLES + 1;
 /** The near fleet's kinds for a far-tier kind: cars vary by a hash of the vehicle. */
 const NEAR_CARS: readonly VehicleKindId[] = ['compact', 'hatchback', 'sedan', 'family', 'suv'];
 const WHEEL_R = 0.33;
@@ -69,8 +97,8 @@ function nearKind(kind: TrafficKind, id: number): VehicleKindId | null {
   return null;
 }
 
-function wheel(s: Structure, x: number, y: number, z: number, r: number): void {
-  const tyre = new CylinderGeometry(r, r, 0.24, 12);
+function wheel(s: Structure, x: number, y: number, z: number, r: number, sides = 12): void {
+  const tyre = new CylinderGeometry(r, r, 0.24, sides);
   tyre.rotateZ(Math.PI / 2);
   tyre.translate(x, y, z);
   s.add('dark', tyre);
@@ -84,8 +112,8 @@ function carBody(s: Structure, length: number, width: number): void {
   s.box('lit', [width / 2 - 0.25, 0.62, length / 2 + 0.01], [0.3, 0.12, 0.02]);
   s.box('lit', [-width / 2 + 0.25, 0.62, length / 2 + 0.01], [0.3, 0.12, 0.02]);
   for (const x of [-width / 2 + 0.1, width / 2 - 0.1]) {
-    wheel(s, x, 0.33, length * 0.32, 0.33);
-    wheel(s, x, 0.33, -length * 0.32, 0.33);
+    wheel(s, x, 0.33, length * 0.32, 0.33, 8);
+    wheel(s, x, 0.33, -length * 0.32, 0.33, 8);
   }
 }
 
@@ -192,6 +220,9 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
       e: new Euler(),
       p: new Vector3(),
       one: new Vector3(1, 1, 1),
+      view: new Frustum(),
+      viewed: new Matrix4(),
+      round: new Sphere(new Vector3(), 0),
       counts: new Map<TrafficKind, number>(),
       byKind: new Map(fleets.map((f) => [f.kind, f])),
     }),
@@ -200,10 +231,21 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
 
   const drawn = useMemo<DrawnVehicle[]>(() => [], []);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
+    s.view.setFromProjectionMatrix(
+      s.viewed.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    const away = (v: TrafficPlacement): number =>
+      Math.hypot(v.x - camera.position.x, v.z - camera.position.z);
+    const inView = (v: TrafficPlacement): boolean => {
+      s.round.center.set(v.x, v.y + 1.5, v.z);
+      s.round.radius = REACH_M[v.kind];
+      return s.view.intersectsSphere(s.round) || away(v) < CLOSE_BY_M;
+    };
     const seconds = airfieldMinute() * RAIL_REAL_SECONDS_PER_SIM_MINUTE;
     s.counts.clear();
     drawn.length = 0;
+    drawn.push(WAITING_CAB);
     const head = night ? VEHICLE_LOOK.levels.headNight : VEHICLE_LOOK.levels.headDay;
     const tail = night ? VEHICLE_LOOK.levels.tailNight : VEHICLE_LOOK.levels.tailDay;
     let index = 0;
@@ -211,7 +253,8 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
       const road = index < ROAD_VEHICLES && v.z < ROAD_END_Z;
       const roadId = index;
       index += 1;
-      const kindId = road && v.x > NEAR_X[0] && v.x < NEAR_X[1] ? nearKind(v.kind, roadId) : null;
+      if (!inView(v)) continue;
+      const kindId = road && away(v) < MODELLED_M ? nearKind(v.kind, roadId) : null;
       if (kindId !== null) {
         drawn.push({
           x: v.x,
@@ -240,7 +283,7 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
         if (paint !== undefined && mesh.name.endsWith('-paint')) mesh.setColorAt(i, paint);
       }
     }
-    near.current?.write(drawn, 0, ROAD_VEHICLES);
+    near.current?.write(drawn, 0, NEAR_VEHICLES);
     for (const { kind, meshes } of fleets) {
       const n = s.counts.get(kind) ?? 0;
       for (const mesh of meshes) drawFront(mesh, n);
@@ -252,7 +295,7 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
       {fleets.flatMap(({ meshes }) =>
         meshes.map((mesh) => <primitive key={mesh.name} object={mesh} />),
       )}
-      <VehicleFleetMesh capacity={ROAD_VEHICLES} handle={near} sky={night ? 'night' : 'day'} />
+      <VehicleFleetMesh capacity={NEAR_VEHICLES} handle={near} sky={night ? 'night' : 'day'} />
     </group>
   );
 }

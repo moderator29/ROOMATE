@@ -58,11 +58,11 @@ export const THE_CAT: CatDef = {
  *
  * Every one names a prop that is already in `apartment/flat-3b.ts`, so a
  * spot can be drawn without inventing furniture. Warm spots are where it
- * sleeps — the sofa back, the sill in the sun, the rug, the top of a
+ * sleeps — up behind the sofa, the sill in the sun, the rug, the top of a
  * wardrobe. Cool ones are where it watches from, or sulks under.
  */
 export const CAT_SPOTS: readonly CatSpotDef[] = [
-  { id: 'sofa-back', objectId: 'sofa', label: 'On the back of the sofa', warm: true },
+  { id: 'sofa-back', objectId: 'console-sofa', label: 'Up behind the sofa', warm: true },
   { id: 'windowsill', objectId: 'window-living', label: 'On the windowsill', warm: true },
   { id: 'rug', objectId: 'rug', label: 'Flat out on the rug', warm: true },
   { id: 'wardrobe-top', objectId: 'wardrobe-a', label: 'On top of the wardrobe', warm: true },

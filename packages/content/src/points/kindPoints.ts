@@ -152,8 +152,7 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
       u: 1,
       du: -0.25,
       v: 0,
-      /* Off the back cushions, which leaves his tail room beside him. */
-      dv: 0.12,
+      dv: 0.06,
       surfaceOfHeight: SOFA_CUSHION_SHARE,
       facing: 270,
       clip: 'lie',

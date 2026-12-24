@@ -16,6 +16,7 @@
  * what the work was. Draws are not made: a phone's own drawing comes on top of this.
  * `--to <place id>` times another door: the flat is opened and left to settle
  * first, then he is sent there, with nothing of the place asked for ahead.
+ * `--files` lists every file on its way in that time, the largest first; one that never came says Infinity.
  */
 
 import { flag, has, launch, seedScript } from './browser.ts';
@@ -198,6 +199,11 @@ async function main(): Promise<void> {
         `  ${stage.padEnd(24)}${KINDS.map((kind) => s(row[kind]).padStart(11)).join('')}`,
       );
     console.log(`  steps: ${steps.map(([at, name]) => `${name} ${s(at).trim()}`).join(', ')}`);
+    if (has('files'))
+      for (const one of [...mine].sort((a, b) => b.bytes - a.bytes))
+        console.log(
+          `FILE ${s(one.from)} ${s(one.to)} ${(one.bytes / 1000).toFixed(0).padStart(5)} kB ${one.name}`,
+        );
     const here = mine.filter(({ to }) => to < until);
     const bytes = here.reduce((sum, one) => sum + one.bytes, 0);
     console.log(

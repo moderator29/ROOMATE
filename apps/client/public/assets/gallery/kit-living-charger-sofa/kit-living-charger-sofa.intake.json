@@ -26,7 +26,7 @@
         "triangles": 1200,
         "textureSize": 512
       },
-      "bytes": 11640,
+      "bytes": 7480,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.glb"
@@ -46,7 +46,7 @@
         "triangles": 500,
         "textureSize": 256
       },
-      "bytes": 10716,
+      "bytes": 6552,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.lod1.glb"
@@ -66,7 +66,7 @@
         "triangles": 120,
         "textureSize": 128
       },
-      "bytes": 8352,
+      "bytes": 4196,
       "pass": true,
       "problem": null,
       "file": "apps/client/public/assets/gallery/kit-living-charger-sofa/kit-living-charger-sofa.lod2.glb"

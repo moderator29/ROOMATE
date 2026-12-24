@@ -7,7 +7,7 @@
  * people-in-a-place system takes this over when it adopts places.
  */
 
-import { COAST_ARRIVAL, COAST_LAYOUT, COAST_PEOPLE_SPACING } from '@roomate/content';
+import { COAST_ARRIVAL, COAST_LAYOUT, COAST_PEOPLE_SPACING, REST } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { BENCH_XS } from './Platform.tsx';
 
@@ -35,7 +35,7 @@ function spots(): Spot[] {
       z: P.backZ - 0.75,
       facing: SEA,
       activity: 'sitting',
-      seatY: 0.46,
+      seatY: REST.seat.cut.cushionM,
       deck: true,
     });
   });

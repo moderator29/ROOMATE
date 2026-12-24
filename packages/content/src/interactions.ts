@@ -544,6 +544,8 @@ export const REST = {
     cut: {
       cushionM: 0.24,
       depthM: 0.35,
+      /** Hips to the backs of his knees: how far in from a seat's front edge he is put down. */
+      kneeM: 0.14,
       /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
       widthM: 0.75,
       armrestM: 0.42,

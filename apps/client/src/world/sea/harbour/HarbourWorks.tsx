@@ -26,11 +26,15 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
-import { COAST_TOWN_SEA, HARBOUR, PIER, YACHT_ROW } from '@roomate/content';
+import { COAST_TOWN_SEA, HARBOUR, PIER, REST, YACHT_ROW } from '@roomate/content';
 import { hash2 } from '../../districts/noise.ts';
 import type { HarbourMaterials } from './harbourMaterials.ts';
 import type { Berth } from './harbourLayout.ts';
 import { QuayDressing } from './QuayDressing.tsx';
+
+/** Heights over the quay of what is sat on and up to, metres. */
+const SEAT_M = REST.seat.cut.cushionM;
+const TABLE_M = REST.cutFor.tableM;
 
 const A = HARBOUR.apron;
 const M = HARBOUR.mole;
@@ -208,29 +212,29 @@ function Quay({ s, m }: { readonly s: Shapes; readonly m: HarbourMaterials }): R
     parts.push(
       <Slab
         key={`bs${x}`}
-        at={[x, top + 0.45, A.quayZ + 3.2]}
-        size={[1.8, 0.08, 0.45]}
+        at={[x, top + SEAT_M - 0.04, A.quayZ + 3.2]}
+        size={[1.8, 0.08, 0.4]}
         geometry={s.box}
         material={m.bench}
       />,
       <Slab
         key={`bb${x}`}
-        at={[x, top + 0.75, A.quayZ + 3.45]}
+        at={[x, top + SEAT_M + 0.26, A.quayZ + 3.43]}
         size={[1.8, 0.4, 0.06]}
         geometry={s.box}
         material={m.bench}
       />,
       <Slab
         key={`bl${x}`}
-        at={[x - 0.8, top + 0.22, A.quayZ + 3.2]}
-        size={[0.08, 0.45, 0.45]}
+        at={[x - 0.8, top + (SEAT_M - 0.08) / 2, A.quayZ + 3.2]}
+        size={[0.08, SEAT_M - 0.08, 0.36]}
         geometry={s.box}
         material={m.metal}
       />,
       <Slab
         key={`br${x}`}
-        at={[x + 0.8, top + 0.22, A.quayZ + 3.2]}
-        size={[0.08, 0.45, 0.45]}
+        at={[x + 0.8, top + (SEAT_M - 0.08) / 2, A.quayZ + 3.2]}
+        size={[0.08, SEAT_M - 0.08, 0.36]}
         geometry={s.box}
         material={m.metal}
       />,
@@ -593,15 +597,15 @@ function Cafes({ s, m }: { readonly s: Shapes; readonly m: HarbourMaterials }): 
           tables.push(
             <Slab
               key={`t${t}`}
-              at={[tx, top + 0.74, tz]}
+              at={[tx, top + TABLE_M - 0.02, tz]}
               size={[0.45, 0.04, 0.45]}
               geometry={s.post}
               material={m.table}
             />,
             <Slab
               key={`ts${t}`}
-              at={[tx, top + 0.37, tz]}
-              size={[0.04, 0.74, 0.04]}
+              at={[tx, top + TABLE_M / 2, tz]}
+              size={[0.04, TABLE_M, 0.04]}
               geometry={s.post}
               material={m.metal}
             />,
@@ -611,22 +615,22 @@ function Cafes({ s, m }: { readonly s: Shapes; readonly m: HarbourMaterials }): 
             tables.push(
               <Slab
                 key={`c${t}${side}`}
-                at={[cx, top + 0.45, tz]}
+                at={[cx, top + SEAT_M - 0.025, tz]}
                 size={[0.42, 0.05, 0.42]}
                 geometry={s.box}
                 material={m.chair}
               />,
               <Slab
                 key={`cb${t}${side}`}
-                at={[cx + side * 0.2, top + 0.7, tz]}
+                at={[cx + side * 0.2, top + SEAT_M + 0.22, tz]}
                 size={[0.04, 0.5, 0.42]}
                 geometry={s.box}
                 material={m.chair}
               />,
               <Slab
                 key={`cl${t}${side}`}
-                at={[cx, top + 0.22, tz]}
-                size={[0.36, 0.44, 0.36]}
+                at={[cx, top + (SEAT_M - 0.05) / 2, tz]}
+                size={[0.36, SEAT_M - 0.05, 0.36]}
                 geometry={s.box}
                 material={m.metal}
               />,
@@ -833,22 +837,22 @@ function Pier({ s, m }: { readonly s: Shapes; readonly m: HarbourMaterials }): R
     />,
     <Slab
       key="bench1"
-      at={[x, y + 0.45, PIER.toZ - 0.4]}
-      size={[3.6, 0.08, 0.45]}
+      at={[x, y + SEAT_M / 2, PIER.toZ - 0.24]}
+      size={[3.6, SEAT_M, 0.4]}
       geometry={s.box}
       material={m.bench}
     />,
     <Slab
       key="bench2"
-      at={[x, y + 0.45, PIER.toZ + 0.4]}
-      size={[3.6, 0.08, 0.45]}
+      at={[x, y + SEAT_M / 2, PIER.toZ + 0.24]}
+      size={[3.6, SEAT_M, 0.4]}
       geometry={s.box}
       material={m.bench}
     />,
     <Slab
       key="bench-back"
-      at={[x, y + 0.75, PIER.toZ]}
-      size={[3.6, 0.5, 0.06]}
+      at={[x, y + SEAT_M + 0.18, PIER.toZ]}
+      size={[3.6, 0.44, 0.06]}
       geometry={s.box}
       material={m.bench}
     />,

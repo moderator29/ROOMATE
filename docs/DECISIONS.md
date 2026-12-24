@@ -4687,5 +4687,13 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** every seat and table is cut to one rule (`REST.seat.cut`, `cutToSize`): cushions at 0.24 m, tables at 0.48, coffee tables 0.23, side tables 0.33, bar stools 0.45 with a rail 0.21 under the top. What stands on a table comes down with it. Every home goes through the rule, and so does furniture the player buys and puts down.
 - **Why:** measured on all twenty bodies. Their shins are 8 to 18 cm, and at the old heights most feet hung. At 0.24 fifteen stand flat; the five shortest rest their feet on a rung let into the front legs of the dining chairs.
 - **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
-- **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
+- **Seats places build for themselves** followed the same day: see the next entry.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
+
+## 24 December 2026: the seats places build for themselves come down too
+
+- **Decision:** street and park benches, the square, the food hall, the mall's restaurants, benches and cafe set, the stations, the harbour, the beach bar, the yacht and moored boats now read their heights from `REST` like the rooms do. Models made in a person's size are cut under the cushion, so their backs and tops keep their shape (`furniture/cutHeight.ts`).
+- **A high stool has a rail**, and a sitter's feet go on it (`world/life/seatFooting.ts`).
+- **Why:** a sitter and his seat were two numbers in two files, and had come apart. The food hall's sat 7 cm over their chairs, and the train's 27 cm over theirs.
+- **Kept as they are:** the seats on the train and in the plane's cabin (0.15 m, matched to the clip); the tram, ferry, jet ski and helm seats, which move; loungers and the sunpad, lain along; staff counters nobody sits at.
+- **The guard:** `world/life/everySeat.test.ts` measures everybody those places seat, reads what is drawn under and before each restaurant's sitters, and refuses a seat height typed by hand in the client's `world` folder, with the exceptions listed.

@@ -80,9 +80,10 @@ export const POINT_TUNING = {
 
 const SEAT_Y = 0.49;
 const SOFT_SEAT_Y = 0.46;
-const BENCH_Y = 0.48;
 /** The park bench's slats are lower than an indoor bench's pad. */
 const PARK_BENCH_Y = 0.4;
+/** A picnic table's benches come down with its top. */
+const PICNIC_BENCH = { surfaceOfHeight: 0.56 } as const;
 const MATTRESS_Y = 0.56;
 const BED_MATTRESS_SHARE = 0.55;
 const BED_DUVET_OVER = 0.23;
@@ -164,10 +165,10 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   /* The airport's rows: `GATE_SEAT_PITCH` and `GATE_SEAT_Y` in `flight/terminal.ts`. */
   'gate-seats': [seatRow(0.46, 0.6, 0)],
   'picnic-table': [
-    seat(BENCH_Y, { v: 1, dv: -0.15, facing: 180, row: { pitch: 0.62, inset: 0.1 } }),
-    seat(BENCH_Y, { v: -1, dv: 0.15, facing: 0, row: { pitch: 0.62, inset: 0.1 } }),
+    seat(0, { ...PICNIC_BENCH, v: 1, dv: -0.15, facing: 180, row: { pitch: 0.62, inset: 0.1 } }),
+    seat(0, { ...PICNIC_BENCH, v: -1, dv: 0.15, facing: 0, row: { pitch: 0.62, inset: 0.1 } }),
   ],
-  'swing-set': [seat(0.5, { row: { pitch: 1.1, inset: 0.3 } })],
+  'swing-set': [seat(0, { surfaceOfHeight: 0.13, row: { pitch: 1.1, inset: 0.3 } })],
   /*
    * A terrace's deck-steps: three tiers rising away from the front, a row on
    * each, staggered so nobody sits straight behind somebody.

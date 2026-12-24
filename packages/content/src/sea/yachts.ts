@@ -182,6 +182,8 @@ export const YACHTS: readonly YachtBerth[] = [
 
 /** Light in the hero's saloon: warm, and how bright by day and by night. */
 export const YACHT_SALOON = {
+  /** The oak laid over the deck: what is stood and sat on is over this. */
+  floorM: 0.06,
   light: '#ffd6a0',
   dayIntensity: 0.55,
   nightIntensity: 1.4,

@@ -13,7 +13,7 @@
 
 import { type BufferGeometry, SphereGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { BoatSpec, YachtDesign } from '@roomate/content';
+import { REST, type BoatSpec, type YachtDesign } from '@roomate/content';
 import { ball, box, placed, rod, type BoatParts } from './boatKit.ts';
 import { halfBeamAt, hullGeometry, sheerAt } from './hullGeometry.ts';
 
@@ -249,11 +249,13 @@ export function yachtParts(design: YachtDesign, open: boolean): BoatParts {
 
   /* The aft deck: a sofa across the stern, the table, two chairs, all under the overhang. */
   const aftX = (house[0] - 0.08) * L;
-  canvas.push(box([0.7, 0.45, B * 0.7], [-0.47 * L + 0.6, deckY + 0.23, 0]));
-  canvas.push(box([0.2, 0.55, B * 0.7], [-0.47 * L + 0.2, deckY + 0.6, 0]));
-  accent.push(box([0.72, 0.04, B * 0.71], [-0.47 * L + 0.6, deckY + 0.46, 0]));
-  teak.push(box([1.4, 0.08, 2.2], [aftX, deckY + 0.74, 0]));
-  metal.push(rod([aftX, deckY, 0], [aftX, deckY + 0.72, 0], 0.06));
+  const seat = REST.seat.cut.cushionM;
+  const table = REST.cutFor.tableM;
+  canvas.push(box([0.42, seat - 0.03, B * 0.7], [-0.47 * L + 0.51, deckY + (seat - 0.03) / 2, 0]));
+  canvas.push(box([0.2, seat + 0.36, B * 0.7], [-0.47 * L + 0.2, deckY + (seat + 0.36) / 2, 0]));
+  accent.push(box([0.44, 0.04, B * 0.71], [-0.47 * L + 0.51, deckY + seat - 0.02, 0]));
+  teak.push(box([1.4, 0.06, 2.2], [aftX, deckY + table - 0.03, 0]));
+  metal.push(rod([aftX, deckY, 0], [aftX, deckY + table - 0.04, 0], 0.06));
   /* A teak skin on the aft deck, and the swim platform low over the water with its steps. */
   teak.push(
     box(

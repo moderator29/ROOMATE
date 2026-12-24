@@ -17,7 +17,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
-import { PODIUM_PARK, poolFromRect } from '@roomate/content';
+import { PODIUM_PARK, REST, poolFromRect } from '@roomate/content';
 import { poolFootprint } from '@roomate/sim';
 import { Batch } from '../districts/batch.ts';
 import { curtainWallTexture } from '../districts/facadeTextures.ts';
@@ -212,6 +212,7 @@ function park(b: Batches): void {
   strip(b.paths, sinuous([-6, PD.z1 + S.count * S.tread + 6], [60, 60], 9, 1.5), 3.4, 0.05);
   strip(b.paths, sinuous([28, -30], [34, 70], 6, 2), 3.0, 0.05);
   strip(b.paths, sinuous([-60, 70], [-6, PD.z1 + S.count * S.tread + 6], 5, 1), 3.0, 0.05);
+  const seat = REST.seat.cut.cushionM;
   /* The fire-pit circles: paving, the pit, chairs round it. */
   for (const c of P.circles) {
     b.paths.add(new CylinderGeometry(c.r, c.r, 0.1, 32).translate(c.x, 0.06, c.z));
@@ -224,20 +225,20 @@ function park(b: Batches): void {
       const col = new Color(['#e0b331', '#2e6f8e', '#d8d3c4', '#b7442f'][k % 4] ?? '#e0b331');
       /* As deep as a raccoon's thighs, so his shins come down in front of it, on a dark plinth. */
       b.chairs.box(
-        [x + Math.cos(a) * 0.04, 0.4, z + Math.sin(a) * 0.04],
-        [0.7, 0.12, 0.38],
+        [x + Math.cos(a) * 0.04, seat - 0.05, z + Math.sin(a) * 0.04],
+        [0.7, 0.1, 0.38],
         col,
         -a + Math.PI / 2,
       );
       b.chairs.box(
-        [x + Math.cos(a) * 0.08, 0.2, z + Math.sin(a) * 0.08],
-        [0.56, 0.3, 0.22],
+        [x + Math.cos(a) * 0.08, (seat - 0.04) / 2, z + Math.sin(a) * 0.08],
+        [0.56, seat - 0.1, 0.22],
         new Color('#2b2d30'),
         -a + Math.PI / 2,
       );
       b.chairs.box(
-        [x + Math.cos(a) * 0.28, 0.7, z + Math.sin(a) * 0.28],
-        [0.7, 0.6, 0.1],
+        [x + Math.cos(a) * 0.28, seat + 0.2, z + Math.sin(a) * 0.28],
+        [0.7, 0.5, 0.1],
         col,
         -a + Math.PI / 2,
       );
@@ -250,7 +251,7 @@ function park(b: Batches): void {
     [40, 20, 0.2],
     [-20, 50, 2.2],
   ] as const) {
-    b.timber.box([x, 0.45, z], [1.9, 0.08, 0.5], undefined, t);
+    b.timber.box([x, (seat + 0.06) / 2, z], [1.9, seat - 0.06, 0.4], undefined, t);
   }
 }
 

@@ -32,14 +32,14 @@ import {
   type Group,
   type InstancedMesh,
 } from 'three';
-import { PARACHUTE, type CharacterId } from '@roomate/content';
+import { PARACHUTE, REST, type CharacterId } from '@roomate/content';
 import { restFrame, type JumpState } from '@roomate/sim';
 import { CharacterRig, type Motion } from '../../scene/CharacterRig.tsx';
 import { finishMaterial, lawnMaterial } from './materials.ts';
 import { facade, fields } from './surfaces.ts';
 
 /** Seat heights, metres: the briefing bench, and the door sill the jumper sits on. */
-const BENCH_SEAT = 0.45;
+const BENCH_SEAT = REST.seat.cut.cushionM;
 const SILL_SEAT = 0.05;
 
 /** Where the plane waits on the field, and the hangar beside it, metres from the ring. */

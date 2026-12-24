@@ -11,6 +11,7 @@
  * `y` is the floor it stands on, `facing` in radians (0 looks along +z).
  */
 
+import { seatCut, topCut, type HeightCut } from '../furniture/cutHeight.js';
 import type { PbrSetId } from '../render/look.js';
 import { ATRIUM_PLANTERS, MALL_VOID, mallLevelY } from './layout.js';
 import {
@@ -124,6 +125,18 @@ function pendants(): MallPlacement[] {
     }),
   );
 }
+
+/** A gallery model that is sat on or up to: its cut, and how much of its depth is left. */
+export interface ModelCut {
+  readonly cut: HeightCut;
+  readonly depthKeeps: number;
+}
+
+/** The café set, measured off its file on 24 December: seat 0.39 up and 0.42 deep, table 0.726. */
+export const MODEL_CUTS: Readonly<Record<string, ModelCut>> = {
+  outdoor_table_chair_set_01_chair_01: { cut: seatCut(0.39), depthKeeps: 0.85 },
+  outdoor_table_chair_set_01_table: { cut: topCut(0.726), depthKeeps: 1 },
+};
 
 export const MALL_DRESSING: readonly MallDressingPiece[] = [
   {

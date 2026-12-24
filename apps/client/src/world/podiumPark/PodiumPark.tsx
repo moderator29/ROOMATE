@@ -6,7 +6,7 @@
  */
 
 import { useMemo, useRef } from 'react';
-import { PODIUM_PARK, type SpeciesId } from '@roomate/content';
+import { PODIUM_PARK, REST, type SpeciesId } from '@roomate/content';
 import type { PlantRecord } from '@roomate/world';
 import { Crowd } from '../life/Crowd.tsx';
 import { Planting } from '../landscape/Planting.tsx';
@@ -164,7 +164,7 @@ function groundSpots(): PersonSpot[] {
         z: c.z + Math.sin(a) * (c.r - 2.24),
         facing: -a - Math.PI / 2,
         activity: 'sitting',
-        seatY: 0.45,
+        seatY: REST.seat.cut.cushionM,
       });
     }
   }

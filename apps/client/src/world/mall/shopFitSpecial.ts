@@ -19,7 +19,7 @@
  *   with curtains.
  */
 
-import type { Brand, MallFitId } from '@roomate/content';
+import { REST, type Brand, type MallFitId } from '@roomate/content';
 import {
   counter,
   mannequin,
@@ -315,12 +315,32 @@ const phones: Fit = (f, brand, seed) => {
     }
   }
   /* The repair bar, with stools. */
-  f.put('steel', -f.w / 2 + 0.6, 1.0, 7.6, 0.7, 0.05, 2.0);
-  f.put('goods', -f.w / 2 + 0.6, 0.5, 7.6, 0.6, 1.0, 1.9, rgb(brand.palette.secondary));
+  const { barM, stoolM, footrestM } = REST.cutFor;
+  f.put('steel', -f.w / 2 + 0.6, barM - 0.025, 7.6, 0.7, 0.05, 2.0);
+  f.put(
+    'goods',
+    -f.w / 2 + 0.6,
+    barM / 2 - 0.02,
+    7.6,
+    0.6,
+    barM - 0.04,
+    1.9,
+    rgb(brand.palette.secondary),
+  );
   f.mark({ kind: 'staff', u: -f.w / 2 + 0.35, d: 7.2, du: 1, dd: 0 });
-  f.mark({ kind: 'seat', u: -f.w / 2 + 1.35, d: 7.6, du: -1, dd: 0, seatY: 0.7 });
-  f.put('darkMetal', -f.w / 2 + 1.35, 0.35, 7.6, 0.06, 0.7, 0.06);
-  f.put('goods', -f.w / 2 + 1.35, 0.7, 7.6, 0.36, 0.05, 0.36, rgb(brand.palette.primary));
+  f.mark({ kind: 'seat', u: -f.w / 2 + 1.35, d: 7.6, du: -1, dd: 0, seatY: stoolM });
+  f.put('darkMetal', -f.w / 2 + 1.35, stoolM / 2, 7.6, 0.06, stoolM - 0.04, 0.06);
+  f.hoop('darkMetal', -f.w / 2 + 1.35, footrestM, 7.6, 0.17, 0.012);
+  f.put(
+    'goods',
+    -f.w / 2 + 1.35,
+    stoolM - 0.025,
+    7.6,
+    0.36,
+    0.05,
+    0.36,
+    rgb(brand.palette.primary),
+  );
   counter(f, f.w / 2 - 1.6, 7.2, 1.8, brand);
 };
 
@@ -428,9 +448,19 @@ const books: Fit = (f, brand, seed) => {
   stackTable(f, -1.0, 3.4, seed);
   stackTable(f, 1.2, 5.6, seed + 3);
   /* A reading chair in the corner. */
-  f.put('goods', -f.w / 2 + 1.4, 0.24, 7.8, 0.8, 0.48, 0.8, rgb(brand.palette.secondary));
-  f.put('goods', -f.w / 2 + 1.4, 0.6, 8.15, 0.8, 0.7, 0.14, rgb(brand.palette.secondary));
-  f.mark({ kind: 'seat', u: -f.w / 2 + 1.4, d: 7.75, du: 0, dd: -1, seatY: 0.48 });
+  const { cushionM, kneeM } = REST.seat.cut;
+  f.put(
+    'goods',
+    -f.w / 2 + 1.4,
+    cushionM / 2,
+    7.93,
+    0.8,
+    cushionM,
+    0.54,
+    rgb(brand.palette.secondary),
+  );
+  f.put('goods', -f.w / 2 + 1.4, 0.33, 8.15, 0.8, 0.66, 0.14, rgb(brand.palette.secondary));
+  f.mark({ kind: 'seat', u: -f.w / 2 + 1.4, d: 7.66 + kneeM, du: 0, dd: -1, seatY: cushionM });
   f.mark({ kind: 'staff', u: 1.8, d: 3.8, du: -1, dd: 0 });
   counter(f, 1.2, 1.7, 1.8, brand);
 };

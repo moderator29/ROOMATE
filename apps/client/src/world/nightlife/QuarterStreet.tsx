@@ -24,6 +24,7 @@ import {
   QUARTER_BUILDINGS,
   QUARTER_PROPS,
   QUARTER_SKYLINE,
+  REST,
 } from '@roomate/content';
 import { buildQuarterGeometry, facadeMaterial } from './facade.ts';
 import { buildPavements, buildRoad, groundMaterial } from './ground.ts';
@@ -45,6 +46,10 @@ import {
 } from './layout.ts';
 import type { QuarterMood, QuarterTier } from './mood.ts';
 import type { LightSource } from './sources.ts';
+
+/** Heights over the kerb of what is sat on and up to, metres. */
+const SEAT_M = REST.seat.cut.cushionM;
+const TABLE_M = REST.cutFor.tableM;
 
 interface StreetProps {
   readonly mood: QuarterMood;
@@ -135,7 +140,7 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
       rope: new CylinderGeometry(0.03, 0.03, 1, 6),
       rail: new BoxGeometry(1, 0.05, 0.05),
       table: new CylinderGeometry(0.38, 0.38, 0.04, 14),
-      tableLeg: new CylinderGeometry(0.04, 0.04, 0.72, 6),
+      tableLeg: new CylinderGeometry(0.04, 0.04, 1, 6),
       chair: new BoxGeometry(0.44, 0.06, 0.44),
       chairBack: new BoxGeometry(0.44, 0.48, 0.05),
       heater: new CylinderGeometry(0.05, 0.08, 2.2, 8),
@@ -144,7 +149,7 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
       archBeam: new TorusGeometry(ARCH.half, 0.11, 6, 40, Math.PI),
       bin: new CylinderGeometry(0.26, 0.24, 0.95, 12),
       bench: new BoxGeometry(1.8, 0.08, 0.5),
-      benchLeg: new BoxGeometry(0.08, 0.42, 0.44),
+      benchLeg: new BoxGeometry(0.08, 1, 0.44),
       shelterRoof: new BoxGeometry(4.2, 0.12, 1.7),
       shelterGlass: new BoxGeometry(4.0, 2.2, 0.03),
       shelterPost: new BoxGeometry(0.08, 2.4, 0.08),
@@ -156,7 +161,7 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
       cartBody: new BoxGeometry(2.2, 1.0, 1.1),
       cartRoof: new BoxGeometry(2.6, 0.08, 1.5),
       crate: new BoxGeometry(0.6, 0.35, 0.4),
-      standingLeg: new CylinderGeometry(0.05, 0.05, 1.08, 6),
+      standingLeg: new CylinderGeometry(0.05, 0.05, 1, 6),
     }),
     [],
   );
@@ -213,9 +218,9 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
     const cart = QUARTER_PROPS.grillCart;
     const standing = QUARTER_PROPS.standing;
     const benches: Placement[] = [
-      { x: -60, y: KERB_TOP + 0.45, z: 9.6 },
-      { x: 48, y: KERB_TOP + 0.45, z: 9.6 },
-      { x: 30, y: KERB_TOP + 0.45, z: -9.6 },
+      { x: -60, y: KERB_TOP + SEAT_M - 0.04, z: 9.6 },
+      { x: 48, y: KERB_TOP + SEAT_M - 0.04, z: 9.6 },
+      { x: 30, y: KERB_TOP + SEAT_M - 0.04, z: -9.6 },
     ];
     const bins: Placement[] = [
       { x: -27.5, y: KERB_TOP + 0.47, z: -7.0 },
@@ -270,16 +275,27 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
           }));
         }),
       tables: [
-        ...t.tables.map((p) => ({ ...p, y: KERB_TOP + 0.74 })),
-        ...standing.map((p) => ({ x: p.x, y: KERB_TOP + 1.08, z: p.z, sx: 0.8, sz: 0.8 })),
+        ...t.tables.map((p) => ({ ...p, y: KERB_TOP + TABLE_M - 0.02 })),
+        ...standing.map((p) => ({
+          x: p.x,
+          y: KERB_TOP + REST.cutFor.barM - 0.02,
+          z: p.z,
+          sx: 0.8,
+          sz: 0.8,
+        })),
       ],
-      tableLegs: [...t.tables.map((p) => ({ ...p, y: KERB_TOP + 0.36 }))],
-      standingLegs: standing.map((p) => ({ x: p.x, y: KERB_TOP + 0.54, z: p.z })),
-      chairs: t.chairs.map((p) => ({ ...p, y: KERB_TOP + 0.46 })),
+      tableLegs: [...t.tables.map((p) => ({ ...p, y: KERB_TOP + TABLE_M / 2, sy: TABLE_M }))],
+      standingLegs: standing.map((p) => ({
+        x: p.x,
+        y: KERB_TOP + REST.cutFor.barM / 2,
+        z: p.z,
+        sy: REST.cutFor.barM,
+      })),
+      chairs: t.chairs.map((p) => ({ ...p, y: KERB_TOP + SEAT_M - 0.03 })),
       chairBacks: t.chairs.map((p) => ({
         ...p,
         x: p.x + (p.ry !== undefined && p.ry > 0 ? -0.2 : 0.2),
-        y: KERB_TOP + 0.72,
+        y: KERB_TOP + SEAT_M + 0.23,
       })),
       heaters: t.heaters.map((p) => ({ ...p, y: KERB_TOP + 1.1 })),
       heaterHoods: t.heaters.map((p) => ({ ...p, y: KERB_TOP + 2.2 })),
@@ -288,8 +304,8 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
       bins,
       benches,
       benchLegs: benches.flatMap((b) => [
-        { x: b.x - 0.75, y: KERB_TOP + 0.21, z: b.z },
-        { x: b.x + 0.75, y: KERB_TOP + 0.21, z: b.z },
+        { x: b.x - 0.75, y: KERB_TOP + (SEAT_M - 0.08) / 2, z: b.z, sy: SEAT_M - 0.08 },
+        { x: b.x + 0.75, y: KERB_TOP + (SEAT_M - 0.08) / 2, z: b.z, sy: SEAT_M - 0.08 },
       ]),
       shelterRoof: [{ x: shelter.x, y: KERB_TOP + 2.45, z: shelter.z + 0.3 }],
       shelterGlass: [{ x: shelter.x, y: KERB_TOP + 1.2, z: shelter.z + 1.05 }],

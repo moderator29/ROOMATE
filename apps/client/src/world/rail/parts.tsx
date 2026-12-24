@@ -3,6 +3,7 @@
  * draw call, and a slab with a texture repeated at its real size.
  */
 
+import { REST } from '@roomate/content';
 import { useLayoutEffect, useRef } from 'react';
 import {
   BoxGeometry,
@@ -125,22 +126,27 @@ export interface BenchParts {
 
 /**
  * One bench, facing +z, centred on (x, z): two end frames with armrests and
- * a rail under the seat, three seat slats and two back slats. Seat height
- * 0.45 m, the height the seated people in `stationPeople` sit at.
+ * a rail under the seat, three seat slats and two back slats. The seat is at
+ * the rule's height, which is where the people in `stationPeople` sit.
  */
 export function addBench(into: BenchParts, x: number, z: number, length: number): void {
   const half = length / 2 - 0.06;
+  const { cushionM: seat, armrestM: arm } = REST.seat.cut;
+  const under = seat - 0.04;
   for (const end of [-half, half]) {
-    into.frame.push({ at: [x + end, 0.22, z], size: [0.05, 0.44, 0.42] });
-    into.frame.push({ at: [x + end, 0.64, z + 0.02], size: [0.06, 0.04, 0.44] });
-    into.frame.push({ at: [x + end, 0.55, z + 0.2], size: [0.04, 0.2, 0.04] });
-    into.frame.push({ at: [x + end, 0.68, z - 0.22], size: [0.04, 0.5, 0.04] });
+    into.frame.push({ at: [x + end, under / 2, z], size: [0.05, under, 0.42] });
+    into.frame.push({ at: [x + end, arm - 0.02, z + 0.02], size: [0.06, 0.04, 0.44] });
+    into.frame.push({
+      at: [x + end, (under + arm - 0.04) / 2, z + 0.2],
+      size: [0.04, arm - 0.04 - under, 0.04],
+    });
+    into.frame.push({ at: [x + end, seat + 0.2, z - 0.22], size: [0.04, 0.5, 0.04] });
   }
-  into.frame.push({ at: [x, 0.38, z - 0.05], size: [length - 0.1, 0.04, 0.05] });
+  into.frame.push({ at: [x, seat - 0.06, z - 0.05], size: [length - 0.1, 0.04, 0.05] });
   for (const dz of [-0.15, 0, 0.15]) {
-    into.slats.push({ at: [x, 0.45, z + dz], size: [length, 0.04, 0.12] });
+    into.slats.push({ at: [x, seat - 0.02, z + dz], size: [length, 0.04, 0.12] });
   }
-  for (const y of [0.66, 0.84]) {
+  for (const y of [seat + 0.19, seat + 0.37]) {
     into.slats.push({ at: [x, y, z - 0.23], size: [length, 0.12, 0.035] });
   }
 }

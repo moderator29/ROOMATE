@@ -12,7 +12,7 @@
  * the same time of day gives the same street on every device.
  */
 
-import { QUARTER_PROPS } from '@roomate/content';
+import { QUARTER_PROPS, REST } from '@roomate/content';
 import { makeCitizens, type CitizenLook, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { terrace } from './layout.ts';
 
@@ -105,7 +105,7 @@ function nightSpots(): Spot[] {
       z: chair.z,
       facing: chair.ry ?? 0,
       activity: 'sitting',
-      seatY: 0.46,
+      seatY: REST.seat.cut.cushionM,
     });
   });
   QUARTER_PROPS.standing.forEach((table, k) => {

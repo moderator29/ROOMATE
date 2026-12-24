@@ -13,6 +13,7 @@
  */
 
 import { CAMERA } from '../../camera.js';
+import { REST } from '../../interactions.js';
 
 /** Metres ahead of the arrival, and metres to its right. */
 export type GreenPoint = readonly [ahead: number, right: number];
@@ -105,8 +106,13 @@ export function greenBearing(off: number): number {
   return GREEN_PLAN.arrival.facing + off;
 }
 
-/** Seats, tables and counters, cut for raccoons (`docs/DECISIONS.md`, 22 December). */
-export const GREEN_SEAT = { top: 0.3, depth: 0.35, width: 1.7, table: 0.56 } as const;
+/** Seats and tables, cut for raccoons by the one rule (`REST`). */
+export const GREEN_SEAT = {
+  top: REST.seat.cut.cushionM,
+  depth: REST.seat.cut.depthM,
+  width: 1.7,
+  table: REST.cutFor.tableM,
+} as const;
 
 export interface GreenTree {
   readonly species:

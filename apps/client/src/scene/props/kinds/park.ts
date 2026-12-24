@@ -449,7 +449,7 @@ export function swingSet(o: InteriorObjectDef): Part[] {
   }
   for (const seat of [-1, 1] as const) {
     const x = seat * w * 0.19;
-    const seatY = h * 0.3;
+    const seatY = h * 0.12;
     parts.push(box(PROPS.linenBlue, [x, seatY, 0], [0.4, 0.06, 0.2]));
     for (const sz of [-1, 1] as const) {
       parts.push(

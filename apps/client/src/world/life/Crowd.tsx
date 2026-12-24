@@ -80,6 +80,7 @@ import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useRelief } from '../../perf/relief.ts';
+import { footingM } from './seatFooting.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
 import { PROP_KINDS, placeProp, propGeometry, propMaterial } from './crowdProps.ts';
@@ -617,8 +618,16 @@ function CrowdDrawn({
         slot.model = info.model;
         slot.x = x;
         slot.y = y;
-        /* What his feet come down to: the floor, or the lounger he has them up on. */
-        slot.floorY = sits && person.legsAlong === true ? ground + person.seatY : ground;
+        /* What his feet come down to: the floor, a high stool's rail, or the lounger he has them up on. */
+        slot.floorY = !sits
+          ? ground
+          : ground +
+            (person.legsAlong === true
+              ? person.seatY
+              : footingM(
+                  person.seatY,
+                  person.floorY === undefined ? groundAt(info.at.x, info.at.z) : 0,
+                ));
         slot.z = z;
         slot.facing = info.facing;
         slot.speed = person.speed;

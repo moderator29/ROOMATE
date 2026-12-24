@@ -20,7 +20,7 @@ import {
   SRGBColorSpace,
   type Texture,
 } from 'three';
-import { COAST_BEACH } from '@roomate/content';
+import { COAST_BEACH, REST } from '@roomate/content';
 import { BAR_DECK_Y } from './beachLayout.ts';
 import { libraryParameters } from '../../../scene/materials/sharedMaterial.ts';
 
@@ -305,6 +305,7 @@ export function BeachBar(): React.JSX.Element {
     [m],
   );
   const w = BAR.width;
+  const { barM, stoolM, footrestM } = REST.cutFor;
   const d = BAR.depth;
   const h = BAR.height;
   const front = -d / 2;
@@ -391,23 +392,28 @@ export function BeachBar(): React.JSX.Element {
         </mesh>
       </group>
       {/* The counter: timber front, a white top, and the till's place. */}
-      <mesh material={m.timber} position={[0, 0.52, front + 0.32]} castShadow receiveShadow>
-        <boxGeometry args={[w - 0.4, 1.04, 0.5]} />
+      <mesh
+        material={m.timber}
+        position={[0, (barM - 0.06) / 2, front + 0.32]}
+        castShadow
+        receiveShadow
+      >
+        <boxGeometry args={[w - 0.4, barM - 0.06, 0.5]} />
       </mesh>
       {Array.from({ length: 12 }, (_, i) => (
         <mesh
           key={`panel-${String(i)}`}
           material={m.dark}
-          position={[-w / 2 + 0.5 + i * 0.56, 0.52, front + 0.06]}
+          position={[-w / 2 + 0.5 + i * 0.56, (barM - 0.06) / 2, front + 0.06]}
         >
-          <boxGeometry args={[0.04, 0.9, 0.02]} />
+          <boxGeometry args={[0.04, barM - 0.16, 0.02]} />
         </mesh>
       ))}
-      <mesh material={m.top} position={[0, 1.07, front + 0.28]} castShadow receiveShadow>
+      <mesh material={m.top} position={[0, barM - 0.03, front + 0.28]} castShadow receiveShadow>
         <boxGeometry args={[w - 0.2, 0.06, 0.7]} />
       </mesh>
       {/* The counter flap at the till end, lifted on its hinges and leant back against the post. */}
-      <group position={[w / 2 - 0.2, 1.1, front + 0.28]}>
+      <group position={[w / 2 - 0.2, barM, front + 0.28]}>
         <mesh material={m.top} position={[-0.32, 0.33, 0.02]} rotation-z={-0.08} castShadow>
           <boxGeometry args={[0.04, 0.64, 0.66]} />
         </mesh>
@@ -417,13 +423,13 @@ export function BeachBar(): React.JSX.Element {
           </mesh>
         ))}
       </group>
-      <mesh material={m.dark} position={[w / 2 - 0.86, 1.071, front + 0.28]}>
+      <mesh material={m.dark} position={[w / 2 - 0.86, barM - 0.029, front + 0.28]}>
         <boxGeometry args={[0.03, 0.065, 0.7]} />
       </mesh>
-      {/* The menu in pictures on the counter front, at a customer's eye on the sand. */}
-      <group position={[-1.5, 0.62, front + 0.02]}>
+      {/* The menu in pictures on the counter front, where a customer on the sand looks. */}
+      <group position={[-1.5, 0.35, front + 0.02]}>
         <mesh material={m.dark} position-z={-0.005}>
-          <boxGeometry args={[1.86, 0.62, 0.02]} />
+          <boxGeometry args={[1.86, 0.56, 0.02]} />
         </mesh>
         <mesh material={m.overhead} position-z={-0.02} rotation-y={Math.PI}>
           <planeGeometry args={[1.76, 0.5]} />
@@ -545,13 +551,13 @@ export function BeachBar(): React.JSX.Element {
       {/* Stools along the counter. */}
       {BAR_STOOLS.map(([x, z]) => (
         <group key={`stool-${String(x)}`} position={[x - BAR.x, 0, z - BAR.z]}>
-          <mesh material={m.steel} position={[0, 0.36, 0]}>
-            <cylinderGeometry args={[0.03, 0.05, 0.72, 8]} />
+          <mesh material={m.steel} position={[0, stoolM / 2 - 0.02, 0]}>
+            <cylinderGeometry args={[0.03, 0.05, stoolM - 0.04, 8]} />
           </mesh>
-          <mesh material={m.timber} position={[0, 0.74, 0]} castShadow>
+          <mesh material={m.timber} position={[0, stoolM - 0.03, 0]} castShadow>
             <cylinderGeometry args={[0.19, 0.18, 0.06, 18]} />
           </mesh>
-          <mesh material={m.steel} position={[0, 0.3, 0]} rotation-x={Math.PI / 2}>
+          <mesh material={m.steel} position={[0, footrestM, 0]} rotation-x={Math.PI / 2}>
             <torusGeometry args={[0.17, 0.012, 6, 18]} />
           </mesh>
         </group>

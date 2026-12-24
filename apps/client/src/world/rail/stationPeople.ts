@@ -12,12 +12,12 @@
  * (`docs/design/TRAIN.md` §2); until then the station seats its own people.
  */
 
-import { RIVERSIDE_CENTRAL, RIVERSIDE_QUEUE_MARKS } from '@roomate/content';
+import { RAIL_SEAT, REST, RIVERSIDE_CENTRAL, RIVERSIDE_QUEUE_MARKS } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 
 const Q = RIVERSIDE_CENTRAL.concourse;
 const P = RIVERSIDE_CENTRAL.platforms;
-const SEAT_Y = 0.48;
+const SEAT_Y = REST.seat.cut.cushionM;
 
 interface Spot {
   readonly x: number;
@@ -95,7 +95,7 @@ function spots(interior: boolean): Spot[] {
         z: P.tracks[0] + side * (w - 0.38),
         facing: side > 0 ? NORTH : 0,
         activity: 'sitting',
-        seatY: 0.42,
+        seatY: RAIL_SEAT.heightM,
       });
     }
   }

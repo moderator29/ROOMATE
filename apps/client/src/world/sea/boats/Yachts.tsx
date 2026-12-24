@@ -6,7 +6,14 @@
  */
 
 import { useMemo, useRef } from 'react';
-import { COAST_CROWD_LITE, YACHTS, YACHT_DESIGNS, type YachtDesign } from '@roomate/content';
+import {
+  COAST_CROWD_LITE,
+  REST,
+  YACHTS,
+  YACHT_SALOON,
+  YACHT_DESIGNS,
+  type YachtDesign,
+} from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { Crowd } from '../../life/Crowd.tsx';
 import { isDark } from '../harbour/harbourLayout.ts';
@@ -32,22 +39,24 @@ function crewFor(design: YachtDesign, layout: YachtLayout, hero: boolean): Aboar
   const L = design.length;
   const deck = design.freeboard;
   const aft = -0.47 * L + 0.6;
+  const seat = REST.seat.cut.cushionM;
   const crew: Aboard[] = [
     /* Drinks on the aft sofa, up at its front edge so their shins come down before it. */
-    { x: aft + 0.2, y: deck, z: 0.75, look: 0, seat: 0.48 },
-    { x: aft + 0.2, y: deck, z: -0.75, look: 0, seat: 0.48 },
+    { x: aft - 0.02, y: deck, z: 0.75, look: 0, seat },
+    { x: aft - 0.02, y: deck, z: -0.75, look: 0, seat },
     /* Sunbathing on the bow pad. */
     { x: layout.sunpad.x, y: deck, z: 0.6, look: Math.PI, seat: 0.45, along: true },
   ];
   if (hero) {
     const s = layout.saloon;
+    const floorY = s.floorY + YACHT_SALOON.floorM;
     const mid = (s.fromX + s.toX) / 2;
     const len = s.toX - s.fromX;
     crew.push(
       /* A couple on the saloon sofa, and one at the galley. */
-      { x: mid - len * 0.2, y: s.floorY, z: s.halfWidth - 0.7, look: Math.PI / 2, seat: 0.44 },
-      { x: mid - len * 0.04, y: s.floorY, z: s.halfWidth - 0.7, look: Math.PI / 2, seat: 0.44 },
-      { x: mid + len * 0.18, y: s.floorY, z: -s.halfWidth + 1.05, look: Math.PI / 2, seat: null },
+      { x: mid - len * 0.2, y: floorY, z: s.halfWidth - 0.57, look: Math.PI / 2, seat },
+      { x: mid - len * 0.04, y: floorY, z: s.halfWidth - 0.57, look: Math.PI / 2, seat },
+      { x: mid + len * 0.18, y: floorY, z: -s.halfWidth + 1.05, look: Math.PI / 2, seat: null },
     );
   } else {
     /* A couple at the rail of the side deck, looking out. */

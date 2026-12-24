@@ -25,8 +25,11 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { BoatSpec } from '@roomate/content';
+import { REST, type BoatSpec } from '@roomate/content';
 import { halfBeamAt, hullGeometry, sheerAt } from './hullGeometry.ts';
+
+/** The benches in a cockpit nobody drives from: a raccoon's height, metres. */
+const SEAT_M = REST.seat.cut.cushionM;
 
 /** The paints a boat is drawn in, one draw call each per kind. */
 export const BOAT_SLOTS = ['hull', 'deck', 'white', 'glass', 'metal', 'canvas', 'accent'] as const;
@@ -138,7 +141,9 @@ export function sailBoat(spec: BoatSpec): BoatParts {
   white.push(box([0.6, 0.1, 0.6], [L * 0.12, deckY + 0.58, 0]));
   /* The cockpit: seats down both sides and the wheel. */
   for (const side of [-1, 1]) {
-    deckParts.push(box([L * 0.28, 0.42, 0.42], [-L * 0.24, deckY + 0.21, side * roofW * 0.5]));
+    deckParts.push(
+      box([L * 0.28, SEAT_M, 0.42], [-L * 0.24, deckY + SEAT_M / 2, side * roofW * 0.5]),
+    );
   }
   metal.push(
     placed(
@@ -210,7 +215,7 @@ export function motorBoat(spec: BoatSpec): BoatParts {
   glass.push(box([L * 0.26, 0.3, w + 0.02], [L * 0.1, deckY + 0.56, 0]));
   glass.push(box([0.06, 0.55, w * 0.92], [-L * 0.06, deckY + 1.05, 0], [0, 0, -0.45]));
   /* Cockpit bench across the stern, and the helm seat. */
-  deckParts.push(box([0.55, 0.45, w * 0.95], [-L * 0.4, deckY + 0.22, 0]));
+  deckParts.push(box([0.5, SEAT_M, w * 0.95], [-L * 0.4, deckY + SEAT_M / 2, 0]));
   deckParts.push(box([0.5, 0.5, 0.55], [-L * 0.14, deckY + 0.25, w * 0.22]));
   /* The radar arch over the cockpit. */
   for (const side of [-1, 1]) {

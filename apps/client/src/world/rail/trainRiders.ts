@@ -5,15 +5,13 @@
  * moves them each frame) and are gone when it is.
  */
 
-import { RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
+import { RAIL_SEAT, RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { carCentres } from './Train.tsx';
 import { TRACKS } from './Platforms.tsx';
 
 const T = RIVERSIDE_CENTRAL.train;
 const W = T.carWidth / 2;
-/** The bench cushion, above the car floor (`RAIL_SEAT`). */
-const SEAT_Y = 0.42;
 
 export interface Rider {
   readonly track: number;
@@ -65,7 +63,7 @@ export function trainRiders(skipFirstCarOfTrack0: boolean): Rider[] {
           activity: spot.seated ? 'sitting' : 'standing',
           look,
           workwear: null,
-          seatY: spot.seated ? SEAT_Y : null,
+          seatY: spot.seated ? RAIL_SEAT.heightM : null,
           reason: null,
         },
       },

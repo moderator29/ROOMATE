@@ -1,12 +1,16 @@
 /**
- * Every restaurant's own tables, built at the table's middle. `TABLE_TOP`
- * says how high each one's top is, so the tableware sits on it.
+ * Every restaurant's own tables, built at the table's middle. They are drawn
+ * in a person's sizes, `DRAWN_TOP` up, and cut by the one rule as they are set
+ * down; `tableTop` says how high that leaves one, so the tableware sits on it.
  */
 
-import type { TableKind } from '@roomate/content';
-import { N, type Piece } from './cols.ts';
+import { REST, topCut, type TableKind } from '@roomate/content';
+import type { Fitter } from '../fitKit.ts';
+import { N, type Cols, type Piece } from './cols.ts';
+import { cutFitter } from './cutFitter.ts';
+import { Place, type Facing } from './place.ts';
 
-export const TABLE_TOP: Readonly<Record<TableKind, number>> = {
+const DRAWN_TOP: Readonly<Record<TableKind, number>> = {
   'diner-laminate': 0.76,
   'noodle-ledge': 1.04,
   'checked-cloth-square': 0.76,
@@ -20,6 +24,14 @@ export const TABLE_TOP: Readonly<Record<TableKind, number>> = {
   'fruit-ledge': 0.74,
   'parlour-marble': 0.73,
 };
+
+/** The ledges a high stool or nothing at all stands at. */
+const LEDGES: readonly TableKind[] = ['noodle-ledge', 'standing-ledge'];
+
+/** How high a table's top is in the room. */
+export function tableTop(kind: TableKind): number {
+  return LEDGES.includes(kind) ? REST.cutFor.barM : REST.cutFor.tableM;
+}
 
 /** How long a table runs across its facing, for the layouts that line seats along it. */
 export const TABLE_LENGTH: Readonly<Record<TableKind, number>> = {
@@ -195,7 +207,7 @@ const parlourMarble: Piece = (p, c) => {
   p.hoop('goods', 0, 0.3, 0, 0.12, 0.01, c.wood);
 };
 
-export const TABLES: Readonly<Record<TableKind, Piece>> = {
+const TABLES: Readonly<Record<TableKind, Piece>> = {
   'diner-laminate': dinerLaminate,
   'noodle-ledge': noodleLedge,
   'checked-cloth-square': checkedCloth,
@@ -209,3 +221,14 @@ export const TABLES: Readonly<Record<TableKind, Piece>> = {
   'fruit-ledge': fruitLedge,
   'parlour-marble': parlourMarble,
 };
+
+/** One of a restaurant's tables, cut to size and set down at a spot in its room. */
+export function setTable(
+  f: Fitter,
+  c: Cols,
+  kind: TableKind,
+  at: { readonly u: number; readonly d: number; readonly face: Facing },
+): void {
+  const cut = topCut(DRAWN_TOP[kind], tableTop(kind));
+  TABLES[kind](new Place(cutFitter(f, cut), at.u, at.d, at.face), c);
+}

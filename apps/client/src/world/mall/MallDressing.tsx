@@ -29,9 +29,11 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
+import { cutModel } from './cutModel.ts';
 import {
   MALL_CONTACT_SHADE,
   MALL_DRESSING,
+  MODEL_CUTS,
   furnitureModelUrl,
   type MallDressingPiece,
 } from '@roomate/content';
@@ -86,7 +88,7 @@ interface Lifted {
 }
 
 /** The part's meshes with their transforms baked, moved so its footprint's middle is the origin. */
-function liftPart(scene: Object3D, name: string): Lifted {
+function liftPart(scene: Object3D, name: string, scale: number): Lifted {
   const source = scene.getObjectByName(name);
   if (source === undefined) return { parts: [], width: 0, depth: 0 };
   scene.updateMatrixWorld(true);
@@ -97,6 +99,7 @@ function liftPart(scene: Object3D, name: string): Lifted {
     -(box.min.z + box.max.z) / 2,
   );
   const parts: Part[] = [];
+  const cut = MODEL_CUTS[name];
   source.traverse((child) => {
     if (!(child instanceof Mesh)) return;
     /* A glTF primitive is one mesh with one material. */
@@ -104,6 +107,7 @@ function liftPart(scene: Object3D, name: string): Lifted {
     const geometry = (child.geometry as BufferGeometry).clone();
     geometry.applyMatrix4(child.matrixWorld);
     geometry.applyMatrix4(pivot);
+    if (cut !== undefined) cutModel(geometry, cut, scale);
     parts.push({ geometry, material });
   });
   return { parts, width: box.max.x - box.min.x, depth: box.max.z - box.min.z };
@@ -125,8 +129,10 @@ export function PieceInstances({
     const up = new Vector3(0, 1, 0);
     const position = new Vector3();
     const scale = new Vector3();
-    const lifted = liftPart(scene, piece.part);
-    const plain = further === undefined ? [] : liftPart(plainScene, piece.part).parts;
+    /* One size for all of a piece's places, so its seat comes down to the same height at each. */
+    const size = piece.places[0]?.scale ?? 1;
+    const lifted = liftPart(scene, piece.part, size);
+    const plain = further === undefined ? [] : liftPart(plainScene, piece.part, size).parts;
     /* The two levels of each part, by its place in `meshes`: beside the camera, and further off. */
     const shapes: { readonly near: number; readonly far: number }[] = [];
     const models = lifted.parts.map((part, i) => {

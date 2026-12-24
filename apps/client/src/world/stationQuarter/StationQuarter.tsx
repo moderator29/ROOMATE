@@ -12,6 +12,7 @@ import {
   RAIL_REAL_SECONDS_PER_SIM_MINUTE,
   STATION_QUARTER,
   STATION_QUARTER_LAND,
+  REST,
 } from '@roomate/content';
 import { Crowd } from '../life/Crowd.tsx';
 import { SeaEnvironment } from '../sea/SeaEnvironment.tsx';
@@ -83,7 +84,7 @@ function platformSpots(): PersonSpot[] {
       z: s * 0.95,
       facing: s === 1 ? 0 : Math.PI,
       activity: 'sitting',
-      seatY: 0.46,
+      seatY: REST.seat.cut.cushionM,
     });
   }
   /* At the machines. */

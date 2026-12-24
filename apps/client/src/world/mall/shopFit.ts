@@ -12,6 +12,7 @@
 
 import {
   MALL_FRONT,
+  REST,
   restaurantLook,
   type Brand,
   type BrandCategory,
@@ -154,14 +155,18 @@ const foodCounter: Fit = (f, brand, seed) => {
 };
 
 const barber: Fit = (f, brand, seed) => {
+  const { stoolM, footrestM } = REST.cutFor;
   for (let i = 0; i < 3; i += 1) {
     const d = 2.6 + i * 2.2;
     f.put('steel', -f.w / 2 + 0.25, 1.6, d, 0.04, 1.2, 1.1);
-    f.put('goods', -f.w / 2 + 1.2, 0.55, d, 0.6, 0.16, 0.6, rgb(brand.palette.primary));
-    f.put('darkMetal', -f.w / 2 + 1.2, 0.25, d, 0.12, 0.5, 0.12);
-    f.put('goods', -f.w / 2 + 1.5, 0.95, d, 0.12, 0.7, 0.6, rgb(brand.palette.primary));
+    /* Pumped up to a stool's height for whoever cuts his hair, with a rest for his feet. */
+    f.put('goods', -f.w / 2 + 1.23, stoolM - 0.07, d, 0.42, 0.14, 0.6, rgb(brand.palette.primary));
+    f.put('darkMetal', -f.w / 2 + 1.23, (stoolM - 0.14) / 2, d, 0.12, stoolM - 0.14, 0.12);
+    f.put('goods', -f.w / 2 + 1.5, stoolM + 0.24, d, 0.12, 0.6, 0.6, rgb(brand.palette.primary));
+    f.put('steel', -f.w / 2 + 0.96, footrestM - 0.015, d, 0.16, 0.03, 0.36);
+    f.put('steel', -f.w / 2 + 1.08, footrestM - 0.06, d, 0.3, 0.03, 0.05);
     if (i < 2) {
-      f.mark({ kind: 'seat', u: -f.w / 2 + 1.25, d, du: -1, dd: 0, seatY: 0.63 });
+      f.mark({ kind: 'seat', u: -f.w / 2 + 1.16, d, du: -1, dd: 0, seatY: stoolM });
       f.mark({ kind: 'staff', u: -f.w / 2 + 1.3, d: d + 0.75, du: -0.6, dd: -1 });
     }
   }

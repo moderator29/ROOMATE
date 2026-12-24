@@ -7,7 +7,7 @@
  * visit has the same people in the same places.
  */
 
-import { BOAT_SPECS, HARBOUR, PIER } from '@roomate/content';
+import { BOAT_SPECS, HARBOUR, PIER, REST } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { hash2 } from '../../districts/noise.ts';
 import { halfBeamAt, sheerAt } from '../boats/hullGeometry.ts';
@@ -48,7 +48,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
           floorY: top,
           facing: side === 1 ? -Math.PI / 2 : Math.PI / 2,
           activity: 'sitting',
-          seatY: 0.45,
+          seatY: REST.seat.cut.cushionM,
         });
       }
     }
@@ -68,7 +68,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
         floorY: top,
         facing: SEA,
         activity: 'sitting',
-        seatY: 0.45,
+        seatY: REST.seat.cut.cushionM,
       });
     }
     if (hash2(i, 9.9) < 0.45) {
@@ -117,7 +117,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
       floorY: deck,
       facing: b.heading + (side === 1 ? Math.PI : 0),
       activity: 'sitting',
-      seatY: 0.42,
+      seatY: REST.seat.cut.cushionM,
     });
   });
   /* Out on the pier, at the rails, and at its head. */
@@ -137,19 +137,19 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
   }
   out.push({
     x: PIER.x - 0.8,
-    z: PIER.toZ - 0.45,
+    z: PIER.toZ - 0.3,
     floorY: PIER.deckY,
     facing: SEA,
     activity: 'sitting',
-    seatY: 0.45,
+    seatY: REST.seat.cut.cushionM,
   });
   out.push({
     x: PIER.x + 0.9,
-    z: PIER.toZ + 0.45,
+    z: PIER.toZ + 0.3,
     floorY: PIER.deckY,
     facing: 0,
     activity: 'sitting',
-    seatY: 0.45,
+    seatY: REST.seat.cut.cushionM,
   });
   return out;
 }

@@ -13,6 +13,7 @@
 import {
   MALL_BENCHES,
   MALL_COLUMN_XS,
+  MALL_BENCH_DEPTH,
   MALL_BENCH_SEAT_Y,
   ENTRANCE_HALL,
   MALL_FOOTPRINT,
@@ -557,11 +558,20 @@ function pendants(b: Builder): void {
 /** Benches on the atrium floor either side of the spine. */
 function seating(b: Builder): void {
   const seat = MALL_BENCH_SEAT_Y;
+  const deep = MALL_BENCH_DEPTH / 2;
   for (const { x, z, length } of MALL_BENCHES) {
     const half = length / 2;
-    b.span('timber', x - half, seat - 0.06, z - 0.3, x + half, seat, z + 0.3);
+    b.span('timber', x - half, seat - 0.06, z - deep, x + half, seat, z + deep);
     for (const dx of [-1, 1])
-      b.span('darkMetal', x + dx - 0.05, 0, z - 0.25, x + dx + 0.05, seat - 0.06, z + 0.25);
+      b.span(
+        'darkMetal',
+        x + dx - 0.05,
+        0,
+        z - deep + 0.05,
+        x + dx + 0.05,
+        seat - 0.06,
+        z + deep - 0.05,
+      );
   }
 }
 

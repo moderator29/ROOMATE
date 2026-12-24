@@ -11,12 +11,15 @@
 
 import { useMemo } from 'react';
 import { PlaneGeometry } from 'three';
-import { RIVERSIDE_CENTRAL, STATION_CITY } from '@roomate/content';
+import { REST, RIVERSIDE_CENTRAL, STATION_CITY } from '@roomate/content';
 import { Many, Slab, type Piece } from './parts.tsx';
 import { hash2 } from './railTextures.ts';
 import type { StationMaterials } from './stationMaterials.ts';
 import { platformSignTexture } from './signTextures.ts';
 import { STATION_BLOCK_FEET } from './stationCity.ts';
+
+/** How high the square's and the forecourt's benches are sat on, metres. */
+const SEAT_M = REST.seat.cut.cushionM;
 
 const L = STATION_CITY.lamps;
 /**
@@ -78,7 +81,7 @@ function furniture(): {
       out.crowns.push({ at: [x, 4.8, z], size: [2.6, 2.2, 2.6] });
       out.crowns.push({ at: [x + 0.7, 4.2, z + 0.4], size: [1.8, 1.6, 1.8] });
       out.crowns.push({ at: [x - 0.6, 4.3, z - 0.5], size: [1.9, 1.6, 1.9] });
-      out.benches.push({ at: [x + 2.6, 0.45, z], size: [0.5, 0.08, 2] });
+      out.benches.push({ at: [x + 2.6, SEAT_M / 2, z], size: [0.4, SEAT_M, 2] });
       out.pools.push({ at: [x, 0.62, z], size: [L.treePoolM, 0.01, L.treePoolM] });
     }
   }
@@ -109,8 +112,8 @@ function furniture(): {
     }
     out.crowns.push({ at: [x, 5.1, z], size: [2.2, 1.8, 2.2] });
     out.pools.push({ at: [x, 0.62, z], size: [L.treePoolM, 0.01, L.treePoolM] });
-    out.benches.push({ at: [x, 0.45, z + 2.4], size: [2.2, 0.08, 0.5] });
-    out.benches.push({ at: [x, 0.8, z + 2.62], size: [2.2, 0.45, 0.06] });
+    out.benches.push({ at: [x, SEAT_M / 2, z + 2.4], size: [2.2, SEAT_M, 0.4] });
+    out.benches.push({ at: [x, SEAT_M + 0.25, z + 2.62], size: [2.2, 0.4, 0.06] });
   }
   for (const x of [-30, 14]) {
     for (const dx of [0, 0.55, 1.1])

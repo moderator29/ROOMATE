@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as CONTENT from '../index.js';
 import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
-import { INTERIORS, PORTALS } from '../building/index.js';
+import { INTERIORS, PORTALS, STREET_DOORS } from '../building/index.js';
 import { INTERIOR_SETTINGS } from '../building/surround.js';
 import { SEED_PLACES } from '../city/places.js';
 import { DESTINATIONS } from '../destinations.js';
@@ -47,7 +47,7 @@ describe("the Landlord's places in the world", () => {
       expect(INTERIORS[place]).toBe(interior);
       expect(INTERIOR_SETTINGS[interior.id]).toBeDefined();
       expect(DESTINATIONS.some((entry) => entry.place === place)).toBe(true);
-      const out = PORTALS.find((portal) => portal.from === place);
+      const out = [...PORTALS, ...STREET_DOORS].find((portal) => portal.from === place);
       expect(out).toBeDefined();
       expect(interior.objects.some((object) => object.id === out?.objectId)).toBe(true);
       if (out?.to === null) expect(out.shutLine).toBeTruthy();

@@ -10,6 +10,8 @@
 import type { PortalDef } from '../building/types.js';
 import type { InteriorSetting } from '../building/surround.js';
 import type { DestinationEntry } from '../destinations.js';
+import { PORTAL_TIMING } from '../building/timing.js';
+import { FERN_CLOSE_DOORS } from '../homes/fern-close-ground.js';
 import { LARKHILL_CLOSE, TOWER_QUAY } from '../homes/places.js';
 import { LANDLORD_HOME, LANDLORD_HOME_DOOR } from './home.js';
 import { KEYHOLE_DOOR, KEYHOLE_LETTINGS } from './office.js';
@@ -48,27 +50,25 @@ export const LANDLORD_PLACES = [
   },
 ] as const;
 
-/** Neither street is walkable from inside yet, so each door says so and Go takes you out. */
+/** His own front door opens on the close, as his neighbours' do. The office's is a street door (`building/streetDoors.ts`). */
 export const LANDLORD_PORTALS: readonly PortalDef[] = [
-  {
-    id: 'keyhole-out',
-    from: KEYHOLE_PLACE,
-    objectId: 'keyhole-door-street',
-    kind: 'door',
-    to: null,
-    label: 'Out to the quay',
-    shutLine: 'The quay is still being paved. Go takes you out.',
-    seconds: 0,
-  },
   {
     id: 'number-9-out',
     from: LANDLORD_HOME_PLACE,
     objectId: 'landlord-home-door-street',
     kind: 'door',
-    to: null,
-    label: 'Out to the close',
-    shutLine: 'The close is still being planted. Go takes you out.',
-    seconds: 0,
+    to: LARKHILL_CLOSE,
+    label: 'Out to Fern Close',
+    seconds: PORTAL_TIMING.door,
+  },
+  {
+    id: 'fern-close-into-number-9',
+    from: LARKHILL_CLOSE,
+    objectId: FERN_CLOSE_DOORS.number9,
+    kind: 'door',
+    to: LANDLORD_HOME_PLACE,
+    label: 'Into Number 9',
+    seconds: PORTAL_TIMING.door,
   },
 ];
 

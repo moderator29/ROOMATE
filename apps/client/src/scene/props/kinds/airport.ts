@@ -226,19 +226,6 @@ export function infoDesk(o: InteriorObjectDef): Part[] {
   ];
 }
 
-/** The front doors: two glass leaves in a steel frame, and the air curtain over them. */
-export function slidingDoor(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  return [
-    post([-w / 2, 0, 0], h, 0.05),
-    post([w / 2, 0, 0], h, 0.05),
-    box(C.steel, [0, h + 0.1, 0], [w + 0.2, 0.2, 0.2], { surface: 'gloss' }),
-    box(C.glass, [-w / 4 - 0.35, h / 2, 0], [w / 2 - 0.08, h - 0.04, 0.03], { surface: 'glass' }),
-    box(C.glass, [w / 4 + 0.35, h / 2, 0], [w / 2 - 0.08, h - 0.04, 0.03], { surface: 'glass' }),
-    box(C.steelDark, [0, h + 0.28, 0.06], [w, 0.12, 0.2]),
-  ];
-}
-
 /** A luggage trolley bay: three trolleys nested in a row. */
 export function luggageTrolley(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;

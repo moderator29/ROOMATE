@@ -91,7 +91,12 @@ test('a Flag is quoted, agreed, paid and arrived at', async ({ page }) => {
     .poll(async () => before - (await purse(page)), { timeout: 10_000 })
     .toBe(quoted * 100);
 
-  await page.getByTestId('kerb-skip').click({ timeout: 30_000 });
+  // A ride is two seconds at the most: on a slow machine it may be over before the skip is pressed.
+  await expect(page.getByTestId('kerb-skip').or(page.getByTestId('kerb-arrived'))).toBeVisible();
+  await page
+    .getByTestId('kerb-skip')
+    .click({ timeout: 2_000 })
+    .catch(() => undefined);
   await expect(page.getByTestId('kerb-arrived')).toBeVisible({ timeout: 30_000 });
   await page.getByTestId('kerb-stay').click();
 

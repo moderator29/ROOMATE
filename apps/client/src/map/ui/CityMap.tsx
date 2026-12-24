@@ -41,6 +41,7 @@ import { REGISTRY, WALK_KPH, cityOf, playerPoint, recordOf } from '../registry.t
 import { streetsAt, walkBetween } from '../streets.ts';
 import { useSavedPlaces } from '../saved.ts';
 import { showWay } from '../../story/missions/way.ts';
+import { fetchPicked } from '../../game/aheadOfHim.ts';
 import { useTravel } from '../travelStore.ts';
 import { pointAlong, waysTo } from '../ways.ts';
 import { BrowseList, OpenWord, PlaceDisc, type ListTab } from './BrowseList.tsx';
@@ -475,6 +476,11 @@ function OpenMap(): React.JSX.Element {
       scale: now.current.scale * 2.4,
     });
   }, []);
+
+  /* The place he picks starts to come at once: choosing how to go is most of the wait for it. */
+  useEffect(() => {
+    if (selectedId !== null) fetchPicked(selectedId);
+  }, [selectedId]);
 
   const toList = useCallback(() => {
     setView('list');

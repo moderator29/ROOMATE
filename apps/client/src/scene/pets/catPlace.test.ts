@@ -44,16 +44,25 @@ describe('catPlace', () => {
     },
   );
 
-  it('is not where somebody sits: she moves along, or the spot is taken', () => {
+  it('keeps her place up behind the sofa while they sit on it, and looks over them', () => {
     const { object, perch } = perchOf('sofa-back');
-    for (const seat of object.restAt ?? []) {
-      const place = catPlace(object, perch, OBJECTS, [seat]);
-      if (place === null) continue;
-      expect(Math.hypot(place.x - seat.x, place.z - seat.z)).toBeGreaterThan(0.4);
-      /* And never over the cushions, in front of his face. */
-      expect(place.z).toBeGreaterThan(object.z + 0.2);
-    }
-    const everywhere = [3.2, 3.7, 4.2, 4.7, 5.2].map((x) => ({ x, z: 4.1 }));
+    const sofa = OBJECTS.find((one) => one.id === 'sofa');
+    const sitters = sofa?.restAt ?? [];
+    expect(sitters.length).toBeGreaterThan(0);
+    const place = catPlace(object, perch, OBJECTS, sitters);
+    expect(place).toEqual(catPlace(object, perch, OBJECTS, []));
+    expect(place?.y).toBeGreaterThan(sofa?.height ?? 9);
+    /* The sofa is on the low side of z from her: she looks that way, not at the wall. */
+    expect(Math.cos(place?.facing ?? 0)).toBeCloseTo(-1);
+  });
+
+  it('is not where somebody is: she moves along, or the spot is taken', () => {
+    const { object, perch } = perchOf('sofa-back');
+    const hers = catPlace(object, perch, OBJECTS, []);
+    if (hers === null) throw new Error('No room behind the sofa.');
+    const moved = catPlace(object, perch, OBJECTS, [hers]);
+    if (moved !== null) expect(Math.hypot(moved.x - hers.x, moved.z - hers.z)).toBeGreaterThan(0.4);
+    const everywhere = [3.2, 3.7, 4.2, 4.7, 5.2].map((x) => ({ x, z: object.z }));
     expect(catPlace(object, perch, OBJECTS, everywhere)).toBeNull();
   });
 

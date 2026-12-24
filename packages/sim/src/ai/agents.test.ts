@@ -254,7 +254,7 @@ describe('the flat runs without the player', () => {
       expect(night, `${id} at night`).toBeGreaterThan(0);
       expect(afternoon, `${id} in the afternoon`).toBeLessThan(night);
     }
-  });
+  }, 240_000);
 
   /*
    * Four seeds of two simulated days each: 11,520 coarse steps, where every

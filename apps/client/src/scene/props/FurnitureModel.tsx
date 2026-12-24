@@ -99,8 +99,7 @@ export function FurnitureModelView({
     const source = model.part === undefined ? scene : scene.getObjectByName(model.part);
     const copy = new Group();
     if (source !== undefined) copy.add(source.clone(true));
-    /* In a home lit through its windows a lamp on the ceiling stands in no light to block. */
-    if (level === 1 && object.kind === 'pendant-lamp') {
+    if (blocksNothing(object.kind, level)) {
       copy.traverse((child) => {
         child.castShadow = false;
       });
@@ -192,6 +191,15 @@ export function FurnitureModelView({
     </group>
   );
 }
+
+/**
+ * The sun is let in through the ceiling, so what is fixed to one stands in no
+ * light to block. A downlight's housing left a round stain on the sofa, the
+ * door and the picture at noon; a pendant hangs low enough for its shade to
+ * be its own, but not in a home lit through its windows alone.
+ */
+export const blocksNothing = (kind: InteriorObjectDef['kind'], level: 0 | 1): boolean =>
+  kind === 'ceiling-light' || (level === 1 && kind === 'pendant-lamp');
 
 /** One copy of the model, scaled and placed in the object's frame. */
 interface Tile {

@@ -46,9 +46,9 @@ export const AIRPORT_SHELL: BuildingDesign = {
           typical: [
             pane(2.75),
             pane(2.75),
-            { module: 'door', width: 3, opens: 'departures', canopy: true },
+            { module: 'door', width: 3, opens: 'departures', canopy: true, walkThrough: true },
             pane(2.3),
-            { module: 'door', width: 2.4, opens: 'rail-link' },
+            { module: 'door', width: 2.4, opens: 'rail-link', walkThrough: true },
             ...bays(14, pane((SHELL_WIDTH - 13.2) / 14)),
           ],
         },

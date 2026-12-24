@@ -98,7 +98,13 @@ function buildDressing(): Structure {
     s.cylinder('steel', [x, 12.4, z], 13, 15.2, 1.4, 28);
   }
 
-  /* Belts of trees along the boundary, gaps at the runway ends for the approach. */
+  return s;
+}
+
+/** Belts of trees along the boundary, gaps at the runway ends for the approach: those beyond the runway, or those behind the terminal. */
+function buildBelts(beyondTheRunway: boolean): Structure {
+  const { x0, x1, z0, z1 } = BOUNDARY;
+  const s = new Structure();
   let seed = 5;
   const belt = (ax: number, az: number, bx: number, bz: number, every: number): void => {
     const len = Math.hypot(bx - ax, bz - az);
@@ -115,9 +121,12 @@ function buildDressing(): Structure {
       );
     }
   };
-  belt(x0 + 40, z0 - 30, -1600, z0 - 30, 16);
-  belt(-1300, z0 - 30, 1300, z0 - 30, 16);
-  belt(1600, z0 - 30, x1 - 40, z0 - 30, 16);
+  if (beyondTheRunway) {
+    belt(x0 + 40, z0 - 30, -1600, z0 - 30, 16);
+    belt(-1300, z0 - 30, 1300, z0 - 30, 16);
+    belt(1600, z0 - 30, x1 - 40, z0 - 30, 16);
+    return s;
+  }
   belt(x0 - 30, -200, x0 - 30, z1, 18);
   belt(x1 + 30, -200, x1 + 30, z1, 18);
   belt(-420, 240, 600, 240, 14);
@@ -157,6 +166,8 @@ function hillsGeometry(): BufferGeometry {
 
 export function FieldDressing(): React.JSX.Element {
   const parts = useMemo(() => buildDressing().build(), []);
+  const northBelt = useMemo(() => buildBelts(true).build(), []);
+  const southBelt = useMemo(() => buildBelts(false).build(), []);
   const hills = useMemo(
     () => ({
       geometry: hillsGeometry(),
@@ -173,7 +184,9 @@ export function FieldDressing(): React.JSX.Element {
   );
   return (
     <>
-      <StructureMeshes parts={parts} name="airport-field-dressing" />
+      <StructureMeshes parts={parts} name="airport-field-dressing" shadows={false} />
+      <StructureMeshes parts={northBelt} name="airport-trees-north" shadows={false} />
+      <StructureMeshes parts={southBelt} name="airport-trees-south" shadows={false} />
       <mesh geometry={hills.geometry} material={hills.material} name="airport-horizon-hills" />
     </>
   );

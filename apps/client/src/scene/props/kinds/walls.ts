@@ -13,6 +13,7 @@ import {
   isRiverPicture,
   PALETTE,
   PROPS,
+  STREET_DOORS,
   type InteriorObjectDef,
 } from '@roomate/content';
 import { box, cylinder, lightPool, type Part, type PartExtra } from '../shapes.tsx';
@@ -271,6 +272,15 @@ export function door(o: InteriorObjectDef): Part[] {
    */
   const hinge: readonly [number, number, number] = [0, 0, -d / 2];
   const swings = { node: NODE.frontDoor, pivot: hinge } as const;
+  const own = STREET_DOORS.find(({ objectId }) => objectId === o.id)?.leaf;
+  if (own !== undefined)
+    return [
+      /* Up to the head of its doorway: nothing of the street shows over it. */
+      box(own.paint, [0, (h + HEAD_GAP_M) / 2, 0], [w, h + HEAD_GAP_M, d], swings),
+      box(PROPS.gold, [0, 0.13, 0], [w + 0.012, 0.16, d - 0.08], { ...swings, surface: 'gloss' }),
+      ...(own.keyhole ? keyhole(w, h, swings) : []),
+      ...lever(w, d, swings),
+    ];
   return [
     /* A flush charcoal leaf with a black-steel lever, the front door of the
        ROOMATE duplex carried inside (reference 16's palette). */
@@ -279,6 +289,38 @@ export function door(o: InteriorObjectDef): Part[] {
     ...lever(w, d, swings),
     ...numberPlate(o, swings),
   ];
+}
+
+/** The doorway is this much taller than a door object's leaf, metres. */
+const HEAD_GAP_M = 0.09;
+
+/** A keyhole big enough to look through, in a brass edge, on both faces: the lettings office's joke and its sign. */
+function keyhole(w: number, h: number, extra: PartExtra): Part[] {
+  const daylight = '#dcebe4';
+  const y = h * 0.66;
+  return [1, -1].flatMap((side) =>
+    (
+      [
+        [PROPS.gold, 0.02, w / 2 + 0.004, 'gloss'],
+        [daylight, 0, w / 2 + 0.009, 'glow'],
+      ] as const
+    ).flatMap(([colour, rim, out, surface]) => [
+      cylinder(colour, [side * out, y, 0], [0.13 + rim, 0.13 + rim, 0.008], {
+        ...extra,
+        surface,
+        turn: [0, 0, Math.PI / 2],
+      }),
+      /* The slot under it, wider step by step to its foot. */
+      ...[0, 1, 2, 3, 4, 5, 6].map((step) =>
+        box(
+          colour,
+          [side * out, y - 0.12 - step * 0.045, 0],
+          [0.008, 0.046 + rim * 2, 0.11 + step * 0.022 + rim * 2],
+          { ...extra, surface },
+        ),
+      ),
+    ]),
+  );
 }
 
 /** The lever on both faces of a door object, by its free edge at a raccoon's elbow. */

@@ -11,6 +11,7 @@
  */
 
 import { SEED_DISTRICT } from './city/places.js';
+import { THRESHOLD_COPIES } from './entrances/copies.js';
 import { ENTRANCES, entranceAt, type EntranceId } from './entrances/index.js';
 
 export interface ThresholdScene {
@@ -110,6 +111,11 @@ export const THRESHOLD_OF_RIDE = {
 } as const satisfies Readonly<Record<string, ThresholdId>>;
 
 export type ThresholdRide = keyof typeof THRESHOLD_OF_RIDE;
+
+/** The same way in, very small and soft, out of the game's own code: there in the first frame. */
+export function thresholdCopy(id: ThresholdId): string {
+  return `data:image/webp;base64,${THRESHOLD_COPIES[id].webp}`;
+}
 
 export function thresholdPicture(id: ThresholdId, shape: 'tall' | 'wide'): string {
   return `/thresholds/${id}-${shape}.webp`;

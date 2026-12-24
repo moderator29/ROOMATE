@@ -22,7 +22,8 @@ export function useStoryTravel(
   outdoors: boolean,
   at: { readonly current: StoryPoint },
 ): void {
-  const travelling = useTravel((s) => s.journey?.phase === 'travelling');
+  /* Behind the far door already, there is no walk to film. */
+  const travelling = useTravel((s) => s.journey?.phase === 'travelling' && !s.ahead);
   const to = useTravel((s) => s.journey?.plan.to ?? null);
   const arrival = useTravel((s) => s.arrival);
 

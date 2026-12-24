@@ -9,6 +9,8 @@ import sys
 
 from PIL import Image, ImageFilter
 
+import copies
+
 OUT = os.path.join(os.path.dirname(__file__), "../../../apps/client/public/thresholds")
 
 
@@ -44,3 +46,4 @@ else:
     left = (width - middle) // 2
     save(render.resize((2000, 1200), Image.LANCZOS), f"{door}-wide", 120)
     save(render.crop((left, 0, left + middle, height)), f"{door}-tall", 120)
+    copies.write()

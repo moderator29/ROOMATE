@@ -7,13 +7,17 @@
  * view then steps through. Everything that moves is a transform or a fade,
  * which the browser runs by itself: it keeps going while the page is busy
  * building the place.
+ *
+ * It is never bare. A small soft copy of the picture comes with the game's own
+ * code and stands there from the first frame, and the picture fades in over it.
  */
 
-import type { ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import {
   THRESHOLD_PICTURE,
   THRESHOLDS,
   t,
+  thresholdCopy,
   thresholdPicture,
   type ThresholdScene,
   type ThresholdId,
@@ -35,22 +39,57 @@ export interface ThresholdProps {
 
 const percent = (share: number): string => `${(share * 100).toFixed(3)}%`;
 
-/** The picture, filling whatever stands for the whole of it. */
-function Picture({ door }: { readonly door: ThresholdId }): React.JSX.Element {
+/** The picture over its small copy, filling whatever stands for the whole of it. */
+function Picture({
+  door,
+  fades = false,
+}: {
+  readonly door: ThresholdId;
+  /** It comes in softly over its copy. A leaf is cut from a picture that is already there. */
+  readonly fades?: boolean;
+}): React.JSX.Element {
+  const [came, setCame] = useState<ThresholdId | null>(null);
+  /* Fetched ahead of time it may be here already, and then nothing will say it came. */
+  const look = useCallback(
+    (picture: HTMLImageElement | null) => {
+      if (picture !== null && picture.complete && picture.naturalWidth > 0) setCame(door);
+    },
+    [door],
+  );
   return (
-    <picture>
-      <source
-        media={`(max-aspect-ratio: ${String(THRESHOLD_PICTURE.tallBelow * 100)}/100)`}
-        srcSet={thresholdPicture(door, 'tall')}
-      />
+    <>
       <img
-        className={styles.picture}
-        src={thresholdPicture(door, 'wide')}
+        className={styles.copy}
+        src={thresholdCopy(door)}
         alt=""
         draggable={false}
-        decoding="async"
+        decoding="sync"
+        data-copy=""
       />
-    </picture>
+      <picture key={door}>
+        <source
+          media={`(max-aspect-ratio: ${String(THRESHOLD_PICTURE.tallBelow * 100)}/100)`}
+          srcSet={thresholdPicture(door, 'tall')}
+        />
+        <img
+          ref={look}
+          className={cx(
+            styles.picture,
+            fades && styles.fades,
+            fades && came === door && styles.came,
+          )}
+          src={thresholdPicture(door, 'wide')}
+          alt=""
+          draggable={false}
+          decoding="async"
+          /* Before the files of the place behind it, which fill a slow line for many seconds. */
+          fetchPriority="high"
+          onLoad={() => {
+            setCame(door);
+          }}
+        />
+      </picture>
+    </>
   );
 }
 
@@ -137,7 +176,7 @@ export function Threshold({
         })}
       >
         <span className={styles.wall} style={open ? { clipPath: hole } : undefined}>
-          <Picture door={door} />
+          <Picture door={door} fades />
         </span>
         {!open ? null : leaves === 1 || opens === 'up' ? (
           <Leaf door={door} {...opening} hinge="left" opens={opens} />

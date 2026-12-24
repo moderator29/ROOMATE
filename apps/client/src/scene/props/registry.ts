@@ -12,6 +12,7 @@ import type { Part } from './shapes.tsx';
 import * as kitchen from './kinds/kitchen.ts';
 import * as living from './kinds/living.ts';
 import * as rooms from './kinds/rooms.ts';
+import { slidingDoor } from './kinds/slidingDoors.ts';
 import * as walls from './kinds/walls.ts';
 import * as clutter from './kinds/clutter.ts';
 import * as fine from './kinds/fine.ts';
@@ -34,7 +35,8 @@ import * as plumbing from './kinds/plumbing.ts';
 import * as wares from './kinds/wares.ts';
 import * as market from './kinds/market.ts';
 import { loftPiece } from './kinds/loft.ts';
-import { placeLaid } from './kinds/placeLaid.ts';
+import { stoneTop, placeLaid } from './kinds/placeLaid.ts';
+import { sheers } from './kinds/sheers.ts';
 import { sofaCorner } from './kinds/sofaCorner.ts';
 import { FOOD_BUILDERS } from './food/index.ts';
 
@@ -167,7 +169,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'desk-fan': lounge.deskFan,
   'clothes-rail': lounge.clothesRail,
   bookcase: lounge.bookcase,
-  'wall-shelf': lounge.wallShelf,
+  'wall-shelf': (o) => (o.look === 'laid' ? stoneTop(o) : lounge.wallShelf(o)),
   'projector-screen': lounge.projectorScreen,
   'mic-stand': lounge.micStand,
   'stage-lights': lounge.stageLights,
@@ -251,7 +253,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'departures-board': airport.departuresBoard,
   'checkin-kiosk': airport.checkinKiosk,
   'info-desk': airport.infoDesk,
-  'sliding-door': airport.slidingDoor,
+  'sliding-door': slidingDoor,
   'pass-gate': airport.passGate,
   'tray-table': airport.trayTable,
   'xray-tunnel': airport.xrayTunnel,
@@ -305,7 +307,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
   'ceiling-fan': kit.ceilingFan,
   'air-con': kit.airCon,
   'ceiling-light': kit.ceilingLight,
-  curtains: home.curtains,
+  curtains: (o) => (o.look === 'sheer' ? sheers(o) : home.curtains(o)),
   socket: home.socket,
   cable: home.cable,
   charger: home.charger,

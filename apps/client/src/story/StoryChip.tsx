@@ -64,7 +64,11 @@ export function StoryChip({
         <span className={styles.words}>
           <span className={styles.head}>
             <span className={styles.place}>{place}</span>
-            <span className={styles.count}>{j('journey.go.beat', { done: index + 1, total })}</span>
+            {total > 1 ? (
+              <span className={styles.count}>
+                {j('journey.go.beat', { done: index + 1, total })}
+              </span>
+            ) : null}
           </span>
           {line === null ? null : <span className={styles.line}>{line}</span>}
         </span>

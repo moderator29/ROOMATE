@@ -18,6 +18,8 @@ import { useMemo } from 'react';
 import {
   FERN_CLOSE,
   FERN_CLOSE_ARRIVAL,
+  FERN_CLOSE_GATE,
+  FERN_CLOSE_GROUND,
   FERN_CLOSE_ORIGIN,
   FERN_CLOSE_PORCHES,
   LAMPS,
@@ -27,6 +29,9 @@ import {
 import { lampGlow } from '@roomate/sim';
 import { useGameStore } from '../../game/store.ts';
 import { RenderFoundation } from '../../render/foundation/RenderFoundation.tsx';
+import { SlidingDoors } from '../../scene/SlidingDoors.tsx';
+import { LiveParts } from '../../scene/props/LiveParts.tsx';
+import { slidingDoor } from '../../scene/props/kinds/slidingDoors.ts';
 import { lightHour } from '../winter/light.ts';
 import { GameSky } from './GameSky.tsx';
 import { LeafyLaneView } from './LeafyLaneView.tsx';
@@ -70,6 +75,7 @@ export function FernClosePlace({
       <group position={[-FERN_CLOSE_ORIGIN.x, 0, -FERN_CLOSE_ORIGIN.z]}>
         <LeafyLaneView def={CLOSE} night={night} hour={hour} focus={lit} lamps={STREET_LAMPS} />
       </group>
+      <CloseGate focusRef={focusRef} />
       {/* Over each front door, by the season's own dark: every visit begins on one of these steps. */}
       {night > 0.2
         ? FERN_CLOSE_PORCHES.map(({ id, x, z }) => (
@@ -83,6 +89,31 @@ export function FernClosePlace({
             />
           ))
         : null}
+    </>
+  );
+}
+
+/** The gate at the end of the road. The close draws none of the plan's own props, so its posts are drawn here. */
+const GATE = FERN_CLOSE_GROUND.objects.filter(({ id }) => id === FERN_CLOSE_GATE.id);
+
+function CloseGate({
+  focusRef,
+}: {
+  readonly focusRef: { readonly current: readonly [number, number, number] };
+}): React.JSX.Element {
+  const frames = useMemo(() => GATE.map((gate) => ({ gate, parts: slidingDoor(gate) })), []);
+  return (
+    <>
+      {frames.map(({ gate, parts }) => (
+        <group
+          key={gate.id}
+          position={[gate.x, 0, gate.z]}
+          rotation={[0, (gate.rotation * Math.PI) / 180, 0]}
+        >
+          <LiveParts parts={parts} />
+        </group>
+      ))}
+      <SlidingDoors objects={GATE} focusRef={focusRef} />
     </>
   );
 }

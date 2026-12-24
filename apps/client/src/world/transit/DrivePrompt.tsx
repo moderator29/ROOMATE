@@ -43,6 +43,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   const stage = useDriving((s) => s.stage);
   const refusal = useDriving((s) => s.refusal);
   const getIn = useDriving((s) => s.getIn);
+  const heldBy = useDriving((s) => s.heldBy);
   const getOut = useDriving((s) => s.getOut);
   const going = useDriving((s) => s.going);
   const backs = useDriving((s) => s.backs);
@@ -90,9 +91,9 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   if (riding !== null) {
     return (
       <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
-        {refusal === null ? null : (
-          <p className={styles.refusal} role="status">
-            {refusal}
+        {refusal === null && heldBy === null ? null : (
+          <p className={styles.refusal} role="status" data-testid="drive-note">
+            {refusal ?? tt(heldBy === 'vehicle' ? 'drive.held.vehicle' : 'drive.held.raccoon')}
           </p>
         )}
         {/* Up out of the way of the dials, and only while the car is standing. */}

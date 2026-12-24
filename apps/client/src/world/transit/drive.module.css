@@ -127,20 +127,21 @@
   height: 84px;
 }
 
-.pedal.held {
-  background: var(--id-press);
-  border-color: var(--id-line-strong);
-  color: var(--id-text);
-  transform: translateY(2px);
-}
-
-.pedal.go.held {
+.pedals .pedal.held {
   background: var(--c-gold);
   border-color: var(--c-gold);
   color: var(--c-ink);
+  transform: translateY(2px);
 }
 
 .refusal {
+  /* Under the mirror, in the sky: the road and the dials stay clear. */
+  position: fixed;
+  top: calc(var(--safe-top) + 124px);
+  left: 50%;
+  width: max-content;
+  max-width: 86vw;
+  transform: translateX(-50%);
   margin: 0;
   padding: var(--s-1) var(--s-3);
   border: 1px solid var(--id-line);
@@ -180,7 +181,7 @@
     animation: none;
   }
 
-  .held {
+  .pedals .pedal.held {
     transform: none;
   }
 }

@@ -87,6 +87,8 @@ export const DRIVER_DIALS = {
 export const DRIVER_PAWS = {
   /** From the wrist to the fingertips, open, metres in the cabin frame. */
   longM: 0.105,
+  /** And no broader than this from its middle, metres. */
+  halfWideM: 0.043,
   /** His arms are short and the lens is far back: the sleeve is drawn this much longer, down out of the picture. */
   sleeve: 2.5,
   /** How the paw lies on the rim, in its own frame: how far the rim is off the palm, and how far up the paw. */
@@ -98,10 +100,27 @@ export const DRIVER_PAWS = {
   climb: 0.6,
   /** The fingers closed round it, radians. */
   close: { knuckle: 1.0, finger: 1.25, fold: 0.6, swing: 0.1 },
+  /** How much is left of the model's own thumb and fingertips, under the made ones. */
+  tucked: { thumb: 0.3, finger: 0.4 },
+  /**
+   * His fingers and thumb round the rim: how thick, how long a claw, where
+   * along the rim each starts, and from where round it to where, radians, with
+   * nought at the back of the paw and half a turn on the far side.
+   */
+  digits: {
+    thickM: 0.0082,
+    clawM: 0.0055,
+    onRimM: 0.0235,
+    archM: 0.016,
+    along: [0.025, 0.0085, -0.008, -0.024],
+    from: -0.75,
+    to: [3.5, 3.7, 3.6, 3.3],
+    thumb: { from: -0.5, to: -0.75, alongFrom: 0.012, alongTo: 0.056 },
+  },
   /** Where each forearm comes from, in the cabin frame, out from the wheel's middle line: below the picture. */
-  elbow: [0.4, 0.7, -0.06] as const,
+  elbow: [0.5, 0.7, -0.06] as const,
   /** His fur: how long over the arm, metres, how much of that over the paw, and in how many layers. */
-  fur: { longM: 0.006, pawShare: 0.3, layers: 6 },
+  fur: { longM: 0.006, pawShare: 0.3, layers: 5 },
   /** Who wears a sleeve to the wrist: cloth has no fur, and is drawn as it is. */
   sleeved: [
     ...['nightowl', 'landlord', 'cook', 'bosslady', 'cryptodegen', 'rider', 'shopkeeper'],

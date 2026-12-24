@@ -139,7 +139,8 @@ export const TRANSIT_COPY = {
      one thing you have to do first. */
   'drive.in': 'Get in',
   'drive.out': 'Get out',
-  'drive.out.stop': 'Stop first',
+  'drive.held.raccoon': 'Waiting for a raccoon to cross',
+  'drive.held.vehicle': 'A car is in the way',
   'drive.go': 'Go',
   'drive.brake': 'Brake',
   'drive.reverse': 'Reverse',

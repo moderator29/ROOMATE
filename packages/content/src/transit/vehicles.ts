@@ -495,6 +495,18 @@ export const TRAFFIC_MIX: readonly VehicleKind[] = VEHICLE_KINDS.filter(
  * fewer, and never a word about a real place or a real make.
  */
 /**
+ * How people on foot make way for the car the player drives: from this far
+ * ahead of its nose until this far past its tail, clear of where it would
+ * wait for them by this much more, at a hurry.
+ */
+export const DRIVEN_BERTH = {
+  aheadM: 9,
+  behindM: 0.6,
+  spareM: 0.15,
+  stepMps: 1.9,
+} as const;
+
+/**
  * Where a vehicle you own stands when nobody is driving it.
  *
  * `docs/VEHICLE-CONTRACT.md` §8: the kerb outside Number 14, and the garage
@@ -600,6 +612,8 @@ export const DRIVING = {
   bumpRadiusFrac: 0.82,
   /** How near the car in front a drive may stop, metres: near enough to park nose to tail. */
   carGapM: 0.6,
+  /** Held up this long with his foot down, seconds, he is told by what. */
+  heldAfterS: 2,
 } as const;
 
 /**

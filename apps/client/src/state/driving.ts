@@ -45,6 +45,8 @@ export interface LeftPose {
  */
 export type DriveStage = 'in' | 'ready' | 'out';
 
+export type HeldBy = 'raccoon' | 'vehicle';
+
 export interface DrivingStore {
   /** The vehicle in reach of the player's paw, or null. */
   readonly nearby: DrivableVehicle | null;
@@ -69,6 +71,8 @@ export interface DrivingStore {
   readonly going: boolean;
   /** Whether the back pedal, pressed now, backs the car up rather than braking it. */
   readonly backs: boolean;
+  /** What has kept the car standing with his foot down, once it is worth saying. */
+  readonly heldBy: HeldBy | null;
   readonly stage: DriveStage;
   /**
    * Why the player cannot get out yet, or null. One short line, written
@@ -88,11 +92,12 @@ export interface DrivingStore {
   readonly setBraking: (braking: boolean) => void;
   readonly setGoing: (going: boolean) => void;
   readonly setBacks: (backs: boolean) => void;
+  readonly setHeldBy: (heldBy: HeldBy | null) => void;
   readonly clearRefusal: () => void;
   readonly reset: () => void;
 }
 
-const PEDALS_UP = { braking: false, going: false, backs: true };
+const PEDALS_UP = { braking: false, going: false, backs: true, heldBy: null };
 
 export const useDriving = create<DrivingStore>((set, get) => ({
   nearby: null,
@@ -149,6 +154,11 @@ export const useDriving = create<DrivingStore>((set, get) => ({
   setBacks: (backs) => {
     if (get().backs === backs) return;
     set({ backs });
+  },
+
+  setHeldBy: (heldBy) => {
+    if (get().heldBy === heldBy) return;
+    set({ heldBy });
   },
 
   clearRefusal: () => {

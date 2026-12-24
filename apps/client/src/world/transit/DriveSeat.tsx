@@ -158,6 +158,8 @@ export function DriveSeat({
   /* How far ahead the camera is looking, eased, so pulling away does not
      throw the lens up the road and stopping does not snatch it back. */
   const lead = useRef(0);
+  /* Seconds he has been kept standing with his foot down. */
+  const held = useRef(0);
   /* What the pedals remember from one frame to the next. */
   const controls = useRef(HANDS_OFF);
 
@@ -238,11 +240,15 @@ export function DriveSeat({
       speedMps: free.speedMps,
     };
     /* And of the cars: from the seat, one driven into is a view through nothing. */
-    const clear = Math.min(
-      corridorGap(mine, characterSpots()),
-      vehicleGap(mine, vehicleFootprints()) + TRAFFIC.stopGapM - DRIVING.carGapM,
+    const onFoot = corridorGap(mine, characterSpots());
+    const parked = vehicleGap(mine, vehicleFootprints()) + TRAFFIC.stopGapM - DRIVING.carGapM;
+    const next = stopShort(state.current, free, Math.min(onFoot, parked));
+    /* Foot down and standing still is a car that looks broken, unless it says why. */
+    const stuck = asked.throttle !== 0 && next !== free && Math.abs(next.speedMps) < 0.3;
+    held.current = stuck ? held.current + seconds : 0;
+    pedals.setHeldBy(
+      held.current < DRIVING.heldAfterS ? null : onFoot < parked ? 'raccoon' : 'vehicle',
     );
-    const next = stopShort(state.current, free, clear);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     feedDrive({

@@ -48,17 +48,25 @@ export function rippleHeights(side: number, count = 48, seed = 38): Float32Array
     if (fx === 0 && fy === 0) continue;
     ripples.push({ fx, fy, amp: 1 / Math.hypot(fx, fy), phase: random() * Math.PI * 2 });
   }
-  const heights = new Float32Array(side * side);
-  for (let y = 0; y < side; y += 1) {
-    for (let x = 0; x < side; x += 1) {
-      let h = 0;
-      for (const r of ripples) {
-        h += Math.sin(((r.fx * x + r.fy * y) / side) * Math.PI * 2 + r.phase) * r.amp;
+  /* A whole number of waves fits the tile, so each has only `side` heights: looked up, not worked out. */
+  const wave = new Float64Array(side);
+  const heights = new Float64Array(side * side);
+  for (const r of ripples) {
+    for (let i = 0; i < side; i += 1)
+      wave[i] = Math.sin((i / side) * Math.PI * 2 + r.phase) * r.amp;
+    const across = ((r.fx % side) + side) % side;
+    const down = ((r.fy % side) + side) % side;
+    for (let y = 0; y < side; y += 1) {
+      let i = (down * y) % side;
+      for (let x = 0; x < side; x += 1) {
+        const at = y * side + x;
+        heights[at] = (heights[at] ?? 0) + (wave[i] ?? 0);
+        i += across;
+        if (i >= side) i -= side;
       }
-      heights[y * side + x] = h;
     }
   }
-  return heights;
+  return Float32Array.from(heights);
 }
 
 export function makeDetailNormals(side = 256): DataTexture {

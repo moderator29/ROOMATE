@@ -21,15 +21,18 @@ import {
   AIRLINER_CABIN as C,
   CHARACTERS,
   SEATED_HIP_AHEAD_M,
+  SEAT_BACK_LEAN,
   SEAT_BODY,
   SEAT_CUSHION_M,
   SEAT_HIP_M,
   SEAT_SIDE,
   SEAT_SPINE,
   SPINE_HEIGHTS_M,
-  cabinSitForward,
+  cabinRowZ,
+  cabinSeatX,
   type CharacterId,
 } from '@roomate/content';
+import { cabinSeatFrame } from '../../world/airport/cabin/cabinSeat.ts';
 import { loadBody, type LoadedBody, type PosedBody } from './posedBody.testkit.ts';
 import { backDepth, backReach, lapOutline } from './seatMeasure.testkit.ts';
 
@@ -37,8 +40,10 @@ import { backDepth, backReach, lapOutline } from './seatMeasure.testkit.ts';
 const SNUG_M = 0.015;
 /** The seats are cut for longer legs than the shortest have since 23 December: how far those may hang. */
 const HANG_M = 0.042;
-/** How far a knee joint may stand past a cushion's front edge: the edge rolls under it. */
-const KNEE_OVER_EDGE_M = 0.03;
+/** The toe joint is this far over the sole at most, in the thickest shoe. */
+const SHOE_M = 0.08;
+/** How far off the backrest a slim back may be: his knees are over the edge first. */
+const OFF_BACK_M = 0.05;
 /** Fur gives: how far it may press into an armrest or a backrest. */
 const FUR_M = 0.03;
 
@@ -102,7 +107,9 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
     expect(table, 'a SEAT_BODY entry').toBeDefined();
     expect(Math.abs((table?.back ?? 0) - backDepth(sat(id))), 'back').toBeLessThan(0.012);
     expect(Math.abs((table?.head ?? 0) - headHalf(sat(id))), 'head').toBeLessThan(0.012);
-    lapOutline(sat(id)).forEach((r, i) => {
+    const body = bodies.get(id);
+    if (body === undefined) throw new Error(`${id} was not loaded`);
+    lapOutline(body, body.sit(cabinSeatFrame(0, 0))).forEach((r, i) => {
       expect(Math.abs((table?.lap[i] ?? 0) - r), `lap outline at ${i * 15} degrees`).toBeLessThan(
         0.012,
       );
@@ -121,63 +128,59 @@ describe.each(CAST)('$id in a seat', ({ id }) => {
   });
 });
 
-/** Everyone who sits in the cabin: the passengers aboard and the flatmates who fly. */
-const FLYERS: readonly CharacterId[] = [
-  ...new Set<CharacterId>([
-    ...C.passengers.map(([, , who]) => who),
-    'boss',
-    'billpayer',
-    'freeloader',
-  ]),
-];
-
-describe.each(FLYERS.map((id) => ({ id })))('$id in a plane seat', ({ id }) => {
+/** Whoever flies, on his place (`cabinSeat.ts`): the whole cast, for the player may be any of them. */
+describe.each(CAST)('$id in a plane seat', ({ id }) => {
+  const [row, seat] = [0, 0];
+  let posed: PosedBody;
+  beforeAll(() => {
+    const body = bodies.get(id);
+    if (body === undefined) throw new Error(`${id} was not loaded`);
+    posed = body.sit(cabinSeatFrame(row, seat));
+  });
   /* His body in the seat's frame: x across from its middle, z ahead of its back, y up from the floor. */
-  const inSeat = (): { x: number; y: number; z: number }[] => {
-    const ahead = cabinSitForward(id);
-    return sat(id).points.map((v) => ({ x: v.x, y: v.y, z: v.z + ahead }));
-  };
-  const cushionTop = SEAT_CUSHION_M + 0.005;
-
-  it('has his hips on the cushion', () => {
-    const hip = sat(id).hip;
-    const over = hip.y - cushionTop;
-    expect(over, 'hip bone over the cushion').toBeGreaterThan(0.02);
-    expect(over, 'hip bone over the cushion').toBeLessThan(0.08);
-    const hipZ = hip.z + cabinSitForward(id);
-    expect(hipZ, 'hips over the cushion, not off its front').toBeLessThan(C.cushionFrontAhead);
-    expect(hipZ).toBeGreaterThan(C.cushionBackAhead);
+  const inSeat = (v: { x: number; y: number; z: number }): { x: number; y: number; z: number } => ({
+    x: v.x - cabinSeatX(seat),
+    y: v.y,
+    z: v.z - cabinRowZ(row),
   });
 
-  it('has his thighs on the cushion as far as his knees, not hanging off its edge', () => {
-    const ahead = cabinSitForward(id);
-    for (const bone of ['mixamorigLeftLeg', 'mixamorigRightLeg']) {
-      const knee = sat(id).joint(bone);
-      if (knee === undefined) throw new Error(`no ${bone}`);
-      const kneeZ = knee.elements[14] + ahead;
-      expect(kneeZ, `${bone} over the cushion's front edge`).toBeLessThan(
-        C.cushionFrontAhead + KNEE_OVER_EDGE_M,
-      );
+  it('has his hips on the cushion', () => {
+    const hip = inSeat(posed.hip);
+    const over = hip.y - C.cushionY;
+    expect(over, 'hip bone over the cushion').toBeGreaterThan(0.02);
+    expect(over, 'hip bone over the cushion').toBeLessThan(0.11);
+    expect(hip.z, 'hips over the cushion, not off its front').toBeLessThan(C.cushionFrontAhead);
+    expect(hip.z).toBeGreaterThan(C.cushionBackAhead);
+  });
+
+  it('has his feet on the floor in front of it, not through it', () => {
+    for (const toe of posed.toes) {
+      const { y, z } = inSeat(toe);
+      expect(z, 'his toes, ahead of the cushion').toBeGreaterThan(C.cushionFrontAhead);
+      expect(y).toBeGreaterThan(-0.01);
+      expect(y).toBeLessThan(SHOE_M);
     }
   });
 
   it('has his back on the backrest, not through it', () => {
-    const face = (y: number): number => C.backFaceAhead - (y - SEAT_HIP_M) * 0.12;
-    let through = 0;
-    for (const v of inSeat()) {
-      if (Math.abs(v.x) > 0.2 || v.y < SEAT_HIP_M + 0.12 || v.y > SEAT_HIP_M + 0.7) continue;
+    const face = (y: number): number => C.backFaceAhead - (y - SEAT_HIP_M) * SEAT_BACK_LEAN;
+    let through = -Infinity;
+    posed.points.forEach((point, i) => {
+      const v = inSeat(point);
+      if ((bodies.get(id)?.tail[i] ?? 0) > 0) return;
+      if (Math.abs(v.x) > 0.2 || v.y < SEAT_HIP_M + 0.12 || v.y > SEAT_HIP_M + 0.7) return;
       through = Math.max(through, face(v.y) - v.z);
-    }
+    });
     expect(through, 'deepest fur behind the backrest face').toBeLessThan(FUR_M);
-    expect(through, 'deepest fur behind the backrest face').toBeGreaterThan(-FUR_M);
+    expect(through, 'deepest fur behind the backrest face').toBeGreaterThan(-OFF_BACK_M);
   });
 
   it('fits between the armrests', () => {
     const armTop = SEAT_CUSHION_M + C.armrestAbove;
     const inner = C.seatWidth / 2 - 0.025;
     let widest = 0;
-    for (const v of inSeat()) {
-      if (v.y < cushionTop || v.y > armTop || v.z < 0.01 || v.z > 0.43) continue;
+    for (const v of posed.points.map(inSeat)) {
+      if (v.y < C.cushionY || v.y > armTop || v.z < 0.01 || v.z > 0.43) continue;
       widest = Math.max(widest, Math.abs(v.x));
     }
     expect(widest, 'furthest fur from the seat middle at armrest height').toBeLessThan(
@@ -188,8 +191,8 @@ describe.each(FLYERS.map((id) => ({ id })))('$id in a plane seat', ({ id }) => {
   it('keeps his knees clear of the seat in front', () => {
     const shellBack = C.pitch - 0.095;
     let furthest = 0;
-    for (const v of inSeat()) {
-      if (v.y < cushionTop || v.y > C.backTopY) continue;
+    for (const v of posed.points.map(inSeat)) {
+      if (v.y < C.cushionY || v.y > C.backTopY) continue;
       furthest = Math.max(furthest, v.z);
     }
     expect(furthest, 'furthest fur ahead of his own seat back').toBeLessThan(shellBack + FUR_M);

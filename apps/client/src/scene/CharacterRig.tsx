@@ -740,6 +740,7 @@ function GlbRig({
         uncovered ? (lie?.current.tuck ?? 0) : fur.current.roomateFurTuck.value,
         uncovered ? laid : 0,
         recline.current,
+        inCar(current.current) || motion.current.rest?.hemmed === true,
       );
       /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(
@@ -1078,6 +1079,11 @@ function GlbRig({
 /** Whether a clip has him sat on something: his tail curls round out of its way. */
 function clipSits(name: Pose | CharacterClip): boolean {
   return name === 'sit' || (isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true);
+}
+
+/** Whether that seat is a car's, with a door beside it. */
+function inCar(name: Pose | CharacterClip): boolean {
+  return isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].car === true;
 }
 
 function boneLength(from: Object3D, to: Object3D): number {
@@ -1536,12 +1542,22 @@ function staysOnFeet(seat: RestFrame): boolean {
   return seat.pose === 'sit' && seat.exact !== true && seat.front !== 'along';
 }
 
-/** The floor he stands on, in the world: his own group's zero. */
-function worldFloor(group: Object3D): number {
+/** How far ahead of him his feet are on a seat: past its front edge. */
+function feetAhead({ front = REST.seat.frontM }: RestFrame): number {
+  return front === 'along' ? 0 : front + REST.seat.cut.kneeM;
+}
+
+/** The floor he stands on, in the world: his own group's zero, `ahead` of him the way he faces. */
+function worldFloor(group: Object3D, ahead = 0, facing = 0): number {
   if (group.parent === null) return 0;
-  /* Under him, not at the room's own origin: a train's carriage rolls, and that is a long way off. */
+  /* Under him, not at the room's own origin: a train rolls and a plane climbs, and that is a long way off. */
   group.parent.updateWorldMatrix(true, false);
-  return group.parent.localToWorld(atRoot.set(group.position.x, 0, group.position.z)).y;
+  atRoot.set(
+    group.position.x + Math.sin(facing) * ahead,
+    0,
+    group.position.z + Math.cos(facing) * ahead,
+  );
+  return group.parent.localToWorld(atRoot).y;
 }
 
 /** The signed angle from `a` to `b`, never the long way round. */
@@ -2441,7 +2457,7 @@ export function CharacterRig({
       sit.current.weight = exact ? 0 : k;
       sit.current.floorY =
         seat.front === 'along' ? seat.origin.y + REST.sitSink : (seat.feetM ?? 0);
-      sit.current.floorY += worldFloor(g);
+      sit.current.floorY += worldFloor(g, feetAhead(seat), seat.facing);
       const hip = sit.current.hip;
       if (tipper && bedBones.current === null) bedBones.current = findBedBones(tipper);
       const bones = bedBones.current;

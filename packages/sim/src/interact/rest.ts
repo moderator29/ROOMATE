@@ -180,6 +180,8 @@ export interface RestFrame {
    * the cushion the way it does for the `sit` clip.
    */
   readonly exact?: boolean | undefined;
+  /** An armrest close on either side of him: his tail stays behind his hip and does not reach out. */
+  readonly hemmed?: boolean | undefined;
   /**
    * Metres from the anchor to the seat's front edge, the way he faces. The
    * rig brings his hips forward until his knees clear it, so his shins hang

@@ -72,6 +72,8 @@ export interface PosedBody {
 export interface LoadedBody {
   /** How much each of `points` is tail, 0 to 1. */
   readonly tail: readonly number[];
+  /** And how much is arm, paw and all. */
+  readonly arms: readonly number[];
   /** His skin's triangles, three indices into `points` each. */
   readonly triangles: readonly number[];
   /** Every clip he can play, the authored ones too. */
@@ -175,12 +177,12 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
   /* Marks each body's tail before it is first read. */
   for (const mesh of meshes) tuckedPositions(mesh);
-  const readBody = (seated: boolean, lean = 0): PosedBody => {
+  const readBody = (seated: boolean, lean = 0, hemmed = false): PosedBody => {
     /* The tail goes up his back while he sits, as the shader draws it. */
     meshes.forEach((mesh, i) => {
       const from = upright[i];
       if (from !== undefined) mesh.geometry.setAttribute('position', from);
-      const drawn = seated ? (tuckedPositions(mesh, lean) ?? from) : from;
+      const drawn = seated ? (tuckedPositions(mesh, lean, hemmed) ?? from) : from;
       if (drawn !== undefined) mesh.geometry.setAttribute('position', drawn);
     });
     const points: Vector3[] = [];
@@ -214,6 +216,21 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     );
   });
 
+  const armsOf = meshes.flatMap(({ geometry, skeleton }) => {
+    const [joints, weights] = [
+      geometry.getAttribute('skinIndex'),
+      geometry.getAttribute('skinWeight'),
+    ];
+    const arm = skeleton.bones.map(({ name }) => /Arm|Hand/.test(name));
+    return Array.from({ length: joints.count }, (_, i) =>
+      [0, 1, 2, 3].reduce(
+        (sum, k) =>
+          sum + (arm[joints.getComponent(i, k)] === true ? weights.getComponent(i, k) : 0),
+        0,
+      ),
+    );
+  });
+
   let first = 0;
   const triangles = meshes.flatMap((mesh) => {
     const from = first;
@@ -224,13 +241,15 @@ export async function loadBody(url: string): Promise<LoadedBody> {
 
   return {
     tail,
+    arms: armsOf,
     triangles,
     has: new Set(clips.map((clip) => clip.name)),
     own: gltf.animations.map(({ name, duration }) => ({ name, seconds: duration })),
     pose: (name, seconds = 0) =>
-      posedIn(name, seconds, () =>
-        readBody(isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true),
-      ),
+      posedIn(name, seconds, () => {
+        const def = isAuthoredClip(name) ? AUTHORED_CLIP_DEFS[name] : null;
+        return readBody(def?.seat === true, 0, def?.car === true);
+      }),
     sit: (frame, name = 'seated', seconds = 0) =>
       posedIn(name, seconds, () => {
         const hip = at(hipBone);
@@ -270,7 +289,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         if (name === 'seated') {
           layPaws(arms, legs, hipBone, facing, paws, 1);
         }
-        const out = readBody(true, lean);
+        const out = readBody(true, lean, frame.hemmed === true);
         root.position.set(0, 0, 0);
         root.rotation.y = 0;
         root.updateMatrixWorld(true);

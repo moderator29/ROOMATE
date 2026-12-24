@@ -13,7 +13,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { type Group, PerspectiveCamera, Vector3 } from 'three';
 import {
   FLIGHT_RIDE_LENS as L,
-  cabinSitForward,
+  flightSeatPlaces,
   type CharacterClip,
   type CharacterId,
   type FlightRideShotId,
@@ -30,13 +30,11 @@ const X_AXIS = new Vector3(1, 0, 0);
 /** Steps the belt is drawn in as he pulls it across. */
 const BELT_DRAW_STEPS = 12;
 
-/** The clip each pose plays; walking with no clip is the rig's own walk. */
+/** The clip each pose plays; walking, sitting down and getting up are the rig's own. */
 function clipFor(pose: FlightRidePose, aboard: boolean): CharacterClip | null {
   switch (pose) {
     case 'walk':
       return aboard ? 'aisle-walk' : null;
-    case 'sit-down':
-      return 'seat-slide';
     case 'seated':
       return 'seated';
     case 'belt':
@@ -44,34 +42,49 @@ function clipFor(pose: FlightRidePose, aboard: boolean): CharacterClip | null {
     case 'unbelt':
       return 'seat-unbelt';
     case 'stand':
+    case 'sit-down':
     case 'rise':
       return null;
   }
 }
 
+/** The poses that have him in his seat, or on his way down into it. */
+const IN_SEAT: ReadonlySet<FlightRidePose> = new Set(['sit-down', 'seated', 'belt', 'unbelt']);
+
 /** Him: along the bridge, down the aisle, into the seat, flying, and back out. */
 function Flyer({
   frameRef,
+  seat,
   characterId,
   worn,
 }: {
   readonly frameRef: { readonly current: FlightRideFrame };
+  readonly seat: CabinSeat;
   readonly characterId: CharacterId;
   readonly worn?: Outfit | undefined;
 }): React.JSX.Element {
+  const his = useMemo(
+    () => ({
+      rest: cabinSeatFrame(seat.row, seat.seat),
+      stand: flightSeatPlaces(seat.row, seat.seat).stand,
+    }),
+    [seat.row, seat.seat],
+  );
   const motion = useMemo<MotionRef>(() => {
-    const p = frameRef.current.player;
-    return { current: { x: p.x, z: p.z, facing: p.facing, speed: 0, action: null, aboard: true } };
-  }, [frameRef]);
+    const { x, z, facing, pose } = frameRef.current.player;
+    const rest = IN_SEAT.has(pose) ? his.rest : null;
+    return { current: { x, z, facing, speed: 0, action: null, rest, aboard: true } };
+  }, [frameRef, his]);
   useFrame(() => {
     const p = frameRef.current.player;
     const m = motion.current;
-    m.x = p.x;
-    m.z = p.z;
+    /* He sits down from where he stood in the row, and gets up to it. */
+    const seated = IN_SEAT.has(p.pose);
+    [m.x, m.z] = seated || p.pose === 'rise' ? his.stand : [p.x, p.z];
     m.facing = p.facing;
     m.speed = p.speed;
     m.action = null;
-    m.rest = null;
+    m.rest = seated ? his.rest : null;
     m.clip = clipFor(p.pose, p.aboard);
     m.expression = frameRef.current.phase === 'takeoff' ? 'surprised' : null;
   });
@@ -166,11 +179,7 @@ export function FlightRideScene({
   eye = null,
   sound = true,
 }: FlightRideSceneProps): React.JSX.Element {
-  /* How far onto the cushion his build sits him (`cabinSitForward`). */
-  const sitAhead = cabinSitForward(characterId);
-  const frameRef = useRef<FlightRideFrame>(
-    flightRideAt(secondsRef.current, seat.row, seat.seat, sitAhead),
-  );
+  const frameRef = useRef<FlightRideFrame>(flightRideAt(secondsRef.current, seat.row, seat.seat));
   const signRef = useRef(frameRef.current.sign);
   const cabin = useRef<Group | null>(null);
   /* What changes the cabin's own drawing: the windows, the trolley, how far his belt is drawn. */
@@ -180,7 +189,7 @@ export function FlightRideScene({
     belt: frameRef.current.beltDrawn,
   }));
   useFrame(() => {
-    const f = flightRideAt(secondsRef.current, seat.row, seat.seat, sitAhead);
+    const f = flightRideAt(secondsRef.current, seat.row, seat.seat);
     frameRef.current = f;
     signRef.current = f.sign;
     const g = cabin.current;
@@ -195,7 +204,7 @@ export function FlightRideScene({
       setLook({ airborne: f.airborne, service: f.service, belt });
     }
   });
-  const [sx, sz] = cabinSeatOrigin(seat.row, seat.seat, characterId);
+  const him = useRef<Group | null>(null);
   return (
     <>
       <Lens frameRef={frameRef} secondsRef={secondsRef} seat={seat} shot={shot} eye={eye} />
@@ -211,8 +220,10 @@ export function FlightRideScene({
           signRef={signRef}
           entry
         />
-        <Flyer frameRef={frameRef} characterId={characterId} worn={worn} />
-        {look.belt !== null && <LapBelt x={sx} z={sz} who={characterId} closed={look.belt} />}
+        <group ref={him}>
+          <Flyer frameRef={frameRef} seat={seat} characterId={characterId} worn={worn} />
+        </group>
+        {look.belt !== null && <LapBelt on={him} who={characterId} closed={look.belt} />}
       </group>
     </>
   );

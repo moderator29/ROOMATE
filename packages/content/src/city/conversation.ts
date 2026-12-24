@@ -162,6 +162,19 @@ export const FUR_LIFE = {
     further: 0.3,
   },
   /**
+   * In a car the door is where the tail would lie, and on a plane the armrest:
+   * there it goes further back and up behind his hip, slimmer, and does not
+   * reach out.
+   */
+  hemmed: {
+    aim: [1, 0.7, -0.9] as readonly [number, number, number],
+    press: 0.08,
+    turnOver: 0.15,
+    longest: 0.415,
+    longer: 1.15,
+    thick: 0.036,
+  },
+  /**
    * Lying down with nothing over him it goes down along his legs instead,
    * close beside them, and no deeper than this into what he lies on. Out to
    * his side it went through the sofa's back.

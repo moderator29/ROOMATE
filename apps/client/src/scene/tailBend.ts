@@ -62,6 +62,10 @@ const middle = (points: readonly Vector3[]): Vector3 =>
 export interface TailAim {
   readonly aim: readonly [number, number, number];
   readonly press: number;
+  readonly turnOver?: number;
+  readonly longest?: number;
+  readonly longer?: number;
+  readonly thick?: number;
 }
 
 /** Reads a model's tail. `held` is how much of each vertex is tail, `pivot` its root, `height` the whole of him. */
@@ -70,9 +74,12 @@ export function bendOf(
   held: (vertex: number) => number,
   pivot: Vector3,
   height: number,
-  { aim, press }: TailAim = FUR_LIFE.sat,
+  way: TailAim = FUR_LIFE.sat,
 ): TailBend {
-  const { turnOver, longest, longer, thick, rise, rootOut } = FUR_LIFE.sat;
+  const { aim, press, turnOver, longest, longer, thick, rise, rootOut } = {
+    ...FUR_LIFE.sat,
+    ...way,
+  };
   const position = geometry.getAttribute('position');
   const tail: Vector3[] = [];
   const rim: Vector3[] = [];

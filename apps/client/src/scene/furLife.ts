@@ -124,6 +124,8 @@ export interface FurShape {
   /** How it goes round to his side when he sits, and down along his legs when he lies. */
   readonly bend: TailBend;
   readonly laid: TailBend;
+  /** And when a door or an armrest is where the tail would lie. */
+  readonly hemmed: TailBend;
   /** The height the ears hinge at, and the head's middle line across. */
   readonly earY: number;
   readonly earX: number;
@@ -212,6 +214,7 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
     room: pivot === null ? { minus: most, plus: most } : tailRoom(geometry, held, pivot),
     bend: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height),
     laid: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height, FUR_LIFE.laid),
+    hemmed: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height, FUR_LIFE.hemmed),
     earY,
     earX: headX,
     hasEars: ears > 0,
@@ -296,11 +299,7 @@ export function installFur(root: Object3D): FurUniforms | null {
     };
     chainFur(material, made);
     installed.set(material, made);
-    ways.set(made, {
-      sat: bendUniforms(shape.bend),
-      laid: bendUniforms(shape.laid),
-      shape,
-    });
+    ways.set(made, waysOf(shape));
     uniforms = made;
   });
   return uniforms;
@@ -326,27 +325,42 @@ const bendUniforms = ({
 });
 
 type BendValues = ReturnType<typeof bendUniforms>;
-const ways = new WeakMap<
-  FurUniforms,
-  { readonly sat: BendValues; readonly laid: BendValues; readonly shape: FurShape }
->();
+interface Ways {
+  readonly sat: BendValues;
+  readonly laid: BendValues;
+  readonly hemmed: BendValues;
+  readonly shape: FurShape;
+}
+const waysOf = (shape: FurShape): Ways => ({
+  sat: bendUniforms(shape.bend),
+  laid: bendUniforms(shape.laid),
+  hemmed: bendUniforms(shape.hemmed),
+  shape,
+});
+const ways = new WeakMap<FurUniforms, Ways>();
 
 /**
  * Lays the tail on what he is on. Sat, it is beside him on the seat, however
  * far back he leans (`lean`, radians). Lying with no cover over him, `laid`
  * runs 0 to 1 as he goes down: the curl a sitter has opens out by half way, and from
- * there it turns down along his legs.
+ * there it turns down along his legs. `hemmed`, it keeps clear of the door or the armrest.
  */
-export function layTail(fur: FurUniforms, tuck: number, laid: number, lean = 0): void {
+export function layTail(
+  fur: FurUniforms,
+  tuck: number,
+  laid: number,
+  lean = 0,
+  hemmed = false,
+): void {
   const way = ways.get(fur);
   if (way === undefined) return;
-  const values = laid > 0.5 ? way.laid : way.sat;
+  const values = laid > 0.5 ? way.laid : hemmed ? way.hemmed : way.sat;
   fur.roomateTailRoot.value = values.roomateTailRoot.value;
   fur.roomateTailPress.value = values.roomateTailPress.value;
   fur.roomateTailAlong.value = values.roomateTailAlong.value;
   fur.roomateTailTurn.value = values.roomateTailTurn.value;
   fur.roomateTailBend.value = values.roomateTailBend.value;
-  if (laid > 0.5) fur.roomateTailClimb.value.set(0, 0, 0);
+  if (laid > 0.5 || hemmed) fur.roomateTailClimb.value.set(0, 0, 0);
   else
     climbOf(way.shape.bend, way.shape.behind, way.shape.height, lean, fur.roomateTailClimb.value);
   fur.roomateFurTuck.value = laid > 0.5 ? 2 * laid - 1 : Math.max(tuck, 0) * (1 - 2 * laid);
@@ -390,16 +404,22 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
  * The mesh's own vertices with the tail curled round beside him, as the
  * shader draws a sitter's, or null when it has no tail: for a body posed on
  * the processor (the far crowd, a test), leaning back `lean` radians. Hangs
- * the tail off the hips first.
+ * the tail off the hips first. `hemmed`, the way it goes in a car or a plane.
  */
-export function tuckedPositions(mesh: SkinnedMesh, lean = 0): BufferAttribute | null {
+export function tuckedPositions(
+  mesh: SkinnedMesh,
+  lean = 0,
+  hemmed = false,
+): BufferAttribute | null {
   mendWeights(mesh);
   const hips = bindPlace(mesh, /Hips$/);
   if (hips === null) return null;
   const { geometry } = mesh;
-  const { pivot, bend, behind, height } = markFur(geometry, hips, bindPlace(mesh, /Head$/));
+  const shape = markFur(geometry, hips, bindPlace(mesh, /Head$/));
+  const { pivot, behind, height } = shape;
   if (pivot === null) return null;
-  const climb = climbOf(bend, behind, height, lean);
+  const bend = hemmed ? shape.hemmed : shape.bend;
+  const climb = hemmed ? undefined : climbOf(bend, behind, height, lean);
   const position = geometry.getAttribute('position');
   const marks = geometry.getAttribute(ATTRIBUTE);
   const out = new BufferAttribute(new Float32Array(position.count * 3), 3);

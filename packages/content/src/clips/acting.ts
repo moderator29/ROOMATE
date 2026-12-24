@@ -213,6 +213,7 @@ export const ACTING_CLIP_DEFS: Readonly<Record<ActingClip, AuthoredClipDef>> = {
   drive: {
     free: true,
     seat: true,
+    car: true,
     seconds: 4.8,
     loop: true,
     breath: { degrees: 1.5, seconds: 4.8 },

@@ -131,7 +131,7 @@ export function cabinCrowd(
         index,
         tier: 'middle',
         x: cabinSeatX(seat),
-        /* His back on the backrest, as the named passengers' (`cabinSitForward`). */
+        /* His back on the backrest, as the named passengers' (`cabinSeat.ts`). */
         z: cabinRowZ(row) + C.backFaceAhead + body.back,
         facing: 0,
         speed: 0,

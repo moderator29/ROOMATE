@@ -196,7 +196,7 @@ function seat(parts: CabinParts, x: number, z: number, cls: CabinId): void {
       'cloth',
       tint(
         put(softBox(CUSHION_W - 0.06, 0.26, 0.06, 8), {
-          at: [x, C.cushionY - 0.2, z + C.cushionFrontAhead + 0.01],
+          at: [x, C.cushionY - 0.2, z + C.cushionFrontAhead - 0.05],
           turn: [0.25, 0, 0],
         }),
         cloth,

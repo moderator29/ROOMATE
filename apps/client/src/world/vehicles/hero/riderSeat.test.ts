@@ -1,10 +1,11 @@
 /** The bars, from the saddle: in the picture on an upright phone, under the road and in his paws. */
 
 import { describe, expect, it } from 'vitest';
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { DRIVER_EYE, DRIVER_PAWS, RIDER_SEAT } from '@roomate/content';
 import { byShape, driverFov } from '../../../scene/camera/driveLens.ts';
 import { pawOnBar } from './pawPose.ts';
+import { ownParts } from './riderBars.ts';
 
 const RAD = Math.PI / 180;
 
@@ -43,6 +44,29 @@ describe.each([
     expect(dial).toBeLessThan(0.93);
   });
 });
+
+it.each(['bicycle', 'scooter', 'motorcycle'] as const)(
+  'nothing of a %s stands between his eyes and the dial',
+  (kindId) => {
+    const { painted, plain } = ownParts(kindId);
+    const look = new MeshBasicMaterial();
+    const own = [...painted, ...plain].map((geometry) => new Mesh(geometry, look));
+    const eye = new Vector3(...RIDER_SEAT.bars.at).negate();
+    const { at, radiusM, back } = RIDER_SEAT.dial;
+    for (let k = 0; k < 12; k += 1) {
+      const round = (k / 12) * Math.PI * 2;
+      const up = Math.sin(round) * radiusM * 0.95;
+      const spot = new Vector3(
+        at[0] + Math.cos(round) * radiusM * 0.95,
+        at[1] + up * Math.cos(back),
+        at[2] + up * Math.sin(back),
+      );
+      const way = spot.clone().sub(eye);
+      const ray = new Raycaster(eye, way.clone().normalize(), 0, way.length() - 0.002);
+      expect(ray.intersectObjects(own), `${k}`).toHaveLength(0);
+    }
+  },
+);
 
 describe('a paw on a straight grip', () => {
   it('closes round the bar from over it, thumb inward, on either side', () => {

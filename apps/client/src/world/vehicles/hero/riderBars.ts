@@ -99,14 +99,14 @@ function dialCase(): BufferGeometry[] {
 }
 
 /** What is only this kind's, in its own paint and in the bars' colours. */
-function ownParts(kindId: VehicleKindId): {
+export function ownParts(kindId: VehicleKindId): {
   readonly painted: readonly BufferGeometry[];
   readonly plain: readonly BufferGeometry[];
 } {
   if (kindId === 'scooter') {
     return {
       painted: [
-        put(softBox(0.2, 0.085, 0.13, 20), { at: [0, -0.012, 0.075], turn: [0.3, 0, 0] }),
+        put(softBox(0.2, 0.085, 0.13, 20), { at: [0, -0.052, 0.1], turn: [0.3, 0, 0] }),
         put(softBox(0.3, 0.3, 0.05, 20), { at: [0, -0.25, 0.14], turn: [-0.2, 0, 0] }),
       ],
       plain: [],

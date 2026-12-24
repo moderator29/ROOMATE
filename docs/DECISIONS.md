@@ -4738,3 +4738,10 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Also:** while a door is shut nothing is fetched for later. He stands still there, and the street's code took that for a quiet moment and used his line.
 - **Known:** a picture says nothing until it is whole, so for places without a first set pictures still count only when finished. In summer The Green's lawn would need small copies of its grass too.
 - **The far crowd's files** carry the nine moments it is posed at, not two whole clips: 3,486 KB to 1,001. Change a far body, or `CROWD_LOD.walkFrames`, and run `tools/roster/make-crowd-lod.ts` again.
+
+## 24 December 2026: three faults of the drive at night
+
+- **The cabin has its own light after dark.** The dials' warm glow falls on his paws, the rim, the spokes and the dash, with a little of the street from above (`DRIVER_NIGHT`, `hero/cabinGlow.ts`). It is worked out in the cabin's own materials, not by a lamp in the scene, which every wall in the street would pay for.
+- **White paint no longer glows.** The fleet wore the scene's sky as a map of its own, and three.js draws such a map at full strength whatever the scene has turned its sky down to: a noon sky on every van at nine in the evening. After dark the paint now takes the sky from the scene, as the walls do.
+- **He gets in and out on the side that is free.** With a vehicle within 2 m of his own flank, or no standing there, it is the far door (`exitSide`), and he can get back in from either.
+- **The street's lens is never in a standing vehicle nor behind one.** The plan goes round it as it does a post, and what is left is made up by coming closer. Vehicles are as tall there as they are drawn; until now they stopped at their windows. Moving traffic is left out, so that the lens keeps still.

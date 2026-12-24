@@ -4,12 +4,12 @@
  * No React and no three.js: a list of vehicles and a point on the pavement
  * in, the one whose door is within reach out. The reach test itself is the
  * sim's — `canEnter` in `packages/sim/src/transit/driving.ts` measures to
- * the driver's door rather than to the middle of the car, which is why
+ * the front doors rather than to the middle of the car, which is why
  * walking up to the boot does not offer you the wheel.
  */
 
 import { vehicleKind } from '@roomate/content';
-import { canEnter, doorSpot, parkedAt, type Spot } from '@roomate/sim';
+import { canEnter, doorAway, doorSpot, parkedAt, type Spot } from '@roomate/sim';
 import type { DrivableVehicle } from '../../state/driving.ts';
 import type { KerbVehicle } from './parked.ts';
 
@@ -46,8 +46,7 @@ export function nearestDrivable(
     const kind = vehicleKind(vehicle.kindId);
     const pose = parkedAt(vehicle.x, vehicle.z, vehicle.facing);
     if (!canEnter(pose, kind, at)) continue;
-    const door = doorSpot(pose, kind);
-    const away = Math.hypot(door.x - at.x, door.z - at.z);
+    const away = doorAway(pose, kind, at);
     if (best === null || away < best.away) best = { vehicle, away };
   }
   return best === null ? null : best.vehicle;

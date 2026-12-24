@@ -121,12 +121,62 @@ function buildWings(s: Structure): void {
   }
 }
 
+/**
+ * What he sees through the hall's front doors: a kerb laid in slabs, the line
+ * along it, two bollards, the cab stand and a row of trolleys. In the slots
+ * the forecourt is drawn in already, so it adds no draw. The way out of the
+ * doors (x 5.5 to 8.5) is clear of all of it.
+ */
+function buildDoorstep(s: Structure): void {
+  const [f0, f1] = L.forecourt;
+  const { x0, x1, z0 } = L.cabStand;
+  const top = 0.18;
+  /* Joints between the slabs. */
+  for (let z = f0 + 1.6; z < z0; z += 1.6)
+    s.box('concrete', [8, top + 0.002, z], [28, 0.008, 0.035]);
+  for (let x = -5.2; x < 22; x += 1.6)
+    s.box('concrete', [x, top + 0.002, (f0 + z0) / 2], [0.035, 0.008, z0 - f0]);
+  /* The line nobody waits beyond, and the stand's own paint. */
+  s.box('hivis', [8, top + 0.004, z0 - 0.75], [28, 0.012, 0.16]);
+  slab(s, 'road', x0, x1, z0, f1, 0.08);
+  s.box('concrete', [(x0 + x1) / 2, 0.11, z0 + 0.1], [x1 - x0, 0.22, 0.2]);
+  for (const x of [x0 + 0.35, x1 - 0.35])
+    s.box('white', [x, 0.09, (z0 + f1) / 2 + 0.15], [0.12, 0.02, 1.9]);
+  s.box('white', [(x0 + x1) / 2, 0.09, f1 - 0.12], [x1 - x0 - 0.6, 0.02, 0.12]);
+  for (const x of [x0 - 0.3, x1 + 0.3]) {
+    s.cylinder('steel', [x, top, z0 - 0.35], 0.11, 0.12, 0.92, 14);
+    s.cylinder('hivis', [x, top + 0.66, z0 - 0.35], 0.123, 0.123, 0.12, 14);
+  }
+  for (let k = 0; k < 6; k += 1) trolley(s, 2.2, f0 + 3 + k * 0.42, top);
+}
+
+/** One luggage trolley nosed into the next, its bar towards the doors. */
+function trolley(s: Structure, x: number, z: number, y: number): void {
+  s.box('steel', [x, y + 0.24, z + 0.1], [0.56, 0.04, 0.9]);
+  for (const side of [-0.26, 0.26]) {
+    s.box('steel', [x + side, y + 0.62, z - 0.32], [0.035, 0.78, 0.035]);
+    s.box('dark', [x + side, y + 0.08, z - 0.24], [0.05, 0.16, 0.16]);
+  }
+  s.box('steel', [x, y + 0.56, z - 0.31], [0.5, 0.26, 0.02]);
+  s.box('dark', [x, y + 1.02, z - 0.36], [0.6, 0.06, 0.06]);
+  s.box('dark', [x, y + 0.08, z + 0.46], [0.08, 0.16, 0.16]);
+}
+
 function buildForecourt(s: Structure): void {
   const c = L.canopy;
   const [f0, f1] = L.forecourt;
-  slab(s, 'paving', c.from - 20, c.to + 20, f0, f1, 0.18);
-  /* The kerb edge, and the low canopy over the doors: white slab, glass strips, steel columns. */
-  s.box('concrete', [(c.from + c.to) / 2, 0.12, f1 - 0.2], [c.to - c.from + 40, 0.24, 0.4]);
+  const stand = L.cabStand;
+  slab(s, 'paving', c.from - 20, c.to + 20, f0, stand.z0, 0.18);
+  /* The kerb and its edge, but for the cab stand let into it. */
+  for (const [x0, x1] of [
+    [c.from - 20, stand.x0],
+    [stand.x1, c.to + 20],
+  ] as const) {
+    slab(s, 'paving', x0, x1, stand.z0, f1, 0.18);
+    s.box('concrete', [(x0 + x1) / 2, 0.12, f1 - 0.2], [x1 - x0, 0.24, 0.4]);
+  }
+  buildDoorstep(s);
+  /* The low canopy over the doors: white slab, glass strips, steel columns. */
   s.box('white', [(c.from + c.to) / 2, c.y, (c.z0 + c.z1) / 2], [c.to - c.from, 0.5, c.z1 - c.z0]);
   for (let x = c.from + 8; x < c.to - 4; x += 16) {
     s.box('glass', [x + 4, c.y + 0.27, (c.z0 + c.z1) / 2], [6, 0.06, c.z1 - c.z0 - 2]);
@@ -339,12 +389,19 @@ function buildPlanting(s: Structure): void {
   }
 }
 
-function buildLandside(): Structure {
+/** What stands before the hall, and casts a shadow where he can see it. */
+function buildFront(): Structure {
   const s = new Structure();
   buildWings(s);
   buildForecourt(s);
   buildRoads(s);
   buildMonorail(s);
+  return s;
+}
+
+/** What stands beyond the road, further off than the sun's shadows are drawn. */
+function buildBeyond(): Structure {
+  const s = new Structure();
   buildParking(s);
   buildRail(s);
   buildTower(s);
@@ -353,6 +410,12 @@ function buildLandside(): Structure {
 }
 
 export function Landside(): React.JSX.Element {
-  const parts = useMemo(() => buildLandside().build(), []);
-  return <StructureMeshes parts={parts} name="airport-landside" />;
+  const front = useMemo(() => buildFront().build(), []);
+  const beyond = useMemo(() => buildBeyond().build(), []);
+  return (
+    <>
+      <StructureMeshes parts={front} name="airport-landside" />
+      <StructureMeshes parts={beyond} name="airport-beyond-the-road" shadows={false} />
+    </>
+  );
 }

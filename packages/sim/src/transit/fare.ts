@@ -17,6 +17,7 @@
  */
 
 import {
+  CLOCK,
   FARE_BANDS,
   FARE_BAND_PLAIN,
   HAIL_FARE,
@@ -119,6 +120,11 @@ export function minutesFor(distanceM: number, speedKph: number): number {
 export function flagWaitSeconds(distanceM: number): number {
   const extra = Math.floor(Math.max(0, distanceM) / 50) * HAIL_FARE.waitSecondsPerFiftyMetres;
   return Math.min(HAIL_FARE.waitSecondsMax, HAIL_FARE.waitSecondsBase + extra);
+}
+
+/** The same wait in sim minutes, which is what it costs and what the player is told. */
+export function waitMinutes({ waitSeconds }: Pick<FareQuote, 'waitSeconds'>): number {
+  return (waitSeconds * 60) / CLOCK.secondsPerSimHour;
 }
 
 export function flagRuns(minute: number): boolean {

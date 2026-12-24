@@ -89,7 +89,9 @@ export function PlaceTransition(): React.JSX.Element | null {
     };
   }, [crossing, placing, wait]);
 
-  const leaving = (crossing !== null || placing) && walked && ready;
+  /* On a journey that is still playing the door waits for the end of it, and not a moment longer. */
+  const travelling = useTravel((s) => s.ahead && s.journey?.phase === 'travelling');
+  const leaving = (crossing !== null || placing) && walked && ready && !travelling;
   useEffect(() => {
     if (!leaving) return;
     const timer = window.setTimeout(settle, motionMs('--motion-reveal'));

@@ -48,7 +48,16 @@ export const FERN_CLOSE_LOTS = {
     ] as const,
     door: { x: -35.1, z: -15.42 },
   },
-  between: { lot: [-25.6, -10.6] as const, front: -9.01 },
+  /** The house between the two: the Landlord's. */
+  number9: {
+    lot: [-25.6, -10.6] as const,
+    front: -9.01,
+    /** The house itself, beside its garage; the front door is at its west end. */
+    house: { x: [-18.9, -11.6] as const, front: -15.01 },
+    garage: { x: [-25.1, -18.9] as const, front: -15.21 },
+    hedges: [[-17.3, -10.7]] as const,
+    door: { x: -17.85, z: -14.21 },
+  },
   glasshouse: {
     lot: [-9.4, 10.6] as const,
     front: -7.43,
@@ -79,14 +88,21 @@ const wall = (
   thickness,
 });
 
-const { number4, between, glasshouse, east } = FERN_CLOSE_LOTS;
+const { number4, number9, glasshouse, east } = FERN_CLOSE_LOTS;
 
 const WALLS: readonly WallDef[] = [
   /* The edges of the stretch: the close runs on both ways, and is not walked yet. */
   { id: 'edge-north', from: [0, 0], to: [WIDTH, 0], kind: 'low', thickness: 0.3 },
   { id: 'edge-south', from: [0, DEPTH], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.3 },
   { id: 'edge-west', from: [0, 0], to: [0, DEPTH], kind: 'low', thickness: 0.3 },
-  { id: 'edge-east', from: [WIDTH, 0], to: [WIDTH, DEPTH], kind: 'low', thickness: 0.3 },
+  {
+    id: 'edge-east',
+    from: [WIDTH, 0],
+    to: [WIDTH, DEPTH],
+    kind: 'low',
+    thickness: 0.3,
+    openings: [{ at: pz(1.69), width: 4.4 }],
+  },
   /* Number 4: its front wall either side of its door, the upper flat's shut one in it, and the hedges along the pavement. */
   wall(
     'number4-front-west',
@@ -108,10 +124,34 @@ const WALLS: readonly WallDef[] = [
       HEDGE.depth,
     ),
   ),
-  /* The neighbour between the two: its garden is its own. */
-  wall('between-front', [between.lot[0], between.front], [between.lot[1], between.front]),
-  wall('between-west', [between.lot[0], -17], [between.lot[0], between.front]),
-  wall('between-east', [between.lot[1], -17], [between.lot[1], between.front]),
+  /* Number 9: its garage, its front wall either side of the door, its hedge. The drive and the car on it are his. */
+  wall(
+    'number9-garage',
+    [number9.garage.x[0], number9.garage.front],
+    [number9.garage.x[1], number9.garage.front],
+  ),
+  wall(
+    'number9-front-west',
+    [number9.house.x[0], number9.house.front],
+    [number9.door.x - 0.7, number9.house.front],
+  ),
+  wall(
+    'number9-front-east',
+    [number9.door.x + 0.7, number9.house.front],
+    [number9.house.x[1], number9.house.front],
+  ),
+  ...number9.hedges.map(([from, to], i) =>
+    wall(
+      `number9-hedge-${String(i)}`,
+      [from, number9.front - HEDGE.inset],
+      [to, number9.front - HEDGE.inset],
+      HEDGE.depth,
+    ),
+  ),
+  wall('number9-drive-mouth', [number9.lot[0], number9.front], [-19.3, number9.front]),
+  wall('number9-drive', [-19.3, number9.garage.front], [-19.3, number9.front]),
+  wall('number9-west', [number9.lot[0], -17], [number9.lot[0], number9.front]),
+  wall('number9-east', [number9.lot[1], -17], [number9.lot[1], number9.front]),
   /* Glasshouse: its front wall either side of the door, the hedges, the west boundary hedge. */
   wall(
     'glasshouse-front-west',
@@ -173,7 +213,11 @@ function frontDoor(
 export const FERN_CLOSE_DOORS = {
   glasshouse: 'door-glasshouse',
   number4: 'door-number-4',
+  number9: 'door-number-9',
 } as const;
+
+/** The five-bar gate across the road where the close ends, in the plan's metres. */
+export const FERN_CLOSE_GATE = { id: 'close-gate', x: WIDTH, z: pz(1.69), width: 4.4 } as const;
 
 /** Where a player arrives: the pavement at the foot of Glasshouse's path, looking at the house. */
 export const FERN_CLOSE_ARRIVAL = { x: px(-0.1), z: pz(-6.4) } as const;
@@ -189,6 +233,19 @@ export const FERN_CLOSE_GROUND: InteriorDef = {
   objects: [
     frontDoor(FERN_CLOSE_DOORS.glasshouse, glasshouse.door, glasshouse.house.front),
     frontDoor(FERN_CLOSE_DOORS.number4, number4.door, number4.house.front),
+    frontDoor(FERN_CLOSE_DOORS.number9, number9.door, number9.house.front),
+    {
+      id: FERN_CLOSE_GATE.id,
+      kind: 'sliding-door',
+      room: 'close',
+      x: FERN_CLOSE_GATE.x,
+      z: FERN_CLOSE_GATE.z,
+      width: FERN_CLOSE_GATE.width,
+      depth: 0.2,
+      height: 1.25,
+      rotation: 90,
+      solid: false,
+    },
   ],
   spawnPoints: [FERN_CLOSE_ARRIVAL],
 };

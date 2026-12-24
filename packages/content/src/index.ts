@@ -186,6 +186,7 @@ export * from './welcome.js';
 export * from './tour.js';
 export * from './readBack.js';
 export * from './motto.js';
+export { THRESHOLD_COPIES } from './entrances/copies.js';
 export * from './entrances/index.js';
 export type { Entrance } from './entrances/types.js';
 export * from './thresholds.js';

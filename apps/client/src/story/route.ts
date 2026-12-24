@@ -18,7 +18,13 @@
  * rather than only through the chip.
  */
 
-import { JOURNEY_ROUTES, SQUARE_PLACE, type JourneyLegDef } from '@roomate/content';
+import {
+  JOURNEY_ROUTES,
+  JOURNEY_SHORT_LINES,
+  SEED_DISTRICT,
+  SQUARE_PLACE,
+  type JourneyLegDef,
+} from '@roomate/content';
 import type { StoryLeg } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
 
@@ -76,4 +82,14 @@ export function legsFor(from: string, to: string): readonly StoryLeg[] {
   const route = JOURNEY_ROUTES[routeFor(to)] ?? [];
   const trimmed = trimToEnds(route, sceneOf(from) === 'flat', sceneOf(to) === 'flat');
   return trimmed.map((leg) => ({ id: leg.id, share: leg.share, scene: leg.scene }));
+}
+
+/** The line of a journey with room for one: true of the way he goes, or else of where he is going. */
+export function shortLine(mode: string, to: string): string {
+  if (mode === 'taxi') return JOURNEY_SHORT_LINES.taxi;
+  if (mode === 'longwalk') return JOURNEY_SHORT_LINES.longwalk;
+  if (sceneOf(to) === 'flat') return JOURNEY_SHORT_LINES.home;
+  if (to === SEED_DISTRICT) return JOURNEY_SHORT_LINES.street;
+  if (to === SQUARE_PLACE) return JOURNEY_SHORT_LINES.square;
+  return sceneOf(to) === 'venue' ? JOURNEY_SHORT_LINES.venue : JOURNEY_SHORT_LINES.there;
 }

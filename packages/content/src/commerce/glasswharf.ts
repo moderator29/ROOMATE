@@ -297,6 +297,20 @@ const TAGGED: readonly InteriorObjectDef[] = FITTINGS.map((object) =>
     : object,
 );
 
+/** The low glass gates in the kerb's opening, as one sees them coming in. */
+const GATES: InteriorObjectDef = {
+  id: 'gw-gates',
+  kind: 'sliding-door',
+  room: ROOM,
+  x: 24,
+  z: DEPTH,
+  width: 6,
+  depth: 0.2,
+  height: 0.95,
+  rotation: 0,
+  solid: false,
+};
+
 export const GLASSWHARF_PLAZA: InteriorDef = {
   id: 'glasswharf-plaza',
   name: 'Glasswharf Plaza',
@@ -312,7 +326,7 @@ export const GLASSWHARF_PLAZA: InteriorDef = {
   cellSize: 0.25,
   rooms: [{ id: ROOM, name: 'Glasswharf Plaza', x: [0, WIDTH], z: [0, DEPTH], floor: 'stone' }],
   walls: WALLS,
-  objects: cutToSize(TAGGED),
+  objects: cutToSize([...TAGGED, GATES]),
   /* Off the crossing, looking up at the fronts. */
   spawnPoints: [{ x: 24, z: DEPTH - 1.6 }],
 };

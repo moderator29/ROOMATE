@@ -158,6 +158,19 @@ function fittings(prefix: string, room: string, look: ShowroomLook): InteriorObj
     }),
     /* The paperwork desk, where the keys are handed over. */
     piece(room, `${prefix}-paperwork`, 'reception-desk', 16.4, 3.0, [3.2, 0.9, 1.05]),
+    /* The way in and out, in the front wall. */
+    piece(
+      room,
+      `${prefix}-street-door`,
+      'sliding-door',
+      DOOR_AT,
+      DEPTH - 0.18,
+      [2.6, 0.2, 2.1],
+      0,
+      {
+        solid: false,
+      },
+    ),
     /* The service counter by the roller door, and the door itself. */
     piece(room, `${prefix}-service`, 'counter', 22.0, 1.2, [3.0, 0.8, 1.0]),
     piece(room, `${prefix}-roller`, 'sliding-door', 24.8, 4.6, [3.6, 0.3, 3.2], 90),

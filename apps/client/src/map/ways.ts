@@ -19,7 +19,6 @@
  */
 
 import {
-  CLOCK,
   HAIL_FARE,
   HOME_UNIT,
   WAY_CHOICE,
@@ -35,6 +34,7 @@ import {
   tailwayPoseAlong,
   tailwayTrack,
   quoteFlag,
+  waitMinutes,
   type CityPoint,
   type DestinationRecord,
   type DistanceBasis,
@@ -71,9 +71,6 @@ export interface Way {
   /** The way as a line in city metres, for the map to draw and follow. */
   readonly route: readonly CityPoint[];
 }
-
-/** Real seconds per sim minute, from the one clock. */
-const REAL_SECONDS_PER_SIM_MINUTE = CLOCK.secondsPerSimHour / 60;
 
 /** Said with the hour the fare table itself starts the first car. */
 const NO_TAXIS = t('nav.taxi.hours', { time: clockLabel(HAIL_FARE.servesFromMinute) });
@@ -254,7 +251,7 @@ export function waysTo(
     const drawn = roadLine(from, record.door ?? record.point);
     const quoted = quoteFlag(record.id, walk.metres, minuteOfDay);
     if (quoted.ok) {
-      const wait = quoted.quote.waitSeconds / REAL_SECONDS_PER_SIM_MINUTE;
+      const wait = waitMinutes(quoted.quote);
       ways.push({
         id: 'taxi',
         kind: 'taxi',

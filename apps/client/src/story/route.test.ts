@@ -7,8 +7,14 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { HOME_UNIT, JOURNEY_ROUTES, SEED_DISTRICT, SQUARE_PLACE } from '@roomate/content';
-import { legsFor, routeFor, trimToEnds } from './route.ts';
+import {
+  HOME_UNIT,
+  JOURNEY_ROUTES,
+  JOURNEY_SHORT_LINES,
+  SEED_DISTRICT,
+  SQUARE_PLACE,
+} from '@roomate/content';
+import { legsFor, routeFor, shortLine, trimToEnds } from './route.ts';
 import { sceneOf } from '../audio/ambientLife.ts';
 
 /** The player's own front door: the one address the audio layer calls `flat`. */
@@ -148,5 +154,15 @@ describe('trimToEnds', () => {
   it('would rather tell the whole route than tell no story', () => {
     const indoors = [{ id: 'a', share: 1, scene: 'flat' }] as const;
     expect(trimToEnds(indoors, false, false).map((leg) => leg.id)).toEqual(['a']);
+  });
+});
+
+describe('the one line of a short journey', () => {
+  it('says how he goes when that is the story, and otherwise where to', () => {
+    expect(shortLine('taxi', SQUARE_PLACE)).toBe(JOURNEY_SHORT_LINES.taxi);
+    expect(shortLine('longwalk', SEED_DISTRICT)).toBe(JOURNEY_SHORT_LINES.longwalk);
+    expect(shortLine('walk', SEED_DISTRICT)).toBe(JOURNEY_SHORT_LINES.street);
+    expect(shortLine('walk', HOME_UNIT)).toBe(JOURNEY_SHORT_LINES.home);
+    expect(shortLine('walk', SQUARE_PLACE)).toBe(JOURNEY_SHORT_LINES.square);
   });
 });

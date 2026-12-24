@@ -660,7 +660,8 @@
   },
   "fern-close-ground": {
     "door-glasshouse": "1c0175e4e8",
-    "door-number-4": "1c0175e4e8"
+    "door-number-4": "1c0175e4e8",
+    "door-number-9": "1c0175e4e8"
   },
   "keyhole-lettings": {
     "keyhole-laptop": "cde1d83ca9",
@@ -677,7 +678,7 @@
     "keyhole-counter": "8560c4513b",
     "keyhole-kettle": "bc12b6fe75",
     "keyhole-mug": "f549c93b9b",
-    "keyhole-door-street": "38f187ecde"
+    "keyhole-door-street": "f799f520de"
   },
   "landlord-home": {
     "landlord-sofa": "8b885045fc",
@@ -702,6 +703,6 @@
     "landlord-toilet": "1cab28e485",
     "landlord-basin": "2e68f08fba",
     "landlord-mirror": "1d4a091e04",
-    "landlord-home-door-street": "38f187ecde"
+    "landlord-home-door-street": "96f8975151"
   }
 }

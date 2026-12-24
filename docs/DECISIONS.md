@@ -4682,6 +4682,25 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
 - **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.
 
+## 23 December 2026: a front door with no street to it begins the long walk
+
+- **Decision:** a place reached by a journey has a front door that opens as he comes and is taken by walking through it. Outside it the same free walk home begins that Go offers from there, by the same minutes, as far as the cab stop on the Row. He reads it on his way up to the door ("The long walk home, 21 min, free"); until he is past the sill nothing has begun.
+- **Why:** the founder wants doors he can walk out of. A door that put him on the Row at once would be a free cab past the train and the taxi, which cost coins.
+- **How it stays honest:** `streetDoors.test.ts` holds each door to Go's own long walk, to the minute and free, and holds every place he can be inside to a way out on foot.
+
+## 24 December 2026: a journey costs the minutes it promises, and is watched for two seconds at the most
+
+- **Decision:** while a journey plays, and until the door at the far end opens, the clock of the room stands still; when it lands, the promised minutes are lived at once, his needs, the house and the hour, by the rules every minute has (`map/onTheWay.ts`, `passMinutes` in `game/localGame.ts`). A walk or a taxi begun by Go, on the map or by walking out of a door plays between 1.2 and 2 real seconds (`TRAVEL_PLAYBACK`), with one line of text and the skip. From Go and from a door the place is changed when he sets off, behind its own way in, so it is got ready during the journey and not after it. The train ride and the flight keep their length and their skip.
+- **Why the clock:** the playback was counted twice. The room's clock ran on while the journey played and the promised minutes came on top: a promised 21 was 30 on a fast phone and 45 on a slow machine, while his needs did not move by any of the promised ones. Within one place the promised minutes were lost altogether.
+- **Why the length:** the founder: "users don't have the Patience, should be less than 2 seconds".
+- **What went with it:** the music cue and the changing background of a told journey are for rides long enough to hear them; a walk keeps its opening mark and its arrival. One rule for every way there is but the train and the flight: the wait for a car booked in the Kerb app and the ride in it play by the same numbers, where they took 12 to 40 seconds and 5.5.
+
+## 24 December 2026: a way in is never a bare screen
+
+- **Decision:** every way in has a copy of itself 96 by 58 points large in the game's own code (`entrances/copies.ts`, some 420 bytes each). It stands there from the first frame, and the picture fades in over it when it has come; if it never comes, the copy stays. `crop.py` writes the copies with the pictures, and `copies.test.ts` fails when a picture was drawn again and its copy was not.
+- **Why:** the founder's complaint is what he looks at while he waits. On a slow line the first visit to a place showed one flat colour until its picture had come, for one to two seconds and longer.
+- **Cost:** 18 KB more in the first load. And a place picked on the big map now starts to come when it is picked, picture first, as one picked in Go already did.
+
 ## 23 December 2026: he drives from the driver's seat
 
 - **Decision:** a drive opens at the driver's own eyes (`DRIVER_EYE`, `scene/camera/driveLens.ts`): windscreen, pillar, bonnet, dash, a sewn wheel that turns with the steering, his own paws on it, live needles and the speed in figures. The eye key, in its own place, goes behind the car and back, and the choice is kept with his settings (`driveView`).

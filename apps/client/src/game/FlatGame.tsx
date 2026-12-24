@@ -838,22 +838,25 @@ export function FlatGame({
           </Suspense>
         ) : outside ? (
           <Suspense key={tries} fallback={null}>
-            <StreetScene
-              characterId={characterId}
-              start={start}
-              arrivals={arrivals}
-              input={driver}
-              focusRef={focus}
-              motionRef={motion}
-            >
-              <WorldWarmUp key={place} place={place} />
-              <RestWhenCovered />
-              <PlayPresence motion={motion} projector />
-              <Suspense fallback={null}>
-                <GuideTrail />
-              </Suspense>
-              <StoryArc from={motion} />
-            </StreetScene>
+            {/* A player is arriving; a film's street has everybody from its first frame. */}
+            <DressLate.Provider value={filmShot === null}>
+              <StreetScene
+                characterId={characterId}
+                start={start}
+                arrivals={arrivals}
+                input={driver}
+                focusRef={focus}
+                motionRef={motion}
+              >
+                <WorldWarmUp key={place} place={place} />
+                <RestWhenCovered />
+                <PlayPresence motion={motion} projector />
+                <Suspense fallback={null}>
+                  <GuideTrail />
+                </Suspense>
+                <StoryArc from={motion} />
+              </StreetScene>
+            </DressLate.Provider>
           </Suspense>
         ) : (
           /* The game holds the home's dressing back until the player is in. */

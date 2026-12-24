@@ -3,9 +3,9 @@
  *
  * Poly Haven `clean_asphalt` and `concrete_pavement_02` (CC0, approved by the
  * main coordinator, logged in `ASSETS.csv`), compressed to KTX2 and served
- * from `/assets/road/`. They are not part of the first load: the road draws at
- * once on its generated maps, and this swaps the real ones in through
- * `setRoadMaterialSet` when they arrive. If anything fails, the generated maps
+ * from `/assets/road/`. The road opens on their small copies, and the whole
+ * ones take their place through `setRoadMaterialSet` once he is in the street
+ * (`render/openingPicture.ts`). If anything fails, the generated maps
  * simply stay, which is the fallback the hook exists for.
  *
  * The granite tile and the grate from the same approval are not used: the
@@ -21,8 +21,10 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { ktx2LoaderFor } from '../../perf/gltfLoaders.ts';
-import { ROAD_ASSETS } from '@roomate/content';
+import { ROAD_ASSETS, SEED_DISTRICT, firstSetOf } from '@roomate/content';
+import { openingPacked } from '../../render/openingPicture.ts';
 import { setRoadMaterialSet } from './roadMaterials.ts';
+import type { SurfaceMaps } from './roadTextures.ts';
 
 let started: Promise<void> | null = null;
 
@@ -36,33 +38,38 @@ function prepared(texture: Texture, colour: boolean, metres: number): Texture {
   return texture;
 }
 
+type RoadSet = keyof typeof ROAD_ASSETS.sets;
+
+async function lay(id: RoadSet, load: (url: string) => Promise<Texture>): Promise<void> {
+  const files = ROAD_ASSETS.sets[id];
+  let maps: SurfaceMaps | null = null;
+  const map = (file: string, name: keyof SurfaceMaps): Promise<Texture> =>
+    openingPacked(
+      `${ROAD_ASSETS.path}${file}`,
+      firstSetOf(SEED_DISTRICT),
+      load,
+      (texture) => prepared(texture, name === 'map', files.metres),
+      (whole) => {
+        if (maps === null) return;
+        maps = { ...maps, [name]: whole };
+        setRoadMaterialSet({ [id]: maps });
+      },
+    );
+  const [colour, roughnessMap, normalMap] = await Promise.all([
+    map(files.color, 'map'),
+    map(files.rough, 'roughnessMap'),
+    map(files.normal, 'normalMap'),
+  ]);
+  maps = { map: colour, roughnessMap, normalMap };
+  setRoadMaterialSet({ [id]: maps });
+}
+
 /** Start streaming the real road textures, once per page. */
 export function streamRoadAssets(renderer: WebGLRenderer): Promise<void> {
-  if (started) return started;
-  const loader = ktx2LoaderFor(renderer);
-  const load = (file: string): Promise<Texture> => loader.loadAsync(`${ROAD_ASSETS.path}${file}`);
-  started = (async () => {
-    for (const [id, set] of Object.entries(ROAD_ASSETS.sets) as [
-      keyof typeof ROAD_ASSETS.sets,
-      (typeof ROAD_ASSETS.sets)[keyof typeof ROAD_ASSETS.sets],
-    ][]) {
-      try {
-        const [map, roughnessMap, normalMap] = await Promise.all([
-          load(set.color),
-          load(set.rough),
-          load(set.normal),
-        ]);
-        setRoadMaterialSet({
-          [id]: {
-            map: prepared(map, true, set.metres),
-            roughnessMap: prepared(roughnessMap, false, set.metres),
-            normalMap: prepared(normalMap, false, set.metres),
-          },
-        });
-      } catch {
-        /* The generated maps stay: the street is already drawn on them. */
-      }
-    }
-  })();
+  const load = (url: string): Promise<Texture> => ktx2LoaderFor(renderer).loadAsync(url);
+  started ??= Promise.allSettled(
+    /* The generated maps stay where one fails: the street is already drawn on them. */
+    (Object.keys(ROAD_ASSETS.sets) as RoadSet[]).map((id) => lay(id, load)),
+  ).then(() => undefined);
   return started;
 }

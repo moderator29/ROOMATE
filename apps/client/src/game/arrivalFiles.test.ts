@@ -15,8 +15,8 @@ it.each(PLACES_MEASURED)('%s is a place, and every file fetched ahead for it exi
   expect(new Set(files).size).toBe(files.length);
 });
 
-/* At 1.6 Mbit this much is a quarter of a second. */
-const FIRST_SET_MOST = 50_000;
+/* At 1.6 Mbit this much is six tenths of a second, most of it the light a street stands in. */
+const FIRST_SET_MOST = 120_000;
 
 it.each(PLACES_MEASURED)(
   '%s opens on little, and every small picture has its whole one',

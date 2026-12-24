@@ -27,7 +27,14 @@ import {
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { DISTRICT_SURFACES, type DistrictSurfaceId } from '@roomate/content';
+import {
+  DISTRICT_SURFACES,
+  SEED_DISTRICT,
+  firstCopyOf,
+  firstSetOf,
+  type DistrictSurfaceId,
+} from '@roomate/content';
+import { openedPicture } from '../../render/openingPicture.ts';
 
 /** Where `tools/textures/bake-districts.ts` writes the sets. */
 export const DISTRICT_TEXTURE_BASE = '/assets/districts/textures';
@@ -40,6 +47,7 @@ interface SurfaceMaps {
 
 const cache = new Map<DistrictSurfaceId, Promise<SurfaceMaps>>();
 const loader = new TextureLoader();
+const ROW_FIRST = firstSetOf(SEED_DISTRICT);
 
 function prepare(texture: Texture, colour: boolean): Texture {
   texture.wrapS = RepeatWrapping;
@@ -53,16 +61,20 @@ function prepare(texture: Texture, colour: boolean): Texture {
 export function loadSurface(id: DistrictSurfaceId): Promise<SurfaceMaps> {
   const held = cache.get(id);
   if (held !== undefined) return held;
-  const base = `${DISTRICT_TEXTURE_BASE}/${id}`;
-  const made = Promise.all([
-    loader.loadAsync(`${base}/color.webp`),
-    loader.loadAsync(`${base}/normal.webp`),
-    loader.loadAsync(`${base}/orm.webp`),
-  ]).then(([color, normal, orm]) => ({
-    color: prepare(color, true),
-    normal: prepare(normal, false),
-    orm: prepare(orm, false),
-  }));
+  const map = (name: string): Promise<Texture> => {
+    const url = `${DISTRICT_TEXTURE_BASE}/${id}/${name}.webp`;
+    /* The Row opens on small copies of the two it wears; any other set comes whole. */
+    return ROW_FIRST.includes(firstCopyOf(url))
+      ? openedPicture(url, ROW_FIRST)
+      : loader.loadAsync(url);
+  };
+  const made = Promise.all([map('color'), map('normal'), map('orm')]).then(
+    ([color, normal, orm]) => ({
+      color: prepare(color, true),
+      normal: prepare(normal, false),
+      orm: prepare(orm, false),
+    }),
+  );
   cache.set(id, made);
   return made;
 }

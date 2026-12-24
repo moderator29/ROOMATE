@@ -160,12 +160,15 @@ export function isRiverPicture(object: Pick<InteriorObjectDef, 'kind' | 'kit' | 
 }
 
 /**
- * The rebuilt home's own picks from the gallery: pieces no kit id names,
+ * A home's own picks from the gallery: pieces no kit id names,
  * because the prop kit's list is generated.
  */
-const LOFT_MODELS: Readonly<Record<string, FurnitureModel>> = {
+export const OWN_PICKS: Readonly<Record<string, FurnitureModel>> = {
   'loft/lounge-chair': model('ph-mid-century-lounge-chair'),
   'loft/ukulele': model('ph-ukulele-01', 'height'),
+  /* The buffet less the vases and the dish made with it: 3B stands its own things on it. */
+  'living/console-bare': model('kit-luxe-buffet-bare'),
+  'living/vase': model('ph-ceramic-vase-01', 'height'),
 };
 
 /** Kit seats fitted in two parts, as the dining chair is (`seatLine`). */
@@ -182,7 +185,7 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
   /* A framed picture is a built frame with a photograph of the game in it (`scene/WallArt.tsx`). */
   if (isPhotoFrame(object)) return undefined;
   if (object.kit !== undefined) {
-    const picked = LOFT_MODELS[object.kit];
+    const picked = OWN_PICKS[object.kit];
     if (picked !== undefined) return picked;
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
     if (piece !== undefined) {

@@ -45,8 +45,8 @@ const MOUNT = {
   /** Worktop surface: the counter is 0.92 with a 0.04 top. */
   worktop: 0.94,
   table: 0.75,
-  /** The dark top on the console behind the sofa. */
-  console: 0.617,
+  /** The dark top on the console behind the sofa, a finger above the back of a sofa cut for a raccoon. */
+  console: 0.454,
   coffeeTable: 0.4,
   bedside: 0.5,
 } as const;
@@ -662,19 +662,19 @@ export const FLAT_3B: ApartmentDef = {
       /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Tuesday
        * lies on it, looking over the sofa. */
       id: 'console-sofa',
-      kit: 'kit/luxe/buffet-sideboard',
+      kit: 'living/console-bare',
       kind: 'bookcase',
       room: 'living',
       x: 4.2,
       z: 4.64,
       width: 2.14,
       depth: 0.54,
-      height: 0.8,
+      height: 0.42,
       rotation: 0,
       solid: true,
     },
     {
-      /* The console's own top is as white as its body: a dark one makes it a piece of furniture. */
+      /* Stone, thick enough to stand well clear of the white piece in it: at a finger's height its bevels shone through as dots. */
       id: 'top-console',
       kind: 'wall-shelf',
       look: 'laid',
@@ -683,8 +683,8 @@ export const FLAT_3B: ApartmentDef = {
       z: 4.64,
       width: 2.16,
       depth: 0.55,
-      height: 0.014,
-      elevation: 0.603,
+      height: 0.034,
+      elevation: 0.42,
       rotation: 0,
       solid: false,
     },
@@ -715,6 +715,20 @@ export const FLAT_3B: ApartmentDef = {
       height: 0.28,
       elevation: MOUNT.console,
       rotation: 30,
+      solid: false,
+    },
+    {
+      id: 'vase-console',
+      kit: 'living/vase',
+      kind: 'bowl',
+      room: 'living',
+      x: 4.74,
+      z: 4.72,
+      width: 0.15,
+      depth: 0.15,
+      height: 0.27,
+      elevation: MOUNT.console,
+      rotation: 40,
       solid: false,
     },
     {

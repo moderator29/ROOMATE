@@ -61,7 +61,7 @@ export const CAT_LOOK = {
    * each to the furniture as it is drawn.
    */
   perch: {
-    'sofa-back': { on: 'top', at: [-0.25, 0], up: -0.183, turn: 180 },
+    'sofa-back': { on: 'top', at: [-0.25, 0], up: 0.034, turn: 180 },
     windowsill: { on: 'floor', at: [0, 0.28], up: 0 },
     rug: { on: 'top', at: [0, 0], up: 0 },
     'wardrobe-top': { on: 'top', at: [0.2, -0.1], up: 0 },

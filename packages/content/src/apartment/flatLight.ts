@@ -153,7 +153,7 @@ export const FLAT_LIGHT: HomeLight = {
     fill: 0.36,
     fillTint: { colour: '#fff0dc', share: 0.6 },
     reflection: 0.2,
-    onThings: 0.16,
+    onThings: 0.36,
     onBodies: 0.3,
     key: { ...HOME_LIGHT.day.key, intensity: 5.2 },
   },

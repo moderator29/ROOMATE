@@ -37,6 +37,8 @@ import {
   DEEP_END_PLACE,
   LARKHILL_CLOSE,
   AIRPORT_CROWD,
+  CROWD_LOD_BANDS,
+  GATE_TIER,
   AT_WORK,
   MEND_ROUNDS,
   MEND_WORKPLACE_ID,
@@ -984,7 +986,7 @@ export function FlatGame({
                   ) : null}
                   {inAirport ? (
                     <Suspense fallback={<PlaceComing />}>
-                      <PlacePeople crowd={AIRPORT_CROWD} />
+                      <PlacePeople crowd={AIRPORT_CROWD} bands={CROWD_LOD_BANDS[GATE_TIER]} />
                       <KerbTravellers />
                       <FlightBoards minute={airportMinute} />
                       <AirportWorld minute={airportMinute} hour={sceneHour} />

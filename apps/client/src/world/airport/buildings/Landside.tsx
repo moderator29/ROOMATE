@@ -409,8 +409,8 @@ function buildBeyond(): Structure {
   return s;
 }
 
-/** Before the hall, and either side of it: from inside he looks along one or two of these. */
-const FRONT_CUTS = [-60, 110] as const;
+/** From inside he looks along a few of these at a time, metres along the road. */
+const FRONT_CUTS = [-300, -200, -120, -70, -35, 0, 25, 50, 75, 110, 160, 250, 380] as const;
 
 export function Landside(): React.JSX.Element {
   const front = useMemo(() => buildFront().build(), []);

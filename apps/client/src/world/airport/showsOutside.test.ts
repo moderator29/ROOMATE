@@ -15,7 +15,7 @@ function from(x: number, z: number, way: number, aspect = 390 / 844, down = 12):
   return camera;
 }
 
-/** Points all over the panes of each side: what of them is in the picture, he sees through. */
+/** Points all over the panes of each side: he sees through what of them is in the picture, to where that line of sight leads. */
 const ALONG = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const at = (from: number, to: number, share: number): number => from + (to - from) * share;
 const GLASS: Readonly<Record<OutsideOf, readonly Vector3[]>> = (() => {
@@ -31,6 +31,8 @@ const GLASS: Readonly<Record<OutsideOf, readonly Vector3[]>> = (() => {
 })();
 const inPicture = (camera: PerspectiveCamera, side: OutsideOf): boolean =>
   GLASS[side].some((point) => {
+    if (side === 'field' ? point.z >= camera.position.z : point.z <= camera.position.z)
+      return false;
     const { x, y, z } = point.clone().project(camera);
     return Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(z) < 1;
   });
@@ -47,7 +49,12 @@ describe('what shows through the glass', () => {
     expect(shown(from(22, 24, 180))).toEqual({ field: false, front: true });
   });
 
-  it('is both through the ends of the hall, and from right at the glass or out of doors', () => {
+  it('is what he looks towards through an end of the hall', () => {
+    expect(shown(from(30, 20, 125))).toEqual({ field: false, front: true });
+    expect(shown(from(30, 24, 55))).toEqual({ field: true, front: false });
+  });
+
+  it('is both looking straight out of an end of the hall, and from right at the glass or out of doors', () => {
     expect(shown(from(40, 24, 90))).toEqual({ field: true, front: true });
     for (const [x, z] of [
       [7, 33.6],

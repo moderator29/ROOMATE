@@ -29,7 +29,10 @@ export function StructureMeshes({
    * and what is far off or lit from above has nothing to do with any.
    */
   readonly shadows?: 'throws' | 'takes' | 'none';
-  /** Where along x it is cut, for one so long that he never sees all of it. */
+  /**
+   * Where along x it is cut, for one so long that he never sees all of it.
+   * What is laid with a surface is broad and light, and stays whole.
+   */
   readonly cuts?: readonly number[];
 }): React.JSX.Element {
   const pieces = useMemo(() => {
@@ -52,11 +55,11 @@ export function StructureMeshes({
       const geometry = inOneFinish(list);
       if (geometry !== null) whole.push({ geometry, material: plainMaterial(), throws });
     }
-    return cuts.length === 0
-      ? whole
-      : whole.flatMap((one) =>
-          inStretches(one.geometry, cuts).map((geometry) => ({ ...one, geometry })),
-        );
+    return whole.flatMap((one) =>
+      cuts.length === 0 || one.material !== plainMaterial()
+        ? [one]
+        : inStretches(one.geometry, cuts).map((geometry) => ({ ...one, geometry })),
+    );
   }, [parts, cuts, shadows]);
   useEffect(
     () => () => {

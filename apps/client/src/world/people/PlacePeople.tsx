@@ -11,12 +11,13 @@
  * passing crowd (`PlaceBustle.tsx`), drawn instanced round all of these.
  */
 
-import { useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils } from 'three';
 import {
   strangerFor,
   type InteriorObjectDef,
+  type LodBands,
   type PlaceCrowdDef,
   type QueueDef,
   type RoundsDef,
@@ -40,6 +41,9 @@ const DEG = Math.PI / 180;
 /** Seconds between two walkers' places in their rounds. */
 const WALKER_APART_S = 9;
 
+/** From how far off everybody here is drawn lighter; undefined is a room's own distances. */
+const Bands = createContext<LodBands | undefined>(undefined);
+
 /**
  * His raccoon. Who was there when the door opened belongs to the place, and if
  * his model is slow he waits until nobody looks; who comes after it fades in.
@@ -51,7 +55,14 @@ function Raccoon(
   >,
 ): React.JSX.Element {
   const late = useContext(CameLate);
-  return <CharacterRig {...(late ? { late } : { unseen: true })} {...person} />;
+  const bands = useContext(Bands);
+  return (
+    <CharacterRig
+      {...(late ? { late } : { unseen: true })}
+      {...(bands === undefined ? {} : { bands })}
+      {...person}
+    />
+  );
 }
 
 /** Somebody standing at their post, or in their place in a queue. */
@@ -250,9 +261,12 @@ interface Someone {
 export function PlacePeople({
   crowd,
   lead = null,
+  bands,
 }: {
   readonly crowd: PlaceCrowdDef;
   readonly lead?: LeadRequest | null;
+  /** From how far off they are drawn lighter: a street's own distances, for a place as full as one. */
+  readonly bands?: LodBands | undefined;
 }): React.JSX.Element {
   /* Drawn with the passing crowd, all of them, where the place asks for it. */
   const apart = crowd.together !== true;
@@ -290,7 +304,7 @@ export function PlacePeople({
     [crowd, placed, landing],
   );
   return (
-    <>
+    <Bands value={bands}>
       {everyone.map(({ id, drawn }) => (
         <AfterDoor key={id} turn={turns.get(id) ?? null}>
           {drawn}
@@ -301,6 +315,6 @@ export function PlacePeople({
           <PlaceBustle crowd={crowd} />
         </AfterDoor>
       )}
-    </>
+    </Bands>
   );
 }

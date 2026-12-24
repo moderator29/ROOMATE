@@ -78,6 +78,6 @@ export function sofaCorner({ width, depth, height }: InteriorObjectDef): Part[] 
       [0.34, 0.34, 0.13],
       [-0.42, 0.8, 0.1],
     ),
-    pillow(PROPS.bookB, [inside - 0.14, seat + 0.08, 0.04], [0.46, 0.32, 0.16], [-1.45, 0, 1.45]),
+    pillow(PROPS.bookB, [inside - 0.14, seat + 0.045, 0.04], [0.46, 0.32, 0.16], [-1.45, 0, 1.45]),
   ];
 }

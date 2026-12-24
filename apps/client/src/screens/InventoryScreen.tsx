@@ -221,7 +221,6 @@ export function InventoryScreen(): React.JSX.Element {
                         >
                           <span className={styles.art} aria-hidden="true">
                             <ItemThumb
-                              kind="prop"
                               id={line.itemId}
                               fallback={
                                 <ItemIcon
@@ -267,7 +266,6 @@ export function InventoryScreen(): React.JSX.Element {
             <div className={styles.sheetHead}>
               <span className={styles.art} aria-hidden="true">
                 <ItemThumb
-                  kind="prop"
                   id={open.itemId}
                   fallback={<ItemIcon icon={getShopItem(open.itemId)?.icon ?? 'key'} size={34} />}
                   large

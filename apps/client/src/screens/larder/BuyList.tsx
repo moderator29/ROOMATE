@@ -52,7 +52,7 @@ export function BuyList({ list, onBuy }: BuyListProps): React.JSX.Element {
             <ul className={styles.picks}>
               {entry.picks.map((itemId) => (
                 <li key={itemId} className={styles.pick}>
-                  <ItemThumb kind="prop" id={itemId} fallback={<ShoppingBasket size={18} />} />
+                  <ItemThumb id={itemId} fallback={<ShoppingBasket size={18} />} />
                   <span className={styles.pickName}>{kitchenName(itemId)}</span>
                   <CoinChip amountMinor={catalogueItem(itemId)?.price ?? 0} />
                   <Button

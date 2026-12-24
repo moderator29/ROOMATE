@@ -40,7 +40,7 @@ import {
   type CharacterId,
   type FaceRig,
 } from '@roomate/content';
-import { tuckedPositions } from '../furLife.ts';
+import { tuckedPositions, type SeatSide } from '../furLife.ts';
 
 /** `furLife.ts` writes its marks under this name. */
 const FUR_ATTRIBUTE = 'roomateFur';
@@ -177,12 +177,12 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
   /* Marks each body's tail before it is first read. */
   for (const mesh of meshes) tuckedPositions(mesh);
-  const readBody = (seated: boolean, lean = 0, hemmed = false): PosedBody => {
+  const readBody = (seated: boolean, lean = 0, beside: SeatSide = 'sat'): PosedBody => {
     /* The tail goes up his back while he sits, as the shader draws it. */
     meshes.forEach((mesh, i) => {
       const from = upright[i];
       if (from !== undefined) mesh.geometry.setAttribute('position', from);
-      const drawn = seated ? (tuckedPositions(mesh, lean, hemmed) ?? from) : from;
+      const drawn = seated ? (tuckedPositions(mesh, lean, beside) ?? from) : from;
       if (drawn !== undefined) mesh.geometry.setAttribute('position', drawn);
     });
     const points: Vector3[] = [];
@@ -248,7 +248,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     pose: (name, seconds = 0) =>
       posedIn(name, seconds, () => {
         const def = isAuthoredClip(name) ? AUTHORED_CLIP_DEFS[name] : null;
-        return readBody(def?.seat === true, 0, def?.car === true);
+        return readBody(def?.seat === true, 0, def?.car === true ? 'byDoor' : 'sat');
       }),
     sit: (frame, name = 'seated', seconds = 0) =>
       posedIn(name, seconds, () => {
@@ -289,7 +289,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         if (name === 'seated') {
           layPaws(arms, legs, hipBone, facing, paws, 1);
         }
-        const out = readBody(true, lean, frame.hemmed === true);
+        const out = readBody(true, lean, frame.hemmed === true ? 'byArms' : 'sat');
         root.position.set(0, 0, 0);
         root.rotation.y = 0;
         root.updateMatrixWorld(true);

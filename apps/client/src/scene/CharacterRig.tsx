@@ -133,7 +133,7 @@ import { playerHead } from './cameraView.ts';
 import { useClipActions } from './clipActions.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
-import { FurDriver, installFur, layTail, type FurUniforms } from './furLife.ts';
+import { FurDriver, installFur, layTail, type FurUniforms, type SeatSide } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { throwsShadow } from './sunBody.ts';
 import { StillComing } from './StillComing.tsx';
@@ -390,6 +390,7 @@ function GlbRig({
   const seatedBend = useRef(0);
   /** His hips, spine and neck, leant back on a backrest (`seatedSpine.ts`), and how far just now. */
   const trunk = useMemo(() => findTrunk((name) => findBone(scene, name)), [scene]);
+  const seatSide = useRef<SeatSide>('sat');
   const recline = useRef(0);
   /** His ankle over his sole, before the build scales him: read standing. */
   const ankleOver = useRef(0.1);
@@ -735,12 +736,15 @@ function GlbRig({
         clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
       );
       const uncovered = laid > 0 && lie?.current.covered !== true;
+      /* Kept while he gets up: his seat is let go of before he is off it. */
+      const { rest } = motion.current;
+      if (rest) seatSide.current = rest.hemmed === true ? 'byArms' : 'sat';
       layTail(
         fur.current,
         uncovered ? (lie?.current.tuck ?? 0) : fur.current.roomateFurTuck.value,
         uncovered ? laid : 0,
         recline.current,
-        inCar(current.current) || motion.current.rest?.hemmed === true,
+        inCar(current.current) ? 'byDoor' : seatSide.current,
       );
       /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(

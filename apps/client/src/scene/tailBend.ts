@@ -34,6 +34,8 @@ export interface TailBend {
   /** The furthest it stands out behind its root, and over it. */
   readonly press: number;
   readonly rise: number;
+  /** It climbs on to the seat between these shares of its length. */
+  readonly climbs: readonly [number, number];
 }
 
 /** No bend at all: a body with no tail. */
@@ -48,6 +50,7 @@ export const NO_BEND: TailBend = {
   reach: 1,
   press: 1,
   rise: 1,
+  climbs: [0, 1],
 };
 
 /** A vertex is all tail over this mark. */
@@ -66,6 +69,7 @@ export interface TailAim {
   readonly longest?: number;
   readonly longer?: number;
   readonly thick?: number;
+  readonly climb?: readonly [number, number];
 }
 
 /** Reads a model's tail. `held` is how much of each vertex is tail, `pivot` its root, `height` the whole of him. */
@@ -76,7 +80,7 @@ export function bendOf(
   height: number,
   way: TailAim = FUR_LIFE.sat,
 ): TailBend {
-  const { aim, press, turnOver, longest, longer, thick, rise, rootOut } = {
+  const { aim, press, turnOver, longest, longer, thick, rise, rootOut, climb } = {
     ...FUR_LIFE.sat,
     ...way,
   };
@@ -123,6 +127,7 @@ export function bendOf(
     reach: reach * long,
     press: press * height,
     rise: rise * height,
+    climbs: climb,
   };
 }
 
@@ -137,17 +142,20 @@ const line = new Vector3();
  * How far it climbs on its way round, in the mesh's own space, to lie on the
  * seat beside him: his root is under the top of the cushion, and leaning back
  * he tips it further in. `behind` is how far the hinge is behind his hip bone
- * and `lean` how far back he leans, radians.
+ * and `lean` how far back he leans, radians. With an armrest beside him (`straight`)
+ * it goes straight up.
  */
 export function climbOf(
   { root, turn, angle }: TailBend,
   behind: number,
   height: number,
   lean: number,
+  straight = false,
   into = new Vector3(),
 ): Vector3 {
   if (angle === 0) return into.set(0, 0, 0);
-  const { seatUnder, liesOver, wider, further } = FUR_LIFE.sat;
+  const { seatUnder, liesOver } = FUR_LIFE.sat;
+  const { wider, further } = straight ? { wider: 0, further: 0 } : FUR_LIFE.sat;
   const [sin, cos] = [Math.sin(lean), Math.cos(lean)];
   const rootOver = root.y * cos + (root.z + behind) * sin;
   const need = Math.max(0, (liesOver - seatUnder) * height - rootOver);
@@ -158,7 +166,7 @@ export function climbOf(
 
 /** Takes `at`, off the tail's hinge, round the corner, and up by `climb`. */
 export function bendPoint(at: Vector3, how: TailBend, climb?: Vector3): Vector3 {
-  const { root, along, turn, angle, long, thin, radius, reach, press, rise } = how;
+  const { root, along, turn, angle, long, thin, radius, reach, press, rise, climbs } = how;
   const s = at.dot(along) - root.dot(along);
   if (s <= 0) return at;
   across.copy(at).sub(root).addScaledVector(along, -s);
@@ -177,7 +185,7 @@ export function bendPoint(at: Vector3, how: TailBend, climb?: Vector3): Vector3 
   at.y = pressed(at.y, rise);
   at.z = -pressed(-at.z, press);
   if (climb !== undefined) {
-    const [from, by] = FUR_LIFE.sat.climb;
+    const [from, by] = climbs;
     const up = Math.min(1, Math.max(0, (l / reach - from) / (by - from)));
     at.addScaledVector(climb, up * up * (3 - 2 * up));
   }
@@ -194,6 +202,8 @@ uniform vec4 roomateTailBend;
 uniform vec3 roomateTailPress;
 /* Up on to the seat beside him: \`climbOf\`. */
 uniform vec3 roomateTailClimb;
+/* Between these shares of its length. */
+uniform vec2 roomateTailClimbs;
 
 float pressedTail(float at, float most, float by) {
   return at > 0.0 ? mix(at, most * (1.0 - exp(-at / most)), by) : at;
@@ -216,7 +226,7 @@ vec3 bentTail(vec3 at, float by) {
     + roomateTailTurn * (radius * (1.0 - cos(a)) + sin(a) * on + n * (cos(a) - 1.0));
   to.y = pressedTail(to.y, roomateTailPress.y, by);
   to.z = -pressedTail(-to.z, roomateTailPress.x, by);
-  to += roomateTailClimb * by * smoothstep(${FUR_LIFE.sat.climb[0].toFixed(2)}, ${FUR_LIFE.sat.climb[1].toFixed(2)}, l / roomateTailPress.z);
+  to += roomateTailClimb * by * smoothstep(roomateTailClimbs.x, roomateTailClimbs.y, l / roomateTailPress.z);
   return roomateTailRoot + to;
 }
 `;

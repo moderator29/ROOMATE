@@ -162,11 +162,20 @@ export const FUR_LIFE = {
     further: 0.3,
   },
   /**
-   * In a car the door is where the tail would lie, and on a plane the armrest:
-   * there it goes further back and up behind his hip, slimmer, and does not
-   * reach out.
+   * Between two armrests there is only the cushion behind him: a shorter tail,
+   * lying back over it.
    */
-  hemmed: {
+  byArms: {
+    aim: [0.7, 0.8, -0.9] as readonly [number, number, number],
+    press: 0.16,
+    longest: 0.26,
+    climb: [0, 0.35] as readonly [number, number],
+  },
+  /**
+   * In a car the door is where the tail would lie: there it goes further back
+   * and up behind his hip, slimmer, and does not reach out.
+   */
+  byDoor: {
     aim: [1, 0.7, -0.9] as readonly [number, number, number],
     press: 0.08,
     turnOver: 0.15,

@@ -162,6 +162,26 @@ describe.each(CAST)('$id in a plane seat', ({ id }) => {
     }
   });
 
+  it('has his tail on the cushion in one piece, not in and out of it', () => {
+    /* The top of it, at each step along it from his hip, as it hangs behind him on his feet. */
+    const stood = bodies.get(id)?.pose('idle', 0);
+    const tops = new Map<number, number>();
+    const clear = new Set<number>();
+    posed.points.forEach((point, i) => {
+      const hung = stood?.points[i];
+      if (stood === undefined || hung === undefined) return;
+      if ((bodies.get(id)?.tail[i] ?? 0) < 0.9) return;
+      const step = Math.floor(hung.distanceTo(stood.hip) / 0.04);
+      /* Nearer than this it is still under him. */
+      if (Math.hypot(point.x - posed.hip.x, point.z - posed.hip.z) > 0.16) clear.add(step);
+      tops.set(step, Math.max(tops.get(step) ?? -1, inSeat(point).y - C.cushionY));
+    });
+    for (const [step, top] of tops) {
+      if (!clear.has(step)) continue;
+      expect(top, `its top, ${(step * 0.04).toFixed(2)} m along it`).toBeGreaterThan(0.01);
+    }
+  });
+
   it('has his back on the backrest, not through it', () => {
     const face = (y: number): number => C.backFaceAhead - (y - SEAT_HIP_M) * SEAT_BACK_LEAN;
     let through = -Infinity;

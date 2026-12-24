@@ -31,7 +31,7 @@ import { beatsToPlay, planStory, storyAt, type StoryBeat, type StoryMark } from 
 import { playSound } from '../audio/bus.ts';
 import { setStoryScene } from '../audio/storyScene.ts';
 import { journeyView, useTravel } from '../map/travelStore.ts';
-import { legsFor } from './route.ts';
+import { legsFor, shortLine } from './route.ts';
 import { useStorySeen } from './storyStore.ts';
 
 /**
@@ -127,7 +127,8 @@ export function useStoryRun(): StoryRun | null {
   if (!travelling || story === null || mark === null) return null;
   return {
     mark,
-    line: legLine(mark.beatId) ?? null,
+    line:
+      total > 1 ? (legLine(mark.beatId) ?? null) : shortLine(journey.plan.modeId, journey.plan.to),
     total,
     skip: () => {
       useTravel.getState().settle();

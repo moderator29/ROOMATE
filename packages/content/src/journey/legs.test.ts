@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { JOURNEY_LEG_COPY, JOURNEY_ROUTES, type JourneyLegDef } from './legs.js';
+import {
+  JOURNEY_LEG_COPY,
+  JOURNEY_ROUTES,
+  JOURNEY_SHORT_LINES,
+  type JourneyLegDef,
+} from './legs.js';
 
 const ROUTES = Object.entries(JOURNEY_ROUTES);
 const ALL: readonly JourneyLegDef[] = ROUTES.flatMap(([, legs]) => legs);
@@ -70,5 +75,12 @@ describe('the stretches a journey is told in', () => {
     for (const [id, legs] of ROUTES) {
       expect(legs.length, `route ${id}`).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe('the one line of a short journey', () => {
+  it('fits beside the way in on the narrowest phone, uncut', () => {
+    for (const [id, line] of Object.entries(JOURNEY_SHORT_LINES))
+      expect(line.length, id).toBeLessThanOrEqual(20);
   });
 });

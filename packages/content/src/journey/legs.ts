@@ -155,3 +155,18 @@ export const STORY_BEAT = {
   shortestSeconds: 1.4,
   fewest: 1,
 } as const;
+
+/**
+ * The one line of a journey too short for stretches, by how he goes and then
+ * by where to. It is read in a second or so beside the place's name, so it is
+ * twenty letters at the most and never cut.
+ */
+export const JOURNEY_SHORT_LINES = {
+  taxi: 'Door to door. Fancy.',
+  longwalk: 'Your feet remember.',
+  home: 'Home. Shoes off.',
+  street: 'Back on the Row.',
+  square: 'Into the square.',
+  venue: 'You can hear it.',
+  there: 'Nearly there.',
+} as const;

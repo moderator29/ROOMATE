@@ -3,8 +3,8 @@
  * waiting at the feet of the gate seats, and the warm glow the ceiling's
  * pools leave on the polished floor (`AIRPORT_HALL_LOOK`, `AIRPORT_LUGGAGE`).
  *
- * One instanced mesh per part (bodies, handles, wheels), so the whole hall's
- * luggage is three draw calls, and one more for the floor's glow. Nothing
+ * One instanced mesh per part (bodies, handles, wheels) of every heap that is
+ * seen together, and one more for the floor's glow. Nothing
  * here collides or casts a shadow the plan does not already cast.
  */
 
@@ -62,12 +62,16 @@ interface Placed {
   readonly colour: string;
 }
 
-/** Every body, handle and wheel in the hall, in world space. */
-function luggageParts(): { bodies: Placed[]; handles: Placed[]; wheels: Placed[] } {
+/** Every body, handle and wheel of these bags, in world space. */
+function luggageParts(bags: readonly LuggagePiece[]): {
+  bodies: Placed[];
+  handles: Placed[];
+  wheels: Placed[];
+} {
   const bodies: Placed[] = [];
   const handles: Placed[] = [];
   const wheels: Placed[] = [];
-  for (const bag of [...AIRPORT_LUGGAGE, ...AIRPORT_KERB_LUGGAGE]) {
+  for (const bag of bags) {
     const [w, h, d] = LUGGAGE_SIZE[bag.kind];
     const lift = bag.kind === 'check' || bag.kind === 'cabin' ? 0.05 : 0;
     bodies.push({ matrix: partMatrix(bag, [0, lift + h / 2, 0], [w, h, d]), colour: bag.colour });
@@ -227,8 +231,16 @@ function FloorGlow(): React.JSX.Element | null {
   );
 }
 
+/** The bags where he sees them together: check-in, the shops and the first gate, the second gate, and at the kerb. */
+const HEAPS: readonly (readonly LuggagePiece[])[] = [
+  AIRPORT_LUGGAGE.filter(({ x }) => x < 17),
+  AIRPORT_LUGGAGE.filter(({ x }) => x >= 17 && x < 30),
+  AIRPORT_LUGGAGE.filter(({ x }) => x >= 30),
+  AIRPORT_KERB_LUGGAGE,
+].filter((heap) => heap.length > 0);
+
 export function HallDressing(): React.JSX.Element {
-  const parts = useMemo(luggageParts, []);
+  const heaps = useMemo(() => HEAPS.map(luggageParts), []);
   const kit = useMemo(
     () => ({
       body: new RoundedBoxGeometry(1, 1, 1, 3, 0.08),
@@ -251,24 +263,32 @@ export function HallDressing(): React.JSX.Element {
   );
   return (
     <group name="airport-hall-dressing">
-      <Instanced
-        parts={parts.bodies}
-        geometry={kit.body}
-        material={kit.shell}
-        name="airport-luggage"
-      />
-      <Instanced
-        parts={parts.handles}
-        geometry={kit.part}
-        material={kit.rubber}
-        name="airport-luggage-handles"
-      />
-      <Instanced
-        parts={parts.wheels}
-        geometry={kit.wheel}
-        material={kit.rubber}
-        name="airport-luggage-wheels"
-      />
+      {heaps.map((parts, at) => (
+        <group key={at}>
+          <Instanced
+            parts={parts.bodies}
+            geometry={kit.body}
+            material={kit.shell}
+            name="airport-luggage"
+          />
+          {parts.handles.length === 0 ? null : (
+            <Instanced
+              parts={parts.handles}
+              geometry={kit.part}
+              material={kit.rubber}
+              name="airport-luggage-handles"
+            />
+          )}
+          {parts.wheels.length === 0 ? null : (
+            <Instanced
+              parts={parts.wheels}
+              geometry={kit.wheel}
+              material={kit.rubber}
+              name="airport-luggage-wheels"
+            />
+          )}
+        </group>
+      ))}
       <FloorGlow />
     </group>
   );

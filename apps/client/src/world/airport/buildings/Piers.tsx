@@ -160,7 +160,10 @@ function buildBlastFences(s: Structure): void {
   fence(r.lineUpX - 120, r.z - 60, r.z + 60);
 }
 
+/** Metres along the facade: the blast fence stands at one end of it, by itself. */
+const PIER_CUTS = [-250, -100, -20, 25, 60, 120, 250] as const;
+
 export function Piers(): React.JSX.Element {
   const parts = useMemo(() => buildPiers().build(), []);
-  return <StructureMeshes parts={parts} name="airport-piers" shadows="takes" />;
+  return <StructureMeshes parts={parts} name="airport-piers" shadows="takes" cuts={PIER_CUTS} />;
 }

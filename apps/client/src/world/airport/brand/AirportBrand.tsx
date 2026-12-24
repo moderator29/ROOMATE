@@ -28,6 +28,7 @@ import {
   type InteriorObjectDef,
   type LandsidePlace,
 } from '@roomate/content';
+import { Outside } from '../Outside.tsx';
 import { SignKit } from '../../wayfinding/SignKit.tsx';
 import { signCell, signSheet } from '../../commerce/brandTextures.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
@@ -314,46 +315,49 @@ export function AirportBrand({ hour }: { readonly hour: number }): React.JSX.Ele
   const garage = LANDSIDE.garage;
   return (
     <group name="airport-brand">
-      <LitLetters
-        paint={departuresPaint}
-        at={[LETTERS.west.x, LANDSIDE.wingEaves + 0.1, ROOF_EDGE + 0.3]}
-        width={LETTERS.west.width}
-        height={LETTERS.west.height}
-        night={night}
-      />
-      <LitLetters
-        paint={arrivalsPaint}
-        at={[LETTERS.east.x, LANDSIDE.wingEaves + 0.1, ROOF_EDGE + 0.3]}
-        width={LETTERS.east.width}
-        height={LETTERS.east.height}
-        night={night}
-      />
-      <LitLetters
-        paint={railPaint}
-        frame
-        turn={Math.PI}
-        at={[LETTERS.rail.x, LANDSIDE.monorailDeck + 4.95, LANDSIDE.monorailZ - 7.8]}
-        width={LETTERS.rail.width}
-        height={LETTERS.rail.height}
-        night={night}
-      />
-      <LitLetters
-        paint={parkingPaint}
-        frame
-        turn={Math.PI}
-        at={[LETTERS.parking.x, (garage.decks - 1) * garage.storey + 1.2, garage.z0 - 0.4]}
-        width={LETTERS.parking.width}
-        height={LETTERS.parking.height}
-        night={night}
-      />
-      <LitLetters
-        paint={namePaint}
-        frame
-        at={[LETTERS.canopy.x, LANDSIDE.canopy.y + 0.25, LANDSIDE.canopy.z1 - 0.6]}
-        width={LETTERS.canopy.width}
-        height={LETTERS.canopy.height}
-        night={night}
-      />
+      <Outside side="front">
+        <LitLetters
+          paint={departuresPaint}
+          at={[LETTERS.west.x, LANDSIDE.wingEaves + 0.1, ROOF_EDGE + 0.3]}
+          width={LETTERS.west.width}
+          height={LETTERS.west.height}
+          night={night}
+        />
+        <LitLetters
+          paint={arrivalsPaint}
+          at={[LETTERS.east.x, LANDSIDE.wingEaves + 0.1, ROOF_EDGE + 0.3]}
+          width={LETTERS.east.width}
+          height={LETTERS.east.height}
+          night={night}
+        />
+        <LitLetters
+          paint={railPaint}
+          frame
+          turn={Math.PI}
+          at={[LETTERS.rail.x, LANDSIDE.monorailDeck + 4.95, LANDSIDE.monorailZ - 7.8]}
+          width={LETTERS.rail.width}
+          height={LETTERS.rail.height}
+          night={night}
+        />
+        <LitLetters
+          paint={parkingPaint}
+          frame
+          turn={Math.PI}
+          at={[LETTERS.parking.x, (garage.decks - 1) * garage.storey + 1.2, garage.z0 - 0.4]}
+          width={LETTERS.parking.width}
+          height={LETTERS.parking.height}
+          night={night}
+        />
+        <LitLetters
+          paint={namePaint}
+          frame
+          at={[LETTERS.canopy.x, LANDSIDE.canopy.y + 0.25, LANDSIDE.canopy.z1 - 0.6]}
+          width={LETTERS.canopy.width}
+          height={LETTERS.canopy.height}
+          night={night}
+        />
+        <Gantry />
+      </Outside>
       {DESKS.map(({ id: deskId, number, airline, desk }) => (
         <DeskHeader key={deskId} desk={desk} number={number} airline={AIRLINES[airline]} />
       ))}
@@ -373,7 +377,6 @@ export function AirportBrand({ hour }: { readonly hour: number }): React.JSX.Ele
           texture={shopTexture}
         />
       )}
-      <Gantry />
       <SignKit signs={signs} ceilingAt={ceilingAt} glow={night ? 0.85 : 0.55} />
     </group>
   );

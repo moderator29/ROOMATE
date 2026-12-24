@@ -389,19 +389,13 @@ function buildPlanting(s: Structure): void {
   }
 }
 
-/** What stands before the hall, and casts a shadow where he can see it. */
-function buildFront(): Structure {
+/** All of it, from the kerb before the doors to the rail and the trees behind it. */
+function buildLandside(): Structure {
   const s = new Structure();
   buildWings(s);
   buildForecourt(s);
   buildRoads(s);
   buildMonorail(s);
-  return s;
-}
-
-/** What stands beyond the road, further off than the sun's shadows are drawn. */
-function buildBeyond(): Structure {
-  const s = new Structure();
   buildParking(s);
   buildRail(s);
   buildTower(s);
@@ -413,17 +407,8 @@ function buildBeyond(): Structure {
 const FRONT_CUTS = [-300, -200, -120, -70, -35, 0, 25, 50, 75, 110, 160, 250, 380] as const;
 
 export function Landside(): React.JSX.Element {
-  const front = useMemo(() => buildFront().build(), []);
-  const beyond = useMemo(() => buildBeyond().build(), []);
+  const parts = useMemo(() => buildLandside().build(), []);
   return (
-    <>
-      <StructureMeshes parts={front} name="airport-landside" shadows="takes" cuts={FRONT_CUTS} />
-      <StructureMeshes
-        parts={beyond}
-        name="airport-beyond-the-road"
-        shadows="none"
-        cuts={FRONT_CUTS}
-      />
-    </>
+    <StructureMeshes parts={parts} name="airport-landside" shadows="takes" cuts={FRONT_CUTS} />
   );
 }

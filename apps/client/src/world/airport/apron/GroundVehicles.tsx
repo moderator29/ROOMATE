@@ -17,6 +17,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
+import { InTheLens } from '../inTheLens.ts';
 import { airfieldPoses } from '../airfieldClock.ts';
 import { inOneFinish, isPlain, type PlainSlot } from '../buildings/oneFinish.ts';
 import { plainMaterial, structureMaterials } from '../buildings/structureMaterials.ts';
@@ -39,6 +40,9 @@ const CAPACITY: Readonly<Record<VehicleKind, number>> = {
   'follow-me': 8,
   cone: 120,
 };
+
+/** From the middle of the longest of them to its furthest corner, metres. */
+const REACH_M = 8;
 
 export function GroundVehicles(): React.JSX.Element {
   const fleets = useMemo(() => {
@@ -94,10 +98,14 @@ export function GroundVehicles(): React.JSX.Element {
     [fleets],
   );
 
-  useFrame(() => {
+  const lens = useMemo(() => new InTheLens(), []);
+
+  useFrame(({ camera }) => {
+    lens.look(camera);
     const placed = groundVehicles(airfieldPoses());
     s.counts.clear();
     for (const v of placed) {
+      if (!lens.sees(v.x, v.y + 1.5, v.z, REACH_M)) continue;
       const meshes = s.byKind.get(v.kind);
       const i = s.counts.get(v.kind) ?? 0;
       if (meshes === undefined || i >= CAPACITY[v.kind]) continue;

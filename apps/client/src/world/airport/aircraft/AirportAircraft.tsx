@@ -26,6 +26,7 @@ import {
   type Material,
 } from 'three';
 import { AIRFRAMES, type AirframeDef, type AirframeId } from '@roomate/content';
+import { InTheLens } from '../inTheLens.ts';
 import { airfieldPoses } from '../airfieldClock.ts';
 import {
   AIRFRAME_SLOTS,
@@ -199,11 +200,16 @@ export function AirportAircraft(): React.JSX.Element {
     [],
   );
 
+  const lens = useMemo(() => new InTheLens(), []);
+
   useFrame(() => {
+    lens.look(camera);
     const s = scratch;
     s.counts.clear();
     s.shadowCounts.clear();
     for (const pose of airfieldPoses()) {
+      const { length, span } = AIRFRAMES[pose.airframe];
+      if (!lens.sees(pose.x, pose.y, pose.z, Math.max(length, span) / 2 + 8)) continue;
       const distance = camera.position.distanceTo(s.position.set(pose.x, pose.y, pose.z));
       const lod: AirframeLod = distance < NEAR ? 0 : distance < MIDDLE ? 1 : 2;
       const key = `${pose.airframe}:${lod}`;

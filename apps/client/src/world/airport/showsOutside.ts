@@ -30,8 +30,8 @@ const PANES: Readonly<Record<OutsideOf, readonly Box3[]>> = {
 
 /** Nearer the glass than this the lens may look past its edge, metres. */
 const AT_THE_GLASS_M = 0.4;
-/** The picture as it is here, against as wide as it is judged: some seven degrees more to every side. */
-const WIDER = 0.7;
+/** The picture as it is here, against as wide as it is judged: some four degrees more to every side. */
+const WIDER = 0.82;
 
 const CORNERS = [
   [-1, -1],

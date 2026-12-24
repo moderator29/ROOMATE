@@ -41,15 +41,20 @@ function stripes(s: Structure, x0: number, x1: number, z0: number, z1: number): 
     s.box('mown', [(x0 + x1) / 2, -0.38, z + 6], [x1 - x0, 0.03, 12]);
 }
 
+/** The landside's verges either side of the road and the rail. */
+function buildVerges(): Structure {
+  const s = new Structure();
+  stripes(s, 560, BOUNDARY.x1 - 40, 90, BOUNDARY.z1);
+  stripes(s, BOUNDARY.x0 + 40, -440, 30, BOUNDARY.z1);
+  return s;
+}
+
 function buildDressing(): Structure {
   const s = new Structure();
   /* The infields: between the runway and the outer taxiway, and beyond the runway. */
   stripes(s, R.fromX, R.toX, R.z + R.width / 2 + 20, AIRFIELD.outerZ - 20);
   stripes(s, R.fromX, R.toX, BOUNDARY.z0 + 30, R.z - R.width / 2 - 20);
   stripes(s, A.toX + 60, BOUNDARY.x1 - 40, AIRFIELD.outerZ + 30, BOUNDARY.z1 - 40);
-  /* The landside's verges either side of the road and the rail. */
-  stripes(s, 560, BOUNDARY.x1 - 40, 90, BOUNDARY.z1);
-  stripes(s, BOUNDARY.x0 + 40, -440, 30, BOUNDARY.z1);
 
   /* The perimeter service road just inside the fence, and the fence. */
   const { x0, x1, z0, z1 } = BOUNDARY;
@@ -135,6 +140,9 @@ function buildBelts(beyondTheRunway: boolean): Structure {
   return s;
 }
 
+/** The belts are cut here, metres along the runway. */
+const BELT_CUTS = [-1200, -700, -350, -100, 100, 350, 700, 1200] as const;
+
 /** Low hills all round the horizon, hazed toward the sky, so the land ends in land. */
 function hillsGeometry(): BufferGeometry {
   const steps = 160;
@@ -164,10 +172,8 @@ function hillsGeometry(): BufferGeometry {
   return g;
 }
 
-export function FieldDressing(): React.JSX.Element {
-  const parts = useMemo(() => buildDressing().build(), []);
-  const northBelt = useMemo(() => buildBelts(true).build(), []);
-  const southBelt = useMemo(() => buildBelts(false).build(), []);
+/** The land's edge, seen from either side of the terminal. */
+export function Hills(): React.JSX.Element {
   const hills = useMemo(
     () => ({
       geometry: hillsGeometry(),
@@ -182,12 +188,34 @@ export function FieldDressing(): React.JSX.Element {
     },
     [hills],
   );
+  return <mesh geometry={hills.geometry} material={hills.material} name="airport-horizon-hills" />;
+}
+
+/** What stands on the field, seen through the glass to the apron. */
+export function FieldDressing(): React.JSX.Element {
+  const parts = useMemo(() => buildDressing().build(), []);
+  const belt = useMemo(() => buildBelts(true).build(), []);
   return (
     <>
-      <StructureMeshes parts={parts} name="airport-field-dressing" shadows={false} />
-      <StructureMeshes parts={northBelt} name="airport-trees-north" shadows={false} />
-      <StructureMeshes parts={southBelt} name="airport-trees-south" shadows={false} />
-      <mesh geometry={hills.geometry} material={hills.material} name="airport-horizon-hills" />
+      <StructureMeshes
+        parts={parts}
+        name="airport-field-dressing"
+        shadows="none"
+        cuts={BELT_CUTS}
+      />
+      <StructureMeshes parts={belt} name="airport-trees-north" shadows="none" cuts={BELT_CUTS} />
+    </>
+  );
+}
+
+/** The trees and verges behind the road, seen from the doors. */
+export function LandsideDressing(): React.JSX.Element {
+  const verges = useMemo(() => buildVerges().build(), []);
+  const belt = useMemo(() => buildBelts(false).build(), []);
+  return (
+    <>
+      <StructureMeshes parts={verges} name="airport-verges" shadows="none" />
+      <StructureMeshes parts={belt} name="airport-trees-south" shadows="none" cuts={BELT_CUTS} />
     </>
   );
 }

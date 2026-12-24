@@ -409,13 +409,21 @@ function buildBeyond(): Structure {
   return s;
 }
 
+/** Before the hall, and either side of it: from inside he looks along one or two of these. */
+const FRONT_CUTS = [-60, 110] as const;
+
 export function Landside(): React.JSX.Element {
   const front = useMemo(() => buildFront().build(), []);
   const beyond = useMemo(() => buildBeyond().build(), []);
   return (
     <>
-      <StructureMeshes parts={front} name="airport-landside" />
-      <StructureMeshes parts={beyond} name="airport-beyond-the-road" shadows={false} />
+      <StructureMeshes parts={front} name="airport-landside" shadows="takes" cuts={FRONT_CUTS} />
+      <StructureMeshes
+        parts={beyond}
+        name="airport-beyond-the-road"
+        shadows="none"
+        cuts={FRONT_CUTS}
+      />
     </>
   );
 }

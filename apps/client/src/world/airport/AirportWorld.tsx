@@ -30,9 +30,11 @@ import { KerbDownlights } from './landside/KerbLife.tsx';
 import { LandsideTraffic } from './landside/LandsideTraffic.tsx';
 import { NightFront } from './landside/NightFront.tsx';
 import { disposeStructureMaterials } from './buildings/structureMaterials.ts';
+import { Outside } from './Outside.tsx';
+import type { OutsideOf } from './showsOutside.ts';
 import { setAirfieldClock } from './airfieldClock.ts';
-import { AirfieldGround } from './field/AirfieldGround.tsx';
-import { FieldDressing } from './field/FieldDressing.tsx';
+import { AirfieldGrass, AirfieldGround } from './field/AirfieldGround.tsx';
+import { FieldDressing, Hills, LandsideDressing } from './field/FieldDressing.tsx';
 import { disposeSurfaces, fieldSurfaces } from './field/surfaces.ts';
 import { lightHour } from '../winter/light.ts';
 
@@ -88,12 +90,24 @@ interface FarProps {
   readonly minute: () => number;
 }
 
+/** What lies under everything and round it, whichever way he looks out. */
+function Land(): React.JSX.Element {
+  use(fieldSurfaces());
+  return (
+    <>
+      <AirfieldGrass />
+      <Hills />
+    </>
+  );
+}
+
 function Forecourt({ hour, minute }: FarProps): React.JSX.Element {
   use(fieldSurfaces());
   const light = lightHour(hour);
   return (
     <>
       <Landside />
+      <LandsideDressing />
       <LandsideTraffic hour={hour} />
       <KerbDownlights night={light < 7 || light >= 17.5} />
       <NightFront hour={light} minute={minute} />
@@ -117,13 +131,16 @@ function Stands(): React.JSX.Element {
  * wait for any of it: it comes in behind the glass once he is there.
  */
 const FAR = [
-  { name: 'airport: forecourt', Part: Forecourt },
-  { name: 'airport: field', Part: Field },
-  { name: 'airport: stands', Part: Stands },
-  { name: 'airport: aircraft', Part: AirportAircraft },
-  { name: 'airport: ground crews', Part: GroundVehicles },
+  { name: 'airport: land', side: null, Part: Land },
+  { name: 'airport: forecourt', side: 'front', Part: Forecourt },
+  { name: 'airport: field', side: 'field', Part: Field },
+  { name: 'airport: stands', side: 'field', Part: Stands },
+  { name: 'airport: aircraft', side: 'field', Part: AirportAircraft },
+  { name: 'airport: ground crews', side: 'field', Part: GroundVehicles },
 ] as const satisfies readonly {
   readonly name: string;
+  /** The side of the glass it is seen through, or null for either. */
+  readonly side: OutsideOf | null;
   readonly Part: ComponentType<FarProps>;
 }[];
 
@@ -190,10 +207,16 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
       <HallFittings />
       <HallDressing />
       <AirportBrand hour={light} />
-      {FAR.map(({ name, Part }, turn) => (
+      {FAR.map(({ name, side, Part }, turn) => (
         <AfterDoor key={name} turn={turn}>
           <Eased name={name}>
-            <Part hour={hour} minute={minute} />
+            {side === null ? (
+              <Part hour={hour} minute={minute} />
+            ) : (
+              <Outside side={side}>
+                <Part hour={hour} minute={minute} />
+              </Outside>
+            )}
           </Eased>
         </AfterDoor>
       ))}

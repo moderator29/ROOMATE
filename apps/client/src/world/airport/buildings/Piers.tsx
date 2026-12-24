@@ -162,5 +162,5 @@ function buildBlastFences(s: Structure): void {
 
 export function Piers(): React.JSX.Element {
   const parts = useMemo(() => buildPiers().build(), []);
-  return <StructureMeshes parts={parts} name="airport-piers" />;
+  return <StructureMeshes parts={parts} name="airport-piers" shadows="takes" />;
 }

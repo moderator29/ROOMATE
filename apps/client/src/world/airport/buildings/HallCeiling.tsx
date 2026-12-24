@@ -29,5 +29,5 @@ function buildCeiling(): Structure {
 
 export function HallCeiling(): React.JSX.Element {
   const parts = useMemo(() => buildCeiling().build(), []);
-  return <StructureMeshes parts={parts} name="airport-hall-ceiling" shadows={false} />;
+  return <StructureMeshes parts={parts} name="airport-hall-ceiling" shadows="none" />;
 }

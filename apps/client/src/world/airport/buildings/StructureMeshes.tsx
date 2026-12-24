@@ -1,39 +1,59 @@
-/** A built structure on screen: one mesh per material slot, disposed with it. It stands still, and so does its shadow. */
+/** A built structure on screen: one mesh per material slot, or per stretch of it, disposed with it. It stands still. */
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { BufferGeometry } from 'three';
 import { stillCaster } from '../../../render/stillCasters.ts';
+import { inStretches } from './stretches.ts';
 import type { StructureSlot } from './structure.ts';
 import { structureMaterials } from './structureMaterials.ts';
+
+const WHOLE: readonly number[] = [];
 
 export function StructureMeshes({
   parts,
   name,
-  shadows = true,
+  shadows = 'throws',
+  cuts = WHOLE,
 }: {
   readonly parts: ReadonlyMap<StructureSlot, BufferGeometry>;
   readonly name: string;
-  readonly shadows?: boolean;
+  /**
+   * The hall's sun shades the hall. What stands outside only takes a shadow,
+   * and what is far off or lit from above has nothing to do with any.
+   */
+  readonly shadows?: 'throws' | 'takes' | 'none';
+  /** Where along x it is cut, for one so long that he never sees all of it. */
+  readonly cuts?: readonly number[];
 }): React.JSX.Element {
+  const pieces = useMemo(
+    () =>
+      [...parts].flatMap(([slot, geometry]) =>
+        (cuts.length === 0 ? [geometry] : inStretches(geometry, cuts)).map((piece) => ({
+          slot,
+          piece,
+        })),
+      ),
+    [parts, cuts],
+  );
   useEffect(
     () => () => {
-      for (const geometry of parts.values()) geometry.dispose();
+      for (const { piece } of pieces) piece.dispose();
     },
-    [parts],
+    [pieces],
   );
   const materials = structureMaterials();
   return (
     <group name={name}>
-      {[...parts].map(([slot, geometry]) => {
+      {pieces.map(({ slot, piece }) => {
         const material = materials.get(slot);
         return material === undefined ? null : (
           <mesh
-            key={slot}
+            key={piece.id}
             ref={stillCaster}
-            geometry={geometry}
+            geometry={piece}
             material={material}
-            castShadow={shadows && slot !== 'glass' && slot !== 'lit'}
-            receiveShadow={shadows}
+            castShadow={shadows === 'throws' && slot !== 'glass' && slot !== 'lit'}
+            receiveShadow={shadows !== 'none'}
           />
         );
       })}

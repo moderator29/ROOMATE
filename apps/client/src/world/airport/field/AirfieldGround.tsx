@@ -80,10 +80,28 @@ function lights(
   return mesh;
 }
 
+/** The grass the whole airport stands in, before the terminal and behind it. */
+export function AirfieldGrass(): React.JSX.Element {
+  const grass = useMemo(() => patchGeometry(FIELD, -0.4), []);
+  useEffect(
+    () => () => {
+      grass.dispose();
+    },
+    [grass],
+  );
+  return (
+    <mesh
+      geometry={grass}
+      material={surfaceMaterial('grass', 3, { tint: '#bfb99e' })}
+      receiveShadow
+      name="airfield-grass"
+    />
+  );
+}
+
 export function AirfieldGround(): React.JSX.Element {
   const built = useMemo(() => {
     const ground = {
-      grass: patchGeometry(FIELD, -0.4),
       apron: mergeFlat([
         patchGeometry(
           {
@@ -183,11 +201,6 @@ export function AirfieldGround(): React.JSX.Element {
 
   return (
     <group name="airfield-ground">
-      <mesh
-        geometry={built.ground.grass}
-        material={surfaceMaterial('grass', 3, { tint: '#bfb99e' })}
-        receiveShadow
-      />
       <mesh
         geometry={built.ground.apron}
         material={surfaceMaterial('concrete', 5, { tint: '#e9e6df' })}

@@ -169,6 +169,13 @@ export function openPage(): void {
   });
   vi.stubGlobal('HTMLElement', MiniElement);
   vi.stubGlobal('Element', MiniElement);
+  /* A picture asked for ahead of time: nothing here draws it. */
+  vi.stubGlobal(
+    'Image',
+    class {
+      src = '';
+    },
+  );
   vi.stubGlobal('getComputedStyle', () => ({ display: 'block', getPropertyValue: () => '' }));
   vi.stubGlobal('window', {
     innerWidth: 390,

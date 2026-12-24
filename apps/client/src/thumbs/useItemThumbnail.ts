@@ -2,65 +2,55 @@
  * The picture of one thing, asked for only once its tile is near the screen.
  *
  * Hand it the element the picture will sit in. Until that element comes
- * within `AHEAD` of the viewport nothing is rendered, so a long list draws
- * the handful in view first, one at a time (`render.ts` queues them).
+ * within `AHEAD` of the viewport nothing is fetched, so a long list asks for
+ * the handful in view first.
  */
 
 import { useEffect, useState, type RefObject } from 'react';
-import { pictureSource, type ThumbKind } from './render.ts';
+import { bakedPictureFor } from './shapes.ts';
 
 /** How far outside the screen a tile may be and still start its picture. */
 const AHEAD = '120px';
+
+/** Pictures a tile has already asked for: the next tile of the same thing shows it at once. */
+const asked = new Set<string>();
 
 export type ThumbState =
   | { readonly status: 'none' }
   | { readonly status: 'loading' }
   | { readonly status: 'ready'; readonly url: string };
 
-export function useItemThumbnail(
-  kind: ThumbKind,
-  id: string,
-  anchor: RefObject<Element | null>,
-): ThumbState {
-  const drawable = pictureSource().can(kind, id);
-  const [url, setUrl] = useState<string | null | undefined>(() =>
-    drawable ? pictureSource().cached(kind, id) : null,
-  );
+export function useItemThumbnail(id: string, anchor: RefObject<Element | null>): ThumbState {
+  const picture = bakedPictureFor(id);
+  const [near, setNear] = useState(false);
+  const here = near || (picture !== undefined && asked.has(picture));
 
   useEffect(() => {
-    if (!drawable || url !== undefined) return;
+    if (picture === undefined || here) return;
     const node = anchor.current;
     if (node === null) return;
-    let live = true;
     const start = (): void => {
-      void pictureSource()
-        .render(kind, id)
-        .then((made) => {
-          if (live) setUrl(made);
-        });
+      asked.add(picture);
+      setNear(true);
     };
     if (typeof IntersectionObserver === 'undefined') {
       start();
-      return () => {
-        live = false;
-      };
+      return;
     }
     const watch = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          watch.disconnect();
-          start();
-        }
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        watch.disconnect();
+        start();
       },
       { rootMargin: AHEAD },
     );
     watch.observe(node);
     return () => {
-      live = false;
       watch.disconnect();
     };
-  }, [anchor, drawable, id, kind, url]);
+  }, [anchor, here, picture]);
 
-  if (typeof url === 'string') return { status: 'ready', url };
-  return drawable && url === undefined ? { status: 'loading' } : { status: 'none' };
+  if (picture === undefined) return { status: 'none' };
+  return here ? { status: 'ready', url: picture } : { status: 'loading' };
 }

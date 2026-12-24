@@ -214,7 +214,6 @@ export function CounterPanel({
                       data-testid={`stock-${item.id}`}
                     >
                       <ItemThumb
-                        kind="prop"
                         id={item.id}
                         fallback={<ShoppingBasket size={20} strokeWidth={2.4} />}
                       />

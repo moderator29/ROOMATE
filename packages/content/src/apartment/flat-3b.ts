@@ -759,8 +759,8 @@ export const FLAT_3B: ApartmentDef = {
       restAt: [
         { x: 3.72, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
         { x: 4.68, z: 3.84, surfaceY: 0.43, facing: 180, pose: 'sit' },
-        // A nap runs along the sofa, head on the left-hand arm.
-        { x: 3.35, z: 3.84, surfaceY: 0.43, facing: 90, pose: 'lie', pillowM: 0.15 },
+        /* A nap runs along the sofa, head on the loose cushion: that keeps its size when the seat is cut down, so this is 0.17 m after it. */
+        { x: 3.35, z: 3.84, surfaceY: 0.43, facing: 90, pose: 'lie', pillowM: 0.3 },
       ],
     },
     {

@@ -153,7 +153,7 @@ export function settleFeet(
     leg.foot.getWorldPosition(ankle);
     const floorY = on.ankleY + (on.soles?.[i]?.above ?? 0);
     const toeM = on.soles?.[i]?.reach ?? hang.toeM * on.size;
-        const air = MathUtils.smoothstep(ankle.y - floorY - tipToeM(toeM), 0, hang.fullM);
+    const air = MathUtils.smoothstep(ankle.y - floorY - tipToeM(toeM), 0, hang.fullM);
     hanging = Math.max(hanging, air);
     const swing = i === hang.swings ? legSwing(on.seconds, on.share) * air : 0;
     leg.thigh.getWorldPosition(hip);

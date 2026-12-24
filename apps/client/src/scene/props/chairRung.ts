@@ -20,7 +20,7 @@ import { REST, type FurnitureModel, type InteriorObjectDef } from '@roomate/cont
 
 /** A rung in shares of the chair's box, from its left, its floor and its back. */
 export interface Rung {
-  /** The middle of each end. */
+  /** The middle of each end, inside the leg that holds it. */
   readonly from: Vector3;
   readonly to: Vector3;
   /** How thick, as a share of the box each way. */
@@ -37,12 +37,12 @@ export function rungOf(
   seatAt: number,
 ): Rung | null {
   if (frontLegs === undefined) return null;
-  const { topM, radiusM, aheadM } = REST.seat.rung;
+  const { topM, radiusM } = REST.seat.rung;
   const up = (topM - radiusM) / height;
   const along = Math.min(1, up / seatAt);
   const { foot, seat } = frontLegs;
   const side = foot[0] + (seat[0] - foot[0]) * along;
-  const ahead = foot[1] + (seat[1] - foot[1]) * along + aheadM / depth;
+  const ahead = foot[1] + (seat[1] - foot[1]) * along;
   return {
     from: new Vector3(side, up, ahead),
     to: new Vector3(1 - side, up, ahead),

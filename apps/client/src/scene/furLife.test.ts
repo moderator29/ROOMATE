@@ -7,7 +7,9 @@ import {
   ShaderChunk,
   Skeleton,
   SkinnedMesh,
+  Vector2,
   Vector3,
+  Vector4,
   type WebGLProgramParametersWithUniforms,
   type WebGLRenderer,
 } from 'three';
@@ -90,7 +92,11 @@ describe('a raccoon’s tail and ears', () => {
       roomateFurLift: { value: 0 },
       roomateFurRoom: { value: { minus: FUR_LIFE.room.most, plus: FUR_LIFE.room.most } },
       roomateFurTuck: { value: 0 },
-      roomateFurTuckTo: { value: new Vector3() },
+      roomateTailRoot: { value: new Vector3() },
+      roomateTailAlong: { value: new Vector3() },
+      roomateTailTurn: { value: new Vector3() },
+      roomateTailBend: { value: new Vector4() },
+      roomateTailPress: { value: new Vector2(1, 1) },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -194,7 +200,11 @@ describe('a raccoon’s tail and ears', () => {
       roomateFurLift: { value: 0 },
       roomateFurRoom: { value: { minus: FUR_LIFE.room.most, plus: FUR_LIFE.room.most } },
       roomateFurTuck: { value: 0 },
-      roomateFurTuckTo: { value: new Vector3() },
+      roomateTailRoot: { value: new Vector3() },
+      roomateTailAlong: { value: new Vector3() },
+      roomateTailTurn: { value: new Vector3() },
+      roomateTailBend: { value: new Vector4() },
+      roomateTailPress: { value: new Vector2(1, 1) },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: new Vector3() },
@@ -255,7 +265,7 @@ describe('a raccoon’s tail and ears', () => {
     far.material.onBeforeCompile(shader, {} as WebGLRenderer);
     expect(lead).not.toBeNull();
     expect(shader.uniforms['roomateFurTuck']).toBe(lead?.roomateFurTuck);
-    expect(shader.vertexShader).toContain('mix(fromRoot, tucked, roomateFurTuck)');
+    expect(shader.vertexShader).toContain('bentTail(fromRoot, roomateFurTuck)');
     expect(far.mesh.geometry.getAttribute('roomateFur').count).toBeGreaterThan(0);
   });
 });

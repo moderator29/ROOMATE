@@ -723,14 +723,14 @@ function GlbRig({
           belly: GAIT_MANNER[characterId].belly,
         },
       );
-      /* Lying down his tail lies down too, back and down along his legs; sat, it stands up beside his hip. */
+      /* Lying down his tail lies down too, back and down along his legs; sat, it curls round beside him. */
       const laid = lie?.current.tail ?? 0;
       fur.current.roomateFurTuck.value = Math.max(
         current.current === 'seat-in' ? 0 : (sit?.current.weight ?? 0),
         (lie?.current.tuck ?? 0) * (1 - laid),
         clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
       );
-      /* Stood up beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
+      /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(
         1,
         REST.seat.tailStirs,
@@ -1064,7 +1064,7 @@ function GlbRig({
   );
 }
 
-/** Whether a clip has him sat on something: his tail goes up his back out of its way. */
+/** Whether a clip has him sat on something: his tail curls round out of its way. */
 function clipSits(name: Pose | CharacterClip): boolean {
   return name === 'sit' || (isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true);
 }

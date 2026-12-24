@@ -130,28 +130,26 @@ export const FUR_LIFE = {
   lift: 0.06,
   walkLift: 0.1,
   /**
-   * Sat down it is folded in a short thick curl on the seat beside his left
-   * hip: below his waist, out of his back and his shirt, and narrow enough to
-   * fit between a plane seat's armrests (`tailClear.test.ts`). How much of its
-   * length, width and thickness shows, and where the curl is, to his left, up
-   * and ahead of its root, in shares of his height.
+   * Sat down it curls round beside him (`scene/tailBend.ts`), to the side it
+   * leans to already, from the rim where it leaves him. Which way it ends up
+   * going (out, up, ahead) and how much of its length the turn is spread
+   * over; in shares of his height the longest it is, how thick, how far
+   * behind its rim it may stand, for the back of a chair is there, and how
+   * far over it, for his shirt is. A short tail may be drawn this much
+   * `longer`; it is down to its thickness by `thinBy` of the corner's radius;
+   * and one that grows up his back goes this much further out before it turns.
    */
-  tuckUp: 0.3,
-  tuckIn: 0.35,
-  tuckFlat: 0.2,
-  /**
-   * Where it folds, the skin between him and it is pinched shut on each side
-   * and none is left half way, hanging through the seat: what is less tail
-   * than body closes on the root inside his back, the rest tapers to the
-   * tail's own end, each over this much of the way from half and half.
-   */
-  tuckPinch: 0.35,
-  tuckTo: [0.165, -0.04, -0.03] as const,
-  /**
-   * The threads left between those two ends are stretched past this many
-   * times their size, and are not drawn.
-   */
-  tuckTears: 2,
+  sat: {
+    aim: [1, 0.7, -0.9] as readonly [number, number, number],
+    turnOver: 0.15,
+    longest: 0.415,
+    longer: 1.15,
+    thick: 0.036,
+    press: 0.08,
+    rise: 0.07,
+    rootOut: 0.5,
+    thinBy: 0.9,
+  },
   /**
    * The tail on the move, on a spring: radians it is left behind per radian a
    * second of turn, its swing and its bob with each step, and how far a push

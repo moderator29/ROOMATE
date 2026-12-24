@@ -1,3 +1,5 @@
+import { MARKET_ROW_LAYOUT, MARKET_ROW_WAYS } from '../../world/marketRow.ts';
+import { cycleLanesOfDistrict, lanesOfDistrict } from '../../world/transit/lanes.ts';
 import { describe, expect, it } from 'vitest';
 import { CAMERA_STREET, MARKET_ROW, TRAFFIC } from '@roomate/content';
 import { stepMovement, type MoverState } from '@roomate/sim';
@@ -192,5 +194,21 @@ describe('the lane a car belongs in', () => {
     expect(roadUnder(WAYS, -30, TRAFFIC.laneOffsetM, east)?.laneRightM).toBeCloseTo(0);
     expect(roadUnder(WAYS, -30, -TRAFFIC.laneOffsetM, -east)?.laneRightM).toBeCloseTo(0);
     expect(roadUnder(WAYS, -30, 40, east)).toBeUndefined();
+  });
+
+  it('is the one the traffic drives in on Market Row, and the red one on a bicycle', () => {
+    const lanes = [
+      ...lanesOfDistrict(MARKET_ROW_LAYOUT),
+      ...cycleLanesOfDistrict(MARKET_ROW_LAYOUT),
+    ];
+    for (const [by, id] of [
+      ['traffic', 'street-e2-back'],
+      ['cycle', 'cycle-street-e2-back'],
+    ] as const) {
+      const lane = lanes.find((one) => one.id === id);
+      expect(lane).toBeDefined();
+      const under = roadUnder(MARKET_ROW_WAYS, -30, lane?.fromZ ?? 0, -90 * DEG, by);
+      expect(under?.laneRightM, by).toBeCloseTo(0);
+    }
   });
 });

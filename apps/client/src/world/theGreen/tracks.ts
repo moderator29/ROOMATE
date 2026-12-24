@@ -42,6 +42,9 @@ interface Pad {
   readonly turn: number;
 }
 
+/** How far from a pad's edge its rim still shows, metres: past it, under a thousandth of a shade. */
+const REACH_M = 0.05;
+
 /** The pads of one mark, in metres from its middle, toes to +z. */
 export function padsOf(cell: number): readonly Pad[] {
   if (cell >= PAWS) {
@@ -73,12 +76,19 @@ const smooth = (from: number, to: number, v: number): number => {
 };
 
 /** How deep a mark is pressed at a point (0 to 1), and how high the snow stands round it. */
-export function pressAt(cell: number, x: number, z: number): { depth: number; rim: number } {
+export function pressAt(
+  cell: number,
+  x: number,
+  z: number,
+  pads: readonly Pad[] = padsOf(cell),
+): { depth: number; rim: number } {
   let depth = 0;
   let rim = 0;
-  for (const pad of padsOf(cell)) {
+  for (const pad of pads) {
     const dx = x - pad.x;
     const dz = z - pad.z;
+    /* So far off that neither the wall nor the rim reaches: nothing to add. */
+    if (Math.hypot(dx, dz) > Math.max(pad.rx, pad.rz) * 1.07 + REACH_M) continue;
     const lx = dx * Math.cos(pad.turn) - dz * Math.sin(pad.turn);
     const lz = dx * Math.sin(pad.turn) + dz * Math.cos(pad.turn);
     const ragged = 1 + 0.07 * Math.sin(Math.atan2(lx, lz) * 5 + cell * 2 + pad.x * 90);
@@ -111,17 +121,32 @@ export function trackMaterial(): MeshStandardMaterial {
   for (let cell = 0; cell < 4; cell++) {
     const metres = cell < PAWS ? TRACK_METRES.paw : TRACK_METRES.duck;
     const step = metres / CELL;
-    const height = (x: number, z: number): number => {
-      const { depth, rim } = pressAt(cell, x, z);
-      return rim * 0.0045 - depth * 0.013;
-    };
+    /* Every point once, with a row to spare all round: a slope reads its neighbours. */
+    const pads = padsOf(cell);
+    const wide = CELL + 2;
+    const depths = new Float64Array(wide * wide);
+    const rims = new Float64Array(wide * wide);
+    for (let j = 0; j < wide; j++) {
+      for (let i = 0; i < wide; i++) {
+        const press = pressAt(
+          cell,
+          (i - 0.5) * step - metres / 2,
+          (j - 0.5) * step - metres / 2,
+          pads,
+        );
+        depths[j * wide + i] = press.depth;
+        rims[j * wide + i] = press.rim;
+      }
+    }
+    const height = (point: number): number =>
+      (rims[point] ?? 0) * 0.0045 - (depths[point] ?? 0) * 0.013;
     for (let j = 0; j < CELL; j++) {
       for (let i = 0; i < CELL; i++) {
-        const x = (i + 0.5) * step - metres / 2;
-        const z = (j + 0.5) * step - metres / 2;
-        const { depth, rim } = pressAt(cell, x, z);
-        const gx = (height(x + step, z) - height(x - step, z)) / (2 * step);
-        const gz = (height(x, z + step) - height(x, z - step)) / (2 * step);
+        const point = (j + 1) * wide + i + 1;
+        const depth = depths[point] ?? 0;
+        const rim = rims[point] ?? 0;
+        const gx = (height(point + 1) - height(point - 1)) / (2 * step);
+        const gz = (height(point + wide) - height(point - wide)) / (2 * step);
         const length = Math.hypot(gx, gz, 1);
         const at = ((Math.floor(cell / 2) * CELL + j) * SIDE + (cell % 2) * CELL + i) * 4;
         tone.copy(snow).lerp(deep, depth * 0.75);

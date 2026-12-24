@@ -3,10 +3,9 @@
  * for a raccoon.
  *
  * Ruled on 22 December, after the founder's picture of a sitter on a sofa's
- * lip with his feet in the air: the cushion about 0.30 m high and 0.35 m
- * deep. The homes and public places built before that are listed here until
- * they are recut; a place that is not on the list may not ship a seat cut
- * for a person, and one that has been recut must come off it.
+ * lip with his feet in the air, and cut again on 23 December for the smaller
+ * raccoons (`REST.seat.cut`). Every place goes through `cutToSize`, so none
+ * ships a seat cut for a person.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -61,39 +60,6 @@ function drawnAt(
 const personSized = ({ cushionM, backM, lipM }: SeatMeasure): boolean =>
   cushionM > cut.mostCushionM || (backM !== null && lipM !== null && backM + lipM > cut.mostDepthM);
 
-/** Place and kind, built before the ruling and still to be recut by whoever owns the place. */
-const TO_RECUT: readonly string[] = [
-  'block-a/tern-house sofa',
-  'f12/12a armchair',
-  'f12/12a chair',
-  'f12/12a sofa',
-  'f3/flat-3b chair',
-  'f3/flat-3b sofa',
-  'fern-close/glasshouse armchair',
-  'fern-close/glasshouse chair',
-  'fern-close/number-9 chair',
-  'number-4/f0 armchair',
-  'number-4/f0 chair',
-  'number-4/f0 sofa',
-  'number-4/f1 chair',
-  'number-4/f1 sofa',
-  'block-a/tern-house armchair',
-  'f3/flat-3b armchair',
-  'f3/flat-3b pouf',
-  'fairlight-square/the-long-night armchair',
-  'fern-close/number-9 armchair',
-  'fern-close/number-9 sofa',
-  'number-4/f1 armchair',
-  'tower-quay/keyhole-lettings office-chair',
-  'block-a/tern-house waiting-bench',
-  'block-i/the-mend exam-stool',
-  'fairlight-square/the-deep-end banquette',
-  'fairlight-square/the-long-night banquette',
-  'fairlight-square/the-long-night beanbag',
-  'number-4/f1 beanbag',
-  'tower-quay/keyhole-lettings waiting-bench',
-];
-
 describe('the measure of a seat', () => {
   it('knows, for every kind anybody sits on, whether there is a back to lean on', () => {
     const unknown = SEATS.filter(
@@ -128,7 +94,11 @@ describe('the measure of a seat', () => {
       seen.add(key);
       const drawn = await seatGeometry(object);
       let ahead = (measure.lipM ?? 0) - 0.05;
-      while (ahead > -1 && (drawnAt(drawn, at, ahead) ?? 0) < anchor.surfaceY + 0.15) ahead -= 0.01;
+      while (
+        ahead > -1 &&
+        (drawnAt(drawn, at, ahead) ?? 0) < anchor.surfaceY + REST.seat.backReadAtM
+      )
+        ahead -= 0.01;
       if (Math.abs(-ahead - measure.backM) > NEAR_M)
         wrong.push(
           `${place}/${object.id}: drawn ${(-ahead).toFixed(2)}, said ${measure.backM.toFixed(2)}`,
@@ -151,12 +121,10 @@ describe('the measure of a seat', () => {
 });
 
 describe('a seat cut for a person', () => {
-  it('is nowhere but on the pieces still waiting to be recut', () => {
-    const pieces = new Set(
-      SEATS.filter(
-        ({ object, measure }) => !cut.except.includes(object.kind) && personSized(measure),
-      ).map(({ place, object }) => `${place.split('/').slice(-2).join('/')} ${object.kind}`),
-    );
-    expect([...pieces].sort()).toEqual([...TO_RECUT].sort());
+  it('is nowhere', () => {
+    const pieces = SEATS.filter(
+      ({ object, measure }) => !cut.except.includes(object.kind) && personSized(measure),
+    ).map(({ place, object }) => `${place}/${object.id}`);
+    expect([...new Set(pieces)]).toEqual([]);
   });
 });

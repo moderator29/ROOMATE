@@ -14,6 +14,7 @@
  * lip, the front door in the south wall onto the landing.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorRoomDef } from '../apartment/types.js';
 import { assemble, type Piece } from '../city/shopfit.js';
@@ -286,7 +287,7 @@ export const FLAT_3C: InteriorDef = {
       openings: [{ at: 1.2, width: DOORWAY_M.inner }],
     },
   ],
-  objects: [
+  objects: cutHome([
     ...assemble('number-14-3c', 'living', PIECES),
     ...ceilingLights(ROOMS),
     {
@@ -301,6 +302,6 @@ export const FLAT_3C: InteriorDef = {
       rotation: 90,
       solid: true,
     },
-  ],
+  ]),
   spawnPoints: [{ x: FLAT_3C_DOOR.x, z: FLAT_3C_DOOR.z }],
 };

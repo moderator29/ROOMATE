@@ -19,6 +19,7 @@
 import type { CharacterId } from '../characters.js';
 import type { CharacterClip } from '../clips/authored.js';
 import type { InteriorDef, InteriorObjectDef } from '../apartment/types.js';
+import { REST } from '../interactions.js';
 import { MATERIAL_LIBRARY } from '../materials/library.js';
 
 export const DEEP_END_HALL = {
@@ -39,7 +40,16 @@ export const DEEP_END_HALL = {
   /** The bar along the north side. */
   bar: { x0: -10.5, x1: 2.5, z: -6.6, height: 1.08, depth: 0.7, backZ: -8.25 },
   /** The booths along the south side, one per old cubicle. */
-  booths: { x0: -10.8, count: 6, pitch: 2.5, z: 7.0, depth: 2.0 },
+  booths: {
+    x0: -10.8,
+    count: 6,
+    pitch: 2.5,
+    z: 7.0,
+    depth: 2.0,
+    seatY: REST.seat.cut.cushionM,
+    backY: 0.72,
+    tableY: REST.cutFor.tableM,
+  },
   /** The door, in the west wall. */
   door: { z: 0, width: 2.4 },
   /** Arched windows high in the long walls, dark with the night outside. */
@@ -129,12 +139,12 @@ export interface ClubPerson {
  * The bench down a booth's left side, across to its table: a regular's place.
  * The end of the back bench is the player's.
  */
-const SIDE_BENCH = { from: 0.13, to: 0.63, near: 1.55, far: 0.65, seatY: 0.48 } as const;
+const SIDE_BENCH = { from: 0.13, to: 0.63, near: 1.55, far: 0.65 } as const;
 
 /** A regular on the side bench of booth `n`, his front to the table. */
 function inBooth(n: number, model: CharacterId, clip: CharacterClip): ClubPerson {
-  const { x0, pitch } = DEEP_END_HALL.booths;
-  const { from, to, near, far, seatY } = SIDE_BENCH;
+  const { x0, pitch, seatY } = DEEP_END_HALL.booths;
+  const { from, to, near, far } = SIDE_BENCH;
   return {
     id: `booth-${String(n)}`,
     model,
@@ -268,8 +278,8 @@ const P = DEEP_END_HALL.pool;
 const BAR = DEEP_END_HALL.bar;
 const TOWER = DEEP_END_HALL.tower;
 
-/** A booth's bench as the hall draws it (`booths` in the client's `hallParts.ts`): 0.48 m to its velvet. */
-const BENCH = { depth: 0.6, height: 0.77 } as const;
+/** A booth's bench as the hall draws it (`booths` in the client's `hallParts.ts`). */
+const BENCH = { depth: 0.55, height: DEEP_END_HALL.booths.backY } as const;
 
 /**
  * The booths, piece by piece: a wall each side, the bench down the left, the
@@ -278,7 +288,7 @@ const BENCH = { depth: 0.6, height: 0.77 } as const;
  * the back bench, beside the table, is where he can walk in and sit down.
  */
 function boothPieces(): InteriorObjectDef[] {
-  const { x0, count, pitch, depth } = DEEP_END_HALL.booths;
+  const { x0, count, pitch, depth, seatY, tableY } = DEEP_END_HALL.booths;
   const back = DEEP_END_HALL.halfWidth;
   const out: InteriorObjectDef[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -294,7 +304,7 @@ function boothPieces(): InteriorObjectDef[] {
         left + SIDE_BENCH.to,
         back - SIDE_BENCH.near,
         back,
-        SIDE_BENCH.seatY,
+        seatY,
       ),
       block(
         `booth-table-${n}`,
@@ -303,7 +313,7 @@ function boothPieces(): InteriorObjectDef[] {
         left + pitch / 2 + 0.38,
         back - 1.63,
         back - 0.87,
-        0.72,
+        tableY,
       ),
       {
         ...block(
@@ -316,6 +326,15 @@ function boothPieces(): InteriorObjectDef[] {
           BENCH.height,
         ),
         rotation: 180,
+        restAt: [
+          {
+            x: OX + end - 0.55,
+            z: OZ + back - 0.05 - BENCH.depth / 2,
+            surfaceY: seatY,
+            facing: 180,
+            pose: 'sit',
+          },
+        ],
       },
     );
   }

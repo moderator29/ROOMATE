@@ -1,0 +1,288 @@
+diff --git a/apps/client/src/scene/Apartment.tsx b/apps/client/src/scene/Apartment.tsx
+index 5ec2b6249..b205ad658 100644
+--- a/apps/client/src/scene/Apartment.tsx
++++ b/apps/client/src/scene/Apartment.tsx
+@@ -49,6 +49,7 @@ import { InteriorFloors } from './InteriorFloors.tsx';
+ import { KitLife } from './KitLife.tsx';
+ import { DevHide } from './DevHide.tsx';
+ import { WallArt } from './WallArt.tsx';
++import { WallWords } from './WallWords.tsx';
+ import { seeThroughWalls } from './camera/foregroundFade.ts';
+ import { cameraView, useCameraLevel } from './cameraView.ts';
+ import { AutoDoors } from './AutoDoors.tsx';
+@@ -916,6 +917,7 @@ const WholeInterior = memo(function WholeInterior({
+       )}
+       <KitLife objects={objects} />
+       <WallArt objects={objects} />
++      <WallWords objects={objects} />
+       <DevHide />
+       {focusRef === undefined ? null : (
+         <AutoDoors
+diff --git a/apps/client/src/scene/WallWords.tsx b/apps/client/src/scene/WallWords.tsx
+new file mode 100644
+index 000000000..783909023
+--- /dev/null
++++ b/apps/client/src/scene/WallWords.tsx
+@@ -0,0 +1,150 @@
++/**
++ * The notices of a place: framed paper with words on it, where a frame would
++ * hold a photograph (`WallArt.tsx`).
++ *
++ * All of a room's notices are written on one sheet and drawn as one mesh, so
++ * however many jokes hang on a wall they cost a single draw and no download.
++ * They fade with the wall they hang on.
++ */
++
++import { useEffect, useMemo } from 'react';
++import {
++  BufferAttribute,
++  BufferGeometry,
++  CanvasTexture,
++  Matrix4,
++  MeshLambertMaterial,
++  SRGBColorSpace,
++  Vector3,
++} from 'three';
++import type { InteriorObjectDef } from '@roomate/content';
++import { fadeNearCamera } from './camera/wallFade.ts';
++import { SHEET, layOut, type Laid } from './wallWordsSheet.ts';
++import { pictureMount } from './props/kinds/walls.ts';
++
++const DEG = Math.PI / 180;
++/** Papers a notice may be on, and the inks. */
++const PAPERS = ['#f4ecd8', '#f7f2e6', '#efe0bd', '#e6ead6'] as const;
++const INK = '#2b2620';
++const TITLE = '#7a3420';
++/** The title's letters over the others', and a line's height over its letters'. */
++const TITLE_SHARE = 1.5;
++const LEADING = 1.22;
++
++const paperFor = (id: string): string => {
++  let hash = 0;
++  for (const letter of id) hash = (hash * 31 + letter.charCodeAt(0)) % 9973;
++  return PAPERS[hash % PAPERS.length] ?? PAPERS[0];
++};
++
++const face = (weight: number, size: number): string =>
++  `${String(weight)} ${String(Math.round(size))}px 'Mona Sans', system-ui, sans-serif`;
++
++function write(pen: CanvasRenderingContext2D, { notice, x, y, w, h, bleed }: Laid): void {
++  const [title = '', ...rest] = notice.words ?? [];
++  pen.fillStyle = paperFor(notice.id);
++  pen.fillRect(x - bleed, y - bleed, w + bleed * 2, h + bleed * 2);
++  pen.textAlign = 'center';
++  pen.textBaseline = 'middle';
++  const share = rest.length === 0 ? 1 : TITLE_SHARE;
++  /* As large as the paper takes, across and down. */
++  let size = (h * 0.8) / ((share + rest.length) * LEADING);
++  const fit = (line: string, weight: number, over: number): void => {
++    pen.font = face(weight, 100);
++    size = Math.min(size, ((w * 0.88) / pen.measureText(line).width) * (100 / over));
++  };
++  fit(title, 800, share);
++  for (const line of rest) fit(line, 600, 1);
++  const tall = size * LEADING * (share + rest.length);
++  let at = y + (h - tall) / 2 + (size * LEADING * share) / 2;
++  pen.fillStyle = TITLE;
++  pen.font = face(800, size * share);
++  pen.fillText(title, x + w / 2, at);
++  at += (size * LEADING * (share + 1)) / 2;
++  pen.fillStyle = INK;
++  pen.font = face(600, size);
++  for (const line of rest) {
++    pen.fillText(line, x + w / 2, at);
++    at += size * LEADING;
++  }
++}
++
++function sheetOf(laid: readonly Laid[], height: number): CanvasTexture {
++  const canvas = document.createElement('canvas');
++  canvas.width = SHEET;
++  canvas.height = height;
++  const texture = new CanvasTexture(canvas);
++  texture.colorSpace = SRGBColorSpace;
++  texture.anisotropy = 4;
++  const all = (): void => {
++    const pen = canvas.getContext('2d');
++    if (pen === null) return;
++    for (const one of laid) write(pen, one);
++    texture.needsUpdate = true;
++  };
++  all();
++  /* The first may come before the typeface: written again once it is in. */
++  void document.fonts.ready.then(all);
++  return texture;
++}
++
++function geometryOf(laid: readonly Laid[], height: number): BufferGeometry {
++  const position: number[] = [];
++  const normal: number[] = [];
++  const uv: number[] = [];
++  const world = new Matrix4();
++  const at = new Vector3();
++  const out = new Vector3();
++  for (const { notice, x, y, w, h } of laid) {
++    const mount = pictureMount(notice);
++    world
++      .makeRotationY(notice.rotation * DEG)
++      .setPosition(notice.x, notice.elevation ?? 0, notice.z);
++    out.set(0, 0, 1).transformDirection(world);
++    for (const [u, v] of [
++      [0, 0],
++      [1, 0],
++      [1, 1],
++      [0, 0],
++      [1, 1],
++      [0, 1],
++    ] as const) {
++      at.set((u - 0.5) * mount.width, mount.y + (v - 0.5) * mount.height, mount.face);
++      at.applyMatrix4(world);
++      position.push(at.x, at.y, at.z);
++      normal.push(out.x, out.y, out.z);
++      uv.push((x + u * w) / SHEET, 1 - (y + (1 - v) * h) / height);
++    }
++  }
++  const geometry = new BufferGeometry();
++  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
++  geometry.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
++  geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
++  return geometry;
++}
++
++export function WallWords({
++  objects,
++}: {
++  /** The interior's objects as drawn: a notice on a cut wall is already gone. */
++  readonly objects: readonly InteriorObjectDef[];
++}): React.JSX.Element | null {
++  const made = useMemo(() => {
++    const notices = objects.filter((one) => one.words !== undefined);
++    if (notices.length === 0) return null;
++    const { laid, height } = layOut(notices);
++    const material = new MeshLambertMaterial({ map: sheetOf(laid, height) });
++    fadeNearCamera(material);
++    return { geometry: geometryOf(laid, height), material };
++  }, [objects]);
++  useEffect(
++    () => () => {
++      made?.geometry.dispose();
++      made?.material.map?.dispose();
++      made?.material.dispose();
++    },
++    [made],
++  );
++  if (made === null) return null;
++  return <mesh name="wall-words" geometry={made.geometry} material={made.material} receiveShadow />;
++}
+diff --git a/apps/client/src/scene/wallWordsSheet.ts b/apps/client/src/scene/wallWordsSheet.ts
+new file mode 100644
+index 000000000..90ef70541
+--- /dev/null
++++ b/apps/client/src/scene/wallWordsSheet.ts
+@@ -0,0 +1,49 @@
++/** Where each notice of a place lies on the one sheet they are all written on (`WallWords.tsx`). */
++
++import type { InteriorObjectDef } from '@roomate/content';
++import { pictureMount } from './props/kinds/walls.ts';
++
++/** How wide the sheet is, in texels, and how tall it may get. */
++export const SHEET = 1024;
++/** Texels to a metre: a 6 cm letter is 20 of them. */
++const SHARP = 330;
++/** Paper past a notice's edge, so its neighbour never shows when it is seen small. */
++const BLEED = 4;
++
++export interface Laid {
++  readonly notice: InteriorObjectDef;
++  readonly x: number;
++  readonly y: number;
++  readonly w: number;
++  readonly h: number;
++  readonly bleed: number;
++}
++
++/** Rows from the top, tallest first. */
++export function layOut(notices: readonly InteriorObjectDef[]): {
++  readonly laid: readonly Laid[];
++  readonly height: number;
++} {
++  const sized = notices
++    .map((notice) => {
++      const mount = pictureMount(notice);
++      const scale = Math.min(SHARP, (SHEET - BLEED * 2) / mount.width);
++      return { notice, w: Math.floor(mount.width * scale), h: Math.floor(mount.height * scale) };
++    })
++    .sort((a, b) => b.h - a.h);
++  const laid: Laid[] = [];
++  let x = BLEED;
++  let y = BLEED;
++  let row = 0;
++  for (const one of sized) {
++    if (x + one.w + BLEED > SHEET) {
++      x = BLEED;
++      y += row + BLEED * 2;
++      row = 0;
++    }
++    laid.push({ ...one, x, y, bleed: BLEED });
++    x += one.w + BLEED * 2;
++    row = Math.max(row, one.h);
++  }
++  return { laid, height: 2 ** Math.ceil(Math.log2(Math.max(y + row + BLEED, 64))) };
++}
+diff --git a/packages/content/src/apartment/types.ts b/packages/content/src/apartment/types.ts
+index 90609441c..80ac17f28 100644
+--- a/packages/content/src/apartment/types.ts
++++ b/packages/content/src/apartment/types.ts
+@@ -619,6 +619,8 @@ export interface ObjectDef {
+    * still says what it is to the game: a `bowl` with a kit model is a bowl.
+    */
+   readonly kit?: string;
++  /** What a framed notice says, instead of holding a photograph: the first line is the large one. */
++  readonly words?: readonly string[];
+   readonly verbs?: readonly Verb[];
+   readonly interactAt?: InteractionPoint;
+   /**
+diff --git a/packages/content/src/city/shopfit.ts b/packages/content/src/city/shopfit.ts
+index 8e83e5892..b6cc681a9 100644
+--- a/packages/content/src/city/shopfit.ts
++++ b/packages/content/src/city/shopfit.ts
+@@ -58,6 +58,10 @@ export interface Piece {
+   readonly at?: InteractionPoint;
+   /** What a player can do to it: a fan is switched, a door is opened. */
+   readonly verbs?: readonly Verb[];
++  /** A piece of the prop kit, drawn in this box. */
++  readonly kit?: string;
++  /** What a framed notice says: the first line is the large one. */
++  readonly words?: readonly string[];
+   /** Which room it stands in; left out, the interior's first room. */
+   readonly room?: string;
+ }
+@@ -141,6 +145,8 @@ export function assemble(
+     solid: piece.solid ?? false,
+     ...(piece.at === undefined ? {} : { interactAt: piece.at }),
+     ...(piece.verbs === undefined ? {} : { verbs: piece.verbs }),
++    ...(piece.kit === undefined ? {} : { kit: piece.kit }),
++    ...(piece.words === undefined ? {} : { words: piece.words }),
+   }));
+ }
+ 
+diff --git a/packages/content/src/furniture/models.ts b/packages/content/src/furniture/models.ts
+index a07dac90f..f8f931475 100644
+--- a/packages/content/src/furniture/models.ts
++++ b/packages/content/src/furniture/models.ts
+@@ -129,9 +129,13 @@ const FLOOR_LAMP = model('rm-floor-lamp-linen', 'height');
+ /**
+  * Whether a wall object is a framed picture: a `picture` with no kit piece,
+  * or one that used to hold a print. A wall clock or a plaster relief is a
+- * `picture` by kind too, and keeps its own model.
++ * `picture` by kind too, and keeps its own model. A frame with words in it
++ * (`scene/WallWords.tsx`) holds those.
+  */
+-export function isPhotoFrame(object: Pick<InteriorObjectDef, 'kind' | 'kit'>): boolean {
++export function isPhotoFrame(
++  object: Pick<InteriorObjectDef, 'kind' | 'kit' | 'words'>,
++): boolean {
++  if (object.words !== undefined) return false;
+   return object.kind === 'picture' && (object.kit === undefined || object.kit.includes('/print-'));
+ }
+ 

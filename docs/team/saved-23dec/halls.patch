@@ -1,0 +1,332 @@
+From e6d59422e958de1706a7dc777a365018e3ab64af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:09:48 +0000
+Subject: [PATCH] A low console closes the strip behind 3B's sofa, and coats
+ hang in the hall
+
+He could nose into the strip at either end and stand there. The console runs
+the sofa's whole back, a finger short of its ends, under the cat's place: a book
+left open, a plant that thrives and one that nobody watered. The scenes played
+behind the sofa leave it out. The hall's bare wall has a board of coats, in
+colours the flat already draws; the stand in the corner made way for the plant.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ apps/client/src/scene/props/kinds/coatPegs.ts | 55 +++++++++++
+ apps/client/src/scene/props/registry.ts       |  3 +-
+ packages/content/src/apartment/flat-3b.ts     | 96 ++++++++++++++-----
+ packages/content/src/comedy/film1Evening.ts   |  6 +-
+ packages/content/src/comedy/film1Set.ts       |  8 ++
+ packages/content/src/film/meetSlotsFlat.ts    |  4 +-
+ packages/sim/src/world/straightSteer.test.ts  |  2 +-
+ 7 files changed, 143 insertions(+), 31 deletions(-)
+ create mode 100644 apps/client/src/scene/props/kinds/coatPegs.ts
+
+diff --git a/apps/client/src/scene/props/kinds/coatPegs.ts b/apps/client/src/scene/props/kinds/coatPegs.ts
+new file mode 100644
+index 000000000..a5a8ff955
+--- /dev/null
++++ b/apps/client/src/scene/props/kinds/coatPegs.ts
+@@ -0,0 +1,55 @@
++import { PALETTE, PROPS, type InteriorObjectDef } from '@roomate/content';
++import { box, cylinder, lathe, type Part } from '../shapes.tsx';
++import { coatStand } from './fine.ts';
++
++/** Hung from their pegs, longest by the door. All of them colours the flat already draws. */
++const COATS = [
++  { colour: PROPS.bookC, long: 0.72, wide: 0.72 },
++  { colour: PROPS.bookB, long: 0.58, wide: 0.66 },
++  { colour: PROPS.cushionShade, long: 0.8, wide: 0.74 },
++  { colour: PROPS.leafDeep, long: 0.64, wide: 0.66 },
++] as const;
++
++/** A board of pegs on the wall with a coat on each. Its front is +Z. */
++export function coatPegs({ width, height, depth }: InteriorObjectDef): Part[] {
++  const each = width / COATS.length;
++  const back = -depth / 2;
++  return [
++    box(PALETTE.woodWarm, [0, height - 0.05, back + 0.014], [width, 0.1, 0.028]),
++    box(PALETTE.woodWarm, [0, height + 0.01, back + 0.09], [width, 0.022, 0.18]),
++    ...COATS.flatMap(({ colour, long, wide }, i): Part[] => {
++      const x = (i + 0.5) * each - width / 2;
++      const [half, drop] = [(each * wide) / 2, height * long];
++      const foot = height - 0.07 - drop;
++      return [
++        cylinder(PROPS.charcoal, [x, height - 0.07, back + 0.055], [0.009, 0.009, 0.07], {
++          turn: [Math.PI / 2, 0, 0],
++        }),
++        lathe(
++          colour,
++          [x, foot, back + 0.1],
++          [
++            [half * 1.02, 0],
++            [half, drop * 0.3],
++            [half * 0.88, drop * 0.72],
++            [half * 0.74, drop * 0.88],
++            [0.03, drop],
++          ],
++          { sides: 20, folds: [6, 0.09], scale: [1, 1, 0.62] },
++        ),
++        ...[-1, 1].map((side) =>
++          cylinder(
++            colour,
++            [x + side * half * 0.94, foot + drop * 0.58, back + 0.1],
++            [0.032, 0.04, drop * 0.58],
++            { turn: [0, 0, side * 0.14] },
++          ),
++        ),
++      ];
++    }),
++  ];
++}
++
++/** Off the floor it is a board on the wall; on it, a stand. */
++export const coats = (o: InteriorObjectDef): Part[] =>
++  (o.elevation ?? 0) > 0 ? coatPegs(o) : coatStand(o);
+diff --git a/apps/client/src/scene/props/registry.ts b/apps/client/src/scene/props/registry.ts
+index 3518ea57a..11cc74107 100644
+--- a/apps/client/src/scene/props/registry.ts
++++ b/apps/client/src/scene/props/registry.ts
+@@ -15,6 +15,7 @@ import * as rooms from './kinds/rooms.ts';
+ import * as walls from './kinds/walls.ts';
+ import * as clutter from './kinds/clutter.ts';
+ import * as fine from './kinds/fine.ts';
++import { coats } from './kinds/coatPegs.ts';
+ import * as building from './kinds/building.ts';
+ import * as mess from './kinds/mess.ts';
+ import * as park from './kinds/park.ts';
+@@ -137,7 +138,7 @@ const HOUSE_BUILDERS: Record<BuiltKind, PropBuilder> = {
+   speaker: venue.speaker,
+   'dj-booth': venue.djBooth,
+   'rope-barrier': venue.ropeBarrier,
+-  'coat-stand': fine.coatStand,
++  'coat-stand': coats,
+   'menu-board': venue.menuBoard,
+   'bin-station': venue.binStation,
+   'drinks-machine': venue.drinksMachine,
+diff --git a/packages/content/src/apartment/flat-3b.ts b/packages/content/src/apartment/flat-3b.ts
+index 4c1de7034..787b43dfa 100644
+--- a/packages/content/src/apartment/flat-3b.ts
++++ b/packages/content/src/apartment/flat-3b.ts
+@@ -44,6 +44,8 @@ const MOUNT = {
+   /** Worktop surface: the counter is 0.92 with a 0.04 top. */
+   worktop: 0.94,
+   table: 0.75,
++  /** The marble of the console behind the sofa. */
++  console: 0.603,
+   coffeeTable: 0.4,
+   bedside: 0.5,
+ } as const;
+@@ -532,18 +534,6 @@ export const FLAT_3B: ApartmentDef = {
+       solid: false,
+     },
+     /* Lived in (the founder's list, 15 December): a coat on the hook, books, a pouf. */
+-    {
+-      id: 'coat-stand-hall',
+-      kind: 'coat-stand',
+-      room: 'hall',
+-      x: 0.4,
+-      z: 0.85,
+-      width: 0.45,
+-      depth: 0.45,
+-      height: 1.75,
+-      rotation: 0,
+-      solid: true,
+-    },
+     {
+       id: 'books-sideboard',
+       kind: 'books',
+@@ -666,19 +656,63 @@ export const FLAT_3B: ApartmentDef = {
+       rotation: 0,
+       solid: false,
+     },
++    {
++      /* The whole length of the sofa's back: the strip there was too thin to walk and swallowed him. Low
++       * enough for the cat to keep the sofa's back. */
++      id: 'console-sofa',
++      kit: 'kit/luxe/buffet-sideboard',
++      kind: 'bookcase',
++      room: 'living',
++      x: 4.2,
++      z: 4.64,
++      width: 2.14,
++      depth: 0.54,
++      height: 0.8,
++      rotation: 0,
++      solid: true,
++    },
+     {
+       id: 'plant-corner',
+       kit: 'kit/living/plant-calathea',
+       kind: 'plant',
+       room: 'living',
+-      /* Behind the sofa's shoulder, at the mouth of a strip too thin to walk; its old corner is the way round the table. */
+-      x: 3.42,
+-      z: 4.65,
+-      width: 0.6,
+-      depth: 0.52,
+-      height: 0.6,
++      /* One end of the console thrives; the other is somebody's turn to water. */
++      x: 5.07,
++      z: 4.64,
++      width: 0.3,
++      depth: 0.27,
++      height: 0.3,
++      elevation: MOUNT.console,
+       rotation: 0,
+-      solid: true,
++      solid: false,
++    },
++    {
++      id: 'plant-forgotten',
++      kit: 'kit/hall/balcony-plant-dead',
++      kind: 'plant',
++      room: 'living',
++      x: 3.3,
++      z: 4.64,
++      width: 0.13,
++      depth: 0.13,
++      height: 0.28,
++      elevation: MOUNT.console,
++      rotation: 30,
++      solid: false,
++    },
++    {
++      id: 'book-console',
++      kit: 'kit/living/open-book',
++      kind: 'books',
++      room: 'living',
++      x: 4.36,
++      z: 4.6,
++      width: 0.26,
++      depth: 0.23,
++      height: 0.02,
++      elevation: MOUNT.console,
++      rotation: 160,
++      solid: false,
+     },
+ 
+     // ----------------------------------------------------------------- //
+@@ -1107,24 +1141,38 @@ export const FLAT_3B: ApartmentDef = {
+       id: 'plant-hall',
+       kind: 'plant',
+       room: 'hall',
+-      x: 2.2,
+-      z: 0.5,
++      x: 0.42,
++      z: 0.42,
+       width: 0.5,
+       depth: 0.5,
+       height: 0.95,
+       rotation: 0,
+       solid: false,
+     },
++    {
++      /* The bare wall beside the way in. Four coats, three people. */
++      id: 'coats-hall',
++      kind: 'coat-stand',
++      room: 'hall',
++      x: 2.31,
++      z: 0.72,
++      width: 1.08,
++      depth: 0.24,
++      height: 0.86,
++      elevation: 0.72,
++      rotation: 270,
++      solid: false,
++    },
+     {
+       id: 'slippers-hall',
+       kind: 'slippers',
+       room: 'hall',
+-      x: 0.75,
+-      z: 3.6,
++      x: 2.2,
++      z: 0.95,
+       width: 0.34,
+       depth: 0.26,
+       height: 0.09,
+-      rotation: 0,
++      rotation: 270,
+       solid: false,
+     },
+ 
+diff --git a/packages/content/src/comedy/film1Evening.ts b/packages/content/src/comedy/film1Evening.ts
+index bf63941f2..932bf9d2e 100644
+--- a/packages/content/src/comedy/film1Evening.ts
++++ b/packages/content/src/comedy/film1Evening.ts
+@@ -8,7 +8,7 @@
+ 
+ import type { Blocking, DirectedLine, DirectedScene, PlanPoint, ShotKey } from './directed.js';
+ import type { ReelScript } from './film.js';
+-import { CEILING_FIXTURES } from './film1Set.js';
++import { CEILING_FIXTURES, SOFA_CONSOLE } from './film1Set.js';
+ 
+ const THERMOSTAT: PlanPoint = [0.62, 1.55];
+ const ROW_SPOT: PlanPoint = [2.35, 2.05];
+@@ -167,8 +167,8 @@ export const FILM1_EVENING: DirectedScene = {
+   props: [],
+   fridge: ['fresh-milk', 'sliced-bread', 'orange-fizz'],
+   dressing: [],
+-  /* The Boss Lady comes in past the sofa's shoulder, where the plant stands. */
+-  struck: [...CEILING_FIXTURES, 'plant-corner'],
++  /* The Boss Lady comes in past the sofa's shoulder, where the console stands. */
++  struck: [...CEILING_FIXTURES, ...SOFA_CONSOLE],
+   camera: CAMERA,
+   cues: [
+     { at: 1.4, sound: 'clink' },
+diff --git a/packages/content/src/comedy/film1Set.ts b/packages/content/src/comedy/film1Set.ts
+index 0fa0ab47f..38d4a89fd 100644
+--- a/packages/content/src/comedy/film1Set.ts
++++ b/packages/content/src/comedy/film1Set.ts
+@@ -18,3 +18,11 @@ const HUNG: ReadonlySet<string> = new Set(['ceiling-light', 'ceiling-fan', 'pend
+ export const CEILING_FIXTURES: readonly string[] = FLAT_3B.objects
+   .filter((object) => HUNG.has(object.kind) && (object.elevation ?? 0) > 1.5)
+   .map((object) => object.id);
++
++/** The console behind the sofa and what stands on it, for scenes played back there. */
++export const SOFA_CONSOLE: readonly string[] = [
++  'console-sofa',
++  'plant-corner',
++  'plant-forgotten',
++  'book-console',
++];
+diff --git a/packages/content/src/film/meetSlotsFlat.ts b/packages/content/src/film/meetSlotsFlat.ts
+index 33a1be1cd..598e20e82 100644
+--- a/packages/content/src/film/meetSlotsFlat.ts
++++ b/packages/content/src/film/meetSlotsFlat.ts
+@@ -15,7 +15,7 @@
+ 
+ import { ECONOMY } from '../economy.js';
+ import type { Blocking, PlanPoint, ShotKey } from '../comedy/directed.js';
+-import { CEILING_FIXTURES } from '../comedy/film1Set.js';
++import { CEILING_FIXTURES, SOFA_CONSOLE } from '../comedy/film1Set.js';
+ import { FLOOR_DIRT } from '../apartment/floorDirt.js';
+ import { DOOR_KNOCK_RAPS, KNOCK_REACH_DEFAULT_M, KNOCK_REACH_M } from '../clips/knock.js';
+ import type { InteriorObjectDef } from '../apartment/types.js';
+@@ -561,7 +561,7 @@ export const MEET_LANDLORD: MeetSlotTake = {
+     fridge: [],
+     dressing: [FAN],
+     /* The lamp is the crash in the laundry: it is not where it stood. */
+-    struck: ['plant-corner', ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
++    struck: [...SOFA_CONSOLE, ...CEILING_FIXTURES, 'lamp-floor', 'fan-standing'],
+     camera: [
+       /* The whisper, close. */
+       face(0, HALL_BOSS, 90, 0.86, 1.8),
+diff --git a/packages/sim/src/world/straightSteer.test.ts b/packages/sim/src/world/straightSteer.test.ts
+index 8133d4c70..a5425e82c 100644
+--- a/packages/sim/src/world/straightSteer.test.ts
++++ b/packages/sim/src/world/straightSteer.test.ts
+@@ -12,7 +12,7 @@ import { stopsOf } from './straightSteer.testkit.js';
+  * stops anybody must be taken out.
+  */
+ const STILL_STOPS: Readonly<Record<string, readonly string[]>> = {
+-  'flat-3b': ['chair-3', 'plant-corner', 'sofa', 'table'],
++  'flat-3b': ['chair-3', 'console-sofa', 'sofa', 'table'],
+   'keyhole-lettings': ['keyhole-chair-4', 'keyhole-desk'],
+   'landlord-home': [
+     'landlord-armchair',
+-- 
+2.43.0
+

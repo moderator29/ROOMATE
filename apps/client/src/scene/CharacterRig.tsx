@@ -173,6 +173,7 @@ import {
 import {
   fitRestFrame,
   reclineFor,
+  feetOnM,
   seatForward,
   seatLip,
   tableEdge,
@@ -540,6 +541,7 @@ function GlbRig({
       applyNormalisation(group, standing.normalisation);
       ankleOver.current = standing.ankleOver ?? ankleOver.current;
       soles.current = standing.soles;
+      if (sit !== null) sit.current.ankleM = ankleOver.current;
     }
 
     const pace = paceOf(motion.current.speed, aside?.speed ?? 0);
@@ -721,14 +723,14 @@ function GlbRig({
           belly: GAIT_MANNER[characterId].belly,
         },
       );
-      /* Lying down his tail lies down too, back and down along his legs; sat, it stands up beside his hip. */
+      /* Lying down his tail lies down too, back and down along his legs; sat, it curls round beside him. */
       const laid = lie?.current.tail ?? 0;
       fur.current.roomateFurTuck.value = Math.max(
         current.current === 'seat-in' ? 0 : (sit?.current.weight ?? 0),
         (lie?.current.tuck ?? 0) * (1 - laid),
         clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
       );
-      /* Stood up beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
+      /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(
         1,
         REST.seat.tailStirs,
@@ -1003,7 +1005,10 @@ function GlbRig({
           ahead: atBone.dot(facingAhead),
           aside: atBone.x * facingAhead.z - atBone.z * facingAhead.x,
           thigh: legs[0] === undefined ? 0.2 : boneLength(legs[0].thigh, legs[0].shin),
-          back: seatOfBack(characterId) * root.getWorldScale(rigScale).y,
+          shin:
+            (legs[0] === undefined ? 0.2 : boneLength(legs[0].shin, legs[0].foot)) +
+            ankleOver.current * root.getWorldScale(rigScale).y,
+          back: seatOfBack(characterId) * rigScale.y,
         };
         const was = sit.current.hip ?? drawn;
         sit.current.hip = {
@@ -1011,6 +1016,7 @@ function GlbRig({
           ahead: MathUtils.damp(was.ahead, drawn.ahead, 20, delta),
           aside: MathUtils.damp(was.aside, drawn.aside, 20, delta),
           thigh: drawn.thigh,
+          shin: drawn.shin,
           back: drawn.back,
         };
       } else {
@@ -1058,7 +1064,7 @@ function GlbRig({
   );
 }
 
-/** Whether a clip has him sat on something: his tail goes up his back out of its way. */
+/** Whether a clip has him sat on something: his tail curls round out of its way. */
 function clipSits(name: Pose | CharacterClip): boolean {
   return name === 'sit' || (isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true);
 }
@@ -1930,6 +1936,7 @@ export function CharacterRig({
   const sit = useRef<SitDrawing>({
     weight: 0,
     floorY: 0,
+    ankleM: 0.1,
     hip: null,
     recline: 0,
     lap: 0,
@@ -2410,7 +2417,8 @@ export function CharacterRig({
        */
       const exact = seat.exact === true;
       sit.current.weight = exact ? 0 : k;
-      sit.current.floorY = seat.front === 'along' ? seat.origin.y + REST.sitSink : 0;
+      sit.current.floorY =
+        seat.front === 'along' ? seat.origin.y + REST.sitSink : (seat.feetM ?? 0);
       sit.current.floorY += worldFloor(g);
       const hip = sit.current.hip;
       if (tipper && bedBones.current === null) bedBones.current = findBedBones(tipper);
@@ -2420,10 +2428,13 @@ export function CharacterRig({
         const asIs = seatAsIs.current ?? seat;
         const thigh = bones.thighs[0];
         const shin = bones.knees[0];
-        const forward = seatForward(asIs, {
+        const foot = bones.ankles[0];
+        const his = {
           back: seatOfBack(characterId) * scale[1],
           thigh: thigh && shin ? boneLength(thigh, shin) : 0.2,
-        });
+          shin: (shin && foot ? boneLength(shin, foot) : 0.2) + sit.current.ankleM * scale[1],
+        };
+        const forward = seatForward(asIs, his);
         const plan = seatPlan(asIs, forward, stood);
         seatMoment(plan, { x: stood.x, z: stood.z, facing: here.facing }, k, sitting);
         const there = k >= 1 && target === 1;
@@ -2431,6 +2442,8 @@ export function CharacterRig({
         lie.current.time = there ? null : k * SIT_IN_CLIP_SECONDS;
         lie.current.tuck = MathUtils.smoothstep(k, 0.06, SIT_BEATS.round);
         sit.current.weight = sitting.bent;
+        /* On a chair's rung his feet go up as his legs bend, not all at once. */
+        sit.current.floorY += (feetOnM(asIs, his) - (asIs.feetM ?? 0)) * sitting.bent;
         sit.current.lap = sitting.lap;
         sit.current.recline =
           reclineFor(asIs, forward, seatSpine(characterId), scale[1]) * sitting.lean;

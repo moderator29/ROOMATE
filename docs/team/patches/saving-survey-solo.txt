@@ -1,0 +1,60 @@
+# Saving, flat 3B, d1a462085, DEVELOPERS' build (vite dev), 390x844, processor 4x slower, 45 s standing still
+opened after 14 s, steady true
+  writes: 22 in 45 s
+    roomate.flat.v1: 22x, 7.4 ms in all, worst 3.3 ms, 823 chars
+  reads: 0 in 45 s
+  reads while opening: 49 in 14 s
+    roomate.comeback.v1: 1x, 0.4 ms in all, worst 0.4 ms, 0 chars
+    roomate.jar.v1: 1x, 0.1 ms in all, worst 0.1 ms, 0 chars
+    roomate.camera.v1: 1x, 0.1 ms in all, worst 0.1 ms, 0 chars
+    roomate.outfits.v1: 1x, 0.1 ms in all, worst 0.1 ms, 0 chars
+    roomate.flat.v1: 14x, 0 ms in all, worst 0 ms, 0 chars
+    roomate.audio: 1x, 0 ms in all, worst 0 ms, 0 chars
+    roomate.profile.v2: 2x, 0 ms in all, worst 0 ms, 469 chars
+    roomate.days.v1: 1x, 0 ms in all, worst 0 ms, 0 chars
+    roomate.life.v1: 1x, 0 ms in all, worst 0 ms, 0 chars
+    roomate.phone.v1: 1x, 0 ms in all, worst 0 ms, 0 chars
+  socket: 0 messages in, 4 sent in all; 0 ms, worst 0 ms, largest 0 bytes
+  socket while opening: 1 in, worst 0.4 ms, largest 20 bytes
+  tasks over 50 ms: 284, worst 898, 854, 590, 428, 391, 338, 333, 329
+  held up 2512.6 ms in
+    1204.59 ms  react-three-fiber.esm-BNxYvn3M.js:10142 loop
+    1190.81 ms  react-three-fiber.esm-BNxYvn3M.js:10121 update
+    982.4 ms  :0 run
+    935.71 ms  client-DFEXdV58.js:9584 performSyncWorkOnRoot
+    935.71 ms  client-DFEXdV58.js:9516 processRootScheduleInMicrotask
+    935.71 ms  client-DFEXdV58.js:9598 (anonymous)
+    935.67 ms  client-DFEXdV58.js:8410 performWorkOnRoot
+  held up 1520.91 ms in
+    820 ms  :0 run
+    787.21 ms  client-DFEXdV58.js:9516 processRootScheduleInMicrotask
+    787.21 ms  client-DFEXdV58.js:9598 (anonymous)
+    786.68 ms  client-DFEXdV58.js:8410 performWorkOnRoot
+    786.68 ms  client-DFEXdV58.js:9584 performSyncWorkOnRoot
+    786.68 ms  client-DFEXdV58.js:9489 flushSyncWorkAcrossRoots_impl
+    732.63 ms  client-DFEXdV58.js:693 runWithFiberInDEV
+  held up 1433.26 ms in
+    992.19 ms  :0 run
+    620.44 ms  client-DFEXdV58.js:9516 processRootScheduleInMicrotask
+    620.44 ms  client-DFEXdV58.js:9598 (anonymous)
+    619.3 ms  react_jsx-dev-runtime.js:192 exports.jsxDEV
+    619.07 ms  client-DFEXdV58.js:8410 performWorkOnRoot
+    619.07 ms  client-DFEXdV58.js:9584 performSyncWorkOnRoot
+    619.07 ms  client-DFEXdV58.js:9489 flushSyncWorkAcrossRoots_impl
+  held up 1379.61 ms in
+    682.14 ms  :0 run
+    539.95 ms  react-three-fiber.esm-BNxYvn3M.js:10142 loop
+    538.57 ms  react-three-fiber.esm-BNxYvn3M.js:10121 update
+    502.63 ms  react-three-fiber.esm-BNxYvn3M.js:7267 Zm
+    465.84 ms  react-three-fiber.esm-BNxYvn3M.js:3316 gl
+    465.84 ms  react-three-fiber.esm-BNxYvn3M.js:3369 (anonymous)
+    462.57 ms  react-three-fiber.esm-BNxYvn3M.js:3359 _c
+  held up 1320.28 ms in
+    685.23 ms  :0 run
+    544.58 ms  client-DFEXdV58.js:8410 performWorkOnRoot
+    544.58 ms  client-DFEXdV58.js:9584 performSyncWorkOnRoot
+    544.58 ms  client-DFEXdV58.js:9489 flushSyncWorkAcrossRoots_impl
+    544.58 ms  client-DFEXdV58.js:9516 processRootScheduleInMicrotask
+    544.58 ms  client-DFEXdV58.js:9598 (anonymous)
+    513.89 ms  client-DFEXdV58.js:693 runWithFiberInDEV
+  console errors: 0 []

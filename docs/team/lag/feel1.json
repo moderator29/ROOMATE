@@ -1,0 +1,360 @@
+[
+  {
+    "scene": "flat",
+    "throttle": 4,
+    "steady": true,
+    "found": [
+      true,
+      2,
+      0.023132409004222632
+    ],
+    "firsts": [
+      {
+        "what": "standing still",
+        "usualMs": 140,
+        "gapMs": 199,
+        "over50": 10,
+        "in": []
+      },
+      {
+        "what": "first walk",
+        "usualMs": 119,
+        "gapMs": 178,
+        "over50": 16,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 19.37
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 19.37
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 13.6
+          },
+          {
+            "where": "engine-CUwGbIzP.js:1531 setupAudioContext",
+            "ms": 11.2
+          },
+          {
+            "where": "engine-CUwGbIzP.js:338 init",
+            "ms": 11.2
+          },
+          {
+            "where": "engine-CUwGbIzP.js:1693 (anonymous)",
+            "ms": 11.2
+          },
+          {
+            "where": "engine-CUwGbIzP.js:324 Howl",
+            "ms": 11.2
+          },
+          {
+            "where": "bus-C6xUQNtZ.js:35 howlFor",
+            "ms": 11.2
+          },
+          {
+            "where": "bus-C6xUQNtZ.js:103 unlockAudio",
+            "ms": 11.2
+          },
+          {
+            "where": "unlockAudioOnFirstTap-COBLJ0Ml.js:21 start",
+            "ms": 11.2
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3191 render",
+            "ms": 5.77
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3476 update",
+            "ms": 5.77
+          },
+          {
+            "where": "build-CCVnwbbQ.js:6432 render",
+            "ms": 5.77
+          }
+        ]
+      },
+      {
+        "what": "first stop",
+        "usualMs": 33,
+        "gapMs": 63,
+        "over50": 3,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 17.13
+          },
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 17.13
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 17.13
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 5.11
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:5186 applyLife",
+            "ms": 3.52
+          },
+          {
+            "where": "useAnimations-LpJBfXob.js:60 (anonymous)",
+            "ms": 1.58
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:174 FurnitureModelView",
+            "ms": 1.37
+          },
+          {
+            "where": "Rainfall-BSfZkuPm.js:1006 (anonymous)",
+            "ms": 1.27
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:20468 read",
+            "ms": 1.16
+          },
+          {
+            "where": "LocalPlayer-dVjR2ux6.js:350 (anonymous)",
+            "ms": 1.16
+          }
+        ]
+      },
+      {
+        "what": "first run",
+        "usualMs": 47,
+        "gapMs": 94,
+        "over50": 9,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 15.64
+          },
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 15.64
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 15.64
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 11.91
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:174 FurnitureModelView",
+            "ms": 11.81
+          },
+          {
+            "where": "engine-CUwGbIzP.js:3916 tick",
+            "ms": 7.49
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:176 (anonymous)",
+            "ms": 7.43
+          },
+          {
+            "where": "useAnimations-LpJBfXob.js:25 useGLTF",
+            "ms": 3.31
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:466 useAssetGLTF",
+            "ms": 3.31
+          },
+          {
+            "where": "FlatScreen-Dg8ebFJy.js:19668 loop",
+            "ms": 3.2
+          },
+          {
+            "where": "engine-CUwGbIzP.js:3590 bedTargets",
+            "ms": 3.17
+          }
+        ]
+      },
+      {
+        "what": "first emote",
+        "usualMs": 28,
+        "gapMs": 585,
+        "over50": 4,
+        "in": [
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7539 GlbRig",
+            "ms": 476.4
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7599 (anonymous)",
+            "ms": 470.61
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:516 mendSkin",
+            "ms": 317.69
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:536 (anonymous)",
+            "ms": 317.69
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:535 mendWeights",
+            "ms": 317.69
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:294 partFeet",
+            "ms": 154.52
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:725 jointMesh",
+            "ms": 152.92
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:715 (anonymous)",
+            "ms": 152.92
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:714 jointPaws",
+            "ms": 152.92
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:812 handedOver",
+            "ms": 127.95
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:466 hangTail",
+            "ms": 98.8
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:434 (anonymous)",
+            "ms": 68.12
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:355 patchSkin",
+            "ms": 57.66
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:361 copy",
+            "ms": 47.98
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:20 easeArmpits",
+            "ms": 30.94
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:300 share",
+            "ms": 23.8
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:419 rootOf",
+            "ms": 19.87
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:727 (anonymous)",
+            "ms": 17.96
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:788 strays",
+            "ms": 16.9
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:1629 Bun",
+            "ms": 14.53
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 11.56
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:1594 bunGeometry",
+            "ms": 11.52
+          }
+        ]
+      },
+      {
+        "what": "first sit",
+        "usualMs": 46,
+        "gapMs": 1010,
+        "over50": 69,
+        "in": [
+          {
+            "where": "build-CCVnwbbQ.js:1261 render",
+            "ms": 685.63
+          },
+          {
+            "where": "SoundListener-88bDnnRx.js:692 (anonymous)",
+            "ms": 685.63
+          },
+          {
+            "where": "build-CCVnwbbQ.js:3792 render",
+            "ms": 681.32
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:7739 (anonymous)",
+            "ms": 177.45
+          },
+          {
+            "where": "useAnimations-LpJBfXob.js:47 get",
+            "ms": 161.5
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2241 get",
+            "ms": 159.63
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2133 buildTracks",
+            "ms": 152.75
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2295 readSeatRig",
+            "ms": 61.02
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2037 get seat",
+            "ms": 61.02
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:285 (anonymous)",
+            "ms": 48.92
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:108 compileQuietly",
+            "ms": 48.61
+          },
+          {
+            "where": "CharacterRig-CPsb1IL2.js:292 build",
+            "ms": 48.61
+          },
+          {
+            "where": "faceDriver-q-5SsRaf.js:2309 measureSeatRig",
+            "ms": 39.75
+          }
+        ]
+      }
+    ],
+    "walk": {
+      "speed": 1.68,
+      "movedMs": 153,
+      "movedFrames": 4,
+      "fullSpeedMs": 123,
+      "slideOnM": 0.398,
+      "stopMs": 474
+    },
+    "run": {
+      "speed": 3.1,
+      "movedMs": 160,
+      "movedFrames": 4,
+      "fullSpeedMs": 253,
+      "slideOnM": 0.72,
+      "stopMs": 425
+    },
+    "turn90Ms": 243,
+    "turn180Ms": 492,
+    "footSlideCm": {
+      "steps": 1,
+      "middle": 0,
+      "worst": 0
+    }
+  }
+]

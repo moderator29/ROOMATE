@@ -33,6 +33,7 @@
 import {
   OVER_A_RUG,
   PLACEMENT,
+  cutHome,
   placeableFor,
   type ApartmentDef,
   type ObjectDef,
@@ -266,7 +267,7 @@ export function placementObject(placement: Placement, room: RoomId): ObjectDef |
   };
 }
 
-/** Everything the player has put down, as flat objects the scene can build. */
+/** Everything the player has put down, as flat objects the scene can build, cut to the raccoons as the flat is. */
 export function placedObjects(
   apartment: ApartmentDef,
   placed: readonly Placement[],
@@ -280,7 +281,7 @@ export function placedObjects(
     const object = placementObject(placement, room);
     if (object !== null) out.push(object);
   }
-  return out;
+  return cutHome(out);
 }
 
 /**

@@ -29,6 +29,7 @@
  * The camera never cuts.
  */
 
+import { REST } from '../interactions.js';
 import type { InteriorObjectDef } from '../apartment/types.js';
 import type { Blocking, DirectedLine, DirectedScene, PlanPoint } from './directed.js';
 
@@ -407,8 +408,8 @@ const DRESSING: readonly InteriorObjectDef[] = [
   dressed('bin-kitchen', 'pedal-bin', 'kitchen', 11.6, 4.45, 0.32, 0.32, 0.48, 0),
   // The flat's bin bag, moved off the fridge mark to wait beside the bin.
   dressed('bin-bag-waiting', 'bin-bag', 'kitchen', 11.1, 4.55, 0.45, 0.45, 0.6, 0),
-  dressed('bottle-table', 'bottle', 'living', 6.97, 2.9, 0.09, 0.09, 0.26, 0.75),
-  dressed('books-coffee', 'books', 'living', 3.95, 2.45, 0.3, 0.22, 0.09, 0.4),
+  dressed('bottle-table', 'bottle', 'living', 6.97, 2.9, 0.09, 0.09, 0.26, REST.cutFor.tableM),
+  dressed('books-coffee', 'books', 'living', 3.95, 2.45, 0.3, 0.22, 0.09, REST.cutFor.coffeeTableM),
   dressed('laundry-basket', 'basket', 'living', 2.95, 4.35, 0.55, 0.4, 0.42, 0),
   dressed('poster-living', 'picture', 'living', 5.6, 0.05, 0.62, 0.03, 0.84, 1.3),
 ];

@@ -15,6 +15,7 @@
 
 import type { ObjectKind } from '../apartment/types.js';
 import type { ClipSlot } from '../clips/slots.js';
+import { REST } from '../interactions.js';
 
 /** What a raccoon does at a point. */
 export type PointUse = 'seat' | 'lie' | 'lean' | 'cook' | 'wash' | 'watch' | 'swim-entry';
@@ -137,7 +138,7 @@ export const KIND_POINTS: Readonly<Partial<Record<ObjectKind, readonly KindPoint
   beanbag: [seat(0, { surfaceOfHeight: 0.84 })],
   ottoman: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
   pouf: [seat(0, { surfaceOfHeight: 1, clip: 'sit-stool' })],
-  toilet: [seat(0.3, { dv: 0.05 })],
+  toilet: [seat(REST.seat.cut.cushionM, { dv: 0.05 })],
   sofa: [
     /*
      * Two cushions on the flat's sofa: 2.2 m wide, and a sitter keeps clear of its arms and the pillows by them. The
@@ -335,4 +336,13 @@ export const KINDS_WITH_A_SEAT: readonly ObjectKind[] = [
 
 export function pointsOfKind(kind: ObjectKind): readonly KindPointDef[] {
   return KIND_POINTS[kind] ?? [];
+}
+
+/** The positions across the width a point is repeated at, in metres from centre. */
+export function acrossFor(def: KindPointDef, width: number): readonly number[] {
+  if (def.row === undefined) return [(def.u * width) / 2 + (def.du ?? 0)];
+  const usable = Math.max(0, width - def.row.inset * 2);
+  const count = Math.max(1, Math.round(usable / def.row.pitch));
+  const pitch = usable / count;
+  return Array.from({ length: count }, (_, i) => -usable / 2 + pitch * (i + 0.5) + (def.du ?? 0));
 }

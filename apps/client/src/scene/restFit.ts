@@ -15,6 +15,7 @@
 import { Vector3 } from 'three';
 import { REST, SPINE_HEIGHTS_M } from '@roomate/content';
 import type { RestFrame } from '@roomate/sim';
+import { thighDropFor } from './seatedLegs.ts';
 import type { PawsRest } from './seatedPaws.ts';
 
 /** How far under a seat's surface the origin of a body `heightM` tall goes. */
@@ -29,6 +30,8 @@ export interface DrawnHip {
   /** To his left: some clips put his weight on one hip. */
   readonly aside: number;
   readonly thigh: number;
+  /** From his knee to the floor he stands on; without it his thighs are taken as level. */
+  readonly shin?: number;
   /** How far his seat and the small of his back reach behind his hips. */
   readonly back: number;
 }
@@ -39,6 +42,8 @@ export interface SitDrawing {
   weight: number;
   /** The floor under his feet, in the world. */
   floorY: number;
+  /** His ankle over his soles, stood, at his model's own scale. */
+  ankleM: number;
   hip: DrawnHip | null;
   /** How far he leans back on what is behind him, radians (`reclineFor`). */
   recline: number;
@@ -67,7 +72,10 @@ export interface SeatedAt {
 }
 
 /** How far ahead of the seat's anchor his hip bone goes. */
-export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thigh'>): number {
+export function seatForward(
+  frame: RestFrame,
+  hip: Pick<DrawnHip, 'back' | 'thigh' | 'shin'>,
+): number {
   const front = frame.front ?? REST.seat.frontM;
   if (front === 'along') return 0;
   /* The backrest where the small of his back is: it slopes, and is read further up. */
@@ -75,7 +83,31 @@ export function seatForward(frame: RestFrame, hip: Pick<DrawnHip, 'back' | 'thig
   const leaning =
     frame.back === undefined ? 0 : hip.back - frame.back - over * (frame.backSlope ?? 0);
   const past = frame.hipOver === undefined ? REST.seat.kneeClearM : REST.seat.kneeClearSoftM;
-  return Math.max(0, leaning, front + past - hip.thigh);
+  return Math.max(0, leaning, front + past - hip.thigh, front - overEdgeM(frame, hip));
+}
+
+/** How high what his feet go on is: the floor, a stool's rail, or a chair's rung if his legs are too short for the floor. */
+export function feetOnM(
+  frame: RestFrame,
+  { thigh, shin }: Pick<DrawnHip, 'thigh' | 'shin'>,
+): number {
+  const { origin, hipOver, feetM = 0, rungM } = frame;
+  if (rungM === undefined || shin === undefined) return feetM;
+  const joint = (hipOver ?? REST.sitHipOverSeatM) - REST.seat.feet.jointUnderM;
+  const needM = origin.y + REST.sitSink + joint - feetM - shin;
+  return needM > thigh * REST.seat.rung.slopeMost ? rungM : feetM;
+}
+
+/** How far behind the front edge his hip joint may be for a thigh sloping to the floor to clear it. */
+function overEdgeM(frame: RestFrame, hip: Pick<DrawnHip, 'thigh' | 'shin'>): number {
+  const { origin, hipOver } = frame;
+  const { thigh, shin } = hip;
+  if (shin === undefined) return thigh;
+  const { overEdgeM: over, jointUnderM } = REST.seat.feet;
+  const joint = (hipOver ?? REST.sitHipOverSeatM) - jointUnderM;
+  const needM = origin.y + REST.sitSink + joint - feetOnM(frame, hip) - shin;
+  const room = joint - (hipOver === undefined ? over.firm : over.soft);
+  return room / Math.tan(thighDropFor(needM, thigh, Infinity));
 }
 
 /** The table he lays his arms on, in the room: its top, and a point on its near edge. */

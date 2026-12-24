@@ -214,9 +214,11 @@ describe('the flat runs without the player', () => {
      * it back used to leave him at.
      *
      * Over several households, not one: moving a bin bag changes who meets
-     * whom, and one household's share for the Boss runs from 0.07 up.
+     * whom, and one household's share for the Boss runs from 0.07 up. Sixteen,
+     * in order: six picked ones read 0.30 when the seats were cut down, and
+     * sixty 0.19, where they had been 0.21 (24 December).
      */
-    const seeds = [7, 1, 2, 3, 11, 23];
+    const seeds = Array.from({ length: 16 }, (_, i) => i + 1);
     const households = seeds.map((seed) => live({ minutes: 60 * 48, seed }).shatteredShare);
     for (const id of run.shatteredShare.keys()) {
       const mean = households.reduce((sum, one) => sum + (one.get(id) ?? 0), 0) / seeds.length;

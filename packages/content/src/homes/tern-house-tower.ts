@@ -16,6 +16,7 @@
  */
 
 import { SCALE } from '../world/scale.js';
+import { cutHome } from '../furniture/cutToSize.js';
 import { DOORWAY_M } from '../interior/ways.js';
 import type { InteriorDef, InteriorObjectDef, InteriorRoomDef } from '../apartment/types.js';
 import { ceilingLights } from './fittings.js';
@@ -136,7 +137,7 @@ export const TERN_LOBBY: InteriorDef = {
     { id: 'stair-west', from: [10, 0], to: [10, 3.2], kind: 'partition', thickness: 0.16 },
     { id: 'stair-east', from: [13, 0], to: [13, 3.2], kind: 'partition', thickness: 0.16 },
   ],
-  objects: [
+  objects: cutHome([
     // The lift hall: two cars, a call panel between them, a bench.
     lift('lift-lobby-1', 'lift-hall', 3.2),
     lift('lift-lobby-2', 'lift-hall', 6.4),
@@ -161,13 +162,13 @@ export const TERN_LOBBY: InteriorDef = {
     piece('parcel-shelf', 'sideboard', 'mail', [15.7, 1.7], [1.2, 0.4, 0.9], 270),
     hung('parcels', 'basket', 'mail', [15.7, 1.6], [0.5, 0.36, 0.3], 0.9),
 
-    // Reception: the desk, the concierge, the directory.
-    piece('reception', 'reception-desk', 'lobby', [12.6, 6.4], [2.8, 0.8, 1.05], 270, {
+    // Reception: the desk, the concierge, the directory. Clear of the way from the post room to the street.
+    piece('reception', 'reception-desk', 'lobby', [14.2, 6.4], [2.8, 0.8, 1.05], 270, {
       verbs: ['use'],
-      interactAt: { x: 11.6, z: 6.4, facing: 90 },
+      interactAt: { x: 13.2, z: 6.4, facing: 90 },
     }),
-    piece('concierge', 'staff', 'lobby', [13.5, 6.4], [0.5, 0.5, 1.2], 270),
-    hung('screen-desk', 'tv', 'lobby', [12.75, 6.0], [0.5, 0.05, 0.32], 1.05, 270),
+    piece('concierge', 'staff', 'lobby', [15.1, 6.4], [0.5, 0.5, 1.2], 270),
+    hung('screen-desk', 'tv', 'lobby', [14.35, 6.0], [0.5, 0.05, 0.32], 1.05, 270),
     piece('directory', 'wayfinding-sign', 'lobby', [9.6, 8.8], [0.5, 0.3, 1.9]),
 
     // The waiting corner by the glass.
@@ -196,15 +197,15 @@ export const TERN_LOBBY: InteriorDef = {
       'sliding-door',
       'lobby',
       [TERN_LOBBY_DOOR.x, LOBBY_D - 0.1],
-      [2.4, 0.2, 2.4],
+      [2.4, 0.2, 2.2],
       0,
       {
-        solid: true,
+        solid: false,
         interactAt: { x: TERN_LOBBY_DOOR.x, z: TERN_LOBBY_DOOR.z, facing: 0 },
       },
     ),
     ...ceilingLights(LOBBY_ROOMS),
-  ],
+  ]),
   spawnPoints: [{ x: TERN_LOBBY_DOOR.x, z: TERN_LOBBY_DOOR.z }],
 };
 
@@ -283,7 +284,7 @@ export const TERN_LANDING_12: InteriorDef = {
       openings: [{ at: 2.7, width: 1.6 }],
     },
   ],
-  objects: [
+  objects: cutHome([
     lift('lift-12-1', 'lift-lobby', 1.1),
     lift('lift-12-2', 'lift-lobby', 3.0),
     piece('door-stair-12', 'door', 'lift-lobby', [0.11, 3.5], [0.1, DOORWAY_M.frontLeaf, 2.1], 0, {
@@ -305,6 +306,6 @@ export const TERN_LANDING_12: InteriorDef = {
     piece('plant-12', 'plant', 'corridor', [13.5, 0.55], [0.5, 0.5, 1.1]),
     hung('window-12', 'glazing', 'lift-lobby', [0, 1.4], [1.4, 0.25, 1.6], 0.6, 90),
     ...ceilingLights(LANDING_ROOMS),
-  ],
+  ]),
   spawnPoints: [{ x: 2.0, z: 1.6 }],
 };

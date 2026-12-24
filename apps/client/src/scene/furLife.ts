@@ -22,7 +22,9 @@ import {
   MeshLambertMaterial,
   MeshStandardMaterial,
   SkinnedMesh,
+  Vector2,
   Vector3,
+  Vector4,
   type BufferGeometry,
   type Material,
   type Object3D,
@@ -30,6 +32,7 @@ import {
 import { FUR_LIFE } from '@roomate/content';
 import { joinFamily } from '../render/foundation/shaderFamily.ts';
 import { tailRoom, withinRoom, type TailRoom } from './tailRoom.ts';
+import { BEND_UNIFORMS, NO_BEND, bendOf, bendPoint, type TailBend } from './tailBend.ts';
 import { bindPlace, hangsWithTail, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
@@ -41,10 +44,14 @@ export interface FurUniforms {
   readonly roomateFurRoom: { value: TailRoom };
   /** The tip's own turn over the root's, radians: it lags, then whips past. */
   readonly roomateFurTip: { value: number };
-  /** 0 hanging behind him, 1 pressed up his back: he is on a seat. */
+  /** 0 hanging behind him, 1 curled round beside him: he is on a seat. */
   readonly roomateFurTuck: { value: number };
-  /** Where the folded tail's root goes, off its own hinge, in the mesh's units. */
-  readonly roomateFurTuckTo: { value: Vector3 };
+  /** The corner it goes round then (`tailBend.ts`). */
+  readonly roomateTailRoot: { value: Vector3 };
+  readonly roomateTailAlong: { value: Vector3 };
+  readonly roomateTailTurn: { value: Vector3 };
+  readonly roomateTailBend: { value: Vector4 };
+  readonly roomateTailPress: { value: Vector2 };
   readonly roomateFurEarL: { value: number };
   /** Where his belly is, how far round it reaches, and where it has swung to: the mesh's units. */
   readonly roomateBellyAt: { value: Vector3 };
@@ -62,7 +69,6 @@ uniform float roomateFurTail;
 uniform float roomateFurTip;
 uniform float roomateFurLift;
 uniform float roomateFurTuck;
-uniform vec3 roomateFurTuckTo;
 uniform float roomateFurEarL;
 uniform float roomateFurEarR;
 uniform vec3 roomateFurPivot;
@@ -71,7 +77,7 @@ uniform float roomateFurEarX;
 uniform vec3 roomateBellyAt;
 uniform vec3 roomateBellyReach;
 uniform vec3 roomateBellyBy;
-`;
+${BEND_UNIFORMS}`;
 
 const VERTEX_BODY = /* glsl */ `
 {
@@ -88,10 +94,8 @@ const VERTEX_BODY = /* glsl */ `
     fromRoot = vec3(c * fromRoot.x + s * fromRoot.z, fromRoot.y, -s * fromRoot.x + c * fromRoot.z);
     /* A lift curls the tail up as it swings. */
     fromRoot.y += roomateFurLift * tailW * length(fromRoot.xz);
-    /* Sat down, it stands up beside his hip, clear of the backrest. */
-    float tuckShare = min(1.0, tailW * ${FUR_LIFE.tuckRoot.toFixed(3)});
-    vec3 tucked = vec3(fromRoot.x * ${FUR_LIFE.tuckIn.toFixed(3)}, max(0.0, -fromRoot.z) * ${FUR_LIFE.tuckUp.toFixed(3)}, fromRoot.y * ${FUR_LIFE.tuckFlat.toFixed(3)}) + roomateFurTuckTo;
-    fromRoot = mix(fromRoot, tucked, roomateFurTuck * tuckShare);
+    /* Sat down, it curls round to his side. */
+    if (roomateFurTuck > 0.0) fromRoot = mix(fromRoot, bentTail(fromRoot, roomateFurTuck), tailW);
     transformed = roomateFurPivot + fromRoot;
   }
   float earW = ${ATTRIBUTE}.y;
@@ -114,8 +118,8 @@ function smooth(from: number, to: number, x: number): number {
 export interface FurShape {
   /** The tail's root, in the mesh's own space; null when the model has no tail sticking out. */
   readonly pivot: Vector3 | null;
-  /** Where its root goes when he sits, off the pivot. */
-  readonly tuckTo: Vector3;
+  /** How it goes round to his side when he sits. */
+  readonly bend: TailBend;
   /** The height the ears hinge at, and the head's middle line across. */
   readonly earY: number;
   readonly earX: number;
@@ -170,9 +174,6 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   const earY = maxY - height * FUR_LIFE.earDepth;
   const values = new Float32Array(count * 2);
   let ears = 0;
-  /* Where the tail is across him: some already lie to one side. */
-  let across = 0;
-  let fur = 0;
   for (let i = 0; i < count; i += 1) {
     const x = position.getX(i);
     const y = position.getY(i);
@@ -189,8 +190,6 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
         hangsWithTail(geometry, i),
       );
       values[i * 2] = tail;
-      across += tail * (x - hips.x);
-      fur += tail;
     }
     const off = x - headX;
     const ear =
@@ -200,8 +199,6 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
     values[i * 2 + 1] = ear * Math.sign(off);
   }
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
-  const tuckTo = new Vector3(...FUR_LIFE.tuckTo).multiplyScalar(height);
-  if (fur > 0) tuckTo.x -= (across / fur) * FUR_LIFE.tuckIn;
   const pivot = tailed ? new Vector3(hips.x, hips.y, rootZ) : null;
   const { most } = FUR_LIFE.room;
   const shape: FurShape = {
@@ -210,7 +207,7 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
       pivot === null
         ? { minus: most, plus: most }
         : tailRoom(geometry, (i) => values[i * 2] ?? 0, pivot),
-    tuckTo,
+    bend: pivot === null ? NO_BEND : bendOf(geometry, (i) => values[i * 2] ?? 0, pivot, height),
     earY,
     earX: headX,
     hasEars: ears > 0,
@@ -285,7 +282,7 @@ export function installFur(root: Object3D): FurUniforms | null {
       roomateFurLift: { value: 0 },
       roomateFurRoom: { value: shape.room },
       roomateFurTuck: { value: 0 },
-      roomateFurTuckTo: { value: shape.tuckTo },
+      ...bendUniforms(shape.bend),
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: shape.pivot ?? new Vector3() },
@@ -298,6 +295,14 @@ export function installFur(root: Object3D): FurUniforms | null {
   });
   return uniforms;
 }
+
+const bendUniforms = ({ root, along, turn, angle, long, thin, radius, press, rise }: TailBend) => ({
+  roomateTailRoot: { value: root },
+  roomateTailPress: { value: new Vector2(press, rise) },
+  roomateTailAlong: { value: along },
+  roomateTailTurn: { value: turn },
+  roomateTailBend: { value: new Vector4(angle, long, thin, radius) },
+});
 
 /** What each material's tail and ears are driven by, for his far levels to follow. */
 const installed = new WeakMap<Material, FurUniforms>();
@@ -326,7 +331,7 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
   const made: FurUniforms = {
     ...lead,
     roomateFurPivot: { value: shape.pivot ?? lead.roomateFurPivot.value },
-    roomateFurTuckTo: { value: shape.tuckTo },
+    ...bendUniforms(shape.bend),
     roomateFurEarY: { value: shape.earY },
     roomateFurEarX: { value: shape.earX },
   };
@@ -334,8 +339,8 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
 }
 
 /**
- * The mesh's own vertices with the tail stood up beside the hip, as the shader
- * folds it for a sitter, or null when it has no tail: for a body posed on
+ * The mesh's own vertices with the tail curled round beside him, as the
+ * shader draws a sitter's, or null when it has no tail: for a body posed on
  * the processor (the far crowd, a test). Hangs the tail off the hips first.
  */
 export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
@@ -343,23 +348,19 @@ export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
   const hips = bindPlace(mesh, /Hips$/);
   if (hips === null) return null;
   const { geometry } = mesh;
-  const { pivot, tuckTo } = markFur(geometry, hips, bindPlace(mesh, /Head$/));
+  const { pivot, bend } = markFur(geometry, hips, bindPlace(mesh, /Head$/));
   if (pivot === null) return null;
   const position = geometry.getAttribute('position');
   const marks = geometry.getAttribute(ATTRIBUTE);
   const out = new BufferAttribute(new Float32Array(position.count * 3), 3);
+  const [was, now] = [new Vector3(), new Vector3()];
   for (let i = 0; i < position.count; i += 1) {
-    const share = Math.min(1, marks.getX(i) * FUR_LIFE.tuckRoot);
-    const y = position.getY(i) - pivot.y;
-    const z = position.getZ(i) - pivot.z;
-    out.setXYZ(
-      i,
-      pivot.x +
-        (position.getX(i) - pivot.x) * (1 + (FUR_LIFE.tuckIn - 1) * share) +
-        tuckTo.x * share,
-      pivot.y + y + (Math.max(0, -z) * FUR_LIFE.tuckUp + tuckTo.y - y) * share,
-      pivot.z + z + (y * FUR_LIFE.tuckFlat + tuckTo.z - z) * share,
-    );
+    was.fromBufferAttribute(position, i).sub(pivot);
+    now
+      .copy(was)
+      .lerp(bendPoint(was, bend), marks.getX(i))
+      .add(pivot)
+      .toArray(out.array, i * 3);
   }
   return out;
 }

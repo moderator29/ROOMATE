@@ -1,0 +1,593 @@
+diff --git a/apps/client/src/scene/Apartment.tsx b/apps/client/src/scene/Apartment.tsx
+index 5ec2b6249..8e85efebd 100644
+--- a/apps/client/src/scene/Apartment.tsx
++++ b/apps/client/src/scene/Apartment.tsx
+@@ -50,6 +50,8 @@ import { KitLife } from './KitLife.tsx';
+ import { DevHide } from './DevHide.tsx';
+ import { WallArt } from './WallArt.tsx';
+ import { seeThroughWalls } from './camera/foregroundFade.ts';
++import { spaceOf } from './camera/openSpace.ts';
++import { SpaceEdge } from './camera/SpaceEdge.tsx';
+ import { cameraView, useCameraLevel } from './cameraView.ts';
+ import { AutoDoors } from './AutoDoors.tsx';
+ import { HomeInterior } from './home/HomeInterior.tsx';
+@@ -784,15 +786,6 @@ const WholeInterior = memo(function WholeInterior({
+       ] as const) {
+         flat.push(roomCeiling(over, heights.full, PROPS.applianceWhite, { surface: 'floor' }));
+       }
+-      /* And the west wall with them: sideways, a phone saw past its end to the field. */
+-      const side = styleFinish(style, undefined);
+-      const along = maxZ + LENS_OUT / 2;
+-      flat.push(
+-        box(side.upper, [minX, heights.full / 2, along], [0.2, heights.full, LENS_OUT], {
+-          surface: 'floor',
+-        }),
+-        box(side.trim, [minX + 0.105, 0.05, along], [0.02, 0.1, LENS_OUT], { surface: 'floor' }),
+-      );
+     } else if (style !== undefined && focusRoom !== null) {
+       // The ceiling over every room behind the one the player is in, so the
+       // building reads as storeys rather than open-topped boxes.
+@@ -891,10 +884,20 @@ const WholeInterior = memo(function WholeInterior({
+    */
+   const props = useMemo(() => objects.filter((o) => o.kind !== 'staff'), [objects]);
+ 
+-  /* What stands behind one of these is not drawn across the room he is in. */
++  /* One room at a time: past the space he is in, nothing on the lens's sides is drawn. */
++  const space = useMemo(
++    () => (low && playerRoom !== null ? spaceOf(playerRoom, visible, apartment.walls) : null),
++    [low, playerRoom, visible, apartment.walls],
++  );
+   useEffect(
+-    () => (low ? seeThroughWalls(walls.filter((wall) => wall.kind !== 'low')) : undefined),
+-    [low, walls],
++    () =>
++      low
++        ? seeThroughWalls(
++            walls.filter((wall) => wall.kind !== 'low'),
++            space,
++          )
++        : undefined,
++    [low, walls, space],
+   );
+ 
+   return (
+@@ -914,6 +917,14 @@ const WholeInterior = memo(function WholeInterior({
+           past={low ? LENS_OUT : 0}
+         />
+       )}
++      {space === null || style === undefined ? null : (
++        <SpaceEdge
++          space={space}
++          height={heights.full}
++          finish={styleFinish(style, undefined)}
++          past={LENS_OUT}
++        />
++      )}
+       <KitLife objects={objects} />
+       <WallArt objects={objects} />
+       <DevHide />
+diff --git a/apps/client/src/scene/camera/SpaceEdge.tsx b/apps/client/src/scene/camera/SpaceEdge.tsx
+new file mode 100644
+index 000000000..5eaccac8d
+--- /dev/null
++++ b/apps/client/src/scene/camera/SpaceEdge.tsx
+@@ -0,0 +1,64 @@
++/**
++ * The edge of the space he is in, on the lens's side: it moves the line past
++ * which nothing is drawn (`openSpace.ts`) as he goes from room to room, and
++ * runs his west wall on beside the lens, so that held sideways a phone does
++ * not see past the end of it to the field.
++ */
++
++import { useEffect, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import type { Group } from 'three';
++import type { WallFinish } from '@roomate/content';
++import { materialFor } from '../props/materials.ts';
++import type { Space } from './openSpace.ts';
++import { EVERYWHERE, wallFadeUniforms } from './wallFade.ts';
++
++/** How long the edge takes to get to the next room, in milliseconds. */
++const EASE_MS = 140;
++
++export function SpaceEdge({
++  space,
++  height,
++  finish,
++  past,
++}: {
++  readonly space: Space;
++  readonly height: number;
++  readonly finish: WallFinish;
++  /** How far the west wall runs on, in metres. */
++  readonly past: number;
++}): React.JSX.Element {
++  const wall = useRef<Group>(null);
++  const placed = useRef(false);
++  useEffect(
++    () => () => {
++      wallFadeUniforms.uFadeSpace.value.set(...EVERYWHERE);
++    },
++    [],
++  );
++  useFrame((_, delta) => {
++    const edge = wallFadeUniforms.uFadeSpace.value;
++    const [west, east] = space.x;
++    const [north, south] = space.z;
++    const ease = placed.current ? 1 - Math.exp((-delta * 1000) / EASE_MS) : 1;
++    placed.current = true;
++    edge.set(
++      edge.x + (west - edge.x) * ease,
++      edge.y + (east - edge.y) * ease,
++      edge.z + (north - edge.z) * ease,
++      edge.w + (south - edge.w) * ease,
++    );
++    /* A hair behind a real wall on the same line, which covers it. */
++    wall.current?.position.set(edge.x - 0.02, 0, edge.w + past / 2);
++  });
++  return (
++    <group ref={wall}>
++      <mesh position={[0, height / 2, 0]} material={materialFor('floor', finish.upper, 1)}>
++        <boxGeometry args={[0.2, height, past]} />
++      </mesh>
++      <mesh position={[0.105, 0.05, 0]} material={materialFor('floor', finish.trim, 1)}>
++        <boxGeometry args={[0.02, 0.1, past]} />
++      </mesh>
++    </group>
++  );
++}
+diff --git a/apps/client/src/scene/camera/acrossTheWall.test.ts b/apps/client/src/scene/camera/acrossTheWall.test.ts
+deleted file mode 100644
+index dc9107efa..000000000
+--- a/apps/client/src/scene/camera/acrossTheWall.test.ts
++++ /dev/null
+@@ -1,36 +0,0 @@
+-import { expect, it } from 'vitest';
+-import type { Standing } from './foregroundFade.ts';
+-import { acrossTheWall, type SeenThrough } from './acrossTheWall.ts';
+-
+-/** The bathroom's wall to the bedroom east of it, a raccoon in the bathroom and the lens south-east of him. */
+-const WALL: SeenThrough = { from: [12, 6], to: [12, 9] };
+-const HIM = [10.5, 0, 7.8] as const;
+-const EYE = [14.2, 2.4, 11.5] as const;
+-
+-const thing = (x: number, z: number, top: number): Standing => ({
+-  x,
+-  z,
+-  halfWidth: 0.4,
+-  halfDepth: 0.4,
+-  turn: 0,
+-  base: 0,
+-  top,
+-  hung: false,
+-});
+-
+-it('clears the bed end next door that would be drawn over the bathroom floor', () => {
+-  expect(acrossTheWall(thing(12.6, 8.4, 1), EYE, HIM, [WALL])).toBe(true);
+-});
+-
+-it('leaves a piece next door that covers only its own floor', () => {
+-  expect(acrossTheWall(thing(14.3, 7, 0.4), EYE, HIM, [WALL])).toBe(false);
+-});
+-
+-it('leaves his own room, and an open room, as they are', () => {
+-  expect(acrossTheWall(thing(11.4, 8.5, 1), EYE, HIM, [WALL])).toBe(false);
+-  expect(acrossTheWall(thing(12.6, 8.4, 1), EYE, HIM, [])).toBe(false);
+-});
+-
+-it('counts a piece taller than the lens as covering all behind it', () => {
+-  expect(acrossTheWall(thing(12.6, 8.4, 2.6), EYE, HIM, [WALL])).toBe(true);
+-});
+diff --git a/apps/client/src/scene/camera/acrossTheWall.ts b/apps/client/src/scene/camera/acrossTheWall.ts
+deleted file mode 100644
+index b45fd601d..000000000
+--- a/apps/client/src/scene/camera/acrossTheWall.ts
++++ /dev/null
+@@ -1,103 +0,0 @@
+-/**
+- * The next room's furniture is not drawn across this one.
+- *
+- * The lens stands outside the room he is in and looks through its near walls
+- * (`wallFade.ts`). What stood behind such a wall was still drawn, so from the
+- * bathroom the end of the bed next door filled a corner of the picture. A
+- * piece behind a wall goes when, from the lens, its top is seen against
+- * floor on his side of that wall. One that covers only its own room stays.
+- */
+-
+-import type { Standing } from './foregroundFade.ts';
+-
+-type Vec3 = readonly [number, number, number];
+-type Spot = readonly [x: number, z: number];
+-
+-/** A full-height wall on the plan. Its doors count as wall: a leaf hangs in each. */
+-export interface SeenThrough {
+-  readonly from: Spot;
+-  readonly to: Spot;
+-}
+-
+-/** A piece that is away is judged this much taller, in metres, so it does not come and go. */
+-const BACK = 0.15;
+-/** Where a line over a piece as tall as the lens meets the floor, near enough, in metres. */
+-const FAR = 40;
+-
+-const side = (a: Spot, b: Spot, p: Spot): number =>
+-  (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+-
+-/** Whether the way from one spot to another goes through the wall. */
+-function parts(wall: SeenThrough, a: Spot, b: Spot): boolean {
+-  return (
+-    side(wall.from, wall.to, a) * side(wall.from, wall.to, b) < 0 &&
+-    side(a, b, wall.from) * side(a, b, wall.to) < 0
+-  );
+-}
+-
+-/** Where the line from the lens over `at`, at height `top`, comes down to the floor. */
+-function landing(eye: Vec3, at: Spot, top: number): Spot {
+-  const dx = at[0] - eye[0];
+-  const dz = at[1] - eye[2];
+-  const reach = Math.min(top < eye[1] ? eye[1] / (eye[1] - top) : FAR, FAR);
+-  return [eye[0] + dx * reach, eye[2] + dz * reach];
+-}
+-
+-/** Further than this from every wall it is on none of the walls given, in metres. */
+-const AT_WALL = 0.9;
+-
+-const spots = new WeakMap<
+-  Standing,
+-  { readonly walls: readonly SeenThrough[]; readonly at: Vec3 }
+->();
+-
+-/** The spot on the nearest wall to a piece that is fixed to one; its own middle where no wall is near. */
+-export function wallSpotOf(thing: Standing, walls: readonly SeenThrough[]): Vec3 {
+-  const known = spots.get(thing);
+-  if (known?.walls === walls) return known.at;
+-  let at: Vec3 = [thing.x, thing.top, thing.z];
+-  let nearest = AT_WALL;
+-  for (const { from, to } of walls) {
+-    const dx = to[0] - from[0];
+-    const dz = to[1] - from[1];
+-    const along = ((thing.x - from[0]) * dx + (thing.z - from[1]) * dz) / (dx * dx + dz * dz);
+-    const t = Math.min(1, Math.max(0, along));
+-    const x = from[0] + t * dx;
+-    const z = from[1] + t * dz;
+-    const gap = Math.hypot(thing.x - x, thing.z - z);
+-    if (gap >= nearest) continue;
+-    nearest = gap;
+-    at = [x, thing.top, z];
+-  }
+-  spots.set(thing, { walls, at });
+-  return at;
+-}
+-
+-export function acrossTheWall(
+-  thing: Standing,
+-  eye: Vec3,
+-  focus: Vec3,
+-  walls: readonly SeenThrough[],
+-  gone = false,
+-): boolean {
+-  const him: Spot = [focus[0], focus[2]];
+-  const middle: Spot = [thing.x, thing.z];
+-  const between = walls.filter((wall) => parts(wall, middle, him));
+-  if (between.length === 0) return false;
+-  const cos = Math.cos(thing.turn);
+-  const sin = Math.sin(thing.turn);
+-  const top = thing.top + (gone ? BACK : 0);
+-  for (const [u, v] of [
+-    [0, 0],
+-    [-1, -1],
+-    [-1, 1],
+-    [1, -1],
+-    [1, 1],
+-  ] as const) {
+-    const x = u * thing.halfWidth;
+-    const z = v * thing.halfDepth;
+-    const seen = landing(eye, [thing.x + x * cos + z * sin, thing.z - x * sin + z * cos], top);
+-    if (between.some((wall) => parts(wall, middle, seen))) return true;
+-  }
+-  return false;
+-}
+diff --git a/apps/client/src/scene/camera/foregroundFade.ts b/apps/client/src/scene/camera/foregroundFade.ts
+index 0b8791b23..38b1d0bc6 100644
+--- a/apps/client/src/scene/camera/foregroundFade.ts
++++ b/apps/client/src/scene/camera/foregroundFade.ts
+@@ -9,8 +9,9 @@
+  */
+ 
+ import { CAMERA_FOREGROUND, CAMERA_SUBJECT } from '@roomate/content';
+-import { acrossTheWall, wallSpotOf, type SeenThrough } from './acrossTheWall.ts';
++import { pastSpace, type Space } from './openSpace.ts';
+ import { wallFadeAt } from './wallFade.ts';
++import { wallSpotOf, type SeenThrough } from './wallSpot.ts';
+ 
+ type Vec3 = readonly [number, number, number];
+ 
+@@ -303,12 +304,19 @@ export function shownOf(id: string): number | null {
+ }
+ 
+ let walls: readonly SeenThrough[] = [];
++let space: Space | null = null;
+ 
+-/** The home's full-height walls, which the lens looks through. Returns the undo. */
+-export function seeThroughWalls(here: readonly SeenThrough[]): () => void {
++/** The home's full-height walls, which the lens looks through, and the space he is in. Returns the undo. */
++export function seeThroughWalls(
++  here: readonly SeenThrough[],
++  within: Space | null = null,
++): () => void {
+   walls = here;
++  space = within;
+   return () => {
+-    if (walls === here) walls = [];
++    if (walls !== here || space !== within) return;
++    walls = [];
++    space = null;
+   };
+ }
+ 
+@@ -334,10 +342,8 @@ export function stepForegroundFade(
+       on &&
+       (((thing.hung || thing.fixed === true) &&
+         wallFadeAt(wallSpotOf(thing, walls), eye, focus) > 0.5) ||
+-        (!thing.hung &&
+-          (standsInTheWay(thing, eye, focus, entry.gone, sideSlope) ||
+-            (onLensSide(thing, eye, focus) &&
+-              acrossTheWall(thing, eye, focus, walls, entry.gone)))));
++        (!thing.hung && standsInTheWay(thing, eye, focus, entry.gone, sideSlope)) ||
++        (space !== null && pastSpace(thing.x, thing.z, space)));
+     if (entry.gone) away.add(under(entry));
+   }
+   const using = kept === null ? undefined : byId.get(kept);
+diff --git a/apps/client/src/scene/camera/openSpace.test.ts b/apps/client/src/scene/camera/openSpace.test.ts
+new file mode 100644
+index 000000000..44e51ffbc
+--- /dev/null
++++ b/apps/client/src/scene/camera/openSpace.test.ts
+@@ -0,0 +1,58 @@
++import { describe, expect, it } from 'vitest';
++import { FLAT_3B, HOMES_TO_ENTER } from '@roomate/content';
++import { seeThroughWalls, shownOf, stepForegroundFade, watchForeground } from './foregroundFade.ts';
++import { pastSpace, spaceOf } from './openSpace.ts';
++import { standingOf } from './standing.ts';
++
++const of = (id: string) => {
++  const room = FLAT_3B.rooms.find((one) => one.id === id);
++  if (room === undefined) throw new Error(`No ${id}.`);
++  return spaceOf(room, FLAT_3B.rooms, FLAT_3B.walls);
++};
++
++describe('the space he is in', () => {
++  it('is one room behind walls, and all of an open plan', () => {
++    expect(of('bathroom')).toEqual({ x: [9, 12], z: [6, 9] });
++    expect(of('bedroom-a')).toEqual({ x: [0, 4.5], z: [6, 9] });
++    /* Hall, living room, kitchen and study stand open to each other. */
++    expect(of('living')).toEqual({ x: [0, 15], z: [0, 5] });
++    expect(of('kitchen')).toEqual(of('hall'));
++  });
++
++  it('ends at its south and east walls, and not at its north and west', () => {
++    const space = of('bedroom-a');
++    expect(pastSpace(6, 8, space)).toBe(true);
++    expect(pastSpace(4.5, 8, space)).toBe(false);
++    expect(pastSpace(6, 6, space)).toBe(false);
++    expect(pastSpace(6, 3, space)).toBe(false);
++    expect(pastSpace(0, 11, space)).toBe(false);
++  });
++});
++
++const LENSES = [
++  [3.5, 2.6, 3.5],
++  [5.2, 3.1, 5.2],
++] as const;
++
++describe.each(Object.entries(HOMES_TO_ENTER))('one room at a time in %s', (_, home) => {
++  it('draws nothing that stands past his space', () => {
++    const stops = home.objects.map((o) => watchForeground(standingOf(o), () => undefined));
++    const walls = home.walls.filter((wall) => wall.kind !== 'low');
++    const left = new Set<string>();
++    for (const room of home.rooms) {
++      const space = spaceOf(room, home.rooms, home.walls);
++      const release = seeThroughWalls(walls, space);
++      const him = [(room.x[0] + room.x[1]) / 2, 0, (room.z[0] + room.z[1]) / 2] as const;
++      for (const [x, y, z] of LENSES) {
++        const eye = [him[0] + x, y, him[2] + z] as const;
++        for (let i = 0; i < 60; i += 1) stepForegroundFade(eye, him, 1, 0.1);
++        for (const o of home.objects)
++          if (pastSpace(o.x, o.z, space) && (shownOf(o.id) ?? 0) > 0.02)
++            left.add(`${o.id} from the ${room.id}`);
++      }
++      release();
++    }
++    for (const stop of stops) stop();
++    expect([...left]).toEqual([]);
++  });
++});
+diff --git a/apps/client/src/scene/camera/openSpace.ts b/apps/client/src/scene/camera/openSpace.ts
+new file mode 100644
+index 000000000..ebf1ffdc1
+--- /dev/null
++++ b/apps/client/src/scene/camera/openSpace.ts
+@@ -0,0 +1,84 @@
++/**
++ * One room at a time.
++ *
++ * The lens looks through the walls on its own two sides of him, south and
++ * east. Held upright that showed the next room's furniture; held sideways,
++ * the whole flat, wall behind wall. So on those two sides nothing past the
++ * space he is in is drawn: not its walls, not what stands in it. Their
++ * floors run on under the lens (`InteriorFloors`), and his own west wall
++ * runs on beside it. North and west, where walls stand, a doorway still
++ * shows what is behind it.
++ *
++ * His space is every room open to his. A living room, a kitchen and a hall
++ * with no wall between them are one, and stay one.
++ */
++
++import type { InteriorRoomDef, WallDef } from '@roomate/content';
++
++/** A space's edges on the plan, in metres. */
++export interface Space {
++  readonly x: readonly [west: number, east: number];
++  readonly z: readonly [north: number, south: number];
++}
++
++/** Rooms with this much of the edge between them unwalled are one space, in metres. A doorway is less, and has a door. */
++const OPEN = 1.05;
++/** Off the line of a wall this far is still that wall, in metres: half its thickness and its skirting. */
++export const WALL = 0.16;
++
++type Room = Pick<InteriorRoomDef, 'id' | 'x' | 'z'>;
++type Wall = Pick<WallDef, 'from' | 'to' | 'kind'>;
++
++const overlap = (a: readonly [number, number], b: readonly [number, number]): [number, number] => [
++  Math.max(a[0], b[0]),
++  Math.min(a[1], b[1]),
++];
++
++/** How much of the edge two rooms share has no full wall on it, in metres. Doors count as wall. */
++function openEdge(a: Room, b: Room, walls: readonly Wall[]): number {
++  for (const [along, across] of [
++    ['z', 'x'],
++    ['x', 'z'],
++  ] as const) {
++    const line = [a[across][1], a[across][0]].find(
++      (v, i) => Math.abs(v - (b[across][i] ?? NaN)) < 0.02,
++    );
++    if (line === undefined) continue;
++    const [low, high] = overlap(a[along], b[along]);
++    if (high - low < 0.05) continue;
++    const [u, v] = across === 'x' ? [0, 1] : [1, 0];
++    let walled = 0;
++    for (const { from, to, kind } of walls) {
++      if (kind === 'low') continue;
++      if (Math.abs((from[u] ?? 0) - line) > 0.1 || Math.abs((to[u] ?? 0) - line) > 0.1) continue;
++      const ends = [from[v] ?? 0, to[v] ?? 0].sort((p, q) => p - q);
++      const [start, end] = overlap([ends[0] ?? 0, ends[1] ?? 0], [low, high]);
++      walled += Math.max(0, end - start);
++    }
++    return high - low - walled;
++  }
++  return 0;
++}
++
++/** The space a room is part of. */
++export function spaceOf(room: Room, rooms: readonly Room[], walls: readonly Wall[]): Space {
++  const mine = [room];
++  for (const one of mine)
++    for (const other of rooms)
++      if (!mine.includes(other) && openEdge(one, other, walls) > OPEN) mine.push(other);
++  return {
++    x: [Math.min(...mine.map((r) => r.x[0])), Math.max(...mine.map((r) => r.x[1]))],
++    z: [Math.min(...mine.map((r) => r.z[0])), Math.max(...mine.map((r) => r.z[1]))],
++  };
++}
++
++/**
++ * Whether a spot is past his space on the lens's sides. The walls on the
++ * lines of his own north and west walls are his, however far they run on:
++ * the shader in `wallFade.ts` asks the same.
++ */
++export function pastSpace(x: number, z: number, { x: across, z: down }: Space): boolean {
++  return (
++    (x > across[1] + WALL && z > down[0] + WALL) || (z > down[1] + WALL && x > across[0] + WALL)
++  );
++}
+diff --git a/apps/client/src/scene/camera/wallFade.ts b/apps/client/src/scene/camera/wallFade.ts
+index 20634d915..fdd959d1a 100644
+--- a/apps/client/src/scene/camera/wallFade.ts
++++ b/apps/client/src/scene/camera/wallFade.ts
+@@ -14,11 +14,15 @@
+  * no ids. `wallFadeAt` is the same test in TypeScript, for the tests.
+  */
+ 
+-import { Vector3, type Material, type WebGLProgramParametersWithUniforms } from 'three';
++import { Vector3, Vector4, type Material, type WebGLProgramParametersWithUniforms } from 'three';
+ import { CAMERA_INDOOR } from '@roomate/content';
++import { WALL } from './openSpace.ts';
+ 
+ type Vec3 = readonly [number, number, number];
+ 
++/** No space of his: nothing is past it. */
++export const EVERYWHERE = [-1e4, 1e4, -1e4, 1e4] as const;
++
+ /** The shared uniforms, written each frame by `WallFade`. */
+ export const wallFadeUniforms = {
+   uFadeEye: { value: new Vector3() },
+@@ -28,6 +32,8 @@ export const wallFadeUniforms = {
+   uFadeMargin: { value: CAMERA_INDOOR.fadeMargin },
+   uFadeSoft: { value: CAMERA_INDOOR.fadeSoftness },
+   uFadeMost: { value: CAMERA_INDOOR.fadeMost },
++  /** The edges of the space he is in (`openSpace.ts`): west, east, north, south. */
++  uFadeSpace: { value: new Vector4(...EVERYWHERE) },
+ };
+ 
+ /**
+@@ -63,6 +69,8 @@ uniform float uFadeStrength;
+ uniform float uFadeMargin;
+ uniform float uFadeSoft;
+ uniform float uFadeMost;
++uniform vec4 uFadeSpace;
++#define WALL_HALF ${WALL.toFixed(2)}
+ float wallFadeBayer(vec2 p) {
+   ivec2 q = ivec2(mod(p, 4.0));
+   int i = q.x + q.y * 4;
+@@ -72,6 +80,12 @@ float wallFadeBayer(vec2 p) {
+ `;
+ 
+ const FRAGMENT_BODY = /* glsl */ `
++if (uFadeStrength > 0.5) {
++  /* Past the space he is in, on the lens's two sides (pastSpace). */
++  vec2 at = ${VARYING}.xz;
++  if ((at.x > uFadeSpace.y + WALL_HALF && at.y > uFadeSpace.z + WALL_HALF) ||
++      (at.y > uFadeSpace.w + WALL_HALF && at.x > uFadeSpace.x + WALL_HALF)) discard;
++}
+ if (uFadeStrength > 0.0) {
+   vec2 fadeLine = uFadeFocus.xz - uFadeEye.xz;
+   float fadeSpan = length(fadeLine);
+diff --git a/apps/client/src/scene/camera/wallSpot.ts b/apps/client/src/scene/camera/wallSpot.ts
+new file mode 100644
+index 000000000..37a093b60
+--- /dev/null
++++ b/apps/client/src/scene/camera/wallSpot.ts
+@@ -0,0 +1,41 @@
++/** Where a thing that is hung on a wall or plumbed at one meets it: it goes with that spot of the wall. */
++
++import type { Standing } from './foregroundFade.ts';
++
++type Vec3 = readonly [number, number, number];
++
++/** A full-height wall on the plan. Its doors count as wall: a leaf hangs in each. */
++export interface SeenThrough {
++  readonly from: readonly [x: number, z: number];
++  readonly to: readonly [x: number, z: number];
++}
++
++/** Further than this from every wall it is on none of the walls given, in metres. */
++const AT_WALL = 0.9;
++
++const spots = new WeakMap<
++  Standing,
++  { readonly walls: readonly SeenThrough[]; readonly at: Vec3 }
++>();
++
++/** The spot on the nearest wall to a piece that is fixed to one; its own middle where no wall is near. */
++export function wallSpotOf(thing: Standing, walls: readonly SeenThrough[]): Vec3 {
++  const known = spots.get(thing);
++  if (known?.walls === walls) return known.at;
++  let at: Vec3 = [thing.x, thing.top, thing.z];
++  let nearest = AT_WALL;
++  for (const { from, to } of walls) {
++    const dx = to[0] - from[0];
++    const dz = to[1] - from[1];
++    const along = ((thing.x - from[0]) * dx + (thing.z - from[1]) * dz) / (dx * dx + dz * dz);
++    const t = Math.min(1, Math.max(0, along));
++    const x = from[0] + t * dx;
++    const z = from[1] + t * dz;
++    const gap = Math.hypot(thing.x - x, thing.z - z);
++    if (gap >= nearest) continue;
++    nearest = gap;
++    at = [x, thing.top, z];
++  }
++  spots.set(thing, { walls, at });
++  return at;
++}

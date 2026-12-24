@@ -14,6 +14,8 @@ venv/bin/python tools/render/thresholds/door3b.py 1 $THRESHOLD_WORK/home.png 72 
 venv/bin/python tools/render/thresholds/crop.py $THRESHOLD_WORK/home.png home
 ```
 
+- `copies.py`: the small soft copy of each picture that stands there until it has come. `crop.py` runs it; run it yourself if
+  you change a picture any other way.
 - `set.py`: materials, boxes, turned shapes, letters, light and the straight-on camera.
 - `bits.py`: the umbrella and the plant. `look.py`: a roommate's own shoes.
 - `door3b.py`, `door14.py`: the two house doors.

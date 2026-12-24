@@ -22,8 +22,17 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { DRIVE_VIEW, HERO_CAR, collectionModelForKind, vehicleKind } from '@roomate/content';
 import {
+  DRIVE_VIEW,
+  DRIVING,
+  TRAFFIC,
+  HERO_CAR,
+  collectionModelForKind,
+  vehicleKind,
+} from '@roomate/content';
+import {
+  HANDS_OFF,
+  driveAsk,
   isParked,
   parkedAt,
   seatHeight,
@@ -33,11 +42,13 @@ import {
   stepDriveClear,
   stopShort,
   topSpeedOf,
-  type DriveInput,
+  vehicleGap,
   type DriveState,
   type Obstacles,
   type RestFrame,
 } from '@roomate/sim';
+import { roadUnder, type OutdoorWays } from '../../scene/camera/streetHeading.ts';
+import { atWheel } from '../../scene/camera/driveLens.ts';
 import type { InputSource } from '../../input/useInput.ts';
 import { playerFacing } from '../../scene/cameraView.ts';
 import { perfStats } from '../../perf/stats.ts';
@@ -46,6 +57,7 @@ import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
+import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
 import { playSound } from '../../audio/bus.ts';
 import { driveNow, feedDrive } from '../../nav/driveFeed.ts';
@@ -54,12 +66,20 @@ import { heroGetIn, heroGetOut } from './heroBeats.ts';
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
 
+const NO_PUSH = { x: 0, z: 0 } as const;
+
+const LEVER = { drive: 'D', stopped: 'P', reverse: 'R' } as const;
+
 export interface DriveSeatProps {
   readonly vehicle: DrivableVehicle;
   /** The same stick the raccoon walks on. While driving it steers. */
   readonly input: InputSource;
   /** The buildings. A car cannot be driven through one. */
   readonly obstacles: Obstacles;
+  /** The streets, for holding a lane. */
+  readonly ways: OutdoorWays;
+  /** After dark the headlamps are on. */
+  readonly night: boolean;
   /** The vehicle's pose, written every frame for `Traffic` to draw. */
   readonly drivenRef: { current: DrawnVehicle | null };
   /** Where the raccoon's body and mover go, written every frame. */
@@ -74,26 +94,21 @@ export interface DriveSeatProps {
 }
 
 /**
- * The stick, as a car reads it.
- *
- * The stick is already in world metres by the time it gets here — the
- * camera's bearing is taken out of it in `useInput` — so this is two dot
- * products: how much of the push is the way the nose points, and how much
- * of it is to one side. Pointing where you want to go is the only scheme
- * that works with one thumb and a camera that swings; a fixed "up is
- * accelerate" needs a wheel and a second thumb.
+ * The stick, as the car has it: across the glass and up it. A source with no
+ * glass (a harness pointing the way on the map) is turned into the push that
+ * points there from the driver's seat.
  */
-export function driveInputFrom(
-  stick: { readonly x: number; readonly z: number },
+export function pushAtWheel(
+  input: InputSource,
   facing: number,
-  brake: boolean,
-): DriveInput {
-  const along = { x: Math.sin(facing), z: Math.cos(facing) };
-  const right = { x: Math.cos(facing), z: -Math.sin(facing) };
+): { readonly x: number; readonly z: number } {
+  const world = input.read();
+  const own = input.pushed?.();
+  if (own !== undefined) return own;
+  const ahead = { x: Math.sin(facing), z: Math.cos(facing) };
   return {
-    throttle: stick.x * along.x + stick.z * along.z,
-    steer: stick.x * right.x + stick.z * right.z,
-    brake,
+    x: world.z * ahead.x - world.x * ahead.z,
+    z: -(world.x * ahead.x + world.z * ahead.z),
   };
 }
 
@@ -114,6 +129,8 @@ export function DriveSeat({
   vehicle,
   input,
   obstacles,
+  ways,
+  night,
   drivenRef,
   rideRef,
   focusRef,
@@ -125,7 +142,6 @@ export function DriveSeat({
   const model = useMemo(() => collectionModelForKind(vehicle.kindId), [vehicle.kindId]);
   /* The hero car (`HERO_CAR`) seats him on its own drawn seat, paws on the wheel. */
   const hero = vehicle.kindId === HERO_CAR.street.kind;
-  const braking = useDriving((s) => s.braking);
   const park = useDriving((s) => s.park);
   const stage = useDriving((s) => s.stage);
   const stageRef = useRef(stage);
@@ -142,9 +158,10 @@ export function DriveSeat({
   /* How far ahead the camera is looking, eased, so pulling away does not
      throw the lens up the road and stopping does not snatch it back. */
   const lead = useRef(0);
-  /* Read in the frame loop without making the drive re-render on a press. */
-  const brakeRef = useRef(braking);
-  brakeRef.current = braking;
+  /* Seconds he has been kept standing with his foot down. */
+  const held = useRef(0);
+  /* What the pedals remember from one frame to the next. */
+  const controls = useRef(HANDS_OFF);
 
   /* A fresh vehicle is a fresh drive: getting out of one and into another
      must not inherit the first one's speed. */
@@ -155,6 +172,7 @@ export function DriveSeat({
     seated.current = 0;
     leaving.current = 0;
     heard.current = new Set();
+    controls.current = HANDS_OFF;
   }, [vehicle.vehicleId, vehicle.x, vehicle.z, vehicle.facing]);
 
   /* Anything but the hero car is got out of at once: no belt, no door to swing. */
@@ -175,6 +193,7 @@ export function DriveSeat({
       park(vehicle.vehicleId, { x: last.x, z: last.z, facing: last.facing });
       drivenRef.current = null;
       rideRef.current = null;
+      atWheel.car = null;
       feedDrive({ ...driveNow(), driving: false, speedMps: 0 });
     },
     [park, vehicle.vehicleId, drivenRef, rideRef],
@@ -196,25 +215,45 @@ export function DriveSeat({
       if (!out && beats.ready && stageRef.current === 'in') useDriving.getState().setStage('ready');
       if (out && beats.done) useDriving.getState().stepOut();
     }
-    /* The stick does nothing until the engine is running, nor once he is getting out. */
-    const stick = beats === null || (beats.ready && !out) ? input.read() : { x: 0, z: 0 };
-    const asked = driveInputFrom(stick, state.current.facing, brakeRef.current || out);
-    const free = stepDriveClear(state.current, asked, kind, seconds, obstacles);
+    /* Nothing is asked of the car until the engine is running, nor once he is getting out. */
+    const live = beats === null || (beats.ready && !out);
+    const push = live ? pushAtWheel(input, state.current.facing) : NO_PUSH;
+    const pedals = useDriving.getState();
+    const { input: asked, controls: now } = driveAsk(
+      controls.current,
+      { x: push.x, z: push.z, go: live && pedals.going, back: live && pedals.braking },
+      state.current,
+    );
+    controls.current = now;
+    pedals.setBacks(now.gear !== 'drive' && !now.held);
+    const road = roadUnder(ways, state.current.x, state.current.z, state.current.facing);
+    const free = stepDriveClear(
+      state.current,
+      { ...asked, road: road?.runs, laneRightM: road?.laneRightM },
+      kind,
+      seconds,
+      obstacles,
+    );
     /* However hard the stick is pushed, the car stops short of anybody in
        its path (DECISIONS 92611891): the driver is not in the list, he is
        in the seat. */
-    const gap = corridorGap(
-      {
-        x: state.current.x,
-        z: state.current.z,
-        facing: state.current.facing,
-        length: kind.length,
-        width: kind.width,
-        speedMps: free.speedMps,
-      },
-      characterSpots(),
-    );
-    const next = stopShort(state.current, free, gap);
+    const mine = {
+      x: state.current.x,
+      z: state.current.z,
+      facing: state.current.facing,
+      length: kind.length,
+      width: kind.width,
+      speedMps: free.speedMps,
+    };
+    /* And of the cars: from the seat, one driven into is a view through nothing. */
+    const onFoot = corridorGap(mine, characterSpots());
+    const parked = vehicleGap(mine, vehicleFootprints()) + TRAFFIC.stopGapM - DRIVING.carGapM;
+    const next = stopShort(state.current, free, Math.min(onFoot, parked));
+    /* Foot down and standing still is a car that looks broken, unless it says why. */
+    const stuck = asked.throttle !== 0 && Math.abs(next.speedMps) < DRIVING.heldUnderMps;
+    held.current = stuck ? held.current + seconds : 0;
+    const by = next === free ? 'road' : onFoot < parked ? 'raccoon' : 'vehicle';
+    pedals.setHeldBy(held.current < DRIVING.heldAfterS ? null : by);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     feedDrive({
@@ -234,7 +273,15 @@ export function DriveSeat({
       kindId: vehicle.kindId,
       colour: vehicle.colour,
       spin: spin.current,
-      steer: next.steer,
+      steer: next.steer * HERO_CAR.maxSteer,
+      lamps: {
+        head: night ? 1 : 0,
+        tail: asked.brake ? 1 : night ? 0.4 : 0,
+        indicator: 'none',
+        reverse: now.gear === 'reverse',
+      },
+      speedMps: next.speedMps,
+      gear: LEVER[now.gear],
       // The player's engine, heard from the seat; the id is outside the road's.
       ...(beats === null || beats.engine
         ? { sound: { id: -1, speedMps: next.speedMps, throttle: Math.abs(asked.throttle) } }
@@ -243,6 +290,10 @@ export function DriveSeat({
         ? {}
         : { hero: { door: beats.door, dash: beats.dash, belted: beats.belted } }),
     };
+
+    atWheel.car = drivenRef.current;
+    atWheel.stage = stageRef.current;
+    atWheel.seated = seated.current;
 
     /*
      * The driver. The mover goes to the door he will step out of, so letting

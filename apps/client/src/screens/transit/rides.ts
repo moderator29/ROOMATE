@@ -12,7 +12,6 @@ import {
   HOME_KERB,
   KERB_DESTINATIONS,
   LOOP_ROUTE,
-  RIDE_PLAYBACK,
   TRAVEL_MODES,
   destinationById,
   type KerbDestination,
@@ -81,14 +80,6 @@ export function destinationsFrom(fromId: string): readonly KerbDestination[] {
   return KERB_DESTINATIONS.filter((place) => place.id !== fromId);
 }
 
-/** Real seconds of waiting for a sim wait of this many minutes. */
-export function realSecondsFor(simMinutes: number): number {
-  return Math.max(
-    RIDE_PLAYBACK.minRealSeconds,
-    Math.round(simMinutes * RIDE_PLAYBACK.realSecondsPerSimMinute),
-  );
-}
-
 /**
  * The three offers for one destination, in the order the screen shows them:
  * walking first, because it is always there and always free.
@@ -144,7 +135,13 @@ function loopOffer(
   }
   const waitMinutes = waitMinutesAt(LOOP_ROUTE, fromIndex, minute) ?? LOOP_ROUTE.headwayMinutes;
   const minutes = rideMinutes(LOOP_ROUTE, fromIndex, toIndex);
-  const made = quoteLoop(toId, distanceM, LOOP_ROUTE, realSecondsFor(waitMinutes), minutes);
+  const made = quoteLoop(
+    toId,
+    distanceM,
+    LOOP_ROUTE,
+    (waitMinutes * CLOCK.secondsPerSimHour) / 60,
+    minutes,
+  );
   return made.ok
     ? { service: 'loop', quote: made.quote, refusal: null, departures }
     : { service: 'loop', quote: null, refusal: made.reason, departures };

@@ -26,7 +26,7 @@ export const TRANSIT_COPY = {
   'kerb.walk.line': 'Free, always. Takes {minutes} minutes.',
   'kerb.walk.line.one': 'Free, always. Takes a minute.',
   'kerb.flag.label': 'Flag',
-  'kerb.flag.line': 'One car, door to door. Waits {wait} seconds.',
+  'kerb.flag.line': 'One car, door to door. Here in {wait} minutes.',
   'kerb.loop.label': 'the Loop',
   'kerb.loop.line': 'Shared, one fare, every {headway} minutes.',
 
@@ -139,8 +139,12 @@ export const TRANSIT_COPY = {
      one thing you have to do first. */
   'drive.in': 'Get in',
   'drive.out': 'Get out',
-  'drive.out.stop': 'Stop first',
+  'drive.held.raccoon': 'Waiting for a raccoon to cross',
+  'drive.held.road': 'No way through. Back up',
+  'drive.held.vehicle': 'A car is in the way. Back up',
+  'drive.go': 'Go',
   'drive.brake': 'Brake',
+  'drive.reverse': 'Reverse',
 
   // The traffic read-out on the harness. Developer tool, never a player.
   'kerb.traffic.count': '{count} moving',

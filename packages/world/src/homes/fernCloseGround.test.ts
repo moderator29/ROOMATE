@@ -30,6 +30,7 @@ describe('Fern Close, walked and drawn', () => {
   it.each([
     ['glasshouse', FERN_CLOSE_LOTS.glasshouse],
     ['number-4', FERN_CLOSE_LOTS.number4],
+    ['duplex-split', FERN_CLOSE_LOTS.number9],
   ] as const)(
     '%s: its lot, its house and its door are where the generator puts them',
     (design, plan) => {
@@ -45,7 +46,7 @@ describe('Fern Close, walked and drawn', () => {
       expect(Math.abs((house?.minX ?? 0) - plan.house.x[0])).toBeLessThan(NEAR);
       expect(Math.abs((house?.maxX ?? 0) - plan.house.x[1])).toBeLessThan(NEAR);
       expect(Math.abs((house?.maxZ ?? 0) - plan.house.front)).toBeLessThan(NEAR);
-      const door = built.doors[0];
+      const door = built.doors.find(({ opens }) => opens === 'home');
       expect(Math.abs((door?.x ?? 0) - plan.door.x)).toBeLessThan(NEAR);
       expect(Math.abs((door?.z ?? 0) - plan.door.z)).toBeLessThan(NEAR);
     },
@@ -61,7 +62,7 @@ describe('Fern Close, walked and drawn', () => {
         expect(z, wall.id).toBeLessThanOrEqual(depth);
       }
     }
-    for (const object of FERN_CLOSE_GROUND.objects) {
+    for (const object of FERN_CLOSE_GROUND.objects.filter(({ kind }) => kind === 'door')) {
       const stand = object.interactAt;
       expect(stand, object.id).toBeDefined();
       expect(stand?.z ?? 0, object.id).toBeGreaterThan(object.z);

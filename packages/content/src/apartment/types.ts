@@ -576,7 +576,8 @@ export type ObjectKind =
   | 'towel-rail';
 
 /** The interior kit's builds of an existing kind (`ObjectDef.look`). */
-export type ObjectLook = 'modern' | 'corner' | 'island' | 'bath' | 'open' | 'loft' | 'laid';
+export type ObjectLook =
+  'modern' | 'corner' | 'island' | 'bath' | 'open' | 'loft' | 'laid' | 'sheer';
 
 export interface ObjectDef {
   readonly id: string;

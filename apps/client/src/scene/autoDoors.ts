@@ -11,6 +11,7 @@ import {
   AUTO_DOOR,
   OVERNIGHT_KEYED_DOORS,
   PORTALS,
+  STREET_DOORS,
   type InteriorObjectDef,
   type WallDef,
   hostAtDoor,
@@ -227,9 +228,9 @@ export function knockedAt(
 
 /** The door objects somebody may walk up to and go through, by id. */
 const ENTERED = new Set(
-  PORTALS.filter(
-    (portal) => portal.to !== null && OVERNIGHT_KEYED_DOORS[portal.id] === undefined,
-  ).map((portal) => portal.objectId),
+  [...PORTALS, ...STREET_DOORS]
+    .filter((portal) => portal.to !== null && OVERNIGHT_KEYED_DOORS[portal.id] === undefined)
+    .map((portal) => portal.objectId),
 );
 
 /**

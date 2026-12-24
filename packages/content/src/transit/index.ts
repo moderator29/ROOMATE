@@ -8,4 +8,5 @@ export * from './cycling.js';
 export * from './copy.js';
 export * from './vehicleModels.js';
 export * from './heroCar.js';
+export * from './driverSeat.js';
 export * from './marks.js';

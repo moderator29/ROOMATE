@@ -70,14 +70,19 @@ export function kerbSpots(
           z: out.z > 0 ? block.z + block.depth + past : block.z - past,
         };
 
+  const across = layout.def.grid.streetWidth - 2 * past;
+  const { firstAlongM, secondAlongM, farAlongM } = OWNED_KERB;
+
   const spots: KerbSpot[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const metres = OWNED_KERB.firstAlongM + i * OWNED_KERB.gapM;
+  for (const [i, metres] of [firstAlongM, secondAlongM, farAlongM].slice(0, count).entries()) {
+    /* The third is across the road, facing as that side runs. */
+    const far = i > 1;
+    const over = far ? across : 0;
     spots.push({
-      x: line.x + along.x * metres,
-      z: line.z + along.z * metres,
+      x: line.x + along.x * metres + out.x * over,
+      z: line.z + along.z * metres + out.z * over,
       /* Along the kerb, nose the way the row runs. */
-      facing: Math.atan2(along.x, along.z),
+      facing: far ? Math.atan2(-along.x, -along.z) : Math.atan2(along.x, along.z),
     });
   }
   return spots;

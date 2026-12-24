@@ -4681,3 +4681,47 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **Decision:** each place he can enter has its own picture, with its own shape of entrance, seen from the street with its name on its real sign (`tools/render/thresholds/README.md`). `prepare.py` fetches fifteen sign typefaces from the npm registry (`@fontsource/*` 5.3.1, SIL Open Font License 1.1). They are a drawing tool only: they are drawn into the pictures, no font file ships, and nothing is added to the game's dependencies.
 - **Why:** the founder: "each area should have it gate looks of door looks ... all areas should looks different and looks amazing". One heavy sans on every sign made different places look the same.
+
+## 23 December 2026: a front door with no street to it begins the long walk
+
+- **Decision:** a place reached by a journey has a front door that opens as he comes and is taken by walking through it. Outside it the same free walk home begins that Go offers from there, by the same minutes, as far as the cab stop on the Row. He reads it on his way up to the door ("The long walk home, 21 min, free"); until he is past the sill nothing has begun.
+- **Why:** the founder wants doors he can walk out of. A door that put him on the Row at once would be a free cab past the train and the taxi, which cost coins.
+- **How it stays honest:** `streetDoors.test.ts` holds each door to Go's own long walk, to the minute and free, and holds every place he can be inside to a way out on foot.
+
+## 24 December 2026: a journey costs the minutes it promises, and is watched for two seconds at the most
+
+- **Decision:** while a journey plays, and until the door at the far end opens, the clock of the room stands still; when it lands, the promised minutes are lived at once, his needs, the house and the hour, by the rules every minute has (`map/onTheWay.ts`, `passMinutes` in `game/localGame.ts`). A walk or a taxi begun by Go, on the map or by walking out of a door plays between 1.2 and 2 real seconds (`TRAVEL_PLAYBACK`), with one line of text and the skip. From Go and from a door the place is changed when he sets off, behind its own way in, so it is got ready during the journey and not after it. The train ride and the flight keep their length and their skip.
+- **Why the clock:** the playback was counted twice. The room's clock ran on while the journey played and the promised minutes came on top: a promised 21 was 30 on a fast phone and 45 on a slow machine, while his needs did not move by any of the promised ones. Within one place the promised minutes were lost altogether.
+- **Why the length:** the founder: "users don't have the Patience, should be less than 2 seconds".
+- **What went with it:** the music cue and the changing background of a told journey are for rides long enough to hear them; a walk keeps its opening mark and its arrival. One rule for every way there is but the train and the flight: the wait for a car booked in the Kerb app and the ride in it play by the same numbers, where they took 12 to 40 seconds and 5.5.
+
+## 24 December 2026: a way in is never a bare screen
+
+- **Decision:** every way in has a copy of itself 96 by 58 points large in the game's own code (`entrances/copies.ts`, some 420 bytes each). It stands there from the first frame, and the picture fades in over it when it has come; if it never comes, the copy stays. `crop.py` writes the copies with the pictures, and `copies.test.ts` fails when a picture was drawn again and its copy was not.
+- **Why:** the founder's complaint is what he looks at while he waits. On a slow line the first visit to a place showed one flat colour until its picture had come, for one to two seconds and longer.
+- **Cost:** 18 KB more in the first load. And a place picked on the big map now starts to come when it is picked, picture first, as one picked in Go already did.
+
+## 23 December 2026: he drives from the driver's seat
+
+- **Decision:** a drive opens at the driver's own eyes (`DRIVER_EYE`, `scene/camera/driveLens.ts`): windscreen, pillar, bonnet, dash, a sewn wheel that turns with the steering, his own paws on it, live needles and the speed in figures. The eye key, in its own place, goes behind the car and back, and the choice is kept with his settings (`driveView`).
+- **Why:** the founder sent `docs/refs/founder-2026-12-23/inside-the-car.jpg`: "you see the steering view of the game I want ... make it possible clean to drive car".
+- **One eye for everybody.** At today's size a raccoon's real eyes are under the dash and his arms stop short of the wheel, so the lens has a fixed place over the dash, and the paws are cut from his own body at one size and fixed to the rim (`hero/pawMesh.ts`). His body is not drawn from inside, as on foot. Seen from outside he sits on a cushion (`HERO_DRIVER_RAISE_M`); his paws do not reach the wheel there.
+- **Every car with a roof has this cabin.** The fleet's cars are shells with dark glass, so once the lens is in the seat the hero car's cabin is drawn instead, in the car's colour and at its driver's height. On two wheels the lens stays behind, and there is no key.
+- **The view is steady.** The lens takes the car's place and heading and none of its bounce; a third of the dip and lean is left in the dash, none with reduced motion.
+- **The stick is the car's.** Across is the wheel and up is go, whichever way the lens looks (it used to be a direction on the map). Two pedals under the right thumb: Go, and one that brakes and, pressed again at a standstill, reverses. The numbers are `DRIVING` and `DRIVE_STICK`. With nobody steering, a car nearly in line with its street straightens to it.
+- **A drive stops short of other vehicles** (`vehicleGap`), as it does of people: it used to pass through them, which from the seat is a view through nothing.
+- **The picture is mostly road.** From the seat the roof is not drawn, only a slim edge that holds the mirror, so the street fills the top of a phone and the dash the bottom third. The mirror's street is painted and slides with his heading: a real reflection would draw the city twice.
+- **He pulls out into open road.** The kerb places of owned cars moved (`OWNED_KERB`), and nothing is parked inside `pullOutM` ahead of them, his own bay included while he is out (`parkedClearOf`, held by a test for one to three cars).
+- **Walkers make way.** Whoever is on foot in the road he is asking for walks to the side they are nearer (`life/roundCar.ts`), so he no longer crawls at a busy crossing. The car still never drives through anybody. Held for more than two seconds with his foot down, the screen says by what.
+- **His own arms.** Fur in his own colour in a few drawn layers, cloth left as cloth (`DRIVER_PAWS.sleeved`), and four fingers and a thumb made in code round the rim, because the models close theirs in one piece.
+- **Get out** is a small key at the top, there only while the car is standing. The eye key is over the dash line.
+- **Everybody keeps right, and so does he.** With nobody steering, a car nearly in line with its street comes over into its own lane (`DRIVING.lane`). The traffic knows the whole outline of his car, not just the driver in it, so an oncoming car stops short of his bonnet (`transit/asking.ts`).
+- **Speech stands over the skyline** while he is in the seat: a head seen from there is at the height of the road.
+
+## 24 December 2026: seats and tables come down to the raccoons
+
+- **Decision:** every seat and table is cut to one rule (`REST.seat.cut`, `cutToSize`): cushions at 0.24 m, tables at 0.48, coffee tables 0.23, side tables 0.33, bar stools 0.45 with a rail 0.21 under the top. What stands on a table comes down with it. Every home goes through the rule, and so does furniture the player buys and puts down.
+- **Why:** measured on all twenty bodies. Their shins are 8 to 18 cm, and at the old heights most feet hung. At 0.24 fifteen stand flat; the five shortest rest their feet on a rung let into the front legs of the dining chairs.
+- **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
+- **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
+- **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.

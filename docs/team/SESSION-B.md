@@ -28,7 +28,9 @@ Lead: session B, branch `t22-lead`. Coordinator: session A. The founder asked fo
 
 ## The machine: 4 cores, 15 GB, no GPU, shared by six lanes
 
-- **Heavy commands** (typecheck, lint, tests, builds, any Playwright run) go through `tools/dev/heavy.sh <cmd>`: two shared slots. Prefer the narrowest run that proves the point (`pnpm exec vitest run <path>`, one spec); run the full `pnpm typecheck && pnpm lint && pnpm test` before each push that you call a milestone.
+- **Heavy commands** (typecheck, lint, tests, builds, any Playwright run) go through `tools/dev/heavy.sh <cmd>` with `NODE_OPTIONS=--max-old-space-size=2048`: two shared slots, one heavy job per lane at a time, none while you hold the render lock. **No whole-repo lint, typecheck or tests in a lane** (two whole-repo lint runs held 8.6 GB in session A and the kernel killed a browser). Check only what you changed: `pnpm exec eslint <files>`, `pnpm exec tsc -p <package>` or `tsc --build <package>`, `pnpm exec vitest run <paths>`, `pnpm exec vitest run tools/guards`. The lead runs the whole-repo checks on merged work.
+- **The machine is overloaded when lanes ignore this** (load 14 on 4 cores at 04:54 on 22 December; a render that should take two minutes then takes six and the lock queue backs up for twenty). So: EVERY `tsc`, `vitest`, `eslint`, `playwright` and build goes through `tools/dev/heavy.sh`, no exceptions for "small" runs; vitest always with `--maxWorkers=2`; a render-lock job is always wrapped in `timeout 175` and is one test or one batch of stills, never two tests in one hold.
+- **Never wait a fixed number of seconds before a picture of a raccoon** (22 December, after a morning of false "missing raccoon" reports). On a loaded machine his model can take thirty seconds to arrive. Wait until he is in the scene and seated: the stage's `onSeated`, or `window.__roomateSkins()` non-empty with opacity 1. A "not drawn" claim always comes with his world position and where that lands on screen, never a picture alone; a camera aimed away from him proves nothing.
 - **Any browser page that draws the 3D game** renders in software and is slow. Take the shared render lock for the whole browser run: `flock -w 1500 /tmp/roomate-render.lock <cmd>`. Hold it under 3 minutes: batch your stills in one browser (`tools/dev/shoot-views.ts` does this), and queue one job at a time. If the wait times out, do other work and try again; do not skip the lock.
 - Pages with no 3D canvas (pure interface screens) need only `tools/dev/heavy.sh`.
 - Your own dev-server ports are in your brief. Start a server only when you need it, with `--port <yours> --strictPort`, and stop it by its own process id when you are done. Stop only processes you started.
@@ -49,7 +51,7 @@ Lead: session B, branch `t22-lead`. Coordinator: session A. The founder asked fo
 
 ## Reporting to the lead
 
-You are a long-running lane. Work in milestones of real, visible value. At each milestone: full checks green, pushed, pictures committed, then return a report under 400 words:
+You are a long-running lane. Work in milestones of real, visible value. At each milestone: your changed-files checks green, pushed, pictures committed, then return a report under 400 words:
 
 1. What changed (branch, last commit hash).
 2. Before and after, with picture paths.
@@ -62,3 +64,13 @@ You are a long-running lane. Work in milestones of real, visible value. At each 
 The lead looks at your pictures, sends back anything under 8, and gives you the next job. You are never idle: if you are waiting on a lock or another lane, work the next thing in your area. Stop only for: money, a secret or account, something irreversible, or the same error three times with no new idea. In those cases return a report that leads with the blocker.
 
 Two lanes that need the same file: tell the lead first, keep the edit small.
+
+## The founder's standing rule on mistakes (22 December)
+
+His words: "stop making mistakes if make mistakes fix it okay like while building always cross check all single code works etc and re audit and fix anything and keep grinding non stop". For every lane, from now:
+
+1. **Before any push**, re-read your own whole diff against the base as a reviewer would, and run your changed-file tests, typecheck, lint and prettier.
+2. **Every bug fixed gets a test the old code fails.**
+3. **Every number quoted is measured, with the method named**, never eyeballed from a picture.
+4. **A lane that finds its own mistake says so at once and fixes it.** That is the behaviour wanted.
+5. **Nothing is called done on a statement**: a picture looked at, or a spec that ran on the tip.

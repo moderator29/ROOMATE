@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   INTERIORS,
-  LEFT_BY_JOURNEY,
   LIFT_INDICATORS,
   NUMBER_14_STOPS,
   PORTALS,
@@ -9,6 +8,7 @@ import {
   interiorAt,
   liftServes,
   portalsAt,
+  streetDoorsAt,
   stopAt,
 } from './index.js';
 import { SEED_DISTRICT, SEED_PLACES } from '../city/places.js';
@@ -123,9 +123,8 @@ describe('the portals between them', () => {
   it('can get home from anywhere the player can stand', () => {
     // Every walkable place has at least one way out of it.
     for (const place of Object.keys(INTERIORS)) {
-      /* An airport is left by a journey, which the map prices and confirms. */
-      if (LEFT_BY_JOURNEY.includes(place)) continue;
-      expect(portalsAt(place).length, `${place} is a dead end`).toBeGreaterThan(0);
+      const ways = [...portalsAt(place), ...streetDoorsAt(place)].filter(({ to }) => to !== null);
+      expect(ways.length, `${place} is a dead end`).toBeGreaterThan(0);
     }
   });
 

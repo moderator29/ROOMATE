@@ -259,13 +259,14 @@ function booths(s: Structure<HallSlot>): void {
     s.box('wallTile', [x0, 0.8, W - b.depth / 2], [0.12, 1.6, b.depth]);
     s.box('brass', [x0, 1.62, W - b.depth / 2], [0.14, 0.04, b.depth]);
     /* A U of velvet: the back, two sides. */
-    s.box('velvet', [cx, 0.24, W - 0.35], [b.pitch - 0.3, 0.48, 0.6]);
-    s.box('velvet', [cx, 0.75, W - 0.12], [b.pitch - 0.3, 0.6, 0.18]);
-    s.box('velvet', [x0 + 0.38, 0.24, W - 1.1], [0.5, 0.48, 0.9]);
+    s.box('velvet', [cx, b.seatY / 2, W - 0.35], [b.pitch - 0.3, b.seatY, 0.6]);
+    const back = b.backY - b.seatY;
+    s.box('velvet', [cx, b.seatY + back / 2, W - 0.12], [b.pitch - 0.3, back, 0.18]);
+    s.box('velvet', [x0 + 0.38, b.seatY / 2, W - 1.1], [0.5, b.seatY, 0.9]);
     /* A small table and its candle. */
-    s.cylinder('brass', [cx, 0, W - 1.25], 0.04, 0.12, 0.7, 10);
-    s.cylinder('barTop', [cx, 0.7, W - 1.25], 0.38, 0.38, 0.04, 20);
-    s.cylinder('candle', [cx, 0.74, W - 1.25], 0.035, 0.035, 0.09, 10);
+    s.cylinder('brass', [cx, 0, W - 1.25], 0.04, 0.12, b.tableY - 0.04, 10);
+    s.cylinder('barTop', [cx, b.tableY - 0.04, W - 1.25], 0.38, 0.38, 0.04, 20);
+    s.cylinder('candle', [cx, b.tableY, W - 1.25], 0.035, 0.035, 0.09, 10);
   }
   /* The rope between the booths and the deck, at the far end. */
   for (const x of [2.6, 4.6]) s.cylinder('brass', [x, 0, 5.4], 0.04, 0.06, 0.95, 10);

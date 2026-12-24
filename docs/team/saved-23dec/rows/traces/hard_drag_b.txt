@@ -1,0 +1,11 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Target page, context or browser has been closed
+    at walkLeg (/tmp/claude-0/s/358119260889/scratchpad/world/chkz/tools/rooms/walk-stick.ts:788:16)
+    at async <anonymous> (/tmp/claude-0/s/358119260889/scratchpad/world/chkz/tools/rooms/walk-stick.ts:968:24) {
+  log: []
+}
+
+Node.js v22.24.0

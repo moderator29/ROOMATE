@@ -8,8 +8,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { FLAT_3B, PLACEABLES, PLACEMENT, placeableFor } from '@roomate/content';
+import { FLAT_3B, REST, PLACEABLES, PLACEMENT, placeableFor } from '@roomate/content';
 import { buildObstacles } from '../world/obstacles.js';
+import { restFrameFor } from '../interact/rest.js';
 import { isWalkable } from '../world/collision.js';
 import {
   PLACE_REFUSAL,
@@ -269,5 +270,23 @@ describe('the legal floor a screen can show', () => {
       if (!isWalkable(x, z, 0.05, OBSTACLES)) continue;
       expect(isWalkable(x, z, 0.05, after), `${String(x)},${String(z)} is sealed`).toBe(true);
     }
+  });
+});
+
+describe('a bought seat and table, put down', () => {
+  const put = (itemId: string) =>
+    placedObjects(FLAT_3B, [{ lineId: 1, itemId, x: 4, z: 2, rotation: 0 }])[0];
+
+  it.each(['dining-chair', 'desk-chair', 'two-seat-sofa', 'armchair-soft'])(
+    'seats him as the flat does: %s',
+    (itemId) => {
+      const seat = put(itemId);
+      const frame = seat === undefined ? undefined : restFrameFor(seat, 'sit', 0);
+      expect((frame?.origin.y ?? 0) + REST.sitSink).toBeCloseTo(REST.seat.cut.cushionM);
+    },
+  );
+
+  it('is a table of the height of the one already there', () => {
+    expect(put('dining-table')?.height).toBeCloseTo(REST.cutFor.tableM);
   });
 });

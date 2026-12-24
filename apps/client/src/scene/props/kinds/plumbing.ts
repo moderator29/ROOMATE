@@ -8,7 +8,7 @@
  */
 
 import type { BufferGeometry } from 'three';
-import { PROPS, type InteriorObjectDef } from '@roomate/content';
+import { PROPS, REST, type InteriorObjectDef } from '@roomate/content';
 import { bevelled, type Outline, strand, turned } from '../food/form.ts';
 import { box, cylinder, type Part, type Vec3 } from '../shapes.tsx';
 
@@ -28,7 +28,7 @@ const oval = (outline: Outline, across: number, deep: number, at: Vec3): BufferG
     .translate(...at);
 
 /** Top of the toilet's seat, and how deep it is from the hinge to the front. */
-export const TOILET_SEAT = { height: 0.3, depth: 0.35, width: 0.36 } as const;
+export const TOILET_SEAT = { height: REST.seat.cut.cushionM, depth: 0.35, width: 0.36 } as const;
 
 /**
  * The pan and the seat round it, their middle at `z`. `foot` is the pan's

@@ -167,6 +167,7 @@ import {
   stepApproach,
   stillInHand,
   takenAlong,
+  passTime,
   stepHousehold,
   stepNeeds,
   frameStepSeconds,
@@ -214,6 +215,7 @@ import {
 } from '@roomate/sim';
 import { sceneOf } from '../audio/ambientLife.ts';
 import { useWalking } from '../input/walking.ts';
+import { doorStillShut, onTheWay } from '../map/onTheWay.ts';
 import { usePlace } from '../world/place/placeStore.ts';
 import { staged, useShowcase } from '../comedy/showcase/useShowcase.ts';
 import { carriedFrom, countsOf, outfitFrom, useThings } from '../state/things.ts';
@@ -1948,6 +1950,45 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     push();
   }
 
+  /** What midnight brings, once the house has settled what it could of the rent. */
+  function newDay(nowMs: number): void {
+    /* The electricity, on rent day, after the rent, and never below an empty jar. */
+    if (isRentDay(state.clock.day)) {
+      const charge = chargeElectricity(state.household, state.home, FLAT_3B);
+      state.household = charge.household;
+      state.home = charge.home;
+      if (charge.text !== null) say(charge.text, nowMs);
+    }
+    /* Rent left outstanding has a person attached to it: this is the only thing that puts him at the door. */
+    knockForRent();
+    /* A roommate may ask the player to chip in (seeded, once a day). */
+    useJar.getState().hearRoommates(
+      flatSeed,
+      state.agents.agents.map((agent) => agent.id),
+      options.playerId ?? 'boss',
+      wholeMinute(state.clock),
+    );
+  }
+
+  /** A journey's minutes, lived at once: his needs, the house and the hour, by the rules every minute has. */
+  function passMinutes(minutes: number): void {
+    const { clock, needs, household: held } = state;
+    const { day, events } = passTime(
+      { clock, needs, household: held },
+      minutes,
+      1 + state.agents.agents.length,
+    );
+    state.clock = day.clock;
+    state.needs = day.needs;
+    state.household = day.household;
+    state.home = stepHome(state.home, HOME_COMFORT.placeholderOutsideC, minutes);
+    unseenMinutes += minutes;
+    const now = performance.now();
+    for (const event of events) say(event.text, now);
+    if (day.clock.day > clock.day) newDay(now);
+    push();
+  }
+
   function stepSim(dtSeconds: number, nowMs: number): void {
     const previous = state.clock;
     const previousNeeds = state.needs;
@@ -2033,34 +2074,10 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
 
     /*
      * The rooms and the meter. Outside is a warm placeholder until the
-     * region's weather is wired in (Lane 5 owns it); the electricity is
-     * settled on rent day, after the rent, and never below an empty jar.
+     * region's weather is wired in (Lane 5 owns it).
      */
     state.home = stepHome(state.home, HOME_COMFORT.placeholderOutsideC, dtHours * 60);
-    if (nextClock.day > previous.day && isRentDay(nextClock.day)) {
-      const charge = chargeElectricity(state.household, state.home, FLAT_3B);
-      state.household = charge.household;
-      state.home = charge.home;
-      if (charge.text !== null) say(charge.text, nowMs);
-    }
-
-    /*
-     * Rent that did not get paid has a person attached to it. `stepHousehold`
-     * has just settled whatever it could and left the rest outstanding, so
-     * this is the moment the landlord knows — and the only thing that puts
-     * him at the door.
-     */
-    if (nextClock.day > previous.day) knockForRent();
-
-    /* A new day: a roommate may ask the player to chip in (seeded, once a day). */
-    if (nextClock.day > previous.day) {
-      useJar.getState().hearRoommates(
-        flatSeed,
-        state.agents.agents.map((agent) => agent.id),
-        options.playerId ?? 'boss',
-        wholeMinute(nextClock),
-      );
-    }
+    if (nextClock.day > previous.day) newDay(nowMs);
 
     /* Behind the loading door the clock runs and he sees none of it: his own time has not begun. */
     const seen = roomInSight();
@@ -2227,15 +2244,16 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     const dt = frameStepSeconds((nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     if (dt <= 0) return;
-    // Paused or reading the day recap alone, the flat stands still.
+    // Paused or reading the day recap alone, the flat stands still. On his way somewhere, too.
     if (simHeldNow()) return;
-    /* Under the loading card or the curtain it has not begun: he came home at two, not ten past. */
-    if (worldCovered()) {
+    /* Under the loading card, the curtain or a door he was sent to, it has not begun: he came home at two, not ten past. */
+    if (worldCovered() || doorStillShut()) {
       leaveAlone();
       getAhead();
       return;
     }
     ahead = null;
+    if (onTheWay()) return;
 
     /* A walk to a job stops where it is while an answer is owed: he slows to a stand. */
     if (state.steer !== null && useComedyView.getState().choice !== null) clearApproach();
@@ -2264,7 +2282,7 @@ export function createLocalGame(options: LocalGameOptions): GameApi {
     start: () => {
       if (running) return;
       running = true;
-      leaveTable = eatsInFlat(api.awayNeeds);
+      leaveTable = eatsInFlat(api.awayNeeds, passMinutes);
       lastFrameMs = performance.now();
       lastPushMs = 0;
       // Time spent away is not time in the flat: whatever happened to this

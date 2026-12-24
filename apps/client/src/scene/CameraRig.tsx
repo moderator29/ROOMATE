@@ -41,6 +41,7 @@ import {
 import {
   CAMERA,
   CAMERA_EYES,
+  DRIVER_EYE,
   CAMERA_FEEL,
   CAMERA_INDOOR,
   CAMERA_ORBIT,
@@ -70,6 +71,7 @@ import { IndoorRig } from './camera/indoorRig.ts';
 import type { SolidBox } from './camera/clearance.ts';
 import type { LensRoom } from './camera/lensRoom.ts';
 import { EyeLens, eyeFov, eyes, useEyes } from './camera/eyeLens.ts';
+import { DriveLens, atWheel, driveViewNow, driverFov, hasDriverSeat } from './camera/driveLens.ts';
 import { RideStage } from './camera/rideLens.ts';
 import {
   newWatch,
@@ -570,15 +572,22 @@ export function CameraRig({
 
   /** The lens behind his own eyes, and where the rig's was before it took over (`camera/eyeLens.ts`). */
   const his = useMemo(
-    () => ({ lens: new EyeLens(), outside: new Vector3(), turn: new Quaternion() }),
+    () => ({
+      lens: new EyeLens(),
+      seat: new DriveLens(),
+      outside: new Vector3(),
+      turn: new Quaternion(),
+    }),
     [],
   );
+  const eyesInOrder = useMemo(() => [his.lens, his.seat] as const, [his]);
   /** Where the zoom stood as he went in: pinching out from there is the way out. */
   const wentIn = useRef<{ position: number; at: number } | null>(null);
   const sceneNear = useRef('isPerspectiveCamera' in camera ? camera.near : 0);
   useEffect(
     () => () => {
       eyes.share = 0;
+      atWheel.share = 0;
     },
     [],
   );
@@ -603,7 +612,7 @@ export function CameraRig({
   useFrame((_, sceneDelta) => {
     const delta = cameraStep(sceneDelta);
     /* The rig eases from where its own lens stood, not from his eyes. */
-    if (his.lens.share > 0) camera.position.copy(his.outside);
+    if (his.lens.share > 0 || his.seat.share > 0) camera.position.copy(his.outside);
     if ('isPerspectiveCamera' in camera) ride.begin(camera);
     const aspect = size.width / size.height;
     const given = targetRef?.current ?? target;
@@ -1153,7 +1162,8 @@ export function CameraRig({
     }
 
     if (!manual && 'isPerspectiveCamera' in camera) {
-      const { lens } = his;
+      const { lens, seat } = his;
+      his.outside.copy(camera.position);
       const zoomed = gesture.current;
       const asked = useEyes.getState();
       if (!asked.on) wentIn.current = null;
@@ -1162,8 +1172,17 @@ export function CameraRig({
         const { position, at } = wentIn.current;
         if (zoomed.movedAt > at && zoomed.position > position + CAMERA_EYES.leavesAt) asked.leave();
       }
+      /* On foot in his eyes he keeps them on the way in, until the seat has the lens. */
+      const throughHis = useEyes.getState().on && shot === null && !ride.held;
+      const { car } = atWheel;
+      const sits =
+        riding &&
+        car !== null &&
+        atWheel.stage !== 'out' &&
+        driveViewNow() === 'seat' &&
+        hasDriverSeat(car.kindId);
       lens.step({
-        on: useEyes.getState().on && shot === null && !riding && !ride.held,
+        on: throughHis && (!riding || (sits && seat.share < 1)),
         x: t[0],
         z: t[2],
         head: playerHead.y,
@@ -1176,25 +1195,41 @@ export function CameraRig({
         still: reducedMotion,
         seconds: delta,
       });
-      const near =
-        lens.share > 0 ? Math.min(sceneNear.current, CAMERA_EYES.nearM) : sceneNear.current;
+      seat.step({
+        on:
+          sits &&
+          atWheel.cabin &&
+          shot === null &&
+          !ride.held &&
+          (atWheel.seated >= DRIVER_EYE.inAfterS || lens.share > 0),
+        car,
+        turned: playerTurn.degrees,
+        tilted: orbit.current.tilt,
+        steering: sinceHisTurn(orbit.current) < CAMERA_ORBIT.heldForMs,
+        still: reducedMotion,
+        aspect,
+        seconds: delta,
+      });
+      eyes.share = Math.max(lens.share, seat.share);
+      const nearest = seat.share > 0 ? DRIVER_EYE.nearM : CAMERA_EYES.nearM;
+      const near = eyes.share > 0 ? Math.min(sceneNear.current, nearest) : sceneNear.current;
       if (camera.near !== near) {
         camera.near = near;
         camera.updateProjectionMatrix();
       }
-      if (lens.share > 0) {
-        his.outside.copy(camera.position);
+      for (const eye of eyesInOrder) {
+        if (eye.share === 0) continue;
         his.turn.copy(camera.quaternion);
-        camera.position.lerp(held.set(lens.x, lens.y, lens.z), lens.share);
-        lens.ahead(held);
-        held.sub(desired.current.set(lens.x, lens.y, lens.z)).add(camera.position);
+        camera.position.lerp(held.set(eye.x, eye.y, eye.z), eye.share);
+        eye.ahead(held);
+        held.sub(desired.current.set(eye.x, eye.y, eye.z)).add(camera.position);
         camera.lookAt(held);
-        his.turn.slerp(camera.quaternion, lens.share);
+        his.turn.slerp(camera.quaternion, eye.share);
         camera.quaternion.copy(his.turn);
-        fov += (eyeFov(aspect) - fov) * lens.share;
+        fov += ((eye === seat ? driverFov(aspect) : eyeFov(aspect)) - fov) * eye.share;
         camera.fov = fov;
         camera.updateProjectionMatrix();
-        if (lens.share > 0.5) seenFrom = lens.heading + 180;
+        if (eye.share > 0.5) seenFrom = eye.heading + 180;
       }
     }
 

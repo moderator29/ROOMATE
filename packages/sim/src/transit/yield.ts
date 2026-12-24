@@ -115,6 +115,35 @@ export function corridorGap(
   return nearest;
 }
 
+/**
+ * Metres of clear road from the vehicle's nose (its tail, reversing) to the
+ * nearest other vehicle standing across its own width; 0 when one is against
+ * it, Infinity when there is none. One alongside is not in the way: a car is
+ * parked by driving past the ones beside it.
+ */
+export function vehicleGap(vehicle: CorridorVehicle, others: readonly Bounds[]): number {
+  const sign = vehicle.speedMps < 0 ? -1 : 1;
+  const fx = Math.sin(vehicle.facing) * sign;
+  const fz = Math.cos(vehicle.facing) * sign;
+  const nose = vehicle.length / 2;
+  const half = vehicle.width / 2;
+  let nearest = Number.POSITIVE_INFINITY;
+  for (const box of others) {
+    const dx = (box.minX + box.maxX) / 2 - vehicle.x;
+    const dz = (box.minZ + box.maxZ) / 2 - vehicle.z;
+    const wide = (box.maxX - box.minX) / 2;
+    const deep = (box.maxZ - box.minZ) / 2;
+    const lateral = Math.abs(dx * fz - dz * fx) - (wide * Math.abs(fz) + deep * Math.abs(fx));
+    if (lateral > half) continue;
+    const along = dx * fx + dz * fz;
+    const ahead = along - (wide * Math.abs(fx) + deep * Math.abs(fz)) - nose;
+    /* Past the nose already: beside him, or behind. */
+    if (ahead < -half || along < 0) continue;
+    nearest = Math.min(nearest, Math.max(0, ahead));
+  }
+  return nearest;
+}
+
 /** How long a vehicle has been held by a character, and whether it has sounded off. */
 export interface YieldWait {
   readonly blockedSeconds: number;

@@ -41,6 +41,13 @@ export interface FurnitureModel {
   readonly unit?: number;
   /** A colour multiplied into the model's own, where Meshy missed the brief. */
   readonly tint?: string;
+  /** How far up the model its seat is, a share of its height: a low seat keeps its tall back (`seatLine`). */
+  readonly seatShare?: number;
+  /** Its front legs, as shares of its width and depth: where they stand, and where they meet the seat. A rung goes between them. */
+  readonly frontLegs?: {
+    readonly foot: readonly [number, number];
+    readonly seat: readonly [number, number];
+  };
   /** A lamp's light: its own colour map lit in this colour, so the bright strip glows and blooms. */
   readonly glow?: string;
   /** A finish in place of the model's own, 0 a mirror and 1 chalk: polished stone threw a lamp back in his eyes. */
@@ -77,7 +84,12 @@ export const FURNITURE_MODELS: Readonly<Partial<Record<ObjectKind, FurnitureMode
   sofa: model('rm-sofa-boucle-cream'),
   table: model('rm-dining-table-oak'),
   /* Meshy made the leather grey; ref 16's chairs are warm tan. */
-  chair: { ...model('rm-dining-chair-leather'), tint: '#c98d5f' },
+  chair: {
+    ...model('rm-dining-chair-leather'),
+    tint: '#c98d5f',
+    seatShare: 0.544,
+    frontLegs: { foot: [0.019, 0.941], seat: [0.1, 0.9] },
+  },
   armchair: model('rm-armchair-boucle'),
   /* The black round table read as a hole in the rug from above; this one has a top that takes light. */
   'coffee-table': { ...model('ph-coffee-table-round-01'), roughness: 0.5 },
@@ -156,6 +168,11 @@ const LOFT_MODELS: Readonly<Record<string, FurnitureModel>> = {
   'loft/ukulele': model('ph-ukulele-01', 'height'),
 };
 
+/** Kit seats fitted in two parts, as the dining chair is (`seatLine`). */
+export const SEAT_SHARE_OF_KIT: Readonly<Record<string, number>> = {
+  'kit/luxe/lounge-chair-velvet': 0.75,
+};
+
 /** Kit pieces whose polish threw a lamp back as a white disc: an old mirror, and still the brightest thing on its wall. */
 const KIT_FINISH: Readonly<Record<string, number>> = { 'kit/bath/mirror-round': 0.55 };
 
@@ -170,9 +187,12 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
     const piece = PROP_KIT.find((entry) => entry.id === object.kit);
     if (piece !== undefined) {
       const roughness = KIT_FINISH[piece.id];
-      return roughness === undefined
-        ? model(piece.gallery)
-        : { ...model(piece.gallery), roughness };
+      const seatShare = SEAT_SHARE_OF_KIT[piece.id];
+      return {
+        ...model(piece.gallery),
+        ...(roughness === undefined ? {} : { roughness }),
+        ...(seatShare === undefined ? {} : { seatShare }),
+      };
     }
   }
   if (object.kind === 'floor-lamp') return FLOOR_LAMP;
@@ -185,6 +205,32 @@ export function furnitureModelFor(object: InteriorObjectDef): FurnitureModel | u
   /* An island keeps its built waterfall ends and seating overhang. */
   if (object.kind === 'counter' && object.look === 'island') return undefined;
   return FURNITURE_MODELS[object.kind];
+}
+
+/** Two seats this near are the same one, as shares of the height. */
+const SAME_LINE = 0.01;
+
+/**
+ * Where the model's seat is up its height and where the piece has it, both
+ * as shares, for a model whose legs and back are fitted apart; null where
+ * one stretch does for both.
+ */
+export function seatLine(
+  object: Pick<InteriorObjectDef, 'height' | 'restAt'>,
+  model: Pick<FurnitureModel, 'seatShare'>,
+): { readonly from: number; readonly to: number } | null {
+  const surfaceY = object.restAt?.find(({ pose }) => pose === 'sit')?.surfaceY;
+  if (model.seatShare === undefined || surfaceY === undefined) return null;
+  const to = surfaceY / object.height;
+  return Math.abs(to - model.seatShare) < SAME_LINE ? null : { from: model.seatShare, to };
+}
+
+/** A height up the model, a share, with its seat moved from one line to another. */
+export function onSeatLine(
+  share: number,
+  { from, to }: { readonly from: number; readonly to: number },
+): number {
+  return share <= from ? (share * to) / from : 1 - ((1 - share) * (1 - to)) / (1 - from);
 }
 
 /** Every model the catalogue can ask for. */

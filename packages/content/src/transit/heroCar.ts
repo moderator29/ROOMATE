@@ -77,8 +77,6 @@ export const HERO_CAR = {
       rear: { hinge: [0.946, -0.33] as const, reachM: 1.1 },
     },
   },
-  /** Steering: the wheel's turns lock to lock, as a share of the road wheels' angle. */
-  steeringRatio: 14,
   /** The road wheels' largest angle, radians. */
   maxSteer: 0.55,
   /**
@@ -223,6 +221,13 @@ export function carHipOverFloor(row: 'front' | 'rear'): number {
 export function carSeatRow(seat: HeroSeat): 'front' | 'rear' {
   return seat === 'driver' || seat === 'front' ? 'front' : 'rear';
 }
+
+/**
+ * How much higher than the other seats the driver's is set, metres: a
+ * raccoon behind a dash made for the car's size sits on a cushion, so his
+ * head is in the window and over the wheel, and his ears clear the roof.
+ */
+export const HERO_DRIVER_RAISE_M = 0.12;
 
 /**
  * How far forward of the plain seat the driver sits, metres: a raccoon's

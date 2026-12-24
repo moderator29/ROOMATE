@@ -21,6 +21,7 @@
  * window over Market Row at the top.
  */
 
+import { cutHome } from '../furniture/cutToSize.js';
 import type { InteriorDef, InteriorObjectDef, ObjectKind, WallDef } from '../apartment/types.js';
 
 /** The landing is the full width of the building and the depth of its core. */
@@ -177,7 +178,7 @@ function landing(
     walls: WALLS,
     /* A communal stair: cream over hard floors, the ceiling on. */
     style: 'hall',
-    objects: [...core(tag), ...extra],
+    objects: cutHome([...core(tag), ...extra]),
     // Middle of the landing, clear of the lift and the flight. Arrival is a
     // place's own business; this is only where a lone test or harness starts.
     spawnPoints: [{ x: 9, z: 3 }],

@@ -14,6 +14,8 @@ import { Box3, Matrix4, Vector3 } from 'three';
 import {
   furnitureModelFor,
   furnitureModelUrl,
+  onSeatLine,
+  seatLine,
   type FurnitureModel,
   type InteriorObjectDef,
 } from '@roomate/content';
@@ -66,13 +68,11 @@ function fitModel(source: Triangles, model: FurnitureModel, object: InteriorObje
     model.fit === 'box'
       ? new Vector3(object.width / size.x, tall / size.y, object.depth / size.z)
       : new Vector3().setScalar(tall / size.y);
+  const line = seatLine(object, model);
+  const up = (y: number): number =>
+    line === null ? y - box.min.y : onSeatLine((y - box.min.y) / size.y, line) * size.y;
   return turned.map(
-    (v) =>
-      new Vector3(
-        (v.x - centre.x) * scale.x,
-        (v.y - box.min.y) * scale.y,
-        (v.z - centre.z) * scale.z,
-      ),
+    (v) => new Vector3((v.x - centre.x) * scale.x, up(v.y) * scale.y, (v.z - centre.z) * scale.z),
   );
 }
 

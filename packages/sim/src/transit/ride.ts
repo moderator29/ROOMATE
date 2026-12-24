@@ -15,9 +15,10 @@
  * seconds, which is what makes a ride replay identically.
  */
 
-import { RIDE_PLAYBACK, type ServiceId } from '@roomate/content';
+import type { ServiceId } from '@roomate/content';
 import { debit, type Wallet, type WalletClock } from '../economy/wallet.js';
-import { affordsQuote, type FareQuote, type TransitRefusal } from './fare.js';
+import { journeySeconds } from '../travel/journey.js';
+import { affordsQuote, waitMinutes, type FareQuote, type TransitRefusal } from './fare.js';
 
 export type RidePhase = 'waiting' | 'boarding' | 'riding' | 'arrived';
 
@@ -30,22 +31,19 @@ export interface RideState {
   readonly paidMinor: number;
 }
 
-/**
- * How long the ride itself is watched for, in real seconds.
- *
- * The ride's own floor, not the waiting one: a vehicle crossing the card is
- * a longer thing to watch than a countdown is to read.
- */
+/** How long the ride itself is watched for, in real seconds: as long as any journey of those minutes. */
 export function playbackSeconds(quote: FareQuote): number {
-  return Math.max(
-    RIDE_PLAYBACK.minRideSeconds,
-    quote.rideMinutes * RIDE_PLAYBACK.realSecondsPerSimMinute,
-  );
+  return journeySeconds(quote.rideMinutes);
+}
+
+/** How long the wait at the kerb is watched for, in real seconds. On foot there is none. */
+export function waitPlaybackSeconds(quote: FareQuote): number {
+  return quote.service === 'walk' ? 0 : journeySeconds(waitMinutes(quote));
 }
 
 /** Stand at the kerb and wait. Nothing has been charged yet. */
 export function hailRide(quote: FareQuote): RideState {
-  return { quote, phase: 'waiting', secondsLeft: quote.waitSeconds, paidMinor: 0 };
+  return { quote, phase: 'waiting', secondsLeft: waitPlaybackSeconds(quote), paidMinor: 0 };
 }
 
 /**

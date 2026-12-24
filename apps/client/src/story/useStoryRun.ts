@@ -31,16 +31,15 @@ import { beatsToPlay, planStory, storyAt, type StoryBeat, type StoryMark } from 
 import { playSound } from '../audio/bus.ts';
 import { setStoryScene } from '../audio/storyScene.ts';
 import { journeyView, useTravel } from '../map/travelStore.ts';
-import { legsFor } from './route.ts';
+import { legsFor, shortLine } from './route.ts';
 import { useStorySeen } from './storyStore.ts';
 
 /**
  * How many stretches will fit in the seconds the player is going to watch.
  *
  * Two reasons to cut a telling short, and the tighter one wins: a trip made
- * before needs less telling, and a trip that is over in four and a half
- * seconds has no room for five lines whether you have made it before or
- * not. `beatsToPlay` takes one number, so both reasons are expressed as
+ * before needs less telling, and a trip that is over in two seconds has
+ * room for one line whether you have made it before or not. `beatsToPlay` takes one number, so both reasons are expressed as
  * stretches to drop and the larger is passed.
  */
 function dropsFor(legs: number, span: number, visits: number): number {
@@ -63,12 +62,9 @@ export function useStoryRun(): StoryRun | null {
   const journey = useTravel((s) => s.journey);
   /*
    * The story is told over the seconds the player watches, not the sim
-   * minutes the journey costs. Across this district a walk is 0.6 sim
-   * minutes and the playback floor holds it on screen for four and a half
-   * real seconds, so minutes would deal four of five stretches nought and
-   * the chip would show one beat for every journey in the game. The clock
-   * is untouched either way: `land()` spends the plan's minutes whatever
-   * the playback did. See `STORY_BEAT` in content.
+   * minutes the journey costs. The clock is untouched either way: `land()`
+   * spends the plan's minutes whatever the playback did. See `STORY_BEAT`
+   * in content.
    */
   const span = useTravel((s) => s.playbackSeconds);
   const travelling = journey?.phase === 'travelling';
@@ -98,18 +94,21 @@ export function useStoryRun(): StoryRun | null {
   /** The beat we last struck a sound for, so a frame cannot strike it twice. */
   const sounded = useRef<string | null>(null);
 
+  const total = story?.beats.filter((beat: StoryBeat) => beat.minutes > 0).length ?? 0;
+
   useEffect(() => {
     if (!travelling || mark === null) {
       setStoryScene(null);
       sounded.current = null;
       return;
     }
-    setStoryScene(mark.scene);
+    /* One line is up for a second or two: the city's own bed does not change for that. */
+    if (total > 1) setStoryScene(mark.scene);
     if (sounded.current === mark.beatId) return;
     /* The first beat opens the story; every later one is a turn. */
     playSound(sounded.current === null ? 'storyBeat' : 'storyNext');
     sounded.current = mark.beatId;
-  }, [travelling, mark?.beatId, mark?.scene, mark]);
+  }, [travelling, mark?.beatId, mark?.scene, mark, total]);
 
   /* Arriving is its own sound, and it plays once the last beat is done. */
   const landed = useRef(false);
@@ -128,8 +127,9 @@ export function useStoryRun(): StoryRun | null {
   if (!travelling || story === null || mark === null) return null;
   return {
     mark,
-    line: legLine(mark.beatId) ?? null,
-    total: story.beats.filter((beat: StoryBeat) => beat.minutes > 0).length,
+    line:
+      total > 1 ? (legLine(mark.beatId) ?? null) : shortLine(journey.plan.modeId, journey.plan.to),
+    total,
     skip: () => {
       useTravel.getState().settle();
     },

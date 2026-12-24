@@ -33,6 +33,8 @@ export interface CatPerch {
   readonly on: 'top' | 'floor';
   readonly at: readonly [across: number, forward: number];
   readonly up: number;
+  /** How far round she lies from the way the object faces, in degrees: a console faces the wall. */
+  readonly turn?: number;
 }
 
 export const CAT_LOOK = {
@@ -53,12 +55,13 @@ export const CAT_LOOK = {
    * (under the bed, below the bowl, in the sun at the long window, whose
    * glass runs down to the floor). `at` is from the object's middle, across
    * and forward in its own axes, and `up` is from its top to what is really
-   * drawn under her, in metres: a sofa's back is behind its seat, and a
-   * shelf's height is the shelf with its books on. `catPlace.test.ts` holds
+   * drawn under her, in metres: a shelf's height is the shelf with its
+   * books on. A sofa cut for these raccoons has no back wide enough for
+   * her, so she lies on the console right behind it, looking over it. `catPlace.test.ts` holds
    * each to the furniture as it is drawn.
    */
   perch: {
-    'sofa-back': { on: 'top', at: [0, -0.35], up: -0.025 },
+    'sofa-back': { on: 'top', at: [-0.25, 0], up: -0.183, turn: 180 },
     windowsill: { on: 'floor', at: [0, 0.28], up: 0 },
     rug: { on: 'top', at: [0, 0], up: 0 },
     'wardrobe-top': { on: 'top', at: [0.2, -0.1], up: 0 },

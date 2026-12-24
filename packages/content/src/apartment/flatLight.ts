@@ -147,8 +147,22 @@ export const HOME_LIGHT: Omit<HomeLight, 'lamps'> = {
 
 /** Flat 3B's own: the same sun, and a room of white plaster, cream cloth and oak that gives its lamplight back warm. */
 export const FLAT_LIGHT: HomeLight = {
-  day: { ...HOME_LIGHT.day, fillTint: { colour: '#fff0dc', share: 0.6 } },
-  evening: { ...HOME_LIGHT.evening, fill: 0.12, fillTint: { colour: '#ffe8cc', share: 0.9 } },
+  /* Less fill than other homes and more sun: shade on a pale rug was as light as the rug (24 December). */
+  day: {
+    ...HOME_LIGHT.day,
+    fill: 0.36,
+    fillTint: { colour: '#fff0dc', share: 0.6 },
+    reflection: 0.2,
+    onThings: 0.36,
+    onBodies: 0.3,
+    key: { ...HOME_LIGHT.day.key, intensity: 5.2 },
+  },
+  evening: {
+    ...HOME_LIGHT.evening,
+    fill: 0.12,
+    fillTint: { colour: '#ffe8cc', share: 0.9 },
+    onThings: 0.16,
+  },
   room: { top: '#ffeed2', horizon: '#f5e2c4', bottom: '#b98f68' },
   lamps: LAMPS,
   glows: COVES,

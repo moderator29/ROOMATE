@@ -55,3 +55,8 @@ export function placeLaid({ width: w, depth: d }: InteriorObjectDef): Part[] {
     lathe(PROPS.glass, [w * 0.33, 0, -d * 0.5 - 0.02], GLASS, { sides: 14, opacity: 0.35 }),
   ];
 }
+
+/** A thin dark stone top, laid on a piece whose own top is the colour of its body. */
+export const stoneTop = ({ width, depth, height }: InteriorObjectDef): Part[] => [
+  box(PROPS.charcoal, [0, height / 2, 0], [width, height, depth]),
+];

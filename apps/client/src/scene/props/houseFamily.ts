@@ -39,6 +39,23 @@ const made = new WeakMap<MeshStandardMaterial, MeshStandardMaterial>();
 /** Those whose bumps already read the other way up, as they must once the tangents are gone. */
 const turned = new WeakSet<MeshStandardMaterial>();
 
+/** Every material in the family, so a room can hand them its own light. */
+const family = new Set<MeshStandardMaterial>();
+let worn: { readonly picture: Texture; readonly strength: number } | null = null;
+
+function wear(material: MeshStandardMaterial): void {
+  /* With no picture of its own, three gives a material the scene's sky. */
+  material.envMap = worn?.picture ?? null;
+  material.envMapIntensity = worn?.strength ?? 1;
+}
+
+/** The room every modelled piece reflects, and how strongly; null where the sky lights them. */
+export function setHouseRoom(room: typeof worn): void {
+  if (worn?.picture === room?.picture && worn?.strength === room?.strength) return;
+  worn = room;
+  family.forEach(wear);
+}
+
 /** The material in the family's terms: the same one with its gaps filled, or a plain copy of a physical one. */
 export function houseMaterial(from: MeshStandardMaterial): MeshStandardMaterial {
   const known = made.get(from);
@@ -47,6 +64,9 @@ export function houseMaterial(from: MeshStandardMaterial): MeshStandardMaterial 
     from instanceof MeshPhysicalMaterial
       ? MeshStandardMaterial.prototype.copy.call(new MeshStandardMaterial(), from)
       : from;
+  family.add(own);
+  own.addEventListener('dispose', () => family.delete(own));
+  wear(own);
   made.set(from, own);
   made.set(own, own);
   const cutOut = own.map !== null && (own.transparent || own.alphaTest > 0);

@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { CAMERA_STREET, MARKET_ROW } from '@roomate/content';
+import { CAMERA_STREET, MARKET_ROW, TRAFFIC } from '@roomate/content';
 import { stepMovement, type MoverState } from '@roomate/sim';
 import { cameraBlockersOf, generateDistrict, openView, type CameraBlocker } from '@roomate/world';
 import { turnTowards, type Turning } from '../cameraFraming.ts';
-import { arriveHeading, openWay, stepHeading, type OutdoorWays } from './streetHeading.ts';
+import {
+  arriveHeading,
+  openWay,
+  roadUnder,
+  stepHeading,
+  type OutdoorWays,
+} from './streetHeading.ts';
 
 /** One street along X and one along Z, crossing at the origin. */
 const EAST = { from: { x: -60, z: 0 }, to: { x: 60, z: 0 }, width: 12 };
@@ -174,5 +180,17 @@ describe('turning back on himself', () => {
       expect(fastest).toBeLessThan(900);
       expect(fastest * DT).toBeLessThan(30);
     }
+  });
+});
+
+describe('the lane a car belongs in', () => {
+  it('is on the right of the street, whichever way he drives it', () => {
+    const east = 90 * DEG;
+    /* On the middle line, both ways, then in each lane. */
+    expect(roadUnder(WAYS, -30, 0, east)?.laneRightM).toBeCloseTo(TRAFFIC.laneOffsetM);
+    expect(roadUnder(WAYS, -30, 0, -east)?.laneRightM).toBeCloseTo(TRAFFIC.laneOffsetM);
+    expect(roadUnder(WAYS, -30, TRAFFIC.laneOffsetM, east)?.laneRightM).toBeCloseTo(0);
+    expect(roadUnder(WAYS, -30, -TRAFFIC.laneOffsetM, -east)?.laneRightM).toBeCloseTo(0);
+    expect(roadUnder(WAYS, -30, 40, east)).toBeUndefined();
   });
 });

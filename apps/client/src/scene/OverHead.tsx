@@ -12,10 +12,21 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { Html } from '@react-three/drei';
 import { Vector3, type Camera, type Object3D } from 'three';
 import { holdInside, playArea } from '../overlay/holdInside.ts';
+import { atWheel } from './camera/driveLens.ts';
 import styles from './overHead.module.css';
 import { sizeOf } from '../overlay/measured.ts';
 
 const AT = new Vector3();
+const LEVEL = new Vector3();
+/** How far over the skyline a line stands while he drives, pixels. */
+const OVER_SKYLINE = 14;
+
+/** Where the horizon is on the glass, pixels from the top. */
+function skyline(camera: Camera, height: number): number {
+  camera.getWorldDirection(LEVEL).setY(0).normalize().multiplyScalar(100);
+  AT.setFromMatrixPosition(camera.matrixWorld);
+  return (-AT.add(LEVEL).project(camera).y * 0.5 + 0.5) * height;
+}
 
 export function OverHead({
   position,
@@ -26,10 +37,13 @@ export function OverHead({
 }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
   const place = useCallback(
-    (head: Object3D, camera: Camera, size: { width: number; height: number }): number[] => {
-      AT.setFromMatrixPosition(head.matrixWorld).project(camera);
+    (anchor: Object3D, camera: Camera, size: { width: number; height: number }): number[] => {
+      AT.setFromMatrixPosition(anchor.matrixWorld).project(camera);
       const x = (AT.x * 0.5 + 0.5) * size.width;
-      const y = (-AT.y * 0.5 + 0.5) * size.height;
+      const head = (-AT.y * 0.5 + 0.5) * size.height;
+      /* From the driver's seat a head is at the height of the road: said over it, in the sky. */
+      const y =
+        atWheel.share > 0 ? Math.min(head, skyline(camera, size.height) - OVER_SKYLINE) : head;
       const element = box.current;
       if (element === null) return [x, y];
       const held = holdInside(x, y, sizeOf(element), playArea());

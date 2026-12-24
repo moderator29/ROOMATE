@@ -12,6 +12,7 @@
 
 import {
   POINT_TUNING,
+  acrossFor,
   pointsOfKind,
   type ClipSlot,
   type KindPointDef,
@@ -79,15 +80,6 @@ function turn(lx: number, lz: number, rotation: number): { x: number; z: number 
 }
 
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
-
-/** The positions across the width a point is repeated at, in metres from centre. */
-function acrossFor(def: KindPointDef, width: number): readonly number[] {
-  if (def.row === undefined) return [(def.u * width) / 2 + (def.du ?? 0)];
-  const usable = Math.max(0, width - def.row.inset * 2);
-  const count = Math.max(1, Math.round(usable / def.row.pitch));
-  const pitch = usable / count;
-  return Array.from({ length: count }, (_, i) => -usable / 2 + pitch * (i + 0.5) + (def.du ?? 0));
-}
 
 /** An authored seat this near one of the kind's is that seat. */
 const SAME_SEAT_M = 0.1;

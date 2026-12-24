@@ -1,0 +1,156 @@
+From 49e779d4f26aa400732433b0493d758d512e9370 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 17:55:52 +0000
+Subject: [PATCH] The walker holds a light, trembling thumb and one that creeps
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01M1K9uuiHm7Y7vn6rsbssVu
+---
+ tools/rooms/walk-stick.ts | 62 ++++++++++++++++++++++++++++++++-------
+ 1 file changed, 52 insertions(+), 10 deletions(-)
+
+diff --git a/tools/rooms/walk-stick.ts b/tools/rooms/walk-stick.ts
+index f0fc47330..2b6d3882f 100644
+--- a/tools/rooms/walk-stick.ts
++++ b/tools/rooms/walk-stick.ts
+@@ -8,6 +8,7 @@
+  *   pnpm rooms:walk ... --leg kitchen        one leg only
+  *   pnpm rooms:walk ... --hold still         presses once and never moves the thumb: does he keep his line
+  *   pnpm rooms:walk ... --hold drift         the same with a hand's own tremble, under two pixels at a time
++ *   pnpm rooms:walk ... --hold still --creep 20    a resting hand that slides 20 degrees in two seconds, and stays
+  *   pnpm rooms:walk ... --steer hand         a whole hand: late, trembling, and pushing further when he drifts
+  *   pnpm rooms:walk ... --stick fixed        with the stick set to Fixed (or Off) in Settings
+  *   pnpm rooms:walk ... --px 30              the thumb that far out; the stick's rim is at 38, and 44 is past it
+@@ -140,7 +141,16 @@ const HOLDS: readonly (readonly [name: string, from: Spot, facing: number, to: S
+   ['out of the hall door and along the corridor', [2.4, 5.5], 0, [10.6, 5.5]],
+   ['up the kitchen, with the lens looking east', [9, 4.6], 1.57, [9, 1.6]],
+   ['down the kitchen, at the lens', [9, 1.8], 3.14, [9, 4.7]],
++  ['out of the bathroom door and back along the corridor', [10.6, 5.5], 0, [2.4, 5.5]],
+ ];
++/** One line only: `--line 3`, or one of the caller's own on open floor, `--line 3,3,-90,12,3` (from, facing, to). */
++const LINE = flag('line')?.split(',').map(Number);
++const holdsAsked = (): typeof HOLDS => {
++  if (LINE === undefined) return has('first') ? HOLDS.slice(0, 1) : HOLDS;
++  const [x = 0, z = 0, facing = 0, toX = 0, toZ = 0] = LINE;
++  if (LINE.length > 1) return [['over open floor', [x, z], (facing * Math.PI) / 180, [toX, toZ]]];
++  return HOLDS.slice(x, x + 1);
++};
+ 
+ const STEADY = `(() => {
+   const raf = window.requestAnimationFrame.bind(window);
+@@ -199,6 +209,9 @@ const STICK_SET = `(() => {
+ 
+ /** For a trial build that takes its lens from the address. */
+ const LENS = flag('lens') === undefined ? '' : `&lens=${String(flag('lens'))}`;
++/** Another place than the flat, by the development server's own way in. */
++const AT =
++  flag('at') === undefined ? '' : `&at=place:${String(flag('at'))}&spot=${String(flag('spot'))}`;
+ 
+ const DEG = Math.PI / 180;
+ /** Past this the game takes a held stick's direction from the lens again. */
+@@ -290,6 +303,16 @@ class Thumb {
+     if (Math.abs(off) < REAIM) this.held += off * 0.5;
+   }
+ 
++  /** Crept round this many degrees from where it was put, to the left on the glass when more than 0. */
++  async creep(degrees: number, off: Spot): Promise<void> {
++    const angle = this.angle + degrees * DEG;
++    await this.touch(
++      'touchMove',
++      this.home[0] - Math.sin(angle) * THUMB_PX + off[0],
++      this.home[1] - Math.cos(angle) * THUMB_PX + off[1],
++    );
++  }
++
+   /** Straight to a spot this far out on the first push's line; behind the start when less than 0. */
+   async slide(px: number): Promise<void> {
+     await this.touch(
+@@ -597,15 +620,18 @@ function report(leg: string, trace: readonly Frame[], out: string, say: (line: s
+ 
+ /** His way is judged over a third of a second, once he has had as long to come round. */
+ const OVER_FRAMES = 10;
++/** A resting hand that slides: this many degrees in two seconds, and there it stays. */
++const CREEP = Number(flag('creep') ?? '0');
++const CREEP_FRAMES = 60;
+ const LINE_DEG = 10;
+ 
+ /** Presses once, holds through the turn, and tells how far off his first line he was led. */
+ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: string) => void) {
+-  for (const [name, from, facing, to] of HOLDS.slice(0, has('first') ? 1 : 9)) {
++  for (const [name, from, facing, to] of holdsAsked()) {
+     await page.evaluate(
+       `window.__roomatePlace(${String(from[0])}, ${String(from[1])}, ${String(facing)})`,
+     );
+-    await pass(page, 45);
++    const stood = await settled(page);
+     await page.evaluate('window.__steady.trace.length = 0');
+     const start = await look(page);
+     const aim = Math.atan2(to[0] - start.x, to[1] - start.z);
+@@ -624,8 +650,11 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
+       if (he.card || Math.hypot(he.x - start.x, he.z - start.z) > full) break;
+       if (Math.hypot(he.x - mark.x, he.z - mark.z) > STOPPED_M) mark = he;
+       else if (he.frames - mark.frames > HELD_FRAMES) break;
+-      if (drifts) {
+-        step += 1;
++      step += 1;
++      if (CREEP !== 0) {
++        const off = drifts ? wander(step) : ([0, 0] as const);
++        await thumb.creep(CREEP * Math.min(1, step / CREEP_FRAMES), off);
++      } else if (drifts) {
+         const [nx, ny] = wander(step);
+         await thumb.tremble(nx - x, ny - y);
+         [x, y] = [nx, ny];
+@@ -648,16 +677,27 @@ async function hold(page: Page, thumb: Thumb, drifts: boolean, say: (line: strin
+       led = Math.max(led, Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG);
+     });
+     const lens = Math.abs(wrap(last.yaw - first.yaw)) / DEG;
++    /* How far his way is from where the thumb was put, and crept to: he may follow it, once. */
+     const way = trace.slice(2 * OVER_FRAMES).flatMap((at, i) => {
+       const was = trace[i + OVER_FRAMES];
+-      if (was === undefined || Math.hypot(at.x - was.x, at.z - was.z) < 0.4) return [];
+-      return [Math.abs(wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim)) / DEG];
++      if (was === undefined || Math.hypot(at.x - was.x, at.z - was.z) < 0.3) return [];
++      const crept = (n: number): number => CREEP * Math.min(1, Math.max(0, n) / CREEP_FRAMES);
++      const off = wrap(Math.atan2(at.x - was.x, at.z - was.z) - aim) / DEG;
++      const [least, most] = [crept(i), crept(i + 2 * OVER_FRAMES)].sort((a, b) => a - b);
++      return [off < (least ?? 0) ? off - (least ?? 0) : Math.max(0, off - (most ?? 0))];
+     });
+-    const widest = Math.max(0, ...way);
++    const widest = way.reduce((most, one) => (Math.abs(one) > Math.abs(most) ? one : most), 0);
++    const end = way.at(-1) ?? 0;
++    const swung = trace.slice(1).reduce((sum, at, i) => {
++      const was = trace[i];
++      return was === undefined ? sum : sum + wrap(at.yaw - was.yaw) / DEG;
++    }, 0);
+     const there = Math.hypot(last.x - first.x, last.z - first.z) > full - 0.5;
+     say(
+-      `${widest <= LINE_DEG && there ? 'PASS' : 'FAIL'} a thumb held ${drifts ? `trembling ${String(TREMBLE_PX)} px` : 'still'}, ${name}: ` +
+-        `his line within ${widest.toFixed(1)} deg while the lens came round ${lens.toFixed(0)}`,
++      `${Math.abs(widest) <= LINE_DEG && there ? 'PASS' : 'FAIL'} a thumb held ${drifts ? `trembling ${String(TREMBLE_PX)} px` : 'still'}` +
++        `${CREEP === 0 ? '' : ` and creeping ${String(CREEP)} deg in two seconds`}, ${String(THUMB_PX)} px out, ${name}: ` +
++        `at most ${widest.toFixed(1)} deg from where it points, ${end.toFixed(1)} at the end, ` +
++        `while the lens, at ${stood} first, came round ${swung.toFixed(0)}`,
+     );
+     say(
+       `  ${name}: ${Math.hypot(last.x - first.x, last.z - first.z).toFixed(1)} m, the lens came round ${lens.toFixed(0)} deg, ` +
+@@ -744,7 +784,7 @@ async function walkLeg(name: string, url: string, out: string): Promise<void> {
+     });
+     for (const script of [ROOTS, STEADY, seedScript('medium'), STICK_SET])
+       await page.addInitScript(script);
+-    await page.goto(`${url}/?debug=1&hour=${flag('hour') ?? '13'}${LENS}#play`);
++    await page.goto(`${url}/?debug=1&hour=${flag('hour') ?? '13'}${LENS}${AT}#play`);
+     await page.waitForFunction(
+       'window.__roomatePerf?.x > 0 && !document.querySelector(\'[data-testid="flat-curtain"],[data-testid="scene-loading"],[data-testid="front-loading"]\')',
+       undefined,
+@@ -905,6 +945,8 @@ const THUMBS: readonly (readonly string[])[] = [
+   ['--hold', 'still', '--first'],
+   ['--hold', 'drift', '--first', '--tremble', '4'],
+   ['--hold', 'drift', '--first', '--tremble', '6'],
++  /* A light touch near the middle, where a tremble swings the thumb furthest round. */
++  ['--hold', 'drift', '--first', '--tremble', '8', '--px', '25'],
+   ['--turns'],
+   ...WALKED_BY_HAND.map((walk) => ['--steer', 'hand', ...walk]),
+ ];
+-- 
+2.43.0
+

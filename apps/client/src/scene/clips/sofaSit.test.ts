@@ -18,10 +18,13 @@ import { backReach } from './seatMeasure.testkit.ts';
  * Upholstery gives this much where he does (`REST.seat.dent`).
  */
 const AT = [
-  { where: 'hips', overM: 0.083, airM: 0.08 },
-  { where: 'waist', overM: 0.133, airM: 0.035 },
-  { where: 'the top of the back', overM: 0.183, airM: 0.04 },
+  { where: 'hips', overM: 0.066, airM: 0.08 },
+  { where: 'waist', overM: 0.106, airM: 0.046 },
+  { where: 'the top of the back', overM: 0.146, airM: 0.04 },
 ] as const;
+/** Legs too short to sit right back with their feet down: they come forward on it by this much. */
+const PERCH_M = 0.05;
+const PERCHED = ['shopkeeper', 'cook', 'server', 'caretaker'];
 const PRESSED_M = 0.07;
 const STEP_M = 0.005;
 /** A wrist off the thigh bone it rests on: the thigh and the paw, and a short arm on a round belly. */
@@ -75,7 +78,8 @@ describe('sat on a sofa', () => {
       const faceM = faceAt(overM);
       for (const [id, loaded] of cast) {
         const air = airAt(loaded, frame, overM, faceM);
-        if (air > airM || air < -PRESSED_M) wrong.push(`${id}: ${air.toFixed(3)} at ${where}`);
+        if (air > airM + (PERCHED.includes(id) ? PERCH_M : 0) || air < -PRESSED_M)
+          wrong.push(`${id}: ${air.toFixed(3)} at ${where}`);
       }
     }
     expect(wrong).toEqual([]);

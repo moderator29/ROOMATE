@@ -27,6 +27,7 @@ import {
   PARKED_CAR_KEEP_OUT,
   PAVEMENT_ROOM,
   SQUARE_SURFACE_Y,
+  kneesOver,
   TAILWAY_DISTRICTS,
   TAILWAY_STOPS,
   interiorAt,
@@ -709,11 +710,13 @@ export function crowdGroundFor(layout: DistrictLayout, market?: MarketDef): Crow
 
   for (const item of layout.dressing) {
     if (item.kind !== 'bench') continue;
+    const over = kneesOver(BENCH.depth);
     stations.push({
       id: `bench-${item.id}`,
       kind: 'green',
-      x: item.x,
-      z: item.z,
+      /* His knees over its front edge, or his shins hang through the slab. */
+      x: item.x + Math.sin(item.rotationY) * over,
+      z: item.z + Math.cos(item.rotationY) * over,
       facing: item.rotationY,
       /* The seat itself, so somebody sitting here sits on it. */
       seatY: BENCH.seatY,

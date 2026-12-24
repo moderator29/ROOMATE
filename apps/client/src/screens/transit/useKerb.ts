@@ -8,6 +8,11 @@
  * wallet lost onto the purse the rest of the app reads — the pattern the
  * shop already uses, so the Jar's Trail picks the fare up as one line.
  *
+ * A ride costs every minute the quote shows, the wait and the way, by the same
+ * hand that spends a journey begun in Go (`map/spendJourney.ts`), once, when he
+ * is there. Until then the clock stands still (`map/onTheWay.ts`), so he never
+ * pays for the seconds he watches as well.
+ *
  * **The fare is never carried from the screen.** The screen shows
  * `quote.fareMinor` and `board` debits `quote.fareMinor`; there is no path
  * where a number typed, held or passed in becomes a price.
@@ -20,6 +25,7 @@ import {
   boardRide,
   canTakeRide,
   hailRide,
+  journeyMinutes,
   openWallet,
   skipRide,
   type FareQuote,
@@ -27,6 +33,7 @@ import {
   type TransitRefusal,
   type WalletClock,
 } from '@roomate/sim';
+import { spendJourney } from '../../map/spendJourney.ts';
 import { useProfile } from '../../state/profile.ts';
 
 /** What the Kerb is doing, as one word the screen can switch on. */
@@ -55,6 +62,12 @@ export interface KerbStore {
   readonly skip: () => void;
   /** Give up before getting in. Nothing was charged. */
   readonly giveUp: () => void;
+  /**
+   * The screen is gone and nobody counts any more. A car he had not got into
+   * drives on without him; one he paid for gets him there. Nothing is left
+   * half done, and nothing holds the clock.
+   */
+  readonly leave: () => void;
   /** Step off, and stand at the kerb you arrived at. */
   readonly land: () => void;
   readonly reset: () => void;
@@ -69,6 +82,13 @@ export function phaseOf(store: Pick<KerbStore, 'quote' | 'ride'>): KerbPhase {
 function walletNow(): ReturnType<typeof openWallet> {
   const profile = useProfile.getState();
   return openWallet(profile.name === '' ? 'player' : profile.name, profile.coinsMinor);
+}
+
+/** The ride's next moment. The minutes are lived once, on the step that gets him there. */
+function moveOn(was: RideState, next: RideState): void {
+  if (next === was) return;
+  useKerb.setState({ ride: next });
+  if (next.phase === 'arrived') spendJourney(journeyMinutes(next.quote));
 }
 
 export const useKerb = create<KerbStore>((set, get) => ({
@@ -106,8 +126,7 @@ export const useKerb = create<KerbStore>((set, get) => ({
   tick: (seconds) => {
     const ride = get().ride;
     if (ride === null) return;
-    const next = advanceRide(ride, seconds);
-    if (next !== ride) set({ ride: next });
+    moveOn(ride, advanceRide(ride, seconds));
   },
 
   board: (note, at) => {
@@ -130,7 +149,7 @@ export const useKerb = create<KerbStore>((set, get) => ({
   skip: () => {
     const ride = get().ride;
     if (ride === null) return;
-    set({ ride: skipRide(ride) });
+    moveOn(ride, skipRide(ride));
   },
 
   giveUp: () => {
@@ -138,6 +157,12 @@ export const useKerb = create<KerbStore>((set, get) => ({
     if (ride === null) return;
     if (ride.phase === 'riding' || ride.phase === 'arrived') return;
     set({ ride: null, quote: null, refusal: null });
+  },
+
+  leave: () => {
+    get().giveUp();
+    get().skip();
+    get().land();
   },
 
   land: () => {

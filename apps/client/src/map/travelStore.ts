@@ -24,20 +24,12 @@ import {
   type JourneyPlan,
   type TravelRefusal,
 } from '@roomate/sim';
-import {
-  advanceMinutes,
-  clockPhase,
-  createClock,
-  type CityPoint,
-  type WalletClock,
-} from '@roomate/sim';
-import { useGameStore } from '../game/store.ts';
-import { flatRunning, passInFlat } from '../state/feed.ts';
-import { dayBegun, spendMinutes } from '../state/oneClock.ts';
+import type { CityPoint, WalletClock } from '@roomate/sim';
 import { useDiscoveries, type DiscoveryGrant } from '../state/discoveries.ts';
 import { useJar } from '../state/jar.ts';
 import { useProfile } from '../state/profile.ts';
 import { usePlace } from '../world/place/placeStore.ts';
+import { clockNow, spendJourney } from './spendJourney.ts';
 import { nodeOf, reachable, targetFor } from './travelWorld.ts';
 
 /** What the player is told when a journey will not start. */
@@ -120,20 +112,6 @@ export interface TravelStore {
   /** Put the arrival card away. */
   readonly acknowledge: () => void;
   readonly clearRefusal: () => void;
-}
-
-/**
- * The clock a journey starts from.
- *
- * The flat's loop owns the clock while it is running, and it is the only
- * thing that runs it. Before a player has walked in, the store still holds
- * the opening minute of day one, which is not a time of day — so a journey
- * taken from the shell starts from the hour the flat itself would start at.
- */
-function clockNow(): { day: number; minuteOfDay: number } {
-  const clock = useGameStore.getState().clock;
-  if (clock.day === 1 && clock.minuteOfDay === 0) return createClock();
-  return clock;
 }
 
 export const useTravel = create<TravelStore>((set, get) => ({
@@ -242,14 +220,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
 function land(journey: Journey): void {
   const target = targetFor(journey.plan.to);
   const node = nodeOf(journey.plan.to);
-  /* He was hungry on the way too: a journey is lived like any other minutes. */
-  if (flatRunning()) passInFlat(journey.plan.minutes);
-  else if (dayBegun()) spendMinutes(journey.plan.minutes);
-  else {
-    const { day, minuteOfDay } = clockNow();
-    const clock = advanceMinutes({ day, minuteOfDay }, journey.plan.minutes);
-    useGameStore.getState().patch({ clock, phase: clockPhase(clock) });
-  }
+  spendJourney(journey.plan.minutes);
   const after = clockNow();
   if (target !== null && !useTravel.getState().ahead)
     usePlace.getState().placeAt(target.place, target.landing, journey.plan.to);

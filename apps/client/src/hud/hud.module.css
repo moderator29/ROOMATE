@@ -2502,9 +2502,10 @@
     color: var(--hud-ink);
   }
 
+  /* Beside the eye key, never on it: it is the only way out of his eyes. */
   .running .doingText {
     position: absolute;
-    right: 0;
+    right: calc(var(--touch-min) + var(--s-5));
     bottom: calc(50% + var(--arc-r) + var(--bar-key) / 2 + var(--s-2));
     width: max-content;
     max-width: min(220px, 52vw);

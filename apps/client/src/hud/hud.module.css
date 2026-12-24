@@ -2813,8 +2813,22 @@
     translate var(--motion-smooth) var(--ease-smooth);
 }
 
-/* Driving from the seat, his own line is read off the sky: the road, the wheel and the pedals stay clear. */
+/* Driving from the seat, every line is read off the sky, under the mirror: the road stays clear. */
 .hud .selfBubbles[data-wheel] {
-  top: calc(var(--safe-top) + 68px);
+  top: calc(var(--safe-top) + 164px);
   bottom: auto;
+}
+
+.hud .edgeLine[data-wheel] {
+  top: calc(var(--safe-top) + 164px);
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .hud .selfBubbles[data-wheel],
+  .hud .edgeLine[data-wheel] {
+    top: calc(var(--safe-top) + 96px);
+  }
 }

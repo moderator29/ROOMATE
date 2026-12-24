@@ -227,7 +227,13 @@ export function DriveSeat({
     controls.current = now;
     pedals.setBacks(now.gear !== 'drive' && !now.held);
     const road = roadUnder(ways, state.current.x, state.current.z, state.current.facing);
-    const free = stepDriveClear(state.current, { ...asked, road }, kind, seconds, obstacles);
+    const free = stepDriveClear(
+      state.current,
+      { ...asked, road: road?.runs, laneRightM: road?.laneRightM },
+      kind,
+      seconds,
+      obstacles,
+    );
     /* However hard the stick is pushed, the car stops short of anybody in
        its path (DECISIONS 92611891): the driver is not in the list, he is
        in the seat. */
@@ -244,11 +250,10 @@ export function DriveSeat({
     const parked = vehicleGap(mine, vehicleFootprints()) + TRAFFIC.stopGapM - DRIVING.carGapM;
     const next = stopShort(state.current, free, Math.min(onFoot, parked));
     /* Foot down and standing still is a car that looks broken, unless it says why. */
-    const stuck = asked.throttle !== 0 && next !== free && Math.abs(next.speedMps) < 0.3;
+    const stuck = asked.throttle !== 0 && Math.abs(next.speedMps) < DRIVING.heldUnderMps;
     held.current = stuck ? held.current + seconds : 0;
-    pedals.setHeldBy(
-      held.current < DRIVING.heldAfterS ? null : onFoot < parked ? 'raccoon' : 'vehicle',
-    );
+    const by = next === free ? 'road' : onFoot < parked ? 'raccoon' : 'vehicle';
+    pedals.setHeldBy(held.current < DRIVING.heldAfterS ? null : by);
     const rolled = next.coveredM - state.current.coveredM;
     state.current = next;
     feedDrive({

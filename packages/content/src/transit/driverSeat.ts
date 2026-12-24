@@ -27,7 +27,15 @@ export const DRIVER_EYE = {
    * mirror stand from straight ahead, in degrees, out to their own sides,
    * and `roof` how far up the slim edge the mirror hangs from is.
    */
-  tall: { shape: 0.46, fov: 76, down: -1.5, pillar: 16.5, mirrorOut: 1, mirrorUp: 32.5, roof: 38 },
+  tall: {
+    shape: 0.46,
+    fov: 76,
+    down: -1.5,
+    pillar: 16.5,
+    mirrorOut: 1,
+    mirrorUp: 32.5,
+    roof: 38.6,
+  },
   wide: { shape: 2.16, fov: 62, down: -3, pillar: 41, mirrorOut: 16, mirrorUp: 25.5, roof: 32 },
   /**
    * From the seat the front of the car is not drawn over this height, ahead
@@ -36,7 +44,7 @@ export const DRIVER_EYE = {
    */
   open: { above: 1.115, behind: -0.3, within: 0.86 },
   /** The roof drawn instead: how far ahead of him its edge is, metres, and its size. */
-  roof: { aheadM: 0.44, size: [1.3, 0.03, 1] as const },
+  roof: { aheadM: 0.44, size: [1.3, 0.03, 1] as const, lining: '#cfc6b8' },
   /** The pillar drawn instead: how far out it leans, degrees, how far off, and half its width. */
   pillar: { lean: 13, far: 0.86, thickM: 0.019 },
   mirror: { far: 0.6, wideM: 0.12 },

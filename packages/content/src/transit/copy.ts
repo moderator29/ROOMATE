@@ -140,6 +140,7 @@ export const TRANSIT_COPY = {
   'drive.in': 'Get in',
   'drive.out': 'Get out',
   'drive.held.raccoon': 'Waiting for a raccoon to cross',
+  'drive.held.road': 'No way through. Back up',
   'drive.held.vehicle': 'A car is in the way. Back up',
   'drive.go': 'Go',
   'drive.brake': 'Brake',

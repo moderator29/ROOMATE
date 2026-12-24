@@ -33,6 +33,12 @@ export interface DrivePromptProps {
   readonly enabled: boolean;
 }
 
+const HELD = {
+  raccoon: 'drive.held.raccoon',
+  vehicle: 'drive.held.vehicle',
+  road: 'drive.held.road',
+} as const;
+
 /** How long a refusal stays on screen before it goes of its own accord. */
 const REFUSAL_MS = 2200;
 
@@ -93,7 +99,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
       <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
         {refusal === null && heldBy === null ? null : (
           <p className={styles.refusal} role="status" data-testid="drive-note">
-            {refusal ?? tt(heldBy === 'vehicle' ? 'drive.held.vehicle' : 'drive.held.raccoon')}
+            {refusal ?? tt(HELD[heldBy ?? 'road'])}
           </p>
         )}
         {/* Up out of the way of the dials, and only while the car is standing. */}

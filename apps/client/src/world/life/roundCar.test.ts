@@ -7,6 +7,7 @@ const kind = vehicleKind('hatchback');
 const car = (way: 1 | -1 | 0): AskingCar => ({
   ...{ x: 0, z: 0, facing: Math.PI / 2, length: kind.length, width: kind.width },
   way,
+  speedMps: 1,
 });
 const person = (id: string, x: number, z: number, more: Partial<CrowdPerson> = {}): CrowdPerson =>
   ({ id, x, z, facing: 0, speed: 0, activity: 'walking', reason: null, ...more }) as CrowdPerson;

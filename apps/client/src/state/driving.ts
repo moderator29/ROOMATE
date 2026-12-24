@@ -45,7 +45,7 @@ export interface LeftPose {
  */
 export type DriveStage = 'in' | 'ready' | 'out';
 
-export type HeldBy = 'raccoon' | 'vehicle';
+export type HeldBy = 'raccoon' | 'vehicle' | 'road';
 
 export interface DrivingStore {
   /** The vehicle in reach of the player's paw, or null. */

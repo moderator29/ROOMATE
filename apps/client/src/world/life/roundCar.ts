@@ -10,11 +10,12 @@
  */
 
 import { DRIVEN_BERTH, TRAFFIC } from '@roomate/content';
-import type { CrowdPerson, CrowdVehicle } from '@roomate/sim';
+import { corridorReach, type CrowdPerson, type CrowdVehicle } from '@roomate/sim';
 
 export interface AskingCar extends CrowdVehicle {
   /** 1 going forward, -1 backing up, 0 when he is asking for no road at all. */
   readonly way: 1 | -1 | 0;
+  readonly speedMps: number;
 }
 
 interface Going {
@@ -43,6 +44,8 @@ export function createRoundCar(): RoundCar {
       const fz = car === null ? 0 : Math.cos(car.facing);
       const beside = (car?.width ?? 0) / 2 + CLEAR_M;
       const nose = (car?.length ?? 0) / 2;
+      /* From before the car would begin to slow for them. */
+      const from = Math.max(DRIVEN_BERTH.aheadM, corridorReach(car?.speedMps ?? 0) + 1);
       const most = DRIVEN_BERTH.stepMps * dt;
       people.forEach((person, i) => {
         let one = going.get(person.id);
@@ -53,7 +56,7 @@ export function createRoundCar(): RoundCar {
         const inWay =
           car !== null &&
           (way !== 0 || one !== undefined) &&
-          ahead < DRIVEN_BERTH.aheadM &&
+          ahead < from &&
           ahead > -2 * nose - DRIVEN_BERTH.behindM &&
           Math.abs(aside) < beside;
         if (one === undefined) {

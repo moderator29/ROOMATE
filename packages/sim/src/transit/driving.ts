@@ -44,6 +44,8 @@ export interface DriveInput {
   readonly brake: boolean;
   /** Which way the street under it runs, radians, if it is on one: what it straightens to. */
   readonly road?: number | undefined;
+  /** How far to its right its own lane is, metres, if the street has one: under nought, to its left. */
+  readonly laneRightM?: number | undefined;
 }
 
 export const STOPPED: DriveInput = { throttle: 0, steer: 0, brake: false };
@@ -84,7 +86,8 @@ function straighten(
   /* The street runs both ways: a half turn either way is the same street. */
   const off = Math.atan(Math.tan(input.road - facing));
   if (Math.abs(off) > (lane.withinDeg * Math.PI) / 180) return 0;
-  return off * (1 - Math.exp(-lane.perSecond * seconds));
+  const over = clamp((input.laneRightM ?? 0) * lane.degPerM, -lane.overDeg, lane.overDeg);
+  return (off - (over * Math.PI) / 180) * (1 - Math.exp(-lane.perSecond * seconds));
 }
 
 /**

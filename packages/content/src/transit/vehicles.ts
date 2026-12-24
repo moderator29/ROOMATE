@@ -584,9 +584,11 @@ export const DRIVING = {
   /**
    * Holding a lane. With nobody steering, a car within this many degrees of
    * the street's own line straightens to it, closing this share a second,
-   * once it rolls faster than this.
+   * once it rolls faster than this. On a street with two ways it settles
+   * into its own lane too, coming over at no more than `overDeg`, by this
+   * many degrees for each metre it is out.
    */
-  lane: { withinDeg: 9, perSecond: 1.3, aboveMps: 2 },
+  lane: { withinDeg: 13, perSecond: 1.3, aboveMps: 2, overDeg: 8, degPerM: 5 },
   /** Below this, in metres a second, the car counts as stopped. */
   stoppedMps: 0.25,
   /** How close a raccoon must be to a vehicle to get in, in metres. */
@@ -614,6 +616,8 @@ export const DRIVING = {
   carGapM: 0.6,
   /** Held up this long with his foot down, seconds, he is told by what. */
   heldAfterS: 2,
+  /** Standing still, for that: slower than this, metres a second. */
+  heldUnderMps: 0.7,
 } as const;
 
 /**

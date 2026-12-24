@@ -88,11 +88,10 @@ const FIT_MS = 180;
 /** A line on screen: the flat's own, or a comedy bit's with its own hold. */
 type Line = Bubble & { readonly holdMs?: number };
 
-/** A bubble on its anchor, and whether the player said it. */
+/** A bubble on its anchor. */
 interface SaidHere {
   readonly element: HTMLDivElement;
   readonly bornAt: number;
-  readonly own: boolean;
 }
 
 /** A bubble whose speaker is in shot, and where its centre stands across the screen. */
@@ -183,9 +182,9 @@ export function SpeechLayer(): React.JSX.Element | null {
       };
       const out: number[] = [];
       const shown: Shown[] = [];
-      for (const [id, { element, bornAt, own }] of anchors.current) {
-        /* Behind his own eyes at the wheel there is no head to talk over, only the road. */
-        if (own && atWheel.share > 0) {
+      for (const [id, { element, bornAt }] of anchors.current) {
+        /* Seen from behind the wheel a head is at the height of the road: every line goes up in the sky. */
+        if (atWheel.share > 0) {
           element.style.setProperty('--off', '1');
           out.push(id);
           continue;
@@ -233,7 +232,6 @@ export function SpeechLayer(): React.JSX.Element | null {
       anchors.current.set(bubble.id, {
         element,
         bornAt: bubble.bornAt,
-        own: isPlayer(bubble),
       });
       setAnchor(key, element, () => {
         if (isPlayer(bubble)) return [playerBody.x, BUBBLE_HEIGHT, playerBody.z];
@@ -278,11 +276,12 @@ export function SpeechLayer(): React.JSX.Element | null {
         </div>
       )}
 
-      {away === undefined ? null : (
+      {away === undefined || (atTheWheel && mine.length > 0) ? null : (
         <p
           key={away.id}
           className={cx(styles.edgeLine, leaving.includes(away.id) && styles.bubbleOut)}
           data-side={sideOf(away.actorId)}
+          data-wheel={atTheWheel ? '' : undefined}
           data-testid="speech-edge"
           style={vars({ '--accent': speakerOf(away.actorId).colour ?? 'currentColor' })}
         >

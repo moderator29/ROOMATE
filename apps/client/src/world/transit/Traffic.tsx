@@ -33,6 +33,7 @@ import {
 } from '@roomate/sim';
 import { TrafficEar } from '../../audio/TrafficEar.tsx';
 import { playAt } from '../../audio/engine/engine.ts';
+import { outlineOf, type OutlinePoint } from './asking.ts';
 import { characterSpots, type CharacterSpot } from '../presence/characterSpots.ts';
 import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
@@ -194,6 +195,7 @@ export function Traffic({
   const flashes = useRef(new Map<number, number>());
   /* The walkers handed in plus every character reported, filled in place. */
   const everyone = useRef<CharacterSpot[]>([]);
+  const outline = useRef<OutlinePoint[]>([]);
   /* Every vehicle's footprint, for walkers to step against: the kerb's once,
      the road's every frame. */
   const footprintSource = useVehicleSource('traffic');
@@ -273,6 +275,9 @@ export function Traffic({
     walkers.length = 0;
     for (const walker of walkersRef?.current ?? []) walkers.push(walker);
     for (const spot of characterSpots()) walkers.push(spot);
+    /* The player's car is its whole outline to them, not just the driver in it. */
+    const his = drivenRef?.current ?? null;
+    if (his !== null) walkers.push(...outlineOf(his, outline.current));
     if (!opened.current && walkers.length > 0) {
       opened.current = true;
       state.current = clearOfFeet(state.current, lanes, walkers);

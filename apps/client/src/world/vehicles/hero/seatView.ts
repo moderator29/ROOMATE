@@ -158,7 +158,7 @@ export function seatViewOf(rig: HeroCarRig): SeatView {
   const post = piece(pillar());
   const mirror = piece(mirrorCase());
   mirror.add(piece(mirrorGlass(), silver));
-  const roof = piece(tint(softBox(...DRIVER_EYE.roof.size, 12, 9), CABIN_COLOURS.dashTop));
+  const roof = piece(tint(softBox(...DRIVER_EYE.roof.size, 12, 9), DRIVER_EYE.roof.lining));
   edge.add(post, mirror, roof);
   rig.cabin.add(edge);
 

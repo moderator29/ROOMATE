@@ -40,7 +40,6 @@ import {
   type InteriorObjectDef,
   type PortalDef,
   TRAIN_RIDE,
-  thresholdOf,
 } from '@roomate/content';
 import { placeId } from '@roomate/world';
 import { HotKey, Sheet } from '../ui/index.ts';
@@ -51,9 +50,7 @@ import { noteAdds } from '../world/place/PortalPrompt.tsx';
 import { usePlace } from '../world/place/placeStore.ts';
 import type { PortalInReach } from '../world/place/usePortals.ts';
 import { useTravel } from '../map/travelStore.ts';
-import { targetFor } from '../map/travelWorld.ts';
-import { fetchPlace } from '../game/aheadOfHim.ts';
-import { fetchDoorPictures } from '../threshold/fetchPictures.ts';
+import { fetchPicked, fetchWayIn } from '../game/aheadOfHim.ts';
 import { useGameStore } from '../game/store.ts';
 import { useMinute } from '../game/steady.ts';
 import { StoryChip, useStoryRun } from '../story/index.ts';
@@ -88,12 +85,6 @@ const MOST = 3;
 
 /** As many rows of the town as are on the screen when the sheet comes up. */
 const PICTURED_ROWS = 6;
-
-/** Asks for the picture of the way in to where a row leads. */
-function fetchWayIn(to: string, from: string): void {
-  const target = targetFor(to);
-  if (target !== null) fetchDoorPictures([thresholdOf(target.place, from, to)]);
-}
 
 /** The longest one real frame may spend of a journey, in seconds. */
 const LONGEST_FRAME_S = 0.25;
@@ -236,8 +227,8 @@ export function WayOut({
   }, [open, place, landing, clock, coinsMinor]);
   /* The ways in he is most likely to choose, while he reads the list: the picture is what he sees first. */
   useEffect(() => {
-    for (const town of towns.slice(0, PICTURED_ROWS)) fetchWayIn(town.id, place);
-  }, [towns, place]);
+    for (const town of towns.slice(0, PICTURED_ROWS)) fetchWayIn(town.id);
+  }, [towns]);
   const travelling = journey?.phase === 'travelling';
   const onTrainNow = useTrainRide((s) => s.riding !== null);
   const run = useStoryRun();
@@ -416,9 +407,7 @@ export function WayOut({
                 data-kind={town.kind}
                 /* A finger down is a tenth of a second's start on the picture and the place. */
                 onPointerDown={() => {
-                  fetchWayIn(town.id, place);
-                  const target = targetFor(town.id);
-                  if (target !== null) fetchPlace(target.place);
+                  fetchPicked(town.id);
                 }}
                 onClick={() => {
                   travel(town);

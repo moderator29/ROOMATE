@@ -18,6 +18,14 @@
  *    no function that abandons a journey in flight.
  */
 
+import { TRAVEL_PLAYBACK } from '@roomate/content';
+
+/** How long a journey, or a wait for one, of this many sim minutes is watched for, in real seconds. */
+export function journeySeconds(minutes: number): number {
+  const { minRealSeconds, maxRealSeconds, realSecondsPerSimMinute } = TRAVEL_PLAYBACK;
+  return Math.min(maxRealSeconds, Math.max(minRealSeconds, minutes * realSecondsPerSimMinute));
+}
+
 /**
  * What the player is looking at, which is also what the screen must say.
  *

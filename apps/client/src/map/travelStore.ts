@@ -12,11 +12,12 @@
  */
 
 import { create } from 'zustand';
-import { TRAVEL_PLAYBACK, t } from '@roomate/content';
+import { t } from '@roomate/content';
 import {
   advanceJourney,
   canCancel,
   journeyProgress,
+  journeySeconds,
   minutesLeft,
   startJourney,
   type Journey,
@@ -121,12 +122,6 @@ export interface TravelStore {
   readonly clearRefusal: () => void;
 }
 
-/** Sim minutes a journey of this length spends per real second of playback. */
-function playbackFor(minutes: number): number {
-  const { minRealSeconds, maxRealSeconds, realSecondsPerSimMinute } = TRAVEL_PLAYBACK;
-  return Math.min(maxRealSeconds, Math.max(minRealSeconds, minutes * realSecondsPerSimMinute));
-}
-
 /**
  * The clock a journey starts from.
  *
@@ -194,7 +189,7 @@ export const useTravel = create<TravelStore>((set, get) => ({
       destination: plan.to,
       route,
       journey: started.journey,
-      playbackSeconds: playbackFor(plan.minutes),
+      playbackSeconds: journeySeconds(plan.minutes),
       refusal: null,
       arrival: null,
       ahead: false,

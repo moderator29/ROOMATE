@@ -26,7 +26,7 @@ export const TRANSIT_COPY = {
   'kerb.walk.line': 'Free, always. Takes {minutes} minutes.',
   'kerb.walk.line.one': 'Free, always. Takes a minute.',
   'kerb.flag.label': 'Flag',
-  'kerb.flag.line': 'One car, door to door. Waits {wait} seconds.',
+  'kerb.flag.line': 'One car, door to door. Here in {wait} minutes.',
   'kerb.loop.label': 'the Loop',
   'kerb.loop.line': 'Shared, one fare, every {headway} minutes.',
 

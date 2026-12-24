@@ -60,7 +60,9 @@ export const TRAVEL_MODES = [
  * the wait and not a wait before it. While they play, the clock of the room
  * he left stands still: the promised minutes pass, and only those.
  *
- * The train ride and the flight have their own length and their own skip.
+ * One rule for every way there is, the Kerb's cars and its Loop too, a wait at
+ * the kerb and a ride alike. Only the train ride and the flight have their own
+ * length and their own skip.
  */
 export const TRAVEL_PLAYBACK = {
   realSecondsPerSimMinute: 0.1,

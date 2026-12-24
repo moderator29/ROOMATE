@@ -65,6 +65,8 @@ function holdAt(gl: WebGLRenderer, texture: Texture, level: number): void {
 export function Sharpen(): null {
   const gl = useThree((state) => state.gl);
   useFrame((_, delta) => {
+    /* Behind the door the small ones do: the card would take the whole ones in while he waits. */
+    if (worldPending()) return;
     let sent = false;
     for (const one of coming) {
       const { texture, image } = one;
@@ -77,8 +79,6 @@ export function Sharpen(): null {
         texture.image = image;
         texture.needsUpdate = true;
         gl.initTexture(texture);
-        /* Nobody is looking yet: there is nothing to ease. */
-        if (worldPending()) one.coarse = 0;
       } else {
         one.coarse -= (delta / FIRST_PICTURE.sharpenSeconds) * 2;
       }

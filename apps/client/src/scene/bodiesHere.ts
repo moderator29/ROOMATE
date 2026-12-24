@@ -11,6 +11,7 @@
 import type { CharacterId } from '@roomate/content';
 
 export interface BodyHere {
+  /** Where he is drawn, his step `aside` included: never add it again. */
   x: number;
   z: number;
   /** The floor under his feet, in the world: a kerb, a step, a stage. */

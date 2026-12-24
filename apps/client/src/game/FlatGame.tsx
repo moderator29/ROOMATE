@@ -122,6 +122,7 @@ import { useDriving } from '../state/driving.ts';
 import { useRouter } from '../state/router.ts';
 import { usePortals } from '../world/place/usePortals.ts';
 import { useStreetDoors } from '../world/place/useStreetDoors.ts';
+import { doorStillShut } from '../map/onTheWay.ts';
 import { useTravel } from '../map/travelStore.ts';
 import { useOnFoot, walkFrom } from '../hud/go/onFoot.ts';
 import { LiftPanel } from '../world/building/LiftPanel.tsx';
@@ -428,7 +429,8 @@ export function FlatGame({
           /* In the Overnight's moving lift car: nobody walks out of a shaft. */
           useLiftRide.getState().ride !== null ||
           /* Between two places, behind the curtain, there is no floor to walk on. */
-          usePlace.getState().crossing !== null;
+          usePlace.getState().crossing !== null ||
+          doorStillShut();
         /* Who is driving is decided in one place (`input/drive.ts`). */
         const knock = knockWalk(motion.current);
         const drive = resolveDrive({

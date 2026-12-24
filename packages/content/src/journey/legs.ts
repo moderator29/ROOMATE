@@ -143,20 +143,15 @@ export function legLine(id: string): string | undefined {
 /**
  * How long a stretch has to be on screen to be worth telling.
  *
- * A journey across the district is 0.6 sim minutes, and the playback floor
- * holds it on screen for four and a half real seconds whatever the distance
- * — `TRAVEL_PLAYBACK` in `city/travel.ts`, and the same discovery is written
- * up for fares, where the per-minute factor had never once been used. So the
- * story is told over the seconds the player actually watches, not over the
- * sim minutes, and the number of stretches has to fit those seconds: five
- * beats in four and a half seconds is 0.9 seconds a line, which is a line
- * nobody finishes reading.
+ * A story is told over the seconds the player actually watches, not over the
+ * sim minutes, and the number of stretches has to fit those seconds. A walk
+ * or a taxi is up for two at the most (`TRAVEL_PLAYBACK`), which is one line:
+ * the last stretch, the one that arrives.
  *
  * `shortestSeconds` is that floor, measured as reading time rather than
- * guessed: twelve words at a glance. `fewest` is the floor under the floor —
- * even a very short hop leaves somewhere and arrives somewhere.
+ * guessed: twelve words at a glance.
  */
 export const STORY_BEAT = {
   shortestSeconds: 1.4,
-  fewest: 2,
+  fewest: 1,
 } as const;

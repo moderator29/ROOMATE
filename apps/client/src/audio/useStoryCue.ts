@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { SOUND_ZONES, STORY_CUE, type AudioLevelName } from '@roomate/content';
+import { SOUND_ZONES, STORY_CUE, TRAVEL_PLAYBACK, type AudioLevelName } from '@roomate/content';
 import { useTravel } from '../map/travelStore.ts';
 import { musicWantedNow, setMusic } from './engine/engine.ts';
 import { zoneOf } from './engine/rules.ts';
@@ -24,7 +24,10 @@ export function storyCueFor(place: string): AudioLevelName {
 }
 
 export function useStoryCue(): void {
-  const travelling = useTravel((s) => s.journey?.phase === 'travelling');
+  /* A walk or a taxi is over before a cue has begun: only a ride long enough to hear one has it. */
+  const travelling = useTravel(
+    (s) => s.journey?.phase === 'travelling' && s.playbackSeconds > TRAVEL_PLAYBACK.maxRealSeconds,
+  );
   const to = useTravel((s) => s.journey?.plan.to ?? null);
   /** What was playing before the journey, to hand back on arrival. */
   const before = useRef<SoundId | null>(null);

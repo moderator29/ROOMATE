@@ -54,22 +54,19 @@ export const TRAVEL_MODES = [
  * real seconds to cross a district — so the minutes are spent faster than
  * the flat spends them, and the screen says the minutes, not the seconds.
  *
- * `CLOCK.secondsPerSimHour` is 90, so the flat spends a sim minute every
- * 1.5 real seconds. A journey spends one every 0.7.
+ * Two real seconds at the very most, on the founder's word of 23 December:
+ * "users don't have the Patience, should be less than 2 seconds". The place
+ * he is going to is got ready behind the door meanwhile, so these seconds are
+ * the wait and not a wait before it. While they play, the clock of the room
+ * he left stands still: the promised minutes pass, and only those.
  *
- * Re-measured on 8 December against the district that exists. Market Row is
- * 236 m across, so a walk between the two furthest kerbs is 149 m — about
- * two sim minutes at 4.6 kph, which at the old 0.4 and a floor of 1.2 made
- * **every journey in the game** 1.2 real seconds long: an arrival card that
- * appeared before the player's thumb had left the button, and the reason
- * nobody could tell they had travelled. The floor is now four and a half
- * seconds, which is a journey you can see happening, and the minutes spent
- * are the same minutes as before.
+ * The train ride and the flight have their own length and their own skip.
  */
 export const TRAVEL_PLAYBACK = {
-  realSecondsPerSimMinute: 0.7,
-  /** Long enough to read where you are going, short enough not to wait. */
-  minRealSeconds: 4.5,
+  realSecondsPerSimMinute: 0.1,
+  /** A place nearby: time for one line. */
+  minRealSeconds: 1.2,
+  maxRealSeconds: 2,
 } as const;
 
 /**

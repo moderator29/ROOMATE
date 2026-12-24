@@ -153,6 +153,16 @@ function useOwnJourney(mine: boolean, landed: () => void): void {
     useTravel.getState().acknowledge();
     landed();
   }, [arrived, mine, landed]);
+
+  /* Gone from the screen halfway, there is nobody left to play it: it is over, and his day goes on. */
+  const ours = useRef(false);
+  ours.current = mine;
+  useEffect(
+    () => () => {
+      if (ours.current && useTrainRide.getState().riding === null) useTravel.getState().settle();
+    },
+    [],
+  );
 }
 
 /**
@@ -182,6 +192,7 @@ export function WayOut({
   const refusal = useTravel((s) => s.refusal);
   const coinsMinor = useProfile((s) => s.coinsMinor);
   const landing = usePlace((s) => s.landing);
+  const ahead = useTravel((s) => s.ahead);
   const clock = useMinute();
   const at = useJarClock();
   const [open, setOpen] = useState(false);
@@ -249,7 +260,9 @@ export function WayOut({
       useTrainRide
         .getState()
         .begin({ fromName: TRAIN_RIDE.fromStation, toName: to.name, label: to.way.label });
+      return;
     }
+    store.goAhead();
   };
 
   /* He has walked out of a front door: the journey is begun here, like every other. */
@@ -271,7 +284,12 @@ export function WayOut({
        * about it. The slot and its place on the edge are unchanged.
        */}
       {trip !== null && run !== null && travelling && !onTrainNow ? (
-        <div className={styles.trip} data-testid="go-trip">
+        <div
+          className={styles.trip}
+          data-testid="go-trip"
+          /* Over the way in he is already standing before. */
+          data-ahead={ahead ? 'true' : undefined}
+        >
           <StoryChip
             place={trip.name}
             line={run.line}

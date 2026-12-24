@@ -38,11 +38,8 @@ async function enterTheFlat(page: Page): Promise<void> {
  * Leave for Fairlight Square from the Go sheet, and wait for the chip.
  *
  * The square and not the first row in the sheet: the first row is whatever
- * is nearest, and a two-minute walk is honestly one stretch — the beats with
- * no minutes in them are stepped over rather than flashed, which is the
- * simulation doing the right thing and leaves nothing to photograph. The
- * square is a walk across the district, which is the journey story mode is
- * for.
+ * is nearest, and the square is a walk across the district, which is the
+ * longest a walk plays.
  */
 async function setOut(page: Page): Promise<void> {
   const key = page.getByTestId('go-key');
@@ -55,41 +52,12 @@ async function setOut(page: Page): Promise<void> {
   await expect(page.getByTestId('go-story')).toBeVisible({ timeout: 15_000 });
 }
 
-/**
- * Watch the chip from inside the page until its stretch turns over.
- *
- * Not `expect.poll`: a journey across the district is over in four and a
- * half real seconds, and on the larger viewports every Playwright round
- * trip costs a slice of that under software rendering — the poll was still
- * asking for the first attribute when the raccoon had already arrived. A
- * `MutationObserver` costs one round trip and sees every turn.
- */
-async function beatsSeen(page: Page): Promise<number> {
-  return page.evaluate(async () => {
-    const chip = document.querySelector('[data-testid="go-story"]');
-    if (chip === null) return 0;
-    const seen = new Set<string>([chip.getAttribute('data-beat') ?? '']);
-    await new Promise<void>((done) => {
-      const watch = new MutationObserver(() => {
-        seen.add(chip.getAttribute('data-beat') ?? '');
-      });
-      watch.observe(chip, { attributes: true, attributeFilter: ['data-beat'] });
-      /* The journey ends on its own; this only has to outlast it. */
-      window.setTimeout(() => {
-        watch.disconnect();
-        done();
-      }, 12_000);
-    });
-    return seen.size;
-  });
-}
-
 /* Software rendering makes the larger viewports slow, and the journey this
- * watches is a fixed four and a half seconds whatever the frame rate. */
+ * watches is two seconds at the most whatever the frame rate. */
 test.describe.configure({ timeout: 90_000 });
 
 test.describe('the journey, told', () => {
-  test('tells the walk in named stretches and lets the player out', async ({ page }) => {
+  test('tells the walk in one line and lets the player out', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text());
@@ -99,14 +67,9 @@ test.describe('the journey, told', () => {
     await setOut(page);
 
     const chip = page.getByTestId('go-story');
-    /* A stretch, of a known number of stretches, with words of its own. */
-    const beats = Number(await chip.getAttribute('data-beats'));
-    expect(beats).toBeGreaterThan(1);
+    /* Two seconds have room for one line, and it is a line of words. */
+    await expect(chip).toHaveAttribute('data-beats', '1');
     await expect(chip).toContainText(/\S/);
-
-    /* The walk moves on: the chip draws more than one stretch before the
-     * raccoon lands. This is the assertion a still photograph cannot make. */
-    expect(await beatsSeen(page)).toBeGreaterThan(1);
 
     /* And the walk ends on its own: the chip goes when the raccoon lands. */
     await expect(chip).toBeHidden({ timeout: 20_000 });
@@ -117,7 +80,7 @@ test.describe('the journey, told', () => {
   test('lets the player out of the watching', async ({ page }) => {
     /*
      * A separate journey, and the skip pressed the moment the chip is up:
-     * a journey across the district is over in four and a half seconds, so
+     * a journey across the district is over in two seconds, so
      * a skip pressed after anything else has been checked is a skip pressed
      * on a raccoon that has already arrived.
      *

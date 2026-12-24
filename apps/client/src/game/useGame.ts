@@ -42,13 +42,16 @@ export function useGame(options: UseGameOptions): GameApi {
   /* Under another screen it stands still, and that screen may live the minutes itself. */
   const left = useLeaving();
   const wasLeft = useRef(false);
+  /* The game of the place he was in last. The one after it was made before that one had written its last minutes down. */
+  const last = useRef<GameApi | null>(null);
   useEffect(() => {
     if (left) {
       wasLeft.current = true;
       return;
     }
-    if (wasLeft.current) game.catchUp();
+    if (wasLeft.current || (last.current !== null && last.current !== game)) game.catchUp();
     wasLeft.current = false;
+    last.current = game;
     game.start();
     const onVisibility = (): void => {
       if (document.hidden) game.stop();

@@ -75,7 +75,7 @@ describe('a new picture in the same file', () => {
   const kept = '../../assets/characters/original/raccoon/';
   const shipped = '../../apps/client/public/assets/raccoon/';
 
-  it.each(['boss.glb', 'lod/boss.lod1.glb', 'lod/boss.lod2.glb', 'crowd/boss.glb'])(
+  it.each(['boss.glb', 'lod/boss.lod1.glb', 'lod/boss.lod2.glb'])(
     'changes only the picture in %s: his shape, skin and clips are the original bytes',
     (file) => {
       const [was, now] = [blocks(load(kept + file)), blocks(load(shipped + file))];
@@ -86,6 +86,35 @@ describe('a new picture in the same file', () => {
       expect(changed).toEqual([was.image]);
     },
   );
+
+  /* The far copy's clips are cut to what the crowd reads of them (`tools/roster/readMoments.ts`). */
+  it('keeps every original byte of his shape and skin in the far copy', () => {
+    interface Body {
+      readonly accessors: { readonly bufferView: number }[];
+      readonly meshes: {
+        readonly primitives: { indices: number; attributes: Record<string, number> }[];
+      }[];
+      readonly skins: { readonly inverseBindMatrices: number }[];
+    }
+    const bodyOf = (glb: Buffer): Buffer[] => {
+      const { bytes } = blocks(glb);
+      const gltf = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))) as Body;
+      const tables = [
+        ...gltf.meshes.flatMap(({ primitives }) =>
+          primitives.flatMap(({ indices, attributes }) => [indices, ...Object.values(attributes)]),
+        ),
+        ...gltf.skins.map((skin) => skin.inverseBindMatrices),
+      ];
+      return tables.map((at) => bytes[gltf.accessors[at]?.bufferView ?? -1] ?? Buffer.alloc(0));
+    };
+    const [was, now] = [
+      bodyOf(load(`${kept}crowd/boss.glb`)),
+      bodyOf(load(`${shipped}crowd/boss.glb`)),
+    ];
+    expect(was.length).toBeGreaterThan(5);
+    expect(was.every((block) => block.length > 0)).toBe(true);
+    expect(now.map((block, i) => was[i]?.equals(block))).toEqual(was.map(() => true));
+  });
 
   it('gives the same file back when the picture is its own', () => {
     const glb = load(`${kept}crowd/boss.glb`);

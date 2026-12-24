@@ -28,6 +28,7 @@ import {
   type Light,
   type WebGLRenderer,
 } from 'three';
+import { BEHIND_WALLS_LAYER } from './behindWalls.ts';
 import {
   casterSignature,
   casterVersion,
@@ -86,6 +87,8 @@ export class StillShadows {
 
     light.layers.enable(BAKE_LAYER);
     light.shadow.camera.layers.enable(STAMP_LAYER);
+    /* A sofa the lens cannot see still stands in the sun. */
+    light.shadow.camera.layers.enable(BEHIND_WALLS_LAYER);
     this.bakeCamera.layers.set(BAKE_LAYER);
     this.bakeScene.matrixWorldAutoUpdate = false;
   }

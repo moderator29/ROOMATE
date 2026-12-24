@@ -8,6 +8,7 @@ import {
   WebGLRenderTarget,
   type WebGLRenderer,
 } from 'three';
+import { BEHIND_WALLS_LAYER } from './behindWalls.ts';
 import { StillShadows } from './StillShadows.ts';
 import { stillCaster } from './stillCasters.ts';
 
@@ -89,4 +90,10 @@ it('never leaves the shadow of one that is hidden or gone', () => {
   stand();
   shadows.update(false);
   expect(bakes).toEqual([10, 9, 9]);
+});
+
+it('lets the sun see what is behind walls, which the lens does not draw', () => {
+  const sofa = stand();
+  sofa.layers.set(BEHIND_WALLS_LAYER);
+  expect(sofa.layers.test(light.shadow.camera.layers)).toBe(true);
 });

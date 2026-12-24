@@ -11,6 +11,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { addAfterEffect, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, Vector3 } from 'three';
 import {
+  FOOT_SPOTS,
   INTERIOR_STYLES,
   roomWays,
   wallFaces,
@@ -28,7 +29,7 @@ import { Scenery } from '../props/Prop.tsx';
 import type { PlacedPart } from '../props/shapes.tsx';
 import { interiorSwap } from '../props/swap.ts';
 import { WallArt } from '../WallArt.tsx';
-import { BodyShades } from './BodyShades.tsx';
+import { FootSpots } from '../../render/FootSpots.tsx';
 import { CatAndWool } from './CatAndWool.tsx';
 import { HearthFire } from './HearthFire.tsx';
 import { lightHour } from '../../world/winter/light.ts';
@@ -132,7 +133,7 @@ export function HomeInterior({
     <>
       {room === undefined ? null : <HomeLamps shell={shell} room={room} hour={hour} />}
       <StreetOutlook hour={hour} />
-      <BodyShades />
+      <FootSpots look={FOOT_SPOTS.home} />
       {shell.cat === undefined ? null : (
         <Suspense fallback={null}>
           <CatAndWool at={shell.cat.at} facing={shell.cat.facing} />

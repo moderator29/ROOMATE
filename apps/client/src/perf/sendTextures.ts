@@ -4,7 +4,14 @@
  * model wears is sent in one frame, and that frame stands still.
  */
 
-import { type Material, type Mesh, type Object3D, Texture, type WebGLRenderer } from 'three';
+import {
+  FloatType,
+  type Material,
+  type Mesh,
+  type Object3D,
+  Texture,
+  type WebGLRenderer,
+} from 'three';
 
 /** Milliseconds of one frame spent sending. */
 const BUDGET_MS = 10;
@@ -23,7 +30,13 @@ export function weightOf(texture: Texture): number {
   const levels = (texture.mipmaps ?? []) as readonly { readonly data?: ArrayBufferView | null }[];
   const packed = levels.reduce((sum, { data }) => sum + (data?.byteLength ?? 0), 0);
   if (packed > 0) return packed;
-  const { width = 0, height = 0 } = texture.image as { width?: number; height?: number };
+  const {
+    width = 0,
+    height = 0,
+    data,
+  } = texture.image as { width?: number; height?: number; data?: ArrayBufferView | null };
+  /* Numbers rather than colours: four bytes to each of a point's four. */
+  if (texture.type === FloatType && data) return data.byteLength;
   return width * height * 4;
 }
 

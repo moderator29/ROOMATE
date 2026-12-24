@@ -1,8 +1,8 @@
 import { createElement as h, lazy, Suspense, type ComponentType } from 'react';
 import { act, createRoot } from '@react-three/fiber';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoxGeometry, DefaultLoadingManager, Mesh, type WebGLRenderer } from 'three';
-import { GRAPHICS_TIERS } from '@roomate/content';
+import { firstSetOf, GRAPHICS_TIERS, THE_GREEN } from '@roomate/content';
 import { PlaceComing } from './PlaceComing.tsx';
 import { WorldWarmUp } from './WorldWarmUp.tsx';
 import { fillingComing, useWorldLoad } from './worldLoad.ts';
@@ -30,7 +30,7 @@ afterEach(async () => {
 let leave = (): Promise<void> => Promise.resolve();
 
 /** A canvas with a place still being fetched, the warm-up watching it, and time to let pass. */
-async function arriving(): Promise<{
+async function arriving(to?: string): Promise<{
   readonly wait: (ms: number) => Promise<void>;
   readonly land: () => Promise<void>;
   readonly compiled: () => number;
@@ -94,7 +94,7 @@ async function arriving(): Promise<{
   let store: ReturnType<typeof root.render> | undefined;
   await act(async () => {
     store = root.render([
-      h(WorldWarmUp, { key: 'warm' }),
+      h(WorldWarmUp, { key: 'warm', ...(to === undefined ? {} : { place: to }) }),
       h('primitive', { key: 'the player, who is always in', object: new Mesh(new BoxGeometry()) }),
       h(Suspense, { key: 'place', fallback: h(PlaceComing) }, h(Place)),
     ]);
@@ -217,3 +217,33 @@ it('stays shut on a slow line for as long as files keep coming, however long tha
   await place.wait(500);
   expect(place.compiled()).toBe(1);
 }, 30_000);
+
+describe('a place with a first set', () => {
+  const first = firstSetOf(THE_GREEN);
+
+  it('opens when it is in, whatever else is still on the line', async () => {
+    const place = await arriving(THE_GREEN);
+    for (const url of [...first, 'somebody far off']) DefaultLoadingManager.itemStart(url);
+    await place.land();
+    for (const url of first.slice(1)) DefaultLoadingManager.itemEnd(url);
+    await place.wait(500);
+    expect(place.compiled()).toBe(0);
+    DefaultLoadingManager.itemEnd(first[0] ?? '');
+    await place.wait(100);
+    expect(place.compiled()).toBe(1);
+    DefaultLoadingManager.itemEnd('somebody far off');
+  });
+
+  it('does not open without it when the line goes quiet, and gives up after twenty seconds', async () => {
+    const place = await arriving(THE_GREEN);
+    for (const url of first) DefaultLoadingManager.itemStart(url);
+    await place.land();
+    await place.wait(12_000);
+    expect(useWorldLoad.getState().stage).toBe('files');
+    await place.wait(9_000);
+    place.built();
+    await place.wait(1_000);
+    expect(useWorldLoad.getState().stage).toBe('ready');
+    for (const url of first) DefaultLoadingManager.itemEnd(url);
+  }, 30_000);
+});

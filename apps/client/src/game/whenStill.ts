@@ -4,10 +4,12 @@
  * Getting the next place ready is worth nothing if the walk he is on stands
  * still for it, and a quiet moment between two frames is not enough: the
  * street's plan is one piece of a tenth of a second. While he stands, nobody
- * sees a frame come late.
+ * sees a frame come late. At a door that has not opened he stands too, but
+ * then his line and his phone belong to the place behind it.
  */
 
 import { playerBody } from '../scene/cameraView.ts';
+import { worldPending } from '../perf/worldLoad.ts';
 import { whenIdle } from '../platform/loadChunk.ts';
 
 /** How often he is looked at, and how many looks in a row he must be in one spot. */
@@ -26,7 +28,7 @@ export function whenStill(work: () => void): () => void {
   const timer = setInterval(() => {
     const moved = Math.hypot(playerBody.x - x, playerBody.z - z);
     ({ x, z } = playerBody);
-    still = moved < STOOD_M ? still + 1 : 0;
+    still = moved < STOOD_M && !worldPending() ? still + 1 : 0;
     if (still < LOOKS) return;
     clearInterval(timer);
     cancel = whenIdle(work, IDLE_MS);

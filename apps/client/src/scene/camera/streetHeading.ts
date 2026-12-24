@@ -42,6 +42,8 @@ export interface OpenGround {
 export interface OutdoorWays {
   readonly streets: readonly StreetLine[];
   readonly squares: readonly OpenGround[];
+  /** How far from the middle line the paint puts the cars and the bicycles, metres. */
+  readonly lanes?: { readonly traffic: number | null; readonly cycle: number | null };
 }
 
 /** The heading as the rig keeps it between frames. */
@@ -84,14 +86,17 @@ export interface RoadUnder {
 
 /**
  * The street under a car, or undefined off a street. Where two cross, the
- * one it is more nearly going along. Everybody keeps right.
+ * one it is more nearly going along. Everybody keeps right, in the lane the
+ * road paints for them: a car in the cars', a bicycle in the red one.
  */
 export function roadUnder(
   ways: OutdoorWays,
   x: number,
   z: number,
   facing: number,
+  by: 'traffic' | 'cycle' = 'traffic',
 ): RoadUnder | undefined {
+  const painted = ways.lanes?.[by] ?? ways.lanes?.traffic ?? TRAFFIC.laneOffsetM;
   let best: RoadUnder | undefined;
   let most = 0;
   for (const line of ways.streets) {
@@ -103,7 +108,7 @@ export function roadUnder(
     const ahead = way.x * Math.sin(facing) + way.z * Math.cos(facing) < 0 ? -1 : 1;
     const right = ((z - line.from.z) * way.x - (x - line.from.x) * way.z) * ahead;
     /* Too narrow for two lanes: the middle will do. */
-    const lane = line.width / 2 > TRAFFIC.laneOffsetM * 1.5 ? TRAFFIC.laneOffsetM : 0;
+    const lane = line.width / 2 > painted * 1.5 ? painted : 0;
     best = { runs: Math.atan2(way.x, way.z), laneRightM: lane - right };
   }
   return best;

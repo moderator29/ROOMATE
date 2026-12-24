@@ -1,7 +1,7 @@
 /**
  * The one piece of geometry every painted background in the game is drawn
- * on: a quad in clip space that ignores the camera, costs one draw call and
- * needs no texture.
+ * on: a quad in clip space, as far away as the camera sees, that ignores the
+ * camera, costs one draw call and needs no texture.
  *
  * The sky behind the flat (`Backdrop`) and the studio sweep behind the
  * character test (`StudioSweep`) are the same machine with a different
@@ -14,7 +14,7 @@ export const SCREEN_QUAD_VERTEX = /* glsl */ `
   varying vec2 vScreen;
   void main() {
     vScreen = uv;
-    gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+    gl_Position = vec4(position.xy * 2.0, 1.0, 1.0);
   }
 `;
 

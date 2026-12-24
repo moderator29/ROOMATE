@@ -18,6 +18,7 @@ import {
   type InteriorObjectDef,
   type InteriorSetting,
 } from '@roomate/content';
+import { DRAWN } from './drawOrder.ts';
 import { Scenery } from './props/Prop.tsx';
 import { placeParts } from './props/shapes.tsx';
 import { surroundParts, type Outlook, type PlanBounds } from './surround.ts';
@@ -115,6 +116,7 @@ export function Surround({
         objects={NOTHING_OF_ITS_OWN}
         structure={structure}
         lightless={interior.shell !== undefined}
+        drawn={DRAWN.outside}
       />
       <ViewHorizon
         sky={viewSky(setting.view, phase)}
@@ -143,6 +145,7 @@ export function Landings({
       objects={NOTHING_OF_ITS_OWN}
       structure={structure}
       lightless={interior.shell !== undefined}
+      drawn={DRAWN.outside}
     />
   );
 }

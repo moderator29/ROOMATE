@@ -16,6 +16,7 @@ import {
   type CharacterId,
 } from '@roomate/content';
 import { bodyOf, cutPaws, type PawMesh } from './pawMesh.ts';
+import { lightInside } from './cabinGlow.ts';
 import { growFur } from './pawFur.ts';
 import { pawOnRim, posePaws, type PawJoints } from './pawPose.ts';
 import { wheelAngle, type HeroCarState } from './heroCar.ts';
@@ -45,6 +46,7 @@ function draw(paws: PawMesh, from: SkinnedMesh): Drawn {
     material.color.copy(skin.color);
   }
   growFur(material, paws.scale);
+  lightInside(material);
   const bones = [new Bone(), new Bone(), new Bone(), new Bone()] as const;
   const [left, right] = paws.fore.map((fore) => fore.clone().invert());
   const mesh = new SkinnedMesh(paws.geometry, material);

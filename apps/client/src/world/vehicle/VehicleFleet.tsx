@@ -10,7 +10,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { VEHICLE_KINDS, type VehicleKindId } from '@roomate/content';
-import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
+import {
+  createGradientEnvironment,
+  type GradientEnvironmentSpec,
+} from '../../scene/lighting/gradientEnvironment.ts';
+import type { Texture } from 'three';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useReleased } from '../landscape/useReleased.ts';
 import { VehicleFleet } from './fleet.ts';
@@ -40,6 +44,21 @@ export const NIGHT_STREET_SKY = {
   bottom: '#0c0d10',
   lobe: { colour: '#ffd59a', direction: [0.25, 0.55, 0.6] as const, tightness: 18, gain: 2.4 },
 } as const;
+
+/**
+ * What the paint is given to reflect. By day the scene's own sky, once it has
+ * come. After dark a scene with a sky keeps it to itself: a map put on a
+ * material is drawn at full strength however far the scene has turned its own
+ * down, and that was a noon sky on every white van at nine in the evening.
+ */
+export function paintReflects(
+  scene: Texture | null,
+  sky: 'day' | 'night',
+  make: (spec: GradientEnvironmentSpec) => Texture,
+): Texture | null {
+  if (scene === null) return make(sky === 'night' ? NIGHT_STREET_SKY : STREET_SKY);
+  return sky === 'night' ? null : scene;
+}
 
 function isKindId(value: string): value is VehicleKindId {
   return VEHICLE_KINDS.some((kind) => kind.id === value);
@@ -96,15 +115,16 @@ export function VehicleFleetMesh({
     if (wanted !== '') fleet.prepare(wanted.split(',').filter(isKindId));
   }, [fleet, wanted]);
 
-  useEffect(() => {
-    /* The scene's own environment, once the render pipeline has one, wins. */
-    fleet.setEnvironment(
-      scene.environment ??
-        createGradientEnvironment(gl, sky === 'night' ? NIGHT_STREET_SKY : STREET_SKY),
-    );
-  }, [fleet, gl, scene, sky]);
-
+  /* What the paint was last given, for the fleet it was given to. */
+  const wears = useRef<{ fleet: VehicleFleet; sky: Texture | null } | null>(null);
   useFrame(({ camera }) => {
+    const asked = paintReflects(scene.environment, sky, (spec) =>
+      createGradientEnvironment(gl, spec),
+    );
+    if (wears.current?.fleet !== fleet || wears.current.sky !== asked) {
+      fleet.setEnvironment(asked);
+      wears.current = { fleet, sky: asked };
+    }
     fleet.tick();
     fleet.look(camera);
   });

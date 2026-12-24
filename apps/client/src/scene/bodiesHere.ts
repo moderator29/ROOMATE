@@ -14,6 +14,8 @@ export interface BodyHere {
   /** Where he is drawn, his step `aside` included: never add it again. */
   x: number;
   z: number;
+  /** The floor under his feet, in the world: a kerb, a step, a stage. */
+  y: number;
   /** On a seat or in a bed: a leaf keeps off him, but he does not hold a door open. */
   resting: boolean;
   /** Rapping at a door: it stays shut until he has finished. */
@@ -41,6 +43,7 @@ export function bodyAt(
     id: `${who}-${String(bodies)}`,
     x,
     z,
+    y: 0,
     resting: false,
     knocking: false,
     told: { x, z, facing, clip: null },

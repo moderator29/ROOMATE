@@ -14,8 +14,15 @@
  * names hold one of those words fetched and kept, as a page he came from could
  * have done while he read it (`code` is every script and style). Build it `--as-shipped` for the seconds, and without for the names of
  * what the work was. Draws are not made: a phone's own drawing comes on top of this.
+ * `--to <place id>` times another door: the flat is opened and left to settle
+ * first, then he is sent there, with nothing of the place asked for ahead.
+ * `--files` lists every file on its way in that time, the largest first; one that never came says Infinity.
+ * `--work <n>` names so many of the things it worked on in each stage, 14 if not asked.
+ * `--look <folder>` then draws after all, and keeps what he sees as the door opens and in the seconds after it.
  */
 
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { flag, has, launch, seedScript } from './browser.ts';
 import { spentBetween, type CpuProfile } from './frameProfile.ts';
 import { COUNTER } from './glCounter.ts';
@@ -37,6 +44,24 @@ const STAGES = `(() => {
   };
   look();
 })()`;
+
+/** How long the flat is left alone before he sets off, so its own late files are not counted. */
+const SETTLE_MS = 15_000;
+
+/** When he is looked at after the door has opened, `--look`: seconds. */
+const LOOKS = [0, 1, 2, 4, 8, 16];
+
+const setOff = (place: string): string => `(() => {
+  window.__stages.length = 0;
+  const at = performance.now();
+  const id = ${JSON.stringify(place)};
+  window.__trip.usePlace.getState().placeAt(id, window.__trip.arrival(id));
+  return at;
+})()`;
+
+/** The steps of getting a place ready (`perf/WorldWarmUp.tsx`), from the page's own marks. */
+const STEPS =
+  "performance.getEntriesByType('mark').filter((one) => one.name.startsWith('roomate:warm:')).map((one) => [one.startTime, one.name.slice(13)])";
 
 interface File {
   readonly name: string;
@@ -127,19 +152,44 @@ async function main(): Promise<void> {
     await cdp.send('Performance.enable');
     await cdp.send('Profiler.start');
     await page.goto(`${served.url}?debug=1&hour=15#play`, { waitUntil: 'commit' });
-    await page.waitForFunction(OPEN, undefined, { timeout: 120_000, polling: 20 });
-    const until = await page.evaluate<number>('performance.now()');
-    const stages = await page.evaluate<[number, string][]>('window.__stages');
+    const open = (): Promise<unknown> =>
+      page.waitForFunction(OPEN, undefined, { timeout: 120_000, polling: 20 });
+    await open();
+    const to = flag('to');
+    let from = 0;
+    if (to !== undefined) {
+      await page.waitForTimeout(SETTLE_MS);
+      from = await page.evaluate<number>(setOff(to));
+      await page.waitForFunction("window.__trip.load.getState().stage !== 'ready'", undefined, {
+        polling: 5,
+      });
+      await open();
+    }
+    const until = (await page.evaluate<number>('performance.now()')) - from;
+    const sinceThen = (all: [number, string][]): [number, string][] =>
+      all.filter(([at]) => at >= from).map(([at, name]) => [at - from, name]);
+    const stages = sinceThen(await page.evaluate<[number, string][]>('window.__stages'));
+    const steps = sinceThen(await page.evaluate<[number, string][]>(STEPS));
     const { profile } = (await cdp.send('Profiler.stop')) as unknown as { profile: Profiled };
     const { metrics } = await cdp.send('Performance.getMetrics');
-    const zero = (metrics.find((one) => one.name === 'NavigationStart')?.value ?? 0) * 1e6;
+    const opened = (metrics.find((one) => one.name === 'NavigationStart')?.value ?? 0) * 1e6;
+    const zero = opened + from * 1000;
+
+    const look = flag('look');
+    if (look !== undefined) {
+      mkdirSync(look, { recursive: true });
+      await page.evaluate('window.__frameCost.dry = false');
+      const began = Date.now();
+      for (const seconds of LOOKS) {
+        await page.waitForTimeout(Math.max(0, began + seconds * 1000 - Date.now()));
+        await page.screenshot({ path: join(look, `after-${String(seconds)}.png`) });
+      }
+    }
 
     const busy = busySlices(profile, zero, until);
-    const mine = [...files.values()].map((one) => ({
-      ...one,
-      from: one.from - zero / 1000,
-      to: one.to - zero / 1000,
-    }));
+    const mine = [...files.values()]
+      .map((one) => ({ ...one, from: one.from - zero / 1000, to: one.to - zero / 1000 }))
+      .filter((one) => one.to > 0);
     const stageAt = (t: number): string =>
       stages.filter(([from]) => from <= t).at(-1)?.[1] ?? 'the page and its code';
     const table = new Map<string, Record<Kind, number>>();
@@ -158,12 +208,20 @@ async function main(): Promise<void> {
       row[waited] += SLICE_MS - worked;
     }
     const s = (ms: number): string => (ms / 1000).toFixed(2).padStart(7);
-    console.log(`the door stood open ${s(until).trim()} s after the page was asked for`);
+    console.log(
+      `the door stood open ${s(until).trim()} s after ${to === undefined ? 'the page was asked for' : `he set off for ${to}`}`,
+    );
     console.log(`  ${'stage'.padEnd(24)}${KINDS.map((kind) => kind.padStart(11)).join('')}`);
     for (const [stage, row] of table)
       console.log(
         `  ${stage.padEnd(24)}${KINDS.map((kind) => s(row[kind]).padStart(11)).join('')}`,
       );
+    console.log(`  steps: ${steps.map(([at, name]) => `${name} ${s(at).trim()}`).join(', ')}`);
+    if (has('files'))
+      for (const one of [...mine].sort((a, b) => b.bytes - a.bytes))
+        console.log(
+          `FILE ${s(one.from)} ${s(one.to)} ${(one.bytes / 1000).toFixed(0).padStart(5)} kB ${one.name}`,
+        );
     const here = mine.filter(({ to }) => to < until);
     const bytes = here.reduce((sum, one) => sum + one.bytes, 0);
     console.log(
@@ -194,10 +252,11 @@ async function main(): Promise<void> {
       round.push(one);
     }
     tell();
+    const rows = Number(flag('work') ?? '14');
     for (const [i, [from, stage]] of [[0, 'the page and its code'] as const, ...stages].entries()) {
       const to = stages[i]?.[0] ?? until;
       console.log(`  ${stage}, ${s(from).trim()} to ${s(to).trim()} s, worked on:`);
-      for (const { ms, where } of spentBetween(profile, zero + from * 1000, zero + to * 1000, 14))
+      for (const { ms, where } of spentBetween(profile, zero + from * 1000, zero + to * 1000, rows))
         console.log(`    ${ms.toFixed(0).padStart(6)} ms  ${where}`);
     }
   } finally {

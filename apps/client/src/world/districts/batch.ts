@@ -52,7 +52,12 @@ export class Batch {
     if (g !== geometry) geometry.dispose();
     const count = g.getAttribute('position').count;
     const colours = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) colours.set([colour.r, colour.g, colour.b], i * 3);
+    const { r, g: green, b } = colour;
+    for (let i = 0; i < colours.length; i += 3) {
+      colours[i] = r;
+      colours[i + 1] = green;
+      colours[i + 2] = b;
+    }
     g.setAttribute('color', new BufferAttribute(colours, 3));
     if (g.getAttribute('uv') === undefined) {
       g.setAttribute('uv', new BufferAttribute(new Float32Array(count * 2), 2));

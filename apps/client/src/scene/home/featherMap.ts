@@ -6,11 +6,13 @@
  */
 
 import { CanvasTexture } from 'three';
+import { FOOT_SPOTS } from '@roomate/content';
 
 const SIZE = 64;
 type Stop = readonly [number, string];
 
-function spot(stops: readonly Stop[]): CanvasTexture {
+/** Any soft round spot, by how it falls away from the middle. */
+export function spot(stops: readonly Stop[]): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = SIZE;
   canvas.height = SIZE;
@@ -38,12 +40,6 @@ export function featherMap(): CanvasTexture {
 }
 
 export function shadeMap(): CanvasTexture {
-  shade ??= spot([
-    [0, '#ffffff'],
-    [0.42, '#f0f0f0'],
-    [0.6, '#a6a6a6'],
-    [0.8, '#404040'],
-    [1, '#000000'],
-  ]);
+  shade ??= spot(FOOT_SPOTS.home.fades);
   return shade;
 }

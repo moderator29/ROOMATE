@@ -8,7 +8,10 @@
  */
 
 import { useEffect, useId } from 'react';
+import { vehicleShape } from '@roomate/content';
 import type { Bounds } from '@roomate/sim';
+import { solidBox, type SolidBox } from '../../scene/camera/clearance.ts';
+import type { DrawnVehicle } from '../vehicle/drawn.ts';
 
 const sources = new Map<string, readonly Bounds[]>();
 const gathered: Bounds[] = [];
@@ -32,6 +35,31 @@ export function vehicleFootprints(): readonly Bounds[] {
   return gathered;
 }
 
+/** A vehicle as the lens has to go round it: its length, its breadth and its roof as drawn (a kind's `height` stops at its windows). */
+export function vehicleBox({ x, z, facing, kindId }: DrawnVehicle): SolidBox {
+  const { length, width, height } = vehicleShape(kindId).dimensions;
+  return solidBox(x, z, width / 2, length / 2, facing, 0, height);
+}
+
+const still = new Map<string, readonly SolidBox[]>();
+const allStill: SolidBox[] = [];
+
+/**
+ * This source's vehicles that stand still just now: at the kerb, at a light
+ * or behind another. Only those: a lens that dodged every car going by would
+ * never be still.
+ */
+export function reportStill(source: string, boxes: readonly SolidBox[]): void {
+  still.set(source, boxes);
+}
+
+/** Every vehicle standing still, from every source. Shared: read, do not keep. */
+export function stillVehicles(): readonly SolidBox[] {
+  allStill.length = 0;
+  for (const boxes of still.values()) for (const box of boxes) allStill.push(box);
+  return allStill;
+}
+
 /** A key of this component's own to report under, forgotten when it unmounts. */
 export function useVehicleSource(kind: string): string {
   const id = useId();
@@ -39,6 +67,7 @@ export function useVehicleSource(kind: string): string {
   useEffect(
     () => () => {
       sources.delete(key);
+      still.delete(key);
       stale = true;
     },
     [key],

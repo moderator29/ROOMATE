@@ -16,11 +16,11 @@ import {
   SQUARE_SURFACE_Y,
   STREET_KIT,
   squareObjects,
-  vehicleKind,
   type InteriorObjectDef,
 } from '@roomate/content';
 import { plantObstacles, type Bounds, type KitInstance } from '@roomate/world';
 import { solidBox, type SolidBox } from '../scene/camera/clearance.ts';
+import { vehicleBox } from './presence/vehicleFootprints.ts';
 import { AWNING_REACH_M, awningOf, type KitPlot } from './kit/kitBuilding.ts';
 import { MARKET_ROW_KIT_PLAN } from './marketRow.ts';
 import { MARKET_ROW_LAYOUT } from './marketRowLayout.ts';
@@ -245,8 +245,5 @@ export function marketRowStanding(): readonly SolidBox[] {
 
 /** The cars at the kerb: a body, and the cabin on it. */
 export function parkedBoxes(cars: readonly DrawnVehicle[]): readonly SolidBox[] {
-  return cars.map((car) => {
-    const { length, width, height } = vehicleKind(car.kindId);
-    return solidBox(car.x, car.z, width / 2, length / 2, car.facing, 0, height);
-  });
+  return cars.map(vehicleBox);
 }

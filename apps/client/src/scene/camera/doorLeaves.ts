@@ -21,6 +21,11 @@ export function hangLeaf(id: string): SolidBox {
   return box;
 }
 
+/** A leaf as it stands, by the name it was hung by; undefined where none hangs. */
+export function leafHung(id: string): SolidBox | undefined {
+  return leaves.get(id);
+}
+
 export function dropLeaf(id: string): void {
   if (leaves.delete(id)) list = [...leaves.values()];
 }

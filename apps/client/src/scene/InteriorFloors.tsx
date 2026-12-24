@@ -22,6 +22,7 @@ import {
   type InteriorRoomDef,
   type InteriorStyle,
 } from '@roomate/content';
+import { DRAWN } from './drawOrder.ts';
 import { floorMap, floorSpan } from './floorTextures.ts';
 import { dressInterior } from './interiorTextures.ts';
 import { createRoomEnvironment } from './lighting/roomEnvironment.ts';
@@ -147,7 +148,13 @@ export function InteriorFloors({
   return (
     <group>
       {meshes.map((mesh) => (
-        <mesh key={mesh.surface} geometry={mesh.geometry} material={mesh.material} receiveShadow>
+        <mesh
+          key={mesh.surface}
+          geometry={mesh.geometry}
+          material={mesh.material}
+          renderOrder={DRAWN.floor}
+          receiveShadow
+        >
           {mesh.set === undefined ? null : (
             <WearSet material={mesh.material} set={mesh.set} lamplit={lamplit} />
           )}

@@ -8,7 +8,7 @@
  */
 
 import { useEffect } from 'react';
-import { filesOnArrival, thresholdOf } from '@roomate/content';
+import { filesOnArrival, firstSetOf, thresholdOf } from '@roomate/content';
 import { useTravel } from '../map/travelStore.ts';
 import { targetFor } from '../map/travelWorld.ts';
 import { fetchDoorPictures } from '../threshold/fetchPictures.ts';
@@ -23,14 +23,19 @@ export function fetchPlace(place: string): void {
   asked.add(place);
   /* A failure is met at the door, where there is another try. */
   fetchPlaceCode(place).catch(() => asked.delete(place));
-  /*
-   * Read to the end and dropped: it is the browser's cache that is being
-   * filled. Behind whatever the place he is in still wants.
-   */
-  for (const url of filesOnArrival(place))
-    void fetch(url, { priority: 'low' })
-      .then((file) => file.arrayBuffer())
-      .catch(() => undefined);
+  /* What its door waits for first and alone, then the rest, behind whatever the place he is in still wants. */
+  void Promise.all(firstSetOf(place).map((url) => fill(url, 'auto'))).then(() => {
+    for (const url of filesOnArrival(place)) void fill(url, 'low');
+  });
+}
+
+/** Read to the end and dropped: it is the browser's cache that is being filled. */
+async function fill(url: string, priority: RequestPriority): Promise<void> {
+  try {
+    await (await fetch(url, { priority })).arrayBuffer();
+  } catch {
+    /* The place asks for it again itself. */
+  }
 }
 
 /** Asks for the picture of the way in to somewhere he may pick, the first thing he will see of it. */

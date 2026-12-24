@@ -732,6 +732,12 @@ export interface InteriorDef {
    */
   readonly light?: HomeLight;
   /**
+   * Its modelled furniture wears the home's own colours, as its walls do
+   * (`HomeLight.things`). Left out, a model has only the sky, and what stands
+   * out of every lamp's reach is black by night.
+   */
+  readonly ownLight?: true;
+  /**
    * Its rooms hide one another's furniture: solid walls between them, doors
    * without glass (`sightWays`), so what no straight line reaches from the
    * lens is not drawn. Say so only once every door of it has been walked.

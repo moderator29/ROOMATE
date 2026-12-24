@@ -13,9 +13,12 @@ import { setPropEnvironment } from './materials.ts';
 
 export function PropEnvironment({
   colours,
+  things = colours,
   onThings,
 }: {
   readonly colours?: RoomColours | undefined;
+  /** What the modelled furniture wears, where it is not what the walls do. */
+  readonly things?: RoomColours | undefined;
   /** How strongly the modelled furniture wears those colours. Left out, the sky lights it. */
   readonly onThings?: number | undefined;
 }): null {
@@ -24,9 +27,9 @@ export function PropEnvironment({
     setPropEnvironment(createRoomEnvironment(gl, colours));
   }, [gl, colours]);
   useEffect(() => {
-    if (colours === undefined || onThings === undefined) return undefined;
-    setHouseRoom({ picture: createRoomEnvironment(gl, colours), strength: onThings });
+    if (things === undefined || onThings === undefined) return undefined;
+    setHouseRoom({ picture: createRoomEnvironment(gl, things), strength: onThings });
     return () => setHouseRoom(null);
-  }, [gl, colours, onThings]);
+  }, [gl, things, onThings]);
   return null;
 }

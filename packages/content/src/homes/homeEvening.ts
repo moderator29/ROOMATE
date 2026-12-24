@@ -20,7 +20,8 @@ import type {
   WallDef,
 } from '../apartment/types.js';
 import { DOORWAY, FLAT_LAMPS_DRAWN, HOME_LIGHT } from '../apartment/flatLight.js';
-import type { HomeLight, RoomLamp } from '../interior/shell.js';
+import { FLOOR_SURFACES, INTERIOR_STYLES } from '../interior/styles.js';
+import { mixHex, type HomeLight, type RoomLamp } from '../interior/shell.js';
 
 const WARM = '#ffa550';
 const SHADE = '#ff9440';
@@ -109,9 +110,32 @@ function lampsOf(home: InteriorDef, room: InteriorRoomDef): readonly RoomLamp[] 
   return made;
 }
 
+/**
+ * How strongly modelled furniture wears its home's own colours. By day it is
+ * what the sky's picture gave it, so noon stays as it was; by night the sky
+ * has nothing to give, and a sofa has its walls and its ceiling.
+ */
+const ON_THINGS = { day: 0.4, evening: 0.16 } as const;
+
+/** White plaster by a lamp, and how much of that its walls hand on: all white, a pot by night was lilac. */
+const LAMPLIT = '#ffcf96';
+const LAMP_SHARE = 0.45;
+
 /** A home's light by the hour, worked out from what stands in it. */
 export function eveningOf(home: InteriorDef): HomeLight {
-  return { ...HOME_LIGHT, lamps: home.rooms.flatMap((room) => lampsOf(home, room)) };
+  const light = { ...HOME_LIGHT, lamps: home.rooms.flatMap((room) => lampsOf(home, room)) };
+  if (home.ownLight !== true || home.style === undefined) return light;
+  const style = INTERIOR_STYLES[home.style];
+  return {
+    ...light,
+    day: { ...light.day, onThings: ON_THINGS.day },
+    evening: { ...light.evening, onThings: ON_THINGS.evening },
+    things: {
+      top: mixHex(style.ceiling, LAMPLIT, LAMP_SHARE),
+      horizon: mixHex(style.wall, LAMPLIT, LAMP_SHARE),
+      bottom: FLOOR_SURFACES[style.floors.board].base,
+    },
+  };
 }
 
 /** A home with its light on. One on the home kit, or lit by hand, has its own. */

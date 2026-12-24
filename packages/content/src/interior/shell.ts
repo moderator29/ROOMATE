@@ -71,6 +71,13 @@ export interface GlowPatch {
   readonly day?: number;
 }
 
+/** A room as its own light sees it: overhead, around and underfoot. */
+export interface RoomTones {
+  readonly top: string;
+  readonly horizon: string;
+  readonly bottom: string;
+}
+
 /** A home's real light: the key through its windows and the lamps of each room, by day and in the evening. */
 export interface HomeLight {
   /**
@@ -102,7 +109,12 @@ export interface HomeLight {
    * around and underfoot. Left out, it is the green room the first flat was,
    * and by night half the light on a far wall is this (measured, 23 December).
    */
-  readonly room?: { readonly top: string; readonly horizon: string; readonly bottom: string };
+  readonly room?: RoomTones;
+  /**
+   * The same for the furniture drawn from models alone, in a home whose walls
+   * keep the light they had. Left out, models wear `room`.
+   */
+  readonly things?: RoomTones;
   readonly lamps: readonly RoomLamp[];
   readonly glows: readonly GlowPatch[];
 }

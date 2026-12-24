@@ -88,6 +88,8 @@ export const TERN_HOUSE_12A: InteriorDef = {
   id: 'tern-house-12a',
   name: 'Studio 12A',
   style: 'modern-home',
+  /* Not `solidRooms`: the kitchen looks through glass onto the balcony, and the rest is one open space. */
+  ownLight: true,
   width: WIDTH,
   depth: DEPTH,
   cellSize: 0.25,

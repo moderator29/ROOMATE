@@ -378,6 +378,8 @@ export const LANDLORD_HOME: InteriorDef = litHome({
   ...FLOOR,
   /* Walnut, brass and brick-red curtains: bought once, with somebody's deposit. */
   style: 'hotel',
+  ownLight: true,
+  solidRooms: true,
   objects: [...FLOOR.objects, ...ceilingLights(ROOMS)],
 });
 

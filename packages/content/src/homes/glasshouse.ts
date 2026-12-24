@@ -110,6 +110,8 @@ const ROOMS: readonly InteriorRoomDef[] = [
 
 export const GLASSHOUSE: InteriorDef = {
   id: 'glasshouse',
+  ownLight: true,
+  solidRooms: true,
   name: 'Glasshouse',
   style: 'modern-home',
   width: WIDTH,

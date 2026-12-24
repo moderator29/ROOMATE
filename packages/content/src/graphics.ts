@@ -225,6 +225,14 @@ export const HEIGHT_FOG = {
 
 /** The post stack's numbers, for the tiers that draw it. */
 export const POST_FX = {
+  /**
+   * Edges won back where the picture has fewer points than the screen
+   * (`crispEffect.ts`): how strongly, the pixel ratio that needs none, and how
+   * far under it the full strength is reached.
+   */
+  crispness: 0.6,
+  crispFullRatio: 2,
+  crispOver: 0.5,
   /** N8AO: radius in metres, intensity, and how far it fades. */
   aoRadius: 1.4,
   aoIntensity: 2.2,

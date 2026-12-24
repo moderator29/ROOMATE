@@ -12,6 +12,7 @@ import type { MoverState } from '@roomate/sim';
 import type { InputSource } from '../../input/useInput.ts';
 import { useGameStore } from '../../game/store.ts';
 import { AdaptiveQuality } from '../../perf/AdaptiveQuality.tsx';
+import { drawnRatio } from '../../perf/pixelRatio.ts';
 import { RestWhenCovered } from '../../perf/RestWhenCovered.tsx';
 import { WorldWarmUp } from '../../perf/WorldWarmUp.tsx';
 import { CameraRig } from '../../scene/CameraRig.tsx';
@@ -87,7 +88,7 @@ export function GreenPlay({
     <Canvas
       resize={{ offsetSize: true }}
       shadows={{ enabled: true, type: PCFShadowMap }}
-      dpr={[1, 2]}
+      dpr={drawnRatio()}
       gl={{
         antialias: true,
         powerPreference: 'high-performance',

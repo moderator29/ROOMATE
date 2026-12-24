@@ -14,17 +14,10 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Mesh } from 'three';
-import {
-  AIRLINER_CABIN as C,
-  REST,
-  SEATED_HIP_AHEAD_M,
-  SEAT_HIP_M,
-  cabinRowZ,
-  cabinSeatX,
-  type CharacterId,
-} from '@roomate/content';
+import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX, type CharacterId } from '@roomate/content';
 import { AirlinerCabin } from '../../world/airport/cabin/AirlinerCabin.tsx';
-import { SeatedRaccoon, cabinSeatOrigin } from '../../world/airport/cabin/CabinPeople.tsx';
+import { SeatedRaccoon } from '../../world/airport/cabin/CabinPeople.tsx';
+import { cabinSeatFrame } from '../../world/airport/cabin/cabinSeat.ts';
 import { wallX } from '../../world/airport/cabin/cabinKit.ts';
 import { CharacterRig } from '../../scene/CharacterRig.tsx';
 import type { MotionRef } from '../../scene/motion.ts';
@@ -197,10 +190,12 @@ function Cabin({ home }: { readonly home: boolean }): React.JSX.Element {
     const t = filmSeconds();
     for (const who of Object.keys(SEATS) as Who[]) {
       const [row, seat] = SEATS[who];
-      const [x, z] = cabinSeatOrigin(row, seat, who);
-      /* As the passengers sit: his back on the backrest, however long his legs. */
+      /* As the passengers sit: his back on the backrest, his knees over the edge. */
+      const rest = cabinSeatFrame(row, seat);
+      const { x, z } = rest.head;
       const y = !home && row === FRONT && t >= BACK_ROW_FROM ? OFF_SET_Y : 0;
-      sit(cast[who], x, y + SEAT_HIP_M - REST.sitHipOverSeatM, z + SEATED_HIP_AHEAD_M, 0, 0);
+      sit(cast[who], x, C.cushionY, z, 0);
+      cast[who].rest = { ...rest, origin: { x, y: rest.origin.y + y, z } };
     }
     const { freeloader: fl, gymbro: gb, billpayer: bp, nightowl: no, boss } = cast;
     if (home) {

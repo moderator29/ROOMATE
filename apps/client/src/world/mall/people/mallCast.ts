@@ -17,9 +17,11 @@
 
 import {
   brandOpenAt,
+  kneesOver,
   mallLetBrands,
   ESCALATOR,
   MALL_BENCHES,
+  MALL_BENCH_DEPTH,
   MALL_BENCH_SEAT_Y,
   MALL_CROWD,
   MALL_FOOD_COURT,
@@ -137,7 +139,7 @@ function sitters(busy: number, rand: Rand): StillPerson[] {
         role: 'mall-shopper',
         x: bench.x + along,
         y: 0,
-        z: bench.z,
+        z: bench.z + bench.faces * kneesOver(MALL_BENCH_DEPTH),
         facing: bench.faces > 0 ? 0 : Math.PI,
         activity: 'sitting',
         seatY: MALL_BENCH_SEAT_Y,
@@ -150,10 +152,10 @@ function sitters(busy: number, rand: Rand): StillPerson[] {
     /* Tables fill as groups: a table is taken or not, then its chairs. */
     if (rand() > MALL_CROWD.diningShare * busy * 1.3) return;
     const chairs: readonly (readonly [number, number])[] = [
-      [f.chairOffset, 0],
-      [-f.chairOffset, 0],
-      [0, f.chairOffset],
-      [0, -f.chairOffset],
+      [f.sitterOffset, 0],
+      [-f.sitterOffset, 0],
+      [0, f.sitterOffset],
+      [0, -f.sitterOffset],
     ];
     chairs.forEach(([dx, dz], c) => {
       if (c > 0 && rand() > 0.62) return;

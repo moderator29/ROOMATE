@@ -1,7 +1,7 @@
 /**
- * The street bench's shape, cut for a raccoon: his knee is under 0.35 m off
- * the floor, so the seat is 0.30 m up and shallow enough that his feet come
- * down in front of it (`docs/DECISIONS.md`, "The world is cut for raccoons").
+ * The street bench's shape, cut for a raccoon: a seat as low as every other
+ * in the game (`REST.seat.cut`), and shallow enough that his feet come down
+ * in front of it (`docs/DECISIONS.md`, "The world is cut for raccoons").
  *
  * Shapes only, in the bench's own metres: x along the kerb, y up, and the
  * back on +z, towards the road, so a sitter looks at the shops.

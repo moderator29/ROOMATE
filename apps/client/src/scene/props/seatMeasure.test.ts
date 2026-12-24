@@ -31,7 +31,6 @@ const BACKLESS = [
   'lounger',
   'deck-steps',
   'pouf',
-  'beanbag',
   'exam-stool',
 ];
 
@@ -126,5 +125,34 @@ describe('a seat cut for a person', () => {
       ({ object, measure }) => !cut.except.includes(object.kind) && personSized(measure),
     ).map(({ place, object }) => `${place}/${object.id}`);
     expect([...new Set(pieces)]).toEqual([]);
+  });
+});
+
+describe('a stool drawn up to a counter', () => {
+  /* On 24 December the longest legs had their shoes inside the kitchen island. */
+  it('leaves room for his feet on its step', () => {
+    const { on, roomM } = REST.seat.step;
+    const tight: string[] = [];
+    let atOne = 0;
+    for (const { place, object, anchor } of SEATS) {
+      if (!on.includes(object.kind)) continue;
+      const [sin, cos] = [Math.sin(anchor.facing * DEG), Math.cos(anchor.facing * DEG)];
+      for (const other of INTERIORS[place]?.objects ?? []) {
+        if (other.kind !== 'counter' && other.kind !== 'bar-counter') continue;
+        const turned = Math.round(other.rotation / 90) % 2 !== 0;
+        const [halfX, halfZ] = turned
+          ? [other.depth / 2, other.width / 2]
+          : [other.width / 2, other.depth / 2];
+        const [dx, dz] = [other.x - anchor.x, other.z - anchor.z];
+        const reach = Math.abs(sin) * halfX + Math.abs(cos) * halfZ;
+        const beside = Math.abs(dx * cos - dz * sin);
+        const gap = dx * sin + dz * cos - reach;
+        if (beside > Math.abs(cos) * halfX + Math.abs(sin) * halfZ || gap < 0 || gap > 1) continue;
+        atOne += 1;
+        if (gap < roomM - 1e-6) tight.push(`${place}/${object.id}: ${gap.toFixed(2)}`);
+      }
+    }
+    expect(atOne).toBeGreaterThan(8);
+    expect(tight).toEqual([]);
   });
 });

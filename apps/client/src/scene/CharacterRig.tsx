@@ -133,7 +133,7 @@ import { playerHead } from './cameraView.ts';
 import { useClipActions } from './clipActions.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
-import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
+import { FurDriver, installFur, layTail, type FurUniforms, type SeatSide } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { throwsShadow } from './sunBody.ts';
 import { StillComing } from './StillComing.tsx';
@@ -215,6 +215,8 @@ interface LieDrawing {
   tuck: number;
   /** How far his tail is laid down along his legs instead, once he lies. */
   tail: number;
+  /** Whether there is a cover over him, which hides it. */
+  covered: boolean;
 }
 
 import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
@@ -388,6 +390,7 @@ function GlbRig({
   const seatedBend = useRef(0);
   /** His hips, spine and neck, leant back on a backrest (`seatedSpine.ts`), and how far just now. */
   const trunk = useMemo(() => findTrunk((name) => findBone(scene, name)), [scene]);
+  const seatSide = useRef<SeatSide>('sat');
   const recline = useRef(0);
   /** His ankle over his sole, before the build scales him: read standing. */
   const ankleOver = useRef(0.1);
@@ -732,13 +735,24 @@ function GlbRig({
         (lie?.current.tuck ?? 0) * (1 - laid),
         clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
       );
+      const uncovered = laid > 0 && lie?.current.covered !== true;
+      /* Kept while he gets up: his seat is let go of before he is off it. */
+      const { rest } = motion.current;
+      if (rest) seatSide.current = rest.hemmed === true ? 'byArms' : 'sat';
+      layTail(
+        fur.current,
+        uncovered ? (lie?.current.tuck ?? 0) : fur.current.roomateFurTuck.value,
+        uncovered ? laid : 0,
+        recline.current,
+        inCar(current.current) ? 'byDoor' : seatSide.current,
+      );
       /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(
         1,
         REST.seat.tailStirs,
         fur.current.roomateFurTuck.value,
       );
-      if (laid > 0) {
+      if (laid > 0 && !uncovered) {
         fur.current.roomateFurLift.value = MathUtils.lerp(
           fur.current.roomateFurLift.value,
           REST.bed.tailLaid,
@@ -1069,6 +1083,11 @@ function GlbRig({
 /** Whether a clip has him sat on something: his tail curls round out of its way. */
 function clipSits(name: Pose | CharacterClip): boolean {
   return name === 'sit' || (isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true);
+}
+
+/** Whether that seat is a car's, with a door beside it. */
+function inCar(name: Pose | CharacterClip): boolean {
+  return isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].car === true;
 }
 
 function boneLength(from: Object3D, to: Object3D): number {
@@ -1527,9 +1546,22 @@ function staysOnFeet(seat: RestFrame): boolean {
   return seat.pose === 'sit' && seat.exact !== true && seat.front !== 'along';
 }
 
-/** The floor he stands on, in the world: his own group's zero. */
-function worldFloor(group: Object3D): number {
-  return group.parent === null ? 0 : group.parent.getWorldPosition(atRoot).y;
+/** How far ahead of him his feet are on a seat: past its front edge. */
+function feetAhead({ front = REST.seat.frontM }: RestFrame): number {
+  return front === 'along' ? 0 : front + REST.seat.cut.kneeM;
+}
+
+/** The floor he stands on, in the world: his own group's zero, `ahead` of him the way he faces. */
+function worldFloor(group: Object3D, ahead = 0, facing = 0): number {
+  if (group.parent === null) return 0;
+  /* Under him, not at the room's own origin: a train rolls and a plane climbs, and that is a long way off. */
+  group.parent.updateWorldMatrix(true, false);
+  atRoot.set(
+    group.position.x + Math.sin(facing) * ahead,
+    0,
+    group.position.z + Math.cos(facing) * ahead,
+  );
+  return group.parent.localToWorld(atRoot).y;
 }
 
 /** The signed angle from `a` to `b`, never the long way round. */
@@ -1650,7 +1682,14 @@ export function CharacterRig({
   const drawn = useRef<((delta: number) => void) | null>(null);
   const load: Load = useRef(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
-  const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0, tail: 0 });
+  const lie = useRef<LieDrawing>({
+    tip: 0,
+    pose: null,
+    time: null,
+    tuck: 0,
+    tail: 0,
+    covered: false,
+  });
   const moment = useMemo(createBedMoment, []);
   /** The bed he is getting into, kept while the frame and where he came from are the same. */
   const planned = useRef<{ seat: RestFrame; x: number; z: number; plan: BedPlan } | null>(null);
@@ -2111,6 +2150,7 @@ export function CharacterRig({
       lie.current.tip = moment.lying;
       lie.current.tuck = MathUtils.smoothstep(k, 0, BED_BEATS.backed);
       lie.current.tail = moment.lying * moment.lying;
+      lie.current.covered = seat.covered === true;
       lie.current.pose = asleep ? clips.asleep : clips.into;
       lie.current.time = asleep ? null : k * BED_IN_SECONDS;
       sit.current.weight = 0;
@@ -2422,7 +2462,7 @@ export function CharacterRig({
       sit.current.weight = exact ? 0 : k;
       sit.current.floorY =
         seat.front === 'along' ? seat.origin.y + REST.sitSink : (seat.feetM ?? 0);
-      sit.current.floorY += worldFloor(g);
+      sit.current.floorY += worldFloor(g, feetAhead(seat), seat.facing);
       const hip = sit.current.hip;
       if (tipper && bedBones.current === null) bedBones.current = findBedBones(tipper);
       const bones = bedBones.current;

@@ -493,26 +493,6 @@ export function displayCase(o: InteriorObjectDef): Part[] {
   return parts;
 }
 
-/**
- * Venue sheet cell 20, games sheet cell 13 — the beanbag.
- *
- * One soft mass with a dish pressed into the top of it. Two squashed balls:
- * one for the bag and a darker one sunk into it for the seat, which is what
- * gives it the slump the sheet draws.
- */
-export function beanbag(o: InteriorObjectDef): Part[] {
-  const { width: w, height: h } = o;
-  const full = h / (w * 0.7);
-  return [
-    ball(PALETTE.accent, [0, h * 0.44, 0], w * 0.5, { scale: [1, (h * 0.9) / w, 1] }),
-    ball(PALETTE.accent, [0, h * 0.78, -w * 0.12], w * 0.34, { scale: [1, 0.72 * full, 0.8] }),
-    ball(PROPS.applianceShade, [0, h * 0.82, w * 0.08], w * 0.3, {
-      scale: [1, 0.3 * full, 0.9],
-      opacity: 0.55,
-    }),
-  ];
-}
-
 /** Tongues of fire: where across the mouth, how far in, how tall and how wide (metres), and the colour. */
 const TONGUES = [
   [-0.16, 0.02, 0.17, 0.042, '#f2701d'],

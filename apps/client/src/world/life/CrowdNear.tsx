@@ -42,6 +42,7 @@ import {
   MOVEMENT,
   LOOK_SCALE,
   PASTIMES,
+  REST,
   STAGE_FACING,
   TALK_FEEL,
   type CrowdModelId,
@@ -58,7 +59,8 @@ import {
 } from '../../scene/motionLife.ts';
 import { applyFade, playCameraLive, solidity } from '../../scene/nearFade.ts';
 import { ClipPose } from '../../scene/clipPose.ts';
-import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
+import { bendLegs, findLegs, type Sole } from '../../scene/seatedLegs.ts';
+import { solesAt } from './perch.ts';
 import { applyYoung, resolveYoungRig } from '../../scene/youngBody.ts';
 import { measureModel, nearMap } from './crowdBake.ts';
 import { hashUnit, nearUrl } from './crowdCasting.ts';
@@ -144,6 +146,8 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
   const clipPose = useMemo(() => new ClipPose(scene), [scene]);
   /** The legs, bent knee-down over the sit while seated (`seatedLegs.ts`). */
   const legs = useMemo(() => findLegs((name) => findBone(scene, name)), [scene]);
+  /** His soles at the height he is drawn, worked out once for each person in the slot. */
+  const solesNow = useRef<{ height: number; soles: readonly Sole[] }>({ height: 0, soles: [] });
   const youngRig = useMemo(() => resolveYoungRig(scene), [scene]);
   const playing = useRef<Pose>('idle');
   const person = useRef<string | null>(null);
@@ -304,11 +308,18 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
       group.updateMatrixWorld(true);
       group.getWorldQuaternion(seatTurn);
       const floor = group.getWorldPosition(chest).y - slot.y + slot.floorY;
+      if (solesNow.current.height !== slot.height)
+        solesNow.current = {
+          height: slot.height,
+          soles: solesAt(measure.leg.soles, slot.height),
+        };
       bendLegs(
         legs,
         seatAhead.set(0, 0, 1).applyQuaternion(seatTurn),
         sat.current,
         floor + measure.ankle * slot.height,
+        solesNow.current.soles,
+        REST.seat.feet.reach.perched,
       );
     }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */

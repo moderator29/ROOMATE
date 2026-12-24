@@ -296,12 +296,11 @@ export interface BedBody {
 }
 
 export function bedBody(body: SeatBody, girth: number, height: number, ankle: number): BedBody {
-  const side = body.lap[0] ?? 0.25;
   return {
     ankle,
     seat: (REST.sitHipOverSeatM - REST.bed.seatSinkM) * height,
-    hipSide: side * REST.bed.hipSideShare * girth,
-    chestSide: side * REST.bed.chestSideShare * girth,
+    hipSide: body.side * REST.bed.hipSideShare * girth,
+    chestSide: body.side * REST.bed.chestSideShare * girth,
     headSide: body.head * REST.bed.headSideShare * girth,
   };
 }

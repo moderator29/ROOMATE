@@ -11,6 +11,7 @@
  * times are seconds. The sim times it (`flightRideAt`), the client draws it.
  */
 
+import { ACTION_SECONDS } from '../clips/actionLengths.js';
 import type { AuthoredClip } from '../clips/authored.js';
 import { AIRLINER_CABIN as C, cabinRowZ, cabinSeatX } from './cabin.js';
 
@@ -47,7 +48,7 @@ export const FLIGHT_RIDE = {
   aisleMaxSeconds: 9.5,
   /** Turning on the spot. */
   turnSeconds: 0.35,
-  /** From standing in front of the seat to sat on it: the `seat-slide` clip's own length. */
+  /** From standing in front of the seat to sat on it (`ACTION_SECONDS.sit.enter`, and a breath). */
   sitSeconds: 2.2,
   /** Within the sit, when he starts and stops moving back onto the cushion. */
   sitBackFrom: 0.3,
@@ -82,8 +83,8 @@ export const FLIGHT_RIDE = {
   /** The `seat-unbelt` clip's length, and when the clasp lets go. */
   unbeltSeconds: 1.6,
   unbeltClickAt: 0.7,
-  /** Up off the cushion to standing in front of it. */
-  riseSeconds: 1.0,
+  /** Up off the cushion to standing in front of it: as long as from any seat. */
+  riseSeconds: ACTION_SECONDS.sit.leave,
   /** Nose up in the climb, nose down in the descent, degrees. */
   climbPitchDeg: 8,
   descentPitchDeg: -2.5,
@@ -101,9 +102,9 @@ export const FLIGHT_RIDE = {
 
 /** The belt across a seated lap, from the seat origin: where it is anchored and how it runs. */
 export const LAP_BELT = {
-  /** The anchors: in from the seat's sides, just over the cushion, beside his hips. */
+  /** The anchors: in from the seat's sides, and just over the cushion, beside his hips. */
   anchorInM: 0.06,
-  anchorY: C.cushionY + 0.03,
+  anchorOverM: 0.03,
   /** How far the strap stands off his fur, so it is on him and not in him. */
   clearM: 0.014,
   /** Segments in each quarter of the strap round his front. */
@@ -162,15 +163,8 @@ export interface FlightSeatPlaces {
   readonly seat: Point;
 }
 
-/**
- * Where he walks to for a seat. `sitAhead` is how far ahead of the seat back
- * his origin goes once sat, which depends on his build (`cabinSitForward`).
- */
-export function flightSeatPlaces(
-  row: number,
-  seat: number,
-  sitAhead: number = C.sitForward,
-): FlightSeatPlaces {
+/** Where he walks to for a seat. His own build puts him on it (`cabinSeat.ts`, in the client). */
+export function flightSeatPlaces(row: number, seat: number): FlightSeatPlaces {
   const rowZ = cabinRowZ(row);
   const x = cabinSeatX(seat);
   const z = CABIN_ENTRY.doorZ;
@@ -181,7 +175,7 @@ export function flightSeatPlaces(
     bulkhead: [0, CABIN_FORWARD_Z - 0.3],
     aisle: [0, rowZ + FLIGHT_RIDE.legroomZ],
     stand: [x, rowZ + FLIGHT_RIDE.legroomZ],
-    seat: [x, rowZ + sitAhead],
+    seat: [x, rowZ + C.sitForward],
   };
 }
 

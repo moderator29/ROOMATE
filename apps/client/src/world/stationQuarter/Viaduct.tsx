@@ -19,7 +19,7 @@ import {
   type BufferGeometry,
   type Material,
 } from 'three';
-import { STATION_QUARTER } from '@roomate/content';
+import { REST, STATION_QUARTER } from '@roomate/content';
 import { Batch } from '../districts/batch.ts';
 import { hash2 } from '../districts/noise.ts';
 import { boardTexture, nameBoardTexture, vendingTexture } from '../districts/facadeTextures.ts';
@@ -240,17 +240,18 @@ function furniture(b: Batches): void {
     b.paint.box([x, PLATFORM_TOP + 1.01, 1.2], [0.92, 0.03, 0.57], new Color('#8b8f93'));
   }
   /* Benches between the columns, back to back along the centreline. */
+  const seat = REST.seat.cut.cushionM;
   for (let x = Q.canopy.from + 4; x < Q.canopy.to; x += Q.canopy.bay * 2) {
     for (const s of [-1, 1] as const) {
       const z = s * 0.75;
       for (let slat = 0; slat < 3; slat++) {
-        b.timber.box([x, PLATFORM_TOP + 0.45, z + s * slat * 0.13], [2.4, 0.05, 0.11]);
+        b.timber.box([x, PLATFORM_TOP + seat - 0.025, z + s * slat * 0.13], [2.4, 0.05, 0.11]);
       }
-      b.timber.box([x, PLATFORM_TOP + 0.75, z - s * 0.05], [2.4, 0.3, 0.05]);
+      b.timber.box([x, PLATFORM_TOP + seat + 0.27, z - s * 0.05], [2.4, 0.3, 0.05]);
       for (const dx of [-1, 1]) {
         b.steel.box(
-          [x + dx, PLATFORM_TOP + 0.22, z + s * 0.12],
-          [0.06, 0.44, 0.4],
+          [x + dx, PLATFORM_TOP + (seat - 0.05) / 2, z + s * 0.12],
+          [0.06, seat - 0.05, 0.4],
           new Color('#585c60'),
         );
       }

@@ -17,6 +17,7 @@ import {
   GREEN_TUBS,
   GREEN_WINTER,
   greenPoint,
+  REST,
 } from '@roomate/content';
 import { isWalkable } from '@roomate/sim';
 import { clearCameraFraction } from '@roomate/world';
@@ -107,7 +108,7 @@ describe('The Green', () => {
       expect(wetAt(person.x, person.z)).toBe(false);
       expect(Math.abs(person.floorY - floorAt(person.x, person.z))).toBeLessThan(0.25);
     }
-    expect(GREEN_SEAT.top).toBe(0.3);
+    expect(GREEN_SEAT.top).toBe(REST.seat.cut.cushionM);
     expect(GREEN_SEAT.depth).toBeLessThanOrEqual(0.4);
   });
 

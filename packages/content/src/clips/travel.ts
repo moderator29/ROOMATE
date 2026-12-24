@@ -165,6 +165,7 @@ function carSeated(legs: KeyPose): AuthoredClipDef {
   return {
     free: true,
     seat: true,
+    car: true,
     seconds: 12,
     loop: true,
     breath: { degrees: 2.5, seconds: 3 },
@@ -296,14 +297,15 @@ export const TRAVEL_CLIP_DEFS: Readonly<Record<TravelClip, AuthoredClipDef>> = {
   /* In a car: the same sitting, legs forward into the footwell. */
   'car-seated': carSeated(CAR_FRONT),
   'car-seated-rear': carSeated(CAR_REAR),
-  'car-belt': belt({ ...SEATED, ...CAR_FRONT }),
-  'car-belt-rear': belt({ ...SEATED, ...CAR_REAR }),
-  'car-unbelt': unbelt({ ...SEATED, ...CAR_FRONT }),
-  'car-unbelt-rear': unbelt({ ...SEATED, ...CAR_REAR }),
+  'car-belt': { ...belt({ ...SEATED, ...CAR_FRONT }), car: true },
+  'car-belt-rear': { ...belt({ ...SEATED, ...CAR_REAR }), car: true },
+  'car-unbelt': { ...unbelt({ ...SEATED, ...CAR_FRONT }), car: true },
+  'car-unbelt-rear': { ...unbelt({ ...SEATED, ...CAR_REAR }), car: true },
   /* Out of a car: a leg out, a paw on the frame, up and out, standing. */
   'car-exit': {
     free: true,
     seat: true,
+    car: true,
     seconds: 2.0,
     loop: false,
     keys: [

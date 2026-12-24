@@ -12,9 +12,9 @@
  * the same time of day gives the same street on every device.
  */
 
-import { QUARTER_PROPS } from '@roomate/content';
+import { kneesOver, QUARTER_PROPS, REST } from '@roomate/content';
 import { makeCitizens, type CitizenLook, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
-import { terrace } from './layout.ts';
+import { CHAIR_DEPTH_M, terrace } from './layout.ts';
 
 /** One person to stand on the street, before a look is put on them. */
 interface Spot {
@@ -101,11 +101,11 @@ function nightSpots(): Spot[] {
     if (k % 2 === 1) return;
     spots.push({
       id: `terrace-${String(k)}`,
-      x: chair.x,
-      z: chair.z,
+      x: chair.x + Math.sin(chair.ry ?? 0) * kneesOver(CHAIR_DEPTH_M),
+      z: chair.z + Math.cos(chair.ry ?? 0) * kneesOver(CHAIR_DEPTH_M),
       facing: chair.ry ?? 0,
       activity: 'sitting',
-      seatY: 0.46,
+      seatY: REST.seat.cut.cushionM,
     });
   });
   QUARTER_PROPS.standing.forEach((table, k) => {

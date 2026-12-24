@@ -5,15 +5,13 @@
  * moves them each frame) and are gone when it is.
  */
 
-import { RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
+import { RAIL_SEAT, RIVERSIDE_CENTRAL, tailwayLine } from '@roomate/content';
 import { makeCitizens, type CrowdPerson } from '@roomate/sim';
 import { carCentres } from './Train.tsx';
 import { TRACKS } from './Platforms.tsx';
 
 const T = RIVERSIDE_CENTRAL.train;
 const W = T.carWidth / 2;
-/** The bench cushion, above the car floor (`RAIL_SEAT`). */
-const SEAT_Y = 0.42;
 
 export interface Rider {
   readonly track: number;
@@ -22,10 +20,13 @@ export interface Rider {
   readonly person: CrowdPerson;
 }
 
-/** In a car: [along from the car's middle, across, facing, sitting]. */
+/**
+ * In a car: [along from the car's middle, across, facing, sitting]. A sitter
+ * is on the middle of a seat (`seatPlaces`), not over the gap between two.
+ */
 const PLACES = [
-  [-3.1, -(W - 0.38), 0, true],
-  [3.6, W - 0.38, Math.PI, true],
+  [-3.35, -(W - RAIL_SEAT.inM), 0, true],
+  [3.35, W - RAIL_SEAT.inM, Math.PI, true],
   [0.7, 0.3, Math.PI / 2, false],
   [-6.9, -0.25, -Math.PI / 2, false],
 ] as const;
@@ -65,7 +66,7 @@ export function trainRiders(skipFirstCarOfTrack0: boolean): Rider[] {
           activity: spot.seated ? 'sitting' : 'standing',
           look,
           workwear: null,
-          seatY: spot.seated ? SEAT_Y : null,
+          seatY: spot.seated ? RAIL_SEAT.heightM : null,
           reason: null,
         },
       },

@@ -40,7 +40,7 @@ import {
   type CharacterId,
   type FaceRig,
 } from '@roomate/content';
-import { tuckedPositions } from '../furLife.ts';
+import { tuckedPositions, type SeatSide } from '../furLife.ts';
 
 /** `furLife.ts` writes its marks under this name. */
 const FUR_ATTRIBUTE = 'roomateFur';
@@ -72,6 +72,8 @@ export interface PosedBody {
 export interface LoadedBody {
   /** How much each of `points` is tail, 0 to 1. */
   readonly tail: readonly number[];
+  /** And how much is arm, paw and all. */
+  readonly arms: readonly number[];
   /** His skin's triangles, three indices into `points` each. */
   readonly triangles: readonly number[];
   /** Every clip he can play, the authored ones too. */
@@ -173,11 +175,14 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   });
 
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
-  const tucked = meshes.map((mesh, i) => tuckedPositions(mesh) ?? upright[i]);
-  const readBody = (seated: boolean): PosedBody => {
+  /* Marks each body's tail before it is first read. */
+  for (const mesh of meshes) tuckedPositions(mesh);
+  const readBody = (seated: boolean, lean = 0, beside: SeatSide = 'sat'): PosedBody => {
     /* The tail goes up his back while he sits, as the shader draws it. */
     meshes.forEach((mesh, i) => {
-      const drawn = (seated ? tucked : upright)[i];
+      const from = upright[i];
+      if (from !== undefined) mesh.geometry.setAttribute('position', from);
+      const drawn = seated ? (tuckedPositions(mesh, lean, beside) ?? from) : from;
       if (drawn !== undefined) mesh.geometry.setAttribute('position', drawn);
     });
     const points: Vector3[] = [];
@@ -211,6 +216,21 @@ export async function loadBody(url: string): Promise<LoadedBody> {
     );
   });
 
+  const armsOf = meshes.flatMap(({ geometry, skeleton }) => {
+    const [joints, weights] = [
+      geometry.getAttribute('skinIndex'),
+      geometry.getAttribute('skinWeight'),
+    ];
+    const arm = skeleton.bones.map(({ name }) => /Arm|Hand/.test(name));
+    return Array.from({ length: joints.count }, (_, i) =>
+      [0, 1, 2, 3].reduce(
+        (sum, k) =>
+          sum + (arm[joints.getComponent(i, k)] === true ? weights.getComponent(i, k) : 0),
+        0,
+      ),
+    );
+  });
+
   let first = 0;
   const triangles = meshes.flatMap((mesh) => {
     const from = first;
@@ -221,13 +241,15 @@ export async function loadBody(url: string): Promise<LoadedBody> {
 
   return {
     tail,
+    arms: armsOf,
     triangles,
     has: new Set(clips.map((clip) => clip.name)),
     own: gltf.animations.map(({ name, duration }) => ({ name, seconds: duration })),
     pose: (name, seconds = 0) =>
-      posedIn(name, seconds, () =>
-        readBody(isAuthoredClip(name) && AUTHORED_CLIP_DEFS[name].seat === true),
-      ),
+      posedIn(name, seconds, () => {
+        const def = isAuthoredClip(name) ? AUTHORED_CLIP_DEFS[name] : null;
+        return readBody(def?.seat === true, 0, def?.car === true ? 'byDoor' : 'sat');
+      }),
     sit: (frame, name = 'seated', seconds = 0) =>
       posedIn(name, seconds, () => {
         const hip = at(hipBone);
@@ -248,18 +270,10 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
         const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1, tableEdge(frame));
         const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);
+        const sits = paws.table === null ? 1 : REST.seat.table.upright;
+        const lean = recline * (name === 'seated' ? sits : REST.seat.recline.busyShare);
         if (trunk !== null) {
-          leanBack(
-            trunk,
-            facing,
-            recline *
-              (name !== 'seated'
-                ? REST.seat.recline.busyShare
-                : paws.table === null
-                  ? 1
-                  : REST.seat.table.upright),
-            name === 'seated' ? sitsOver(paws.seatY !== null) : 0,
-          );
+          leanBack(trunk, facing, lean, name === 'seated' ? sitsOver(paws.seatY !== null) : 0);
         }
         bendLegs(legs, facing, 1, floor + ankleOver, soles);
         settleFeet(legs, feet, facing, 1, {
@@ -275,7 +289,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         if (name === 'seated') {
           layPaws(arms, legs, hipBone, facing, paws, 1);
         }
-        const out = readBody(true);
+        const out = readBody(true, lean, frame.hemmed === true ? 'byArms' : 'sat');
         root.position.set(0, 0, 0);
         root.rotation.y = 0;
         root.updateMatrixWorld(true);

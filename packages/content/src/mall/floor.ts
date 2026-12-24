@@ -12,6 +12,7 @@
 import type { MallLevelId, PlanRect } from './types.js';
 import type { Brand } from '../brands/types.js';
 import { mallLevelY } from './layout.js';
+import { REST } from '../interactions.js';
 import { mallTenantById } from './tenants.js';
 import { MALL_UNITS } from './units.js';
 
@@ -27,7 +28,9 @@ export interface MallBench {
   readonly faces: 1 | -1;
 }
 
-export const MALL_BENCH_SEAT_Y = 0.48;
+export const MALL_BENCH_SEAT_Y = REST.seat.cut.cushionM;
+/** Front to back: nobody sits deeper than his thighs. */
+export const MALL_BENCH_DEPTH = REST.seat.cut.mostDepthM;
 
 export const MALL_BENCHES: readonly MallBench[] = [-15, 6, 20].flatMap((x) => [
   { x, z: -4.2, length: 2.4, faces: -1 as const },
@@ -40,7 +43,8 @@ export const MALL_INFO_DESK = { x: -34.5, z: 7.6, radius: 1.3, height: 1.05 } as
 /**
  * The food court's seating sea, in the Level 2 east hall beyond the
  * counters: four-seat tables on a grid, with the walk to the lifts kept
- * clear. Chairs sit `chairOffset` from a table's middle on both sides of x.
+ * clear. Chairs stand `chairOffset` from a table's middle on all four sides,
+ * and whoever is on one sits `sitterOffset` from it, up at its front edge.
  */
 export const MALL_FOOD_COURT = {
   level: 'l2' as MallLevelId,
@@ -49,10 +53,11 @@ export const MALL_FOOD_COURT = {
   /** Table spacing across the hall, metres. */
   pitchX: 2.0,
   pitchZ: 2.65,
-  tableTop: 0.74,
+  tableTop: REST.cutFor.tableM,
   tableSize: 0.8,
-  chairOffset: 0.62,
-  seatY: 0.46,
+  chairOffset: 0.7,
+  sitterOffset: 0.62,
+  seatY: REST.seat.cut.cushionM,
 } as const;
 
 /** Every food-court table's middle, row by row. */

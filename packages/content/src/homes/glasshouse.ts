@@ -524,7 +524,7 @@ export const GLASSHOUSE: InteriorDef = {
       kind: 'bar-stool',
       room: 'kitchen',
       x,
-      z: 3.35,
+      z: 3.5,
       width: 0.4,
       depth: 0.4,
       height: 0.68,

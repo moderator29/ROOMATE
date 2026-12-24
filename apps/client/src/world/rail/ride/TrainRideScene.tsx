@@ -45,6 +45,7 @@ import { useStationMaterials } from '../stationMaterials.ts';
 import { Train, type TrainDrive } from '../Train.tsx';
 import { Lineside, type LinesideFrame } from './Lineside.tsx';
 import { RideCast } from './RideCast.tsx';
+import { railSeatFrame } from './railSeat.ts';
 import { rideShot } from './rideDirector.ts';
 import { SUN, SUN_HALF_M } from './rideSun.ts';
 import { StationNames } from './StationNames.tsx';
@@ -209,6 +210,8 @@ function Lens({
   return null;
 }
 
+const HIS_SEAT = railSeatFrame(...R.places.seat, R.seatFacing);
+
 /** The player: waiting, walking in, sitting, riding, standing, walking out. */
 function Rider({
   frameRef,
@@ -235,13 +238,12 @@ function Rider({
   useFrame(() => {
     const p = frameRef.current.player;
     const m = motion.current;
-    /* Seated, he stands under the cushion's middle and the clip sits him on it. */
-    m.x = p.seated ? R.places.seat[0] : p.x;
-    m.z = p.seated ? R.places.seat[1] : p.z;
+    m.x = p.x;
+    m.z = p.z;
     m.facing = p.facing;
     m.speed = p.speed;
     m.action = null;
-    m.rest = null;
+    m.rest = p.seated ? HIS_SEAT : null;
     m.clip = p.seated ? 'seated' : p.aboard && p.speed > 0 ? 'aisle-walk' : null;
     m.expression = p.seated && frameRef.current.speedMps > 1 ? 'happy' : null;
   });

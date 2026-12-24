@@ -55,15 +55,27 @@ export function cafeTable(kit: Kit, x: number, y: number, z: number, parasol: Co
     /* A cup and a saucer, and the biscuit. */
     const cx = x + side * 0.2;
     kit.detail.add(
-      new CylinderGeometry(0.075, 0.06, 0.012, 14).translate(cx, y + 0.59, z + 0.06),
+      new CylinderGeometry(0.075, 0.06, 0.012, 14).translate(
+        cx,
+        y + GREEN_SEAT.table + 0.03,
+        z + 0.06,
+      ),
       WHITE,
     );
     kit.detail.add(
-      new CylinderGeometry(0.042, 0.03, 0.06, 12).translate(cx, y + 0.625, z + 0.06),
+      new CylinderGeometry(0.042, 0.03, 0.06, 12).translate(
+        cx,
+        y + GREEN_SEAT.table + 0.065,
+        z + 0.06,
+      ),
       WHITE,
     );
     kit.detail.add(
-      new CylinderGeometry(0.03, 0.03, 0.014, 10).translate(cx + 0.02, y + 0.603, z - 0.05),
+      new CylinderGeometry(0.03, 0.03, 0.014, 10).translate(
+        cx + 0.02,
+        y + GREEN_SEAT.table + 0.043,
+        z - 0.05,
+      ),
       OAK,
     );
   }

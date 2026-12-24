@@ -473,6 +473,12 @@ const dippingCabinet: CounterPiece = (p, c, length) => {
   tillAndQueue(p, length / 2 - 0.4);
 };
 
+/** The counters with a row of high stools at them, and how high each one's top is drawn: cut to a bar. */
+export const COUNTERS_SAT_AT: Partial<Readonly<Record<CounterKind, number>>> = {
+  'diner-counter': 1.055,
+  'steam-counter': 1.045,
+};
+
 export const COUNTERS: Readonly<Record<CounterKind, CounterPiece>> = {
   'diner-counter': dinerCounter,
   'steam-counter': steamCounter,

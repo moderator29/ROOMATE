@@ -9,12 +9,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { DEEP_END_INTERIOR, DEEP_END_OFFSET, DEEP_END_PEOPLE } from '@roomate/content';
+import { DEEP_END_INTERIOR, DEEP_END_OFFSET, DEEP_END_PEOPLE, kneesOver } from '@roomate/content';
 import { beachLayout } from '../coast/beach/beachLayout.ts';
 import { beachPeople } from '../coast/beach/beachPeople.ts';
 import { greenPeople, RUG } from '../theGreen/greenPlan.ts';
 import { quarterLooks, quarterStanders } from '../nightlife/streetCast.ts';
-import { terrace } from '../nightlife/layout.ts';
+import { CHAIR_DEPTH_M, terrace } from '../nightlife/layout.ts';
 
 interface Cloth {
   readonly x: number;
@@ -76,7 +76,10 @@ describe('sitting outdoors', () => {
     );
     expect(sat.length).toBeGreaterThan(0);
     for (const him of sat) {
-      expect(chairs.some((one) => Math.hypot(one.x - him.x, one.z - him.z) < 0.05)).toBe(true);
+      /* As far forward of the middle as brings his knees over the front edge. */
+      const over = kneesOver(CHAIR_DEPTH_M);
+      const [x, z] = [him.x - Math.sin(him.facing) * over, him.z - Math.cos(him.facing) * over];
+      expect(chairs.some((one) => Math.hypot(one.x - x, one.z - z) < 0.01)).toBe(true);
       const near = Math.min(...tables.map((t) => Math.hypot(t.x - him.x, t.z - him.z)));
       const ahead = tables.map((t) =>
         Math.hypot(

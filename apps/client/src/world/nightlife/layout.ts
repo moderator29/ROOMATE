@@ -168,6 +168,9 @@ export function ropeLine(): { posts: Placement[]; ropes: Placement[] } {
   return { posts, ropes };
 }
 
+/** A terrace chair's seat, front to back, metres. */
+export const CHAIR_DEPTH_M = 0.44;
+
 /** Small Hours' terrace: a rail round three sides, tables, chairs, heaters. */
 export function terrace(): {
   rails: Placement[];

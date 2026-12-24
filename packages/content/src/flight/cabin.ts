@@ -9,7 +9,7 @@
 
 import type { CharacterId } from '../characters.js';
 import { SEATED_HIP_AHEAD_M, SEAT_CUSHION_M } from '../clips/kit.js';
-import { SEAT_BODY_DEFAULT, seatBody } from '../clips/seatBody.js';
+import { SEAT_BODY_DEFAULT } from '../clips/seatBody.js';
 import { FLIGHTS, type CabinId } from './routes.js';
 
 /** Somebody in a seat: row, seat (0 to 2 left, 3 to 5 right) and who. */
@@ -43,13 +43,13 @@ export const AIRLINER_CABIN = {
   cushionY: SEAT_CUSHION_M,
   /**
    * The cushion's back and front edges, ahead of the seat back. A raccoon's
-   * back stands a hand off his hips, so he sits well forward; a person's
-   * cushion stopped short of his knees and from the aisle his thighs
-   * looked to hover over its edge (Film 3, 16 December). It reaches under
-   * his knees.
+   * back stands a hand off his hips, so he sits well forward. Its front was
+   * at 0.64 m until 24 December, past every knee aboard, and everybody's
+   * legs went down through it. Now it ends where his knees bend, as a chair
+   * at home does (`REST.seat.cut`), and he is brought forward to it.
    */
   cushionBackAhead: 0.03,
-  cushionFrontAhead: 0.64,
+  cushionFrontAhead: 0.46,
   /** The armrests' top, above the cushion. */
   armrestAbove: 0.18,
   backTopY: 1.12,
@@ -130,7 +130,7 @@ export const AIRLINER_CABIN = {
    * raccoon's hip height (the back leans `SEAT_BACK_LEAN`).
    */
   backFaceAhead: 0.105,
-  /** From a row's seat back forward to where a seated passenger of middling build stands (`cabinSitForward`). */
+  /** From a row's seat back forward to about where a seated passenger's hips are, for the lenses. */
   sitForward: 0.105 + SEAT_BODY_DEFAULT.back - SEATED_HIP_AHEAD_M,
   /**
    * The cabin's classes (16 December, the founder: "brand need to be number
@@ -193,15 +193,6 @@ export function cabinClassOf(row: number): CabinId {
 /** Where a row's seat back stands along the cabin. */
 export function cabinRowZ(row: number): number {
   return AIRLINER_CABIN.firstRowZ - row * AIRLINER_CABIN.pitch;
-}
-
-/**
- * From a row's seat back forward to where this raccoon's origin goes when
- * he sits there: his back on the backrest's face, his hips over the cushion
- * (a seated clip puts his hip bone `SEATED_HIP_AHEAD_M` ahead of his origin).
- */
-export function cabinSitForward(who: CharacterId): number {
-  return AIRLINER_CABIN.backFaceAhead + seatBody(who).back - SEATED_HIP_AHEAD_M;
 }
 
 /** A seat's middle across the cabin: seats 0 to 2 on the left, 3 to 5 on the right. */

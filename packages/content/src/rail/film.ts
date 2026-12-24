@@ -122,7 +122,7 @@ export function boardingLineUp(
 
 /**
  * The carriage's seats: long benches along both sides between the doors
- * (two between each pair of doors, one at each end), cushion 0.32 m above
+ * (two between each pair of doors, one at each end), cushion 0.15 m above
  * the floor, 0.5 m a place.
  *
  * The cushion is at a raccoon's knee, not a person's (`SEAT_CUSHION_M`):
@@ -134,6 +134,11 @@ export const RAIL_SEAT = {
   pitchM: 0.5,
   /** Cushion middle in from the car's side wall. */
   inM: 0.42,
+  /** The cushion, front to back; its middle to the backrest where that meets it; the back's slope and top over it. */
+  depthM: 0.44,
+  backM: 0.17,
+  backSlope: 0.1,
+  backTopM: 0.6,
   /** Bench extents along the car, from its middle: [from, to]. */
   benches: [
     [-9.0, -7.2],

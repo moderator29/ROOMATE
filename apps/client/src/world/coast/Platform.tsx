@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { DoubleSide, type Texture } from 'three';
-import { COAST_LAYOUT } from '@roomate/content';
+import { COAST_LAYOUT, REST } from '@roomate/content';
 import { coastStopX } from '@roomate/sim';
 import { Many, type Piece } from '../rail/parts.tsx';
 import { Segments, Tiled, tiledBoxGeometry, type Segment } from './coastParts.tsx';
@@ -45,6 +45,8 @@ export const POST_XS: readonly number[] = Array.from(
   (_, i) => R.fromX + ((R.toX - R.fromX) * i) / 5,
 );
 
+/** Front slat to back slat, metres. */
+export const BENCH_DEPTH_M = 0.44;
 /** Benches between the canopy posts, against the back railing. */
 export const BENCH_XS: readonly number[] = POST_XS.slice(0, -1).map(
   (x, i) => (x + (POST_XS[i + 1] ?? x)) / 2,
@@ -146,20 +148,24 @@ function kit(): Kit {
     out.railing.push({ at: [MID, DECK + y, rz], size: [LENGTH, h, 0.06] });
   }
   /* Benches: two steel frames, three seat slats and two back slats. */
+  const { cushionM: seat } = REST.seat.cut;
   for (const x of BENCH_XS) {
     const z = P.backZ - 0.75;
     for (const dx of [-0.8, 0.8]) {
-      out.benchFrames.push({ at: [x + dx, DECK + 0.22, z], size: [0.06, 0.44, 0.48] });
       out.benchFrames.push({
-        at: [x + dx, DECK + 0.65, z + 0.24],
+        at: [x + dx, DECK + (seat - 0.04) / 2, z],
+        size: [0.06, seat - 0.04, 0.48],
+      });
+      out.benchFrames.push({
+        at: [x + dx, DECK + seat + 0.18, z + 0.24],
         size: [0.06, 0.45, 0.05],
         tilt: -0.15,
       });
     }
     for (const dz of [-0.16, 0, 0.16]) {
-      out.benchSlats.push({ at: [x, DECK + 0.45, z + dz], size: [1.9, 0.04, 0.12] });
+      out.benchSlats.push({ at: [x, DECK + seat - 0.02, z + dz], size: [1.9, 0.04, 0.12] });
     }
-    for (const dy of [0.62, 0.8]) {
+    for (const dy of [seat + 0.15, seat + 0.33]) {
       out.benchSlats.push({ at: [x, DECK + dy, z + 0.26], size: [1.9, 0.12, 0.035], tilt: -0.15 });
     }
   }

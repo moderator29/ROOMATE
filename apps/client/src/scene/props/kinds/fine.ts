@@ -269,8 +269,10 @@ export function barStool(o: InteriorObjectDef): Part[] {
   const { width: w, height: h } = o;
   const r = w / 2;
   const pad = h - 0.075;
-  const rest = h - REST.seat.cut.cushionM;
+  const { underM, aheadM, deepM } = REST.seat.step;
+  const rest = h - underM;
   const foot = r * 1.05;
+  const railR = foot + ((r * 0.48 - foot) * rest) / (pad - 0.02) + 0.02;
   return [
     lathe(
       PROPS.cushion,
@@ -305,13 +307,12 @@ export function barStool(o: InteriorObjectDef): Part[] {
       ],
     ),
     ...splayedLegs(PALETTE.woodWarm, r * 0.48, foot, pad - 0.02, 0.016),
-    /* The footrest: four slim dark rails outside the legs, a chair's height under the pad. */
-    ...rails(
-      PROPS.charcoal,
-      foot + ((r * 0.48 - foot) * rest) / (pad - 0.02) + 0.02,
-      rest - 0.009,
-      0.009,
+    /* Four slim dark rails outside the legs, and the step they carry out in front for his feet. */
+    ...rails(PROPS.charcoal, railR, rest - 0.018, 0.009),
+    ...[-1, 1].map((side) =>
+      box(PROPS.charcoal, [side * railR * 0.62, rest - 0.018, aheadM / 2], [0.016, 0.014, aheadM]),
     ),
+    box(PALETTE.woodWarm, [0, rest - 0.007, aheadM], [w * 0.86, 0.014, deepM]),
   ];
 }
 

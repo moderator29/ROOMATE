@@ -32,7 +32,7 @@ import {
 import { FUR_LIFE } from '@roomate/content';
 import { joinFamily } from '../render/foundation/shaderFamily.ts';
 import { tailRoom, withinRoom, type TailRoom } from './tailRoom.ts';
-import { BEND_UNIFORMS, NO_BEND, bendOf, bendPoint, type TailBend } from './tailBend.ts';
+import { BEND_UNIFORMS, NO_BEND, bendOf, bendPoint, climbOf, type TailBend } from './tailBend.ts';
 import { bindPlace, hangsWithTail, mendWeights } from './tailWeights.ts';
 
 const ATTRIBUTE = 'roomateFur';
@@ -51,7 +51,10 @@ export interface FurUniforms {
   readonly roomateTailAlong: { value: Vector3 };
   readonly roomateTailTurn: { value: Vector3 };
   readonly roomateTailBend: { value: Vector4 };
-  readonly roomateTailPress: { value: Vector2 };
+  readonly roomateTailPress: { value: Vector3 };
+  /** And how far it climbs to lie on the seat, however far back he leans. */
+  readonly roomateTailClimb: { value: Vector3 };
+  readonly roomateTailClimbs: { value: Vector2 };
   readonly roomateFurEarL: { value: number };
   /** Where his belly is, how far round it reaches, and where it has swung to: the mesh's units. */
   readonly roomateBellyAt: { value: Vector3 };
@@ -115,11 +118,20 @@ function smooth(from: number, to: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** What is next to a sitter: nothing, an armrest, or a car's door. */
+export type SeatSide = 'sat' | 'byArms' | 'byDoor';
+
 export interface FurShape {
   /** The tail's root, in the mesh's own space; null when the model has no tail sticking out. */
   readonly pivot: Vector3 | null;
-  /** How it goes round to his side when he sits. */
+  /** How far ahead of his hip bone that is: less than nothing, for it is behind him. */
+  readonly behind: number;
+  /** How it goes round to his side when he sits, and down along his legs when he lies. */
   readonly bend: TailBend;
+  readonly laid: TailBend;
+  /** And when an armrest or a car's door is where the tail would lie. */
+  readonly byArms: TailBend;
+  readonly byDoor: TailBend;
   /** The height the ears hinge at, and the head's middle line across. */
   readonly earY: number;
   readonly earX: number;
@@ -201,13 +213,15 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
   const pivot = tailed ? new Vector3(hips.x, hips.y, rootZ) : null;
   const { most } = FUR_LIFE.room;
+  const held = (i: number): number => values[i * 2] ?? 0;
   const shape: FurShape = {
     pivot,
-    room:
-      pivot === null
-        ? { minus: most, plus: most }
-        : tailRoom(geometry, (i) => values[i * 2] ?? 0, pivot),
-    bend: pivot === null ? NO_BEND : bendOf(geometry, (i) => values[i * 2] ?? 0, pivot, height),
+    behind: rootZ - hips.z,
+    room: pivot === null ? { minus: most, plus: most } : tailRoom(geometry, held, pivot),
+    bend: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height),
+    laid: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height, FUR_LIFE.laid),
+    byArms: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height, FUR_LIFE.byArms),
+    byDoor: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height, FUR_LIFE.byDoor),
     earY,
     earX: headX,
     hasEars: ears > 0,
@@ -283,6 +297,7 @@ export function installFur(root: Object3D): FurUniforms | null {
       roomateFurRoom: { value: shape.room },
       roomateFurTuck: { value: 0 },
       ...bendUniforms(shape.bend),
+      roomateTailClimb: { value: climbOf(shape.bend, shape.behind, shape.height, 0) },
       roomateFurEarL: { value: 0 },
       roomateFurEarR: { value: 0 },
       roomateFurPivot: { value: shape.pivot ?? new Vector3() },
@@ -291,18 +306,89 @@ export function installFur(root: Object3D): FurUniforms | null {
     };
     chainFur(material, made);
     installed.set(material, made);
+    ways.set(made, waysOf(shape));
     uniforms = made;
   });
   return uniforms;
 }
 
-const bendUniforms = ({ root, along, turn, angle, long, thin, radius, press, rise }: TailBend) => ({
+const bendUniforms = ({
+  root,
+  along,
+  turn,
+  angle,
+  long,
+  thin,
+  radius,
+  reach,
+  press,
+  rise,
+  climbs,
+}: TailBend) => ({
   roomateTailRoot: { value: root },
-  roomateTailPress: { value: new Vector2(press, rise) },
+  roomateTailPress: { value: new Vector3(press, rise, reach) },
   roomateTailAlong: { value: along },
   roomateTailTurn: { value: turn },
   roomateTailBend: { value: new Vector4(angle, long, thin, radius) },
+  roomateTailClimbs: { value: new Vector2(...climbs) },
 });
+
+type BendValues = ReturnType<typeof bendUniforms>;
+interface Ways {
+  readonly sat: BendValues;
+  readonly laid: BendValues;
+  readonly byArms: BendValues;
+  readonly byDoor: BendValues;
+  readonly shape: FurShape;
+}
+const waysOf = (shape: FurShape): Ways => ({
+  sat: bendUniforms(shape.bend),
+  laid: bendUniforms(shape.laid),
+  byArms: bendUniforms(shape.byArms),
+  byDoor: bendUniforms(shape.byDoor),
+  shape,
+});
+const ways = new WeakMap<FurUniforms, Ways>();
+
+/**
+ * Lays the tail on what he is on. Sat, it is beside him on the seat, however
+ * far back he leans (`lean`, radians). Lying with no cover over him, `laid`
+ * runs 0 to 1 as he goes down: the curl a sitter has opens out by half way, and from
+ * there it turns down along his legs. `beside`: what is next to him, for it to
+ * keep clear of.
+ */
+export function layTail(
+  fur: FurUniforms,
+  tuck: number,
+  laid: number,
+  lean = 0,
+  beside: SeatSide = 'sat',
+): void {
+  const way = ways.get(fur);
+  if (way === undefined) return;
+  const values = laid > 0.5 ? way.laid : way[beside];
+  fur.roomateTailRoot.value = values.roomateTailRoot.value;
+  fur.roomateTailPress.value = values.roomateTailPress.value;
+  fur.roomateTailAlong.value = values.roomateTailAlong.value;
+  fur.roomateTailTurn.value = values.roomateTailTurn.value;
+  fur.roomateTailBend.value = values.roomateTailBend.value;
+  fur.roomateTailClimbs.value = values.roomateTailClimbs.value;
+  if (laid > 0.5) fur.roomateTailClimb.value.set(0, 0, 0);
+  else climbBeside(way.shape, beside, lean, fur.roomateTailClimb.value);
+  fur.roomateFurTuck.value = laid > 0.5 ? 2 * laid - 1 : Math.max(tuck, 0) * (1 - 2 * laid);
+}
+
+/** How far it climbs on to the seat: by a car's door it is up behind him already. */
+function climbBeside(
+  shape: FurShape,
+  beside: SeatSide,
+  lean: number,
+  into = new Vector3(),
+): Vector3 {
+  if (beside === 'byDoor') return into.set(0, 0, 0);
+  const bend = beside === 'byArms' ? shape.byArms : shape.bend;
+  return climbOf(bend, shape.behind, shape.height, lean, beside === 'byArms', into);
+}
 
 /** What each material's tail and ears are driven by, for his far levels to follow. */
 const installed = new WeakMap<Material, FurUniforms>();
@@ -341,15 +427,23 @@ export function followFur(far: SkinnedMesh, full: Material | Material[]): void {
 /**
  * The mesh's own vertices with the tail curled round beside him, as the
  * shader draws a sitter's, or null when it has no tail: for a body posed on
- * the processor (the far crowd, a test). Hangs the tail off the hips first.
+ * the processor (the far crowd, a test), leaning back `lean` radians. Hangs
+ * the tail off the hips first. `beside`: what is next to him.
  */
-export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
+export function tuckedPositions(
+  mesh: SkinnedMesh,
+  lean = 0,
+  beside: SeatSide = 'sat',
+): BufferAttribute | null {
   mendWeights(mesh);
   const hips = bindPlace(mesh, /Hips$/);
   if (hips === null) return null;
   const { geometry } = mesh;
-  const { pivot, bend } = markFur(geometry, hips, bindPlace(mesh, /Head$/));
+  const shape = markFur(geometry, hips, bindPlace(mesh, /Head$/));
+  const { pivot } = shape;
   if (pivot === null) return null;
+  const bend = beside === 'sat' ? shape.bend : shape[beside];
+  const climb = climbBeside(shape, beside, lean);
   const position = geometry.getAttribute('position');
   const marks = geometry.getAttribute(ATTRIBUTE);
   const out = new BufferAttribute(new Float32Array(position.count * 3), 3);
@@ -358,7 +452,7 @@ export function tuckedPositions(mesh: SkinnedMesh): BufferAttribute | null {
     was.fromBufferAttribute(position, i).sub(pivot);
     now
       .copy(was)
-      .lerp(bendPoint(was, bend), marks.getX(i))
+      .lerp(bendPoint(was, bend, climb), marks.getX(i))
       .add(pivot)
       .toArray(out.array, i * 3);
   }

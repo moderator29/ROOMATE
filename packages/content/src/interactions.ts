@@ -344,9 +344,12 @@ export const REST = {
     /** Anchor to front edge where nobody says: a dining chair's. */
     frontM: 0.23,
     /** Kinds whose box says nothing about where the seat ends. */
-    frontOf: { 'deck-steps': 0.635, wheelchair: 0.22, lounger: 'along' } as Readonly<
-      Record<string, number | 'along'>
-    >,
+    frontOf: {
+      'deck-steps': 0.635,
+      wheelchair: 0.22,
+      beanbag: 0.25,
+      lounger: 'along',
+    } as Readonly<Record<string, number | 'along'>>,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
     kneeClearM: 0.045,
     /**
@@ -371,13 +374,19 @@ export const REST = {
       'gate-seats': 0.16,
       'park-bench': 0.26,
       wheelchair: 0.28,
+      beanbag: 0.335,
     } as Readonly<Record<string, number>>,
     /** How far over the cushion `backShareOf` is read, metres. */
     backReadAtM: 0.12,
     /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
-    backSlopeOf: { 'sofa/open': 0.55, 'sofa/loft': 0.2, 'armchair/loft': 0.4 } as Readonly<
-      Record<string, number>
-    >,
+    backSlopeOf: {
+      'sofa/open': 0.55,
+      'sofa/loft': 0.2,
+      'armchair/loft': 0.4,
+      beanbag: 0.5,
+    } as Readonly<Record<string, number>>,
+    /** How far a back stands over the cushion where the piece's height does not say, metres. */
+    backTopOf: { beanbag: 0.24 } as Readonly<Record<string, number>>,
     /**
      * Leaning back on it (`scene/seatedSpine.ts`): his pelvis rolls back until
      * his back is on the backrest, between `softLeast` and `softMost` degrees in
@@ -468,8 +477,20 @@ export const REST = {
       puff: 0.3,
       shadeMost: 0.62,
     },
-    /** Seats too high for the floor, whose feet go on a rail `cut.cushionM` under the top. */
-    footrestOn: ['bar-stool'] as readonly string[],
+    /**
+     * Seats too high for the floor have a step for his feet: how far under the
+     * top it is, and where its tread lies ahead of the middle and how deep it
+     * is. Measured on all twenty: a rail flush with the legs, a chair's height
+     * down, had the shortest legs hanging in front of it. `roomM` is from the
+     * middle to whatever he faces: the longest feet come to 0.44.
+     */
+    step: {
+      on: ['bar-stool'] as readonly string[],
+      underM: 0.19,
+      aheadM: 0.3,
+      deepM: 0.09,
+      roomM: 0.45,
+    },
     /**
      * The rung across a dining chair's front legs, for the five whose shins
      * are too short for the floor: its top over the floor, and as thick
@@ -494,9 +515,10 @@ export const REST = {
       /**
        * Legs a little short for the seat come down to the floor: the thighs
        * slope to it, in radians, no further than `most`, then the toes, in
-       * degrees. Past both he hangs, eased back over `letGoM` of height.
+       * degrees. Past both he hangs, eased back over `letGoM` of height. A
+       * passer-by perched on a bench's edge slopes them as far as `perched`.
        */
-      reach: { most: 0.7, letGoM: 0.05, tipToes: 44 },
+      reach: { most: 0.7, perched: 1, letGoM: 0.05, tipToes: 44 },
       /**
        * A thigh that slopes goes over the front edge, not through it: his hip
        * joint is `jointUnderM` below his hip bone, and at the edge the thigh's
@@ -531,7 +553,7 @@ export const REST = {
     kneeClearSoftM: 0.008,
     /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
     hipOverSoftM: 0.09,
-    soft: ['sofa', 'armchair'] as readonly string[],
+    soft: ['sofa', 'armchair', 'beanbag'] as readonly string[],
     /**
      * A seat cut for a raccoon, metres. Measured on all twenty on 23 December,
      * after they were made smaller: at 0.24 fifteen have both soles flat with
@@ -544,6 +566,8 @@ export const REST = {
     cut: {
       cushionM: 0.24,
       depthM: 0.35,
+      /** Hips to the backs of his knees: how far in from a seat's front edge he is put down. */
+      kneeM: 0.14,
       /** Of a seat's width for each sitter: never scaled down, for their heads are up to 0.84 across. */
       widthM: 0.75,
       armrestM: 0.42,

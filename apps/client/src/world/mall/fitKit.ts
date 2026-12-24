@@ -9,7 +9,7 @@
  * `shopFitSpecial.ts` (the specialists and the anchors).
  */
 import { Color } from 'three';
-import type { Brand, UnitContract } from '@roomate/content';
+import { MALL_FOOD_COURT, type Brand, type UnitContract } from '@roomate/content';
 import type { MallBuilder } from './mallGeometry.ts';
 import type { MallMaterialKey } from './mallMaterials.ts';
 
@@ -472,7 +472,9 @@ export function backBoards(f: Fitter, count: number, brand: Brand, height = 0.75
 
 /** A cafe table with two chairs: the approved gallery set, with a seat mark on each chair. */
 export function cafeTable(f: Fitter, u: number, d: number): void {
-  for (const s of [-1, 1]) f.mark({ kind: 'seat', u: u + s * 0.6, d, du: -s, dd: 0, seatY: 0.47 });
+  const { sitterOffset, chairOffset, seatY } = MALL_FOOD_COURT;
+  for (const s of [-1, 1])
+    f.mark({ kind: 'seat', u: u + s * sitterOffset, d, du: -s, dd: 0, seatY });
   const set = 'ph-outdoor-table-chair-set-01';
   f.model({ asset: set, part: 'outdoor_table_chair_set_01_table', level: 1, u, d, du: 0, dd: 1 });
   for (const s of [-1, 1]) {
@@ -481,7 +483,7 @@ export function cafeTable(f: Fitter, u: number, d: number): void {
       asset: set,
       part: 'outdoor_table_chair_set_01_chair_01',
       level: 1,
-      u: u + s * 0.6,
+      u: u + s * chairOffset,
       d,
       du: s,
       dd: 0,

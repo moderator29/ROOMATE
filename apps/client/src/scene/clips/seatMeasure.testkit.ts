@@ -6,6 +6,7 @@
  */
 
 import { BELT_OVER_HIP_M, LAP_OUTLINE_DEGREES, SEAT_BACK_LEAN } from '@roomate/content';
+import type { Vector3 } from 'three';
 import type { LoadedBody, PosedBody } from './posedBody.testkit.ts';
 
 /** Metres from the hip bone back to the fur a reclined backrest meets. */
@@ -18,18 +19,31 @@ export function backDepth(body: PosedBody): number {
   return depth;
 }
 
+/** Tail or arm enough to be left out of what the rest of him is. */
+const LIMB = 0.3;
+
+/** His trunk and his legs alone, in a pose of his: a belt lies on those, and his paws lie on the belt. */
+export function trunkOf(loaded: LoadedBody, body: PosedBody): readonly Vector3[] {
+  return body.points.filter(
+    (_, i) => (loaded.tail[i] ?? 0) <= LIMB && (loaded.arms[i] ?? 0) <= LIMB,
+  );
+}
+
 /** Half the slice of angle each outline radius is read in: thin, so a thigh is not smeared round. */
 const SLICE_DEGREES = 3;
 
 /**
  * His lap's outline at belt height, metres from his hip bone at each of
  * `LAP_OUTLINE_DEGREES`: the furthest fur in a thin slice at that angle,
- * his two sides taken together (none there: nought). A belt drawn over it hugs a boxy
+ * his arms and his tail left out and his two sides taken together (none there:
+ * nought). A belt drawn over it hugs a boxy
  * build and a round one alike, where an ellipse cut into one and stood off
  * the other.
  */
-export function lapOutline(body: PosedBody): readonly number[] {
-  const band = body.points.filter((v) => Math.abs(v.y - (body.hip.y + BELT_OVER_HIP_M)) < 0.04);
+export function lapOutline(loaded: LoadedBody, body: PosedBody): readonly number[] {
+  const band = trunkOf(loaded, body).filter(
+    (v) => Math.abs(v.y - (body.hip.y + BELT_OVER_HIP_M)) < 0.04,
+  );
   return LAP_OUTLINE_DEGREES.map((deg) => {
     let far = 0;
     for (const v of band) {
@@ -43,9 +57,6 @@ export function lapOutline(body: PosedBody): readonly number[] {
     return far;
   });
 }
-
-/** Tail enough to be left out of what his back is: less is his own backside. */
-const TAIL = 0.3;
 
 /**
  * How far his back reaches at one height, towards the room's +z or -z (`way`), sliced through his
@@ -70,7 +81,7 @@ export function backReach(
       const i = triangles[t + e] ?? 0;
       const j = triangles[t + ((e + 1) % 3)] ?? 0;
       const [a, b] = [points[i], points[j]];
-      if (a === undefined || b === undefined || (tail[i] ?? 0) > TAIL) continue;
+      if (a === undefined || b === undefined || (tail[i] ?? 0) > LIMB) continue;
       if (a.y > y === b.y > y) continue;
       const k = (y - a.y) / (b.y - a.y);
       cut.push({ x: a.x + (b.x - a.x) * k - body.hip.x, z: a.z + (b.z - a.z) * k });

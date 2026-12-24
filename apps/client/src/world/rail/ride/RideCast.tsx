@@ -5,9 +5,8 @@
  * turns to the one they are talking to, and says their lines
  * (`TRAIN_LINES`) in the game's own speech bubbles.
  *
- * A seated rider stands on the floor under the cushion's middle and the
- * seated clip lowers him onto it, knees bent and soles flat (`RAIL_SEAT`
- * is set at a raccoon's knee for exactly this).
+ * A seated rider is put on his place as he is on a chair at home, his legs
+ * his own length and his feet on the floor (`railSeat.ts`).
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -26,6 +25,7 @@ import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
 import { LOOK_HEIGHT_M } from '../../../scene/motion.ts';
 import { OverHead } from '../../../scene/OverHead.tsx';
 import { SpeechBubble } from '../../../ui/SpeechBubble.tsx';
+import { railSeatFrame } from './railSeat.ts';
 
 /** Seated eyes sit this much lower than standing ones. */
 const SEATED_DROP_M = 0.42;
@@ -91,6 +91,7 @@ function Passenger({
         speed: 0,
         action: null,
         clip: clipAt(p, 0),
+        rest: placed.seated ? railSeatFrame(placed.x, placed.z, placed.facing) : null,
         aboard: placed.seated,
         expression: p.expression ?? null,
         lookAt,

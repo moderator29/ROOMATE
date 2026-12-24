@@ -1,6 +1,6 @@
 /**
- * Where a lap belt runs on a seated raccoon, in his seat's frame (origin on
- * the floor at his origin, +z the way he faces): from the anchors beside
+ * Where a lap belt runs on a seated raccoon, off his hip bone (+z the way he
+ * faces), for each build sits its own way along the cushion: from the anchors beside
  * his hips, up past them and round the front of his belly at belt height to
  * the buckle, standing a finger off his fur all the way (`SEAT_BODY`,
  * measured off his model). `LapBelt` draws it; `lapBeltPath.test.ts` holds
@@ -13,8 +13,7 @@ import {
   BELT_OVER_HIP_M,
   LAP_BELT as B,
   LAP_OUTLINE_DEGREES,
-  SEATED_HIP_AHEAD_M,
-  SEAT_HIP_M,
+  REST,
   seatBody,
   type CharacterId,
 } from '@roomate/content';
@@ -97,25 +96,24 @@ function cut(path: readonly Vector3[], share: number): Vector3[] {
 /**
  * The belt `closed` of the way round (nought: the halves stand at the
  * anchors; one: done up, the buckle at his middle). It runs over his lap's
- * outline (`SeatBody.lap`) a finger off his fur, straight across the dip
- * between his thighs, as a strap pulled tight does.
+ * outline (`SeatBody.lap`) a finger off his fur, straight across any dip in
+ * it, as a strap pulled tight does.
  */
 export function lapBeltPath(who: CharacterId, closed = 1): LapBeltPath {
-  const y = SEAT_HIP_M + BELT_OVER_HIP_M;
-  const hipZ = SEATED_HIP_AHEAD_M;
+  const y = BELT_OVER_HIP_M;
   const anchorX = C.seatWidth / 2 - B.anchorInM;
   const share = Math.min(1, Math.max(0, closed));
   const front = lapFront(seatBody(who).lap);
   const halves = ([1, -1] as const).map((side) => {
-    const full = [new Vector3(side * anchorX, B.anchorY, hipZ - 0.02)];
+    const full = [new Vector3(side * anchorX, B.anchorOverM - REST.sitHipOverSeatM, -0.02)];
     for (const [x, z] of front) {
       const r = Math.hypot(x, z);
       const out = r === 0 ? 1 : (r + B.clearM) / r;
-      full.push(new Vector3(side * x * out, y, hipZ + z * out));
+      full.push(new Vector3(side * x * out, y, z * out));
     }
     return cut(full, share);
   });
-  const middle = halves[1]?.[halves[1].length - 1] ?? new Vector3(0, y, hipZ);
+  const middle = halves[1]?.[halves[1].length - 1] ?? new Vector3(0, y, 0);
   const buckle = share >= 1 ? new Vector3(0, y, middle.z + B.buckle[2] / 2) : middle.clone();
   return { halves, buckle };
 }

@@ -4,8 +4,8 @@
  * is looked at on fat, slim, tall and short at once. Dev only.
  */
 
-import { Suspense, useMemo } from 'react';
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Suspense, useMemo, useRef } from 'react';
+import { Matrix4, Quaternion, Vector3, type Group } from 'three';
 import { HELD_TOOLS, MOVEMENT, type CharacterId } from '@roomate/content';
 import { CharacterRig } from '../scene/CharacterRig.tsx';
 import type { LedPaw } from '../scene/handheld/ledPaws.ts';
@@ -52,19 +52,20 @@ function motionFor(line: Line, x: number): Motion {
 
 function Body({ who, x, line }: { who: CharacterId; x: number; line: Line }): React.JSX.Element {
   const motion = useMemo(() => ({ current: motionFor(line, x) }), [line, x]);
+  const him = useRef<Group | null>(null);
   return (
-    <>
+    <group ref={him}>
       <CharacterRig characterId={who} motion={motion} framed />
       {line === 'belted' && (
         <>
-          <LapBelt x={x} z={0} who={who} />
+          <LapBelt on={him} who={who} />
           <mesh position={[x, 0.14, -0.1]} receiveShadow castShadow>
             <boxGeometry args={[0.7, 0.28, 0.4]} />
             <meshStandardMaterial color="#7f9aa6" roughness={0.9} />
           </mesh>
         </>
       )}
-    </>
+    </group>
   );
 }
 

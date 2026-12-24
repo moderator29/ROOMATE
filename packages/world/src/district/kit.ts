@@ -17,6 +17,7 @@ import {
   DEEP_END_LOT,
   MARKET_STALL,
   MARKET_STALL_BUILT,
+  REST,
   STREET_LAMP,
   STREET_PLANTER,
 } from '@roomate/content';
@@ -231,8 +232,8 @@ export const BENCH = {
   /** Two sitters at 0.75 m each. */
   width: 1.5,
   depth: 0.4,
-  /** The surface somebody sits on, not the middle of the slab: the raccoon cut, 0.30 m. */
-  seatY: 0.3,
+  /** The surface somebody sits on, not the middle of the slab. */
+  seatY: REST.seat.cut.cushionM,
   /** The slab itself, and how far the back stands above the seat. */
   slab: 0.1,
   backY: 0.2,

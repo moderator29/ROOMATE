@@ -29,9 +29,13 @@ export interface TailBend {
   readonly thin: number;
   /** The corner's radius. */
   readonly radius: number;
+  /** Root to tip, once bent. */
+  readonly reach: number;
   /** The furthest it stands out behind its root, and over it. */
   readonly press: number;
   readonly rise: number;
+  /** It climbs on to the seat between these shares of its length. */
+  readonly climbs: readonly [number, number];
 }
 
 /** No bend at all: a body with no tail. */
@@ -43,8 +47,10 @@ export const NO_BEND: TailBend = {
   long: 1,
   thin: 1,
   radius: 1,
+  reach: 1,
   press: 1,
   rise: 1,
+  climbs: [0, 1],
 };
 
 /** A vertex is all tail over this mark. */
@@ -55,14 +61,29 @@ const NO_TAIL = 0.02;
 const middle = (points: readonly Vector3[]): Vector3 =>
   points.reduce((sum, at) => sum.add(at), new Vector3()).divideScalar(points.length);
 
+/** The way it ends up going, and how far behind his back it may stand, a share of his height. */
+export interface TailAim {
+  readonly aim: readonly [number, number, number];
+  readonly press: number;
+  readonly turnOver?: number;
+  readonly longest?: number;
+  readonly longer?: number;
+  readonly thick?: number;
+  readonly climb?: readonly [number, number];
+}
+
 /** Reads a model's tail. `held` is how much of each vertex is tail, `pivot` its root, `height` the whole of him. */
 export function bendOf(
   geometry: BufferGeometry,
   held: (vertex: number) => number,
   pivot: Vector3,
   height: number,
+  way: TailAim = FUR_LIFE.sat,
 ): TailBend {
-  const { aim, turnOver, longest, longer, thick, press, rise, rootOut } = FUR_LIFE.sat;
+  const { aim, press, turnOver, longest, longer, thick, rise, rootOut, climb } = {
+    ...FUR_LIFE.sat,
+    ...way,
+  };
   const position = geometry.getAttribute('position');
   const tail: Vector3[] = [];
   const rim: Vector3[] = [];
@@ -103,8 +124,10 @@ export function bendOf(
     long,
     thin: Math.min(1, (thick * height) / Math.max(wide, 1e-6)),
     radius: (reach * long * turnOver) / angle,
+    reach: reach * long,
     press: press * height,
     rise: rise * height,
+    climbs: climb,
   };
 }
 
@@ -115,9 +138,35 @@ const pressed = (out: number, most: number): number =>
 const across = new Vector3();
 const line = new Vector3();
 
-/** Takes `at`, off the tail's hinge, round the corner. */
-export function bendPoint(at: Vector3, how: TailBend): Vector3 {
-  const { root, along, turn, angle, long, thin, radius, press, rise } = how;
+/**
+ * How far it climbs on its way round, in the mesh's own space, to lie on the
+ * seat beside him: his root is under the top of the cushion, and leaning back
+ * he tips it further in. `behind` is how far the hinge is behind his hip bone
+ * and `lean` how far back he leans, radians. With an armrest beside him (`straight`)
+ * it goes straight up.
+ */
+export function climbOf(
+  { root, turn, angle }: TailBend,
+  behind: number,
+  height: number,
+  lean: number,
+  straight = false,
+  into = new Vector3(),
+): Vector3 {
+  if (angle === 0) return into.set(0, 0, 0);
+  const { seatUnder, liesOver } = FUR_LIFE.sat;
+  const { wider, further } = straight ? { wider: 0, further: 0 } : FUR_LIFE.sat;
+  const [sin, cos] = [Math.sin(lean), Math.cos(lean)];
+  const rootOver = root.y * cos + (root.z + behind) * sin;
+  const need = Math.max(0, (liesOver - seatUnder) * height - rootOver);
+  return into
+    .set(Math.sign(turn.x) * wider, cos + further * sin, sin - further * cos)
+    .multiplyScalar(need);
+}
+
+/** Takes `at`, off the tail's hinge, round the corner, and up by `climb`. */
+export function bendPoint(at: Vector3, how: TailBend, climb?: Vector3): Vector3 {
+  const { root, along, turn, angle, long, thin, radius, reach, press, rise, climbs } = how;
   const s = at.dot(along) - root.dot(along);
   if (s <= 0) return at;
   across.copy(at).sub(root).addScaledVector(along, -s);
@@ -135,6 +184,11 @@ export function bendPoint(at: Vector3, how: TailBend): Vector3 {
   at.copy(across).multiplyScalar(by).add(line);
   at.y = pressed(at.y, rise);
   at.z = -pressed(-at.z, press);
+  if (climb !== undefined) {
+    const [from, by] = climbs;
+    const up = Math.min(1, Math.max(0, (l / reach - from) / (by - from)));
+    at.addScaledVector(climb, up * up * (3 - 2 * up));
+  }
   return at.add(root);
 }
 
@@ -144,8 +198,12 @@ uniform vec3 roomateTailAlong;
 uniform vec3 roomateTailTurn;
 /* How far round, its length, its thickness, the corner's radius. */
 uniform vec4 roomateTailBend;
-/* How far out behind its root it stands, and how far over it. */
-uniform vec2 roomateTailPress;
+/* How far out behind its root it stands, how far over it, and its length. */
+uniform vec3 roomateTailPress;
+/* Up on to the seat beside him: \`climbOf\`. */
+uniform vec3 roomateTailClimb;
+/* Between these shares of its length. */
+uniform vec2 roomateTailClimbs;
 
 float pressedTail(float at, float most, float by) {
   return at > 0.0 ? mix(at, most * (1.0 - exp(-at / most)), by) : at;
@@ -168,6 +226,7 @@ vec3 bentTail(vec3 at, float by) {
     + roomateTailTurn * (radius * (1.0 - cos(a)) + sin(a) * on + n * (cos(a) - 1.0));
   to.y = pressedTail(to.y, roomateTailPress.y, by);
   to.z = -pressedTail(-to.z, roomateTailPress.x, by);
+  to += roomateTailClimb * by * smoothstep(roomateTailClimbs.x, roomateTailClimbs.y, l / roomateTailPress.z);
   return roomateTailRoot + to;
 }
 `;

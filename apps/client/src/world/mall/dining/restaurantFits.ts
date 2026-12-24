@@ -11,10 +11,11 @@
  * leaves seat, till, queue, staff and cook spots for the crowd.
  */
 
-import { MALL_FRONT, type RestaurantLook, type SeatingKind } from '@roomate/content';
+import { MALL_FRONT, REST, topCut, type RestaurantLook, type SeatingKind } from '@roomate/content';
 import { rgb, type Fit, type Fitter, type Rgb } from '../fitKit.ts';
 import { colsOf, N, type Cols } from './cols.ts';
-import { COUNTERS } from './counters.ts';
+import { COUNTERS, COUNTERS_SAT_AT } from './counters.ts';
+import { cutFitter } from './cutFitter.ts';
 import { doorBoard, gallery, neonLine, plant, type FrameStyle } from './dressing.ts';
 import { dusk, floorPool, menuWash, tablePool } from './glow.ts';
 import { LIGHTS } from './lights.ts';
@@ -22,8 +23,8 @@ import { MENUS, TABLEWARE } from './menus.ts';
 import { ALONG_MINUS, ALONG_PLUS, INTO, OUT, Place, type Facing } from './place.ts';
 import { roomPrint, type RoomPrint } from './print/roomPrint.ts';
 import { FLOORS, WALLS } from './rooms.ts';
-import { SEATING } from './seating.ts';
-import { TABLE_LENGTH, TABLE_TOP, TABLES, TABLEWARE_SCALE } from './tables.ts';
+import { setSeat } from './seating.ts';
+import { setTable, TABLE_LENGTH, TABLEWARE_SCALE, tableTop } from './tables.ts';
 import { scaledFitter } from './scale.ts';
 
 /** Half the clear walk down the middle, from the doors to the counter. */
@@ -60,18 +61,18 @@ function room(f: Fitter, look: RestaurantLook): Room {
 }
 
 function sit(r: Room, kind: SeatingKind, u: number, d: number, face: Facing): void {
-  SEATING[kind](new Place(r.f, u, d, face), r.c);
+  setSeat(r.f, r.c, kind, { u, d, face });
 }
 
 /** The room's table with its tableware on it. `face` turns its length: INTO lays it across the front. */
 function table(r: Room, u: number, d: number, face: Facing = INTO): void {
   const kind = r.look.table;
-  TABLES[kind](new Place(r.f, u, d, face), r.c);
+  setTable(r.f, r.c, kind, { u, d, face });
   const k = TABLEWARE_SCALE[kind];
-  const top = TABLE_TOP[kind];
+  const top = tableTop(kind);
   const big = new Place(scaledFitter(r.f, k, u, top, d), u, d, face);
   TABLEWARE[r.look.tableware](big, r.c, top, TABLE_LENGTH[kind] / k);
-  tablePool(r.f, r.c, u, TABLE_TOP[r.look.table], d);
+  tablePool(r.f, r.c, u, top, d);
 }
 
 function lamp(r: Room, u: number, d: number, face: Facing = INTO): void {
@@ -428,7 +429,9 @@ export function restaurantFit(look: RestaurantLook): Fit {
     MENUS[look.menu](new Place(f, 0, f.depth - 0.16, OUT), r.c, menuWidth, r.print);
     menuWash(f, r.c, menuWidth, 2.75);
     dusk(f, r.top);
-    COUNTERS[look.counter](new Place(f, 0, r.counterD, OUT), r.c, r.counterLength);
+    const satAt = COUNTERS_SAT_AT[look.counter];
+    const counterFitter = satAt === undefined ? f : cutFitter(f, topCut(satAt, REST.cutFor.barM));
+    COUNTERS[look.counter](new Place(counterFitter, 0, r.counterD, OUT), r.c, r.counterLength);
     (LAYOUTS[look.brandId] ?? pizzeria)(r);
     dress(r);
   };

@@ -7,7 +7,7 @@
  * beach on every device and every visit.
  */
 
-import { COAST_BEACH, COAST_BEACH_PEOPLE } from '@roomate/content';
+import { COAST_BEACH, COAST_BEACH_PEOPLE, REST } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { hash2 } from '../../districts/noise.ts';
 import { BAR_STOOLS, BAR_TABLES } from './BeachBar.tsx';
@@ -104,7 +104,14 @@ function spots(layout: BeachLayout): Spot[] {
   /* At the bar: on the stools facing the counter, and round the tables. */
   BAR_STOOLS.forEach(([x, z], i) => {
     if (i === 2) return;
-    out.push({ x, z, floorY: BAR_DECK_Y, facing: 0, activity: 'sitting', seatY: 0.77 });
+    out.push({
+      x,
+      z,
+      floorY: BAR_DECK_Y,
+      facing: 0,
+      activity: 'sitting',
+      seatY: REST.cutFor.stoolM,
+    });
   });
   BAR_TABLES.forEach(([x, z], i) => {
     for (const side of [-1, 1]) {

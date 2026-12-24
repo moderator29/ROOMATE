@@ -27,6 +27,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CROWD_KINDS,
   PERSON_SCALE,
+  REST,
   SPECIES,
   TOWNSPERSON_HEIGHT_M,
   plantingPalette,
@@ -114,11 +115,11 @@ describe('the street furniture, against the people using it', () => {
     expect(seat / TOWNSPERSON).toBeLessThan(0.3);
   });
 
-  it('cuts the bench to the raccoon table: 0.30 high, no deeper than 0.40', () => {
+  it('cuts the bench to the raccoons’ rule, no deeper than 0.40', () => {
     const slab = dressingParts(record('bench'), 'near', '#9a9a9a')
       .filter((part) => part.part === 'bench')
       .reduce((best, part) => (part.sx > best.sx ? part : best));
-    expect(topOfPart('bench', 'bench', true)).toBeCloseTo(0.3, 3);
+    expect(topOfPart('bench', 'bench', true)).toBeCloseTo(REST.seat.cut.cushionM, 3);
     expect(slab.sz).toBeLessThanOrEqual(0.4);
     expect(slab.sx).toBeGreaterThanOrEqual(1.5);
   });

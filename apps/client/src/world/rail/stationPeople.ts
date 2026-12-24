@@ -12,12 +12,20 @@
  * (`docs/design/TRAIN.md` §2); until then the station seats its own people.
  */
 
-import { RIVERSIDE_CENTRAL, RIVERSIDE_QUEUE_MARKS } from '@roomate/content';
+import {
+  kneesOver,
+  RAIL_SEAT,
+  REST,
+  RIVERSIDE_CENTRAL,
+  RIVERSIDE_QUEUE_MARKS,
+} from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
+import { BENCH_DEPTH_M } from './parts.tsx';
 
 const Q = RIVERSIDE_CENTRAL.concourse;
 const P = RIVERSIDE_CENTRAL.platforms;
-const SEAT_Y = 0.48;
+const SEAT_Y = REST.seat.cut.cushionM;
+const KNEES_OVER_M = kneesOver(BENCH_DEPTH_M);
 
 interface Spot {
   readonly x: number;
@@ -45,7 +53,13 @@ function spots(interior: boolean): Spot[] {
     [6.4, 0],
     [10.6, 1],
   ] as const) {
-    out.push({ x, z: -7 - row * 2.6 + 0.05, facing: 0, activity: 'sitting', seatY: SEAT_Y });
+    out.push({
+      x,
+      z: -7 - row * 2.6 + KNEES_OVER_M,
+      facing: 0,
+      activity: 'sitting',
+      seatY: SEAT_Y,
+    });
   }
   /* One looking up at the board, one at a ticket machine, one at the kiosk. */
   out.push({ x: 1.8, z: -10.2, facing: NORTH, activity: 'standing' });
@@ -59,7 +73,7 @@ function spots(interior: boolean): Spot[] {
   P.islands.forEach((z, i) => {
     out.push({
       x: i === 0 ? -14.5 : 5.6,
-      z: z + 0.05,
+      z: z + KNEES_OVER_M,
       facing: 0,
       activity: 'sitting',
       seatY: SEAT_Y,
@@ -79,7 +93,7 @@ function spots(interior: boolean): Spot[] {
   }
 
   /* The forecourt: one on a bench, two talking clear of the doors. */
-  out.push({ x: -24, z: 16.45, facing: NORTH, activity: 'sitting', seatY: SEAT_Y });
+  out.push({ x: -24, z: 16.4 - kneesOver(0.4), facing: NORTH, activity: 'sitting', seatY: SEAT_Y });
   out.push({ x: -30, z: 8, facing: EAST, activity: 'talking' });
   out.push({ x: -29, z: 8, facing: WEST, activity: 'talking' });
 
@@ -87,15 +101,15 @@ function spots(interior: boolean): Spot[] {
   if (interior) {
     const w = RIVERSIDE_CENTRAL.train.carWidth / 2;
     for (const [x, side] of [
-      [36, -1],
-      [44, 1],
+      [35.9, -1],
+      [44.1, 1],
     ] as const) {
       out.push({
         x,
-        z: P.tracks[0] + side * (w - 0.38),
+        z: P.tracks[0] + side * (w - RAIL_SEAT.inM),
         facing: side > 0 ? NORTH : 0,
         activity: 'sitting',
-        seatY: 0.42,
+        seatY: RAIL_SEAT.heightM,
       });
     }
   }

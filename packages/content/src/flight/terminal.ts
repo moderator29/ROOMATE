@@ -31,6 +31,7 @@ import type { RoundsDef } from '../city/hospital.js';
 import type { PlaceCrowdDef, QueueDef, StanderDef, VisitorDef } from '../city/people.js';
 import { AIRPORT_BUSTLE } from './airportBustle.js';
 import { cutToSize } from '../furniture/cutToSize.js';
+import { REST } from '../interactions.js';
 
 const WIDTH = 44;
 const DEPTH = 34;
@@ -191,8 +192,10 @@ interface Piece {
   readonly restAt?: InteriorObjectDef['restAt'];
 }
 
-/** The seat top of a gate-seat row, as the builder draws it. */
-export const GATE_SEAT_Y = 0.46;
+/** The top of a gate seat as it stands in the hall, cut for raccoons: what is drawn, and sat on. */
+export const GATE_SEAT_Y = REST.seat.cut.cushionM;
+/** And as the rows are laid out, in a person's sizes, before `cutToSize`. */
+const ROW_SEAT_Y = 0.46;
 /** Seats along a row, one per this many metres. */
 export const GATE_SEAT_PITCH = 0.6;
 
@@ -213,7 +216,7 @@ function rowSeats(
     return {
       x: Math.round((x + local * cos) * 1000) / 1000,
       z: Math.round((z - local * sin) * 1000) / 1000,
-      surfaceY: GATE_SEAT_Y,
+      surfaceY: ROW_SEAT_Y,
       facing: rotation,
       pose: 'sit' as const,
     };

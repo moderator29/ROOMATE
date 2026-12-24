@@ -35,6 +35,7 @@ import {
   DynamicDrawUsage,
   FloatType,
   InstancedBufferAttribute,
+  MathUtils,
   MeshLambertMaterial,
   NearestFilter,
   type Quaternion,
@@ -50,13 +51,14 @@ import {
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { CROWD_LOD, CYCLING, MOVEMENT, SIT_POSE, type CrowdModelId } from '@roomate/content';
+import { CROWD_LOD, CYCLING, MOVEMENT, REST, SIT_POSE, type CrowdModelId } from '@roomate/content';
 import { joinFamily } from '../../render/foundation/shaderFamily.ts';
 import { applyLife, applySit, createLifeState, resolveLifeRig } from '../../scene/motionLife.ts';
 import { tuckedPositions } from '../../scene/furLife.ts';
-import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
+import { bendLegs, findLegs, readSoles, type Leg, type Sole } from '../../scene/seatedLegs.ts';
 import { findBone } from '../../scene/studio/idlePose.ts';
 import { applyRide, hipOf, legLengthOf } from '../../scene/ridePose.ts';
+import { NO_LEGS, solesAt, type LegMeasure } from './perch.ts';
 
 /** Texels a row in every data texture. 1024 is safe on every WebGL 2 device. */
 const ROW = 1024;
@@ -107,8 +109,12 @@ export interface ModelMeasure {
   readonly seat: number;
   /** How far ahead of the spot he is given his hips come when he sits, the same share. */
   readonly ahead: number;
+  /** And how far to his left: a tail out to one side puts the model's middle beside his body. */
+  readonly aside: number;
   /** His ankles over his soles as he stands, the same share. */
   readonly ankle: number;
+  /** What he has to reach the floor with from a seat. */
+  readonly leg: LegMeasure;
 }
 
 /**
@@ -137,6 +143,10 @@ export interface FarBake {
   readonly seat: readonly number[];
   /** See `ModelMeasure.ahead`. */
   readonly ahead: readonly number[];
+  /** See `ModelMeasure.aside`. */
+  readonly aside: readonly number[];
+  /** See `ModelMeasure.leg`. */
+  readonly leg: readonly LegMeasure[];
   /** Seconds in each model's walk clip, so the flipbook plays at its pace. */
   readonly walkSeconds: readonly number[];
   /** By model, for the riders; null for a model with no pedal stroke. */
@@ -274,24 +284,78 @@ function measureOf(standing: Float32Array): { centre: Vector3; height: number } 
   };
 }
 
+/**
+ * The soles with their toes read off the foot itself, stood flat on `floorY`.
+ * A bone says roughly where the toes end, and a rounded toe comes down less
+ * than a corner there would: that left him 2 cm over the paving.
+ */
+function toesRead(
+  mesh: SkinnedMesh,
+  legs: readonly Leg[],
+  soles: readonly Sole[],
+  floorY: number,
+): readonly Sole[] {
+  const joints = mesh.geometry.getAttribute('skinIndex');
+  const weights = mesh.geometry.getAttribute('skinWeight');
+  const down = REST.seat.feet.reach.tipToes * MathUtils.DEG2RAD;
+  return soles.map((sole, which) => {
+    const foot = legs[which]?.foot;
+    if (foot === undefined) return sole;
+    const own = new Set<Object3D>();
+    foot.traverse((bone) => own.add(bone));
+    const held = mesh.skeleton.bones.map((bone) => own.has(bone));
+    const ankle = foot.getWorldPosition(new Vector3());
+    let lowest = -Infinity;
+    for (let i = 0; i < joints.count; i += 1) {
+      let share = 0;
+      for (let k = 0; k < 4; k += 1)
+        if (held[joints.getComponent(i, k)] === true) share += weights.getComponent(i, k);
+      if (share < 0.5) continue;
+      mesh.getVertexPosition(i, at).applyMatrix4(mesh.matrixWorld);
+      lowest = Math.max(
+        lowest,
+        (at.z - ankle.z) * Math.sin(down) + (ankle.y - at.y) * Math.cos(down),
+      );
+    }
+    if (lowest === -Infinity) return sole;
+    return { ...sole, reach: Math.max(0, (lowest - (ankle.y - floorY)) / Math.sin(down)) };
+  });
+}
+
 /** Where a sitter's hips are, and a stander's ankles, as shares of his height. */
 function seatOf(
   root: Object3D,
+  mesh: SkinnedMesh,
   mixer: AnimationMixer,
   { centre, height }: Pick<ModelMeasure, 'centre' | 'height'>,
   idle?: AnimationClip,
-): Pick<ModelMeasure, 'seat' | 'ahead' | 'ankle'> {
+): Pick<ModelMeasure, 'seat' | 'ahead' | 'aside' | 'ankle' | 'leg'> {
   const rig = resolveLifeRig(root);
-  const out = { seat: 0.3, ahead: 0, ankle: 0 };
+  const out = { seat: 0.3, ahead: 0, aside: 0, ankle: 0, leg: NO_LEGS };
+  const legs = findLegs((name) => findBone(root, name));
   pose(root, mixer, idle, 0, () => {
     const foot = rig.foot[0];
     if (foot !== undefined) out.ankle = (foot.getWorldPosition(at).y - centre.y) / height;
+    const [near] = legs;
+    if (near !== undefined) {
+      const knee = near.shin.getWorldPosition(new Vector3());
+      out.leg = {
+        thigh: near.thigh.getWorldPosition(at).distanceTo(knee) / height,
+        shin: near.foot.getWorldPosition(at).distanceTo(knee) / height + out.ankle,
+        rear: 0,
+        soles: solesAt(toesRead(mesh, legs, readSoles(legs, root), centre.y), 1 / height),
+      };
+    }
     applySit(rig, 1);
     const [left, right] = rig.thigh;
     if (left === undefined || right === undefined) return 0;
     left.getWorldPosition(at);
     out.seat = (at.y - centre.y) / height - SIT_POSE.seatBelowHip;
-    out.ahead = ((at.z + right.getWorldPosition(at).z) / 2 - centre.z) / height;
+    const [x, z] = [at.x, at.z];
+    right.getWorldPosition(at);
+    out.ahead = ((z + at.z) / 2 - centre.z) / height;
+    out.leg = { ...out.leg, rear: Math.abs(z - at.z) / 2 / height };
+    out.aside = ((x + at.x) / 2 - centre.x) / height;
     return 0;
   });
   return out;
@@ -312,14 +376,22 @@ export function measureModel(gltf: GLTF): ModelMeasure {
   const root = cloneSkeleton(gltf.scene);
   const mesh = skinnedIn(root);
   if (mesh === undefined) {
-    const fallback = { centre: new Vector3(), height: 1, seat: 0.4, ahead: 0, ankle: 0 };
+    const fallback = {
+      centre: new Vector3(),
+      height: 1,
+      seat: 0.4,
+      ahead: 0,
+      aside: 0,
+      ankle: 0,
+      leg: NO_LEGS,
+    };
     measured.set(gltf, fallback);
     return fallback;
   }
   const mixer = new AnimationMixer(root);
   const idle = clipNamed(gltf, 'idle');
   const { centre, height } = measureOf(posed(root, mesh, mixer, idle, 0));
-  const sat = seatOf(root, mixer, { centre, height }, idle);
+  const sat = seatOf(root, mesh, mixer, { centre, height }, idle);
   mixer.stopAllAction();
   const result = { centre, height, ...sat };
   measured.set(gltf, result);
@@ -390,6 +462,8 @@ interface ModelFrames {
   readonly thin: readonly number[];
   readonly seat: number;
   readonly ahead: number;
+  readonly aside: number;
+  readonly leg: LegMeasure;
   readonly walkSeconds: number;
   readonly ride: RideFit | null;
 }
@@ -497,7 +571,7 @@ function* framesOf(gltf: GLTF, rides: boolean): Generator<undefined, ModelFrames
   });
   geometry.setAttribute('position', upright);
   yield undefined;
-  const { seat, ahead } = seatOf(root, mixer, { centre, height }, idle);
+  const { seat, ahead, aside, leg } = seatOf(root, mesh, mixer, { centre, height }, idle);
 
   /* The walk, with the life layer's arms and rise baked in. Played through
      once first so the stride's width is known before a frame is kept. */
@@ -600,6 +674,8 @@ function* framesOf(gltf: GLTF, rides: boolean): Generator<undefined, ModelFrames
     thin,
     seat,
     ahead,
+    aside,
+    leg,
     walkSeconds,
     ride,
   };
@@ -866,6 +942,8 @@ export function bakeFar(
     bakeAttribute,
     seat: models.map((model) => model?.seat ?? 0.4),
     ahead: models.map((model) => model?.ahead ?? 0),
+    aside: models.map((model) => model?.aside ?? 0),
+    leg: models.map((model) => model?.leg ?? NO_LEGS),
     walkSeconds: models.map((model) => model?.walkSeconds ?? 1),
     ride: models.map((model) => model?.ride ?? null),
     trianglesPerFigure: corners / 3,

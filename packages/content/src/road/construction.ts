@@ -8,6 +8,8 @@
  * is taste, and the tests in `apps/client/src/world/road/` hold the kit to it.
  */
 
+import { REST } from '../interactions.js';
+
 /** The kerb stone and the step it makes. `docs/design/DISTRICT-KITS.md` §1. */
 export const KERB = {
   /** Upstand above the carriageway. */
@@ -299,7 +301,12 @@ export const STREET_KIT = {
     gated: ['tree', 'tree'],
   },
   /** Cut for raccoons: the seat's top and the armrest's, metres. */
-  bench: { length: 1.8, depth: 0.38, seatY: 0.3, armY: 0.48 },
+  bench: {
+    length: 1.8,
+    depth: 0.38,
+    seatY: REST.seat.cut.cushionM,
+    armY: REST.seat.cut.armrestM,
+  },
   /** Along the kerb from the bench to its bin. */
   binBesideBench: 1.4,
   bin: { radius: 0.24, height: 0.95 },

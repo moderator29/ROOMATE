@@ -3,16 +3,15 @@
  * their seats and the crew member, on the cast's own rigs and clips.
  * Barefoot, as every raccoon is unless it put shoes on.
  *
- * A seated passenger's origin is on the floor, his back's depth ahead of the
- * backrest (`cabinSitForward`), and the seated clip lowers him onto the
- * cushion, knees bent and soles flat, whatever his build (`fitSeat` in
- * `authorClips.ts`).
+ * A seated passenger is put on his place as he is on a chair at home, his
+ * legs his own length and his feet on the floor (`cabinSeat.ts`).
  * Some of them are doing something: dozing, on the phone, sipping a can,
  * chatting across the aisle (`CABIN_ACTING`). Everyone wears the lap belt.
  */
 
-import { useMemo } from 'react';
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Matrix4, Quaternion, Vector3, type Group, type Object3D } from 'three';
 import {
   AIRLINER_CABIN as C,
   CABIN_ACTING,
@@ -20,13 +19,12 @@ import {
   LAP_BELT as B,
   WORK_COSTUMES,
   cabinRowZ,
-  cabinSeatX,
-  cabinSitForward,
   type CharacterClip,
   type CharacterId,
   type Outfit,
 } from '@roomate/content';
 import { CharacterRig, type MotionRef } from '../../../scene/CharacterRig.tsx';
+import { cabinSeatFrame } from './cabinSeat.ts';
 import { lapBeltPath } from './lapBeltPath.ts';
 
 const UP = new Vector3(0, 1, 0);
@@ -44,19 +42,29 @@ function strap(from: Vector3, to: Vector3): { at: Vector3; length: number; turn:
 
 /**
  * The lap belt on a seated raccoon (`lapBeltPath`), done up or, while he
- * pulls it across, `closed` of the way round.
+ * pulls it across, `closed` of the way round. `on` is the group he is drawn
+ * in: the belt lies across his own hips, wherever his build has put them.
  */
 export function LapBelt({
-  x,
-  z,
+  on,
   who,
   closed = 1,
 }: {
-  readonly x: number;
-  readonly z: number;
+  readonly on: { readonly current: Group | null };
   readonly who: CharacterId;
   readonly closed?: number;
 }): React.JSX.Element {
+  const belt = useRef<Group | null>(null);
+  const hips = useRef<Object3D | null>(null);
+  useFrame(() => {
+    const g = belt.current;
+    if (g === null || g.parent === null) return;
+    hips.current ??= on.current?.getObjectByName('mixamorigHips') ?? null;
+    g.visible = hips.current !== null;
+    if (hips.current !== null) {
+      g.parent.worldToLocal(hips.current.getWorldPosition(g.position));
+    }
+  });
   const { straps, buckle } = useMemo(() => {
     const path = lapBeltPath(who, closed);
     const pieces: { at: Vector3; length: number; turn: Quaternion }[] = [];
@@ -70,7 +78,7 @@ export function LapBelt({
     return { straps: pieces, buckle: path.buckle };
   }, [who, closed]);
   return (
-    <group position={[x, 0, z]}>
+    <group ref={belt} visible={false}>
       {straps.map((s, i) => (
         <mesh key={i} position={s.at} quaternion={s.turn} castShadow>
           <boxGeometry args={[s.length + 0.004, B.strapWidthM, B.strapThickM]} />
@@ -83,15 +91,6 @@ export function LapBelt({
       </mesh>
     </group>
   );
-}
-
-/** Where a seated raccoon's origin goes for a row and seat: his build sets how far forward. */
-export function cabinSeatOrigin(
-  row: number,
-  seat: number,
-  who: CharacterId,
-): readonly [number, number] {
-  return [cabinSeatX(seat), cabinRowZ(row) + cabinSitForward(who)];
 }
 
 /** A raccoon in a seat: row from the front (0 first), seat 0 to 5 across, window to window. */
@@ -115,13 +114,14 @@ export function SeatedRaccoon({
   readonly holding?: string | undefined;
   readonly belted?: boolean;
 }): React.JSX.Element {
-  const [x, z] = cabinSeatOrigin(row, seat, who);
-  const motion = useMemo<MotionRef>(
-    () => ({ current: { x, z, facing: 0, speed: 0, action: null, clip, aboard: true } }),
-    [x, z, clip],
-  );
+  const motion = useMemo<MotionRef>(() => {
+    const rest = cabinSeatFrame(row, seat);
+    const { x, z } = rest.head;
+    return { current: { x, z, facing: 0, speed: 0, action: null, clip, rest, aboard: true } };
+  }, [row, seat, clip]);
+  const him = useRef<Group | null>(null);
   return (
-    <group>
+    <group ref={him}>
       <CharacterRig
         characterId={who}
         motion={motion}
@@ -129,7 +129,7 @@ export function SeatedRaccoon({
         player={player}
         carrying={holding === undefined ? undefined : [holding]}
       />
-      {belted && <LapBelt x={x} z={z} who={who} />}
+      {belted && <LapBelt on={him} who={who} />}
     </group>
   );
 }

@@ -76,10 +76,15 @@ export function tipToeM(reachM: number): number {
 /**
  * How far below level a thigh goes for its foot to be on the floor. `needM`
  * is the drop from his hip that would put the sole flat on it, `toesM` what
- * his toes make up. A floor out of reach of both leaves the leg hanging.
+ * his toes make up, and `most` the steepest he slopes it. A floor out of reach of both leaves the leg hanging.
  */
-export function thighDropFor(needM: number, thighM: number, toesM: number): number {
-  const { most, letGoM } = REST.seat.feet.reach;
+export function thighDropFor(
+  needM: number,
+  thighM: number,
+  toesM: number,
+  most: number = REST.seat.feet.reach.most,
+): number {
+  const { letGoM } = REST.seat.feet.reach;
   const mostM = Math.sin(most) * thighM;
   if (needM <= mostM)
     return Math.max(THIGH_DROP, Math.asin(MathUtils.clamp(needM / Math.max(thighM, 1e-4), 0, 1)));
@@ -154,6 +159,7 @@ export function bendLegs(
   weight: number,
   ankleY = -Infinity,
   soles?: readonly Sole[],
+  most?: number,
 ): void {
   if (weight <= 0.001) return;
   ahead.copy(forward).setY(0).normalize();
@@ -170,7 +176,7 @@ export function bendLegs(
     const shinLength = knee.distanceTo(b);
     const thighLength = a.distanceTo(knee);
     const need = a.y - shinLength - downY;
-    const thighDrop = thighDropFor(need, thighLength, tipToeM(sole?.reach ?? 0));
+    const thighDrop = thighDropFor(need, thighLength, tipToeM(sole?.reach ?? 0), most);
     /* 0 with a foot on the floor, 1 with the whole ankle's drop under it. */
     const under = need - Math.sin(thighDrop) * thighLength;
     const air = MathUtils.clamp((under - tipToeM(sole?.reach ?? 0)) / HANG_FULL_M, 0, 1);
@@ -191,6 +197,8 @@ export function bendLegs(
     aim(leg.shin, leg.foot, want, weight);
     let droop = TOES_DOWN[which] * air;
     if (sole !== undefined) {
+      /* Nearly down, he is on his toes: as far as they go, and no lower than the floor. */
+      droop = MathUtils.lerp(REST.seat.feet.reach.tipToes * MathUtils.DEG2RAD, droop, air);
       was.setFromAxisAngle(UP, Math.atan2(ahead.x, ahead.z)).multiply(sole.turn);
       const gap = Math.max(0, leg.foot.getWorldPosition(b).y - downY);
       droop = Math.min(droop, Math.asin(Math.min(1, gap / Math.max(sole.reach, 1e-4))));

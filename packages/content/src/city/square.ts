@@ -21,6 +21,8 @@
  */
 
 import type { InteriorObjectDef } from '../apartment/types.js';
+import { cutToSize } from '../furniture/cutToSize.js';
+import { REST } from '../interactions.js';
 import { SOCIAL_VENUE, SQUARE_BLOCK } from './places.js';
 
 /** The square's own rectangle, in district metres. */
@@ -136,13 +138,13 @@ const PIECES: readonly Piece[] = [
   { kind: 'park-lamp', x: 1, z: 8, width: 0.44, depth: 0.44, height: 3.8, solid: true },
 
   // --- The venue's own pavement: its terrace, in the square's kit ---
-  { kind: 'cafe-table', x: -2.6, z: -3.4, width: 0.78, depth: 0.78, height: 0.74 },
-  { kind: 'cafe-table', x: -2.6, z: 1.2, width: 0.78, depth: 0.78, height: 0.74 },
-  { kind: 'bar-stool', x: -3.5, z: -3.4, width: 0.36, depth: 0.36, height: 0.72 },
-  { kind: 'bar-stool', x: -1.7, z: 1.2, width: 0.36, depth: 0.36, height: 0.72 },
+  { kind: 'cafe-table', x: -2.6, z: -3.4, width: 0.78, depth: 0.78, height: REST.cutFor.barM },
+  { kind: 'cafe-table', x: -2.6, z: 1.2, width: 0.78, depth: 0.78, height: REST.cutFor.barM },
+  { kind: 'bar-stool', x: -3.5, z: -3.4, width: 0.36, depth: 0.36, height: REST.cutFor.stoolM },
+  { kind: 'bar-stool', x: -1.7, z: 1.2, width: 0.36, depth: 0.36, height: REST.cutFor.stoolM },
   /* The second stool at each table, so two can sit out and talk. */
-  { kind: 'bar-stool', x: -1.7, z: -3.4, width: 0.36, depth: 0.36, height: 0.72 },
-  { kind: 'bar-stool', x: -3.5, z: 1.2, width: 0.36, depth: 0.36, height: 0.72 },
+  { kind: 'bar-stool', x: -1.7, z: -3.4, width: 0.36, depth: 0.36, height: REST.cutFor.stoolM },
+  { kind: 'bar-stool', x: -3.5, z: 1.2, width: 0.36, depth: 0.36, height: REST.cutFor.stoolM },
   { kind: 'menu-board', x: -3.1, z: 4.4, width: 0.62, depth: 0.5, height: 1.0, rotation: 250 },
   { kind: 'rope-barrier', x: -3.6, z: -6.2, width: 1.9, depth: 0.3, height: 1.0, rotation: 90 },
   { kind: 'park-bin', x: -3.4, z: 5.6, width: 0.52, depth: 0.52, height: 0.95, solid: true },
@@ -157,7 +159,7 @@ const PIECES: readonly Piece[] = [
 export function squareObjects(rect: SquareRect): readonly InteriorObjectDef[] {
   const cx = rect.x + rect.width / 2;
   const cz = rect.z + rect.depth / 2;
-  return PIECES.map((piece, index) => ({
+  const objects = PIECES.map((piece, index): InteriorObjectDef => ({
     id: `square-${piece.kind}-${index}`,
     kind: piece.kind,
     room: SQUARE_PLACE,
@@ -169,6 +171,8 @@ export function squareObjects(rect: SquareRect): readonly InteriorObjectDef[] {
     rotation: piece.rotation ?? 0,
     solid: piece.solid ?? false,
   }));
+  /* The terrace's tables are stood round on high stools, so they stay a bar's height. */
+  return cutToSize(objects, ['cafe-table']);
 }
 
 /**

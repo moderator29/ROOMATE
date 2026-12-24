@@ -38,12 +38,19 @@ const RESTED: Partial<Readonly<Record<ObjectKind, number>>> = {
 };
 
 /** Drawn from their seat up, so their backs need not shrink as their legs do. */
-const OWN_BACK: readonly ObjectKind[] = ['chair', 'office-chair', 'banquette', 'waiting-bench'];
+const OWN_BACK: readonly ObjectKind[] = [
+  'chair',
+  'office-chair',
+  'banquette',
+  'waiting-bench',
+  'gate-seats',
+];
 
 /** And the tops. */
 const TOPS: Partial<Readonly<Record<ObjectKind, number>>> = {
   table: cutFor.tableM,
   'cafe-table': cutFor.tableM,
+  'picnic-table': cutFor.tableM,
   desk: cutFor.tableM,
   'coffee-table': cutFor.coffeeTableM,
   'side-table': cutFor.sideTableM,

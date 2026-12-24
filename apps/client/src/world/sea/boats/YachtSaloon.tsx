@@ -8,8 +8,12 @@
 
 import { useEffect, useMemo } from 'react';
 import { BoxGeometry, Color, MeshStandardMaterial, TorusGeometry } from 'three';
-import { YACHT_SALOON } from '@roomate/content';
+import { REST, YACHT_SALOON } from '@roomate/content';
 import type { SaloonBox } from './yachtKit.ts';
+
+/** Heights over the saloon's floor, metres: one rule sizes every seat and table in the game. */
+const { cushionM: SEAT_M, armrestM: ARM_M } = REST.seat.cut;
+const { tableM: TABLE_M, coffeeTableM: COFFEE_M, barM: BAR_M, stoolM: STOOL_M } = REST.cutFor;
 
 type V3 = readonly [number, number, number];
 
@@ -79,6 +83,7 @@ export function YachtSaloon({
   );
 
   const { fromX, toX, floorY: y, height, halfWidth: w } = saloon;
+  const floor = y + YACHT_SALOON.floorM;
   const len = toX - fromX;
   const cx = (fromX + toX) / 2;
   const part = (
@@ -123,20 +128,65 @@ export function YachtSaloon({
         ),
       )}
       {/* The sofa along the starboard glass, its cushions, and the table in front. */}
-      {part('sofa', [cx - len * 0.12, y + 0.22, w - 0.45], [len * 0.36, 0.44, 0.8], m.sofa)}
-      {part('sofa-back', [cx - len * 0.12, y + 0.62, w - 0.12], [len * 0.36, 0.5, 0.18], m.sofa)}
-      {part('sofa-end', [cx - len * 0.3, y + 0.32, w - 0.45], [0.2, 0.64, 0.8], m.sofa)}
-      {[-0.22, -0.02].map((k, i) =>
-        part(`cushion${i}`, [cx + len * k, y + 0.62, w - 0.28], [0.42, 0.36, 0.14], m.cushion),
+      {part(
+        'sofa',
+        [cx - len * 0.12, floor + SEAT_M / 2, w - 0.38],
+        [len * 0.36, SEAT_M, 0.66],
+        m.sofa,
       )}
-      {part('table', [cx - len * 0.12, y + 0.42, w - 1.35], [len * 0.2, 0.06, 0.7], m.table)}
-      {part('table-leg', [cx - len * 0.12, y + 0.21, w - 1.35], [0.12, 0.42, 0.12], m.chrome)}
+      {part(
+        'sofa-back',
+        [cx - len * 0.12, floor + SEAT_M + 0.17, w - 0.15],
+        [len * 0.36, 0.46, 0.2],
+        m.sofa,
+      )}
+      {part('sofa-end', [cx - len * 0.3, floor + ARM_M / 2, w - 0.38], [0.2, ARM_M, 0.66], m.sofa)}
+      {[-0.22, -0.02].map((k, i) =>
+        part(
+          `cushion${i}`,
+          [cx + len * k, floor + SEAT_M + 0.16, w - 0.3],
+          [0.42, 0.36, 0.14],
+          m.cushion,
+        ),
+      )}
+      {part(
+        'table',
+        [cx - len * 0.12, floor + COFFEE_M - 0.025, w - 1.35],
+        [len * 0.2, 0.05, 0.7],
+        m.table,
+      )}
+      {part(
+        'table-leg',
+        [cx - len * 0.12, floor + COFFEE_M / 2, w - 1.35],
+        [0.12, COFFEE_M, 0.12],
+        m.chrome,
+      )}
       {/* The galley along the port side, forward: counter, dark top, two stools. */}
-      {part('counter', [cx + len * 0.18, y + 0.46, -w + 0.4], [len * 0.3, 0.92, 0.62], m.counter)}
-      {part('counter-top', [cx + len * 0.18, y + 0.94, -w + 0.4], [len * 0.31, 0.05, 0.66], m.top)}
+      {part(
+        'counter',
+        [cx + len * 0.18, floor + BAR_M / 2 - 0.02, -w + 0.4],
+        [len * 0.3, BAR_M - 0.04, 0.62],
+        m.counter,
+      )}
+      {part(
+        'counter-top',
+        [cx + len * 0.18, floor + BAR_M - 0.025, -w + 0.4],
+        [len * 0.31, 0.05, 0.66],
+        m.top,
+      )}
       {[0.1, 0.26].flatMap((k, i) => [
-        part(`stool${i}`, [cx + len * k, y + 0.36, -w + 1.05], [0.06, 0.72, 0.06], m.chrome),
-        part(`seat${i}`, [cx + len * k, y + 0.74, -w + 1.05], [0.36, 0.06, 0.36], m.cushion),
+        part(
+          `stool${i}`,
+          [cx + len * k, floor + STOOL_M / 2, -w + 1.05],
+          [0.06, STOOL_M - 0.04, 0.06],
+          m.chrome,
+        ),
+        part(
+          `seat${i}`,
+          [cx + len * k, floor + STOOL_M - 0.03, -w + 1.05],
+          [0.36, 0.06, 0.36],
+          m.cushion,
+        ),
       ])}
       {/* Mullions between the panes, and the dining table aft with its four chairs. */}
       {[-1, 1].flatMap((side) =>
@@ -149,26 +199,36 @@ export function YachtSaloon({
           ),
         ),
       )}
-      {part('dining', [fromX + len * 0.2, y + 0.74, -w * 0.25], [1.5, 0.05, 0.9], m.table)}
-      {part('dining-leg', [fromX + len * 0.2, y + 0.37, -w * 0.25], [0.14, 0.74, 0.14], m.chrome)}
+      {part(
+        'dining',
+        [fromX + len * 0.2, floor + TABLE_M - 0.025, -w * 0.25],
+        [1.5, 0.05, 0.9],
+        m.table,
+      )}
+      {part(
+        'dining-leg',
+        [fromX + len * 0.2, floor + TABLE_M / 2, -w * 0.25],
+        [0.14, TABLE_M - 0.04, 0.14],
+        m.chrome,
+      )}
       {[-0.55, 0.55].flatMap((dx) =>
         [-1, 1].flatMap((side) => [
           part(
             `chair${dx}${side}`,
-            [fromX + len * 0.2 + dx, y + 0.46, -w * 0.25 + side * 0.68],
+            [fromX + len * 0.2 + dx, floor + SEAT_M - 0.04, -w * 0.25 + side * 0.68],
             [0.46, 0.08, 0.44],
             m.cushion,
           ),
           part(
             `chairb${dx}${side}`,
-            [fromX + len * 0.2 + dx, y + 0.72, -w * 0.25 + side * 0.9],
+            [fromX + len * 0.2 + dx, floor + SEAT_M + 0.21, -w * 0.25 + side * 0.9],
             [0.46, 0.5, 0.07],
             m.cushion,
           ),
           part(
             `chairl${dx}${side}`,
-            [fromX + len * 0.2 + dx, y + 0.22, -w * 0.25 + side * 0.68],
-            [0.05, 0.44, 0.05],
+            [fromX + len * 0.2 + dx, floor + (SEAT_M - 0.06) / 2, -w * 0.25 + side * 0.68],
+            [0.05, SEAT_M - 0.06, 0.05],
             m.chrome,
           ),
         ]),

@@ -144,6 +144,8 @@ export interface AuthoredClipDef {
    * and sat a hand's width over the cushion (found on the plane, 16 December).
    */
   readonly seat?: boolean;
+  /** That seat is a car's: his tail keeps clear of the door (`FUR_LIFE.byDoor`). */
+  readonly car?: boolean;
   /**
    * What `rPawToMouth` carries to his lips, for a thing that is not a can
    * (`handheld/`): the point of it that meets them and the way it runs

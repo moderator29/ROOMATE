@@ -55,14 +55,21 @@ const NO_TAIL = 0.02;
 const middle = (points: readonly Vector3[]): Vector3 =>
   points.reduce((sum, at) => sum.add(at), new Vector3()).divideScalar(points.length);
 
+/** The way it ends up going, and how far behind his back it may stand, a share of his height. */
+export interface TailAim {
+  readonly aim: readonly [number, number, number];
+  readonly press: number;
+}
+
 /** Reads a model's tail. `held` is how much of each vertex is tail, `pivot` its root, `height` the whole of him. */
 export function bendOf(
   geometry: BufferGeometry,
   held: (vertex: number) => number,
   pivot: Vector3,
   height: number,
+  { aim, press }: TailAim = FUR_LIFE.sat,
 ): TailBend {
-  const { aim, turnOver, longest, longer, thick, press, rise, rootOut } = FUR_LIFE.sat;
+  const { turnOver, longest, longer, thick, rise, rootOut } = FUR_LIFE.sat;
   const position = geometry.getAttribute('position');
   const tail: Vector3[] = [];
   const rim: Vector3[] = [];

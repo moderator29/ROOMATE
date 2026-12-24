@@ -118,8 +118,9 @@ function smooth(from: number, to: number, x: number): number {
 export interface FurShape {
   /** The tail's root, in the mesh's own space; null when the model has no tail sticking out. */
   readonly pivot: Vector3 | null;
-  /** How it goes round to his side when he sits. */
+  /** How it goes round to his side when he sits, and down along his legs when he lies. */
   readonly bend: TailBend;
+  readonly laid: TailBend;
   /** The height the ears hinge at, and the head's middle line across. */
   readonly earY: number;
   readonly earX: number;
@@ -201,13 +202,12 @@ export function markFur(geometry: BufferGeometry, hips: Vector3, head: Vector3 |
   geometry.setAttribute(ATTRIBUTE, new BufferAttribute(values, 2));
   const pivot = tailed ? new Vector3(hips.x, hips.y, rootZ) : null;
   const { most } = FUR_LIFE.room;
+  const held = (i: number): number => values[i * 2] ?? 0;
   const shape: FurShape = {
     pivot,
-    room:
-      pivot === null
-        ? { minus: most, plus: most }
-        : tailRoom(geometry, (i) => values[i * 2] ?? 0, pivot),
-    bend: pivot === null ? NO_BEND : bendOf(geometry, (i) => values[i * 2] ?? 0, pivot, height),
+    room: pivot === null ? { minus: most, plus: most } : tailRoom(geometry, held, pivot),
+    bend: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height),
+    laid: pivot === null ? NO_BEND : bendOf(geometry, held, pivot, height, FUR_LIFE.laid),
     earY,
     earX: headX,
     hasEars: ears > 0,
@@ -291,6 +291,7 @@ export function installFur(root: Object3D): FurUniforms | null {
     };
     chainFur(material, made);
     installed.set(material, made);
+    ways.set(made, { sat: bendUniforms(shape.bend), laid: bendUniforms(shape.laid) });
     uniforms = made;
   });
   return uniforms;
@@ -303,6 +304,26 @@ const bendUniforms = ({ root, along, turn, angle, long, thin, radius, press, ris
   roomateTailTurn: { value: turn },
   roomateTailBend: { value: new Vector4(angle, long, thin, radius) },
 });
+
+type BendValues = ReturnType<typeof bendUniforms>;
+const ways = new WeakMap<FurUniforms, { readonly sat: BendValues; readonly laid: BendValues }>();
+
+/**
+ * Lays the tail of somebody lying with no cover over him. `laid` runs 0 to 1
+ * as he goes down: the curl a sitter has opens out by half way, and from
+ * there it turns down along his legs.
+ */
+export function layTail(fur: FurUniforms, tuck: number, laid: number): void {
+  const way = ways.get(fur);
+  if (way === undefined) return;
+  const values = laid > 0.5 ? way.laid : way.sat;
+  fur.roomateTailRoot.value = values.roomateTailRoot.value;
+  fur.roomateTailPress.value = values.roomateTailPress.value;
+  fur.roomateTailAlong.value = values.roomateTailAlong.value;
+  fur.roomateTailTurn.value = values.roomateTailTurn.value;
+  fur.roomateTailBend.value = values.roomateTailBend.value;
+  fur.roomateFurTuck.value = laid > 0.5 ? 2 * laid - 1 : Math.max(tuck, 0) * (1 - 2 * laid);
+}
 
 /** What each material's tail and ears are driven by, for his far levels to follow. */
 const installed = new WeakMap<Material, FurUniforms>();

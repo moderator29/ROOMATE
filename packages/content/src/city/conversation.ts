@@ -151,6 +151,12 @@ export const FUR_LIFE = {
     thinBy: 0.9,
   },
   /**
+   * Lying down with nothing over him it goes down along his legs instead,
+   * close beside them, and no deeper than this into what he lies on. Out to
+   * his side it went through the sofa's back.
+   */
+  laid: { aim: [0.05, -1, 0.12] as readonly [number, number, number], press: 0.03 },
+  /**
    * The tail on the move, on a spring: radians it is left behind per radian a
    * second of turn, its swing and its bob with each step, and how far a push
    * (metres a second a second) drops or throws it. The tip is on a softer

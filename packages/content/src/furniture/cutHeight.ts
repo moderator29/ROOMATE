@@ -43,3 +43,12 @@ export function cutSpan(
   const [low, high] = [cutHeight(bottom, cut), cutHeight(top, cut)];
   return { middle: (low + high) / 2, tall: high - low };
 }
+
+/**
+ * How far in front of a seat's middle somebody is put down on it: far enough
+ * that his knees clear its front edge, whatever its depth, and his shins hang
+ * before it instead of going through it.
+ */
+export function kneesOver(depthM: number): number {
+  return depthM / 2 - REST.seat.cut.kneeM;
+}

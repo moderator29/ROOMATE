@@ -14,7 +14,10 @@ import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   COAST_TOWN_SEA,
+  COAST_LAYOUT,
   GREEN_SEAT,
+  MALL_BENCHES,
+  MALL_BENCH_DEPTH,
   MALL_FOOD_COURT,
   MARKET_ROW_MARKET,
   RAIL_SEAT,
@@ -32,7 +35,10 @@ import { fitter, type Builder, type FitMark } from '../mall/fitKit.ts';
 import { restaurantFit } from '../mall/dining/restaurantFits.ts';
 import { mallCast } from '../mall/people/mallCast.ts';
 import { quarterLooks, quarterStanders } from '../nightlife/streetCast.ts';
+import { seatPlaces } from '../rail/carriage/carriageKit.ts';
+import { TRACKS } from '../rail/Platforms.tsx';
 import { stationPeople } from '../rail/stationPeople.ts';
+import { carCentres } from '../rail/Train.tsx';
 import { trainRiders } from '../rail/trainRiders.ts';
 import { harbourBerths } from '../sea/harbour/harbourLayout.ts';
 import { harbourPeople } from '../sea/harbour/harbourPeople.ts';
@@ -71,6 +77,25 @@ describe('whoever is put down on a seat', () => {
     expect(wrong).toEqual([]);
   });
 
+  it('has his knees over the front edge, so his shins do not go through the bench', () => {
+    const { kneeM } = cut;
+    const halt = coastPeople().deck.filter(({ activity }) => activity === 'sitting');
+    expect(halt.length).toBeGreaterThan(0);
+    /* The halt's benches face the sea, away from the back fence. */
+    const haltFront = COAST_LAYOUT.platform.backZ - 0.75 - 0.22;
+    for (const { z } of halt) expect(z - haltFront).toBeCloseTo(kneeM, 3);
+    const onBenches = [11, 13, 19]
+      .flatMap((hour) => mallCast(hour).still)
+      .filter(({ id }) => id.startsWith('bench-'));
+    expect(onBenches.length).toBeGreaterThan(0);
+    for (const him of onBenches) {
+      const bench = MALL_BENCHES[Number(him.id.split('-')[1])];
+      if (bench === undefined) throw new Error(`${him.id} has no bench`);
+      const front = bench.z + (bench.faces * MALL_BENCH_DEPTH) / 2;
+      expect((front - him.z) * bench.faces).toBeCloseTo(kneeM, 3);
+    }
+  });
+
   it('on the street has the bench and the stool that are drawn there', () => {
     const { stations } = crowdGroundFor(MARKET_ROW_LAYOUT, MARKET_ROW_MARKET);
     const heights = stations.flatMap(({ seatY }) => seatY ?? []);
@@ -84,9 +109,16 @@ describe('whoever is put down on a seat', () => {
   });
 
   it('on a train sits on its own seat, which is cut to the clip he sits it with', () => {
-    const riders = trainRiders(false).flatMap(({ person: { seatY } }) => seatY ?? []);
+    const riders = trainRiders(false).filter(({ person }) => person.activity === 'sitting');
     expect(riders.length).toBeGreaterThan(0);
-    for (const seatY of riders) expect(seatY).toBe(RAIL_SEAT.heightM);
+    for (const { person } of riders) expect(person.seatY).toBe(RAIL_SEAT.heightM);
+    /* The first car's two, over the middle of a seat and not the gap between two. */
+    const middle = carCentres(0, 1, 4)[0] ?? 0;
+    const places = ([1, -1] as const).flatMap(seatPlaces);
+    for (const { dx, person } of riders.slice(0, 2)) {
+      const z = person.z - (TRACKS[0]?.z ?? 0);
+      expect(places.some((at) => Math.hypot(at.x - dx + middle, at.z - z) < 0.01)).toBe(true);
+    }
     expect(RAIL_SEAT.heightM).toBeLessThanOrEqual(cut.cushionM);
   });
 

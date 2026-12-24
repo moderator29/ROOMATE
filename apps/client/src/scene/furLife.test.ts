@@ -21,9 +21,11 @@ import {
   injectFur,
   shadeInside,
   installFur,
+  layTail,
   markFur,
   type FurUniforms,
 } from './furLife.ts';
+import { bendPoint } from './tailBend.ts';
 
 /** A stand-in raccoon, 1.3 tall, facing +z: a body, a tail out behind the hips, two ears on top. */
 function standIn(): ReturnType<typeof mergeGeometries> {
@@ -250,6 +252,26 @@ describe('a raccoon’s tail and ears', () => {
     material.onBeforeCompile(shader, {} as WebGLRenderer);
     expect(shader.vertexShader.split('attribute vec2 roomateFur;').length).toBe(2);
     expect(shader.uniforms['roomateFurTail']).toBe(second?.roomateFurTail);
+  });
+
+  it('lies down along his legs when he does, and curls round again when he sits up', () => {
+    const { root, mesh } = skinned();
+    const fur = installFur(root);
+    if (fur === null) throw new Error('the stand-in has no tail');
+    const { bend, laid, height } = markFur(mesh.geometry, new Vector3(), null);
+    /* The tip, taken round the corner: down past his root, and hardly behind it. */
+    const tip = bendPoint(laid.root.clone().addScaledVector(laid.along, 0.4), laid).sub(laid.root);
+    expect(tip.y).toBeLessThan(-0.25);
+    expect(tip.z).toBeGreaterThan(-2 * FUR_LIFE.laid.press * height);
+    layTail(fur, 1, 0);
+    expect(fur.roomateTailTurn.value).toBe(bend.turn);
+    expect(fur.roomateFurTuck.value).toBe(1);
+    /* Nothing of one curl is left when the other begins. */
+    layTail(fur, 1, 0.5);
+    expect(fur.roomateFurTuck.value).toBeCloseTo(0, 5);
+    layTail(fur, 1, 1);
+    expect(fur.roomateTailTurn.value).toBe(laid.turn);
+    expect(fur.roomateFurTuck.value).toBe(1);
   });
 
   it('is worn by his far levels too, folding with him when he sits', () => {

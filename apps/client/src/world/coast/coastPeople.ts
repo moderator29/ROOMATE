@@ -7,9 +7,15 @@
  * people-in-a-place system takes this over when it adopts places.
  */
 
-import { COAST_ARRIVAL, COAST_LAYOUT, COAST_PEOPLE_SPACING, REST } from '@roomate/content';
+import {
+  COAST_ARRIVAL,
+  COAST_LAYOUT,
+  COAST_PEOPLE_SPACING,
+  kneesOver,
+  REST,
+} from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
-import { BENCH_XS } from './Platform.tsx';
+import { BENCH_DEPTH_M, BENCH_XS } from './Platform.tsx';
 
 const P = COAST_LAYOUT.platform;
 const SEA = Math.PI;
@@ -32,7 +38,7 @@ function spots(): Spot[] {
   BENCH_XS.forEach((x, i) => {
     out.push({
       x: x + (i % 2 === 0 ? -0.5 : 0.45),
-      z: P.backZ - 0.75,
+      z: P.backZ - 0.75 - kneesOver(BENCH_DEPTH_M),
       facing: SEA,
       activity: 'sitting',
       seatY: REST.seat.cut.cushionM,

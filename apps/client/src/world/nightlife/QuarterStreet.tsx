@@ -31,6 +31,7 @@ import { buildPavements, buildRoad, groundMaterial } from './ground.ts';
 import { Instances, type Placement } from './Instances.tsx';
 import {
   ARCH,
+  CHAIR_DEPTH_M,
   KERB_TOP,
   PALMS,
   TREES,
@@ -141,7 +142,7 @@ export function QuarterStreet({ mood, tier, sources }: StreetProps): React.JSX.E
       rail: new BoxGeometry(1, 0.05, 0.05),
       table: new CylinderGeometry(0.38, 0.38, 0.04, 14),
       tableLeg: new CylinderGeometry(0.04, 0.04, 1, 6),
-      chair: new BoxGeometry(0.44, 0.06, 0.44),
+      chair: new BoxGeometry(0.44, 0.06, CHAIR_DEPTH_M),
       chairBack: new BoxGeometry(0.44, 0.48, 0.05),
       heater: new CylinderGeometry(0.05, 0.08, 2.2, 8),
       heaterHood: new CylinderGeometry(0.42, 0.12, 0.14, 12),

@@ -133,7 +133,7 @@ import { playerHead } from './cameraView.ts';
 import { useClipActions } from './clipActions.ts';
 import { ClipPose } from './clipPose.ts';
 import { WalkRig, carriageFor, feetAreHis, paceOf } from './walk/walkRig.ts';
-import { FurDriver, installFur, type FurUniforms } from './furLife.ts';
+import { FurDriver, installFur, layTail, type FurUniforms } from './furLife.ts';
 import { installFace, type FaceSlots } from './face/faceMesh.ts';
 import { throwsShadow } from './sunBody.ts';
 import { StillComing } from './StillComing.tsx';
@@ -215,6 +215,8 @@ interface LieDrawing {
   tuck: number;
   /** How far his tail is laid down along his legs instead, once he lies. */
   tail: number;
+  /** Whether there is a cover over him, which hides it. */
+  covered: boolean;
 }
 
 import { LOOK_HEIGHT_M, type Motion, type MotionRef } from './motion.ts';
@@ -732,13 +734,19 @@ function GlbRig({
         (lie?.current.tuck ?? 0) * (1 - laid),
         clipSits(current.current) && current.current !== 'seat-in' ? 1 : 0,
       );
+      const uncovered = laid > 0 && lie?.current.covered !== true;
+      layTail(
+        fur.current,
+        uncovered ? (lie?.current.tuck ?? 0) : fur.current.roomateFurTuck.value,
+        uncovered ? laid : 0,
+      );
       /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(
         1,
         REST.seat.tailStirs,
         fur.current.roomateFurTuck.value,
       );
-      if (laid > 0) {
+      if (laid > 0 && !uncovered) {
         fur.current.roomateFurLift.value = MathUtils.lerp(
           fur.current.roomateFurLift.value,
           REST.bed.tailLaid,
@@ -1650,7 +1658,14 @@ export function CharacterRig({
   const drawn = useRef<((delta: number) => void) | null>(null);
   const load: Load = useRef(null);
   /** Getting into bed: the clip to show and how far back he is tipped. */
-  const lie = useRef<LieDrawing>({ tip: 0, pose: null, time: null, tuck: 0, tail: 0 });
+  const lie = useRef<LieDrawing>({
+    tip: 0,
+    pose: null,
+    time: null,
+    tuck: 0,
+    tail: 0,
+    covered: false,
+  });
   const moment = useMemo(createBedMoment, []);
   /** The bed he is getting into, kept while the frame and where he came from are the same. */
   const planned = useRef<{ seat: RestFrame; x: number; z: number; plan: BedPlan } | null>(null);
@@ -2110,6 +2125,7 @@ export function CharacterRig({
       lie.current.tip = moment.lying;
       lie.current.tuck = MathUtils.smoothstep(k, 0, BED_BEATS.backed);
       lie.current.tail = moment.lying * moment.lying;
+      lie.current.covered = seat.covered === true;
       lie.current.pose = asleep ? clips.asleep : clips.into;
       lie.current.time = asleep ? null : k * BED_IN_SECONDS;
       sit.current.weight = 0;

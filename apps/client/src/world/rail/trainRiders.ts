@@ -20,10 +20,13 @@ export interface Rider {
   readonly person: CrowdPerson;
 }
 
-/** In a car: [along from the car's middle, across, facing, sitting]. */
+/**
+ * In a car: [along from the car's middle, across, facing, sitting]. A sitter
+ * is on the middle of a seat (`seatPlaces`), not over the gap between two.
+ */
 const PLACES = [
-  [-3.1, -(W - 0.38), 0, true],
-  [3.6, W - 0.38, Math.PI, true],
+  [-3.35, -(W - RAIL_SEAT.inM), 0, true],
+  [3.35, W - RAIL_SEAT.inM, Math.PI, true],
   [0.7, 0.3, Math.PI / 2, false],
   [-6.9, -0.25, -Math.PI / 2, false],
 ] as const;

@@ -45,6 +45,8 @@ export const POST_XS: readonly number[] = Array.from(
   (_, i) => R.fromX + ((R.toX - R.fromX) * i) / 5,
 );
 
+/** Front slat to back slat, metres. */
+export const BENCH_DEPTH_M = 0.44;
 /** Benches between the canopy posts, against the back railing. */
 export const BENCH_XS: readonly number[] = POST_XS.slice(0, -1).map(
   (x, i) => (x + (POST_XS[i + 1] ?? x)) / 2,

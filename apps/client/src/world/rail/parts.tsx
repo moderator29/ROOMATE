@@ -124,6 +124,9 @@ export interface BenchParts {
   readonly slats: Piece[];
 }
 
+/** Front slat to back slat, metres. */
+export const BENCH_DEPTH_M = 0.42;
+
 /**
  * One bench, facing +z, centred on (x, z): two end frames with armrests and
  * a rail under the seat, three seat slats and two back slats. The seat is at

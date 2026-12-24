@@ -7,10 +7,10 @@
  * visit has the same people in the same places.
  */
 
-import { BOAT_SPECS, HARBOUR, PIER, REST } from '@roomate/content';
+import { BOAT_SPECS, HARBOUR, kneesOver, PIER, REST } from '@roomate/content';
 import { makeCitizens, type CrowdActivity, type CrowdPerson } from '@roomate/sim';
 import { hash2 } from '../../districts/noise.ts';
-import { halfBeamAt, sheerAt } from '../boats/hullGeometry.ts';
+import { sheerAt } from '../boats/hullGeometry.ts';
 import type { Berth } from './harbourLayout.ts';
 
 interface Spot {
@@ -43,7 +43,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
       for (const side of [-1, 1]) {
         if (hash2(cafe * 10 + t, side) > 0.62) continue;
         out.push({
-          x: tx + side * 0.7,
+          x: tx + side * (0.7 - kneesOver(0.42)),
           z: tz,
           floorY: top,
           facing: side === 1 ? -Math.PI / 2 : Math.PI / 2,
@@ -64,7 +64,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
     if (hash2(i, 8.8) < 0.6) {
       out.push({
         x: x - 0.4,
-        z: HARBOUR.apron.quayZ + 3.2,
+        z: HARBOUR.apron.quayZ + 3.2 - kneesOver(0.4),
         floorY: top,
         facing: SEA,
         activity: 'sitting',
@@ -110,7 +110,7 @@ function spots(berths: readonly Berth[], level: number): Spot[] {
       return;
     }
     const side = i % 2 === 0 ? 1 : -1;
-    const p = onBoard(b, -spec.length * 0.24, side * (halfBeamAt(spec, 0.25) * 0.36));
+    const p = onBoard(b, -spec.length * 0.24, side * (spec.beam * 0.29 - kneesOver(0.42)));
     out.push({
       x: p.x,
       z: p.z,

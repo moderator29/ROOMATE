@@ -107,6 +107,8 @@ export interface ModelMeasure {
   readonly seat: number;
   /** How far ahead of the spot he is given his hips come when he sits, the same share. */
   readonly ahead: number;
+  /** And how far to his left: a tail out to one side puts the model's middle beside his body. */
+  readonly aside: number;
   /** His ankles over his soles as he stands, the same share. */
   readonly ankle: number;
 }
@@ -133,6 +135,8 @@ export interface FarBake {
   readonly seat: readonly number[];
   /** See `ModelMeasure.ahead`. */
   readonly ahead: readonly number[];
+  /** See `ModelMeasure.aside`. */
+  readonly aside: readonly number[];
   /** Seconds in each model's walk clip, so the flipbook plays at its pace. */
   readonly walkSeconds: readonly number[];
   /** By model, for the riders; null for a model with no pedal stroke. */
@@ -266,9 +270,9 @@ function seatOf(
   mixer: AnimationMixer,
   { centre, height }: Pick<ModelMeasure, 'centre' | 'height'>,
   idle?: AnimationClip,
-): Pick<ModelMeasure, 'seat' | 'ahead' | 'ankle'> {
+): Pick<ModelMeasure, 'seat' | 'ahead' | 'aside' | 'ankle'> {
   const rig = resolveLifeRig(root);
-  const out = { seat: 0.3, ahead: 0, ankle: 0 };
+  const out = { seat: 0.3, ahead: 0, aside: 0, ankle: 0 };
   posed(root, mesh, mixer, idle, 0, () => {
     const foot = rig.foot[0];
     if (foot !== undefined) out.ankle = (foot.getWorldPosition(at).y - centre.y) / height;
@@ -277,7 +281,10 @@ function seatOf(
     if (left === undefined || right === undefined) return 0;
     left.getWorldPosition(at);
     out.seat = (at.y - centre.y) / height - SIT_POSE.seatBelowHip;
-    out.ahead = ((at.z + right.getWorldPosition(at).z) / 2 - centre.z) / height;
+    const [x, z] = [at.x, at.z];
+    right.getWorldPosition(at);
+    out.ahead = ((z + at.z) / 2 - centre.z) / height;
+    out.aside = ((x + at.x) / 2 - centre.x) / height;
     return 0;
   });
   return out;
@@ -298,7 +305,7 @@ export function measureModel(gltf: GLTF): ModelMeasure {
   const root = cloneSkeleton(gltf.scene);
   const mesh = skinnedIn(root);
   if (mesh === undefined) {
-    const fallback = { centre: new Vector3(), height: 1, seat: 0.4, ahead: 0, ankle: 0 };
+    const fallback = { centre: new Vector3(), height: 1, seat: 0.4, ahead: 0, aside: 0, ankle: 0 };
     measured.set(gltf, fallback);
     return fallback;
   }
@@ -376,6 +383,7 @@ interface ModelFrames {
   readonly thin: readonly number[];
   readonly seat: number;
   readonly ahead: number;
+  readonly aside: number;
   readonly walkSeconds: number;
   readonly ride: RideFit | null;
 }
@@ -476,7 +484,7 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
     return 0;
   });
   geometry.setAttribute('position', upright);
-  const { seat, ahead } = seatOf(root, mesh, mixer, { centre, height }, idle);
+  const { seat, ahead, aside } = seatOf(root, mesh, mixer, { centre, height }, idle);
 
   /* The walk, with the life layer's arms and rise baked in. Played through
      once first so the stride's width is known before a frame is kept. */
@@ -569,6 +577,7 @@ function framesOf(gltf: GLTF, rides: boolean): ModelFrames | null {
     thin,
     seat,
     ahead,
+    aside,
     walkSeconds,
     ride,
   };
@@ -822,6 +831,7 @@ export function bakeFar(
     bakeAttribute,
     seat: models.map((model) => model?.seat ?? 0.4),
     ahead: models.map((model) => model?.ahead ?? 0),
+    aside: models.map((model) => model?.aside ?? 0),
     walkSeconds: models.map((model) => model?.walkSeconds ?? 1),
     ride: models.map((model) => model?.ride ?? null),
     trianglesPerFigure: corners / 3,

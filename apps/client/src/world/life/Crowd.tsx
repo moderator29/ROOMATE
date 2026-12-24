@@ -580,13 +580,16 @@ function CrowdDrawn({
       const sits = person.activity === 'sitting' && person.seatY !== null;
       /*
        * The spot a sitter is given is the seat, and his hips go on it: as high
-       * as its top, and back by as much as the pose brings them forward. On
+       * as its top, back by as much as the pose brings them forward, and over by
+       * as much as a tail out to one side has pushed his body off the middle. On
        * something low his legs go out along the ground in front (`CrowdNear`).
        */
       const y = ground + (sits ? person.seatY - seat * height : 0);
       const back = sits ? (bake.ahead[m] ?? 0) * height : 0;
-      const x = info.at.x - Math.sin(info.facing) * back;
-      const z = info.at.z - Math.cos(info.facing) * back;
+      const aside = sits ? (bake.aside[m] ?? 0) * height : 0;
+      const [sin, cos] = [Math.sin(info.facing), Math.cos(info.facing)];
+      const x = info.at.x - sin * back - cos * aside;
+      const z = info.at.z - cos * back + sin * aside;
       s.coat.set(person.look.coat);
       s.colour.copy(s.white).lerp(s.coat, CROWD_LOD.tint);
 

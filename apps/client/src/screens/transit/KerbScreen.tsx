@@ -23,6 +23,7 @@ import {
 } from '@roomate/content';
 import {
   clockAt,
+  journeyMinutes,
   waitMinutes,
   waitPlaybackSeconds,
   type FareQuote,
@@ -153,6 +154,13 @@ export function KerbScreen(): React.JSX.Element {
       window.clearInterval(timer);
     };
   }, [ride, tick]);
+
+  useEffect(
+    () => () => {
+      useKerb.getState().leave();
+    },
+    [],
+  );
 
   /* How far along the arriving vehicle is, for the view of it pulling in. */
   if (ride !== null && ride.phase === 'waiting') {
@@ -359,12 +367,12 @@ export function KerbScreen(): React.JSX.Element {
                 <Coins amountMinor={quote.fareMinor} exact size="hero" />
               )}
             </div>
-            <p className={styles.quoteLine}>
-              {quote.rideMinutes === 1
+            <p className={styles.quoteLine} data-testid="kerb-quote-way">
+              {Math.round(journeyMinutes(quote)) === 1
                 ? tt('kerb.quote.distance.one', { metres: quote.distanceM })
                 : tt('kerb.quote.distance', {
                     metres: quote.distanceM,
-                    minutes: quote.rideMinutes,
+                    minutes: Math.round(journeyMinutes(quote)),
                   })}
             </p>
             <p className={styles.quoteLine} data-testid="kerb-quote-band">

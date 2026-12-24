@@ -127,6 +127,11 @@ export function waitMinutes({ waitSeconds }: Pick<FareQuote, 'waitSeconds'>): nu
   return (waitSeconds * 60) / CLOCK.secondsPerSimHour;
 }
 
+/** Every sim minute a way costs, door to door: the wait and the ride. */
+export function journeyMinutes(quote: Pick<FareQuote, 'waitSeconds' | 'rideMinutes'>): number {
+  return waitMinutes(quote) + quote.rideMinutes;
+}
+
 export function flagRuns(minute: number): boolean {
   return withinWindow(HAIL_FARE.servesFromMinute, HAIL_FARE.servesToMinute, minute);
 }

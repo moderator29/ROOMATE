@@ -32,6 +32,7 @@ import {
   type WallFinish,
   CUT_SECTION,
   seenFrom,
+  interiorSetting,
 } from '@roomate/content';
 import { DressLate } from '../perf/arriveLate.ts';
 import { Scenery } from './props/Prop.tsx';
@@ -943,6 +944,7 @@ const WholeInterior = memo(function WholeInterior({
       <Scenery
         objects={standingHere}
         structure={structure}
+        still={interiorSetting(apartment.id).crowded === true}
         behindDoors={behindDoors}
         walls={wallPlaced}
         swap={swap}

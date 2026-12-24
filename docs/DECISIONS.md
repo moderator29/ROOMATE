@@ -4693,7 +4693,7 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** while a journey plays, and until the door at the far end opens, the clock of the room stands still; when it lands, the promised minutes are lived at once, his needs, the house and the hour, by the rules every minute has (`map/onTheWay.ts`, `passMinutes` in `game/localGame.ts`). A walk or a taxi begun by Go, on the map or by walking out of a door plays between 1.2 and 2 real seconds (`TRAVEL_PLAYBACK`), with one line of text and the skip. From Go and from a door the place is changed when he sets off, behind its own way in, so it is got ready during the journey and not after it. The train ride and the flight keep their length and their skip.
 - **Why the clock:** the playback was counted twice. The room's clock ran on while the journey played and the promised minutes came on top: a promised 21 was 30 on a fast phone and 45 on a slow machine, while his needs did not move by any of the promised ones. Within one place the promised minutes were lost altogether.
 - **Why the length:** the founder: "users don't have the Patience, should be less than 2 seconds".
-- **What went with it:** the music cue and the changing background of a told journey are for rides long enough to hear them; a walk keeps its opening mark and its arrival. One rule for every way there is but the train and the flight: the wait for a car booked in the Kerb app and the ride in it play by the same numbers, where they took 12 to 40 seconds and 5.5.
+- **What went with it:** the music cue and the changing background of a told journey are for rides long enough to hear them; a walk keeps its opening mark and its arrival. One rule for every way there is but the train and the flight: the wait for a car booked in the Kerb app and the ride in it play by the same numbers, where they took 12 to 40 seconds and 5.5. They cost the minutes they show as well, which they never did before: the wait and the ride, by the same hand as Go (`map/spendJourney.ts`).
 
 ## 24 December 2026: a way in is never a bare screen
 
@@ -4725,3 +4725,8 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
 - **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
+
+## 24 December 2026: people's shadows are one shared part
+
+- **Decision:** a place with many people in it says `crowded` in its setting, or puts `PeopleShadows` beside its own sun, and every body's shadow is thrown by his lightest copy, only while it could be seen, with a soft spot under every foot. The street's sun already took the same light bodies; it is the same part (`render/shadowOnly.ts`), and no place builds another.
+- **Why:** in the airport's hall people's shadows were the dearest thing in the picture, up to 290,000 triangles, and most of them fell where nobody looked.

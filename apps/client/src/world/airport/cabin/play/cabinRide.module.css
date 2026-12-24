@@ -1,11 +1,13 @@
 /*
- * The flight's chip and its one action, on a phone first.
+ * The flight's chip and the train's, on a phone first.
  *
- * The chip sits under the top bar rather than in it: in the air the bar
- * keeps its keys, and a 390 px screen has no room for a third thing beside
- * them. The skip pill is the venue prompt in the action corner.
+ * On a wide screen the chip sits under the top bar rather than in it, in the
+ * middle, clear of the quest and the story on the left. Held upright that row
+ * is theirs, and the chip keeps the place under it (`airport.module.css`).
  */
 
-.chip.chip {
-  top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2));
+@media (orientation: landscape) {
+  .chip.chip {
+    top: calc(var(--safe-top) + var(--s-2) + var(--key) + var(--s-2));
+  }
 }

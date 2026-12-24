@@ -179,7 +179,10 @@ function seat(
   add(
     parts,
     'moquette',
-    tint(put(pad(0.46, 0.085, 0.44, 10, near), { at: [x, h - 0.04, z], turn: [0, 0, 0] }), cloth),
+    tint(
+      put(pad(0.46, 0.085, RAIL_SEAT.depthM, 10, near), { at: [x, h - 0.04, z], turn: [0, 0, 0] }),
+      cloth,
+    ),
     tint(
       put(pad(0.46, 0.56, 0.085, 10, near), {
         at: [x, h + 0.33, wall - side * 0.08],

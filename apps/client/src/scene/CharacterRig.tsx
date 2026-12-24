@@ -1538,7 +1538,10 @@ function staysOnFeet(seat: RestFrame): boolean {
 
 /** The floor he stands on, in the world: his own group's zero. */
 function worldFloor(group: Object3D): number {
-  return group.parent === null ? 0 : group.parent.getWorldPosition(atRoot).y;
+  if (group.parent === null) return 0;
+  /* Under him, not at the room's own origin: a train's carriage rolls, and that is a long way off. */
+  group.parent.updateWorldMatrix(true, false);
+  return group.parent.localToWorld(atRoot.set(group.position.x, 0, group.position.z)).y;
 }
 
 /** The signed angle from `a` to `b`, never the long way round. */

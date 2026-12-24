@@ -4726,6 +4726,13 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Seats places build for themselves** followed the same day: see the next entry.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
 
+## 24 December 2026: three faults of the drive at night
+
+- **The cabin has its own light after dark.** The dials' warm glow falls on his paws, the rim, the spokes and the dash, with a little of the street from above (`DRIVER_NIGHT`, `hero/cabinGlow.ts`). It is worked out in the cabin's own materials, not by a lamp in the scene, which every wall in the street would pay for.
+- **White paint no longer glows.** The fleet wore the scene's sky as a map of its own, and three.js draws such a map at full strength whatever the scene has turned its sky down to: a noon sky on every van at nine in the evening. After dark the paint now takes the sky from the scene, as the walls do.
+- **He gets in and out on the side that is free.** With a vehicle within 2 m of his own flank, or no standing there, it is the far door (`exitSide`), and he can get back in from either.
+- **The street's lens is never in a standing vehicle nor behind one.** The plan goes round it as it does a post, and what is left is made up by coming closer. Vehicles are as tall there as they are drawn; until now they stopped at their windows. Moving traffic is left out, so that the lens keeps still.
+
 ## 24 December 2026: the seats places build for themselves come down too
 
 - **Decision:** street and park benches, the square, the food hall, the mall's restaurants, benches and cafe set, the stations, the harbour, the beach bar, the yacht and moored boats now read their heights from `REST` like the rooms do. Models made in a person's size are cut under the cushion, so their backs and tops keep their shape (`furniture/cutHeight.ts`).

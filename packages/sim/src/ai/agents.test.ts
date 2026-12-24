@@ -238,7 +238,7 @@ describe('the flat runs without the player', () => {
       expect(shares.filter((share) => share >= 0.45).length, `${id} shattered`).toBeLessThan(2);
       expect(Math.max(...shares), `${id} shattered in his worst household`).toBeLessThan(0.6);
     }
-  }, 60_000);
+  }, 240_000);
 
   it('sleeps at night rather than in the middle of the afternoon', () => {
     const run = live({ minutes: 60 * 48, startHour: 6 });
@@ -254,7 +254,7 @@ describe('the flat runs without the player', () => {
       expect(night, `${id} at night`).toBeGreaterThan(0);
       expect(afternoon, `${id} in the afternoon`).toBeLessThan(night);
     }
-  }, 240_000);
+  });
 
   /*
    * Four seeds of two simulated days each: 11,520 coarse steps, where every

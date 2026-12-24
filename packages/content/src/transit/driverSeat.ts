@@ -80,6 +80,18 @@ export const DRIVER_WHEEL = {
   pawAt: 1.02,
 } as const;
 
+/** The light in the cabin after dark (`hero/cabinGlow.ts`). */
+export const DRIVER_NIGHT = {
+  /** The dials' glow, from just in front of their face, in the face's own frame, metres. */
+  dials: { colour: '#ffb26b', strength: 1.5, at: [0, 0.03, 0.12] as const },
+  /** What comes in from the street, from above. */
+  street: { colour: '#9fb4e0', strength: 0.35 },
+  /** Half as bright this far from the dials, metres. */
+  reachM: 0.32,
+  /** The least any surface gives back, so that black trim has an edge. */
+  leastPaint: 0.012,
+} as const;
+
 export const DRIVER_DIALS = {
   /** The top of the speed dial, kph: over every car's own top speed. */
   kphMost: 80,

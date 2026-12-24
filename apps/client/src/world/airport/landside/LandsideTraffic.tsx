@@ -32,6 +32,7 @@ import { airfieldMinute } from '../airfieldClock.ts';
 import { Structure } from '../buildings/structure.ts';
 import { structureMaterials } from '../buildings/structureMaterials.ts';
 import { LANDSIDE } from '../buildings/landsidePlan.ts';
+import { holdViewer } from './heldViewer.ts';
 import {
   LANES,
   MONORAIL,
@@ -230,6 +231,7 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
   );
 
   const drawn = useMemo<DrawnVehicle[]>(() => [], []);
+  const viewer = useMemo(() => ({ x: Number.NaN, z: Number.NaN }), []);
 
   useFrame(({ camera }) => {
     s.view.setFromProjectionMatrix(
@@ -283,7 +285,8 @@ export function LandsideTraffic({ hour }: { readonly hour: number }): React.JSX.
         if (paint !== undefined && mesh.name.endsWith('-paint')) mesh.setColorAt(i, paint);
       }
     }
-    near.current?.write(drawn, 0, NEAR_VEHICLES);
+    /* The street's own distances: a car's full body near by, its simple one with the same lamps beyond. */
+    near.current?.write(drawn, 0, NEAR_VEHICLES, holdViewer(viewer, camera.position));
     for (const { kind, meshes } of fleets) {
       const n = s.counts.get(kind) ?? 0;
       for (const mesh of meshes) drawFront(mesh, n);

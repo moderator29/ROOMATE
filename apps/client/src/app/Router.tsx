@@ -26,6 +26,7 @@ import type * as FlatModule from '../screens/FlatScreen.tsx';
 import type * as MenusModule from '../screens/menus.ts';
 import { usePlayerIn } from '../perf/playerFirst.ts';
 import { preloadModel } from '../perf/preloadModel.ts';
+import { whenStill } from '../game/whenStill.ts';
 import { loadChunk, whenIdle } from '../platform/loadChunk.ts';
 import styles from './Router.module.css';
 import '../shell/motion.css';
@@ -303,19 +304,22 @@ export function Router(): React.JSX.Element {
   /*
    * What comes next is fetched while the first screen is being read, so
    * neither a menu nor the flat opens onto a wait. On the way into the flat
-   * nothing is warmed until the player is in: the flat needs the line.
+   * nothing is warmed until the player is in: the flat needs the line. In
+   * it, not until he stands still: reading a script holds up a walk.
    */
   const playerIn = usePlayerIn(true);
-  const busy = route === 'boot' || (route === 'play' && !playerIn);
+  const playing = route === 'play';
+  const busy = route === 'boot' || (playing && !playerIn);
   useEffect(() => {
     if (busy) return;
-    return whenIdle(() => {
+    const warm = (): void => {
       /* A warm-up that fails says nothing: the screen itself asks again. */
       loadMenus()
         .then(loadFlat)
         .catch(() => undefined);
-    }, WARM_UP_MS);
-  }, [busy]);
+    };
+    return playing ? whenStill(warm) : whenIdle(warm, WARM_UP_MS);
+  }, [busy, playing]);
 
   useEffect(() => startRouteSync(), []);
   useEffect(() => rememberLastAction(), []);

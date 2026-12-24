@@ -162,6 +162,8 @@ export interface FirstLoadFile {
   readonly steps: readonly LoadStep[];
   /** Everything asked for after the first-playable mark and its settle: not first load, still counted. */
   readonly late?: LoadStep;
+  /** The models the flat stood that day: one stood since has not been measured (`tools/guards/firstLoad.test.ts`). */
+  readonly flatModels?: readonly string[];
 }
 
 /** A fetched file with the moment it was asked for, on the measuring script's clock. */

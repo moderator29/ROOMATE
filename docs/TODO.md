@@ -27,6 +27,13 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [ ] The frame cuts above do not show in a walk on the Row or in the flat: drawing in software takes some 450 ms a frame and hides them, 30 frames a walk. Still to do: `perf:frame`, `perf:input`, and a real phone. The Green's summer grass and the airport's planes and vans were not in the pictures
 - [ ] What the street still throws away, about 2 MB a frame in that same test (3 before): `separate`, `junctionGap`, `outOfBlocks` and `Math.hypot` are the most of it
 - [ ] The view through his own eyes: not looked at yet
+- [x] The picture is drawn at the pixel ratio chosen for the phone, not at whatever the canvas was given: 1.5 to start with, 2 when there is steady room, never under 1, edges sharpened in the last pass
+- [x] Opening the flat asks for 57 scripts before he can move, not 201 (`tools/dev/chunks.ts`), and the menus wait until he stands still
+- [x] First load under 8 MB again: 7.82, and `tools/guards/firstLoad.test.ts` fails when a file or a new prop takes it over
+- [ ] What is drawn, ranked and cut: Market Row, the flat, his own eyes, and what every place shares (bodies, shadows, post passes). The airport is session E's
+- [ ] The Row's longest frames: find what falls in them (the city's own photograph for the glass is the first suspect)
+- [ ] The title's script is 922 KB against its 580 (`pnpm perf:chunks`): the 3D library is out of it, the rules and the account's own code are most of the rest
+- [ ] The flat's script is 1,883 KB against its 1,500 (`pnpm perf:chunks`)
 - [ ] Timed on a real phone: nobody has
 
 Lane `t22-world` (23 December): the homes and the public rooms.

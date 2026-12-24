@@ -191,6 +191,8 @@ export function bendLegs(
     aim(leg.shin, leg.foot, want, weight);
     let droop = TOES_DOWN[which] * air;
     if (sole !== undefined) {
+      /* Nearly down, he is on his toes: as far as they go, and no lower than the floor. */
+      droop = MathUtils.lerp(REST.seat.feet.reach.tipToes * MathUtils.DEG2RAD, droop, air);
       was.setFromAxisAngle(UP, Math.atan2(ahead.x, ahead.z)).multiply(sole.turn);
       const gap = Math.max(0, leg.foot.getWorldPosition(b).y - downY);
       droop = Math.min(droop, Math.asin(Math.min(1, gap / Math.max(sole.reach, 1e-4))));

@@ -31,7 +31,6 @@ const BACKLESS = [
   'lounger',
   'deck-steps',
   'pouf',
-  'beanbag',
   'exam-stool',
 ];
 

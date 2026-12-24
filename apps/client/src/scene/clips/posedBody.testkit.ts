@@ -173,11 +173,14 @@ export async function loadBody(url: string): Promise<LoadedBody> {
   });
 
   const upright = meshes.map((mesh) => mesh.geometry.getAttribute('position'));
-  const tucked = meshes.map((mesh, i) => tuckedPositions(mesh) ?? upright[i]);
-  const readBody = (seated: boolean): PosedBody => {
+  /* Marks each body's tail before it is first read. */
+  for (const mesh of meshes) tuckedPositions(mesh);
+  const readBody = (seated: boolean, lean = 0): PosedBody => {
     /* The tail goes up his back while he sits, as the shader draws it. */
     meshes.forEach((mesh, i) => {
-      const drawn = (seated ? tucked : upright)[i];
+      const from = upright[i];
+      if (from !== undefined) mesh.geometry.setAttribute('position', from);
+      const drawn = seated ? (tuckedPositions(mesh, lean) ?? from) : from;
       if (drawn !== undefined) mesh.geometry.setAttribute('position', drawn);
     });
     const points: Vector3[] = [];
@@ -248,18 +251,10 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         const facing = new Vector3(Math.sin(frame.facing), 0, Math.cos(frame.facing));
         const paws = pawsRest(who, frame, frame.origin.y + REST.sitSink, 1, tableEdge(frame));
         const recline = reclineFor(frame, seatForward(frame, drawn), seatSpine(who), 1);
+        const sits = paws.table === null ? 1 : REST.seat.table.upright;
+        const lean = recline * (name === 'seated' ? sits : REST.seat.recline.busyShare);
         if (trunk !== null) {
-          leanBack(
-            trunk,
-            facing,
-            recline *
-              (name !== 'seated'
-                ? REST.seat.recline.busyShare
-                : paws.table === null
-                  ? 1
-                  : REST.seat.table.upright),
-            name === 'seated' ? sitsOver(paws.seatY !== null) : 0,
-          );
+          leanBack(trunk, facing, lean, name === 'seated' ? sitsOver(paws.seatY !== null) : 0);
         }
         bendLegs(legs, facing, 1, floor + ankleOver, soles);
         settleFeet(legs, feet, facing, 1, {
@@ -275,7 +270,7 @@ export async function loadBody(url: string): Promise<LoadedBody> {
         if (name === 'seated') {
           layPaws(arms, legs, hipBone, facing, paws, 1);
         }
-        const out = readBody(true);
+        const out = readBody(true, lean);
         root.position.set(0, 0, 0);
         root.rotation.y = 0;
         root.updateMatrixWorld(true);

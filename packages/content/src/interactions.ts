@@ -344,9 +344,12 @@ export const REST = {
     /** Anchor to front edge where nobody says: a dining chair's. */
     frontM: 0.23,
     /** Kinds whose box says nothing about where the seat ends. */
-    frontOf: { 'deck-steps': 0.635, wheelchair: 0.22, lounger: 'along' } as Readonly<
-      Record<string, number | 'along'>
-    >,
+    frontOf: {
+      'deck-steps': 0.635,
+      wheelchair: 0.22,
+      beanbag: 0.25,
+      lounger: 'along',
+    } as Readonly<Record<string, number | 'along'>>,
     /** How far his knee joint passes the front edge: the calf and its fur behind it. */
     kneeClearM: 0.045,
     /**
@@ -371,13 +374,19 @@ export const REST = {
       'gate-seats': 0.16,
       'park-bench': 0.26,
       wheelchair: 0.28,
+      beanbag: 0.335,
     } as Readonly<Record<string, number>>,
     /** How far over the cushion `backShareOf` is read, metres. */
     backReadAtM: 0.12,
     /** How far a backrest slopes away, run over rise, where it is not `SEAT_BACK_LEAN`. */
-    backSlopeOf: { 'sofa/open': 0.55, 'sofa/loft': 0.2, 'armchair/loft': 0.4 } as Readonly<
-      Record<string, number>
-    >,
+    backSlopeOf: {
+      'sofa/open': 0.55,
+      'sofa/loft': 0.2,
+      'armchair/loft': 0.4,
+      beanbag: 0.5,
+    } as Readonly<Record<string, number>>,
+    /** How far a back stands over the cushion where the piece's height does not say, metres. */
+    backTopOf: { beanbag: 0.24 } as Readonly<Record<string, number>>,
     /**
      * Leaning back on it (`scene/seatedSpine.ts`): his pelvis rolls back until
      * his back is on the backrest, between `softLeast` and `softMost` degrees in
@@ -468,8 +477,13 @@ export const REST = {
       puff: 0.3,
       shadeMost: 0.62,
     },
-    /** Seats too high for the floor, whose feet go on a rail `cut.cushionM` under the top. */
-    footrestOn: ['bar-stool'] as readonly string[],
+    /**
+     * Seats too high for the floor have a step for his feet: how far under the
+     * top it is, and where its tread lies ahead of the middle and how deep it
+     * is. Measured on all twenty: a rail flush with the legs, a chair's height
+     * down, had the shortest legs hanging in front of it.
+     */
+    step: { on: ['bar-stool'] as readonly string[], underM: 0.19, aheadM: 0.3, deepM: 0.09 },
     /**
      * The rung across a dining chair's front legs, for the five whose shins
      * are too short for the floor: its top over the floor, and as thick
@@ -531,7 +545,7 @@ export const REST = {
     kneeClearSoftM: 0.008,
     /** Upholstery he sinks into: his hip bone over the cushion, denting it. */
     hipOverSoftM: 0.09,
-    soft: ['sofa', 'armchair'] as readonly string[],
+    soft: ['sofa', 'armchair', 'beanbag'] as readonly string[],
     /**
      * A seat cut for a raccoon, metres. Measured on all twenty on 23 December,
      * after they were made smaller: at 0.24 fifteen have both soles flat with

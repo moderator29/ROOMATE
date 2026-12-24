@@ -49,6 +49,7 @@ vi.mock('../life/crowdBake.ts', async (load) => {
       lite: figure(),
       ride: [],
       seat: [],
+      leg: [],
       walkSeconds: [],
       textureBytes: 0,
       dispose: () => undefined,

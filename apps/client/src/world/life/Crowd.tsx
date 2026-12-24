@@ -80,6 +80,7 @@ import { perfStats } from '../../perf/stats.ts';
 import { useProfile } from '../../state/profile.ts';
 import { useGraphicsTier } from '../../render/graphicsTier.ts';
 import { useRelief } from '../../perf/relief.ts';
+import { NO_LEGS, perchM } from './perch.ts';
 import { footingM } from './seatFooting.ts';
 import { umbrellaFor, umbrellaGeometry, umbrellaMaterial } from './umbrella.ts';
 import { TalkBubbles, type SaidNow } from './TalkBubbles.tsx';
@@ -585,7 +586,21 @@ function CrowdDrawn({
        * something low his legs go out along the ground in front (`CrowdNear`).
        */
       const y = ground + (sits ? person.seatY - seat * height : 0);
-      const back = sits ? (bake.ahead[m] ?? 0) * height : 0;
+      /* What his feet come down to: the floor, a high stool's rail, or the lounger he has them up on. */
+      const feet = !sits
+        ? 0
+        : person.legsAlong === true
+          ? person.seatY
+          : footingM(
+              person.seatY,
+              person.floorY === undefined ? groundAt(info.at.x, info.at.z) : 0,
+            );
+      /* Short legs sit nearer the edge; legs out along a seat have none to be near. */
+      const perch =
+        sits && person.legsAlong !== true
+          ? perchM(bake.leg[m] ?? NO_LEGS, height, person.seatY - feet)
+          : 0;
+      const back = sits ? (bake.ahead[m] ?? 0) * height - perch : 0;
       const aside = sits ? (bake.aside[m] ?? 0) * height : 0;
       const [sin, cos] = [Math.sin(info.facing), Math.cos(info.facing)];
       const x = info.at.x - sin * back - cos * aside;
@@ -621,16 +636,7 @@ function CrowdDrawn({
         slot.model = info.model;
         slot.x = x;
         slot.y = y;
-        /* What his feet come down to: the floor, a high stool's rail, or the lounger he has them up on. */
-        slot.floorY = !sits
-          ? ground
-          : ground +
-            (person.legsAlong === true
-              ? person.seatY
-              : footingM(
-                  person.seatY,
-                  person.floorY === undefined ? groundAt(info.at.x, info.at.z) : 0,
-                ));
+        slot.floorY = ground + feet;
         slot.z = z;
         slot.facing = info.facing;
         slot.speed = person.speed;

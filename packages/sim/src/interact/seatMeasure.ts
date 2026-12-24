@@ -58,7 +58,8 @@ export function seatAt(object: RestObject, anchor: RestAnchor): SeatMeasure {
         ? null
         : behind - share * object.depth,
     backSlope: named(REST.seat.backSlopeOf) ?? SEAT_BACK_LEAN,
-    backTopM: (object.elevation ?? 0) + object.height - anchor.surfaceY,
+    backTopM:
+      REST.seat.backTopOf[object.kind] ?? (object.elevation ?? 0) + object.height - anchor.surfaceY,
     lipM: of === 'along' ? null : (of ?? REST.seat.frontM),
   };
 }

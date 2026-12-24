@@ -739,6 +739,7 @@ function GlbRig({
         fur.current,
         uncovered ? (lie?.current.tuck ?? 0) : fur.current.roomateFurTuck.value,
         uncovered ? laid : 0,
+        recline.current,
       );
       /* Curled round beside him it has him on one side and the seat on the other: it stirs, it does not swing. */
       fur.current.roomateFurTail.value *= MathUtils.lerp(

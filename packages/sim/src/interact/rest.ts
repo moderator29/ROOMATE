@@ -253,8 +253,8 @@ export function restFrameFor(
       backSlope: measure.backSlope,
       backTop: measure.backTopM,
       hipOver: REST.seat.soft.includes(object.kind) ? REST.seat.hipOverSoftM : undefined,
-      feetM: REST.seat.footrestOn.includes(object.kind)
-        ? Math.max(0, anchor.surfaceY - REST.seat.cut.cushionM)
+      feetM: REST.seat.step.on.includes(object.kind)
+        ? Math.max(0, anchor.surfaceY - REST.seat.step.underM)
         : undefined,
       rungM:
         object.kind === REST.seat.rung.kind

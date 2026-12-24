@@ -140,15 +140,26 @@ export const FUR_LIFE = {
    * and one that grows up his back goes this much further out before it turns.
    */
   sat: {
-    aim: [1, 0.7, -0.9] as readonly [number, number, number],
-    turnOver: 0.15,
-    longest: 0.415,
-    longer: 1.15,
-    thick: 0.036,
+    aim: [1, 0.35, -0.3] as readonly [number, number, number],
+    turnOver: 0.1,
+    longest: 0.39,
+    longer: 1.1,
+    thick: 0.054,
     press: 0.08,
     rise: 0.07,
     rootOut: 0.5,
     thinBy: 0.9,
+    /**
+     * The top of the seat is this far under his hip bone, and the tail's
+     * middle lies this far over it, in shares of his height. It climbs
+     * there between these shares of its own length, once it is clear of him.
+     */
+    seatUnder: 0.09,
+    liesOver: 0.05,
+    climb: [0.3, 0.75] as readonly [number, number],
+    /** Round his hip and behind his paw: this much further out, and further back, for each metre up. */
+    wider: 0.8,
+    further: 0.3,
   },
   /**
    * Lying down with nothing over him it goes down along his legs instead,

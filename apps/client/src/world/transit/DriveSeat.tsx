@@ -39,6 +39,7 @@ import {
   parkedAt,
   seatHeight,
   seatSpot,
+  exitSide,
   exitSpot,
   corridorGap,
   stepDriveClear,
@@ -46,6 +47,7 @@ import {
   topSpeedOf,
   vehicleGap,
   type DriveState,
+  type ExitSide,
   type Obstacles,
   type RestFrame,
 } from '@roomate/sim';
@@ -166,6 +168,8 @@ export function DriveSeat({
   const wrists = useRef<readonly [Vector3, Vector3]>([new Vector3(), new Vector3()]);
   /* Seconds he has been kept standing with his foot down. */
   const held = useRef(0);
+  /* The side he gets in and out on: settled as he starts to, whatever drives up after. */
+  const side = useRef<ExitSide | null>(null);
   /* What the pedals remember from one frame to the next. */
   const controls = useRef(HANDS_OFF);
 
@@ -295,7 +299,14 @@ export function DriveSeat({
         : {}),
       ...(beats === null
         ? {}
-        : { hero: { door: beats.door, dash: beats.dash, belted: beats.belted } }),
+        : {
+            hero: {
+              door: beats.door,
+              far: side.current === 'far',
+              dash: beats.dash,
+              belted: beats.belted,
+            },
+          }),
     };
 
     atWheel.car = drivenRef.current;
@@ -314,7 +325,10 @@ export function DriveSeat({
      * when he got in; the body is lerped onto the seat by the rig's own
      * settle, which is the same move that sits him on a cushion.
      */
-    const door = exitSpot(next, kind);
+    if (side.current === null || stageRef.current === 'ready') {
+      side.current = exitSide(next, kind, vehicleFootprints(), obstacles);
+    }
+    const door = exitSpot(next, kind, side.current);
     const seat = seatSpot(next, kind);
     /* A kind with a model in the collection sits on the seat that model
        draws (`docs/design/VEHICLE-CONTRACT-LANE30.md` §4); a kind without

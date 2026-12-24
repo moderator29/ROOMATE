@@ -39,8 +39,13 @@ export interface DrawnVehicle {
   readonly speedMps?: number;
   /** What the lever is in, for the same dials. */
   readonly gear?: 'P' | 'D' | 'R';
-  /** The hero car being driven: its driver's door, its dash, and his belt. */
-  readonly hero?: { readonly door: number; readonly dash: number; readonly belted: boolean };
+  /** The hero car being driven: the door he uses, and whether that is the far one, its dash, and his belt. */
+  readonly hero?: {
+    readonly door: number;
+    readonly far: boolean;
+    readonly dash: number;
+    readonly belted: boolean;
+  };
 }
 
 export const LAMPS_OFF: VehicleLamps = { head: 0, tail: 0, indicator: 'none', reverse: false };

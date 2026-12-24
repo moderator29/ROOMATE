@@ -36,7 +36,12 @@ import { playAt } from '../../audio/engine/engine.ts';
 import { outlineOf, type OutlinePoint } from './asking.ts';
 import { atWheel } from '../../scene/camera/driveLens.ts';
 import { characterSpots, type CharacterSpot } from '../presence/characterSpots.ts';
-import { reportVehicles, useVehicleSource } from '../presence/vehicleFootprints.ts';
+import {
+  reportStill,
+  reportVehicles,
+  useVehicleSource,
+  vehicleBox,
+} from '../presence/vehicleFootprints.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { VehicleFleetMesh, useFleetHandle } from '../vehicle/VehicleFleet.tsx';
 import { Ploughs } from '../life/Ploughs.tsx';
@@ -382,6 +387,10 @@ export function Traffic({
     }
     for (const box of kerb) solid.push(box);
     reportVehicles(footprintSource, solid);
+    reportStill(
+      footprintSource,
+      fleet.filter(({ sound }) => (sound?.speedMps ?? 0) < STOPPED_MPS).map(vehicleBox),
+    );
     /* How many of the road's own are out, counted before the player's car
        joins the list: the read-out is about the traffic, not about them. */
     const onRoad = fleet.length;

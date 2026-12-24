@@ -17,8 +17,8 @@
  * number.
  */
 
-import { DRIVING, type VehicleKind } from '@roomate/content';
-import { isWalkable, type Obstacles } from '../world/collision.js';
+import { DRIVING, MOVEMENT, type VehicleKind } from '@roomate/content';
+import { isWalkable, type Bounds, type Obstacles } from '../world/collision.js';
 
 /** Where a vehicle is and what it is doing. Metres, radians, seconds. */
 export interface DriveState {
@@ -207,16 +207,55 @@ export function seatHeight(kind: VehicleKind): number {
   return kind.wheelRadius + kind.height * 0.6;
 }
 
-/** Whether a raccoon standing here can get in. */
-export function canEnter(state: DriveState, kind: VehicleKind, at: Spot): boolean {
-  if (!isParked(state)) return false;
+/** Which side a raccoon gets out on: his own, or across the car from it. */
+export type ExitSide = 'driver' | 'far';
+
+/** Where a raccoon is put down when they get out: beside the door on that side. */
+export function exitSpot(state: DriveState, kind: VehicleKind, side: ExitSide = 'driver'): Spot {
   const door = doorSpot(state, kind);
-  return Math.hypot(door.x - at.x, door.z - at.z) <= DRIVING.enterReachM;
+  if (side === 'driver') return door;
+  const across = { x: Math.cos(state.facing), z: -Math.sin(state.facing) };
+  const out = kind.width + DRIVING.doorAcrossM * 2;
+  return { x: door.x - across.x * out, z: door.z - across.z * out };
 }
 
-/** Where a raccoon is put down when they get out: beside the door. */
-export function exitSpot(state: DriveState, kind: VehicleKind): Spot {
-  return doorSpot(state, kind);
+/** How far a raccoon standing here is from the nearer of the two front doors. */
+export function doorAway(state: DriveState, kind: VehicleKind, at: Spot): number {
+  const away = (side: ExitSide): number => {
+    const door = exitSpot(state, kind, side);
+    return Math.hypot(door.x - at.x, door.z - at.z);
+  };
+  return Math.min(away('driver'), away('far'));
+}
+
+/** Whether a raccoon standing here can get in: put down on the far side, he can get back in from it. */
+export function canEnter(state: DriveState, kind: VehicleKind, at: Spot): boolean {
+  return isParked(state) && doorAway(state, kind, at) <= DRIVING.enterReachM;
+}
+
+/**
+ * The side to get in and out on. His own, unless a vehicle stands close beside it or
+ * there is no standing there: then the far one, if that is any better. He was
+ * put down between his car and a van, with nowhere to be seen from.
+ */
+export function exitSide(
+  state: DriveState,
+  kind: VehicleKind,
+  vehicles: readonly Bounds[],
+  obstacles: Obstacles,
+): ExitSide {
+  const room = (side: ExitSide): number => {
+    const { x, z } = exitSpot(state, kind, side);
+    if (!isWalkable(x, z, MOVEMENT.radius, obstacles)) return -1;
+    let least = DRIVING.besideM - DRIVING.doorAcrossM;
+    for (const box of vehicles) {
+      const dx = Math.max(box.minX - x, 0, x - box.maxX);
+      const dz = Math.max(box.minZ - z, 0, z - box.maxZ);
+      least = Math.min(least, Math.hypot(dx, dz));
+    }
+    return least;
+  };
+  return room('far') > room('driver') ? 'far' : 'driver';
 }
 
 /**

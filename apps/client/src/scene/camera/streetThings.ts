@@ -107,7 +107,9 @@ const walls: CameraBlocker[] = [];
 const later = new Float32Array(PLACES);
 const sooner = new Float32Array(PLACES);
 
-/** Everything within `within` metres of the stretch he is about to run. */
+const NOTHING: readonly SolidBox[] = [];
+
+/** Adds everything within `within` metres of the stretch he is about to run. */
 function gatherThings(
   things: readonly SolidBox[],
   x: number,
@@ -116,7 +118,6 @@ function gatherThings(
   aheadZ: number,
   within: number,
 ): void {
-  near.length = 0;
   const long = aheadX * aheadX + aheadZ * aheadZ;
   for (let i = 0; i < things.length; i += 1) {
     const box = things[i];
@@ -211,6 +212,41 @@ export function outOfWalls(
       return;
     }
   }
+}
+
+/**
+ * How much of the way from him to the lens is clear of vehicles, 0 to 1: the
+ * plan goes round one, but the player may have turned the lens into a van, or
+ * a van may pull up over it.
+ */
+export function clearOfVehicles(
+  vehicles: readonly SolidBox[],
+  x: number,
+  y: number,
+  z: number,
+  eye: { readonly x: number; readonly y: number; readonly z: number },
+): number {
+  let clear = 1;
+  for (const box of vehicles) {
+    const gap = (px: number, pz: number): number => {
+      const dx = px - box.x;
+      const dz = pz - box.z;
+      return Math.max(
+        Math.abs(dx * box.cos - dz * box.sin) - box.halfWidth,
+        Math.abs(dx * box.sin + dz * box.cos) - box.halfDepth,
+      );
+    };
+    /* As near as he stands to it himself is near enough for the lens. */
+    const least = Math.min(NET.air, gap(x, z) - 0.02);
+    for (let k = 1; k <= NET.steps && k / NET.steps <= clear; k += 1) {
+      const t = k / NET.steps;
+      if (y + (eye.y - y) * t > box.top + NET.air) continue;
+      if (gap(x + (eye.x - x) * t, z + (eye.z - z) * t) >= least) continue;
+      clear = Math.max(1, k - 1) / NET.steps;
+      break;
+    }
+  }
+  return clear;
 }
 
 /**
@@ -435,6 +471,8 @@ export function stepAside(
   things: readonly SolidBox[],
   blockers: readonly CameraBlocker[],
   ask: StreetAsk,
+  /** The vehicles standing still just now: at the kerb, or at a light. */
+  vehicles: readonly SolidBox[] = NOTHING,
 ): void {
   const { seconds, x, z, offsetX, offsetY, offsetZ, lookX, lookZ } = ask;
   const start = state.fresh || ask.placed;
@@ -477,7 +515,9 @@ export function stepAside(
       state.since = start ? 0 : Math.min(T.stepS, state.since - T.stepS);
       const pace = Math.hypot(state.paceX, state.paceZ);
       const soon = T.stepS * T.steps;
+      near.length = 0;
       gatherThings(things, x, z, state.paceX * soon, state.paceZ * soon, reach + 0.6);
+      gatherThings(vehicles, x, z, state.paceX * soon, state.paceZ * soon, reach + 0.6);
       gatherWalls(blockers, x, z, reach + 2 + pace * soon);
       /* While he stands the lens stands, but for something between them. */
       const stays = !start && pace < T.stands.pace && standsWell(state, ask);

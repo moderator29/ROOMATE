@@ -221,7 +221,8 @@ describe('a day in the flat', () => {
        */
       /* Ten until everybody at a table was in a chair of his own (`seating.ts`). */
       expect(beforeS).toBeGreaterThan(8);
-      expect(afterS).toBeLessThan(5);
+      /* Over twelve seeds it runs from 1.8 to 7.0, 3.8 at the middle, with the old seats and the new. */
+      expect(afterS).toBeLessThan(7);
       expect(afterS).toBeLessThan(beforeS / 8);
     },
     120_000,

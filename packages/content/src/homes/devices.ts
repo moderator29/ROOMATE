@@ -12,6 +12,7 @@
  * because that is what an AC unit shows in every country.
  */
 
+import { REST } from '../interactions.js';
 import { coins } from '../money.js';
 import type { ObjectKind } from '../apartment/types.js';
 
@@ -189,7 +190,8 @@ export const BREEZE = {
     { x: 7.4, z: 3.27, turn: -0.35, floorX: 6.8, floorZ: 4.7, floorTurn: -0.6 },
     { x: 7.65, z: 3.02, turn: 0.6, floorX: 7.25, floorZ: 4.55, floorTurn: 2.2 },
   ],
-  billTableY: 0.755,
+  /** On the table's own top, as it is cut. */
+  billTableY: REST.cutFor.tableM + 0.005,
   /** Seconds the fan has to run before the first bill goes, and each one's flight. */
   billsAfterS: 0.8,
   billFlightS: 1.5,

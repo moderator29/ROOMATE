@@ -174,6 +174,7 @@ export * from './support/index.js';
 export * from './cloud/index.js';
 export * from './accounts/index.js';
 export * from './vehicle/collection.js';
+export { cutHome } from './furniture/cutToSize.js';
 export * from './furniture/models.js';
 export * from './recs/index.js';
 export * from './sea/seaSky.js';

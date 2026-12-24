@@ -11,7 +11,7 @@ import { Eye } from '../ui/icons/index.ts';
 import { IconButton } from '../kit/index.ts';
 import { isTyping } from '../input/typing.ts';
 import { useEyes } from '../scene/camera/eyeLens.ts';
-import { toggleDriveView } from '../scene/camera/driveLens.ts';
+import { hasRoof, toggleDriveView } from '../scene/camera/driveLens.ts';
 import { useDriving } from '../state/driving.ts';
 import { useProfile } from '../state/profile.ts';
 import { useLeaving } from '../ui/leaving.ts';
@@ -40,9 +40,11 @@ export function EyesKey(): React.JSX.Element {
   }, [toggle, leaving]);
 
   const on = driving ? seat : walking;
-  const label = driving
-    ? t(on ? 'hud.eyes.car' : 'hud.eyes.seat')
-    : t(on ? 'hud.eyes.out' : 'hud.eyes.in');
+  const label = !driving
+    ? t(on ? 'hud.eyes.out' : 'hud.eyes.in')
+    : hasRoof(riding.kindId)
+      ? t(on ? 'hud.eyes.car' : 'hud.eyes.seat')
+      : t(on ? 'hud.eyes.bike' : 'hud.eyes.saddle');
   return (
     <div className={styles.eyes} data-driving={driving ? '' : undefined}>
       <IconButton

@@ -515,9 +515,10 @@ export const REST = {
       /**
        * Legs a little short for the seat come down to the floor: the thighs
        * slope to it, in radians, no further than `most`, then the toes, in
-       * degrees. Past both he hangs, eased back over `letGoM` of height.
+       * degrees. Past both he hangs, eased back over `letGoM` of height. A
+       * passer-by perched on a bench's edge slopes them as far as `perched`.
        */
-      reach: { most: 0.7, letGoM: 0.05, tipToes: 44 },
+      reach: { most: 0.7, perched: 1, letGoM: 0.05, tipToes: 44 },
       /**
        * A thigh that slopes goes over the front edge, not through it: his hip
        * joint is `jointUnderM` below his hip bone, and at the edge the thigh's

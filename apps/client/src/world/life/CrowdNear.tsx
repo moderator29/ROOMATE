@@ -42,6 +42,7 @@ import {
   MOVEMENT,
   LOOK_SCALE,
   PASTIMES,
+  REST,
   STAGE_FACING,
   TALK_FEEL,
   type CrowdModelId,
@@ -318,6 +319,7 @@ export function CrowdNear({ model, index, near }: CrowdNearProps): React.JSX.Ele
         sat.current,
         floor + measure.ankle * slot.height,
         solesNow.current.soles,
+        REST.seat.feet.reach.perched,
       );
     }
     /* A conversation, in the body: hands while speaking, nods, a laugh that rocks the head back. */

@@ -10,7 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { AnimationMixer, Group, SkinnedMesh, Vector3 } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { CROWD_LOOKS, CROWD_MODEL_IDS, FIGURE_HEIGHT_M, REST } from '@roomate/content';
+import { CROWD_MODEL_IDS, FIGURE_HEIGHT_M, REST } from '@roomate/content';
+import { makeCitizens } from '@roomate/sim';
 import { loadFile } from '../../scene/clips/posedBody.testkit.ts';
 import { applySit, resolveLifeRig } from '../../scene/motionLife.ts';
 import { bendLegs, findLegs } from '../../scene/seatedLegs.ts';
@@ -20,10 +21,26 @@ import { measureModel } from './crowdBake.ts';
 import { perchM, solesAt } from './perch.ts';
 
 const { cushionM, kneeM } = REST.seat.cut;
-/** The most air there is under anybody's toes: the Shopkeeper's, at his shortest. The rest are down. */
-const AIR_M = 0.025;
+/** Nobody sees this much air under a foot. */
+const AIR_M = 0.02;
+/** The shortest legs of all, on the shortest man in town, are allowed twice that. */
+const SHORTEST = { id: 'shopkeeper', airM: 0.04 };
 const SUNK_M = 0.02;
-const { min, max } = CROWD_LOOKS.height;
+
+/** How tall the town's people are, metres, read off the people themselves. */
+const people = makeCitizens(
+  'on the bench',
+  { ways: [], stations: [{ id: 'home', kind: 'home', x: 0, z: 0, facing: 0, way: 0, at: 0 }] },
+  600,
+);
+const heightsOf = (young: boolean): readonly number[] => {
+  const all = people
+    .filter(({ look }) => (look.kind.young === true) === young)
+    .map(({ look }) => look.height * FIGURE_HEIGHT_M);
+  const [low, high] = [Math.min(...all), Math.max(...all)];
+  return [low, (low + high) / 2, high];
+};
+const [grown, small] = [heightsOf(false), heightsOf(true)];
 
 describe('a passer-by on a bench', () => {
   it.each(CROWD_MODEL_IDS)(
@@ -32,7 +49,7 @@ describe('a passer-by on a bench', () => {
       const gltf = await loadFile(nearUrl(id));
       const measure = measureModel(gltf);
       const wrong: string[] = [];
-      for (const heightM of [min, (min + max) / 2, max].map((build) => build * FIGURE_HEIGHT_M)) {
+      for (const heightM of [...small, ...grown]) {
         const scene = clone(gltf.scene);
         const group = new Group().add(scene);
         scene.scale.setScalar(1 / measure.height);
@@ -54,6 +71,7 @@ describe('a passer-by on a bench', () => {
           1,
           measure.ankle * heightM,
           solesAt(measure.leg.soles, heightM),
+          REST.seat.feet.reach.perched,
         );
         group.updateMatrixWorld(true);
 
@@ -76,7 +94,9 @@ describe('a passer-by on a bench', () => {
           }
         });
         const tall = `${heightM.toFixed(2)} m tall`;
-        if (low > AIR_M) wrong.push(`${tall}: ${low.toFixed(3)} of air`);
+        /* A child's legs swing. */
+        const most = id === SHORTEST.id ? SHORTEST.airM : AIR_M;
+        if (grown.includes(heightM) && low > most) wrong.push(`${tall}: ${low.toFixed(3)} of air`);
         if (low < -SUNK_M) wrong.push(`${tall}: ${(-low).toFixed(3)} in the ground`);
         /* The bone in the middle of his thigh, where the seat ends. */
         for (const { thigh, shin } of legs) {

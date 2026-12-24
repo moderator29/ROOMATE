@@ -42,7 +42,8 @@ export function perchM(leg: LegMeasure, heightM: number, seatM: number): number 
   if (thighM === 0) return 0;
   const jointM = SIT_POSE.seatBelowHip * heightM;
   const toesM = tipToeM((leg.soles[0]?.reach ?? 0) * heightM);
-  const drop = thighDropFor(seatM + jointM - leg.shin * heightM, thighM, toesM);
+  const needM = seatM + jointM - leg.shin * heightM;
+  const drop = thighDropFor(needM, thighM, toesM, REST.seat.feet.reach.perched);
   /* As far back as he may be for the slope to clear the edge, and for his knee to be past it. */
   const slopeM = Math.max(0, jointM - REST.seat.feet.overEdgeM.firm) / Math.tan(drop);
   const kneeM = thighM * Math.cos(drop) * SPLAYED - REST.seat.kneeClearSoftM;

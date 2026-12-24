@@ -597,6 +597,8 @@ export const DRIVING = {
   doorAcrossM: 1.15,
   /** He gets out on the other side when a vehicle is this near his own, metres from the flank. */
   besideM: 2,
+  /** With something coming he waits at the door, but no longer than this, in seconds: then it stops for him. */
+  waitAtDoorS: 5,
   doorAlongFrac: 0.1,
   /** Where the driver sits, as a share of the body from the middle. */
   seatAlongFrac: 0.08,

@@ -9,7 +9,7 @@
 
 import { useEffect, useId } from 'react';
 import { vehicleShape } from '@roomate/content';
-import type { Bounds } from '@roomate/sim';
+import type { Bounds, CorridorVehicle } from '@roomate/sim';
 import { solidBox, type SolidBox } from '../../scene/camera/clearance.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 
@@ -45,19 +45,34 @@ const still = new Map<string, readonly SolidBox[]>();
 const allStill: SolidBox[] = [];
 
 /**
- * This source's vehicles that stand still just now: at the kerb, at a light
- * or behind another. Only those: a lens that dodged every car going by would
- * never be still.
+ * This source's vehicles that stand just now, or crawl: at the kerb, at a
+ * light, stopping for him. Only those: a lens that dodged every car going by
+ * would never be still.
  */
 export function reportStill(source: string, boxes: readonly SolidBox[]): void {
   still.set(source, boxes);
 }
 
-/** Every vehicle standing still, from every source. Shared: read, do not keep. */
+/** Every vehicle standing or crawling, from every source. Shared: read, do not keep. */
 export function stillVehicles(): readonly SolidBox[] {
   allStill.length = 0;
   for (const boxes of still.values()) for (const box of boxes) allStill.push(box);
   return allStill;
+}
+
+const rolling = new Map<string, readonly CorridorVehicle[]>();
+const allRolling: CorridorVehicle[] = [];
+
+/** This source's vehicles that are going somewhere, for him not to step out in front of. */
+export function reportRolling(source: string, vehicles: readonly CorridorVehicle[]): void {
+  rolling.set(source, vehicles);
+}
+
+/** Every vehicle on the move but the player's own. Shared: read, do not keep. */
+export function rollingVehicles(): readonly CorridorVehicle[] {
+  allRolling.length = 0;
+  for (const vehicles of rolling.values()) for (const one of vehicles) allRolling.push(one);
+  return allRolling;
 }
 
 /** A key of this component's own to report under, forgotten when it unmounts. */
@@ -68,6 +83,7 @@ export function useVehicleSource(kind: string): string {
     () => () => {
       sources.delete(key);
       still.delete(key);
+      rolling.delete(key);
       stale = true;
     },
     [key],

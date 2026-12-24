@@ -4723,15 +4723,16 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 - **Decision:** every seat and table is cut to one rule (`REST.seat.cut`, `cutToSize`): cushions at 0.24 m, tables at 0.48, coffee tables 0.23, side tables 0.33, bar stools 0.45 with a rail 0.21 under the top. What stands on a table comes down with it. Every home goes through the rule, and so does furniture the player buys and puts down.
 - **Why:** measured on all twenty bodies. Their shins are 8 to 18 cm, and at the old heights most feet hung. At 0.24 fifteen stand flat; the five shortest rest their feet on a rung let into the front legs of the dining chairs.
 - **A sitter's tail** curls round from its own root to the side it leans to (`tailBend.ts`). It was folded and moved to his left hip, and the skin between tore into a web on the seat.
-- **Seats places build for themselves** followed the same day: see the next entry.
+- **Not done yet:** seats that places outside build for themselves: the mall's benches, food court and restaurant tables, trains and stations, the lake, the coast and the yacht. They keep their own heights.
 - **Left alone:** worktops, counters and basins, because cooking and washing are posed at their height; the loft, which is behind its flag; the exam bed, the lounger, the wheelchair and deck steps, where feet belong off the floor. `seatSweep.test.ts` holds the rule and names the exceptions.
 
 ## 24 December 2026: three faults of the drive at night
 
 - **The cabin has its own light after dark.** The dials' warm glow falls on his paws, the rim, the spokes and the dash, with a little of the street from above (`DRIVER_NIGHT`, `hero/cabinGlow.ts`). It is worked out in the cabin's own materials, not by a lamp in the scene, which every wall in the street would pay for.
 - **White paint no longer glows.** The fleet wore the scene's sky as a map of its own, and three.js draws such a map at full strength whatever the scene has turned its sky down to: a noon sky on every van at nine in the evening. After dark the paint now takes the sky from the scene, as the walls do.
-- **He gets in and out on the side that is free.** With a vehicle within 2 m of his own flank, or no standing there, it is the far door (`exitSide`), and he can get back in from either.
-- **The street's lens is never in a standing vehicle nor behind one.** The plan goes round it as it does a post, and what is left is made up by coming closer. Vehicles are as tall there as they are drawn; until now they stopped at their windows. Moving traffic is left out, so that the lens keeps still.
+- **On a street he gets in and out at the kerb,** away from the traffic, whichever side the wheel is on; on the road side only when there is no standing at the kerb. He does not step out in front of anything that could not stop in time: he crosses to the other side if that is clear, or waits at the shut door, five seconds at most. Off a street it is his own side, unless a vehicle is within 2 m of it (`exitSide`). He can get back in from either.
+- **A car stopping beside him counts as standing** for the street's lens from 2.5 m/s down, so it goes round before the car is on it.
+- **The street's lens is never in a standing vehicle nor behind one.** The plan goes round it as it does a post, and what is left is made up by coming closer. Vehicles are as tall there as they are drawn; until now they stopped at their windows. Traffic going by is left out, so that the lens keeps still.
 
 ## 24 December 2026: the seats places build for themselves come down too
 

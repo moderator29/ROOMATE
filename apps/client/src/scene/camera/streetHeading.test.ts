@@ -194,6 +194,10 @@ describe('the lane a car belongs in', () => {
     expect(roadUnder(WAYS, -30, TRAFFIC.laneOffsetM, east)?.laneRightM).toBeCloseTo(0);
     expect(roadUnder(WAYS, -30, -TRAFFIC.laneOffsetM, -east)?.laneRightM).toBeCloseTo(0);
     expect(roadUnder(WAYS, -30, 40, east)).toBeUndefined();
+    /* The nearer pavement: his right in his own lane, his left on the wrong side of the road. */
+    expect(roadUnder(WAYS, -30, 5, east)?.kerb).toBe('right');
+    expect(roadUnder(WAYS, -30, -5, -east)?.kerb).toBe('right');
+    expect(roadUnder(WAYS, -30, -5, east)?.kerb).toBe('left');
   });
 
   it('is the one the traffic drives in on Market Row, and the red one on a bicycle', () => {

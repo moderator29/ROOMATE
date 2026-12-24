@@ -59,11 +59,11 @@ import type { Ride } from '../../scene/LocalPlayer.tsx';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { seatFrameOf, worldOf } from '../vehicles/seat.ts';
 import { seatRest } from '../vehicles/hero/ride.ts';
-import { vehicleFootprints } from '../presence/vehicleFootprints.ts';
+import { rollingVehicles, vehicleFootprints } from '../presence/vehicleFootprints.ts';
 import { characterSpots } from '../presence/characterSpots.ts';
 import { playSound } from '../../audio/bus.ts';
 import { driveNow, feedDrive } from '../../nav/driveFeed.ts';
-import { heroGetIn, heroGetOut } from './heroBeats.ts';
+import { GET_OUT, heroGetIn, heroGetOut } from './heroBeats.ts';
 
 /** A tab that was hidden must not teleport a car down the street. */
 const MAX_STEP_SECONDS = 1 / 15;
@@ -151,6 +151,8 @@ export function DriveSeat({
   /* Seconds since he started getting out, and the beats already sounded. */
   const leaving = useRef(0);
   const heard = useRef(new Set<string>());
+  /* How much longer he would sit at the shut door for something coming by, in seconds. */
+  const waits = useRef(0);
   const state = useRef<DriveState>(parkedAt(vehicle.x, vehicle.z, vehicle.facing));
   /* How far the wheels have turned: the metres covered over the radius. A
      picture of the drive rather than part of it, so it is not in the sim. */
@@ -162,7 +164,7 @@ export function DriveSeat({
   const lead = useRef(0);
   /* Seconds he has been kept standing with his foot down. */
   const held = useRef(0);
-  /* The side he gets in and out on: settled as he starts to, whatever drives up after. */
+  /* The side he gets in and out on: settled as the door opens, whatever drives up after. */
   const side = useRef<ExitSide | null>(null);
   /* What the pedals remember from one frame to the next. */
   const controls = useRef(HANDS_OFF);
@@ -207,7 +209,10 @@ export function DriveSeat({
     const seconds = Math.min(delta, MAX_STEP_SECONDS);
     seated.current += delta;
     const out = stageRef.current === 'out';
-    if (out) leaving.current += delta;
+    if (out && !(waits.current > 0 && leaving.current + delta >= GET_OUT.door)) {
+      leaving.current += delta;
+    }
+    const opened = leaving.current >= GET_OUT.door;
     /* The hero car's beats: climb in, belt, key; and belt off, door, out. */
     const beats = hero ? (out ? heroGetOut(leaving.current) : heroGetIn(seated.current)) : null;
     if (beats !== null) {
@@ -318,8 +323,16 @@ export function DriveSeat({
      * when he got in; the body is lerped onto the seat by the rig's own
      * settle, which is the same move that sits him on a cushion.
      */
-    if (side.current === null || stageRef.current === 'ready') {
-      side.current = exitSide(next, kind, vehicleFootprints(), obstacles);
+    if (side.current === null || stageRef.current === 'ready' || (out && !opened)) {
+      const { side: free, clear } = exitSide(next, kind, {
+        vehicles: vehicleFootprints(),
+        obstacles,
+        kerb: road === undefined ? null : road.kerb === 'left' ? 'driver' : 'far',
+        coming: rollingVehicles(),
+      });
+      side.current = free;
+      if (!out) waits.current = DRIVING.waitAtDoorS;
+      else waits.current = clear ? 0 : waits.current - delta;
     }
     const door = exitSpot(next, kind, side.current);
     const seat = seatSpot(next, kind);

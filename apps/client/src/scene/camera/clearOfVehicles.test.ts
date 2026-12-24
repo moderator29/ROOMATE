@@ -59,3 +59,19 @@ describe('put down with a van between him and where the lens would be', () => {
     expect(lens(2.4).away).toBeGreaterThan(1.9);
   });
 });
+
+it('comes to his side of a car that has stopped beside him, half over the lens', () => {
+  /* 24 December, at (-31, 23.7): the red car in the lane, its flank against him, its tail at the lens. */
+  const car = solidBox(-0.85, 3.2, 0.93, 2.1, 0, 0, 1.5);
+  const ask: StreetAsk = {
+    ...{ x: 0, y: 0, z: 0, lookX: 0, lookY: 0.6, lookZ: 0 },
+    ...{ offsetX: 0, offsetY: 1.6, offsetZ: 4.9, eyeX: 0, eyeZ: 4.9 },
+    ...{ halfWide: 0.33, halfTall: 0.7, his: false, seconds: 1 / 60, placed: true },
+  };
+  const state = newAside();
+  stepAside(state, [], [], ask, [car]);
+  const { x, y, z } = state.offset;
+  expect(clearOfVehicles([car], 0, 0.55, 0, { x, y: 0.6 + y, z })).toBe(1);
+  /* The car is all to the left of the line from him to the lens. */
+  expect(x).toBeGreaterThan(1.2);
+});

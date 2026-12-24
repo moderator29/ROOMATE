@@ -353,6 +353,18 @@
   }
 }
 
+/* At the wheel it stands over the pedals and the way out of the car, on both holds. */
+.eyes[data-driving] {
+  right: calc(var(--safe-right) + var(--s-3));
+  bottom: 36%;
+}
+
+@media (orientation: landscape) {
+  .eyes[data-driving] {
+    bottom: calc(29% + var(--s-2));
+  }
+}
+
 .chip {
   display: flex;
   align-items: center;
@@ -2800,4 +2812,24 @@
     opacity var(--motion-smooth) var(--ease-smooth),
     visibility var(--motion-smooth),
     translate var(--motion-smooth) var(--ease-smooth);
+}
+
+/* Driving from the seat, every line is read off the sky, under the mirror: the road stays clear. */
+.hud .selfBubbles[data-wheel] {
+  top: calc(var(--safe-top) + 164px);
+  bottom: auto;
+}
+
+.hud .edgeLine[data-wheel] {
+  top: calc(var(--safe-top) + 164px);
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+}
+
+@media (orientation: landscape) and (max-height: 559px) {
+  .hud .selfBubbles[data-wheel],
+  .hud .edgeLine[data-wheel] {
+    top: calc(var(--safe-top) + 96px);
+  }
 }

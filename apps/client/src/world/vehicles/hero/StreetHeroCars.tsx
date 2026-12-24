@@ -9,15 +9,20 @@
  * squats as it pulls away and leans into a corner, the brake lamps light.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import { HERO_CAR, vehicleKind, type HeroDoor } from '@roomate/content';
+import { DRIVER_EYE, HERO_CAR, vehicleKind, type HeroDoor } from '@roomate/content';
 import type { DrawnVehicle } from '../../vehicle/drawn.ts';
 import { playSound } from '../../../audio/bus.ts';
+import { insideHisEyes } from '../../../scene/camera/eyeLens.ts';
+import { atWheel, cabinLift, insideTheCar } from '../../../scene/camera/driveLens.ts';
+import { useProfile } from '../../../state/profile.ts';
 import { CarBelt } from './CarBelt.tsx';
+import { DriverPaws } from './DriverPaws.tsx';
 import { HeroCar } from './HeroCar.tsx';
-import { PARKED, type HeroCarState } from './heroCar.ts';
+import { PARKED, type HeroCarRig, type HeroCarState } from './heroCar.ts';
+import { useSeatView } from './useSeatView.ts';
 
 /** How open the driver's door is, `seconds` into getting in or out: open, then shut. */
 export function doorSwing(seconds: number): number {
@@ -59,32 +64,49 @@ function ParkedHeroCar({
   );
 }
 
-/** The hero car being driven, posed every frame from `DriveSeat`'s answer. */
+const holding = (): boolean => atWheel.stage === 'ready';
+
+/**
+ * The hero car being driven, posed every frame from `DriveSeat`'s answer.
+ *
+ * `shared`: the car outside is the fleet's own, which has no inside. This
+ * one is drawn instead of it while the lens is in the seat, in its colour
+ * and as high as its driver sits, so nobody drives a view through nothing.
+ */
 function DrivenHeroCar({
   colour,
   drivenRef,
-  braking,
+  shared,
 }: {
   readonly colour: string;
   readonly drivenRef: { readonly current: DrawnVehicle | null };
-  readonly braking: boolean;
+  readonly shared: boolean;
 }): React.JSX.Element {
   const place = useRef<Group>(null);
+  const rig = useRef<HeroCarRig | null>(null);
   const state = useRef<HeroCarState>(PARKED);
   const since = useRef(0);
   const last = useRef<{ x: number; z: number; speed: number } | null>(null);
   const pitch = useRef(0);
   const roll = useRef(0);
-  const brakeRef = useRef(braking);
-  brakeRef.current = braking;
+  useSeatView(rig, insideTheCar);
+  const who = useProfile((s) => s.characterId);
+  const still = useProfile((s) => s.settings.reducedMotion);
+  useEffect(
+    () => () => {
+      atWheel.cabin = false;
+    },
+    [],
+  );
   useFrame((_, delta) => {
     const group = place.current;
     const pose = drivenRef.current;
     if (group === null) return;
-    group.visible = pose !== null;
+    atWheel.cabin = rig.current !== null;
+    group.visible = pose !== null && (!shared || insideTheCar());
     if (pose === null) return;
     since.current += delta;
-    group.position.set(pose.x, 0, pose.z);
+    group.position.set(pose.x, shared ? cabinLift(pose.kindId) : 0, pose.z);
     group.rotation.y = pose.facing;
 
     const was = last.current;
@@ -99,6 +121,8 @@ function DrivenHeroCar({
     roll.current +=
       (Math.max(-0.035, Math.min(0.035, -steer * speed * 0.012)) - roll.current) * ease;
 
+    /* From the seat most of it is taken out: the dash stirs, the street does not. */
+    const sway = 1 - atWheel.share * (1 - (still ? 0 : DRIVER_EYE.bodySway));
     const rolledM = (pose.spin ?? 0) * vehicleKind(pose.kindId).wheelRadius;
     const hero = pose.hero;
     state.current = withDriverDoor(
@@ -106,10 +130,13 @@ function DrivenHeroCar({
         ...PARKED,
         steer,
         rolledM,
-        pitch: pitch.current,
-        roll: roll.current,
-        braking: brakeRef.current,
+        pitch: pitch.current * sway,
+        roll: roll.current * sway,
+        headlamps: pose.lamps?.head ?? 0,
+        braking: pose.lamps?.tail === 1,
         dash: hero?.dash ?? 1,
+        speedMps: pose.speedMps ?? 0,
+        gear: pose.gear ?? 'P',
       },
       hero?.door ?? doorSwing(since.current),
     );
@@ -119,8 +146,11 @@ function DrivenHeroCar({
   const [belted, setBelted] = useState(false);
   return (
     <group ref={place}>
-      <HeroCar livery="private" paint={colour} state={state}>
+      <HeroCar livery="private" paint={colour} state={state} rigRef={rig}>
         {belted ? <CarBelt seat="driver" /> : null}
+        <Suspense fallback={null}>
+          <DriverPaws characterId={who} state={state} shown={insideHisEyes} holding={holding} />
+        </Suspense>
       </HeroCar>
     </group>
   );
@@ -129,17 +159,18 @@ function DrivenHeroCar({
 export interface StreetHeroCarsProps {
   /** Owned hero-kind cars standing at the kerb. */
   readonly parked: readonly DrawnVehicle[];
-  /** The colour of the hero car being driven, or null when none is. */
+  /** The colour of the car being driven, or null when none is. */
   readonly driving: string | null;
+  /** Whether it is another car outside, and only this one's cabin is wanted (`DrivenHeroCar`). */
+  readonly shared: boolean;
   readonly drivenRef: { readonly current: DrawnVehicle | null };
-  readonly braking: boolean;
 }
 
 export function StreetHeroCars({
   parked,
   driving,
+  shared,
   drivenRef,
-  braking,
 }: StreetHeroCarsProps): React.JSX.Element {
   /* Where the last drive ended, so the car left there opens its door. */
   const leftAt = useRef<{ x: number; z: number } | null>(null);
@@ -169,7 +200,7 @@ export function StreetHeroCars({
         />
       ))}
       {driving === null ? null : (
-        <DrivenHeroCar colour={driving} drivenRef={drivenRef} braking={braking} />
+        <DrivenHeroCar colour={driving} drivenRef={drivenRef} shared={shared} />
       )}
     </group>
   );

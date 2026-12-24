@@ -15,7 +15,7 @@
  * Pure, on plain numbers. The rig eases the answer (`turnTowards`).
  */
 
-import { CAMERA_STREET, type OutdoorKind } from '@roomate/content';
+import { CAMERA_STREET, TRAFFIC, type OutdoorKind } from '@roomate/content';
 import { openView, type CameraBlocker } from '@roomate/world';
 
 const DEG = Math.PI / 180;
@@ -74,6 +74,39 @@ function isOn(line: StreetLine, x: number, z: number): boolean {
   const far = px * way.x + pz * way.z;
   const off = Math.abs(px * way.z - pz * way.x);
   return off <= line.width / 2 + TUNING.edgeMetres && far >= 0 && far <= way.length;
+}
+
+/** The street under a car: which way it runs, radians, and how far right of the car its own lane is, metres. */
+export interface RoadUnder {
+  readonly runs: number;
+  readonly laneRightM: number;
+}
+
+/**
+ * The street under a car, or undefined off a street. Where two cross, the
+ * one it is more nearly going along. Everybody keeps right.
+ */
+export function roadUnder(
+  ways: OutdoorWays,
+  x: number,
+  z: number,
+  facing: number,
+): RoadUnder | undefined {
+  let best: RoadUnder | undefined;
+  let most = 0;
+  for (const line of ways.streets) {
+    if (!isOn(line, x, z)) continue;
+    const way = along(line);
+    const runs = Math.abs(way.x * Math.sin(facing) + way.z * Math.cos(facing));
+    if (runs <= most) continue;
+    most = runs;
+    const ahead = way.x * Math.sin(facing) + way.z * Math.cos(facing) < 0 ? -1 : 1;
+    const right = ((z - line.from.z) * way.x - (x - line.from.x) * way.z) * ahead;
+    /* Too narrow for two lanes: the middle will do. */
+    const lane = line.width / 2 > TRAFFIC.laneOffsetM * 1.5 ? TRAFFIC.laneOffsetM : 0;
+    best = { runs: Math.atan2(way.x, way.z), laneRightM: lane - right };
+  }
+  return best;
 }
 
 function inSquare(ground: OpenGround, x: number, z: number): boolean {

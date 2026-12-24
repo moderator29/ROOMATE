@@ -24,6 +24,7 @@ import {
 } from '@roomate/content';
 import { footprintBounds, topSpeedOf } from '@roomate/sim';
 import { createGradientEnvironment } from '../../scene/lighting/gradientEnvironment.ts';
+import { hasDriverSeat, insideTheCar } from '../../scene/camera/driveLens.ts';
 import type { DrawnVehicle } from '../vehicle/drawn.ts';
 import { NIGHT_STREET_SKY } from '../vehicle/VehicleFleet.tsx';
 import { disposeVehicle, setVehicleEnvironment, type BuiltVehicle } from './build/tree.ts';
@@ -67,7 +68,7 @@ export function fleetOnly(drivenRef: { readonly current: DrawnVehicle | null }):
     get current(): DrawnVehicle | null {
       const driven = drivenRef.current;
       if (driven === null) return null;
-      return drawnHere(driven.kindId) ? null : driven;
+      return drawnHere(driven.kindId) || insideTheCar() ? null : driven;
     },
   };
 }
@@ -89,8 +90,6 @@ export interface HeroVehiclesProps {
   readonly riding: { readonly kindId: VehicleKindId; readonly colour: string } | null;
   /** Its pose, written every frame by `DriveSeat`. */
   readonly drivenRef: { readonly current: DrawnVehicle | null };
-  /** True while the brake is held. */
-  readonly braking: boolean;
   /** Which street their paint reflects (`paintSkyAt`). */
   readonly sky: 'day' | 'night';
 }
@@ -99,7 +98,6 @@ export function HeroVehicles({
   parked,
   riding,
   drivenRef,
-  braking,
   sky,
 }: HeroVehiclesProps): React.JSX.Element {
   const gl = useThree((state) => state.gl);
@@ -185,7 +183,8 @@ export function HeroVehicles({
   useFrame((_, delta) => {
     if (driven === null) return;
     const pose = drivenRef.current;
-    driven.root.visible = pose !== null;
+    /* From its seat it is the shared cabin that is drawn (`StreetHeroCars`), not its shell over the dash. */
+    driven.root.visible = pose !== null && !insideTheCar();
     if (pose === null) return;
     const was = last.current;
     const moved = was === null ? 0 : Math.hypot(pose.x - was.x, pose.z - was.z);
@@ -202,7 +201,7 @@ export function HeroVehicles({
       steer,
       lean: lean.current,
       parked: false,
-      braking,
+      braking: pose.lamps?.tail === 1,
     });
   });
 
@@ -210,16 +209,15 @@ export function HeroVehicles({
     () => parked.filter((vehicle) => vehicle.kindId === HERO_CAR.street.kind),
     [parked],
   );
-  const heroDriving =
-    riding !== null && riding.kindId === HERO_CAR.street.kind ? riding.colour : null;
+  const roofed = riding !== null && hasDriverSeat(riding.kindId) ? riding : null;
 
   return (
     <group name="hero-vehicles">
       <StreetHeroCars
         parked={heroParked}
-        driving={heroDriving}
+        driving={roofed?.colour ?? null}
+        shared={roofed !== null && roofed.kindId !== HERO_CAR.street.kind}
         drivenRef={drivenRef}
-        braking={braking}
       />
       {standing.map((made, index) => (
         <primitive key={`${made.model.id}-${String(index)}`} object={made.root} />

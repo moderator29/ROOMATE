@@ -7,7 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { DRIVING, vehicleKind } from '@roomate/content';
+import { DRIVING, OWNED_KERB, vehicleKind } from '@roomate/content';
 import {
   STOPPED,
   bumpRadiusOf,
@@ -144,6 +144,27 @@ describe('a wall is a wall', () => {
     expect(nose.z).toBeGreaterThan(0);
     expect(tail.z).toBeLessThan(0);
     expect(bumpRadiusOf(CAR)).toBeLessThan(CAR.width / 2);
+  });
+
+  it('comes over into its own lane from the kerb with nobody steering, inside the length kept clear', () => {
+    let state = parkedAt(0, 0, 0);
+    /* Along +Z the right is -X; pulling out, its lane is this far to its left. */
+    const out = 2.8;
+    let there = 0;
+    for (let t = 0; t < 8; t += STEP) {
+      const laneRightM = -(out - state.x);
+      state = stepDrive(
+        state,
+        { throttle: 1, steer: 0, brake: false, road: 0, laneRightM },
+        CAR,
+        STEP,
+      );
+      if (there === 0 && state.x > 1.9) there = state.z;
+    }
+    expect(state.x).toBeCloseTo(out, 1);
+    expect(state.facing).toBeCloseTo(0, 2);
+    expect(there).toBeGreaterThan(0);
+    expect(there).toBeLessThan(OWNED_KERB.pullOutM);
   });
 
   it('knows a car in the road from a car in a building', () => {

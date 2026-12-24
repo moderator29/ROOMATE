@@ -14,9 +14,15 @@
  */
 
 import { BufferAttribute, BufferGeometry, Vector3 } from 'three';
-import { HERO_CAR, type HeroDoor } from '@roomate/content';
+import {
+  HERO_CAR,
+  HERO_DRIVER_FORWARD_M,
+  HERO_DRIVER_RAISE_M,
+  type HeroDoor,
+} from '@roomate/content';
 import {
   blob,
+  box,
   hoop,
   join,
   loft,
@@ -45,7 +51,8 @@ export const CABIN_COLOURS = {
   clothAccent: '#c9a46a',
   vinyl: '#d9c6a6',
   vinylDark: '#3a3530',
-  dashTop: '#2c2a29',
+  dashTop: '#26282b',
+  dashPad: '#34373a',
   dashLow: '#d6c7ad',
   plastic: '#4a4744',
   headliner: '#e9e2d4',
@@ -53,6 +60,11 @@ export const CABIN_COLOURS = {
   metal: '#c9ccd0',
   gold: '#d4a64a',
   black: '#141517',
+  wheel: '#26211e',
+  thread: '#a07c4c',
+  seam: '#8d6d45',
+  visor: '#c9bfad',
+  metalDark: '#8f9398',
 } as const;
 
 function add(parts: CabinParts, slot: CabinSlot, ...geometries: BufferGeometry[]): void {
@@ -258,6 +270,19 @@ function frontSeat(parts: CabinParts, x: number, z: number): void {
   add(parts, 'metal', ...posts.map((g) => put(g, lean)));
 }
 
+/** What he sits up on to see over the wheel: a thick cushion on the driver's seat, piped round. */
+function driversCushion(parts: CabinParts, x: number, z: number): void {
+  const c = CABIN_COLOURS;
+  const high = HERO_DRIVER_RAISE_M / HERO_CAR.fit;
+  const y = HERO_CAR.seats.driver.y;
+  add(
+    parts,
+    'cloth',
+    tint(put(softBox(0.36, high, 0.36, 16, 5), { at: [x, y + high / 2 - 0.01, z] }), c.clothAccent),
+    tint(put(softBox(0.372, 0.014, 0.372, 16, 5), { at: [x, y + high * 0.55, z] }), c.vinylDark),
+  );
+}
+
 /** The rear bench: three places, three headrests, a fold line down the middle. */
 function rearBench(parts: CabinParts): void {
   const c = CABIN_COLOURS;
@@ -314,23 +339,40 @@ function dashboard(parts: CabinParts): void {
     [1.12, 0.9],
   ];
   const dash = sweptAcross(outline, -0.72, 0.72, 8);
-  /* Two tones: an anti-glare top and a warm lower face. */
+  /* Two charcoals: an anti-glare top and a softer lower face. */
   const position = dash.getAttribute('position');
   const colours = new Float32Array(position.count * 3);
   const top = new Vector3();
   const low = new Vector3();
-  top.set(0.17, 0.165, 0.16);
-  low.set(0.68, 0.6, 0.5);
+  top.set(0.02, 0.021, 0.023);
+  low.set(0.038, 0.04, 0.043);
   for (let i = 0; i < position.count; i += 1) {
-    const isTop = position.getY(i) > 0.95;
+    const isTop = position.getY(i) > 0.82;
     const v = isTop ? top : low;
     colours.set([v.x, v.y, v.z], i * 3);
   }
   dash.setAttribute('color', new BufferAttribute(colours, 3));
   add(parts, 'plastic', dash);
 
-  /* The decor strip, in the brand's gold, running across under the vents. */
-  add(parts, 'metal', tint(put(softBox(1.5, 0.022, 0.03, 6), { at: [0, 0.935, 0.596] }), c.gold));
+  /* A soft pad along the passenger's side and a ledge under it, each a layer of its own. */
+  add(
+    parts,
+    'vinyl',
+    tint(put(softBox(0.86, 0.05, 0.24, 18, 6), { at: [-0.3, 1.079, 0.71] }), c.dashPad),
+    tint(put(softBox(1.42, 0.036, 0.05, 16, 6), { at: [0, 0.915, 0.594] }), c.dashPad),
+  );
+  /* Sewn along the pad's front edge and the hood's. */
+  const sewn = (from: number, to: number, y: number, z: number): BufferGeometry[] =>
+    Array.from({ length: Math.floor((to - from) / 0.0095) }, (_, i) =>
+      tint(put(box(0.0058, 0.0013, 0.0013), { at: [from + i * 0.0095, y, z] }), c.thread),
+    );
+  add(parts, 'plastic', ...sewn(-0.71, 0.11, 1.095, 0.596));
+  /* One thin line of dull metal across under the vents. */
+  add(
+    parts,
+    'metal',
+    tint(put(softBox(1.5, 0.01, 0.03, 6), { at: [0, 0.893, 0.594] }), c.metalDark),
+  );
 
   /* Cluster hood over the dials, in front of the driver. */
   const driverX = HERO_CAR.seats.driver.x;
@@ -338,10 +380,11 @@ function dashboard(parts: CabinParts): void {
     parts,
     'plastic',
     tint(
-      put(softBox(0.42, 0.07, 0.2, 14), { at: [driverX, 1.1, 0.66], turn: [-0.12, 0, 0] }),
+      put(softBox(0.42, 0.05, 0.2, 18, 6), { at: [driverX, 1.09, 0.675], turn: [-0.1, 0, 0] }),
       c.dashTop,
     ),
   );
+  add(parts, 'plastic', ...sewn(driverX - 0.185, driverX + 0.19, 1.108, 0.586));
   /* Steering column shroud. */
   add(
     parts,
@@ -471,11 +514,12 @@ function shell(parts: CabinParts): void {
       tint(
         pipe(
           [
-            [side * 0.66, 1.08, 0.92],
-            [side * 0.56, 1.23, 0.6],
-            [side * 0.45, 1.37, 0.32],
+            [side * 0.7, 1.08, 0.86],
+            [side * 0.635, 1.23, 0.6],
+            [side * 0.595, 1.34, 0.4],
+            [side * 0.54, 1.45, 0.2],
           ],
-          0.03,
+          0.032,
           8,
           10,
         ),
@@ -555,8 +599,11 @@ function shell(parts: CabinParts): void {
       parts,
       'vinyl',
       tint(
-        put(softBox(0.36, 0.17, 0.022, 10), { at: [side * 0.34, 1.47, 0.3], turn: [-1.32, 0, 0] }),
-        c.dashTop,
+        put(softBox(0.36, 0.15, 0.014, 14), {
+          at: [side * 0.34, 1.468, 0.16],
+          turn: [-1.42, 0, 0],
+        }),
+        c.visor,
       ),
     );
   }
@@ -608,6 +655,7 @@ export function buildCabin(): CabinParts {
   const { driver, front } = HERO_CAR.seats;
   frontSeat(parts, driver.x, driver.z);
   frontSeat(parts, front.x, front.z);
+  driversCushion(parts, driver.x, driver.z + HERO_DRIVER_FORWARD_M / HERO_CAR.fit);
   rearBench(parts);
   dashboard(parts);
   console_(parts);
@@ -618,35 +666,69 @@ export function buildCabin(): CabinParts {
 /** The steering wheel rim's radius, metres, to the middle of its padding. */
 export const STEERING_RIM_M = 0.175;
 
+/** The rim's own thickness: half its width and half its depth, metres. */
+const RIM_TUBE = [0.0165, 0.0145] as const;
+
+/** Thread round the inside of the rim, over and under, as a sewn cover has it. */
+function stitches(): BufferGeometry[] {
+  const count = 116;
+  return Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2;
+    const r = STEERING_RIM_M - RIM_TUBE[0] * 0.72;
+    return put(box(0.0013, 0.0046, 0.0013), {
+      at: [Math.cos(a) * r, Math.sin(a) * r, -RIM_TUBE[1] * 0.74],
+      turn: [0, 0, a + 0.5],
+    });
+  });
+}
+
 /**
- * The steering wheel, centred on its own hub with its face towards -Z:
- * a padded rim, three spokes, a hub with an amber ring. The caller tilts
- * it onto the column and turns it about Z.
+ * The steering wheel, centred on its own hub with its face towards -Z: a
+ * sewn rim, three spokes with a bright inlay, a soft hub with an amber
+ * ring. The caller tilts it onto the column and turns it about Z.
  */
 export function buildSteeringWheel(): CabinParts {
   const c = CABIN_COLOURS;
   const parts: CabinParts = new Map();
   const rim = turned(
-    Array.from({ length: 11 }, (_, i): Pair => {
-      const a = (i / 10) * Math.PI * 2;
-      return [STEERING_RIM_M + Math.cos(a) * 0.022, Math.sin(a) * 0.017];
+    Array.from({ length: 13 }, (_, i): Pair => {
+      const a = (i / 12) * Math.PI * 2;
+      return [STEERING_RIM_M + Math.cos(a) * RIM_TUBE[0], Math.sin(a) * RIM_TUBE[1]];
     }),
-    44,
+    64,
   );
   /* `turned` spins about X; the wheel's axis is Z. */
-  add(parts, 'vinyl', tint(put(rim, { turn: [0, Math.PI / 2, 0] }), c.vinylDark));
+  add(parts, 'vinyl', tint(put(rim, { turn: [0, Math.PI / 2, 0] }), c.wheel));
+  add(parts, 'plastic', ...stitches().map((g) => tint(g, c.seam)));
   for (const angle of [Math.PI, 0, -Math.PI / 2]) {
-    const to: readonly [number, number, number] = [
-      Math.cos(angle) * 0.165,
-      Math.sin(angle) * 0.165,
-      0.02,
-    ];
-    add(parts, 'plastic', tint(rod([0, 0, 0.03], to, 0.018, 8, 0.012), c.vinylDark));
+    const [x, y] = [Math.cos(angle), Math.sin(angle)];
+    const long = STEERING_RIM_M - 0.05;
+    const flat = { turn: [0, 0, angle] as const };
+    add(
+      parts,
+      'plastic',
+      tint(
+        put(put(softBox(long, 0.034, 0.016, 12), flat), {
+          at: [x * (0.045 + long / 2), y * (0.045 + long / 2), 0.012],
+        }),
+        c.wheel,
+      ),
+    );
+    add(
+      parts,
+      'metal',
+      tint(
+        put(put(softBox(long * 0.62, 0.011, 0.005, 8), flat), {
+          at: [x * 0.112, y * 0.112, 0.002],
+        }),
+        c.metalDark,
+      ),
+    );
   }
   add(
     parts,
     'vinyl',
-    tint(put(blob(0.13, 0.105, 0.06, 18, 12), { at: [0, -0.005, -0.005] }), c.vinylDark),
+    tint(put(blob(0.125, 0.1, 0.05, 28, 14), { at: [0, -0.004, 0.002] }), c.wheel),
   );
   add(
     parts,
@@ -655,13 +737,13 @@ export function buildSteeringWheel(): CabinParts {
       put(
         turned(
           [
-            [0.042, -0.004],
-            [0.046, 0],
-            [0.042, 0.004],
+            [0.0405, -0.002],
+            [0.043, 0.001],
+            [0.0405, 0.004],
           ],
-          24,
+          40,
         ),
-        { at: [0, -0.005, -0.036], turn: [0, Math.PI / 2, 0] },
+        { at: [0, -0.004, -0.0185], turn: [0, Math.PI / 2, 0] },
       ),
       c.gold,
     ),
@@ -677,8 +759,8 @@ export const STEERING_MOUNT = {
 
 /** The instrument dials' face: centre, width and height, tilt. */
 export const DIALS_MOUNT = {
-  at: [HERO_CAR.seats.driver.x, 1.015, 0.58] as const,
-  size: [0.32, 0.12] as const,
+  at: [HERO_CAR.seats.driver.x, 0.994, 0.577] as const,
+  size: [0.292, 0.1255] as const,
   tilt: -0.16,
 };
 

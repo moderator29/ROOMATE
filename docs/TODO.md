@@ -176,7 +176,9 @@ The site and the standing review:
   - [ ] Legs on the sofa as he pictured them (A-177); everyday actions with real hands, drinking from a bottle (A-182)
     - Drinking, a mug, a sandwich and led kitchen tools are done; the two-paw tray, the step stool and the rest are open, with next steps, in `docs/team/handoff/everyday.md` (22 December).
   - [ ] A written plan for a world of thousands of places, each area with its own look (A-180, A-181)
-  - [ ] Driving from inside the car (A-184); the car bug he sent (A-185)
+  - [x] Driving from inside the car (A-184): `docs/DECISIONS.md`, 23 December
+  - [ ] At the wheel: his paws reach it from outside too; the frame rate in the seat on a real phone
+  - [ ] The car bug he sent (A-185)
   - [ ] An answer to "is this character too big" (A-178) and to "any questions for me" (A-175)
   - [ ] A standing recommendations agent (A-186); more chaos and comedy (A-187)
 

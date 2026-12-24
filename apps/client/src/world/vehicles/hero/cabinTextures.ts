@@ -14,6 +14,7 @@ import {
   SRGBColorSpace,
   type Texture,
 } from 'three';
+import { DRIVER_DIALS } from '@roomate/content';
 
 /** A small seeded generator, so the weave is the same on every load. */
 function seeded(seed: number): () => number {
@@ -110,60 +111,143 @@ function paintCarpet(): Texture {
   return finish(c, true);
 }
 
-/** The cluster: a speed dial and a rev dial in warm white on black, lit. */
+/**
+ * The cluster's face, in pixels, as his picture has it: two big dials side
+ * by side with a small one out at each end, and over them the speed in
+ * figures and the gear (tens, units, gear). `cluster.ts` lays the needles by it.
+ */
+export const DIALS_FACE = {
+  width: 1024,
+  height: 440,
+  radius: 158,
+  /** Revs, then speed. */
+  dials: [
+    [348, 272],
+    [676, 272],
+  ] as const,
+  /** Warmth and charge, out at the ends: painted, needles and all. */
+  small: {
+    radius: 74,
+    at: [
+      [112, 262],
+      [912, 262],
+    ] as const,
+  },
+  figures: [
+    { x: 462, y: 58, tall: 104 },
+    { x: 526, y: 58, tall: 104 },
+    { x: 706, y: 62, tall: 72 },
+  ] as const,
+} as const;
+
+/** The strip of figures: one cell each, and a blank first. */
+export const FIGURES = { order: ' 0123456789PDR', cell: [92, 150] as const } as const;
+
+/** The cluster: a rev dial and a speed dial in warm white on near black, lit. */
 function paintDials(): Texture {
-  const w = 512;
-  const h = 256;
+  const { width: w, height: h, radius: r } = DIALS_FACE;
   const { c, g } = canvas(w, h);
   g.fillStyle = '#07090c';
   g.fillRect(0, 0, w, h);
-  const dial = (cx: number, max: number, step: number, needle: number, red: number): void => {
-    const r = 104;
-    const from = Math.PI * 0.75;
-    const sweep = Math.PI * 1.5;
-    g.lineCap = 'round';
-    g.strokeStyle = '#1d2a33';
-    g.lineWidth = 10;
+  const from = Math.PI * 0.75;
+  const { sweep } = DRIVER_DIALS;
+  const dial = (
+    [cx, cy]: readonly [number, number],
+    most: number,
+    step: number,
+    red: number,
+    label: (v: number) => string,
+  ): void => {
+    const lit = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
+    lit.addColorStop(0, '#0c1014');
+    lit.addColorStop(0.82, '#141b21');
+    lit.addColorStop(1, '#090b0e');
+    g.fillStyle = lit;
     g.beginPath();
-    g.arc(cx, 128, r - 8, from, from + sweep);
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#5b6066';
+    g.lineWidth = 3;
     g.stroke();
-    g.strokeStyle = '#e8b84a';
-    g.lineWidth = 4;
+    g.strokeStyle = '#d99a3e';
+    g.lineWidth = 5;
     g.beginPath();
-    g.arc(cx, 128, r - 8, from, from + sweep * needle);
+    g.arc(cx, cy, r - 12, from, from + sweep * Math.min(1, red / most));
     g.stroke();
-    for (let v = 0; v <= max; v += step / 2) {
-      const a = from + (v / max) * sweep;
-      const major = v % step === 0;
-      const inner = r - (major ? 26 : 18);
-      g.strokeStyle = v >= red ? '#e0523f' : '#f3eee2';
-      g.lineWidth = major ? 3 : 1.5;
+    if (red < most) {
+      g.strokeStyle = '#d8482f';
       g.beginPath();
-      g.moveTo(cx + Math.cos(a) * inner, 128 + Math.sin(a) * inner);
-      g.lineTo(cx + Math.cos(a) * (r - 12), 128 + Math.sin(a) * (r - 12));
+      g.arc(cx, cy, r - 12, from + (red / most) * sweep, from + sweep);
       g.stroke();
-      if (major) {
-        g.fillStyle = '#f3eee2';
-        g.font = '600 15px system-ui, sans-serif';
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText(String(v), cx + Math.cos(a) * (r - 44), 128 + Math.sin(a) * (r - 44));
-      }
     }
-    const a = from + sweep * needle;
-    g.strokeStyle = '#ff7a3a';
-    g.lineWidth = 4;
+    for (let v = 0; v <= most; v += step / 2) {
+      const a = from + (v / most) * sweep;
+      const major = v % step === 0;
+      const inner = r - (major ? 44 : 32);
+      g.strokeStyle = v >= red ? '#ee6a50' : '#f6efe0';
+      g.lineWidth = major ? 6 : 3;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+      g.lineTo(cx + Math.cos(a) * (r - 20), cy + Math.sin(a) * (r - 20));
+      g.stroke();
+      if (!major) continue;
+      g.fillStyle = '#f6efe0';
+      g.font = '600 36px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(label(v), cx + Math.cos(a) * (r - 74), cy + Math.sin(a) * (r - 74));
+    }
+    g.fillStyle = '#23292f';
     g.beginPath();
-    g.moveTo(cx - Math.cos(a) * 12, 128 - Math.sin(a) * 12);
-    g.lineTo(cx + Math.cos(a) * (r - 22), 128 + Math.sin(a) * (r - 22));
-    g.stroke();
-    g.fillStyle = '#20262c';
-    g.beginPath();
-    g.arc(cx, 128, 13, 0, Math.PI * 2);
+    g.arc(cx, cy, 20, 0, Math.PI * 2);
     g.fill();
   };
-  dial(128, 220, 20, 0.32, 999);
-  dial(384, 8, 1, 0.22, 6.5);
+  const [revs, speed] = DIALS_FACE.dials;
+  dial(revs, 8, 2, 6.5, String);
+  dial(speed, DRIVER_DIALS.kphMost, 20, Number.POSITIVE_INFINITY, String);
+  for (const [cx, cy] of DIALS_FACE.small.at) {
+    const s = DIALS_FACE.small.radius;
+    g.fillStyle = '#10161b';
+    g.strokeStyle = '#5b6066';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(cx, cy, s, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    for (let i = 0; i <= 4; i += 1) {
+      const a = Math.PI * (1.1 + 0.2 * i);
+      g.strokeStyle = i === 0 ? '#ee6a50' : '#f6efe0';
+      g.lineWidth = 5;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * s * 0.62, cy + Math.sin(a) * s * 0.62);
+      g.lineTo(cx + Math.cos(a) * s * 0.86, cy + Math.sin(a) * s * 0.86);
+      g.stroke();
+    }
+    g.strokeStyle = '#ff8a3c';
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(cx + Math.cos(Math.PI * 1.58) * s * 0.7, cy + Math.sin(Math.PI * 1.58) * s * 0.7);
+    g.stroke();
+  }
+  g.fillStyle = '#b9b2a2';
+  g.font = '600 34px system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('km/h', 616, 70);
+  return finish(c, false);
+}
+
+/** The figures the speed and the gear are written in. */
+function paintFigures(): Texture {
+  const [cw, ch] = FIGURES.cell;
+  const { c, g } = canvas(cw * FIGURES.order.length, ch);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = `700 ${String(ch * 0.94)}px system-ui, sans-serif`;
+  [...FIGURES.order].forEach((figure, i) => {
+    g.fillStyle = i > 10 ? '#ffb35c' : '#fff6e4';
+    g.fillText(figure, (i + 0.5) * cw, ch * 0.54);
+  });
   return finish(c, false);
 }
 
@@ -234,13 +318,51 @@ function paintSign(): Texture {
   return finish(c, false);
 }
 
+/** What the mirror shows: the street behind, soft, as a small glass has it. Repeats sideways. */
+function paintBehind(): Texture {
+  const w = 512;
+  const h = 96;
+  const { c, g } = canvas(w, h);
+  const rand = seeded(41);
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.62);
+  sky.addColorStop(0, '#8fb2d2');
+  sky.addColorStop(1, '#dbe6ec');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h);
+  /* Two rows of fronts, taller at the sides of each street that runs away from him. */
+  for (let x = 0; x < w; x += 16) {
+    const open = Math.abs(((x + 8) % 256) - 128) / 128;
+    const tall = h * (0.1 + 0.62 * open + rand() * 0.08);
+    g.fillStyle = ['#8d7a68', '#7f8a92', '#a08d76', '#6d7780'][Math.floor(rand() * 4)] ?? '#7f8a92';
+    g.fillRect(x, h * 0.62 - tall, 17, tall);
+    g.fillStyle = 'rgba(255, 232, 190, 0.5)';
+    for (let y = h * 0.62 - tall + 6; y < h * 0.52; y += 9) g.fillRect(x + 4, y, 8, 4);
+  }
+  const road = g.createLinearGradient(0, h * 0.62, 0, h);
+  road.addColorStop(0, '#767a7e');
+  road.addColorStop(1, '#4b4f54');
+  g.fillStyle = road;
+  g.fillRect(0, h * 0.62, w, h * 0.38);
+  g.fillStyle = '#d8d8d2';
+  for (const mid of [0, 256, 512]) {
+    g.beginPath();
+    g.moveTo(mid + 128, h * 0.62);
+    g.lineTo(mid + 134, h);
+    g.lineTo(mid + 122, h);
+    g.fill();
+  }
+  return finish(c, true);
+}
+
 export interface CabinTextures {
   readonly fabric: Texture;
   readonly grain: Texture;
   readonly carpet: Texture;
   readonly dials: Texture;
+  readonly figures: Texture;
   readonly screen: Texture;
   readonly sign: Texture;
+  readonly behind: Texture;
 }
 
 let painted: CabinTextures | null = null;
@@ -252,8 +374,10 @@ export function cabinTextures(): CabinTextures {
     grain: paintGrain(),
     carpet: paintCarpet(),
     dials: paintDials(),
+    figures: paintFigures(),
     screen: paintScreen(),
     sign: paintSign(),
+    behind: paintBehind(),
   };
   return painted;
 }

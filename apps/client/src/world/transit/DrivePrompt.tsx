@@ -16,11 +16,12 @@
  */
 
 import { useEffect } from 'react';
-import { CarFront, Hand, LogOut } from '../../ui/icons/index.ts';
+import { ArrowDown, ArrowUp, CarFront, Hand, LogOut } from '../../ui/icons/index.ts';
 import { tt } from '@roomate/content';
 import { tap } from '../../ui/index.ts';
 import { cx } from '../../ui/cx.ts';
 import { useDriving } from '../../state/driving.ts';
+import { Pedal } from './Pedal.tsx';
 import styles from './drive.module.css';
 import { isTyping } from '../../input/typing.ts';
 import { useLeaving } from '../../ui/leaving.ts';
@@ -32,6 +33,12 @@ export interface DrivePromptProps {
   readonly enabled: boolean;
 }
 
+const HELD = {
+  raccoon: 'drive.held.raccoon',
+  vehicle: 'drive.held.vehicle',
+  road: 'drive.held.road',
+} as const;
+
 /** How long a refusal stays on screen before it goes of its own accord. */
 const REFUSAL_MS = 2200;
 
@@ -42,7 +49,11 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
   const stage = useDriving((s) => s.stage);
   const refusal = useDriving((s) => s.refusal);
   const getIn = useDriving((s) => s.getIn);
+  const heldBy = useDriving((s) => s.heldBy);
   const getOut = useDriving((s) => s.getOut);
+  const going = useDriving((s) => s.going);
+  const backs = useDriving((s) => s.backs);
+  const setGoing = useDriving((s) => s.setGoing);
   const setBraking = useDriving((s) => s.setBraking);
   const clearRefusal = useDriving((s) => s.clearRefusal);
 
@@ -70,6 +81,7 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
     };
     const clear = (): void => {
       setBraking(false);
+      setGoing(false);
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -78,23 +90,26 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
       window.removeEventListener('blur', clear);
-      setBraking(false);
+      clear();
     };
-  }, [riding, setBraking, leaving]);
+  }, [riding, setBraking, setGoing, leaving]);
 
   if (riding !== null) {
     return (
       <div className={styles.cluster} data-testid="drive-controls" data-stage={stage}>
-        {refusal === null ? null : (
-          <p className={styles.refusal} role="status">
-            {refusal}
+        {refusal === null && heldBy === null ? null : (
+          <p className={styles.refusal} role="status" data-testid="drive-note">
+            {refusal ?? tt(HELD[heldBy ?? 'road'])}
           </p>
         )}
+        {/* Up out of the way of the dials, and only while the car is standing. */}
         <button
           type="button"
-          className={cx(styles.prompt, (!parked || stage !== 'ready') && styles.quiet)}
+          className={cx(styles.prompt, styles.getOut, !parked && styles.rolling)}
+          tabIndex={parked ? 0 : -1}
           data-testid="drive-get-out"
           data-parked={parked ? 'yes' : 'no'}
+          aria-hidden={!parked}
           disabled={stage !== 'ready'}
           onClick={() => {
             tap();
@@ -104,33 +119,25 @@ export function DrivePrompt({ parked, enabled }: DrivePromptProps): React.JSX.El
           <span className={styles.icon}>
             <LogOut size={20} strokeWidth={2.6} aria-hidden />
           </span>
-          <span className={styles.text}>
-            <span>{tt('drive.out')}</span>
-            <span className={styles.note}>{parked ? riding.label : tt('drive.out.stop')}</span>
-          </span>
+          <span className={styles.text}>{tt('drive.out')}</span>
         </button>
-        <button
-          type="button"
-          className={cx(styles.pedal, braking && styles.held)}
-          data-testid="drive-brake"
-          aria-pressed={braking}
-          onPointerDown={() => {
-            tap();
-            setBraking(true);
-          }}
-          onPointerUp={() => {
-            setBraking(false);
-          }}
-          onPointerLeave={() => {
-            setBraking(false);
-          }}
-          onPointerCancel={() => {
-            setBraking(false);
-          }}
-        >
-          <Hand size={20} strokeWidth={2.6} aria-hidden />
-          <span>{tt('drive.brake')}</span>
-        </button>
+        <div className={styles.pedals}>
+          <Pedal
+            name={tt(backs ? 'drive.reverse' : 'drive.brake')}
+            icon={backs ? ArrowDown : Hand}
+            down={braking}
+            onHold={setBraking}
+            testId="drive-brake"
+          />
+          <Pedal
+            name={tt('drive.go')}
+            icon={ArrowUp}
+            down={going}
+            onHold={setGoing}
+            main
+            testId="drive-go"
+          />
+        </div>
       </div>
     );
   }

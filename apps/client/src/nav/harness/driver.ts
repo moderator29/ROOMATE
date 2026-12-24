@@ -4,6 +4,7 @@
  * pedal, so what it proves is the drive a player has.
  */
 
+import { DRIVING } from '@roomate/content';
 import type { MoveInput } from '@roomate/sim';
 import { useDriving } from '../../state/driving.ts';
 import { vehicleFootprints } from '../../world/presence/vehicleFootprints.ts';
@@ -41,8 +42,8 @@ function laneIsBusy({ x, z, heading }: DriveNow): boolean {
 }
 
 function pedal(down: boolean): void {
-  const { braking, setBraking } = useDriving.getState();
-  if (braking !== down) setBraking(down);
+  /* At a standstill the same pedal is reverse. */
+  useDriving.getState().setBraking(down && driveNow().speedMps > DRIVING.stoppedMps);
 }
 
 export function driveAlong(): MoveInput | null {

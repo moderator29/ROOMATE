@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HERO_CAR, HERO_DOORS, carHipOverFloor } from '@roomate/content';
+import { HERO_CAR, HERO_DOORS, HERO_DRIVER_RAISE_M, carHipOverFloor } from '@roomate/content';
 import { doorLeaf, seatRest, tripAt, tripBeats, waitSpot, type Passenger } from './ride.ts';
 
 const CREW: readonly Passenger[] = [
@@ -106,14 +106,15 @@ describe('the car trip', () => {
     }
   });
 
-  it('stands every rider on the footwell floor, with his hips on the cushion', () => {
+  it('stands every rider on the footwell floor, with his hips on the cushion, the driver on one more', () => {
     for (const p of CREW) {
       const seat = seatRest(p.seat);
       expect(seat.exact).toBe(true);
-      expect(seat.origin.y).toBeCloseTo(HERO_CAR.floorY * HERO_CAR.fit, 6);
+      const raised = p.seat === 'driver' ? HERO_DRIVER_RAISE_M : 0;
+      expect(seat.origin.y).toBeCloseTo(HERO_CAR.floorY * HERO_CAR.fit + raised, 6);
       const row = p.seat === 'driver' || p.seat === 'front' ? 'front' : 'rear';
       const hips = seat.origin.y + carHipOverFloor(row);
-      const cushion = HERO_CAR.seats[p.seat].y * HERO_CAR.fit;
+      const cushion = HERO_CAR.seats[p.seat].y * HERO_CAR.fit + raised;
       expect(hips - cushion).toBeCloseTo(HERO_CAR.hipOverCushionM, 6);
     }
   });

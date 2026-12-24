@@ -70,8 +70,8 @@ export function HeroCar({
     };
   }, [source, livery, paint, rigRef, state]);
 
-  useFrame(() => {
-    if (rig !== null) poseHeroCar(rig, state?.current ?? PARKED);
+  useFrame((_, delta) => {
+    if (rig !== null) poseHeroCar(rig, state?.current ?? PARKED, delta);
   });
 
   if (rig === null) return null;

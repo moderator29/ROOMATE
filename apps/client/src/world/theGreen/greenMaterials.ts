@@ -12,11 +12,11 @@ import {
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
-  TextureLoader,
   type Texture,
 } from 'three';
 import {
   cafeMenu,
+  firstSetOf,
   GREEN_BOARDS,
   GREEN_CAFE_NAME,
   GREEN_CAFE_WORDS,
@@ -24,8 +24,10 @@ import {
   GREEN_SURFACES,
   GREEN_WINTER,
   KERB_SNOW,
+  THE_GREEN,
   type GreenSurfaceId,
 } from '@roomate/content';
+import { openingPicture } from '../../render/openingPicture.ts';
 import { keepRoomLight } from './roomLight.ts';
 import { trackMaterial } from './tracks.ts';
 import { addSnowGrain } from '../winter/snowGrain.ts';
@@ -35,15 +37,17 @@ import {
   surfaceMaterial,
 } from '../districts/surfaceMaterial.ts';
 
-const loader = new TextureLoader();
 const held = new Map<string, Texture>();
 
-/** One map, fetched once. The surface shows its tint until it arrives. */
+/** One map, fetched once: its small copy to open on, then the whole. The surface shows its tint until then. */
 function map(id: GreenSurfaceId, name: 'color' | 'normal'): Texture {
   const key = `${id}/${name}`;
   const had = held.get(key);
   if (had !== undefined) return had;
-  const texture = loader.load(`${DISTRICT_TEXTURE_BASE}/green/${key}.webp`);
+  const texture = openingPicture(
+    `${DISTRICT_TEXTURE_BASE}/green/${key}.webp`,
+    firstSetOf(THE_GREEN),
+  );
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   texture.anisotropy = 8;

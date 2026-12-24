@@ -34,6 +34,8 @@ Lane `place-speed` (23 December): from choosing a place to seeing it, under two 
 - [ ] The Row's longest frames: find what falls in them (the city's own photograph for the glass is the first suspect)
 - [ ] The title's script is 922 KB against its 580 (`pnpm perf:chunks`): the 3D library is out of it, the rules and the account's own code are most of the rest
 - [ ] The flat's script is 1,883 KB against its 1,500 (`pnpm perf:chunks`)
+- [ ] First sets (`FIRST_SET`): The Green has one; Market Row, the airport, the market hall and the rest still wait for everything they ask for
+- [ ] The Green in summer: small copies of its grass set, before `SEASON` turns
 - [ ] Timed on a real phone: nobody has
 
 Lane `t22-world` (23 December): the homes and the public rooms.

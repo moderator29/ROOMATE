@@ -10,6 +10,7 @@
  * that no longer exists fails `arrivalFiles.test.ts`.
  */
 
+import { CROWD_MODEL_DIR, CROWD_MODEL_IDS } from './city/crowd.js';
 import {
   AIRPORT,
   FORKYARD_PLACE,
@@ -17,10 +18,52 @@ import {
   HOSPITAL,
   SEED_DISTRICT,
   SOCIAL_VENUE,
+  THE_GREEN,
 } from './city/places.js';
 
 const laid = (folder: string, maps: readonly string[], type: string): string[] =>
   maps.map((map) => `/assets/${folder}/${map}.${type}`);
+
+/** The small copy of a picture a place opens on, and how it turns into the whole one. */
+export const FIRST_PICTURE = {
+  pixels: 128,
+  quality: 70,
+  /** Seconds over which the whole picture sharpens out of the small one, once somebody is looking. */
+  sharpenSeconds: 0.5,
+} as const;
+
+const FIRST = '.first.webp';
+
+/** The small copy of a picture. */
+export const firstCopyOf = (url: string): string => url.replace(/\.webp$/, FIRST);
+
+/** The whole picture a small copy stands for, or null where the file is itself. */
+export const sharpOf = (url: string): string | null =>
+  url.endsWith(FIRST) ? url.replace(FIRST, '.webp') : null;
+
+/** The Green's own surfaces, the ground under his feet first. */
+const GREEN_PICTURES: readonly string[] = ['gravel', 'stone', 'planks', 'boards', 'tiles'].flatMap(
+  (set) => laid(`districts/textures/green/${set}`, ['color', 'normal'], 'webp'),
+);
+
+/**
+ * The FIRST SET of a place: the few files without which it is not itself.
+ * They are asked for first and alone, and the door opens when they are in.
+ * People, props and pictures at their full sharpness follow, the nearest
+ * first, and fade in. Ground, paths, trees and buildings made in code need no
+ * line here: they come with the place's code, which the door waits for anyway.
+ *
+ * A place without one opens by the older rule: when everything it asked for
+ * is here, or nothing has arrived for a while (`perf/WorldWarmUp.tsx`).
+ */
+const FIRST_SET: Readonly<Record<string, readonly string[]>> = {
+  [THE_GREEN]: ['/assets/sky/city-day-1k.webp', ...GREEN_PICTURES.map(firstCopyOf)],
+};
+
+/** What the door of this place waits for, or nothing where it has no first set. */
+export function firstSetOf(place: string): readonly string[] {
+  return FIRST_SET[place] ?? [];
+}
 
 const NEAR_THE_DOOR: Readonly<Record<string, readonly string[]>> = {
   [AIRPORT]: [
@@ -46,13 +89,20 @@ const NEAR_THE_DOOR: Readonly<Record<string, readonly string[]>> = {
   [HOSPITAL]: ['/assets/raccoon/nurse.glb', '/assets/backdrops/view-city-low-day.webp'],
   [SOCIAL_VENUE]: ['/assets/gallery/rm-pendant-ring/rm-pendant-ring.glb'],
   [GLASSWHARF]: ['/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.glb'],
+  [THE_GREEN]: [
+    ...GREEN_PICTURES,
+    ...CROWD_MODEL_IDS.map((id) => `${CROWD_MODEL_DIR}/crowd/${id}.glb`),
+  ],
   [FORKYARD_PLACE]: ['/assets/gallery/ph-street-lamp-01/ph-street-lamp-01.glb'],
 };
 
-/** What to fetch ahead for this place, or nothing where nobody has measured it. */
+/** What to fetch ahead for this place once its first set is in, or nothing where nobody has measured it. */
 export function filesOnArrival(place: string): readonly string[] {
   return NEAR_THE_DOOR[place] ?? [];
 }
 
 /** The places measured, for the test that every file is really there. */
-export const PLACES_MEASURED: readonly string[] = Object.keys(NEAR_THE_DOOR);
+export const PLACES_MEASURED: readonly string[] = Object.keys({
+  ...FIRST_SET,
+  ...NEAR_THE_DOOR,
+});

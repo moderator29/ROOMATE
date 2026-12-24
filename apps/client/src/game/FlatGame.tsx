@@ -846,7 +846,7 @@ export function FlatGame({
               focusRef={focus}
               motionRef={motion}
             >
-              <WorldWarmUp key={place} />
+              <WorldWarmUp key={place} place={place} />
               <RestWhenCovered />
               <PlayPresence motion={motion} projector />
               <Suspense fallback={null}>
@@ -939,7 +939,7 @@ export function FlatGame({
               own static `dpr`, which is the one part of §3 that was holding.
             */}
               <AdaptiveQuality />
-              <WorldWarmUp key={place} />
+              <WorldWarmUp key={place} place={place} />
               <RestWhenCovered />
               {/*
               The ear. Both of these only ever ran in the multiplayer harness, so

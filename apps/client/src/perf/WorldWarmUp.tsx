@@ -8,9 +8,11 @@
  * the thumb throughout. Here the scene is not drawn at all until:
  *
  *  1. the place itself is mounted (`PlaceComing.tsx`), the player's model is
- *     in and the files the scene asked for, with whatever else fills the
- *     place (`fillingComing`), have arrived (or none has for `STRAGGLERS_MS`
- *     and the rest are given up, to arrive as late models always have);
+ *     in and its FIRST SET is here (`firstSetOf`), the few files without
+ *     which it is not itself. A place without one waits for every file the
+ *     scene asked for, with whatever else fills it (`fillingComing`), or until
+ *     not a byte has come for `STRAGGLERS_MS`; the rest are given up, to
+ *     arrive as late models always have;
  *  2. the shaders of what he will see first (`firstView.ts`) are built, side
  *     by side where the browser can (`KHR_parallel_shader_compile`), with the
  *     page still alive;
@@ -31,16 +33,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import {
-  DefaultLoadingManager,
-  HalfFloatType,
-  type Mesh,
-  type Object3D,
-  type Texture,
-  WebGLRenderTarget,
-} from 'three';
+import { HalfFloatType, type Mesh, type Object3D, type Texture, WebGLRenderTarget } from 'three';
+import { firstSetOf } from '@roomate/content';
 import { useGraphicsTier } from '../render/graphicsTier.ts';
 import { lastTouches } from '../render/lastTouches.ts';
+import { allCame, files } from './filesCame.ts';
 import { holdPlayable, playerLoading } from './playerFirst.ts';
 import { sendSome, texturesOf } from './sendTextures.ts';
 import { Only, splitView, type Drawable } from './firstView.ts';
@@ -55,7 +52,6 @@ import {
   holdDrawing,
   placeOnItsWay,
   setWarming,
-  worldFailed,
   worldMoved,
   worldProgress,
   worldReady,
@@ -64,10 +60,10 @@ import {
 /** How long nothing may be loading before the files count as here, in milliseconds. */
 const QUIET_MS = 150;
 /**
- * How long nothing may arrive, once the player's own model is in, before the
- * door opens without the rest. While files still come it stays shut: on a slow
- * line four seconds in all opened it on half a room, and the other half came in
- * round him (the founder's recording, 23 December).
+ * How long not one byte may arrive, once the player's own model is in, before
+ * the door opens without the rest. While files still come it stays shut: on a
+ * slow line four seconds in all opened it on half a room, and the other half
+ * came in round him (the founder's recording, 23 December).
  */
 const STRAGGLERS_MS = 4_000;
 /** And the longest it stays shut for files that do keep coming: what is not here by then comes unseen. */
@@ -76,38 +72,6 @@ const FILES_MS = 10_000;
 const GIVE_UP_MS = 20_000;
 /** Frames drawn behind the card before it lifts. */
 const FRAMES_FIRST = 2;
-
-/* What the loading manager has been asked for, all canvases together: it has one listener each. */
-const files = { loaded: 0, total: 0, quietSince: 0, cameAt: 0, loading: false };
-let listening = false;
-
-function listen(): void {
-  if (listening) return;
-  listening = true;
-  const manager = DefaultLoadingManager;
-  /* Whoever listened first still hears. three's types call these set; they start out undefined. */
-  const { onStart, onProgress, onLoad, onError }: Partial<typeof manager> = manager;
-  manager.onStart = (url, loaded, total): void => {
-    files.loading = true;
-    onStart?.(url, loaded, total);
-  };
-  manager.onProgress = (url, loaded, total): void => {
-    files.loaded = loaded;
-    files.total = total;
-    files.cameAt = performance.now();
-    onProgress?.(url, loaded, total);
-  };
-  manager.onLoad = (): void => {
-    files.loading = false;
-    files.quietSince = performance.now();
-    onLoad?.();
-  };
-  manager.onError = (url): void => {
-    worldFailed();
-    onError?.(url);
-  };
-}
-listen();
 
 function hasSomething(scene: Object3D): boolean {
   let found = false;
@@ -130,9 +94,11 @@ interface Using {
 interface WorldWarmUpProps {
   /** False in a canvas with no post stack: a shader is built for where it is drawn. */
   readonly post?: boolean;
+  /** The place behind the door, for its first set. */
+  readonly place?: string;
 }
 
-export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
+export function WorldWarmUp({ post = true, place = '' }: WorldWarmUpProps): null {
   const gl = useThree((state) => state.gl);
   const scene = useThree((state) => state.scene);
   const camera = useThree((state) => state.camera);
@@ -240,7 +206,11 @@ export function WorldWarmUp({ post = true }: WorldWarmUpProps): null {
       now - Math.max(files.quietSince, playerAt.current) > QUIET_MS;
     const waited = now - playerAt.current;
     const silent = now - Math.max(files.cameAt, playerAt.current);
-    if (!quiet && silent < STRAGGLERS_MS && waited < FILES_MS) return;
+    /* With a first set there is no guessing: `GIVE_UP_MS` alone opens a door without it. */
+    const firstSet = firstSetOf(place);
+    const enough =
+      firstSet.length > 0 ? allCame(firstSet) : silent >= STRAGGLERS_MS || waited >= FILES_MS;
+    if (!quiet && !enough) return;
     void build(newInView());
   }
 

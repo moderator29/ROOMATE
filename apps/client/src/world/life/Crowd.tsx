@@ -34,7 +34,16 @@
  * somebody wearing it comes near.
  */
 
-import { use, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  use,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { ModelBoundary } from '../../scene/ModelBoundary.tsx';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -153,6 +162,21 @@ export function Crowd(props: CrowdProps): React.JSX.Element | null {
       <CrowdDrawn {...props} settled={settled} />
     </ModelBoundary>
   );
+}
+
+/** What goes with the crowd, its breath, and has nobody to belong to before they are in. */
+export function WithCrowd({ children }: { readonly children: ReactNode }): React.JSX.Element {
+  return (
+    <ModelBoundary name="crowd's own" fade={false}>
+      <OnceIn>{children}</OnceIn>
+    </ModelBoundary>
+  );
+}
+
+function OnceIn({ children }: { readonly children: ReactNode }): ReactNode {
+  const gltfs = useGLTF(FAR_URLS) as unknown as GLTF[];
+  if (useContext(CameLate)) use(posed(gltfs));
+  return children;
 }
 
 const FAR_URLS = CROWD_MODEL_IDS.map(farUrl);

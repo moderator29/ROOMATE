@@ -4730,3 +4730,11 @@ Made under the founder's delegation (CLAUDE.md §0) after his messages of 22 Dec
 
 - **Decision:** a place with many people in it says `crowded` in its setting, or puts `PeopleShadows` beside its own sun, and every body's shadow is thrown by his lightest copy, only while it could be seen, with a soft spot under every foot. The street's sun already took the same light bodies; it is the same part (`render/shadowOnly.ts`), and no place builds another.
 - **Why:** in the airport's hall people's shadows were the dearest thing in the picture, up to 290,000 triangles, and most of them fell where nobody looked.
+
+## 24 December 2026: a place opens on its first set
+
+- **Decision:** a place may name its first set (`FIRST_SET`, `packages/content/src/arrivalFiles.ts`): the few files without which it is not itself. They are asked for first and alone, and the door opens when they are in, never on a silence or a count of seconds; twenty seconds is the end of any wait. The Green is the first: its sky and a small copy of each of its five surfaces, 26 KB of pictures beside its code. The whole pictures take over in the same textures and come into focus, then the people come (`AfterDoor`). A place without a first set keeps the older rule, but its four seconds now count from the last bytes of a model, not the last whole file.
+- **Why:** at 1.6 Mbit the park's 28 files shared the line, none finished in four seconds, and the door opened on a park with nothing in it. Waiting for all of them took 17 seconds.
+- **Also:** while a door is shut nothing is fetched for later. He stands still there, and the street's code took that for a quiet moment and used his line.
+- **Known:** a picture says nothing until it is whole, so for places without a first set pictures still count only when finished. In summer The Green's lawn would need small copies of its grass too.
+- **The far crowd's files** carry the nine moments it is posed at, not two whole clips: 3,486 KB to 1,001. Change a far body, or `CROWD_LOD.walkFrames`, and run `tools/roster/make-crowd-lod.ts` again.

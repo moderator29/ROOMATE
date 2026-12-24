@@ -17,8 +17,11 @@
  * `--to <place id>` times another door: the flat is opened and left to settle
  * first, then he is sent there, with nothing of the place asked for ahead.
  * `--files` lists every file on its way in that time, the largest first; one that never came says Infinity.
+ * `--look <folder>` then draws after all, and keeps what he sees as the door opens and in the seconds after it.
  */
 
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { flag, has, launch, seedScript } from './browser.ts';
 import { spentBetween, type CpuProfile } from './frameProfile.ts';
 import { COUNTER } from './glCounter.ts';
@@ -43,6 +46,9 @@ const STAGES = `(() => {
 
 /** How long the flat is left alone before he sets off, so its own late files are not counted. */
 const SETTLE_MS = 15_000;
+
+/** When he is looked at after the door has opened, `--look`: seconds. */
+const LOOKS = [0, 1, 2, 4, 8, 16];
 
 const setOff = (place: string): string => `(() => {
   window.__stages.length = 0;
@@ -167,6 +173,17 @@ async function main(): Promise<void> {
     const { metrics } = await cdp.send('Performance.getMetrics');
     const opened = (metrics.find((one) => one.name === 'NavigationStart')?.value ?? 0) * 1e6;
     const zero = opened + from * 1000;
+
+    const look = flag('look');
+    if (look !== undefined) {
+      mkdirSync(look, { recursive: true });
+      await page.evaluate('window.__frameCost.dry = false');
+      const began = Date.now();
+      for (const seconds of LOOKS) {
+        await page.waitForTimeout(Math.max(0, began + seconds * 1000 - Date.now()));
+        await page.screenshot({ path: join(look, `after-${String(seconds)}.png`) });
+      }
+    }
 
     const busy = busySlices(profile, zero, until);
     const mine = [...files.values()]

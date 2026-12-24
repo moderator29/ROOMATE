@@ -17,12 +17,14 @@
  *
  * Under a street's sun the lightest level also throws his shadow at every
  * distance (`render/shadowOnly.ts`), so there the files are fetched at once.
- * So it is in every place that asks for `PeopleShadows`.
+ * So it is in every place that asks for `PeopleShadows`. Who comes in after the
+ * door has opened throws nothing until they are here: a dozen full bodies in
+ * the shadow map at once was the dearest moment of a crowded hall.
  */
 
 import { throwsShadow } from '../scene/sunBody.ts';
 import { handNameOf, jointMesh } from '../scene/handheld/pawJoints.ts';
-import { useEffect, useMemo, useRef } from 'react';
+import { useContext, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   type Bone,
@@ -51,6 +53,7 @@ import { FAR_LEVEL } from '../scene/normaliseCharacter.ts';
 import { bodyReady } from '../scene/bodyReady.ts';
 import { mendWeights } from '../scene/tailWeights.ts';
 import { perfStats } from './stats.ts';
+import { CameLate } from './AfterDoor.tsx';
 import { gettingReady } from './worldLoad.ts';
 
 /** The two far files for a model URL: `/a/b/boss.glb` becomes `/a/b/lod/boss.lod1.glb` and `.lod2.glb`. */
@@ -209,6 +212,12 @@ function farScene(url: string, gl: WebGLRenderer): Promise<Object3D> {
   return promise;
 }
 
+/** Gives him back the shadow he was asked to wait for. */
+function throwAgain(waiting: { current: readonly SkinnedMesh[] }): void {
+  for (const mesh of waiting.current) mesh.castShadow = true;
+  waiting.current = [];
+}
+
 /**
  * Shows the level for the raccoon's distance from the camera every frame,
  * fetching the far files the first time he wants one. Call it after the
@@ -231,6 +240,9 @@ export function useCharacterLods(
   const full = useRef<SkinnedMesh[]>([]);
   const asked = useRef(false);
   const casts = useRef(false);
+  /* What of him throws nothing while his light body is on its way. */
+  const waiting = useRef<SkinnedMesh[]>([]);
+  const late = useContext(CameLate);
   const level = useRef<0 | 1 | 2>(0);
   /* Bumped whenever the raccoon or his materials change, so a fetch that lands late is dropped. */
   const generation = useRef(0);
@@ -238,9 +250,15 @@ export function useCharacterLods(
 
   useEffect(() => {
     asked.current = false;
-    casts.current = skinnedIn(scene).some((mesh) => mesh.castShadow);
+    const throwing = skinnedIn(scene).filter((mesh) => mesh.castShadow);
+    casts.current = throwing.length > 0;
+    if (late && takesShadowOnly(root)) {
+      waiting.current = throwing;
+      for (const mesh of throwing) mesh.castShadow = false;
+    }
     level.current = 0;
     return () => {
+      throwAgain(waiting);
       generation.current += 1;
       for (const list of levels.current ?? []) {
         for (const mesh of list) {
@@ -259,7 +277,7 @@ export function useCharacterLods(
       casting.current = null;
       levels.current = null;
     };
-  }, [scene, url, tuned]);
+  }, [scene, url, tuned, late, root]);
 
   useFrame(() => {
     scene.getWorldPosition(where);
@@ -273,12 +291,14 @@ export function useCharacterLods(
       Promise.all([farScene(one, gl), farScene(two, gl)]).then(
         (far) => {
           if (mine !== generation.current || levels.current !== null) return;
+          throwAgain(waiting);
           full.current = skinnedIn(scene);
           levels.current = attachLods(scene, far);
           if (takesShadowOnly(root)) casting.current = castLight(full.current, levels.current);
         },
         () => {
-          /* No far files: he stays at full detail, which is correct, only dearer. */
+          /* No far files: he stays at full detail, his shadow too, which is correct, only dearer. */
+          if (mine === generation.current) throwAgain(waiting);
         },
       );
     }

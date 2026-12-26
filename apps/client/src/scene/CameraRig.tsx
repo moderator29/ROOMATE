@@ -577,6 +577,7 @@ export function CameraRig({
       wantedYaw += orbit.current.yaw;
       pitch = Math.min(Math.max(pitch + orbit.current.tilt, 4), 88);
     }
+    if (outdoors && window.location.search.includes('cam=behind')) wantedYaw = (playerFacing.radians * 180) / Math.PI + 180;
     if (shot !== null && shot.yaw !== null) wantedYaw = shot.yaw;
     if (yawEaseMs <= 0 || reducedMotion || cutNow) {
       easedYaw.current = wantedYaw;

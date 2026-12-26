@@ -134,7 +134,7 @@ export function CityLife({
   viewerRef,
   hours,
   day = 1,
-  frozen = false,
+  frozen = window.location.search.includes('hold=1'),
   weather,
   onSky,
   signalClockRef,

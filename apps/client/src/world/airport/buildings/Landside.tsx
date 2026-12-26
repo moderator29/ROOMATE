@@ -73,7 +73,7 @@ export function palm(s: Structure, x: number, z: number, height: number, seed: n
 
 /** A glass curtain wall along x, mullions every 1.8 m and a transom. */
 function curtainX(s: Structure, x0: number, x1: number, z: number, height: number): void {
-  s.box('glass', [(x0 + x1) / 2, height / 2, z], [x1 - x0, height, 0.12]);
+  s.box('glazing', [(x0 + x1) / 2, height / 2, z], [x1 - x0, height, 0.12]);
   for (let x = x0; x <= x1 + 0.01; x += 1.8)
     s.box('steel', [x, height / 2, z], [0.1, height, 0.24]);
   for (const y of [4.2, 8.4]) {

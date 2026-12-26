@@ -16,6 +16,8 @@ export const AIRPORT_HALL_LOOK = {
   /** The ceiling pools' light. */
   poolColour: '#ffd2a0',
   poolIntensity: 11,
+  /** And this many times as strong with the night behind the glass. */
+  poolByNight: 2.4,
   poolReachM: 10,
   /** The painted glow under every pool and lamp, as a radius in metres and a strength. */
   glowRadiusM: 3.4,

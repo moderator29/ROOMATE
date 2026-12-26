@@ -187,7 +187,7 @@ export function AirportWorld({ minute, hour }: AirportWorldProps): React.JSX.Ele
       />
       <FarGround level={-0.6} />
       <HallCeiling />
-      <HallFittings />
+      <HallFittings hour={light} />
       <HallDressing />
       <AirportBrand hour={light} />
       {FAR.map(({ name, Part }, turn) => (

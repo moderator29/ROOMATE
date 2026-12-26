@@ -30,7 +30,7 @@ export function StructureMeshes({
             key={slot}
             geometry={geometry}
             material={material}
-            castShadow={shadows && slot !== 'glass' && slot !== 'lit'}
+            castShadow={shadows && slot !== 'glass' && slot !== 'glazing' && slot !== 'lit'}
             receiveShadow={shadows}
           />
         );

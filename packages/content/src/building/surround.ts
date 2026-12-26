@@ -36,6 +36,12 @@ export interface InteriorSetting {
    * piers and landside), so no borrowed street or block is built round it.
    */
   readonly ownGrounds?: boolean;
+  /**
+   * Glass all round: the sky over it and the light in it go by the game's
+   * clock, as in a home. By night its own lamps are what lights it: how much
+   * of the sky's fill they come to, and how far they turn it to their colour.
+   */
+  readonly underTheSky?: { readonly fill: number; readonly tint: string; readonly share: number };
   /** A street or a close: under the sky, for all that it is walked on a plan like a room's. */
   readonly openAir?: boolean;
   /**
@@ -70,7 +76,13 @@ export const INTERIOR_SETTINGS: Readonly<Record<string, InteriorSetting>> = {
    * airfield, the piers, the landside road and station, in
    * `apps/client/src/world/airport/`), so it borrows no street.
    */
-  'riverside-intl': { storey: 0, landmark: 'market-hall', street: 'south', ownGrounds: true },
+  'riverside-intl': {
+    storey: 0,
+    landmark: 'market-hall',
+    street: 'south',
+    ownGrounds: true,
+    underTheSky: { fill: 1.35, tint: '#ffd6a4', share: 0.85 },
+  },
   /*
    * Glasswharf (Lane 11): the plaza and the showrooms at street level, the
    * food court on the podium's top floor. The Row has no podium, so the

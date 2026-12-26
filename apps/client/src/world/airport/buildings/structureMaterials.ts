@@ -124,6 +124,15 @@ export function structureMaterials(): { readonly get: typeof materialOf } {
   return { get: materialOf };
 }
 
+/** Dark glass, giving back the sky. */
+const glass = (): MeshStandardMaterial =>
+  new MeshStandardMaterial({
+    color: '#3d5866',
+    metalness: 0.85,
+    roughness: 0.05,
+    emissive: GLASS_DAY_EMISSIVE,
+  });
+
 function plain(): Map<StructureSlot, Material> {
   const seams = seamMaps();
   return new Map<StructureSlot, Material>([
@@ -140,15 +149,8 @@ function plain(): Map<StructureSlot, Material> {
         side: DoubleSide,
       }),
     ],
-    [
-      'glass',
-      new MeshStandardMaterial({
-        color: '#3d5866',
-        metalness: 0.85,
-        roughness: 0.05,
-        emissive: GLASS_DAY_EMISSIVE,
-      }),
-    ],
+    ['glass', glass()],
+    ['glazing', glass()],
     ['steel', new MeshStandardMaterial({ color: '#59606a', metalness: 0.65, roughness: 0.42 })],
     ['dark', new MeshStandardMaterial({ color: '#25292e', metalness: 0.2, roughness: 0.6 })],
     ['white', new MeshStandardMaterial({ color: '#e6e8e9', metalness: 0.1, roughness: 0.45 })],
@@ -177,19 +179,20 @@ function plain(): Map<StructureSlot, Material> {
 }
 
 /**
- * Night on the landside: the glazing glows blue with the lit halls behind
- * it, and the road is wet, so it is darker and smoother and takes the
+ * Night on the landside: the front the road sees glows blue with the lit
+ * halls behind it. No other glass does, or every pane inside the hall, a
+ * bus's windows and the station over the road turned flat bright blue. The road is wet, so it is darker and smoother and takes the
  * lights. Day puts both back. The materials are the airport's own, so
  * every pane and lane changes together.
  */
 export function setLandsideNight(night: boolean): void {
   const all = structureMaterials();
-  const glass = all.get('glass');
+  const front = all.get('glazing');
   const road = all.get('road');
   const look = AIRPORT_NIGHT_FRONT;
-  if (glass instanceof MeshStandardMaterial) {
-    glass.emissive.set(night ? look.glazing.colour : GLASS_DAY_EMISSIVE);
-    glass.emissiveIntensity = night ? look.glazing.intensity : 1;
+  if (front instanceof MeshStandardMaterial) {
+    front.emissive.set(night ? look.glazing.colour : GLASS_DAY_EMISSIVE);
+    front.emissiveIntensity = night ? look.glazing.intensity : 1;
   }
   if (road instanceof MeshStandardMaterial) {
     road.roughness = night ? look.wetRoad.roughness : 1;

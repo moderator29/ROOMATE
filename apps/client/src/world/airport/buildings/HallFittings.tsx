@@ -15,7 +15,7 @@ import { useEffect, useMemo } from 'react';
 import { MeshStandardMaterial, PlaneGeometry } from 'three';
 import { useAnisotropy, usePbrSet } from '../../../render/foundation/hooks.ts';
 import { wearPbr } from '../../../render/foundation/pbr.ts';
-import { AIRPORT_HALL_LOOK, PBR_SETS } from '@roomate/content';
+import { AIRPORT_HALL_LOOK, PBR_SETS, eveningShare } from '@roomate/content';
 import { HALL_POOLS as POOLS } from './hallPools.ts';
 import { Structure } from './structure.ts';
 import { StructureMeshes } from './StructureMeshes.tsx';
@@ -161,7 +161,10 @@ function buildFittings(): Structure {
   return s;
 }
 
-export function HallFittings(): React.JSX.Element {
+export function HallFittings({ hour }: { readonly hour: number }): React.JSX.Element {
+  /* By night the hall is lit by its lamps, not by the sky. */
+  const { poolIntensity, poolByNight } = AIRPORT_HALL_LOOK;
+  const strength = poolIntensity * (1 + (poolByNight - 1) * eveningShare(hour));
   const parts = useMemo(() => buildFittings().build(), []);
   return (
     <group name="airport-hall-fittings">
@@ -172,7 +175,7 @@ export function HallFittings(): React.JSX.Element {
           key={`${x}-${z}`}
           position={[x, 3.6, z]}
           color={AIRPORT_HALL_LOOK.poolColour}
-          intensity={AIRPORT_HALL_LOOK.poolIntensity}
+          intensity={strength}
           distance={AIRPORT_HALL_LOOK.poolReachM}
           decay={2}
         />

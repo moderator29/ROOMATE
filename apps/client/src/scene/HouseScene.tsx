@@ -24,6 +24,7 @@ import { AgXToneMapping, PCFShadowMap, Vector3 } from 'three';
 import {
   CAMERA,
   DEFAULT_HOUR,
+  eveningShare,
   FLAT_3B,
   LIGHTING,
   SURROUND,
@@ -211,8 +212,11 @@ export function HouseScene({
 }: HouseSceneProps): React.JSX.Element {
   const eye = useRef<readonly [number, number, number]>([0, 0, 0]);
   const lookAt = useRef<readonly [number, number]>([0, 0]);
-  /* At home the light goes by the game's own clock, in steps too small to see. */
-  const told = useGameStore((s) => (byClock ? lightStep(s.clock.minuteOfDay / 60) : null));
+  /* At home, and in a hall of glass, the light goes by the game's own clock, in steps too small to see. */
+  const underTheSky = interiorSetting(interior.id).underTheSky;
+  const told = useGameStore((s) =>
+    byClock || underTheSky !== undefined ? lightStep(s.clock.minuteOfDay / 60) : null,
+  );
   const hour = hours ?? devNumber('hours') ?? told ?? DEFAULT_HOUR;
   const fallback =
     interior.id === FLAT_3B.id
@@ -254,14 +258,25 @@ export function HouseScene({
     () => interior.shell ?? (interior.light === undefined ? undefined : { light: interior.light }),
     [interior],
   );
-  /* The sky over a lit home is the street's own: night comes early in winter, inside and out. */
-  const skyHour = interior.light === undefined ? hour : lightHour(hour);
+  /* The sky over a lit home or a hall of glass is the street's own: night comes early in winter, inside and out. */
+  const skyHour =
+    interior.light === undefined && underTheSky === undefined ? hour : lightHour(hour);
   const levels = useMemo(
     () => (lit === undefined ? undefined : homeLightAt(lit, lightHour(hour))),
     [lit, hour],
   );
+  const evening = underTheSky === undefined ? 0 : eveningShare(skyHour);
+  const lamplit =
+    underTheSky === undefined
+      ? {}
+      : {
+          fillScale: 1 + (underTheSky.fill - 1) * evening,
+          fillTint: { colour: underTheSky.tint, share: underTheSky.share * evening },
+        };
   const ownLight =
-    levels === undefined ? {} : { fillScale: levels.fill, fillTint: levels.fillTint, sunScale: 0 };
+    levels === undefined
+      ? lamplit
+      : { fillScale: levels.fill, fillTint: levels.fillTint, sunScale: 0 };
 
   /* Everything the follow camera may not stand behind, what the player put down included. */
   const solid = useMemo(

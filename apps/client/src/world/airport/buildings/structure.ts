@@ -13,6 +13,8 @@ export type StructureSlot =
   | 'cladding'
   | 'roof'
   | 'glass'
+  /** The front the road sees, which glows at night with the halls behind it. */
+  | 'glazing'
   | 'concrete'
   | 'steel'
   | 'dark'

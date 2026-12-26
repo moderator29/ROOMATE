@@ -1,3 +1,4 @@
+import { Tally } from './districts/Tally.tsx';
 /**
  * Market Row, in the game rather than in the harness.
  *
@@ -511,6 +512,7 @@ export function StreetScene({
         <RenderFoundation district="downtown" hour={sky.hour} focusRef={focusRef} />
         <NightLights layout={MARKET_ROW_LAYOUT} tier={tier} night={sky.night} viewerRef={viewer} />
         <SurfaceStreamer enabled={settings.surfaceMaps} />
+      <Tally />
         <RowPaving />
         {winter ? <Winter sleet={weather.id === 'sleet'} clear={weather.id === 'bright'} /> : null}
         {!winter && weather.id === 'rain' ? <RainStreet /> : null}

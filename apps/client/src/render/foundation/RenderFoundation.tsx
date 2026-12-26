@@ -68,7 +68,7 @@ export function RenderFoundation({
   const roofed = district === 'interior' || district === 'mall';
   const sun = roofed ? roomSun(hour) : outdoorSun(hour, cloud);
   /* The sky's own light from above; from below its return off the ground, and the lamps' off a street. */
-  const glow = lampsGivenBack * streetGlow(hour);
+  const glow = Number(new URLSearchParams(window.location.search).get('bounce') ?? 1) * lampsGivenBack * streetGlow(hour);
   const fill = useMemo(
     () => ({
       sky: new Color(SKY_FILL.sky).multiplyScalar(sun.fill),

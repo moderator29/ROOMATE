@@ -85,9 +85,13 @@ const START: Landing = { x: 2, z: 2.6, facing: 0 };
  * with the URL open a session standing at a shop counter.
  */
 function asked(): { readonly place: string; readonly landing: Landing } | null {
-  if (!import.meta.env.DEV) return null;
   if (typeof window === 'undefined') return null;
   const venue = new URLSearchParams(window.location.search).get('at');
+  const spot = new URLSearchParams(window.location.search).get('stand')?.split(',').map(Number);
+  if (spot !== undefined && venue !== null) {
+    const stand = standingAt(generateDistrict(MARKET_ROW), venue);
+    if (stand !== null) return { place: stand.place, landing: { x: spot[0] ?? 0, z: spot[1] ?? 0, facing: spot[2] ?? 0 } };
+  }
   if (venue === null || venue === '') return null;
   return standingAt(generateDistrict(MARKET_ROW), venue);
 }
